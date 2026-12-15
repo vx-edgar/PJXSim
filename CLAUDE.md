@@ -1,112 +1,37 @@
 # PJX Sim
 
-An original browser app for planning projection mapping: put projectors around a 3D scene and see coverage, overlap, shadows, pixel size and brightness before going on site.
+An original browser app for planning projection mapping. Inspired by tools such as Mapping Matter and VIOSO Experience Designer, but **not a copy**: our own name, UI, icons, wording, data and code. Never copy their screenshots, layouts, file formats, help text or branding.
 
-Inspired by tools such as Mapping Matter and VIOSO Experience Designer, but **not a copy**. Use our own name, UI, icons, wording and code. Never copy their screenshots, layouts, file formats, help text or branding.
-
-Owner: Edgar. He adds his own features ("sprinkles") on top of the core, so the code must stay easy to extend.
+Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy to extend.
 
 ## Working rules
 
-- **Confirm scope with Edgar before building any big feature.** A big feature is anything that adds a new panel, a new file format, a new analysis mode, or touches more than a couple of modules.
-- **Stay inside v1** (below). Items on the "Not in v1" list need Edgar's explicit ask.
-- **Brightness numbers are planning estimates.** Every lux, nits or brightness figure in the UI and the report is labelled as an estimate, not a site measurement.
-- **Units are metres** everywhere in the scene and in saved files. Angles are degrees in the UI and radians in code.
-- Prefer the smallest change that works. Do not add dependencies for a few lines of code.
+- Confirm scope with Edgar before a big feature (a new panel, file format or analysis mode, or a change across many modules).
+- Phases: 1 projection core (built), 2 advanced projection, 3 LED walls, 4 sharing (confirm hosting with Edgar first). Design: `docs/superpowers/specs/`.
+- Every lux / nits figure in the UI, report and CSV is labelled an estimate.
+- Units: metres in scene and files; degrees in the UI, radians in code; lens shift in % of image width (H) / height (V); pixel size in mm.
+- No artificial caps (projector count, model size). Library specs come from manufacturers' public sheets, each with its `source` URL. Panasonic first.
+- Each phase ships a tickable checklist for Edgar (`docs/checklists/`, plus a claude.ai Sheet).
+- Smallest change that works; no new dependency for a few lines.
 
-## v1 scope
+## Stack
 
-1. **Scene**: import OBJ and GLB models, or add simple surfaces (wall, box, column, curved screen) sized in metres. Orbit, pan, zoom.
-2. **Projectors**: several per project. Each has position, aim (pan / tilt / roll), throw ratio (or zoom range), lens shift (H / V, as % of image), lumens, native resolution and aspect ratio.
-3. **Analysis on surfaces**:
-   - beam coverage (frustum + where it lands)
-   - shadows / occlusion
-   - overlap between projectors (blend zones)
-   - heatmaps: pixel size (mm per pixel) and illuminance (lux, estimate)
-4. **Projects**: save and open a project file (JSON).
-5. **Report**: export a one-page report with a screenshot, projector table and key figures.
+TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. Builds to a static `dist/` (no backend, works offline). Sprinkles stay plain JS in `public/sprinkles/`, loaded at runtime.
 
-## Not in v1 (only if Edgar asks)
+## Architecture
 
-LED walls, camera calibration, warping / blending output, media playback, team sharing / cloud sync.
+- One project object (plain JSON) in `src/store/store.ts`. **Every edit goes through `store.commit(label, recipe, {merge})`**: that gives undo / redo and autosave. A `merge` key folds a drag or slider into one undo step.
+- `src/scene/sync.ts` turns the project into three.js objects; `src/analysis/shader.ts` colours surfaces from per-projector data and an array of shadow maps (one layer per projector, redrawn only for the moved one during a drag).
+- Maths with no DOM or scene access lives in `src/model`, `src/presets`, `src/analysis/stats.ts`, `src/report/csv.ts`, and is unit-tested. Keep the shader and `src/model/photometry.ts` in step (an e2e test checks they agree).
+- Imported models are stored once in `project.assets` (base64); surfaces point at them, optionally at one part.
+- Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
-## Proposed stack (confirm with Edgar before scaffolding)
+## Sprinkles
 
-- Plain JavaScript (ES modules) + [three.js](https://threejs.org/), loaded via an import map. No build step, so it opens straight from a static server.
-- three.js loaders: `OBJLoader`, `GLTFLoader`.
-- Report: render to an HTML page and use the browser's print to PDF.
-- Tests: small assertion-based checks for the maths (`/tests`), runnable with Node.
-
-## Layout
-
-```
-index.html            app shell, import map
-src/
-  main.js             boots the app, loads core modules and sprinkles
-  core/
-    state.js          single project state + change events
-    units.js          metre / degree helpers
-    project-io.js     save / open JSON, schema version + migrations
-  scene/
-    viewport.js       renderer, camera, controls
-    surfaces.js       simple surface primitives
-    importers.js      OBJ / GLB import, scale to metres
-  projectors/
-    projector.js      projector model (pure data + maths, no three.js UI)
-    frustum.js        throw ratio, lens shift -> frustum
-    gizmo.js          3D helper drawing
-  analysis/
-    coverage.js
-    shadows.js
-    overlap.js
-    heatmap-pixel.js
-    heatmap-lux.js    lux = lumens / area, clearly marked as estimate
-  ui/                 panels, inspector, toolbar
-  report/             one-page report
-sprinkles/            Edgar's add-ons, one folder each
-tests/
-```
-
-Keep maths (frustum, lux, pixel size) in pure functions with no DOM or three.js scene access, so it can be tested in Node.
-
-## Sprinkles (extension points)
-
-A sprinkle is a folder in `sprinkles/` with an `index.js` that exports:
-
-```js
-export default {
-  id: 'my-sprinkle',
-  name: 'My sprinkle',
-  setup(app) {
-    // app.state        read / update project, subscribe to changes
-    // app.scene        add objects to the 3D view
-    // app.ui.addPanel({ id, title, render })
-    // app.analysis.register({ id, label, compute(surface, projectors) })
-    // app.report.addSection({ id, render })
-  },
-};
-```
-
-- Sprinkles are listed in `sprinkles/index.js`; removing a line disables one.
-- Core code never imports from `sprinkles/`.
-- A sprinkle that stores data keeps it under `project.sprinkles[id]` in the project file, so unknown sprinkles don't break loading.
-
-## Project file
-
-- JSON, with a top-level `"schemaVersion"`. Bump it on any breaking change and add a migration in `project-io.js`.
-- Imported models are embedded (base64) or referenced by relative path; say which in the file.
-- Opening an older file must keep working.
-
-## Maths conventions
-
-- Throw ratio = throw distance / image width.
-- Lens shift is a % of image height (V) or width (H), measured from the lens axis.
-- Lux estimate = (lumens × optional efficiency factor) / lit area in m², adjusted for incidence angle. Surface gain and ambient light are out of scope unless Edgar asks.
-- Pixel size = projected pixel footprint on the surface, in mm.
+`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js`. `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines) and `report.addSection`. Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
 
 ## Checks before handing work back
 
-- Open the app, load a sample scene, add two projectors, confirm coverage, overlap and both heatmaps draw.
-- Save, reload, reopen: the scene matches.
-- Export the report and check it fits one page.
-- Run `node tests/` for the maths checks.
+- `npm test`, `npm run build`, `npm run e2e` (WebKit needs a local Playwright WebKit install).
+- Walk the changed screens in a browser and look at screenshots.
+- Tick the matching lines of `docs/checklists/phase-1.md`.
