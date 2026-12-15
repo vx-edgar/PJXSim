@@ -13,6 +13,7 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
+import { sizeToUp } from './core/axes';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
@@ -305,7 +306,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           if (vp.scaleRef.value === 'off') vp.scaleRef.value = 'all'; // a person, cube and car beside it show if the units are right
           vp.frame(surfaces.map((s) => s.id));
           const size = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3());
-          toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}: ${size.toArray().map((v) => v.toFixed(2)).join(' × ')} m read as ${m.surfaceModel.units}. `
+          toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}: ${sizeToUp(size.toArray() as Vec3).map((v) => v.toFixed(2)).join(' × ')} m (W × D × H) read as ${m.surfaceModel.units}. `
             + 'Compare it with the person, cube and car beside it; if the size is wrong, change File units in the inspector.', 9000);
         } catch (err) { toast((err as Error).message, 8000); }
         finally { busy(); }

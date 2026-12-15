@@ -108,3 +108,23 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Project → Defaults…, change the snap steps. Start a new project. Expect them used.
 - Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or smooth).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
+
+## Round 3 (Edgar's list)
+- Look at any position field. Expect Z to be height (Z up, like Mapping Matter); the vertical handle is blue, the depth handle green. Older project files open unchanged.
+- Click a group or an imported model. Expect a highlight box round all of it.
+- Make a change, refresh the page, press ⌘Z. Expect the change undone (undo survives a refresh).
+- Arrow Up/Down in a number field. Expect steps of 1; Shift 10, Ctrl / Cmd 0.1.
+- Add a surface, projector, seat or anchor. Expect it at 0, 0, 0. Inspector → Duplicate 1 m along ±X / ±Y / ±Z.
+- Bottom bar → World / Object. Expect the handles to follow world axes or the object's own.
+- Measure tool (M) → choose Snap to (corners, object edges, image edges) and the second point direction (Free, X, Y, Z). Expect a coloured dot telling which snap is active; measurements land in a "Measurements" folder with a gizmo, note, text size and text override.
+- Scene list: drag rows before / after / into folders, open and close folders, the eye on every row, filter by type or by folder, Ctrl / Cmd and Shift multiselect (also in the view).
+- Toolbar → Symmetry. Expect a picker with X / Y / Z pictures; the plane starts at 0, 0, 0 on X and also mirrors anchors with their contents.
+- Select a projector. Expect a "+" where its image centre hits a surface; Lock aim keeps it pointing there when you move it.
+- Hover an image edge of the selected projector. Expect a resize cursor; drag to change the throw. A library lens turns the edge orange at its limit; "Custom lens" has no limits and lists library lenses that fit.
+- Test pattern → Grid: change cells, line width, colours, circle, cross; show projector ID, logo, border colour and width; Image uploads your own pattern.
+- Trackpad: two fingers pan, pinch zooms. A mouse wheel still zooms.
+- View cube top right: click a face for that flat view, drag to turn, ISO, 3D returns to where you were. From a seat: W A S D look around; Saved views keeps seat views.
+- Any element or symmetry / array → Make component. An anchor stays an anchor.
+- Tool strip under the title: File, Add, Organise, Copies. Drag the inner edge of the left or right pane to resize (double-click resets).
+- Library floats over the view: drag its title, resize from the corner, collapse, close and reopen from the tool strip. Surfaces tab adds shapes and ready-made walls, curved screen, dome, room and building.
+- Import a model → choose File units (mm, cm, m, inch, ft) and the size reference (person, box, car, all).

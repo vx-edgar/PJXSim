@@ -156,11 +156,15 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   expect(r.car).toBeCloseTo(4.5, 3);
   expect(r.beside).toBe(true);
   expect(r.floor).toBeCloseTo(0, 3);
-  await page.locator('.inspector').getByLabel('File units').selectOption('m');
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'File units' }).getByRole('radio', { name: 'm', exact: true }).click();
   await expect(size).toHaveText('2000.00 × 500.00 × 1000.00 m');
   await page.getByRole('button', { name: /^Scale:/ }).click();
   await page.getByRole('menuitem', { name: /Car 4\.5 m/ }).click();
   expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, false, true]);
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'Size reference' }).getByRole('radio', { name: 'Person' }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([true, false, false]);
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'File units' }).getByRole('radio', { name: 'inch' }).click();
+  await expect(size).toHaveText('50.80 × 12.70 × 25.40 m');
 });
 
 test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplicate goes 1 m along the chosen axis', async ({ page }) => {

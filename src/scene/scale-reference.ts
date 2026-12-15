@@ -36,11 +36,23 @@ export function person() {
 export function cube() {
   return tagged(new THREE.Group().add(solid(new THREE.BoxGeometry(1, 1, 1), 0, 0.5, 0)), '1 m cube', 1);
 }
-export function car() { // a mid-size car, side on along X: 4.5 × 1.8 × 1.45 m
+export function car() { // a mid-size hatchback, nose towards +X: 4.5 m long, 1.8 m wide, 1.45 m tall
   const g = new THREE.Group();
-  g.add(solid(new THREE.BoxGeometry(4.5, 0.7, 1.8), 0, 0.6, 0));
-  g.add(solid(new THREE.BoxGeometry(2.4, 0.5, 1.6), -0.2, 1.2, 0));
-  for (const x of [-1.45, 1.45]) for (const z of [-0.8, 0.8]) g.add(solid(new THREE.CylinderGeometry(0.33, 0.33, 0.22, 18).rotateX(Math.PI / 2), x, 0.33, z));
+  // side profile: bumpers, bonnet, windscreen, roof, rear window, boot
+  const p = [[-2.25, 0.22], [2.18, 0.22], [2.25, 0.42], [2.22, 0.72], [1.0, 0.92], [0.3, 1.38], [-1.25, 1.40], [-1.95, 1.02], [-2.22, 0.98], [-2.27, 0.5]];
+  const shape = new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
+  const body = new THREE.ExtrudeGeometry(shape, { depth: 1.7, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.05, bevelSegments: 1 });
+  body.translate(0, 0, -0.85);
+  body.computeBoundingBox(); // exactly 4.5 m long, bevel included
+  const bb = body.boundingBox!; body.translate(-(bb.min.x + bb.max.x) / 2, 0, 0); body.scale(4.5 / (bb.max.x - bb.min.x), 1, 1);
+  g.add(solid(body, 0, 0, 0));
+  // side windows as a lighter band on each flank
+  const win = new THREE.Shape([[0.95, 0.98], [0.33, 1.36], [-1.2, 1.38], [-1.8, 1.02]].map(([x, y]) => new THREE.Vector2(x, y)));
+  for (const z of [-0.91, 0.91]) { const w = new THREE.ShapeGeometry(win); w.translate(0, 0, z); g.add(new THREE.LineSegments(new THREE.EdgesGeometry(w), edge)); }
+  for (const x of [-1.4, 1.38]) for (const z of [-0.8, 0.8]) {
+    g.add(solid(new THREE.CylinderGeometry(0.33, 0.33, 0.24, 22).rotateX(Math.PI / 2), x, 0.33, z)); // tyre
+    g.add(solid(new THREE.CylinderGeometry(0.17, 0.17, 0.26, 14).rotateX(Math.PI / 2), x, 0.33, z)); // wheel rim
+  }
   return tagged(g, 'Car 4.5 m', 1.45);
 }
 

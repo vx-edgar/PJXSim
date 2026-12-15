@@ -388,10 +388,15 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
     }));
     return () => { live = false; };
   }, [s.id, units, up, s.params]);
-  const on = app.vp.scaleRef.value !== 'off';
-  return <div class="f"><span>Size (W × H × D)</span>
-    <div class="actions wrap"><strong>{size || '…'}</strong>
-      <button class="btn small" aria-pressed={on} onClick={() => { app.vp.scaleRef.value = on ? 'off' : 'all'; }}>{on ? 'Hide' : 'Show'} person, cube and car</button></div></div>;
+  const ref = app.vp.scaleRef.value;
+  return <>
+    <div class="f"><span>Size (W × D × H)</span><strong>{size || '…'}</strong></div>
+    <div class="f"><span>Size reference beside it</span>
+      <div class="seg" role="radiogroup" aria-label="Size reference">
+        {([['off', 'None'], ['person', 'Person'], ['cube', 'Box'], ['car', 'Car'], ['all', 'All']] as const).map(([k, n]) =>
+          <button key={k} role="radio" aria-checked={ref === k} class={ref === k ? 'on' : ''} onClick={() => { app.vp.scaleRef.value = k; }}>{n}</button>)}
+      </div></div>
+  </>;
 }
 
 function SurfaceFields({ s }: { s: Surface }) {
@@ -403,13 +408,13 @@ function SurfaceFields({ s }: { s: Surface }) {
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       {s.model && <>
         <p class="muted small">{project.assets[s.model.assetId]?.fileName}{s.model.part ? ` · ${s.model.part}` : ''}</p>
+        <div class="f"><span>File units (scales the model)</span>
+          <div class="seg" role="radiogroup" aria-label="File units">
+            {([['mm', 'mm'], ['cm', 'cm'], ['m', 'm'], ['in', 'inch'], ['ft', 'ft']] as [Units, string][]).map(([u, n]) => <button key={u} role="radio" aria-checked={s.model!.units === u} class={s.model!.units === u ? 'on' : ''}
+              onClick={() => { const asset = s.model!.assetId; app.store.commit('Change units', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.units = u; }); }}>{n}</button>)}
+          </div></div>
         <div class="xyz">
-          <label class="f"><span>File units</span>
-            <select class="field" value={s.model.units} onChange={(e) => {
-              const units = e.currentTarget.value as Units, asset = s.model!.assetId;
-              app.store.commit('Change units', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.units = units; });
-            }}>{(['mm', 'cm', 'm', 'in', 'ft'] as Units[]).map((u) => <option key={u}>{u}</option>)}</select></label>
-          <label class="f"><span>Up axis</span>
+          <label class="f"><span>Up axis in the file</span>
             <select class="field" value={s.model.upAxis} onChange={(e) => {
               const up = e.currentTarget.value as 'y' | 'z', asset = s.model!.assetId;
               app.store.commit('Change up axis', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.upAxis = up; });
