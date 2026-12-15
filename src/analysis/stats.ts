@@ -91,3 +91,16 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     lit,
   };
 }
+
+// Auto legend range: the lit values between the darkest and brightest 2 % of the area, widened to round numbers.
+export function fitRange(values: { v: number; area: number }[]): [number, number] | null {
+  const vs = values.filter((x) => Number.isFinite(x.v) && x.area > 0).sort((a, b) => a.v - b.v);
+  const total = vs.reduce((a, x) => a + x.area, 0);
+  if (!total) return null;
+  const at = (q: number) => { let c = 0; for (const x of vs) { c += x.area; if (c >= q * total) return x.v; } return vs[vs.length - 1].v; };
+  let lo = at(0.02), hi = at(0.98);
+  if (hi - lo < 1e-9) { lo = lo * 0.9; hi = hi * 1.1 || 1; }
+  const step = 10 ** Math.floor(Math.log10(hi - lo)) / 2;
+  const r = (v: number) => +v.toPrecision(6);
+  return [r(Math.max(0, Math.floor(lo / step) * step)), r(Math.ceil(hi / step) * step)];
+}

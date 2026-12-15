@@ -1,5 +1,9 @@
 // View preferences from the Settings page (kept in this browser, not in the project).
 import { signal } from '@preact/signals';
 
-export const showBeams = signal(true);
-export const measureColor = signal('#ffd166'); // dimensions with no colour of their own // off: only the selected projector's beam lines are drawn
+export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn
+// Auto legend range, fitted to the lit surfaces by the legend (not saved: it follows the scene)
+export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, number]>>>({});
+export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean }, key: 'pixels' | 'brightness') =>
+  (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
+export const measureColor = signal('#ffd166'); // dimensions with no colour of their own

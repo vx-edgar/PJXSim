@@ -6,6 +6,7 @@ import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { createOcclusionTester } from '../analysis/shadowmaps';
+import { litSamples } from '../analysis/lit-samples';
 
 function samplesFor(ids: string[]): Sample[] {
   const out: Sample[] = [];
@@ -26,6 +27,13 @@ export function computeStats(ids?: string[]): { stats: SurfaceStats; scope: stri
   const projectors = app.actions.activeProjectors();
   const occluded = createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
   const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
+  // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
+  const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
+  const lit = litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
+  const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
+    ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
+    : { min: 0, avg: 0, max: 0 };
+  Object.assign(stats, { lit, lux: span('lux'), pixelMm: span('pix') });
   const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
   return { stats, scope };
 }

@@ -5,12 +5,19 @@ import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux } from '../model/photometry';
 import { computeStats } from './StatsPanel';
+import { autoFit, rangeFor } from '../core/view-prefs';
+import { fitRange } from '../analysis/stats';
 
 export function Legend() {
   const { store } = app;
   const s = store.project.value.settings;
   const [stats, setStats] = useState<SurfaceStats | null>(null);
   const ramped = s.mode === 'pixels' || s.mode === 'brightness';
+  useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
+    if (!stats || !ramped) return;
+    const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
+    if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
+  }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
     if (!ramped) return;
     const t = setTimeout(() => setStats(computeStats(store.project.value.surfaces.length ? undefined : [])?.stats ?? null), 350);
@@ -33,13 +40,15 @@ export function Legend() {
       {!store.project.value.seats.length && <span class="warn-inline">Add a seat first</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
-  const [lo, hi] = s.ranges[key];
-  const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [...d.ranges[key]] as [number, number]; r[i] = v; d.ranges[key] = r; });
+  const auto = s.autoRange !== false;
+  const [lo, hi] = rangeFor(s, key);
+  // typing a value takes over from Auto, starting from the range on show
+  const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [lo, hi] as [number, number]; r[i] = v; d.ranges[key] = r; d.autoRange = false; });
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const steps = s.steps ?? 8;
   const label = (v: number) => (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
-  const value = (x: { lux: number; pix: number }) => (pix ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux);
+  const value = (x: { lux: number; pix: number }) => valueOf(s, key, x);
   const shares = stats && steps ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : null;
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const bands = Array.from({ length: steps }, (_, i) => i).reverse();
@@ -80,13 +89,19 @@ export function Legend() {
         <label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
-          const vs = stats.lit.map(value), a = Math.min(...vs), b = Math.max(...vs), r = (v: number) => +v.toPrecision(3);
-          commit('Fit range', (d) => { d.ranges[key] = [r(a), r(b > a ? b : a + 1)]; });
+          const vs = stats.lit.map(value), a = vs.reduce((m, x) => Math.min(m, x), Infinity), b = vs.reduce((m, x) => Math.max(m, x), 0), r = (v: number) => +v.toPrecision(3);
+          commit('Fit range', (d) => { d.ranges[key] = [r(a), r(b > a ? b : a + 1)]; d.autoRange = false; });
         }}>Fit</button>}
+        <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button>
         <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
       </div>
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );
+}
+
+// a lit sample in the legend's unit
+function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
+  return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux;
 }

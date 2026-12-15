@@ -8,7 +8,7 @@ import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { aspect } from '../model/projector';
 import { toUp } from '../core/axes';
-import { bandShares, type SurfaceStats } from '../analysis/stats';
+import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
 import { toast } from '../actions';
@@ -40,9 +40,9 @@ function standardViews(): Omit<SavedView, 'id'>[] {
 // Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
 function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStats | undefined) {
   const s = p.settings, pix = mode === 'pixels', steps = s.steps || 8;
-  const [lo, hi] = s.ranges[mode];
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const value = (x: { lux: number; pix: number }) => (pix ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux);
+  const [lo, hi] = (s.autoRange !== false && stats && fitRange(stats.lit.map((x) => ({ v: value(x), area: x.area })))) || s.ranges[mode];
   const shares = stats ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : new Array(steps).fill(0);
   const lab = (v: number) => (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;

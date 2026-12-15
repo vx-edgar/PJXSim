@@ -1,6 +1,6 @@
-import { test, expect } from 'vitest';
+import { test, expect, describe, it } from 'vitest';
 import * as THREE from 'three';
-import { sampleSurface, surfaceStats } from '../src/analysis/stats';
+import { sampleSurface, surfaceStats, fitRange } from '../src/analysis/stats';
 import { createProjector } from '../src/model/projector';
 import { near } from './helpers';
 
@@ -63,4 +63,17 @@ test('band shares: area per equal band, out-of-range values in the end bands', a
   const v = [{ v: -5, area: 1 }, { v: 10, area: 1 }, { v: 55, area: 2 }, { v: 99, area: 1 }, { v: 500, area: 5 }];
   expect(bandShares(v, 0, 100, 4)).toEqual([20, 0, 20, 60]);
   expect(bandShares([], 0, 1, 3)).toEqual([0, 0, 0]);
+});
+
+describe('fitRange (Auto legend range)', () => {
+  it('spans the lit values, ignoring the brightest and darkest 2 % of the area, on round numbers', () => {
+    const vs = Array.from({ length: 100 }, (_, i) => ({ v: 200 + i, area: 1 }));
+    vs.push({ v: 5000, area: 1 }); // one hot spot does not stretch the scale
+    expect(fitRange(vs)).toEqual([200, 300]);
+  });
+  it('gives a usable span when everything has one value', () => {
+    const [lo, hi] = fitRange([{ v: 120, area: 1 }])!;
+    expect(lo).toBeLessThan(120); expect(hi).toBeGreaterThan(120);
+  });
+  it('is null with nothing lit', () => { expect(fitRange([])).toBeNull(); });
 });

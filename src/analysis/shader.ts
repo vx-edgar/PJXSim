@@ -2,6 +2,7 @@
 // Per-point maths mirrors src/model/photometry.ts (luxAt, pixelSizeAt, acuityAt): keep them in step.
 // Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
 import * as THREE from 'three';
+import { rangeFor } from '../core/view-prefs';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
@@ -153,7 +154,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uMode.value = MODE_INDEX[s.mode];
   u.uPixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
   u.uBrightUnit.value = s.brightnessUnit === 'nits' ? 1 : 0;
-  const range = s.mode === 'pixels' ? s.ranges.pixels : s.ranges.brightness;
+  const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
   u.uSteps.value = s.steps ?? 8;
