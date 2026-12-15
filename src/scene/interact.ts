@@ -14,7 +14,7 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
-import { moveNode, pickTarget, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
+import { moveNode, pickTarget, viewLayerLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 export const tool = signal<Tool>('move');
@@ -52,7 +52,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function pickId(e: PointerEvent | MouseEvent) {
     ray(e).layers.enableAll();
     const id = vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
-    return id && pickTarget(store.project.value, id); // grouped elements pick their group
+    const t = id && pickTarget(store.project.value, id); // grouped elements pick their group
+    return t && !viewLayerLocked(store.project.value, t) ? t : undefined; // a locked layer can't be clicked in the view
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
     ray(e).layers.set(SURFACE_LAYER);

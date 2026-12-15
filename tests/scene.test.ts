@@ -199,3 +199,18 @@ test('symmetry flips surfaces and models into a true mirror image (a projector i
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: [prj.id] }));
   expect('flip' in resolveScene(p).projectors[1]).toBe(false);
 });
+
+test('display layers: a hidden layer hides its elements (and what hangs from them); a locked one reports locked', async () => {
+  const { viewLayerLocked } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.viewLayers = [{ id: 'L1', name: 'Set', color: '#f00', visible: false, locked: true }];
+  const a = node({ id: 'a1', viewLayerId: 'L1' });
+  const s1 = createSurface('box', { viewLayerId: 'L1' }), s2 = createSurface('box', { parentId: 'a1' }), s3 = createSurface('box');
+  const prj = createProjector({ layerId: p.activeLayerId, viewLayerId: 'L1' });
+  p.nodes.push(a); p.surfaces.push(s1, s2, s3); p.projectors.push(prj);
+  const r = resolveScene(p);
+  expect(r.surfaces.map((x) => x.visible)).toEqual([false, false, true]);
+  expect(r.projectors).toHaveLength(0);
+  expect(viewLayerLocked(p, s1.id)).toBe(true);
+  expect(viewLayerLocked(p, s3.id)).toBe(false);
+});

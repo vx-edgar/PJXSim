@@ -8,7 +8,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import type { Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
-import { resolveScene, effectorOfCopy, descendants, ancestors } from '../model/scene';
+import { resolveScene, effectorOfCopy, descendants, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -221,7 +221,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
-    const shown = (x: { parentId?: string; visible?: boolean }) => x.visible !== false && ancestors(p, x).every((n) => n.visible);
+    const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
     for (const m of p.measurements) {
       const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, lengthUnit.value]);
       let e = measures.get(m.id);

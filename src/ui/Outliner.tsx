@@ -4,14 +4,15 @@
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
 import { useState } from 'preact/hooks';
 import { app } from './app';
-import { Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
-import { sortedChildren, isNode, isEffector, type Posed } from '../model/scene';
+import { sortedChildren, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
 const isFolder = (x: Posed) => isNode(x) || isEffector(x);
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
+const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
 const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x.a, x.b) : x.name);
 
@@ -41,6 +42,45 @@ const DRAG = 'application/x-pjx-ids';
 const dragIds = (id: string) => (app.store.selection.value.includes(id) ? app.store.selection.value : [id]);
 
 export function Outliner() {
+  const [tab, setTab] = useState<'scene' | 'layers'>('scene');
+  return (
+    <section class="panel outliner" aria-label="Scene">
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'scene'} class={tab === 'scene' ? 'on' : ''} onClick={() => setTab('scene')}>Scene</button>
+        <button role="tab" aria-selected={tab === 'layers'} class={tab === 'layers' ? 'on' : ''} onClick={() => setTab('layers')}>Layers</button>
+      </div>
+      {tab === 'scene' ? <SceneList /> : <LayerList />}
+    </section>
+  );
+}
+
+// Display layers: add, rename, colour, hide, lock; click a layer's count to select what is on it.
+function LayerList() {
+  const { store, actions, refreshHandles } = app;
+  const p = store.project.value;
+  const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
+  const on = (id?: string) => all.filter((x) => ((x as { viewLayerId?: string }).viewLayerId ?? undefined) === id);
+  const pick = (id?: string) => { actions.select(on(id).map((x) => x.id)); refreshHandles(); };
+  return <>
+    <ul class="scroll layers" aria-label="Layers">
+      <li class="row layer-row"><span class="dot" style="background: var(--muted)" /><span class="row-name">Default</span>
+        <button class="btn ghost small" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
+      {(p.viewLayers ?? []).map((l) => (
+        <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'}`}>
+          <input type="color" class="dot" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} />
+          <input class="field row-name" aria-label="Layer name" value={l.name} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
+          <button class="btn ghost small" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
+          <button class="btn icon ghost" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
+          <button class="btn icon ghost" aria-label={`${l.visible ? 'Hide' : 'Show'} ${l.name}`} onClick={() => actions.editViewLayer(l.id, { visible: !l.visible })}>{l.visible ? <IconEye /> : <IconEyeOff />}</button>
+          <button class="btn icon ghost" aria-label={`Delete ${l.name}`} title="Delete (its elements go to Default)" onClick={() => actions.deleteViewLayer(l.id)}><IconTrash /></button>
+        </li>))}
+    </ul>
+    <div class="actions"><button class="btn" onClick={() => actions.addViewLayer()}><IconPlus />Add layer</button></div>
+    <p class="muted small pad">Assign a layer from the dot on each row of the Scene tab. Hidden layers give no light; locked layers can't be clicked in the view.</p>
+  </>;
+}
+
+function SceneList() {
   const { store, actions, refreshHandles } = app;
   const p = store.project.value;
   const [q, setQ] = useState('');
@@ -86,8 +126,8 @@ export function Outliner() {
 
   const folders = [...p.nodes, ...p.effectors];
   return (
-    <section class="panel outliner" aria-label="Scene">
-      <h3>Scene <span class="count">{rows.length}</span></h3>
+    <>
+      <h3 class="sr-only">Scene <span class="count">{rows.length}</span></h3>
       <input class="field filter" type="search" placeholder="Filter by name" aria-label="Filter the scene list" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
       <div class="filter-row">
         <select class="field" aria-label="Show only this type" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
@@ -103,7 +143,7 @@ export function Outliner() {
           const dz = drop?.id === x.id ? drop.where : null;
           return (
             <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
-              class={`row ${on ? 'on' : ''} ${isOff(x) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
+              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
               onDragLeave={() => setDrop(null)}
@@ -113,12 +153,24 @@ export function Outliner() {
                 {icon(x)}<span class="row-name">{nameOf(x)}</span>
               </button>
               {extra(x)}
+              <LayerDot x={x} />
               <button class="btn icon ghost" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li>
           );
         })}
         {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Add a surface, import a model or pick a projector in the library.'}</li>}
       </ul>
-    </section>
+    </>
   );
+}
+
+// The row's layer: a coloured dot over a native picker; applies to the whole selection when the row is selected.
+function LayerDot({ x }: { x: Posed }) {
+  const p = app.store.project.value, l = layerOf(p, x);
+  const ids = app.store.selection.value.includes(x.id) ? app.store.selection.value : [x.id];
+  return <label class="layer-dot" title={`Layer: ${l?.name ?? 'Default'}`}>
+    <span class="dot" style={`background: ${l?.color ?? 'var(--muted)'}`} />
+    <select aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+      <option value="">Default</option>{(p.viewLayers ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+    </select></label>;
 }

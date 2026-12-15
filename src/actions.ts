@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3 } from './model/types';
+import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
@@ -49,6 +49,7 @@ export function pickFiles(accept: string, multiple = false): Promise<File[]> {
 
 // The model just imported, waiting for its units to be confirmed against the size references.
 export const importCheck = signal<{ assetId: string; fileName: string; ids: string[] } | null>(null);
+const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
 export const IMPORT_ACCEPT = MODEL_EXTENSIONS.join(',');
 export const OPEN_ACCEPT = '.json,.pjx';
 
@@ -152,6 +153,22 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(on ? 'Switch off' : 'Switch on', (d) => {
         for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
       });
+    },
+    // ---- display layers (Layers tab) ----
+    addViewLayer() {
+      const id = newId('vl');
+      commit('Add layer', (d) => { const n = (d.viewLayers ??= []).length; d.viewLayers.push({ id, name: `Layer ${n + 1}`, color: PALETTE[(n + 3) % PALETTE.length], visible: true, locked: false }); });
+      return id;
+    },
+    editViewLayer(id: string, patch: Partial<Omit<ViewLayer, 'id'>>) {
+      commit(patch.name != null ? 'Rename layer' : patch.visible != null ? (patch.visible ? 'Show layer' : 'Hide layer') : patch.locked != null ? (patch.locked ? 'Lock layer' : 'Unlock layer') : 'Layer colour',
+        (d) => { const l = d.viewLayers?.find((x) => x.id === id); if (l) Object.assign(l, patch); });
+    },
+    deleteViewLayer(id: string) { // its elements go back to Default
+      commit('Delete layer', (d) => { d.viewLayers = d.viewLayers?.filter((x) => x.id !== id); for (const x of everyPosed(d)) if (x.viewLayerId === id) delete x.viewLayerId; });
+    },
+    setViewLayerOf(ids: string[], layerId: string | undefined) {
+      commit('Assign layer', (d) => { for (const x of everyPosed(d)) if (ids.includes(x.id)) { if (layerId) x.viewLayerId = layerId; else delete x.viewLayerId; } });
     },
     setLayerOf(ids: string[], layerId: string | undefined) {
       commit('Move to layer', (d) => {

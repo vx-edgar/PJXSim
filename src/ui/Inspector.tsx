@@ -70,9 +70,14 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
   return (
     <Group title="Placement">
       <div class="xyz two">
-        {layers && <label class="f"><span>Layer</span>
-          <select class="field" value={layerId ?? ''} onChange={(e) => actions.setLayerOf(ids, e.currentTarget.value || undefined)}>
-            <option value="">Every layer</option>
+        <label class="f"><span>Layer</span>
+          <select class="field" aria-label="Layer" value={(findPosed(p, ids[0]) as { viewLayerId?: string } | undefined)?.viewLayerId ?? ''} onChange={(e) => actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+            <option value="">Default</option>
+            {(p.viewLayers ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+          </select></label>
+        {layers && <label class="f"><span>Option</span>
+          <select class="field" aria-label="Option" value={layerId ?? ''} onChange={(e) => actions.setLayerOf(ids, e.currentTarget.value || undefined)}>
+            <option value="">Every option</option>
             {p.layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>}
         <label class="f"><span>Child of</span>

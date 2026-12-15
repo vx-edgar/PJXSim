@@ -129,13 +129,18 @@ export function effectorCopies(p: Project, e: Effector): Element[] {
   return out;
 }
 
+// ---- display layers (the Layers tab); no viewLayerId = the Default layer, always shown and unlocked ----
+const viewLayerOf = (p: Project, x: { viewLayerId?: string }) => (x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
+export const viewLayerOn = (p: Project, x: { viewLayerId?: string }) => viewLayerOf(p, x)?.visible !== false;
+export const viewLayerLocked = (p: Project, id: string) => { const x = findPosed(p, id); return !!x && !!viewLayerOf(p, x)?.locked; };
+
 // ---- the resolved scene ----
 export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; }
 const cache = new WeakMap<Project, ResolvedScene>();
 export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
   if (hit) return hit;
-  const nodeOn = (x: { parentId?: string }) => ancestors(p, x).every((n) => n.visible);
+  const nodeOn = (x: { parentId?: string; viewLayerId?: string }) => viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
   const onLayer = (x: { layerId?: string }) => !x.layerId || x.layerId === p.activeLayerId;
   const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
   const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i) && onLayer(i)).flatMap((i) => instanceCopies(p, i, effCopies))];

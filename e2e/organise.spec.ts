@@ -25,14 +25,14 @@ test('filter the scene list, switch elements on and off', async ({ page }) => {
   expect(await lit(page)).toContain('PJ 1');
 });
 
-test('put a surface on one layer only', async ({ page }) => {
+test('put a surface on one design option only', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'Screen wall').locator('.row-main').click();
   await page.getByRole('button', { name: /Option:/ }).click();
   await page.getByRole('menuitem', { name: 'New empty option' }).click(); // now on Option B
   await row(page, 'Screen wall').locator('.row-main').click();
   const layerB = (await P(page)).activeLayerId;
-  await page.locator('.inspector').getByLabel('Layer').selectOption(layerB);
+  await page.locator('.inspector').getByLabel('Option', { exact: true }).selectOption(layerB);
   await page.getByRole('button', { name: /Option:/ }).click();
   await page.getByRole('menuitem', { name: /Option A/ }).click();
   await expect(page.locator('.outliner')).not.toContainText('Screen wall');
@@ -522,4 +522,30 @@ test('the aim "+" highlights on hover, drags to re-aim, and clicks open a pop-ou
   await expect.poll(async () => (await pj()).aimLock[1]).toBeCloseTo(1.5, 3); // Z up = data y
   await pop.getByRole('button', { name: 'Locked' }).click();
   await expect.poll(async () => (await pj()).aimLock).toBeUndefined();
+});
+
+test('layers: add, assign from the list, hide (no light), lock (no click in the view); options stay top right', async ({ page }) => {
+  await freshPreset(page);
+  await expect(page.getByRole('button', { name: /Option:/ })).toBeVisible();
+  await page.getByRole('tab', { name: 'Layers' }).click();
+  await page.getByRole('button', { name: 'Add layer' }).click();
+  await page.getByLabel('Layer name').fill('Screens'); await page.getByLabel('Layer name').press('Enter');
+  await page.getByRole('tab', { name: 'Scene' }).click();
+  await page.getByLabel('Layer of Screen wall').selectOption({ label: 'Screens' });
+  const wall = () => P(page).then((p) => p.surfaces.find((s: any) => s.name === 'Screen wall'));
+  expect((await wall()).viewLayerId).toBeTruthy();
+  // lock: a click on the wall in the view selects nothing
+  await page.getByRole('tab', { name: 'Layers' }).click();
+  await page.getByRole('button', { name: 'Lock Screens' }).click();
+  await page.evaluate(() => (window as any).__pjx.app.actions.select([]));
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value)).toEqual([]);
+  // hide: the wall is gone from the view and the analysis
+  await page.getByRole('button', { name: 'Hide Screens' }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.surfaceRoots().length)).toBe(0);
+  // the count selects what is on the layer
+  await page.getByRole('button', { name: 'Show Screens' }).click();
+  await page.locator('.layer-row').filter({ has: page.getByLabel('Layer name') }).getByRole('button', { name: '1' }).click();
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
 });
