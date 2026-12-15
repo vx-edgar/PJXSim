@@ -11,7 +11,7 @@ import { toUp } from '../core/axes';
 import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
-import { toast } from '../actions';
+import { toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -161,7 +161,16 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 </body></html>`;
 }
 
-export function openReport(opts?: ReportOptions) {
+export async function openReport(opts?: ReportOptions) {
+  if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
+    const close = toast('Making the report…', 0);
+    try {
+      const { invoke } = await import('@tauri-apps/api/core');
+      await invoke('open_report', { name: app.store.project.value.name, html: reportHtml(opts) });
+    } catch (e) { toast(`Could not open the report: ${e}`); }
+    finally { close(); }
+    return;
+  }
   const w = window.open('', '_blank');
   if (!w) return toast('The browser blocked the report tab: allow pop-ups for this page and try again');
   const close = toast('Making the report…', 0);

@@ -19,6 +19,8 @@ Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy
 
 TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. Builds to a static `dist/` (no backend, works offline). Sprinkles stay plain JS in `public/sprinkles/`, loaded at runtime.
 
+Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
+
 ## Architecture
 
 - One project object (plain JSON) in `src/store/store.ts`. **Every edit goes through `store.commit(label, recipe, {merge})`**: that gives undo / redo and autosave. A `merge` key folds a drag or slider into one undo step.

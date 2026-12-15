@@ -31,7 +31,17 @@ const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ..
 
 let clipboard: Clip | null = null;
 
-export function download(name: string, text: string, type = 'application/json') {
+// Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
+export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
+
+export async function download(name: string, text: string, type = 'application/json') {
+  if (isDesktop) {
+    const [{ save }, { writeTextFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const ext = name.slice(name.lastIndexOf('.') + 1);
+    const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (path) await writeTextFile(path, text).catch((e) => toast(`Could not save: ${e}`));
+    return;
+  }
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
