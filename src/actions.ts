@@ -14,10 +14,13 @@ import { newId } from './core/ids';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
 let toastId = 0;
+// ms 0 keeps the toast until the returned function is called.
 export function toast(text: string, ms = 4000) {
   const id = toastId++;
   toasts.value = [...toasts.value, { id, text }];
-  setTimeout(() => { toasts.value = toasts.value.filter((t) => t.id !== id); }, ms);
+  const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
+  if (ms > 0) setTimeout(close, ms);
+  return close;
 }
 
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements];
@@ -41,7 +44,7 @@ export function pickFiles(accept: string, multiple = false): Promise<File[]> {
 export const IMPORT_ACCEPT = MODEL_EXTENSIONS.join(',');
 export const OPEN_ACCEPT = '.json,.pjx';
 
-export function createActions(store: Store, vp: Viewport) {
+export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
   const commit = store.commit;
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
@@ -127,8 +130,11 @@ export function createActions(store: Store, vp: Viewport) {
       for (const file of files) {
         const ext = extensionOf(file.name);
         if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
-        toast(`Importing ${file.name}…`, 2500);
+        const mb = file.size / 1e6;
+        const busy = toast(`Importing ${file.name}${mb > 100 ? ` (${mb.toFixed(0)} MB: this can take a while and use a lot of memory)` : ''}…`, 0);
         try {
+          await saveNow(); // a crash on a huge file must not lose the last edits
+          await new Promise((r) => setTimeout(r, 30)); // let the toast paint before parsing blocks the page
           const m = await loadModelFile(file);
           const holder = new THREE.Group();
           holder.scale.setScalar(unitScale(m.surfaceModel.units));
@@ -144,6 +150,7 @@ export function createActions(store: Store, vp: Viewport) {
           setTimeout(() => vp.frame(), 50);
           toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}`);
         } catch (err) { toast((err as Error).message, 8000); }
+        finally { busy(); }
       }
     },
     async openProjectFile(file: File) {

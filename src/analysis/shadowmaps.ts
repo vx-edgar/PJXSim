@@ -27,13 +27,14 @@ export function placeCamera(camera: THREE.PerspectiveCamera, p: Projector, near 
 }
 
 export function createShadowMaps() {
+  let type: THREE.TextureDataType = THREE.FloatType;
   let target = makeTarget(4);
   const camera = new THREE.PerspectiveCamera();
   camera.layers.set(SURFACE_LAYER);
   const clear = new THREE.Color();
 
   function makeTarget(depth: number) {
-    const t = new THREE.WebGLArrayRenderTarget(SIZE, SIZE, depth, { type: THREE.FloatType, format: THREE.RedFormat, depthBuffer: true });
+    const t = new THREE.WebGLArrayRenderTarget(SIZE, SIZE, depth, { type, format: THREE.RedFormat, depthBuffer: true });
     t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter;
     return t;
   }
@@ -42,6 +43,10 @@ export function createShadowMaps() {
     get texture() { return target.texture; },
     // Redraw all layers, or only the projector named in `only` (used while dragging).
     render(renderer: THREE.WebGLRenderer, scene: THREE.Scene, projectors: Projector[], only?: string) {
+      if (type === THREE.FloatType && !renderer.extensions.has('EXT_color_buffer_float')) {
+        type = THREE.HalfFloatType; // some GPUs can't draw into 32-bit float textures; 16-bit is enough for distances
+        target.dispose(); target = makeTarget(target.depth); only = undefined;
+      }
       if (projectors.length > target.depth) {
         target.dispose();
         target = makeTarget(Math.max(projectors.length, target.depth * 2));
@@ -72,7 +77,8 @@ export function createShadowMaps() {
 // CPU-side shadow test for the stats panel and report: each projector's distance map rendered small and read back,
 // so a check costs one lookup instead of a ray through every triangle (which takes minutes on a 200k-triangle model).
 export function createOcclusionTester(renderer: THREE.WebGLRenderer, scene: THREE.Scene, projectors: Projector[], size = 256) {
-  const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: true });
+  const full = renderer.extensions.has('EXT_color_buffer_float');
+  const rt = new THREE.WebGLRenderTarget(size, size, { type: full ? THREE.FloatType : THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true });
   const camera = new THREE.PerspectiveCamera();
   camera.layers.set(SURFACE_LAYER);
   const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
@@ -84,16 +90,17 @@ export function createOcclusionTester(renderer: THREE.WebGLRenderer, scene: THRE
     placeCamera(camera, p);
     distanceMaterial.uniforms.uLens.value.fromArray(p.position);
     renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
-    const data = new Float32Array(size * size * 4);
-    renderer.readRenderTargetPixels(rt, 0, 0, size, size, data);
-    maps.set(p.position.join(), { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), data });
+    let data = new Float32Array(size * size * 4);
+    if (full) renderer.readRenderTargetPixels(rt, 0, 0, size, size, data);
+    else { const half = new Uint16Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, half); data = Float32Array.from(half, THREE.DataUtils.fromHalfFloat); }
+    maps.set(p.id, { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), data });
   }
   scene.overrideMaterial = prevOverride; scene.background = prevBackground;
   renderer.setRenderTarget(prevTarget); renderer.setClearColor(clear, prevAlpha);
   rt.dispose();
   const v = new THREE.Vector3();
-  return (lens: [number, number, number], point: [number, number, number]) => {
-    const e = maps.get(lens.join());
+  return (p: Projector, point: [number, number, number]) => {
+    const e = maps.get(p.id), lens = p.position;
     if (!e) return false;
     v.fromArray(point).applyMatrix4(e.m);
     if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return false;

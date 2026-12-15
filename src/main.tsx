@@ -21,9 +21,9 @@ async function boot() {
   host.className = 'viewport-host';
   document.body.appendChild(host); // measured once it moves into the layout
   const vp = createViewport(host, store, (msg) => toast(msg, 8000));
-  const actions = createActions(store, vp);
+  const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000));
+  const actions = createActions(store, vp, autosave.flush);
   const interaction = createInteraction(store, vp, actions);
-  const autosave = startAutosave(store, () => vp.thumbnail());
   setApp({ store, vp, actions, refreshHandles: interaction.refresh, flushAutosave: autosave.flush });
   // Keep transform handles on the selection after undo / redo / delete.
   effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });

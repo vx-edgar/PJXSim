@@ -21,6 +21,7 @@ export interface Store {
   selection: Signal<string[]>;
   commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string }): void;
   undo(): void; redo(): void;
+  endMerge(): void; // a drag or slide ended: the next commit is its own undo step
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
   load(p: Project): void;
   subscribe(fn: (p: Project, label: string) => void): () => void;
@@ -73,6 +74,7 @@ export function createStore(initial: Project): Store {
       past.value = []; future.value = []; lastMerge = undefined; selection.value = [];
       set(p, 'load');
     },
+    endMerge() { lastMerge = undefined; },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }

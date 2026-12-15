@@ -52,7 +52,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const helper = handles.getHelper();
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
   vp.scene.add(helper);
-  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; });
+  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) store.endMerge(); });
   handles.addEventListener('objectChange', () => {
     const id = store.selection.value[0];
     const item = id && find(id);
@@ -139,6 +139,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   dom.addEventListener('pointerup', (e) => {
     const d = down;
     down = null;
+    store.endMerge();
     if (typeof vp.view.value !== 'object') vp.orbit.enabled = true;
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;

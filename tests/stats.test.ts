@@ -33,7 +33,7 @@ test('two projectors overlapping on half the wall: 50 % blend', () => {
 });
 
 test('an occluder over the left half shadows 50 %', () => {
-  const st = surfaceStats(samples, [full], (_lens, p) => p[0] < 0, 1);
+  const st = surfaceStats(samples, [full], (_prj, p) => p[0] < 0, 1);
   expect(st.shadowPct).toBeCloseTo(50, 0);
   expect(st.coveredPct).toBeCloseTo(50, 0);
 });
@@ -43,4 +43,17 @@ test('nothing lit: stats are empty, not NaN', () => {
   const st = surfaceStats(samples, [away], none, 1);
   expect(st.coveredPct).toBe(0);
   expect(st.lux.avg).toBe(0);
+});
+
+test('a wall lit from behind counts as lit, as the 3D view draws it', () => {
+  const behind = { ...full, position: [0, 0, -4] as [number, number, number], pan: Math.PI };
+  const st = surfaceStats(samples, [behind], none, 1);
+  expect(st.coveredPct).toBeCloseTo(100);
+});
+
+test('two projectors stacked at one spot are checked for shadows separately', () => {
+  const twin = { ...full, id: 'twin' };
+  const st = surfaceStats(samples, [full, twin], (prj, p) => prj.id === 'twin' && p[0] < 0, 1);
+  expect(st.shadowPct).toBe(0); // the left half is still lit by the first projector
+  expect(st.blendPct).toBeCloseTo(50, 0);
 });

@@ -5,7 +5,7 @@ import { app, deg, rad, fmt } from './app';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';
 import { allModels, findModel } from '../library/library';
-import { applyModel, clampToLens } from '../model/projector';
+import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
 import type { Projector, Surface, Seat, Measurement, Units, Vec3 } from '../model/types';
@@ -47,27 +47,27 @@ function ProjectorFields({ p }: { p: Projector }) {
         <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
           const m = findModel(e.currentTarget.value);
           if (!m) return;
-          const next = applyModel(p, m, m.lenses[0].id);
-          setWarn(null);
-          edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, next, { id: x.id }));
+          const { projector, clamped } = changeModel(p, m, m.lenses[0].id);
+          setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
+          edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
         }}>
           {!model && <option value="">{p.brand} {p.model}</option>}
           {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
       {model && <label class="f"><span>Lens</span>
         <select class="field" value={p.ref.lensId ?? ''} onChange={(e) => {
-          const { projector, clamped } = clampToLens(applyModel(p, model, e.currentTarget.value));
+          const { projector, clamped } = changeModel(p, model, e.currentTarget.value);
           setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
           edit<Projector>(p.id, 'Change lens', (x) => Object.assign(x, projector, { id: x.id }));
         }}>{model.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}</select></label>}
       {warn && <p class="warn" role="status">{warn}</p>}
     </Group>
     <Group title="Lens">
-      <Slider label="Throw ratio" value={p.throwRatio} min={L.throwMin} max={L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
+      <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={L.throwMin} max={L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
         onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
-      <Slider label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
-      <Slider label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftV: v }, `shiftV:${p.id}`)} />
       <div class="xyz">
         <Num label="Throw" value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />

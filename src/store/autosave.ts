@@ -1,5 +1,6 @@
 // Autosave to IndexedDB: a moment after each change, and at once when the page is hidden or closed.
-// Keeps the last 20 versions per project for "Earlier versions…".
+// Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
+// versions hold the project without them, each under its own key, so a save never rewrites big data.
 import { get, set, del } from 'idb-keyval';
 import type { Project } from '../model/types';
 import type { Store } from './store';
@@ -7,64 +8,95 @@ import { serializeProject, parseProject } from '../model/file';
 
 const DELAY = 800, KEEP = 20, RECENT = 'recent';
 export interface RecentEntry { id: string; name: string; at: number; thumb?: string; }
-interface Version { at: number; label: string; data: string; }
+interface VersionInfo { at: number; label: string; }
 
 let lastAt = 0;
 const stamp = () => (lastAt = Math.max(Date.now(), lastAt + 1));
+const index = new Map<string, VersionInfo[]>(); // versions:<id>, cached so a save starts writing at once
+const storedAssets = new Set<string>();
+const verKey = (id: string, at: number) => `ver:${id}:${at}`;
+
+const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, { ...a, data: '' }])) });
 
 async function save(p: Project, label: string, thumb?: string) {
   const at = stamp();
-  const key = `history:${p.id}`;
-  const history: Version[] = (await get(key)) ?? [];
-  await set(key, [{ at, label, data: serializeProject(p) }, ...history].slice(0, KEEP));
+  const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
+  const assets = Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a).then(() => storedAssets.add(k)));
+  await Promise.all([write, ...assets]);
+  const list = index.get(p.id) ?? (await get(`versions:${p.id}`)) ?? [];
+  const next = [{ at, label }, ...list];
+  index.set(p.id, next.slice(0, KEEP));
+  await set(`versions:${p.id}`, next.slice(0, KEEP));
+  await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
   await set(RECENT, [{ id: p.id, name: p.name, at, thumb: thumb ?? old?.thumb }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
 }
 
-export function startAutosave(store: Store, thumbnail?: () => string | undefined) {
+export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: { p: Project; label: string } | null = null;
-  const flush = async () => {
+  let queue = Promise.resolve();
+  const flush = () => {
     clearTimeout(timer);
-    if (!pending) return;
-    const { p, label } = pending;
-    pending = null;
-    await save(p, label, thumbnail?.());
+    if (pending) {
+      const { p, label } = pending;
+      pending = null;
+      const thumb = thumbnail?.();
+      // One save at a time, so two saves never race on the same project's index.
+      queue = queue.then(() => save(p, label, thumb)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
+    }
+    return queue;
   };
   const unsub = store.subscribe((p, label) => {
+    if (pending && pending.p.id !== p.id) void flush(); // another project opened: keep the last edit of this one
     pending = { p, label };
     clearTimeout(timer);
     timer = setTimeout(flush, DELAY);
   });
   const onHide = () => { void flush(); };
+  const onVisibility = () => { if (document.visibilityState === 'hidden') onHide(); };
   if (typeof window !== 'undefined') {
     window.addEventListener('pagehide', onHide);
-    document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && onHide());
+    document.addEventListener('visibilitychange', onVisibility);
   }
-  return { flush, stop: () => { unsub(); clearTimeout(timer); if (typeof window !== 'undefined') window.removeEventListener('pagehide', onHide); } };
+  return {
+    flush,
+    stop: () => {
+      unsub(); clearTimeout(timer);
+      if (typeof window !== 'undefined') { window.removeEventListener('pagehide', onHide); document.removeEventListener('visibilitychange', onVisibility); }
+    },
+  };
 }
 
 export const listRecent = async (): Promise<RecentEntry[]> => (await get(RECENT)) ?? [];
 
-export async function openRecent(id: string): Promise<Project> {
-  const history: Version[] = (await get(`history:${id}`)) ?? [];
-  if (!history.length) throw new Error('This project is no longer in the browser');
-  return parseProject(history[0].data);
-}
-
-export async function listHistory(id: string) {
-  const history: Version[] = (await get(`history:${id}`)) ?? [];
-  return history.map(({ at, label }) => ({ at, label }));
+export async function listHistory(id: string): Promise<VersionInfo[]> {
+  return index.get(id) ?? (await get(`versions:${id}`)) ?? [];
 }
 
 export async function restore(id: string, at: number): Promise<Project> {
-  const v = ((await get(`history:${id}`)) as Version[] ?? []).find((x) => x.at === at);
-  if (!v) throw new Error('That version is no longer kept');
-  return parseProject(v.data);
+  const data: string | undefined = await get(verKey(id, at));
+  if (!data) throw new Error('That version is no longer kept');
+  const p = parseProject(data);
+  for (const [k, a] of Object.entries(p.assets)) {
+    const stored = await get(`asset:${k}`);
+    if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
+    p.assets[k] = stored;
+  }
+  return p;
 }
 
+export async function openRecent(id: string): Promise<Project> {
+  const [latest] = await listHistory(id);
+  if (!latest) throw new Error('This project is no longer in the browser');
+  return restore(id, latest.at);
+}
+
+// shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
 export async function forgetRecent(id: string) {
-  await del(`history:${id}`);
+  await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
+  await del(`versions:${id}`);
+  index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
 }

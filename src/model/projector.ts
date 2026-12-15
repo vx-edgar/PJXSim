@@ -57,12 +57,14 @@ export function aimAt(p: Pick<Projector, 'position'>, target: Vec3) {
 // Library model + lens -> projector specs. Keeps position and aim, clamps zoom and shift to the new lens.
 import type { ProjectorModel } from '../library/types';
 
-export function applyModel(p: Projector, m: ProjectorModel, lensId: string): Projector {
+// New model and lens, with what had to be clamped to fit the new lens (for the inspector's warning).
+export function changeModel(p: Projector, m: ProjectorModel, lensId: string) {
   const lens = m.lenses.find((l) => l.id === lensId) ?? m.lenses[0];
   const { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax } = lens;
   return clampToLens({ ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
-    limits: { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax }, ref: { modelId: m.id, lensId: lens.id } }).projector;
+    limits: { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax }, ref: { modelId: m.id, lensId: lens.id } });
 }
+export const applyModel = (p: Projector, m: ProjectorModel, lensId: string): Projector => changeModel(p, m, lensId).projector;
 
 export function clampToLens(p: Projector) {
   const L = p.limits, clamped: ('throw' | 'shiftH' | 'shiftV')[] = [];

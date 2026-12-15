@@ -56,3 +56,39 @@ test('autosave lists the project in Recent and keeps 20 versions', async () => {
   expect(old.name).toBe('v5');
   saver.stop();
 });
+
+test('autosave keeps a model file once, not inside every version', async () => {
+  const { get } = await import('idb-keyval');
+  const p = emptyProject();
+  p.assets.a1 = { format: 'obj', fileName: 'big.obj', data: 'X'.repeat(10_000) };
+  const s = createStore(p);
+  const saver = startAutosave(s);
+  for (let i = 0; i < 3; i++) { rename(s, `m${i}`); await saver.flush(); }
+  const history = await listHistory(p.id);
+  for (const v of history) expect(JSON.stringify(await get(`ver:${p.id}:${v.at}`)).length).toBeLessThan(5_000);
+  expect((await restore(p.id, history[2].at)).assets.a1.data).toHaveLength(10_000);
+  expect((await openRecent(p.id)).assets.a1.data).toHaveLength(10_000);
+  saver.stop();
+});
+
+test('opening another project right after an edit still saves the edit', async () => {
+  const s = createStore(emptyProject());
+  const saver = startAutosave(s);
+  const firstId = s.project.value.id;
+  rename(s, 'last edit');
+  s.load(emptyProject()); // within the 800 ms debounce
+  await saver.flush();
+  expect((await openRecent(firstId)).name).toBe('last edit');
+  saver.stop();
+});
+
+test('separate gestures with the same merge key undo separately', () => {
+  const s = createStore(emptyProject());
+  rename(s, 'A', 'drag:x'); rename(s, 'B', 'drag:x');
+  s.endMerge();
+  rename(s, 'C', 'drag:x');
+  s.undo();
+  expect(s.project.value.name).toBe('B');
+  s.undo();
+  expect(s.project.value.name).toBe('Untitled');
+});

@@ -71,3 +71,12 @@ test('custom models persist and round-trip through JSON', async () => {
   const json = await exportCustomModels();
   expect(await importCustomModels(json)).toBe(1);
 });
+
+test('switching to a lens that cannot keep the shift reports what was clamped', async () => {
+  const { changeModel } = await import('../src/model/projector');
+  const narrow: ProjectorModel = { ...zoom, id: 'x-2', lenses: [{ id: 'n', name: 'Narrow', throwMin: 1, throwMax: 2, shiftHMin: -5, shiftHMax: 5, shiftVMin: -30, shiftVMax: 30 }] };
+  const p = { ...createProjector(), shiftV: 60, throwRatio: 1.5 };
+  const { projector, clamped } = changeModel(p, narrow, 'n');
+  expect(projector.shiftV).toBe(30);
+  expect(clamped).toEqual(['shiftV']);
+});
