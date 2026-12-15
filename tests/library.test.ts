@@ -1,0 +1,73 @@
+import 'fake-indexeddb/auto';
+import { test, expect } from 'vitest';
+import { allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { parseSpecCsv } from '../src/library/csv';
+import { createProjector, applyModel, clampToLens } from '../src/model/projector';
+import type { ProjectorModel } from '../src/library/types';
+
+const zoom: ProjectorModel = { id: 'x-1', brand: 'Acme', model: 'A1', lumens: 9000, resX: 1920, resY: 1200, source: 'https://example.com',
+  lenses: [{ id: 'l1', name: 'Std', throwMin: 1.3, throwMax: 1.7, shiftHMin: -10, shiftHMax: 10, shiftVMin: -50, shiftVMax: 50 },
+    { id: 'l2', name: 'Wide', throwMin: 0.8, throwMax: 1.0, shiftHMin: -5, shiftHMax: 5, shiftVMin: -20, shiftVMax: 20 }] };
+
+test('library entries are complete and sourced', () => {
+  const ids = new Set<string>();
+  for (const m of allModels()) {
+    expect(m.lenses.length, m.model).toBeGreaterThan(0);
+    for (const l of m.lenses) expect(l.throwMin, `${m.model} ${l.name}`).toBeLessThanOrEqual(l.throwMax);
+    expect(m.source).toMatch(/^https:\/\//);
+    expect(ids.has(m.id)).toBe(false);
+    ids.add(m.id);
+  }
+  expect(allModels().length).toBeGreaterThanOrEqual(30);
+});
+
+test('Panasonic models come first', () => {
+  expect(allModels()[0].brand).toBe('Panasonic');
+});
+
+test('search finds PT-RQ35K by a fragment', () => {
+  expect(searchModels('rq35').some((m) => m.model.startsWith('PT-RQ35K'))).toBe(true);
+  expect(searchModels('', { brand: 'Panasonic' }).every((m) => m.brand === 'Panasonic')).toBe(true);
+});
+
+test('clampToLens pulls zoom into the lens range and reports it', () => {
+  const p = applyModel(createProjector(), zoom, 'l1');
+  const r = clampToLens({ ...p, throwRatio: 5 });
+  expect(r.projector.throwRatio).toBe(1.7);
+  expect(r.clamped).toEqual(['throw']);
+});
+
+test('switching lens clamps zoom and shift', () => {
+  const p = applyModel({ ...applyModel(createProjector(), zoom, 'l1'), shiftV: 40 }, zoom, 'l2');
+  expect(p.throwRatio).toBe(1.0);
+  expect(p.shiftV).toBe(20);
+  expect(p.lensName).toBe('Wide');
+  expect(p.lumens).toBe(9000);
+});
+
+test('CSV: two lens rows for one model make one model with two lenses', () => {
+  const csv = 'Brand,Model,Lumens,ResX,ResY,Lens,ThrowMin,ThrowMax,ShiftVMin,ShiftVMax\nAcme,Z9,12000,3840,2160,L1,1.2,1.5,-30,30\nAcme,Z9,12000,3840,2160,L2,2,3,-30,30\n';
+  const r = parseSpecCsv(csv);
+  expect(r.models).toHaveLength(1);
+  expect(r.models[0].lenses.map((l) => l.name)).toEqual(['L1', 'L2']);
+  expect(r.skipped).toEqual([]);
+});
+
+test('CSV: bad number is skipped with its line number', () => {
+  const r = parseSpecCsv('brand,model,lumens,resx,resy,lens,throwmin,throwmax\nAcme,Z9,abc,1920,1080,L1,1,2\n');
+  expect(r.models).toHaveLength(0);
+  expect(r.skipped[0].line).toBe(2);
+});
+
+test('CSV: accepts "1920x1200" resolution and "1.2-1.7" throw columns', () => {
+  const r = parseSpecCsv('Manufacturer,Projector,Brightness,Resolution,Lens,Throw Ratio\nAcme,"Z 1",8000,1920x1200,Std,1.2-1.7\n');
+  expect(r.models[0]).toMatchObject({ brand: 'Acme', model: 'Z 1', lumens: 8000, resX: 1920, resY: 1200 });
+  expect(r.models[0].lenses[0]).toMatchObject({ throwMin: 1.2, throwMax: 1.7 });
+});
+
+test('custom models persist and round-trip through JSON', async () => {
+  await saveCustomModel({ ...zoom, custom: true });
+  expect((await loadCustomModels()).map((m) => m.id)).toContain('x-1');
+  const json = await exportCustomModels();
+  expect(await importCustomModels(json)).toBe(1);
+});

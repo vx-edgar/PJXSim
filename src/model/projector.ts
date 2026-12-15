@@ -53,3 +53,25 @@ export function aimAt(p: Pick<Projector, 'position'>, target: Vec3) {
   const d = normalize(sub(target, p.position));
   return { pan: Math.atan2(-d[0], -d[2]), tilt: Math.asin(Math.max(-1, Math.min(1, d[1]))) };
 }
+
+// Library model + lens -> projector specs. Keeps position and aim, clamps zoom and shift to the new lens.
+import type { ProjectorModel } from '../library/types';
+
+export function applyModel(p: Projector, m: ProjectorModel, lensId: string): Projector {
+  const lens = m.lenses.find((l) => l.id === lensId) ?? m.lenses[0];
+  const { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax } = lens;
+  return clampToLens({ ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+    limits: { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax }, ref: { modelId: m.id, lensId: lens.id } }).projector;
+}
+
+export function clampToLens(p: Projector) {
+  const L = p.limits, clamped: ('throw' | 'shiftH' | 'shiftV')[] = [];
+  const c = (v: number, lo: number, hi: number, key: 'throw' | 'shiftH' | 'shiftV') => {
+    const out = Math.min(hi, Math.max(lo, v));
+    if (out !== v) clamped.push(key);
+    return out;
+  };
+  const projector = { ...p, throwRatio: c(p.throwRatio, L.throwMin, L.throwMax, 'throw'),
+    shiftH: c(p.shiftH, L.shiftHMin, L.shiftHMax, 'shiftH'), shiftV: c(p.shiftV, L.shiftVMin, L.shiftVMax, 'shiftV') };
+  return { projector, clamped };
+}
