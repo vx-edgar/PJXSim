@@ -80,6 +80,8 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
             {[...p.nodes, ...p.effectors].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
           </select></label>
       </div>
+      {ids.length === 1 && p.effectors.some((x) => x.id === ids[0]) &&
+        <div class="actions"><button class="btn" title="Wraps it in a component so you can place linked copies" onClick={() => actions.makeComponent()}>Make component</button></div>}
     </Group>
   );
 }

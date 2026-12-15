@@ -161,6 +161,25 @@ test('test pattern options: border, ID, cells, uploaded image', async ({ page })
   await changed();
 });
 
+test('any element can become a component; an anchor keeps its kind', async ({ page }) => {
+  await freshPreset(page);
+  const ins = page.locator('.inspector');
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await ins.getByRole('button', { name: 'Make component' }).click();
+  await ins.getByRole('button', { name: 'Place an instance' }).click();
+  const p = await P(page), wall = p.surfaces.find((x: any) => x.name === 'Screen wall');
+  const comp = p.nodes.find((x: any) => x.component);
+  expect(wall.parentId).toBe(comp.id);
+  expect(p.instances.map((x: any) => x.componentId)).toEqual([comp.id]);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor([...(window as any).__pjx.app.store.project.value.instances][0].id) != null)).toBe(true);
+  // an anchor made a component stays an anchor
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.evaluate(() => (window as any).__pjx.app.actions.addNode('anchor'));
+  await ins.getByRole('button', { name: 'Make component' }).click();
+  const n = (await P(page)).nodes.find((x: any) => x.component && x.type === 'anchor');
+  expect(n).toBeTruthy();
+});
+
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();

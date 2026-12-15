@@ -211,14 +211,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
       select([e.id]);
     },
-    // Component: the selected group becomes the master, or the selection is grouped into a new master.
+    // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
     makeComponent() {
       const p = store.project.value, s = sel();
       const node = s.length === 1 ? p.nodes.find((n) => n.id === s[0]) : undefined;
       if (!node) actions.addNode('group');
       const id = node?.id ?? sel()[0];
       if (!id || !store.project.value.nodes.some((n) => n.id === id)) return;
-      commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; n.type = 'group'; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
+      commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
       select([id]);
     },
     addInstance(componentId: string) {
