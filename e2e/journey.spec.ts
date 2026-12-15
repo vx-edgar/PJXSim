@@ -80,7 +80,7 @@ test('full journey', async ({ page, context }) => {
   // refresh: the project is restored and listed in Recent
   await page.waitForTimeout(1200);
   await page.reload();
-  expect(await count(page, 'Measurements')).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
   await page.getByRole('button', { name: 'Project' }).click();
   await page.getByRole('menuitem', { name: 'New or recent…' }).click();
   await expect(page.locator('.recent')).toContainText('Flat wall');

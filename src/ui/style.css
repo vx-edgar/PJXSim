@@ -208,3 +208,10 @@ select.field { padding-right: 4px; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap > button { white-space: nowrap; }
 .menu-row { display: flex; align-items: center; } .menu-row .menu-item { flex: 1; }
 .menu-form { display: flex; gap: 6px; padding: 4px; } .menu-form .field { flex: 1; min-width: 120px; }
+/* scene tree */
+.outliner .filter-row { display: flex; gap: 6px; margin: 0 10px 8px; } .outliner .filter-row .field { flex: 1; min-width: 0; }
+.tree { list-style: none; margin: 0; }
+.row .twisty { width: 16px; flex: none; height: 24px; display: inline-flex; align-items: center; justify-content: center; opacity: .7; font-size: 11px; padding: 0; }
+.row.drop-before { box-shadow: inset 0 2px 0 var(--lamp); } .row.drop-after { box-shadow: inset 0 -2px 0 var(--lamp); }
+.row.drop-into { outline: 1px dashed var(--lamp); outline-offset: -1px; }
+.seg .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 2px; }

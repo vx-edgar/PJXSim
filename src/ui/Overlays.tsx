@@ -2,7 +2,7 @@ import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app } from './app';
-import { hover, contextMenu, tool, measureStart, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { toasts } from '../actions';
 import { readoutLines } from '../sprinkles/host';
 import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
@@ -77,6 +77,22 @@ export function Toasts() {
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', 'T', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
 
+const SNAP_NAME = { vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
+function MeasureOptions() {
+  const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
+  return <>
+    <div class="seg" role="group" aria-label="Measure snapping">
+      <span class="unit">Snap to</span>
+      {([['vertex', 'Corners', '#4fd1ff'], ['edge', 'Object edges', '#7dff8a'], ['bounds', 'Image edges', '#ff9f43']] as const).map(([k, n, c]) =>
+        <button key={k} class={o[k] ? 'on' : ''} aria-pressed={o[k]} onClick={() => set({ [k]: !o[k] })}><i class="dot" style={{ background: c }} />{n}</button>)}
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Second point direction">
+      {(['free', 'x', 'y', 'z'] as const).map((k) => <button key={k} role="radio" aria-checked={o.axis === k} class={o.axis === k ? 'on' : ''}
+        title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: k })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>)}
+    </div>
+  </>;
+}
+
 export function ToolBar() {
   const { store, refreshHandles } = app;
   const snap = store.project.value.settings.snap;
@@ -87,12 +103,17 @@ export function ToolBar() {
         {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} />{n}<kbd>{key}</kbd></button>)}
       </div>
+      <div class="seg" role="radiogroup" aria-label="Handle axes">
+        {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
+          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
+      </div>
       <div class="seg" role="group" aria-label="Snapping">
         <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap</button>
         <input class="field tiny" type="number" step="0.05" min="0.01" aria-label="Snap distance in metres" value={snap.move} onChange={(e) => setSnap((s) => { s.move = Math.max(0.01, +e.currentTarget.value || 0.1); })} /><span class="unit">m</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
-      {tool.value === 'measure' && <span class="hint">{measureStart.value ? 'Click the second point' : 'Click the first point'} · Esc to stop</span>}
+      {tool.value === 'measure' && <MeasureOptions />}
+      {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${measureLive.value.toFixed(3)} m · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );

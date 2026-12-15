@@ -74,7 +74,7 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
         <label class="f"><span>Child of</span>
           <select class="field" value={parentId ?? ''} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
             <option value="">None</option>
-            {p.nodes.filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+            {[...p.nodes, ...p.effectors].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
           </select></label>
       </div>
     </Group>
@@ -131,8 +131,10 @@ function EffectorFields({ e }: { e: Effector }) {
         <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
         <label class="check"><input type="checkbox" checked={full} onChange={(ev) => set('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
-      {e.effect === 'mirror' && <label class="f"><span>Mirror plane</span><select class="field" value={e.axis} onChange={(ev) => set('Mirror plane', (x) => { x.axis = ev.currentTarget.value as 'x' | 'z'; })}>
-        <option value="x">Left / right (across X)</option><option value="z">Front / back (across Z)</option></select></label>}
+      {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
+        {(['x', 'y', 'z'] as const).map((k) => <button key={k} role="radio" aria-checked={e.axis === k} class={e.axis === k ? 'on' : ''}
+          title={{ x: 'Left / right', y: 'Up / down', z: 'Front / back' }[k]} onClick={() => set('Mirror plane', (x) => { x.axis = k; })}>{k.toUpperCase()}</button>)}
+      </div></div>}
       <label class="check"><input type="checkbox" checked={e.visible} onChange={() => app.actions.toggleEnabled([e.id])} /> On</label>
     </Group>
     {e.effect === 'line' && <>
@@ -144,6 +146,7 @@ function EffectorFields({ e }: { e: Effector }) {
       <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
     </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; T moves the whole effector with its sources.</p>}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <div class="actions"><button class="btn primary" onClick={() => app.actions.bake(e.id)}>Bake into a group</button></div>
@@ -368,10 +371,19 @@ function SeatFields({ s }: { s: Seat }) {
   </>;
 }
 
-const MeasureFields = ({ m }: { m: Measurement }) => (
-  <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
-    <p class="muted small">Measure tool: press M, click two points. Points snap to nearby corners.</p></Group>
-);
+function MeasureFields({ m }: { m: Measurement }) {
+  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn);
+  return <>
+    <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
+      <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+      <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
+      <Num label="Text size" unit="m" value={m.fontSize ?? 0.12} min={0.02} digits={2} onCommit={(v) => set('Text size', (x) => { x.fontSize = v; })} />
+      <p class="muted small">Measure tool: press M, click two points. Move the whole measurement with the handles (T).</p></Group>
+    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
+    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />
+    <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
+  </>;
+}
 
 function ProjectSettings() {
   const { store } = app;

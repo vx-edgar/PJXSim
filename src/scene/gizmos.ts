@@ -52,15 +52,21 @@ export function updateSeatGizmo(g: THREE.Group, s: Seat) {
   g.userData.head.position.y = s.eyeHeight;
 }
 
-export function label(text: string) {
+// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
+export function label(text: string, note = '', size = 0.12) {
   const c = document.createElement('canvas');
-  c.width = 256; c.height = 64;
   const ctx = c.getContext('2d')!;
-  ctx.fillStyle = 'rgba(20,23,28,0.85)'; ctx.fillRect(0, 0, 256, 64);
-  ctx.fillStyle = '#ffd166'; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, 128, 34);
+  const big = 'bold 34px system-ui, sans-serif', small = '24px system-ui, sans-serif';
+  ctx.font = big; let w = ctx.measureText(text).width;
+  if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
+  c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
+  ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffd166'; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
+  if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-  sprite.scale.set(0.8, 0.2, 1);
+  const h = size * (c.height / 34); // the main line's letters are `size` tall
+  sprite.scale.set(h * c.width / c.height, h, 1);
   sprite.renderOrder = 10;
   return sprite;
 }
@@ -70,8 +76,9 @@ export function createMeasureGizmo(m: Measurement) {
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.a), new THREE.Vector3(...m.b)]),
     new THREE.LineBasicMaterial({ color: 0xffd166, depthTest: false }));
   line.renderOrder = 9;
-  const tag = label(formatDistance(m.a, m.b));
-  tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + 0.12, (m.a[2] + m.b[2]) / 2);
+  const size = m.fontSize ?? 0.12;
+  const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size);
+  tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + size * 1.5, (m.a[2] + m.b[2]) / 2);
   g.add(line, tag);
   g.userData.pickId = m.id;
   return onHelperLayer(g) as THREE.Group;

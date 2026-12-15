@@ -1,89 +1,124 @@
-// Everything in the scene: groups, anchors and component masters as a tree with their members, instances, effectors, then loose elements.
-// Only the current design option's items are listed (items set to "every layer" always are). The filter matches names.
+// The scene list: one tree of folders (anchors, groups, effectors) and items, in the order you arrange them.
+// Drag a row onto the top / bottom edge of another to put it before / after, onto the middle of a folder to put it inside,
+// or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
+// range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
 import { useState } from 'preact/hooks';
 import { app } from './app';
 import { Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
+import { sortedChildren, isNode, isEffector, type Posed } from '../model/scene';
 import type { ComponentChildren } from 'preact';
-import type { Effector, Instance, Project, Projector, SceneNode, Seat, Surface } from '../model/types';
+import type { Project } from '../model/types';
 
-type Item = Surface | Projector | Seat | SceneNode | Effector | Instance;
-const isNodeItem = (x: Item): x is SceneNode => 'type' in x && !('params' in x);
+const isFolder = (x: Posed) => isNode(x) || isEffector(x);
+const isOff = (x: Posed) => 'visible' in x && x.visible === false;
+const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
+const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x.a, x.b) : x.name);
 
-// Drag rows onto an anchor or group to make them its children; drop on an empty part of the list to detach.
+export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'seat' | 'measure' | 'folder' | 'effector' | 'instance';
+const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['seat', 'Seats'],
+  ['measure', 'Measurements'], ['folder', 'Anchors and groups'], ['effector', 'Effectors'], ['instance', 'Instances']];
+const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : 'surface') : 'eyeHeight' in x ? 'seat'
+  : 'a' in x ? 'measure' : 'componentId' in x ? 'instance' : 'effect' in x ? 'effector' : 'folder');
+
+function icon(x: Posed) {
+  if ('pan' in x) return <Beam color={x.color} />;
+  if ('params' in x) return <SurfaceGlyph />;
+  if ('eyeHeight' in x) return <IconSeat />;
+  if ('a' in x) return <IconRuler />;
+  if ('componentId' in x) return <IconInstance size={14} />;
+  if ('effect' in x) return <IconRepeat size={14} />;
+  return x.component ? <IconComponent size={14} /> : x.type === 'group' ? <IconGroup size={14} /> : <IconAnchor size={14} />;
+}
+function extra(x: Posed) {
+  if ('pan' in x) return <span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>;
+  if ('effect' in x) return <span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>;
+  if ('type' in x && 'component' in x && x.component) return <span class="muted small lm">master</span>;
+  return null;
+}
+
+const DRAG = 'application/x-pjx-ids';
 const dragIds = (id: string) => (app.store.selection.value.includes(id) ? app.store.selection.value : [id]);
-function Row({ id, icon, name, extra, depth = 0, off, toggle, dropTarget }: { id: string; icon: ComponentChildren; name: string; extra?: ComponentChildren; depth?: number; off?: boolean; toggle?: () => void; dropTarget?: boolean }) {
-  const { store, actions, refreshHandles } = app;
-  const on = store.selection.value.includes(id);
-  const [over, setOver] = useState(false);
-  return (
-    <li class={`row ${on ? 'on' : ''} ${off ? 'off' : ''} ${over ? 'drop' : ''}`} style={{ paddingLeft: `${depth * 14}px` }} draggable
-      onDragStart={(e) => { e.dataTransfer!.setData('application/x-pjx-ids', JSON.stringify(dragIds(id))); e.dataTransfer!.effectAllowed = 'move'; }}
-      onDragOver={(e) => { if (dropTarget && e.dataTransfer?.types.includes('application/x-pjx-ids')) { e.preventDefault(); e.stopPropagation(); setOver(true); } }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(e) => { if (!dropTarget) return; e.preventDefault(); e.stopPropagation(); setOver(false); actions.setParent(JSON.parse(e.dataTransfer!.getData('application/x-pjx-ids')), id); }}>
-      <button class="row-main" aria-pressed={on}
-        onClick={(e) => { const s = store.selection.value; actions.select(e.shiftKey || e.metaKey || e.ctrlKey ? (on ? s.filter((x) => x !== id) : [...s, id]) : [id]); refreshHandles(); }}
-        onDblClick={() => actions.frameSelection()}>
-        {icon}<span class="row-name">{name}</span>
-      </button>
-      {extra}
-      {toggle && <button class="btn icon ghost" title={off ? 'Switch on' : 'Switch off'} aria-label={`${off ? 'Switch on' : 'Switch off'} ${name}`} onClick={toggle}>{off ? <IconEyeOff /> : <IconEye />}</button>}
-    </li>
-  );
-}
-
-const isOff = (x: Item) => 'visible' in x && x.visible === false;
-const onLayer = (p: Project, x: Item) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
-
-function ItemRow({ x, depth }: { x: Item; depth: number }) {
-  const toggle = () => app.actions.toggleEnabled([x.id]);
-  if ('pan' in x) return <Row id={x.id} depth={depth} off={isOff(x)} toggle={toggle} icon={<Beam color={x.color} />} name={x.name} extra={<span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>} />;
-  if ('params' in x) return <Row id={x.id} depth={depth} off={isOff(x)} toggle={toggle} icon={<SurfaceGlyph />} name={x.name} />;
-  if ('eyeHeight' in x) return <Row id={x.id} depth={depth} icon={<IconSeat />} name={x.name} />;
-  if ('componentId' in x) return <Row id={x.id} depth={depth} off={isOff(x)} toggle={toggle} icon={<IconInstance size={14} />} name={x.name} />;
-  if ('effect' in x) return <Row id={x.id} depth={depth} off={isOff(x)} toggle={toggle} icon={<IconRepeat size={14} />} name={x.name} extra={<span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>} />;
-  return <Row id={x.id} depth={depth} off={isOff(x)} toggle={toggle} dropTarget icon={x.component ? <IconComponent size={14} /> : x.type === 'group' ? <IconGroup size={14} /> : <IconAnchor size={14} />} name={x.name}
-    extra={x.component && <span class="muted small lm">master</span>} />;
-}
 
 export function Outliner() {
-  const { store } = app;
+  const { store, actions, refreshHandles } = app;
   const p = store.project.value;
   const [q, setQ] = useState('');
+  const [kind, setKind] = useState<Kind>('all');
+  const [inFolder, setInFolder] = useState('');
+  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const [anchor, setAnchor] = useState<string | null>(null); // where a Shift range starts
+  const [drop, setDrop] = useState<{ id: string; where: 'before' | 'after' | 'into' } | null>(null);
   const needle = q.trim().toLowerCase();
-  const all: Item[] = [...p.nodes, ...p.instances, ...p.effectors, ...p.surfaces, ...p.projectors, ...p.seats].filter((x) => onLayer(p, x));
-  const kids = (id?: string) => all.filter((x) => x.parentId === id || (!id && x.parentId && !p.nodes.some((n) => n.id === x.parentId)));
-  const matches = (x: Item): boolean => !needle || x.name.toLowerCase().includes(needle) || (isNodeItem(x) && kids(x.id).some(matches));
-  const tree = (x: Item, depth: number): ComponentChildren => matches(x) && <>
-    <ItemRow key={x.id} x={x} depth={depth} />
-    {isNodeItem(x) && kids(x.id).map((c) => tree(c, depth + 1))}
-  </>;
-  const top = kids(undefined).filter(matches);
-  const nodes = top.filter(isNodeItem), effs = top.filter((x) => 'effect' in x), insts = top.filter((x) => 'componentId' in x);
-  const surfaces = top.filter((x) => 'params' in x), prj = top.filter((x) => 'pan' in x), seats = top.filter((x) => 'eyeHeight' in x);
-  const ms = p.measurements.filter((m) => !needle || formatDistance(m.a, m.b).includes(needle));
+  const filtering = !!needle || kind !== 'all';
+
+  const kids = (id?: string) => sortedChildren(p, id).filter((x) => onLayer(p, x));
+  const hit = (x: Posed) => (!needle || nameOf(x).toLowerCase().includes(needle)) && (kind === 'all' || kindOf(x) === kind);
+  const keep = (x: Posed): boolean => hit(x) || (isFolder(x) && kids(x.id).some(keep)); // a folder stays to show matches inside
+  const roots = inFolder ? kids(inFolder) : kids(undefined);
+
+  // the rows as shown, flattened, for Shift ranges
+  const rows: { x: Posed; depth: number }[] = [];
+  const walk = (x: Posed, depth: number) => {
+    if (!keep(x)) return;
+    rows.push({ x, depth });
+    if (isFolder(x) && (filtering || !closed.has(x.id))) for (const c of kids(x.id)) walk(c, depth + 1);
+  };
+  roots.forEach((x) => walk(x, 0));
+
+  const click = (e: MouseEvent, id: string) => {
+    const s = store.selection.value, add = e.ctrlKey || e.metaKey;
+    if (e.shiftKey && anchor) {
+      const ids = rows.map((r) => r.x.id), a = ids.indexOf(anchor), b = ids.indexOf(id);
+      const range = a < 0 ? [id] : ids.slice(Math.min(a, b), Math.max(a, b) + 1);
+      actions.select(add ? [...new Set([...s, ...range])] : range);
+    } else if (add) {
+      actions.select(s.includes(id) ? s.filter((x) => x !== id) : [...s, id]);
+      setAnchor(id);
+    } else { actions.select([id]); setAnchor(id); }
+    refreshHandles();
+  };
+  const zone = (e: DragEvent, x: Posed): 'before' | 'after' | 'into' => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), f = (e.clientY - r.top) / r.height;
+    return isFolder(x) && f > 0.25 && f < 0.75 ? 'into' : f < 0.5 ? 'before' : 'after';
+  };
+  const toggleOpen = (id: string) => setClosed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+
+  const folders = [...p.nodes, ...p.effectors];
   return (
     <section class="panel outliner" aria-label="Scene">
-      <h3>Scene</h3>
+      <h3>Scene <span class="count">{rows.length}</span></h3>
       <input class="field filter" type="search" placeholder="Filter by name" aria-label="Filter the scene list" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
-      <div class="scroll" onDragOver={(e) => { if (e.dataTransfer?.types.includes('application/x-pjx-ids')) e.preventDefault(); }}
-        onDrop={(e) => { const raw = e.dataTransfer?.getData('application/x-pjx-ids'); if (raw) { e.preventDefault(); app.actions.setParent(JSON.parse(raw), undefined); } }}>
-        {nodes.length > 0 && <><h4>Groups and anchors <span class="count">{nodes.length}</span></h4><ul>{nodes.map((x) => tree(x, 0))}</ul></>}
-        {insts.length > 0 && <><h4>Instances <span class="count">{insts.length}</span></h4><ul>{insts.map((x) => <ItemRow key={x.id} x={x} depth={0} />)}</ul></>}
-        {effs.length > 0 && <><h4>Effectors <span class="count">{effs.length}</span></h4><ul>{effs.map((x) => <ItemRow key={x.id} x={x} depth={0} />)}</ul></>}
-        <h4>Surfaces <span class="count">{surfaces.length}</span></h4>
-        {p.surfaces.length === 0 && <p class="empty">Add a surface or import a model from the Add menu.</p>}
-        <ul>{surfaces.map((x) => <ItemRow key={x.id} x={x} depth={0} />)}</ul>
-        <h4>Projectors <span class="count">{prj.length}</span></h4>
-        {p.projectors.length === 0 && <p class="empty">Pick one in the library below.</p>}
-        <ul>{prj.map((x) => <ItemRow key={x.id} x={x} depth={0} />)}</ul>
-        {seats.length > 0 && <><h4>Seats <span class="count">{seats.length}</span></h4>
-          <ul>{seats.map((x) => <ItemRow key={x.id} x={x} depth={0} />)}</ul></>}
-        {ms.length > 0 && <><h4>Measurements <span class="count">{ms.length}</span></h4>
-          <ul>{ms.map((m) => <Row key={m.id} id={m.id} icon={<IconRuler />} name={formatDistance(m.a, m.b)} />)}</ul></>}
-        {needle && !top.length && !ms.length && <p class="empty">Nothing called “{q.trim()}”.</p>}
+      <div class="filter-row">
+        <select class="field" aria-label="Show only this type" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
+          {KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <select class="field" aria-label="Show only this folder" value={inFolder} onChange={(e) => setInFolder(e.currentTarget.value)}>
+          <option value="">All folders</option>{folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
       </div>
+      <ul class="scroll tree" role="tree" aria-multiselectable="true"
+        onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
+        onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
+        {rows.map(({ x, depth }) => {
+          const on = store.selection.value.includes(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
+          const dz = drop?.id === x.id ? drop.where : null;
+          return (
+            <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
+              class={`row ${on ? 'on' : ''} ${isOff(x) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
+              onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
+              onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
+              onDragLeave={() => setDrop(null)}
+              onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
+              {folder ? <button class="btn icon ghost twisty" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
+              <button class="row-main" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
+                {icon(x)}<span class="row-name">{nameOf(x)}</span>
+              </button>
+              {extra(x)}
+              <button class="btn icon ghost" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
+            </li>
+          );
+        })}
+        {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Add a surface, import a model or pick a projector in the library.'}</li>}
+      </ul>
     </section>
   );
 }

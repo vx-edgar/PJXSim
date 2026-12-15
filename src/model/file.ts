@@ -16,7 +16,11 @@ export function parseProject(text: string): Project {
   if (v > SCHEMA_VERSION) throw new Error(`This project was saved by a newer version of PJX Sim (schema ${v}). Update the app to open it.`);
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
-  return { ...base, ...p, settings: { ...base.settings, ...p.settings } };
+  const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };
+  // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
+  for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats])
+    if (e.sourceIds.includes(x.id) && x.parentId === e.parentId) x.parentId = e.id;
+  return out;
 }
 
 // Schema 1 (first build): flat projector list, surface sizes as top-level fields.

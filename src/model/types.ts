@@ -5,7 +5,7 @@ export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: num
 export type TestPattern = 'grid' | 'checker' | 'bars' | 'white';
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
-  visible?: boolean; parentId?: string; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
+  visible?: boolean; parentId?: string; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
@@ -22,24 +22,26 @@ export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
   model?: SurfaceModel;
-  layerId?: string; parentId?: string; // no layerId = on every layer
+  layerId?: string; parentId?: string; order?: number; // no layerId = on every layer
   pivot?: Vec3;
 }
-export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; }
+export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
-export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; pivot?: Vec3;
+export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; order?: number; pivot?: Vec3;
   component?: boolean; } // component: the master that instances copy
 // A linked copy of a component placed elsewhere: the component's members, moved from the component's pose to this one.
-export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; pivot?: Vec3; layerId?: string; }
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; order?: number; pivot?: Vec3; layerId?: string; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
-// A line array is also an anchor for its row: moving or turning it carries the sources; step is in its own axes.
+// An effector is a folder: its sources are its children, so moving it carries them. A line array also turns its row
+// (step is in its own axes). Symmetry mirrors across the plane through position with normal X, Y or Z.
 export interface Effector {
-  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string;
-  position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'z';
+  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; order?: number;
+  position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
 }
-export interface Measurement { id: string; a: Vec3; b: Vec3; }
+// A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
+export interface Measurement { id: string; a: Vec3; b: Vec3; parentId?: string; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; }
 export interface Layer { id: string; name: string; }
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity';
 export interface Settings {

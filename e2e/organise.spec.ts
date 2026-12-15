@@ -7,13 +7,17 @@ const row = (page: Page, name: string) => page.locator('.outliner .row', { hasTe
 
 test('filter the scene list, switch elements on and off', async ({ page }) => {
   await freshPreset(page);
-  const before = await count(page, 'Projectors');
+  const rows = page.locator('.outliner .row');
+  const before = await rows.count();
   await page.getByLabel('Filter the scene list').fill('PJ 1');
-  expect(await count(page, 'Projectors')).toBe(1);
+  await expect(rows).toHaveCount(1);
   await page.getByLabel('Filter the scene list').fill('');
-  expect(await count(page, 'Projectors')).toBe(before);
+  await expect(rows).toHaveCount(before);
+  await page.getByLabel('Show only this type').selectOption('projector');
+  await expect(rows).toHaveCount(await count(page, 'Projectors'));
+  await page.getByLabel('Show only this type').selectOption('all');
 
-  await row(page, 'PJ 1').getByRole('button', { name: 'Switch off PJ 1' }).click();
+  await row(page, 'PJ 1').getByRole('button', { name: 'Hide PJ 1' }).click();
   expect(await lit(page)).not.toContain('PJ 1');
   await expect(row(page, 'PJ 1')).toHaveClass(/off/);
   await row(page, 'PJ 1').locator('.row-main').click();
@@ -54,7 +58,7 @@ test('group: a click in the view picks the group and moving it carries the membe
   await row(page, 'Screen wall').locator('.row-main').click();
   await row(page, 'PJ 1').locator('.row-main').click({ modifiers: ['Shift'] });
   await page.keyboard.press('ControlOrMeta+g');
-  await expect(page.locator('.outliner')).toContainText('Groups and anchors');
+  await expect(page.locator('.outliner [aria-expanded]')).toHaveCount(1); // the group is a folder row
   await page.keyboard.press('Escape');
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y); // on the wall
@@ -225,4 +229,60 @@ test('undo still works after the page is reloaded', async ({ page }) => {
   await expect(page.locator('.outliner')).toContainText('Renamed');
   await page.keyboard.press('Control+z');
   await expect(page.locator('.outliner')).not.toContainText('Renamed');
+});
+
+test('scene list: effectors are folders, rows reorder and go into folders, Shift selects a range', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  let p = await P(page);
+  const eff = p.effectors[0];
+  expect(p.projectors.find((x: any) => x.name === 'PJ 1').parentId).toBe(eff.id); // the source sits inside its effector
+  // drag Screen wall into the effector folder, then PJ 2 before the effector
+  const drag = async (from: string, to: string, f: number) => {
+    const t = (await row(page, to).boundingBox())!;
+    await row(page, from).dragTo(row(page, to), { targetPosition: { x: 40, y: t.height * f } });
+  };
+  await drag('Screen wall', eff.name, 0.5);
+  p = await P(page);
+  expect(p.surfaces.find((x: any) => x.name === 'Screen wall').parentId).toBe(eff.id);
+  await drag('PJ 2', eff.name, 0.1);
+  const names = await page.locator('.outliner .row .row-name').allInnerTexts();
+  expect(names.indexOf('PJ 2')).toBeLessThan(names.indexOf(eff.name));
+  // Shift range from the first row to the last
+  await page.locator('.outliner .row .row-main').first().click();
+  await page.locator('.outliner .row .row-main').last().click({ modifiers: ['Shift'] });
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(names.length);
+  // hide the folder: its source and copies go dark
+  await row(page, eff.name).getByRole('button', { name: `Hide ${eff.name}` }).click();
+  expect(await lit(page)).not.toContain('PJ 1');
+});
+
+test('measurement: lands in a Measurements folder, has handles, a note and a text override; snaps with an indicator', async ({ page }) => {
+  await freshPreset(page);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.keyboard.press('m');
+  await expect(page.getByRole('group', { name: 'Measure snapping' })).toBeVisible();
+  await page.getByRole('radio', { name: 'X', exact: true }).click();
+  await page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2);
+  await page.mouse.click(b.x + b.width / 2 - 60, b.y + b.height / 2);
+  await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2 - 30);
+  await expect(page.locator('.toolbar .hint')).toContainText('Straight line');
+  await page.mouse.click(b.x + b.width / 2 + 60, b.y + b.height / 2 - 30);
+  let p = await P(page);
+  const m = p.measurements[0];
+  expect(m.a[1]).toBeCloseTo(m.b[1], 6); expect(m.a[2]).toBeCloseTo(m.b[2], 6); // held on the X line
+  const folder = p.nodes.find((n: any) => n.id === m.parentId);
+  expect(folder.name).toBe('Measurements');
+  await page.keyboard.press('Escape');
+  await page.locator('.outliner .row-main', { hasText: /^\d+\.\d+ m$/ }).first().click();
+  await page.locator('.inspector').getByLabel('Note (second line)').fill('Stage left');
+  await page.locator('.inspector').getByLabel('Note (second line)').press('Enter');
+  await page.locator('.inspector').getByLabel(/Text shown/).fill('Wall gap');
+  await page.locator('.inspector').getByLabel(/Text shown/).press('Enter');
+  p = await P(page);
+  expect(p.measurements[0].note).toBe('Stage left');
+  await expect(page.locator('.outliner')).toContainText('Wall gap');
+  await page.keyboard.press('t');
+  expect(await page.evaluate(() => !!(window as any).__pjx.handles.object)).toBe(true);
 });

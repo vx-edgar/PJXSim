@@ -5,7 +5,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import type { Project, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
-import { resolveScene, effectorOfCopy, descendants } from '../model/scene';
+import { resolveScene, effectorOfCopy, descendants, ancestors } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -154,14 +154,17 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
     const mids = new Set(p.measurements.map((m) => m.id));
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
+    const shown = (x: { parentId?: string; visible?: boolean }) => x.visible !== false && ancestors(p, x).every((n) => n.visible);
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b]);
-      const e = measures.get(m.id);
-      if (e?.key === key) continue;
-      if (e) dispose(e.g);
-      const g = createMeasureGizmo(m);
-      measures.set(m.id, { g, key });
-      scene.add(g);
+      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize]);
+      let e = measures.get(m.id);
+      if (e?.key !== key) {
+        if (e) dispose(e.g);
+        e = { g: createMeasureGizmo(m), key };
+        measures.set(m.id, e);
+        scene.add(e.g);
+      }
+      e.g.visible = shown(m);
     }
 
     // node and effector markers: small axes at their pivot
@@ -172,7 +175,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       if (!m) { m = new THREE.AxesHelper(0.6); m.layers.set(HELPER_LAYER); m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
       m.position.fromArray(n.position);
       if ('rotation' in n && n.rotation) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
-      m.visible = n.visible;
+      m.visible = shown(n);
     }
 
     // which shadow maps need redrawing

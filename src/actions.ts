@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3 } from './model/types';
-import { descendants, bakeEffector, findPosed, detachInstance, makeMaster } from './model/scene';
+import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors } from './model/project';
@@ -94,7 +94,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         d.seats = d.seats.filter((x) => !ids.has(x.id));
         d.measurements = d.measurements.filter((x) => !ids.has(x.id));
         // removed nodes hand their members to their own parent; effectors lose deleted sources
-        for (const n of d.nodes.filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (x.parentId === n.id) x.parentId = n.parentId;
+        for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
         // a deleted master takes its instances with it (undo brings both back)
         const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
         d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
@@ -138,7 +138,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value, first = findPosed(p, ids[0]);
       const on = first ? !('visible' in first && first.visible === false) : true;
       commit(on ? 'Switch off' : 'Switch on', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.visible = !on;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
       });
     },
     setLayerOf(ids: string[], layerId: string | undefined) {
@@ -153,14 +153,32 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value;
       if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A node can't go inside itself");
       commit(parentId ? 'Attach' : 'Detach', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = parentId;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (ids.includes(x.id)) x.parentId = parentId;
+      });
+    },
+    // Scene list drag and drop: put ids just before / after another row, or into a folder, and renumber that folder.
+    moveInList(ids: string[], targetId: string, where: 'before' | 'after' | 'into') {
+      const p = store.project.value, target = findPosed(p, targetId);
+      if (!target || ids.includes(targetId)) return;
+      const parentId = where === 'into' ? targetId : target.parentId;
+      if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A folder can't go inside itself");
+      const rest = sortedChildren(p, parentId).filter((x) => !ids.includes(x.id)).map((x) => x.id);
+      const at = where === 'into' ? rest.length : rest.indexOf(targetId) + (where === 'after' ? 1 : 0);
+      const seq = [...rest.slice(0, at), ...ids, ...rest.slice(at)];
+      commit(where === 'into' ? 'Move into folder' : 'Reorder', (d) => {
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) {
+          if (ids.includes(x.id)) x.parentId = parentId;
+          const i = seq.indexOf(x.id);
+          if (i >= 0) x.order = i;
+        }
       });
     },
     // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
     addNode(type: SceneNode['type'], take = true) {
       const p = store.project.value, ids = take ? sel().filter((id) => findPosed(p, id)) : [];
       const items = ids.map((id) => findPosed(p, id)!);
-      const c: Vec3 = items.length ? [0, 1, 2].map((k) => items.reduce((a, x) => a + x.position[k], 0) / items.length) as Vec3 : [0, 0, 0];
+      const at = items.map((x) => pivotWorld(x));
+      const c: Vec3 = items.length ? [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3 : [0, 0, 0];
       const parents = new Set(items.map((x) => x.parentId));
       const n: SceneNode = { id: newId(type === 'group' ? 'grp' : 'anc'), name: `${type === 'group' ? 'Group' : 'Anchor'} ${p.nodes.filter((x) => x.type === type).length + 1}`,
         type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : undefined };
@@ -187,7 +205,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
         position: effect === 'circle' ? [c[0], 0, c[2] - 4] : effect === 'mirror' ? [c[0] - 2, 0, c[2]] : c,
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); });
+      const parents = new Set(src.map((x) => x.parentId));
+      e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
       select([e.id]);
     },
     // Component: the selected group becomes the master, or the selection is grouped into a new master.

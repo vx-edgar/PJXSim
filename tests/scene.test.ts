@@ -158,3 +158,14 @@ test('a line array behaves like an anchor: moving it carries its sources, turnin
   close(r[2].position, [1, 0, 1]);
   close(r[2].rotation, [0, Math.PI / 2, 0]);
 });
+
+test('mirror across Y flips up / down: height and vertical lens shift', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [1, 3, 2], tilt: -0.2, shiftV: 15 });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'y', position: [0, 1, 0], sourceIds: [prj.id] }));
+  const m = resolveScene(p).projectors[1];
+  close(m.position, [1, -1, 2]);
+  const f0 = basis(prj).forward, f1 = basis(m).forward;
+  close(f1, [f0[0], -f0[1], f0[2]]);
+  expect(m.shiftV).toBe(-15);
+});
