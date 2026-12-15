@@ -5,6 +5,7 @@ A browser app for planning projection mapping: put projectors around a 3D scene 
 ## Use it
 
 - **On a Mac, from the zip:** unzip, double-click `Start PJX Sim.command` (see `HOW-TO-RUN-ON-MAC.txt`).
+- **On Windows, from the zip:** unzip, double-click `Start PJX Sim.bat` (see `HOW-TO-RUN-ON-WINDOWS.txt`). Nothing to install: it uses PowerShell.
 - **From source:** `npm ci`, then `npm run dev` and open the address it prints.
 
 ## Develop
