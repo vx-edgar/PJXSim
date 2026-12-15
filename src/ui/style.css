@@ -1,8 +1,8 @@
-/* PJX Sim. A graphite workspace lit by one warm accent: the colour of projector light (--lamp).
-   Panels are flat and separated by hairlines; projector colours are the only other colour on screen. */
+/* PJX Sim. A neutral dark workspace: pure greys with no colour tint, so projector colours and heatmaps
+   are the only colour on screen. --lamp is the one highlight (selection, focus, primary), kept near-white. */
 :root {
-  --ground: #15191f; --panel: #1b2028; --raise: #232a34; --hover: #2a323e; --line: #2e3642;
-  --text: #dde2e8; --muted: #8b95a4; --lamp: #f4dfae; --lamp-ink: #2a2110; --warn: #ffad42; --danger: #ff7a70;
+  --ground: #161616; --panel: #1d1d1d; --raise: #252525; --hover: #2e2e2e; --line: #343434;
+  --text: #e4e4e4; --muted: #8f8f8f; --lamp: #ececec; --lamp-ink: #141414; --warn: #ffad42; --danger: #ff7a70;
   --r-s: 4px; --r-m: 7px;
   font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text); background: var(--ground);
   color-scheme: dark; -webkit-font-smoothing: antialiased;
@@ -38,14 +38,14 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .btn.icon { width: 28px; padding: 0; justify-content: center; }
 .btn.ghost { background: transparent; border-color: transparent; } .btn.ghost:hover:not(:disabled) { background: var(--hover); }
 .btn.primary { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); font-weight: 600; }
-.btn.primary:hover:not(:disabled) { background: #fff0cc; }
+.btn.primary:hover:not(:disabled) { background: #ffffff; }
 .btn.danger { color: var(--danger); } .btn.small { height: 24px; padding: 0 8px; font-size: 11.5px; }
 .btn.big { height: 40px; padding: 0 16px; font-size: 13.5px; }
 .btn kbd { margin-left: 4px; }
 .group { display: flex; gap: 2px; }
 .field { width: 100%; height: 26px; padding: 0 7px; border-radius: var(--r-s); border: 1px solid var(--line); background: var(--ground); }
 textarea.field { height: auto; padding: 6px 7px; resize: vertical; }
-.field:focus { border-color: #4a5566; outline: none; } .field:focus-visible { outline: 2px solid var(--lamp); }
+.field:focus { border-color: #555555; outline: none; } .field:focus-visible { outline: 2px solid var(--lamp); }
 .field.tiny { width: 66px; height: 24px; }
 select.field { padding-right: 4px; }
 .swatch { width: 100%; height: 26px; border: 1px solid var(--line); border-radius: var(--r-s); background: var(--ground); padding: 2px; }
@@ -133,23 +133,23 @@ select.field { padding-right: 4px; }
 .viewbar { display: flex; flex-wrap: wrap; gap: 8px; padding: 7px 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 7px 10px; border-top: 1px solid var(--line); background: var(--panel); }
 .toolbar .hint { color: var(--muted); margin-left: auto; }
-.legend { position: absolute; right: 12px; bottom: 56px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: rgba(27, 32, 40, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); }
+.legend { position: absolute; right: 12px; bottom: 56px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); }
 .legend .ramp { width: 150px; height: 10px; border-radius: 5px; }
 .legend .key { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .legend .key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.legend .key i.striped { background: repeating-linear-gradient(45deg, #cfd6df 0 3px, #7d8796 3px 6px); }
+.legend .key i.striped { background: repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px); }
 .warn-inline { color: var(--warn); }
-.readout { position: fixed; z-index: 30; pointer-events: none; min-width: 200px; padding: 8px 10px; background: rgba(27, 32, 40, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; }
+.readout { position: fixed; z-index: 30; pointer-events: none; min-width: 200px; padding: 8px 10px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; }
 .readout-row { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 4px 8px; margin-top: 3px; }
 .readout-row i { width: 8px; height: 8px; border-radius: 50%; }
 .readout-row.total { grid-template-columns: 1fr auto auto; border-top: 1px solid var(--line); padding-top: 3px; }
 .readout .est { display: inline-block; margin: 6px 0 0; }
 .toasts { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 60; align-items: center; }
 .toast { background: var(--text); color: var(--ground); padding: 8px 14px; border-radius: var(--r-m); max-width: 560px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
-.dropzone { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(21, 25, 31, .8); border: 2px dashed var(--lamp); text-align: center; font-size: 18px; pointer-events: none; }
+.dropzone { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(22, 22, 22, .8); border: 2px dashed var(--lamp); text-align: center; font-size: 18px; pointer-events: none; }
 
 /* ---------- dialogs ---------- */
-.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(10, 12, 16, .72); padding: 24px; overflow-y: auto; }
+.overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(10, 10, 10, .72); padding: 24px; overflow-y: auto; }
 .dialog { width: min(480px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
 .dialog.wide { width: min(760px, 100%); }
 .dialog h2 { margin: 0 0 10px; font-size: 16px; } .dialog h3 { font-size: 13px; margin: 14px 0 4px; }
@@ -165,7 +165,7 @@ select.field { padding-right: 4px; }
 
 /* start screen: the one place with room to breathe */
 .start { width: min(880px, 100%); padding: 36px 40px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; position: relative;
-  background-image: radial-gradient(ellipse 60% 80% at 100% 0%, rgba(244, 223, 174, .10), transparent 70%); }
+  background-image: radial-gradient(ellipse 60% 80% at 100% 0%, rgba(255, 255, 255, .05), transparent 70%); }
 .start h1 { font-size: 30px; letter-spacing: -0.02em; margin: 0 0 6px; font-weight: 650; }
 .start-head p { color: var(--muted); font-size: 14px; margin: 0 0 22px; max-width: 46ch; }
 .start-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -174,11 +174,11 @@ select.field { padding-right: 4px; }
 .recent { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .recent li { position: relative; }
 .recent-open { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 0 0 8px; background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-m); cursor: pointer; overflow: hidden; }
-.recent-open:hover { border-color: #4a5566; }
-.recent-open img, .thumb-empty { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; background: #14171c; margin-bottom: 6px; }
+.recent-open:hover { border-color: #555555; }
+.recent-open img, .thumb-empty { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; background: #161616; margin-bottom: 6px; }
 .recent-name, .recent-open .small { padding: 0 9px; }
 .recent-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.forget { position: absolute; top: 4px; right: 4px; background: rgba(21, 25, 31, .8) !important; }
+.forget { position: absolute; top: 4px; right: 4px; background: rgba(22, 22, 22, .8) !important; }
 .back { position: absolute; top: 14px; right: 14px; }
 
 @media (max-width: 1100px) { .app { grid-template-columns: 220px 1fr 260px; } .kinds { grid-template-columns: repeat(3, 1fr); } }
@@ -186,3 +186,4 @@ select.field { padding-right: 4px; }
 /* The right column scrolls as one; its panels keep their natural height. */
 .right > .panel { flex: none; }
 .right > .panel .scroll { overflow: visible; flex: none; }
+.scrub { cursor: ew-resize; user-select: none; touch-action: none; }

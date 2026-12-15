@@ -30,7 +30,7 @@ async function boot() {
 
   // Reopen the last project; first launch shows the start screen.
   const [last] = await listRecent().catch(() => []);
-  if (last) { try { store.load(await openRecent(last.id)); setTimeout(() => vp.frame(), 50); } catch { overlay.value = 'start'; } }
+  if (last) { try { store.load(await openRecent(last.id)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { overlay.value = 'start'; } }
   else overlay.value = 'start';
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 

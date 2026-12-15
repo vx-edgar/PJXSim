@@ -1,4 +1,4 @@
-// Mouse and keyboard in the 3D view: click to select, drag an object to slide it, handles (W move / E rotate),
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate (T / R), WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
@@ -97,8 +97,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
   const reHandles = () => syncHandles();
 
-  // ---- pointer: select, drag object along the floor plane, measure, aim ----
-  let down: { x: number; y: number; id?: string; dragging: boolean; plane?: THREE.Plane; offset?: THREE.Vector3 } | null = null;
+  // ---- pointer: select, measure, aim ----
+  let down: { x: number; y: number; id?: string } | null = null;
 
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null;
@@ -106,32 +106,14 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (tool.value === 'measure') return;
     if (e.altKey) return;
     const id = pickId(e);
-    down = { x: e.clientX, y: e.clientY, id, dragging: false };
+    down = { x: e.clientX, y: e.clientY, id };
     if (!id) return;
     if (e.shiftKey) { actions.select(store.selection.value.includes(id) ? store.selection.value.filter((x) => x !== id) : [...store.selection.value, id]); down = null; reHandles(); return; }
     if (!store.selection.value.includes(id)) actions.select([id]);
-    reHandles();
-    const item = find(id);
-    if (!item || !('position' in item) || typeof vp.view.value === 'object') return;
-    // Grab the object: it slides on a horizontal plane through its position.
-    const pos = new THREE.Vector3(...(item.position as Vec3));
-    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...dragPlaneNormal()), pos);
-    const hit = ray(e).ray.intersectPlane(plane, new THREE.Vector3());
-    if (hit) { down.plane = plane; down.offset = pos.sub(hit); vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); }
+    reHandles(); // clicking only selects: moving is done with the handles, so a click can't nudge anything
   });
 
   dom.addEventListener('pointermove', (e) => {
-    if (down?.plane && down.id) {
-      if (!down.dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) return;
-      down.dragging = true;
-      const hit = ray(e).ray.intersectPlane(down.plane, new THREE.Vector3());
-      if (!hit) return;
-      const s = store.project.value.settings.snap, snap = s.on !== e.shiftKey; // Shift flips snapping while held
-      const p = hit.add(down.offset!);
-      const pos: Vec3 = [snap ? snapValue(p.x, s.move) : p.x, p.y, snap ? snapValue(p.z, s.move) : p.z];
-      commit(down.id, (x) => { x.position = pos; }, `drag:${down.id}`);
-      return;
-    }
     if (e.buttons) return;
     const h = surfaceHit(e);
     hover.value = h ? { point: h.point, normal: h.normal, surfaceId: h.surfaceId, x: e.clientX, y: e.clientY } : null;
@@ -141,7 +123,6 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const d = down;
     down = null;
     store.endMerge();
-    if (typeof vp.view.value !== 'object') vp.orbit.enabled = true;
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
     if (tool.value === 'measure' && !handles.axis) return measureClick(e);
@@ -191,11 +172,36 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
-    else if (k === 'w') { tool.value = 'move'; reHandles(); }
-    else if (k === 'e') { tool.value = 'rotate'; reHandles(); }
+    else if (k === 't') { tool.value = 'move'; reHandles(); }
+    else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
+    else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
     else if (k === 'q') { tool.value = 'select'; reHandles(); }
     else if (k === 'm') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
     else if (k === 'f') actions.frameSelection();
+  });
+
+  // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----
+  const held = new Set<string>();
+  window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
+  window.addEventListener('keyup', (e) => { held.delete(e.key.toLowerCase()); if (!e.shiftKey) held.delete('shift'); });
+  window.addEventListener('blur', () => held.clear());
+  let last = performance.now();
+  vp.onFrame(() => {
+    const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (!['w', 'a', 's', 'd'].some((k) => held.has(k)) || typeof vp.view.value === 'object') return;
+    const cam = vp.camera, fwd = new THREE.Vector3();
+    cam.getWorldDirection(fwd);
+    if (vp.view.value === 'top') fwd.copy(cam.up); // looking down: W moves "up" the screen
+    const right = new THREE.Vector3().crossVectors(fwd, cam.up).normalize();
+    const dist = Math.max(cam.position.distanceTo(vp.orbit.target), 2);
+    const speed = dist * 0.9 * (held.has('shift') ? 3 : 1) * dt;
+    const m = new THREE.Vector3()
+      .addScaledVector(fwd, (held.has('w') ? 1 : 0) - (held.has('s') ? 1 : 0))
+      .addScaledVector(right, (held.has('d') ? 1 : 0) - (held.has('a') ? 1 : 0));
+    if (m.lengthSq() === 0) return;
+    m.normalize().multiplyScalar(speed);
+    cam.position.add(m); vp.orbit.target.add(m);
   });
 
   return { refresh: reHandles, handles };

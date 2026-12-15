@@ -69,7 +69,7 @@ export function Toasts() {
 }
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'W', IconMove], ['rotate', 'Rotate', 'E', IconRotate], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
+  ['move', 'Move', 'T', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
 
 export function ToolBar() {
   const { store, refreshHandles } = app;

@@ -33,7 +33,7 @@ export function StartScreen() {
             {recent.map((r) => (
               <li key={r.id}>
                 <button class="recent-open" onClick={async () => {
-                  try { store.load(await openRecent(r.id)); close(); setTimeout(() => vp.frame(), 50); } catch (e) { toast((e as Error).message); }
+                  try { store.load(await openRecent(r.id)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
                 }}>
                   {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
                   <span class="recent-name">{r.name}</span>

@@ -41,7 +41,7 @@ export function Wizard() {
     if (placed) p.projectors = placed.projectors.map((x) => ({ ...x, layerId: p.activeLayerId }));
     store.load(p);
     overlay.value = null;
-    setTimeout(() => vp.frame(), 50);
+    vp.sync.whenLoaded().then(() => vp.frame());
   };
 
   return (

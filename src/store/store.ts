@@ -22,6 +22,7 @@ export interface Store {
   commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string }): void;
   undo(): void; redo(): void;
   endMerge(): void; // a drag or slide ended: the next commit is its own undo step
+  withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
   load(p: Project): void;
   subscribe(fn: (p: Project, label: string) => void): () => void;
@@ -33,7 +34,7 @@ export function createStore(initial: Project): Store {
   const past = signal<Project[]>([]);
   const future = signal<Project[]>([]);
   const listeners = new Set<(p: Project, label: string) => void>();
-  let lastMerge: string | undefined;
+  let lastMerge: string | undefined, scopeMerge: string | undefined;
 
   const set = (p: Project, label: string) => {
     project.value = p;
@@ -49,8 +50,9 @@ export function createStore(initial: Project): Store {
     commit(label, recipe, opts) {
       const draft = clone(project.value);
       recipe(draft);
-      if (!(opts?.merge && opts.merge === lastMerge)) past.value = [...past.value, project.value].slice(-LIMIT);
-      lastMerge = opts?.merge;
+      const merge = opts?.merge ?? scopeMerge;
+      if (!(merge && merge === lastMerge)) past.value = [...past.value, project.value].slice(-LIMIT);
+      lastMerge = merge;
       future.value = [];
       set(draft, label);
     },
@@ -75,6 +77,7 @@ export function createStore(initial: Project): Store {
       set(p, 'load');
     },
     endMerge() { lastMerge = undefined; },
+    withMerge(key, fn) { scopeMerge = key; try { fn(); } finally { scopeMerge = undefined; } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
 }

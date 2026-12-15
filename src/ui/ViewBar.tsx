@@ -24,6 +24,7 @@ export function ViewBar() {
         <Menu label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : 'Through lens'}>
           {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
         </Menu>
+        <button class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid</button>
         <Menu label={seatOn ? 'From seat' : 'From seat'}>
           {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
         </Menu>

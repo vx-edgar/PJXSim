@@ -26,6 +26,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
+  const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   let shadowsDirty: true | string | false = true;
   let lastSurfaces = '', lastProjectors = new Map<string, string>();
 
@@ -63,7 +64,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       surfaces.set(s.id, e);
       if (s.kind === 'model') {
         const entry = e, m = s.model!;
-        loadAsset(project, m.assetId).then((obj) => {
+        const job = loadAsset(project, m.assetId).then((obj) => {
           if (surfaces.get(s.id) !== entry) return; // replaced meanwhile
           const copy = obj.clone(true);
           if (m.part) {
@@ -78,7 +79,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
           useAnalysis(inner);
           entry.root.add(inner);
           shadowsDirty = true;
-        }).catch((err) => onModelError(`${s.name}: ${err.message}`));
+        }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
+        loading.add(job);
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
         useAnalysis(e.root);
@@ -169,7 +171,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       if (!o) continue;
       const box = new THREE.Box3().setFromObject(o);
       if (box.isEmpty()) continue;
-      const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0x7cc4ff);
+      const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
       h.layers.set(HELPER_LAYER);
       selectionBoxes.add(h);
     }
@@ -199,6 +201,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
     },
+    whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
   };
 }

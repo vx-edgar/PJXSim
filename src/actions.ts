@@ -147,7 +147,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           const surfaces = parts.map((part) => createSurface('model', { name: part ? `${file.name}: ${part}` : file.name, position, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
           commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.surfaces.push(...surfaces); });
           select(surfaces.map((s) => s.id));
-          setTimeout(() => vp.frame(), 50);
+          await vp.sync.whenLoaded();
+          vp.frame(surfaces.map((s) => s.id));
           toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}`);
         } catch (err) { toast((err as Error).message, 8000); }
         finally { busy(); }
@@ -156,7 +157,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     async openProjectFile(file: File) {
       try {
         store.load(parseProject(await file.text()));
-        setTimeout(() => vp.frame(), 50);
+        vp.sync.whenLoaded().then(() => vp.frame());
         toast(`Opened ${file.name}`);
       } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
     },

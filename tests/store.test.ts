@@ -92,3 +92,14 @@ test('separate gestures with the same merge key undo separately', () => {
   s.undo();
   expect(s.project.value.name).toBe('Untitled');
 });
+
+test('live typing in a field is one undo step (withMerge)', () => {
+  const s = createStore(emptyProject());
+  for (const n of ['1', '12', '123']) s.withMerge('num:a', () => rename(s, n));
+  s.endMerge();
+  rename(s, 'after');
+  s.undo();
+  expect(s.project.value.name).toBe('123');
+  s.undo();
+  expect(s.project.value.name).toBe('Untitled');
+});

@@ -1,16 +1,39 @@
 // Small form controls shared by the inspector.
 import type { ComponentChildren } from 'preact';
+import { useRef, useLayoutEffect } from 'preact/hooks';
+import { app } from './app';
 
-// Commits on Enter, blur or the spinner; shows the stored value otherwise.
+// Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
+// While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.
 export function Num({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled }: {
   label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number; digits?: number; unit?: string; disabled?: boolean;
 }) {
   const shown = Number.isFinite(value) ? +value.toFixed(digits) : 0;
+  const ref = useRef<HTMLInputElement>(null);
+  const key = useRef(`num:${Math.random()}`).current;
+  const latest = useRef(shown);
+  latest.current = shown;
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(shown); });
+  const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
+  const live = (v: number) => { if (Number.isFinite(v)) app.store.withMerge(key, () => onCommit(clampV(v))); };
+  // After the edit settles, show the stored value (it may have been clamped, e.g. to the lens range).
+  const done = () => { app.store.endMerge(); requestAnimationFrame(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); };
+  // Drag the label left / right to scrub the value: one step per pixel, Shift for ten.
+  const scrub = (e: PointerEvent) => {
+    if (disabled || e.button !== 0) return;
+    e.preventDefault();
+    const x0 = e.clientX, v0 = value, el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const move = (m: PointerEvent) => live(+(v0 + (m.clientX - x0) * step * (m.shiftKey ? 10 : 1)).toFixed(Math.max(digits, 3)));
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); done(); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+  };
   return (
     <label class="f">
-      <span>{label}{unit && <i> {unit}</i>}</span>
-      <input class="field" type="number" step={step} min={min} max={max} value={shown} disabled={disabled}
-        onChange={(e) => { const v = parseFloat(e.currentTarget.value); if (Number.isFinite(v)) onCommit(v); else e.currentTarget.value = String(shown); }} />
+      <span class="scrub" title="Drag sideways to change" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
+      <input ref={ref} class="field" type="number" step={step} min={min} max={max} defaultValue={String(shown)} disabled={disabled}
+        onInput={(e) => live(parseFloat(e.currentTarget.value))}
+        onChange={done} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') { done(); e.currentTarget.blur(); } }} />
     </label>
   );
 }

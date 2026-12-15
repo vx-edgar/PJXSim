@@ -19,7 +19,7 @@ test('preset, library, layer and undo', async ({ page }) => {
   expect(await count(page, 'Projectors')).toBe(4);
 });
 
-test('select by click, drag to move, Delete key, undo', async ({ page }) => {
+test('click selects, dragging the object does not move it, Delete key, undo', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y);
@@ -27,7 +27,8 @@ test('select by click, drag to move, Delete key, undo', async ({ page }) => {
   const x0 = await page.locator('.inspector .xyz input').first().inputValue();
   await page.mouse.move(c.x, c.y); await page.mouse.down();
   await page.mouse.move(c.x + 60, c.y, { steps: 8 }); await page.mouse.up();
-  await expect.poll(async () => page.locator('.inspector .xyz input').first().inputValue()).not.toBe(x0);
+  await page.waitForTimeout(200);
+  expect(await page.locator('.inspector .xyz input').first().inputValue()).toBe(x0); // the drag orbits the view instead
   await page.keyboard.press('Delete');
   expect(await count(page, 'Surfaces')).toBe(0);
   await page.keyboard.press('ControlOrMeta+z');
@@ -129,7 +130,7 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   await expect.poll(() => xyz.first().inputValue()).not.toBe(x0);
   expect(await xyz.nth(1).inputValue()).toBe(y0); // only X moved
   // rotate: grab the Y ring and turn it
-  await page.keyboard.press('e');
+  await page.keyboard.press('r');
   const state = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value.surfaces[0].rotation));
   const r0 = await state();
   const q = await handlePoint(page, 'Y', [1, 0, 0]);

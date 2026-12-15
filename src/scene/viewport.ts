@@ -1,7 +1,7 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { signal } from '@preact/signals';
+import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Vec3 } from '../model/types';
 import { createSync } from './sync';
@@ -14,9 +14,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#14171c');
+  scene.background = new THREE.Color('#1a1a1a');
 
-  const grid = new THREE.GridHelper(60, 60, 0x3a414c, 0x232830);
+  const grid = new THREE.GridHelper(60, 60, 0x3c3c3c, 0x272727);
   grid.position.y = -0.004;
   grid.layers.set(HELPER_LAYER);
   scene.add(grid);
@@ -32,6 +32,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   orbit.target.set(0, 1.5, 0);
   orbit.enableDamping = true;
   orbit.screenSpacePanning = true;
+  orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN; // middle button pans, wheel zooms
+  const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
+  effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
   const sync = createSync(store, scene, onError);
   const view = signal<ViewKind>('persp');
@@ -50,10 +53,11 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       const box = sceneBox(), c = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
       const dir = v === 'top' ? new THREE.Vector3(0, 1, 0) : v === 'front' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
       ortho.up.set(0, v === 'top' ? 0 : 1, v === 'top' ? -1 : 0);
-      ortho.position.copy(c).addScaledVector(dir, 100);
+      const size = box.isEmpty() ? 20 : box.getSize(new THREE.Vector3()).length();
+      ortho.position.copy(c).addScaledVector(dir, Math.max(100, size * 2));
+      ortho.near = -Math.max(1000, size * 10); ortho.far = -ortho.near;
       orbit.target.copy(c);
       ortho.lookAt(c);
-      const size = box.isEmpty() ? 20 : box.getSize(new THREE.Vector3()).length();
       ortho.zoom = 20 / (size * 0.6);
     } else { camera = fixed; orbit.enabled = false; }
     resize();
@@ -112,6 +116,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if (box.isEmpty()) return;
     const c = box.getCenter(new THREE.Vector3()), size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
     orbit.target.copy(c);
+    // Keep the whole model inside the clip range however big it is.
+    persp.near = Math.min(0.05, Math.max(0.005, size / 20000)) * (size > 200 ? size / 200 : 1);
+    persp.far = Math.max(2000, size * 20);
+    persp.updateProjectionMatrix();
     if (camera === persp) persp.position.copy(c).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(size * 1.2));
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
   }
@@ -131,7 +139,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, showGrid, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
