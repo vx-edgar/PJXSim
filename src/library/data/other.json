@@ -1,1 +1,1100 @@
-[]
+[
+ {
+  "id": "epson-eb-pu2220b",
+  "brand": "Epson",
+  "model": "EB-PU2220B",
+  "lumens": 20000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.35,
+    "throwMax": 0.35,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.64,
+    "throwMax": 0.77,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.77,
+    "throwMax": 1.07,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.86,
+    "throwMax": 1.21,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.19,
+    "throwMax": 1.62,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.06,
+    "throwMax": 1.69,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.42,
+    "throwMax": 3.71,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.54,
+    "throwMax": 5.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.27,
+    "throwMax": 7.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   }
+  ],
+  "source": "https://files.support.epson.com/pdf/specs/specifications_ebpu2220series_en_r103.pdf"
+ },
+ {
+  "id": "epson-eb-pu2216b",
+  "brand": "Epson",
+  "model": "EB-PU2216B",
+  "lumens": 16000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.35,
+    "throwMax": 0.35,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.64,
+    "throwMax": 0.77,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.77,
+    "throwMax": 1.07,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.86,
+    "throwMax": 1.21,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.19,
+    "throwMax": 1.62,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.06,
+    "throwMax": 1.69,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.42,
+    "throwMax": 3.71,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.54,
+    "throwMax": 5.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.27,
+    "throwMax": 7.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   }
+  ],
+  "source": "https://files.support.epson.com/pdf/specs/specifications_ebpu2220series_en_r103.pdf"
+ },
+ {
+  "id": "epson-eb-pu2213b",
+  "brand": "Epson",
+  "model": "EB-PU2213B",
+  "lumens": 13000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.35,
+    "throwMax": 0.35,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.48,
+    "throwMax": 0.57,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.64,
+    "throwMax": 0.77,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.77,
+    "throwMax": 1.07,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.86,
+    "throwMax": 1.21,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.19,
+    "throwMax": 1.62,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.06,
+    "throwMax": 1.69,
+    "shiftVMin": -24,
+    "shiftVMax": 24,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.57,
+    "throwMax": 2.56,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.42,
+    "throwMax": 3.71,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.54,
+    "throwMax": 5.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.27,
+    "throwMax": 7.41,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   }
+  ],
+  "source": "https://files.support.epson.com/pdf/specs/specifications_ebpu2220series_en_r103.pdf"
+ },
+ {
+  "id": "epson-eb-pq2220b",
+  "brand": "Epson",
+  "model": "EB-PQ2220B",
+  "lumens": 20000,
+  "resX": 1920,
+  "resY": 1080,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.68,
+    "throwMax": 0.83,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.82,
+    "throwMax": 1.15,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.93,
+    "throwMax": 1.3,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.27,
+    "throwMax": 1.74,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.14,
+    "throwMax": 1.82,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.61,
+    "throwMax": 3.99,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.8,
+    "throwMax": 5.81,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.66,
+    "throwMax": 7.96,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   }
+  ],
+  "source": "https://download3.ebz.epson.net/dsc/f/03/00/15/88/32/3fe37a314a2f5816b0569acfb2d9262dc5eddfab/Specifications_EBPQ2220B_EBPQ2216BW_EBPQ2213B_EN_Rev02.pdf"
+ },
+ {
+  "id": "epson-eb-pq2216b",
+  "brand": "Epson",
+  "model": "EB-PQ2216B",
+  "lumens": 16000,
+  "resX": 1920,
+  "resY": 1080,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.68,
+    "throwMax": 0.83,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.82,
+    "throwMax": 1.15,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.93,
+    "throwMax": 1.3,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.27,
+    "throwMax": 1.74,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.14,
+    "throwMax": 1.82,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.61,
+    "throwMax": 3.99,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.8,
+    "throwMax": 5.81,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.66,
+    "throwMax": 7.96,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   }
+  ],
+  "source": "https://download3.ebz.epson.net/dsc/f/03/00/15/88/32/3fe37a314a2f5816b0569acfb2d9262dc5eddfab/Specifications_EBPQ2220B_EBPQ2216BW_EBPQ2213B_EN_Rev02.pdf"
+ },
+ {
+  "id": "epson-eb-pq2213b",
+  "brand": "Epson",
+  "model": "EB-PQ2213B",
+  "lumens": 13000,
+  "resX": 1920,
+  "resY": 1080,
+  "lenses": [
+   {
+    "id": "elplx02",
+    "name": "ELPLX02",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "elplu03",
+    "name": "ELPLU03",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu03s",
+    "name": "ELPLU03S",
+    "throwMin": 0.51,
+    "throwMax": 0.62,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplu04",
+    "name": "ELPLU04",
+    "throwMin": 0.68,
+    "throwMax": 0.83,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw05",
+    "name": "ELPLW05",
+    "throwMin": 0.82,
+    "throwMax": 1.15,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw08",
+    "name": "ELPLW08",
+    "throwMin": 0.93,
+    "throwMax": 1.3,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplw06",
+    "name": "ELPLW06",
+    "throwMin": 1.27,
+    "throwMax": 1.74,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm08",
+    "name": "ELPLM08",
+    "throwMin": 1.14,
+    "throwMax": 1.82,
+    "shiftVMin": -18,
+    "shiftVMax": 18,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm09",
+    "name": "ELPLM09",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm15",
+    "name": "ELPLM15",
+    "throwMin": 1.69,
+    "throwMax": 2.75,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm10",
+    "name": "ELPLM10",
+    "throwMin": 2.61,
+    "throwMax": 3.99,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elplm11",
+    "name": "ELPLM11",
+    "throwMin": 3.8,
+    "throwMax": 5.81,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "elpll08",
+    "name": "ELPLL08",
+    "throwMin": 5.66,
+    "throwMax": 7.96,
+    "shiftVMin": -58,
+    "shiftVMax": 58,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   }
+  ],
+  "source": "https://download3.ebz.epson.net/dsc/f/03/00/15/88/32/3fe37a314a2f5816b0569acfb2d9262dc5eddfab/Specifications_EBPQ2220B_EBPQ2216BW_EBPQ2213B_EN_Rev02.pdf"
+ },
+ {
+  "id": "barco-udx-4k40-flex",
+  "brand": "Barco",
+  "model": "UDX-4K40 FLEX",
+  "lumens": 36500,
+  "resX": 2560,
+  "resY": 1600,
+  "lenses": [
+   {
+    "id": "tld-0-37",
+    "name": "TLD+ 0.37",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40,
+    "fixed": true
+   },
+   {
+    "id": "tld-0-65-0-85",
+    "name": "TLD+ 0.65-0.85",
+    "throwMin": 0.65,
+    "throwMax": 0.85,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-0-8-1-16",
+    "name": "TLD+ 0.8-1.16",
+    "throwMin": 0.8,
+    "throwMax": 1.16,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-1-25-1-6",
+    "name": "TLD+ 1.25-1.6",
+    "throwMin": 1.25,
+    "throwMax": 1.6,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-1-5-2-0",
+    "name": "TLD+ 1.5-2.0",
+    "throwMin": 1.5,
+    "throwMax": 2.0,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-2-0-2-8",
+    "name": "TLD+ 2.0-2.8",
+    "throwMin": 2.0,
+    "throwMax": 2.8,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-2-8-4-5",
+    "name": "TLD+ 2.8-4.5",
+    "throwMin": 2.8,
+    "throwMax": 4.5,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-4-5-7-5",
+    "name": "TLD+ 4.5-7.5",
+    "throwMin": 4.5,
+    "throwMax": 7.5,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   },
+   {
+    "id": "tld-7-5-11-5",
+    "name": "TLD+ 7.5-11.5",
+    "throwMin": 7.5,
+    "throwMax": 11.5,
+    "shiftVMin": -100,
+    "shiftVMax": 130,
+    "shiftHMin": -40,
+    "shiftHMax": 40
+   }
+  ],
+  "source": "https://assets.barco.com/m/668cf02f3a6c9d9b/original/UDX-4K40-FLEX-en-Spec-sheet.pdf"
+ },
+ {
+  "id": "sony-vpl-gtz380",
+  "brand": "Sony",
+  "model": "VPL-GTZ380",
+  "lumens": 10000,
+  "resX": 4096,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "vpll-z8014",
+    "name": "VPLL-Z8014",
+    "throwMin": 1.49,
+    "throwMax": 2.91,
+    "shiftVMin": -80,
+    "shiftVMax": 80,
+    "shiftHMin": -33,
+    "shiftHMax": 33
+   },
+   {
+    "id": "vpll-z8008",
+    "name": "VPLL-Z8008",
+    "throwMin": 0.85,
+    "throwMax": 1.09,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -19,
+    "shiftHMax": 19
+   }
+  ],
+  "source": "https://pro.sony/en_GB/pdf/vpl-gtz380-home"
+ },
+ {
+  "id": "sharp-nec-np-pv800ul",
+  "brand": "Sharp NEC",
+  "model": "NP-PV800UL",
+  "lumens": 8000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "np11fl",
+    "name": "NP11FL",
+    "throwMin": 0.79,
+    "throwMax": 0.79,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "np12zl",
+    "name": "NP12ZL",
+    "throwMin": 1.16,
+    "throwMax": 1.52,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np13zl",
+    "name": "NP13ZL",
+    "throwMin": 1.46,
+    "throwMax": 2.95,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np14zl",
+    "name": "NP14ZL",
+    "throwMin": 2.9,
+    "throwMax": 4.64,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np15zl",
+    "name": "NP15ZL",
+    "throwMin": 4.59,
+    "throwMax": 7.02,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np44ml-01lk",
+    "name": "NP44ML-01LK",
+    "throwMin": 0.32,
+    "throwMax": 0.32,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "np50zl",
+    "name": "NP50ZL",
+    "throwMin": 0.6,
+    "throwMax": 0.76,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np40zl",
+    "name": "NP40ZL",
+    "throwMin": 0.79,
+    "throwMax": 1.11,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np41zl",
+    "name": "NP41ZL",
+    "throwMin": 1.3,
+    "throwMax": 3.02,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   },
+   {
+    "id": "np43zl",
+    "name": "NP43ZL",
+    "throwMin": 2.99,
+    "throwMax": 5.93,
+    "shiftVMin": -10,
+    "shiftVMax": 50,
+    "shiftHMin": -30,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://productadmin.sharp.ca//./uploads/product_downloads/NPPV710UL_NPPV800UL_SpecSheet_EN.pdf"
+ }
+]

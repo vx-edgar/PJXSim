@@ -1,1 +1,3649 @@
-[]
+[
+ {
+  "id": "panasonic-pt-rq50k",
+  "brand": "Panasonic",
+  "model": "PT-RQ50K",
+  "lumens": 50000,
+  "resX": 4096,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "et-d3qw200",
+    "name": "ET-D3QW200",
+    "throwMin": 0.548,
+    "throwMax": 0.65,
+    "shiftVMin": -45,
+    "shiftVMax": 45,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "et-d3qw300",
+    "name": "ET-D3QW300",
+    "throwMin": 1.11,
+    "throwMax": 1.7,
+    "shiftVMin": -40,
+    "shiftVMax": 40,
+    "shiftHMin": -14,
+    "shiftHMax": 14
+   },
+   {
+    "id": "et-d3qs400",
+    "name": "ET-D3QS400",
+    "throwMin": 1.43,
+    "throwMax": 2.09,
+    "shiftVMin": -45,
+    "shiftVMax": 45,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "et-d3qt500",
+    "name": "ET-D3QT500",
+    "throwMin": 2.0,
+    "throwMax": 3.41,
+    "shiftVMin": -45,
+    "shiftVMax": 45,
+    "shiftHMin": -16,
+    "shiftHMax": 16
+   },
+   {
+    "id": "et-d3qt600",
+    "name": "ET-D3QT600",
+    "throwMin": 2.69,
+    "throwMax": 3.88,
+    "shiftVMin": -25,
+    "shiftVMax": 25,
+    "shiftHMin": -8,
+    "shiftHMax": 8
+   },
+   {
+    "id": "et-d3qt700",
+    "name": "ET-D3QT700",
+    "throwMin": 3.89,
+    "throwMax": 5.47,
+    "shiftVMin": -30,
+    "shiftVMax": 30,
+    "shiftHMin": -10,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-d3qt800",
+    "name": "ET-D3QT800",
+    "throwMin": 4.97,
+    "throwMax": 7.76,
+    "shiftVMin": -30,
+    "shiftVMax": 30,
+    "shiftHMin": -10,
+    "shiftHMax": 10
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq50k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rq35k2",
+  "brand": "Panasonic",
+  "model": "PT-RQ35K2",
+  "lumens": 30500,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.364,
+    "throwMax": 0.364,
+    "shiftVMin": 0,
+    "shiftVMax": 68,
+    "shiftHMin": -12,
+    "shiftHMax": 12,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": 0,
+    "shiftHMax": 25,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.645,
+    "throwMax": 0.85,
+    "shiftVMin": -48,
+    "shiftVMax": 48,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.694,
+    "throwMax": 0.694,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.694,
+    "throwMax": 0.694,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.77,
+    "throwMax": 0.933,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 0.924,
+    "throwMax": 1.1,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 0.924,
+    "throwMax": 1.1,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 0.924,
+    "throwMax": 1.28,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.26,
+    "throwMax": 1.72,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.3,
+    "throwMax": 1.67,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.4,
+    "throwMax": 4.66,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.4,
+    "throwMax": 4.66,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 4.61,
+    "throwMax": 7.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 4.62,
+    "throwMax": 7.38,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 7.34,
+    "throwMax": 13.8,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 7.34,
+    "throwMax": 13.8,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq35k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz34k2",
+  "brand": "Panasonic",
+  "model": "PT-RZ34K2",
+  "lumens": 30500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.364,
+    "throwMax": 0.364,
+    "shiftVMin": 0,
+    "shiftVMax": 68,
+    "shiftHMin": -12,
+    "shiftHMax": 12,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.37,
+    "throwMax": 0.37,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": 0,
+    "shiftHMax": 25,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.645,
+    "throwMax": 0.85,
+    "shiftVMin": -48,
+    "shiftVMax": 48,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.694,
+    "throwMax": 0.694,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.694,
+    "throwMax": 0.694,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.77,
+    "throwMax": 0.933,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 0.924,
+    "throwMax": 1.1,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 0.924,
+    "throwMax": 1.1,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 0.924,
+    "throwMax": 1.28,
+    "shiftVMin": -44,
+    "shiftVMax": 44,
+    "shiftHMin": -15,
+    "shiftHMax": 15
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.26,
+    "throwMax": 1.72,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.3,
+    "throwMax": 1.67,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.4,
+    "throwMax": 4.66,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.4,
+    "throwMax": 4.66,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 4.61,
+    "throwMax": 7.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 4.62,
+    "throwMax": 7.38,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 7.34,
+    "throwMax": 13.8,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 7.34,
+    "throwMax": 13.8,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq35k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rq25k",
+  "brand": "Panasonic",
+  "model": "PT-RQ25K",
+  "lumens": 20000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.436,
+    "throwMax": 0.436,
+    "shiftVMin": 0,
+    "shiftVMax": 71,
+    "shiftHMin": -14,
+    "shiftHMax": 14,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.447,
+    "throwMax": 0.447,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -25,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.779,
+    "throwMax": 1.02,
+    "shiftVMin": -57,
+    "shiftVMax": 57,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.924,
+    "throwMax": 1.12,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 1.12,
+    "throwMax": 1.55,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.52,
+    "throwMax": 2.07,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.56,
+    "throwMax": 2.01,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.88,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.89,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 5.54,
+    "throwMax": 8.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 5.55,
+    "throwMax": 8.86,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq25k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz24k",
+  "brand": "Panasonic",
+  "model": "PT-RZ24K",
+  "lumens": 20000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.436,
+    "throwMax": 0.436,
+    "shiftVMin": 0,
+    "shiftVMax": 71,
+    "shiftHMin": -14,
+    "shiftHMax": 14,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.447,
+    "throwMax": 0.447,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -25,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.779,
+    "throwMax": 1.02,
+    "shiftVMin": -57,
+    "shiftVMax": 57,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.924,
+    "throwMax": 1.12,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 1.12,
+    "throwMax": 1.55,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.52,
+    "throwMax": 2.07,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.56,
+    "throwMax": 2.01,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.88,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.89,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 5.54,
+    "throwMax": 8.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 5.55,
+    "throwMax": 8.86,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq25k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rq18k",
+  "brand": "Panasonic",
+  "model": "PT-RQ18K",
+  "lumens": 16000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.436,
+    "throwMax": 0.436,
+    "shiftVMin": 0,
+    "shiftVMax": 71,
+    "shiftHMin": -14,
+    "shiftHMax": 14,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.447,
+    "throwMax": 0.447,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -25,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.779,
+    "throwMax": 1.02,
+    "shiftVMin": -57,
+    "shiftVMax": 57,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.924,
+    "throwMax": 1.12,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 1.12,
+    "throwMax": 1.55,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.52,
+    "throwMax": 2.07,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.56,
+    "throwMax": 2.01,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.88,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.89,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 5.54,
+    "throwMax": 8.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 5.55,
+    "throwMax": 8.86,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq25k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz17k",
+  "brand": "Panasonic",
+  "model": "PT-RZ17K",
+  "lumens": 16000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-d75le95",
+    "name": "ET-D75LE95",
+    "throwMin": 0.436,
+    "throwMax": 0.436,
+    "shiftVMin": 0,
+    "shiftVMax": 71,
+    "shiftHMin": -14,
+    "shiftHMax": 14,
+    "fixed": true
+   },
+   {
+    "id": "et-d3leu100",
+    "name": "ET-D3LEU100",
+    "throwMin": 0.447,
+    "throwMax": 0.447,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -25,
+    "shiftHMax": 30,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew200",
+    "name": "ET-D3LEW200",
+    "throwMin": 0.779,
+    "throwMax": 1.02,
+    "shiftVMin": -57,
+    "shiftVMax": 57,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew50",
+    "name": "ET-D3LEW50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d75le50",
+    "name": "ET-D75LE50",
+    "throwMin": 0.838,
+    "throwMax": 0.838,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "fixed": true
+   },
+   {
+    "id": "et-d3lew300",
+    "name": "ET-D3LEW300",
+    "throwMin": 0.924,
+    "throwMax": 1.12,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew60",
+    "name": "ET-D3LEW60",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d75le6",
+    "name": "ET-D75LE6",
+    "throwMin": 1.12,
+    "throwMax": 1.32,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew600",
+    "name": "ET-D3LEW600",
+    "throwMin": 1.12,
+    "throwMax": 1.55,
+    "shiftVMin": -52,
+    "shiftVMax": 52,
+    "shiftHMin": -18,
+    "shiftHMax": 18
+   },
+   {
+    "id": "et-d3lew10",
+    "name": "ET-D3LEW10",
+    "throwMin": 1.52,
+    "throwMax": 2.07,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le10",
+    "name": "ET-D75LE10",
+    "throwMin": 1.56,
+    "throwMax": 2.01,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3les20",
+    "name": "ET-D3LES20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le20",
+    "name": "ET-D75LE20",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let30",
+    "name": "ET-D3LET30",
+    "throwMin": 2.88,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le30",
+    "name": "ET-D75LE30",
+    "throwMin": 2.89,
+    "throwMax": 5.61,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let40",
+    "name": "ET-D3LET40",
+    "throwMin": 5.54,
+    "throwMax": 8.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le40",
+    "name": "ET-D75LE40",
+    "throwMin": 5.55,
+    "throwMax": 8.86,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d3let80",
+    "name": "ET-D3LET80",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   },
+   {
+    "id": "et-d75le8",
+    "name": "ET-D75LE8",
+    "throwMin": 8.83,
+    "throwMax": 16.6,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq25k/spec/"
+ },
+ {
+  "id": "panasonic-pt-req15",
+  "brand": "Panasonic",
+  "model": "PT-REQ15",
+  "lumens": 15000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/req15/spec/"
+ },
+ {
+  "id": "panasonic-pt-req12",
+  "brand": "Panasonic",
+  "model": "PT-REQ12",
+  "lumens": 12000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/req15/spec/"
+ },
+ {
+  "id": "panasonic-pt-req10",
+  "brand": "Panasonic",
+  "model": "PT-REQ10",
+  "lumens": 10000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/req15/spec/"
+ },
+ {
+  "id": "panasonic-pt-req80",
+  "brand": "Panasonic",
+  "model": "PT-REQ80",
+  "lumens": 8000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/req15/spec/"
+ },
+ {
+  "id": "panasonic-pt-rez15",
+  "brand": "Panasonic",
+  "model": "PT-REZ15",
+  "lumens": 15000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/lineup/"
+ },
+ {
+  "id": "panasonic-pt-rez12",
+  "brand": "Panasonic",
+  "model": "PT-REZ12",
+  "lumens": 12000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/lineup/"
+ },
+ {
+  "id": "panasonic-pt-rez10",
+  "brand": "Panasonic",
+  "model": "PT-REZ10",
+  "lumens": 10000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/lineup/"
+ },
+ {
+  "id": "panasonic-pt-rez80",
+  "brand": "Panasonic",
+  "model": "PT-REZ80",
+  "lumens": 8000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-c1u090",
+    "name": "ET-C1U090",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true
+   },
+   {
+    "id": "et-c1u100",
+    "name": "ET-C1U100",
+    "throwMin": 0.308,
+    "throwMax": 0.33,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1u200",
+    "name": "ET-C1U200",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 78,
+    "shiftVMax": 88,
+    "shiftHMin": -9,
+    "shiftHMax": 9,
+    "fixed": true
+   },
+   {
+    "id": "et-c1w300",
+    "name": "ET-C1W300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23
+   },
+   {
+    "id": "et-c1w400",
+    "name": "ET-C1W400",
+    "throwMin": 0.68,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1w500",
+    "name": "ET-C1W500",
+    "throwMin": 0.94,
+    "throwMax": 1.39,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1s600",
+    "name": "ET-C1S600",
+    "throwMin": 1.36,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t700",
+    "name": "ET-C1T700",
+    "throwMin": 2.07,
+    "throwMax": 3.38,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t800",
+    "name": "ET-C1T800",
+    "throwMin": 3.3,
+    "throwMax": 6.6,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   },
+   {
+    "id": "et-c1t900",
+    "name": "ET-C1T900",
+    "throwMin": 6.5,
+    "throwMax": 11.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -29,
+    "shiftHMax": 29
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/lineup/"
+ },
+ {
+  "id": "panasonic-pt-mz20kl",
+  "brand": "Panasonic",
+  "model": "PT-MZ20KL",
+  "lumens": 20000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-emu100",
+    "name": "ET-EMU100",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw200",
+    "name": "ET-EMW200",
+    "throwMin": 0.48,
+    "throwMax": 0.55,
+    "shiftVMin": -40,
+    "shiftVMax": 40,
+    "shiftHMin": -19,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-emw300",
+    "name": "ET-EMW300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw400",
+    "name": "ET-EMW400",
+    "throwMin": 0.69,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw500",
+    "name": "ET-EMW500",
+    "throwMin": 0.95,
+    "throwMax": 1.36,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-ems650",
+    "name": "ET-EMS650",
+    "throwMin": 1.35,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt750",
+    "name": "ET-EMT750",
+    "throwMin": 2.1,
+    "throwMax": 4.14,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt850",
+    "name": "ET-EMT850",
+    "throwMin": 4.14,
+    "throwMax": 7.4,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/mz20k/spec/"
+ },
+ {
+  "id": "panasonic-pt-mz17kl",
+  "brand": "Panasonic",
+  "model": "PT-MZ17KL",
+  "lumens": 16500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-emu100",
+    "name": "ET-EMU100",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw200",
+    "name": "ET-EMW200",
+    "throwMin": 0.48,
+    "throwMax": 0.55,
+    "shiftVMin": -40,
+    "shiftVMax": 40,
+    "shiftHMin": -19,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-emw300",
+    "name": "ET-EMW300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw400",
+    "name": "ET-EMW400",
+    "throwMin": 0.69,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw500",
+    "name": "ET-EMW500",
+    "throwMin": 0.95,
+    "throwMax": 1.36,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-ems650",
+    "name": "ET-EMS650",
+    "throwMin": 1.35,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt750",
+    "name": "ET-EMT750",
+    "throwMin": 2.1,
+    "throwMax": 4.14,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt850",
+    "name": "ET-EMT850",
+    "throwMin": 4.14,
+    "throwMax": 7.4,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/mz20k/spec/"
+ },
+ {
+  "id": "panasonic-pt-mz14kl",
+  "brand": "Panasonic",
+  "model": "PT-MZ14KL",
+  "lumens": 14000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-emu100",
+    "name": "ET-EMU100",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw200",
+    "name": "ET-EMW200",
+    "throwMin": 0.48,
+    "throwMax": 0.55,
+    "shiftVMin": -40,
+    "shiftVMax": 40,
+    "shiftHMin": -19,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-emw300",
+    "name": "ET-EMW300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw400",
+    "name": "ET-EMW400",
+    "throwMin": 0.69,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw500",
+    "name": "ET-EMW500",
+    "throwMin": 0.95,
+    "throwMax": 1.36,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-ems650",
+    "name": "ET-EMS650",
+    "throwMin": 1.35,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt750",
+    "name": "ET-EMT750",
+    "throwMin": 2.1,
+    "throwMax": 4.14,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt850",
+    "name": "ET-EMT850",
+    "throwMin": 4.14,
+    "throwMax": 7.4,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/mz20k/spec/"
+ },
+ {
+  "id": "panasonic-pt-mz11kl",
+  "brand": "Panasonic",
+  "model": "PT-MZ11KL",
+  "lumens": 11000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-emu100",
+    "name": "ET-EMU100",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw200",
+    "name": "ET-EMW200",
+    "throwMin": 0.48,
+    "throwMax": 0.55,
+    "shiftVMin": -40,
+    "shiftVMax": 40,
+    "shiftHMin": -19,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-emw300",
+    "name": "ET-EMW300",
+    "throwMin": 0.55,
+    "throwMax": 0.69,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw400",
+    "name": "ET-EMW400",
+    "throwMin": 0.69,
+    "throwMax": 0.95,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emw500",
+    "name": "ET-EMW500",
+    "throwMin": 0.95,
+    "throwMax": 1.36,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-ems650",
+    "name": "ET-EMS650",
+    "throwMin": 1.35,
+    "throwMax": 2.1,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt750",
+    "name": "ET-EMT750",
+    "throwMin": 2.1,
+    "throwMax": 4.14,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   },
+   {
+    "id": "et-emt850",
+    "name": "ET-EMT850",
+    "throwMin": 4.14,
+    "throwMax": 7.4,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -20,
+    "shiftHMax": 20
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/mz20k/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz990",
+  "brand": "Panasonic",
+  "model": "PT-RZ990",
+  "lumens": 9400,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rz990/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz890",
+  "brand": "Panasonic",
+  "model": "PT-RZ890",
+  "lumens": 8500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rz990/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz790",
+  "brand": "Panasonic",
+  "model": "PT-RZ790",
+  "lumens": 7000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rz990/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz690",
+  "brand": "Panasonic",
+  "model": "PT-RZ690",
+  "lumens": 6000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rz990/spec/"
+ },
+ {
+  "id": "panasonic-pt-rq7l",
+  "brand": "Panasonic",
+  "model": "PT-RQ7L",
+  "lumens": 7500,
+  "resX": 3840,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -22,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 97,
+    "shiftVMax": 97,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -18,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -18,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -18,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq7/spec/"
+ },
+ {
+  "id": "panasonic-pt-rq6l",
+  "brand": "Panasonic",
+  "model": "PT-RQ6L",
+  "lumens": 6500,
+  "resX": 3840,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -22,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 97,
+    "shiftVMax": 97,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -18,
+    "shiftVMax": 50,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -18,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -18,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -18,
+    "shiftVMax": 66,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq7/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz7l",
+  "brand": "Panasonic",
+  "model": "PT-RZ7L",
+  "lumens": 7500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 55,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 55,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq7/spec/"
+ },
+ {
+  "id": "panasonic-pt-rz6l",
+  "brand": "Panasonic",
+  "model": "PT-RZ6L",
+  "lumens": 6500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "et-dle020",
+    "name": "ET-DLE020",
+    "throwMin": 0.28,
+    "throwMax": 0.299,
+    "shiftVMin": -20,
+    "shiftVMax": 50,
+    "shiftHMin": -20,
+    "shiftHMax": 10
+   },
+   {
+    "id": "et-dle035",
+    "name": "ET-DLE035",
+    "throwMin": 0.38,
+    "throwMax": 0.38,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle055",
+    "name": "ET-DLE055",
+    "throwMin": 0.785,
+    "throwMax": 0.785,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true
+   },
+   {
+    "id": "et-dle060",
+    "name": "ET-DLE060",
+    "throwMin": 0.6,
+    "throwMax": 0.801,
+    "shiftVMin": -16,
+    "shiftVMax": 40,
+    "shiftHMin": -10,
+    "shiftHMax": 19
+   },
+   {
+    "id": "et-dle085",
+    "name": "ET-DLE085",
+    "throwMin": 0.782,
+    "throwMax": 0.977,
+    "shiftVMin": -16,
+    "shiftVMax": 55,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle105",
+    "name": "ET-DLE105",
+    "throwMin": 0.978,
+    "throwMax": 1.32,
+    "shiftVMin": -16,
+    "shiftVMax": 55,
+    "shiftHMin": -10,
+    "shiftHMax": 28
+   },
+   {
+    "id": "et-dle150",
+    "name": "ET-DLE150",
+    "throwMin": 1.3,
+    "throwMax": 1.89,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle170",
+    "name": "ET-DLE170",
+    "throwMin": 1.71,
+    "throwMax": 2.41,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle250",
+    "name": "ET-DLE250",
+    "throwMin": 2.27,
+    "throwMax": 3.62,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle350",
+    "name": "ET-DLE350",
+    "throwMin": 3.58,
+    "throwMax": 5.45,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   },
+   {
+    "id": "et-dle450",
+    "name": "ET-DLE450",
+    "throwMin": 5.36,
+    "throwMax": 8.58,
+    "shiftVMin": -16,
+    "shiftVMax": 60,
+    "shiftHMin": -10,
+    "shiftHMax": 30
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/rq7/spec/"
+ },
+ {
+  "id": "panasonic-pt-frq60",
+  "brand": "Panasonic",
+  "model": "PT-FRQ60",
+  "lumens": 6000,
+  "resX": 3840,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "built-in-2-0x-zoom",
+    "name": "Built-in 2.0x zoom",
+    "throwMin": 1.46,
+    "throwMax": 2.93,
+    "shiftVMin": -48,
+    "shiftVMax": 71,
+    "shiftHMin": -27,
+    "shiftHMax": 34
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/frq60/spec/"
+ },
+ {
+  "id": "panasonic-pt-frq50",
+  "brand": "Panasonic",
+  "model": "PT-FRQ50",
+  "lumens": 5200,
+  "resX": 3840,
+  "resY": 2160,
+  "lenses": [
+   {
+    "id": "built-in-2-0x-zoom",
+    "name": "Built-in 2.0x zoom",
+    "throwMin": 1.46,
+    "throwMax": 2.93,
+    "shiftVMin": -48,
+    "shiftVMax": 71,
+    "shiftHMin": -27,
+    "shiftHMax": 34
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/frq60/spec/"
+ },
+ {
+  "id": "panasonic-pt-frz60",
+  "brand": "Panasonic",
+  "model": "PT-FRZ60",
+  "lumens": 6000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-2-0x-zoom",
+    "name": "Built-in 2.0x zoom",
+    "throwMin": 1.46,
+    "throwMax": 2.94,
+    "shiftVMin": -44,
+    "shiftVMax": 64,
+    "shiftHMin": -27,
+    "shiftHMax": 34
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/frz60/spec/"
+ },
+ {
+  "id": "panasonic-pt-frz50",
+  "brand": "Panasonic",
+  "model": "PT-FRZ50",
+  "lumens": 5200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "id": "built-in-2-0x-zoom",
+    "name": "Built-in 2.0x zoom",
+    "throwMin": 1.46,
+    "throwMax": 2.94,
+    "shiftVMin": -44,
+    "shiftVMax": 64,
+    "shiftHMin": -27,
+    "shiftHMax": 34
+   }
+  ],
+  "source": "https://docs.connect.panasonic.com/projector/products/frz60/spec/"
+ }
+]
