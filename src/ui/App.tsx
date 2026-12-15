@@ -1,3 +1,4 @@
+import { SymmetryPicker } from './SymmetryPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, overlay, sprinklePanels } from './app';
 import { TopBar } from './TopBar';
@@ -66,6 +67,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'versions' && <Versions />}
       {o === 'defaults' && <DefaultsPage />}
       {o === 'report' && <ReportDialog />}
+      {o === 'symmetry' && <SymmetryPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP or a .pjx.json project</span></p></div>}
       <Toasts />

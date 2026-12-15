@@ -286,3 +286,16 @@ test('measurement: lands in a Measurements folder, has handles, a note and a tex
   await page.keyboard.press('t');
   expect(await page.evaluate(() => !!(window as any).__pjx.handles.object)).toBe(true);
 });
+
+test('symmetry asks which plane with pictures, and the plane can be changed later', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Symmetry…' }).click();
+  await page.getByRole('dialog', { name: 'Symmetry plane' }).getByRole('button', { name: /Up ↕ down/ }).click();
+  let p = await P(page);
+  expect(p.effectors[0]).toMatchObject({ effect: 'mirror', axis: 'y', position: [0, 0, 0] });
+  await page.locator('.inspector').getByRole('button', { name: 'Choose the mirror plane…' }).click();
+  await page.getByRole('button', { name: /Front ↔ back/ }).click();
+  p = await P(page);
+  expect(p.effectors[0].axis).toBe('z');
+});

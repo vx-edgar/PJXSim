@@ -41,7 +41,7 @@ export function TopBar() {
           <MenuItem hint={`${mod}G`} onClick={() => { actions.addNode('group'); close(); }}>Group the selection</MenuItem>
           <MenuItem onClick={() => { actions.addEffector('line'); close(); }}>Line array of the selection</MenuItem>
           <MenuItem onClick={() => { actions.addEffector('circle'); close(); }}>Circular array of the selection</MenuItem>
-          <MenuItem onClick={() => { actions.addEffector('mirror'); close(); }}>Symmetry of the selection</MenuItem>
+          <MenuItem onClick={() => { overlay.value = 'symmetry'; close(); }}>Symmetry of the selection…</MenuItem>
         </>}
       </Menu>
       <div class="spacer" />

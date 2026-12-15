@@ -1,4 +1,5 @@
 // Boot: store, 3D view, actions, interaction, autosave, UI, sprinkles.
+import { applyAimLocks } from './model/scene';
 import { render } from 'preact';
 import * as THREE from 'three';
 import { loadSprinkles } from './sprinkles/host';
@@ -16,7 +17,7 @@ import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 
 async function boot() {
-  const store = createStore(emptyProject());
+  const store = createStore(emptyProject(), applyAimLocks);
   const host = document.createElement('div');
   host.className = 'viewport-host';
   document.body.appendChild(host); // measured once it moves into the layout

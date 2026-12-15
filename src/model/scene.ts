@@ -1,6 +1,7 @@
 // What is actually in the scene once effectors, anchors / groups, layers and on/off switches are applied.
 // Pure data in, data out: rendering, stats and the report all read resolveScene(), so they always agree.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import { aimCentreAt } from './frustum';
 import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
 export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance | Measurement;
@@ -227,4 +228,9 @@ export function bakeEffector(p: Project, effId: string, newId: (prefix: string) 
   for (const x of [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements]) if (e.sourceIds.includes(x.id) || x.parentId === e.id) x.parentId = group.id;
   p.effectors = p.effectors.filter((x) => x !== e);
   return group.id;
+}
+
+// After every edit: projectors with an aim lock turn so their image centre stays on the locked point.
+export function applyAimLocks(p: Project) {
+  for (const x of p.projectors) if (x.aimLock) Object.assign(x, aimCentreAt(x, x.aimLock));
 }

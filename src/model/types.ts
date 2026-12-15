@@ -7,6 +7,7 @@ export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
+  aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
   lumens: number; resX: number; resY: number;

@@ -196,7 +196,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       actions.deleteSelection();
       select(members);
     },
-    addEffector(effect: Effector['effect']) {
+    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
       const p = store.project.value;
       const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes].filter((x) => sel().includes(x.id)); // anchors bring what they hold
       if (!src.length) return toast('Select the elements or anchors to repeat first');
@@ -205,7 +205,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const label = { line: 'Line array', circle: 'Circular array', mirror: 'Symmetry' }[effect];
       const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
         position: effect === 'circle' ? [c[0], 0, c[2] - 4] : effect === 'mirror' ? [0, 0, 0] : c, // symmetry: the X plane through the origin
-        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
+        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
       commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });

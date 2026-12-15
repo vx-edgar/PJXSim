@@ -38,3 +38,15 @@ test('aimAt points the lens axis at the target', () => {
   const d = rayDirection(q, 0.5, 0.5);
   near(d[0] * d[0] + d[1] * d[1] + d[2] * d[2], 1);
 });
+
+test('aim lock: the shifted image centre lands on the target from anywhere', async () => {
+  const { aimCentreAt, rayDirection } = await import('../src/model/frustum');
+  const { createProjector } = await import('../src/model/projector');
+  const t: [number, number, number] = [1, 2, -5];
+  for (const [pos, sh, sv] of [[[0, 3, 4], 0, 30], [[-3, 1, 2], 20, -10], [[4, 6, 0], -15, 45]] as const) {
+    const p = createProjector({ position: [...pos] as any, shiftH: sh, shiftV: sv, roll: 0.1 });
+    Object.assign(p, aimCentreAt(p, t));
+    const d = rayDirection(p, 0.5, 0.5), want = t.map((v, i) => v - p.position[i]), n = Math.hypot(...want);
+    d.forEach((v, i) => expect(v).toBeCloseTo(want[i] / n, 4));
+  }
+});

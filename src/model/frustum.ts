@@ -1,8 +1,8 @@
 // Throw ratio + lens shift -> frustum. Throw ratio = throw distance / image width.
 // Lens shift is a % of image width (H) or height (V), measured from the lens axis.
 import type { Projector, Vec3 } from './types';
-import { aspect, basis, toLocal, type Basis } from './projector';
-import { add, scale } from '../core/vec';
+import { aspect, basis, toLocal, aimAt, type Basis } from './projector';
+import { add, scale, sub, normalize } from '../core/vec';
 
 type Optics = Pick<Projector, 'throwRatio' | 'shiftH' | 'shiftV' | 'resX' | 'resY'>;
 export interface Frustum { left: number; right: number; bottom: number; top: number; width: number; height: number; }
@@ -39,4 +39,16 @@ export function rayDirection(p: Projector, u = 0.5, v = 0.5, b: Basis = basis(p)
 export function cornersAt(p: Projector, distance: number, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)): Vec3[] {
   return [[f.left, f.bottom], [f.right, f.bottom], [f.right, f.top], [f.left, f.top]].map(([x, y]) =>
     add(p.position, scale(add(add(b.forward, scale(b.right, x)), scale(b.up, y)), distance)));
+}
+
+// Pan / tilt (keeping roll) that put the image centre, lens shift included, on target. A few corrective steps:
+// aim the lens axis, see where the shifted centre ray points, and turn by the difference.
+export function aimCentreAt(p: Projector, target: Vec3): { pan: number; tilt: number } {
+  let q = { ...p, ...aimAt(p, target) };
+  const want = normalize(sub(target, p.position));
+  for (let i = 0; i < 6; i++) {
+    const now = rayDirection(q, 0.5, 0.5), fwd = basis(q).forward;
+    q = { ...q, ...aimAt(q, add(p.position, add(fwd, sub(want, now)))) };
+  }
+  return { pan: q.pan, tilt: q.tilt };
 }

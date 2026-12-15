@@ -1,7 +1,8 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
-import { app, deg, rad, fmt } from './app';
+import { app, deg, rad, fmt, overlay } from './app';
+import { symmetryTarget } from './SymmetryPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';
 import { allModels, findModel } from '../library/library';
@@ -131,6 +132,7 @@ function EffectorFields({ e }: { e: Effector }) {
         <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
         <label class="check"><input type="checkbox" checked={full} onChange={(ev) => set('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
+      {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
       {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
         {(['x', 'y', 'z'] as const).map((k) => <button key={k} role="radio" aria-checked={e.axis === k} class={e.axis === k ? 'on' : ''}
           title={{ x: 'Left / right', y: 'Up / down', z: 'Front / back' }[k]} onClick={() => set('Mirror plane', (x) => { x.axis = k; })}>{k.toUpperCase()}</button>)}
@@ -172,7 +174,7 @@ function SelectionActions({ ids }: { ids: string[] }) {
       <div class="actions wrap">
         <button class="btn" onClick={() => actions.addEffector('line')}>Line array</button>
         <button class="btn" onClick={() => actions.addEffector('circle')}>Circular array</button>
-        <button class="btn" onClick={() => actions.addEffector('mirror')}>Symmetry</button>
+        <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
   </>;

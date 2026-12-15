@@ -29,7 +29,8 @@ export interface Store {
   subscribe(fn: (p: Project, label: string) => void): () => void;
 }
 
-export function createStore(initial: Project): Store {
+// normalise runs on every committed draft (e.g. keep locked projectors aimed); it must be idempotent.
+export function createStore(initial: Project, normalise: (draft: Project) => void = () => {}): Store {
   const project = signal(initial);
   const selection = signal<string[]>([]);
   const past = signal<Project[]>([]);
@@ -51,6 +52,7 @@ export function createStore(initial: Project): Store {
     commit(label, recipe, opts) {
       const draft = clone(project.value);
       recipe(draft);
+      normalise(draft);
       const merge = opts?.merge ?? scopeMerge;
       if (!(merge && merge === lastMerge)) past.value = [...past.value, project.value].slice(-LIMIT);
       lastMerge = merge;
