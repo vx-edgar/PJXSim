@@ -1,10 +1,11 @@
 // Keeps the three.js scene in step with the project: surfaces, projector gizmos, seats, measurements,
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import * as THREE from 'three';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Project, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
-import { resolveScene, effectorOfCopy } from '../model/scene';
+import { resolveScene, effectorOfCopy, descendants } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -14,6 +15,11 @@ import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shad
 import { rayDirection } from '../model/frustum';
 import { basis } from '../model/projector';
 import { dot } from '../core/vec';
+
+// Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string } | null;
 
@@ -39,6 +45,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
+      if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
       m.material = material;
       m.layers.set(SURFACE_LAYER);
     });
@@ -81,6 +88,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
           useAnalysis(inner);
           entry.root.add(inner);
           shadowsDirty = true;
+          updateSelection(); // the box can only be drawn once the model is in
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
       } else {
@@ -100,6 +108,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
 
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(SURFACE_LAYER);
+  raycaster.firstHitOnly = true;
   const reachCache = new Map<string, { key: string; depth: number }>();
   const probe: Probe = (origin, dir) => {
     raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
@@ -180,10 +189,14 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
 
   function updateSelection() {
     selectionBoxes.clear();
+    const p = store.project.value;
     for (const id of store.selection.value) {
-      const o = objectFor(id);
-      if (!o) continue;
-      const box = new THREE.Box3().setFromObject(o);
+      // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
+      const own = [id, ...descendants(p, id).map((d) => d.id)];
+      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
+        .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+      const box = new THREE.Box3();
+      objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
       const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
       h.layers.set(HELPER_LAYER);

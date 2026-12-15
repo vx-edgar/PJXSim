@@ -81,7 +81,7 @@ test('lens limits: typing a zoom outside the lens shows a warning and clamps', a
   const throwField = page.getByLabel('Throw', { exact: true });
   await throwField.fill('9'); await throwField.press('Enter');
   await expect(page.locator('.inspector .warn')).toContainText('Kept inside the lens range');
-  expect(Number(await throwField.inputValue())).toBeLessThan(9);
+  await expect.poll(async () => Number(await throwField.inputValue())).toBeLessThan(9);
 });
 
 test('a box in front of the wall casts a shadow in the stats', async ({ page }) => {

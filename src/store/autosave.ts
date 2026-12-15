@@ -18,11 +18,18 @@ const verKey = (id: string, at: number) => `ver:${id}:${at}`;
 
 const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, { ...a, data: '' }])) });
 
-async function save(p: Project, label: string, thumb?: string) {
+// Undo / redo survive a reload: the last UNDO_KEEP steps each way, without model data (that is stored once).
+const UNDO_KEEP = 50;
+const serialized = new WeakMap<Project, string>(); // snapshots never change, so each is serialised once
+const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
+type History = { past: Project[]; future: Project[] };
+
+async function save(p: Project, label: string, thumb?: string, h?: History) {
   const at = stamp();
   const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
+  const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) });
   const assets = Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a).then(() => storedAssets.add(k)));
-  await Promise.all([write, ...assets]);
+  await Promise.all([write, undo, ...assets]);
   const list = index.get(p.id) ?? (await get(`versions:${p.id}`)) ?? [];
   const next = [{ at, label }, ...list];
   index.set(p.id, next.slice(0, KEEP));
@@ -42,9 +49,9 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
     if (pending) {
       const { p, label } = pending;
       pending = null;
-      const thumb = thumbnail?.();
+      const thumb = thumbnail?.(), h = store.history();
       // One save at a time, so two saves never race on the same project's index.
-      queue = queue.then(() => save(p, label, thumb)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
+      queue = queue.then(() => save(p, label, thumb, h)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
     }
     return queue;
   };
@@ -87,6 +94,19 @@ export async function restore(id: string, at: number): Promise<Project> {
   return p;
 }
 
+// The undo / redo steps saved with the project, with model data filled in from the project or the browser.
+export async function loadHistory(current: Project): Promise<History> {
+  const raw: { past: string[]; future: string[] } | undefined = await get(`undo:${current.id}`);
+  if (!raw) return { past: [], future: [] };
+  const fill = async (data: string) => {
+    const p = parseProject(data);
+    for (const k of Object.keys(p.assets)) p.assets[k] = current.assets[k] ?? (await get(`asset:${k}`)) ?? p.assets[k];
+    return p;
+  };
+  try { return { past: await Promise.all(raw.past.map(fill)), future: await Promise.all(raw.future.map(fill)) }; }
+  catch { return { past: [], future: [] }; } // an unreadable history must not block opening the project
+}
+
 export async function openRecent(id: string): Promise<Project> {
   const [latest] = await listHistory(id);
   if (!latest) throw new Error('This project is no longer in the browser');
@@ -97,6 +117,7 @@ export async function openRecent(id: string): Promise<Project> {
 export async function forgetRecent(id: string) {
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
+  await del(`undo:${id}`);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
 }

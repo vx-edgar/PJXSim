@@ -13,7 +13,6 @@ export type ViewKind = 'persp' | 'top' | 'front' | 'side' | { lens: string } | {
 
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1a1a1a');
@@ -115,7 +114,30 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     sync.beforeRender(renderer, eye());
     renderer.render(scene, camera);
   }
-  renderer.setAnimationLoop(() => { if (orbit.enabled) orbit.update(); frameHooks.forEach((f) => f()); render(); });
+  // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
+  // analysis shader runs once per pixel per projector, so idle frames and full-res drags were most of the GPU load.
+  const fullRatio = Math.min(window.devicePixelRatio, 2), movingRatio = Math.min(fullRatio, 1);
+  let dirty = true, lastChange = 0, lastDraw = 0, sharp = false;
+  const invalidate = () => { dirty = true; lastChange = performance.now(); };
+  store.subscribe(invalidate);
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; invalidate(); });
+  orbit.addEventListener('change', invalidate);
+  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });
+  const lastCam = new THREE.Matrix4();
+  renderer.setAnimationLoop(() => {
+    if (orbit.enabled) orbit.update();
+    frameHooks.forEach((f) => f());
+    updateFixedCamera();
+    if (!lastCam.equals(camera.matrixWorld)) { lastCam.copy(camera.matrixWorld); invalidate(); }
+    const now = performance.now(), moving = now - lastChange < 250;
+    const want = moving ? movingRatio : fullRatio;
+    if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }
+    // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
+    if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
+      render();
+      dirty = false; lastDraw = now; sharp = !moving;
+    }
+  });
 
   function frame(ids?: string[]) {
     if (typeof view.value === 'object') setView('persp');
@@ -181,7 +203,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, showGrid, scaleRef, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

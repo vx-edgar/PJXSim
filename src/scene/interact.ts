@@ -25,6 +25,7 @@ const typing = () => { const el = document.activeElement as HTMLElement | null; 
 export function createInteraction(store: Store, vp: Viewport, actions: Actions) {
   const dom = vp.renderer.domElement;
   const raycaster = new THREE.Raycaster();
+  raycaster.firstHitOnly = true;
   const ndc = new THREE.Vector2();
   const find = (id: string) => actions.allItems().find((x) => x.id === id) as any;
 

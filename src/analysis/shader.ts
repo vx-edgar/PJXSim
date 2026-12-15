@@ -96,10 +96,12 @@ void main() {
   vec3 patternSum = vec3(0.0);
 
   for (int i = 0; i < uCount; i++) {
-    vec4 a = px(0, i), r = px(1, i), u = px(2, i), f = px(3, i), fr = px(4, i), c = px(5, i), t = px(6, i);
+    // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
+    vec4 a = px(0, i), f = px(3, i);
     vec3 d = vWorld - a.xyz;
     float z = dot(d, f.xyz);
     if (z <= 0.0) continue;
+    vec4 r = px(1, i), u = px(2, i), fr = px(4, i);
     float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
     float dist = length(d);
@@ -110,6 +112,7 @@ void main() {
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
     if (occluder < dist - bias) { shadowed = true; continue; }
+    vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
     if (t.x > 0.5) { patterns++; patternSum += testPattern(int(t.x + 0.5), uv, (fr.y - fr.x) / (fr.w - fr.z) * t.y, c.rgb); }

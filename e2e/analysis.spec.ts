@@ -78,5 +78,5 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
   await expect.poll(shares).toBeGreaterThan(1);
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
   await expect(rows).toHaveCount(5);
-  expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.material.uniforms.uSteps.value)).toBe(5);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.material.uniforms.uSteps.value)).toBe(5); // uniforms update on the next drawn frame
 });

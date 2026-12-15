@@ -195,7 +195,7 @@ export function setPivotWorld(x: Posed, at: Vec3) {
 export function bakeEffector(p: Project, effId: string, newId: (prefix: string) => string): string | null {
   const e = p.effectors.find((x) => x.id === effId);
   if (!e) return null;
-  const group: SceneNode = { id: newId('grp'), name: `${e.name} (baked)`, type: 'group', position: [...e.position], rotation: [0, 0, 0], visible: true, parentId: e.parentId };
+  const group: SceneNode = { id: newId('grp'), name: `${e.name} (baked)`, type: 'anchor', position: [...e.position], rotation: [0, 0, 0], visible: true, parentId: e.parentId };
   p.nodes.push(group);
   for (const c of effectorCopies(p, e)) {
     const y = { ...c, id: newId('bake'), parentId: group.id };

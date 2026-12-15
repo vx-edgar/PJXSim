@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { app, overlay } from './app';
-import { listRecent, openRecent, forgetRecent, type RecentEntry } from '../store/autosave';
+import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { IconClose } from './icons';
@@ -33,7 +33,7 @@ export function StartScreen() {
             {recent.map((r) => (
               <li key={r.id}>
                 <button class="recent-open" onClick={async () => {
-                  try { store.load(await openRecent(r.id)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
+                  try { const p = await openRecent(r.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
                 }}>
                   {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
                   <span class="recent-name">{r.name}</span>

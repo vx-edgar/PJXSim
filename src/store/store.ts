@@ -24,7 +24,8 @@ export interface Store {
   endMerge(): void; // a drag or slide ended: the next commit is its own undo step
   withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
-  load(p: Project): void;
+  load(p: Project, history?: { past: Project[]; future: Project[] }): void;
+  history(): { past: Project[]; future: Project[] }; // for keeping undo across a page reload
   subscribe(fn: (p: Project, label: string) => void): () => void;
 }
 
@@ -72,10 +73,11 @@ export function createStore(initial: Project): Store {
       lastMerge = undefined;
       set(next, 'redo');
     },
-    load(p) {
-      past.value = []; future.value = []; lastMerge = undefined; selection.value = [];
+    load(p, h) {
+      past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = [];
       set(p, 'load');
     },
+    history: () => ({ past: past.value, future: future.value }),
     endMerge() { lastMerge = undefined; },
     withMerge(key, fn) { scopeMerge = key; try { fn(); } finally { scopeMerge = undefined; } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },

@@ -193,3 +193,36 @@ test('blank anchor, drag an element onto it, and turn about a moved anchor point
   p = await P(page);
   expect(p.surfaces.find((s: any) => s.name === 'Screen wall').pivot[0]).toBe(1);
 });
+
+test('a selected group and a baked array show a selection box; baked items are clickable one by one', async ({ page }) => {
+  await freshPreset(page);
+  const boxes = () => page.evaluate(() => { const out: number[] = []; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.type === 'Box3Helper') out.push(o.box.max.x - o.box.min.x); }); return out; });
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.keyboard.down('Shift'); await row(page, 'PJ 2').locator('.row-main').click(); await page.keyboard.up('Shift');
+  await page.keyboard.press('Control+g');
+  const g = await boxes();
+  expect(g).toHaveLength(1);
+  expect(g[0]).toBeGreaterThan(1); // round both projectors, not the small anchor marker
+  const p = await P(page);
+  expect(p.nodes.find((n: any) => n.type === 'group')).toBeTruthy();
+  // bake a line array: the result is an anchor, so a click on one baked copy picks that copy
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.getByRole('button', { name: 'Bake into a group' }).click();
+  const q = await P(page);
+  const baked = q.nodes.find((n: any) => n.name.includes('baked'));
+  expect(baked.type).toBe('anchor');
+  const copy = q.surfaces.find((s: any) => s.parentId === baked.id && s.id.startsWith('bake'));
+  expect(await page.evaluate((id) => { const { app } = (window as any).__pjx; return app.vp.sync.idFor(app.vp.sync.objectFor(id)); }, copy.id)).toBe(copy.id);
+});
+
+test('undo still works after the page is reloaded', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Rename', (d: any) => { d.projectors[0].name = 'Renamed'; }); });
+  await page.evaluate(() => (window as any).__pjx.app.flushAutosave?.());
+  await page.waitForTimeout(1200);
+  await page.reload();
+  await expect(page.locator('.outliner')).toContainText('Renamed');
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.outliner')).not.toContainText('Renamed');
+});

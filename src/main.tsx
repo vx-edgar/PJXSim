@@ -9,7 +9,7 @@ import { emptyProject } from './model/project';
 import { createViewport } from './scene/viewport';
 import { createActions, toast } from './actions';
 import { createInteraction } from './scene/interact';
-import { startAutosave, listRecent, openRecent } from './store/autosave';
+import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels } from './library/library';
 import { setApp, overlay, app } from './ui/app';
 import { App } from './ui/App';
@@ -30,7 +30,7 @@ async function boot() {
 
   // Reopen the last project; first launch shows the start screen.
   const [last] = await listRecent().catch(() => []);
-  if (last) { try { store.load(await openRecent(last.id)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { overlay.value = 'start'; } }
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { overlay.value = 'start'; } }
   else overlay.value = 'start';
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
