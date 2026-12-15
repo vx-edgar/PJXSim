@@ -1,3 +1,4 @@
+import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app } from './app';
@@ -53,7 +54,8 @@ export function ContextMenu() {
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
         {item('Cut', actions.cutSelection, '⌘X')}
-        {item('Duplicate', actions.duplicateSelection, '⌘D')}
+        {item('Duplicate', () => actions.duplicateSelection(), '⌘D')}
+        <div class="menu-row"><span class="muted small">1 m</span><DuplicateButtons after={() => { close(); refreshHandles(); }} /></div>
         {item('Group', () => actions.addNode('group'), '⌘G')}
         {item('Switch on / off', () => actions.toggleEnabled(), 'H')}
         {item('Delete', actions.deleteSelection, '⌫')}

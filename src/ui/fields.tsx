@@ -5,6 +5,9 @@ import { app } from './app';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
 // While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.
+// Every value field steps by 1; Shift steps by 10, Ctrl or Cmd by 0.1 (arrow keys and label dragging).
+export const increment = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => (e.shiftKey ? 10 : e.ctrlKey || e.metaKey ? 0.1 : 1);
+
 export function Num({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled }: {
   label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number; digits?: number; unit?: string; disabled?: boolean;
 }) {
@@ -18,22 +21,30 @@ export function Num({ label, value, onCommit, step = 0.01, min, max, digits = 2,
   const live = (v: number) => { if (Number.isFinite(v)) app.store.withMerge(key, () => onCommit(clampV(v))); };
   // After the edit settles, show the stored value (it may have been clamped, e.g. to the lens range).
   const done = () => { app.store.endMerge(); requestAnimationFrame(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); };
-  // Drag the label left / right to scrub the value: one step per pixel, Shift for ten.
+  // Drag the label left / right to scrub the value: one increment per 6 pixels (see increment()).
   const scrub = (e: PointerEvent) => {
     if (disabled || e.button !== 0) return;
     e.preventDefault();
     const x0 = e.clientX, v0 = value, el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
-    const move = (m: PointerEvent) => live(+(v0 + (m.clientX - x0) * step * (m.shiftKey ? 10 : 1)).toFixed(Math.max(digits, 3)));
+    const move = (m: PointerEvent) => live(+(v0 + Math.round((m.clientX - x0) / 6) * increment(m)).toFixed(Math.max(digits, 3)));
     const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); done(); };
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
   };
   return (
     <label class="f">
       <span class="scrub" title="Drag sideways to change" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
-      <input ref={ref} class="field" type="number" step={step} min={min} max={max} defaultValue={String(shown)} disabled={disabled}
+      <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} disabled={disabled}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
-        onChange={done} onBlur={done} onKeyDown={(e) => { if (e.key === 'Enter') { done(); e.currentTarget.blur(); } }} />
+        onChange={done} onBlur={done} onKeyDown={(e) => {
+          if (e.key === 'Enter') { done(); e.currentTarget.blur(); return; }
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+          e.preventDefault();
+          const cur = parseFloat(e.currentTarget.value);
+          const v = clampV(+((Number.isFinite(cur) ? cur : value) + (e.key === 'ArrowUp' ? 1 : -1) * increment(e)).toFixed(Math.max(digits, 3)));
+          e.currentTarget.value = String(+v.toFixed(digits));
+          live(v);
+        }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') app.store.endMerge(); }} />
     </label>
   );
 }

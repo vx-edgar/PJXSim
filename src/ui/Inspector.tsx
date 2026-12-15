@@ -150,6 +150,11 @@ function EffectorFields({ e }: { e: Effector }) {
   </>;
 }
 
+const DUP: [string, Vec3][] = [['+X', [1, 0, 0]], ['−X', [-1, 0, 0]], ['+Y', [0, 1, 0]], ['−Y', [0, -1, 0]], ['+Z', [0, 0, 1]], ['−Z', [0, 0, -1]]];
+export const DuplicateButtons = ({ after }: { after?: () => void }) => <div class="actions wrap dup">
+  {DUP.map(([n, v]) => <button key={n} class="btn small" title={`Duplicate, 1 m ${n} (⌘D repeats the last one)`} onClick={() => { app.actions.duplicateSelection(v); after?.(); }}>{n}</button>)}
+</div>;
+
 function SelectionActions({ ids }: { ids: string[] }) {
   const { actions } = app;
   return <>
@@ -400,6 +405,9 @@ export function Inspector() {
         {item && ('params' in item || 'pan' in item || 'eyeHeight' in item) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
         {item && 'a' in item && <MeasureFields m={item as Measurement} />}
+        {ids.length > 0 && <Group title="Duplicate 1 m along">
+          <DuplicateButtons />
+        </Group>}
         {ids.length > 0 && <div class="actions">
           <button class="btn" onClick={actions.frameSelection}><IconFrame size={14} />Frame <kbd>F</kbd></button>
           <button class="btn danger" onClick={actions.deleteSelection}><IconTrash size={14} />Delete <kbd>⌫</kbd></button>

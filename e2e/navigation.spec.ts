@@ -101,3 +101,22 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   await page.getByRole('menuitem', { name: /Car 4\.5 m/ }).click();
   expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, false, true]);
 });
+
+test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplicate goes 1 m along the chosen axis', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.actions.addProjector());
+  const P = () => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
+  const prj = (await P()).projectors.at(-1);
+  expect(prj.position).toEqual([0, 0, 0]);
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  await x.focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Control+ArrowUp');
+  await expect.poll(async () => (await P()).projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
+  await page.locator('.inspector').getByRole('button', { name: '+Y' }).click();
+  const q = await P();
+  expect(q.projectors).toHaveLength((await P()).projectors.length);
+  expect(q.projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
+  expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6);
+});

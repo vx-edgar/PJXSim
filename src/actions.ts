@@ -62,31 +62,26 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     return { at: [t.x + toCam.x, Math.max(t.y, 1) + 0.6, t.z + toCam.z], target: [t.x, t.y, t.z] };
   }
 
+  let lastDuplicate: Vec3 = [1, 0, 0];
   const actions = {
     select,
     addSurface(kind: SurfaceKind) {
       const s = createSurface(kind);
-      const t = vp.orbit.target;
-      s.position = kind === 'floor' ? [t.x, 0, t.z] : [t.x, 0, t.z];
+      s.position = [0, 0, 0]; // new elements always start at the origin
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
     },
     addProjector(model?: ProjectorModel, lensId?: string) {
       const p0 = store.project.value;
       const n = p0.projectors.length;
-      const { at, target } = inFront();
-      // Don't stack new projectors on one spot: step sideways past any already there.
-      while (p0.projectors.some((x) => Math.hypot(x.position[0] - at[0], x.position[2] - at[2]) < 0.5)) at[0] += 0.8;
-      let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: at });
+      let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
-      Object.assign(prj, aimAt(prj, target));
       commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); });
       select([prj.id]);
       return prj;
     },
     addSeat() {
-      const { at } = inFront(5);
-      const s = createSeat({ position: [at[0], 0, at[2]], name: `Seat ${store.project.value.seats.length + 1}` });
+      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` });
       commit('Add seat', (d) => { d.seats.push(s); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
       select([s.id]);
     },
@@ -111,11 +106,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       });
       select([]);
     },
-    duplicateSelection() {
+    // Duplicate, offset 1 m along an axis (the last one used, +X at first).
+    duplicateSelection(offset?: Vec3) {
       if (!sel().length) return;
+      if (offset) lastDuplicate = offset;
       const clip = collectClip(store.project.value, sel());
       let fresh: string[] = [];
-      commit('Duplicate', (d) => { fresh = pasteClip(d, clip, [0.5, 0, 0.5]); });
+      commit('Duplicate', (d) => { fresh = pasteClip(d, clip, lastDuplicate); });
       select(fresh);
     },
     copySelection() {
@@ -163,8 +160,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     addNode(type: SceneNode['type'], take = true) {
       const p = store.project.value, ids = take ? sel().filter((id) => findPosed(p, id)) : [];
       const items = ids.map((id) => findPosed(p, id)!);
-      const t = vp.orbit.target;
-      const c: Vec3 = items.length ? [0, 1, 2].map((k) => items.reduce((a, x) => a + x.position[k], 0) / items.length) as Vec3 : [t.x, 0, t.z];
+      const c: Vec3 = items.length ? [0, 1, 2].map((k) => items.reduce((a, x) => a + x.position[k], 0) / items.length) as Vec3 : [0, 0, 0];
       const parents = new Set(items.map((x) => x.parentId));
       const n: SceneNode = { id: newId(type === 'group' ? 'grp' : 'anc'), name: `${type === 'group' ? 'Group' : 'Anchor'} ${p.nodes.filter((x) => x.type === type).length + 1}`,
         type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : undefined };
