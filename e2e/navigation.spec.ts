@@ -62,7 +62,7 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   const z = await cam(page);
   await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
   await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(1000); // let the earlier gestures' damping settle
   const w = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);

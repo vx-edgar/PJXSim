@@ -180,3 +180,22 @@ test('symmetry mirrors an anchor with everything in it, and anything dropped int
   const xs = resolveScene(p).surfaces.map((x) => x.position[0]).sort((u, v) => u - v);
   expect(xs).toEqual([-5, -3, 3, 5]);
 });
+
+test('symmetry flips surfaces and models into a true mirror image (a projector is placed mirrored, not flipped)', async () => {
+  const { Matrix4, Euler, Quaternion, Vector3 } = await import('three');
+  const world = (s: { position: Vec3; rotation: Vec3; flip?: Vec3 }) => new Matrix4().compose(new Vector3(...s.position), new Quaternion().setFromEuler(new Euler(...s.rotation, 'XYZ')), new Vector3(...(s.flip ?? [1, 1, 1])));
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const p = emptyProject();
+    const s = createSurface('box', { position: [3, 1, 2], rotation: [0.3, 0.7, -0.2] });
+    p.surfaces.push(s); p.effectors.push(eff({ effect: 'mirror', axis, position: [1, 0.5, -1], sourceIds: [s.id] }));
+    const m = resolveScene(p).surfaces[1];
+    expect(m.flip).toBeDefined();
+    const S = new Matrix4().makeTranslation(1, 0.5, -1).multiply(new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1)).multiply(new Matrix4().makeTranslation(-1, -0.5, 1));
+    // any local point lands on the mirror image of where the source puts it
+    for (const q of [[0.4, -0.2, 0.9], [-1, 2, 0.3]] as Vec3[]) close(new Vector3(...q).applyMatrix4(world(m)).toArray(), new Vector3(...q).applyMatrix4(world(s)).applyMatrix4(S).toArray());
+  }
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [3, 2, 4] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: [prj.id] }));
+  expect('flip' in resolveScene(p).projectors[1]).toBe(false);
+});

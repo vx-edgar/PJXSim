@@ -36,6 +36,7 @@ export interface Surface {
   model?: SurfaceModel;
   layerId?: string; parentId?: string; order?: number; // no layerId = on every layer
   pivot?: Vec3;
+  flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).

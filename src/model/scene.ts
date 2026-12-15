@@ -94,7 +94,8 @@ export function effectorTransforms(e: Effector): { m: Matrix4; mirror: boolean }
 }
 
 // Mirror image of a pose across the plane through c with normal X or Z: reflect the position, conjugate the rotation
-// (S·R·S stays a proper rotation). Exact for shapes symmetric left-right; imported models are turned, not flipped.
+// (S·R·L stays a proper rotation) and give surfaces the local flip L, so S·R = (S·R·L)·L is a true mirror image.
+// Projectors and seats are only placed and aimed mirrored: a projector's image is never flipped.
 function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z'): T {
   const S = new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1);
   const R = new Matrix4().extractRotation(matrixOf(x));
@@ -103,6 +104,7 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z'):
   const y = structuredClone(x);
   setPose(y, new Matrix4().compose(pos, new Quaternion().setFromRotationMatrix(rot), new Vector3(1, 1, 1)));
   if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; }
+  else if (isSurface(y)) { const f = y.flip ?? [1, 1, 1]; y.flip = axis === 'y' ? [f[0], -f[1], f[2]] : [-f[0], f[1], f[2]]; }
   return y;
 }
 
