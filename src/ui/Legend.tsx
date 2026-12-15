@@ -1,7 +1,7 @@
 // Colour key for the current analysis, with editable range and unit.
 import { app } from './app';
 import { useEffect, useState } from 'preact/hooks';
-import { RAMP_CSS, rampCss } from '../analysis/shader';
+import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux } from '../model/photometry';
 import { computeStats } from './StatsPanel';
@@ -65,9 +65,9 @@ export function Legend() {
         <ol class="bands" aria-label="Colour steps, highest first">
           {bands.map((i) => (
             <li key={i}>
-              <i class="sw" style={{ background: rampCss((i + 0.5) / steps) }} />
+              <i class="sw" style={{ background: bandCss(i, steps) }} />
               <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : `${label(edge(i))} – ${label(edge(i + 1))}`}</span>
-              <span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: rampCss((i + 0.5) / steps) }} /></span>
+              <span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
               <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
             </li>
           ))}

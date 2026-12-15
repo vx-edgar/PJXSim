@@ -106,7 +106,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
-- Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or smooth).
+- Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
 
 ## Round 3 (Edgar's list)
@@ -152,3 +152,4 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.
 - Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.
 - Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
+- Brightness or Pixel size with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.

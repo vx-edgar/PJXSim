@@ -7,14 +7,19 @@ import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
 
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
-export const RAMP_CSS = 'linear-gradient(90deg, #2c3cb4, #1fa6e0, #3ccf6e, #f2d43a, #e8452c)';
-// Same ramp as the shader's ramp(), for legend swatches.
-const STOPS = [[0.17, 0.24, 0.71], [0.12, 0.65, 0.88], [0.24, 0.81, 0.43], [0.95, 0.83, 0.23], [0.91, 0.27, 0.17]];
+// The analysis ramp, low to high: strong, clearly different hues so stepped bands read apart. sRGB hex; the shader
+// gets the same stops in linear light (built below), so view, legend and report agree.
+const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
+export const RAMP_CSS = `linear-gradient(90deg, ${RAMP_HEX.join(', ')})`;
+const STOPS = RAMP_HEX.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); // sRGB 0–1, blended in sRGB
 export function rampCss(t: number) {
-  const x = Math.min(Math.max(t, 0), 1) * 4, i = Math.min(3, Math.floor(x)), f = x - i;
-  const c = STOPS[i].map((a, k) => a + (STOPS[i + 1][k] - a) * f);
-  return `rgb(${c.map((v) => Math.round(Math.pow(v, 1 / 2.2) * 255)).join(',')})`; // shader colours are linear; screen is sRGB
+  const n = STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  return `rgb(${STOPS[i].map((a, k) => Math.round((a + (STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
 }
+// Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
+// The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
+export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
+const GLSL_RAMP = `const vec3 RAMP[${STOPS.length}] = vec3[](${STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
 const ROW = 7; // texels per projector
 
 const vertexShader = /* glsl */ `
@@ -49,13 +54,11 @@ in vec3 vNormal;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
 
+${GLSL_RAMP}
 vec3 ramp(float t) {
-  t = clamp(t, 0.0, 1.0) * 4.0;
-  vec3 c0 = vec3(0.17, 0.24, 0.71), c1 = vec3(0.12, 0.65, 0.88), c2 = vec3(0.24, 0.81, 0.43), c3 = vec3(0.95, 0.83, 0.23), c4 = vec3(0.91, 0.27, 0.17);
-  if (t < 1.0) return mix(c0, c1, t);
-  if (t < 2.0) return mix(c1, c2, t - 1.0);
-  if (t < 3.0) return mix(c2, c3, t - 2.0);
-  return mix(c3, c4, t - 3.0);
+  float x = clamp(t, 0.0, 1.0) * float(RAMP.length() - 1);
+  int i = min(RAMP.length() - 2, int(floor(x)));
+  return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
 }
 
 void main() {
@@ -118,7 +121,7 @@ void main() {
   } else if (count > 0) {
     float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? lux / 3.14159265 : lux);
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
-    if (uSteps > 0) t = (min(floor(t * float(uSteps)), float(uSteps) - 1.0) + 0.5) / float(uSteps);
+    if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
   } else if (shadowed) {
     col = base * 0.5;

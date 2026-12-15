@@ -9,7 +9,7 @@ import { resolveScene } from '../model/scene';
 import { aspect } from '../model/projector';
 import { toUp } from '../core/axes';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
-import { rampCss } from '../analysis/shader';
+import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
 import { toast } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
@@ -49,7 +49,7 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
   const top = Math.max(1, ...shares);
   const rows = Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
     const r = i === steps - 1 ? `≥ ${lab(edge(i))}` : i === 0 ? `< ${lab(edge(1))}` : `${lab(edge(i))} – ${lab(edge(i + 1))}`;
-    const c = rampCss((i + 0.5) / steps);
+    const c = bandCss(i, steps);
     return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
   }).join('');
   return `<table class="scale"><caption>${pix ? 'Pixel size' : 'Brightness'} · ${unit}${pix ? '' : ' · estimate'}</caption>${rows}</table>
