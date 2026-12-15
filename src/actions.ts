@@ -99,7 +99,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
         d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
         d.nodes = d.nodes.filter((x) => !ids.has(x.id));
-        d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) })).filter((e) => e.sourceIds.length);
+        d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
         const used = new Set(d.surfaces.map((s) => s.model?.assetId));
         for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
         if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
@@ -198,16 +198,17 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     addEffector(effect: Effector['effect']) {
       const p = store.project.value;
-      const src = [...p.surfaces, ...p.projectors, ...p.seats].filter((x) => sel().includes(x.id));
-      if (!src.length) return toast('Select the elements to repeat first');
-      const c = [0, 1, 2].map((k) => src.reduce((a, x) => a + x.position[k], 0) / src.length) as Vec3;
+      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes].filter((x) => sel().includes(x.id)); // anchors bring what they hold
+      if (!src.length) return toast('Select the elements or anchors to repeat first');
+      const at = src.map((x) => pivotWorld(x));
+      const c = [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3;
       const label = { line: 'Line array', circle: 'Circular array', mirror: 'Symmetry' }[effect];
       const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
-        position: effect === 'circle' ? [c[0], 0, c[2] - 4] : effect === 'mirror' ? [c[0] - 2, 0, c[2]] : c,
+        position: effect === 'circle' ? [c[0], 0, c[2] - 4] : effect === 'mirror' ? [0, 0, 0] : c, // symmetry: the X plane through the origin
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
       select([e.id]);
     },
     // Component: the selected group becomes the master, or the selection is grouped into a new master.

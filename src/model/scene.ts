@@ -110,7 +110,9 @@ export const copyId = (genId: string, i: number, srcId: string) => `${genId}~${i
 export const effectorOfCopy = (id: string) => (id.includes('~') ? id.split('~')[0] : null);
 
 export function effectorCopies(p: Project, e: Effector): Element[] {
-  const sources = [...p.surfaces, ...p.projectors, ...p.seats].filter((x) => e.sourceIds.includes(x.id));
+  // everything in the effector's folder, plus its listed sources and whatever anchors / groups among them hold
+  const inside = new Set([e.id, ...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
+  const sources = [...p.surfaces, ...p.projectors, ...p.seats].filter((x) => inside.has(x.id));
   const out: Element[] = [];
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {

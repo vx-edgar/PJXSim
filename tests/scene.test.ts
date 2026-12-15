@@ -169,3 +169,14 @@ test('mirror across Y flips up / down: height and vertical lens shift', () => {
   close(f1, [f0[0], -f0[1], f0[2]]);
   expect(m.shiftV).toBe(-15);
 });
+
+test('symmetry mirrors an anchor with everything in it, and anything dropped into its folder', () => {
+  const p = emptyProject();
+  const a = node({ id: 'a1', position: [2, 0, 0] });
+  const s1 = createSurface('box', { position: [3, 0, 0], parentId: 'a1' });
+  const s2 = createSurface('box', { position: [5, 0, 1], parentId: 'eff' });
+  p.nodes.push(a); p.surfaces.push(s1, s2);
+  p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: ['a1'] }));
+  const xs = resolveScene(p).surfaces.map((x) => x.position[0]).sort((u, v) => u - v);
+  expect(xs).toEqual([-5, -3, 3, 5]);
+});

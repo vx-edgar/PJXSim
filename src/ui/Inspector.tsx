@@ -115,7 +115,7 @@ const EFFECT_LABEL = { line: 'Line array', circle: 'Circular array', mirror: 'Sy
 function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
-  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats].find((x) => x.id === id)?.name).filter(Boolean);
+  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
   // a line array is an anchor for its row: position and rotation carry the sources and turn the row
@@ -125,7 +125,7 @@ function EffectorFields({ e }: { e: Effector }) {
       <label class="f"><span>Name</span><input class="field" value={e.name} onChange={(ev) => set('Rename', (x) => { x.name = ev.currentTarget.value; })} /></label>
       <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => set('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <p class="muted small">Repeats {names.join(', ') || 'nothing'}. The copies follow any change to the source.</p>
+      <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
       {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => set('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
       {e.effect === 'circle' && <>
         <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
