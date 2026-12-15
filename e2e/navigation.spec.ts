@@ -64,6 +64,48 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
 });
 
+test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {
+  await freshPreset(page);
+  const view = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value));
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.wheel(0, -300); // move the perspective camera somewhere
+  await expect.poll(async () => (await cam(page)).pos[2]).toBeLessThan(100);
+  await page.waitForTimeout(400);
+  const settled = await cam(page);
+  const cube = page.getByRole('group', { name: 'View cube' });
+  await cube.getByRole('button', { name: 'Front view' }).click();
+  expect(await view()).toBe('"front"');
+  await cube.getByRole('button', { name: 'ISO' }).click();
+  expect(await view()).toBe('"iso"');
+  await cube.getByRole('button', { name: '3D' }).click();
+  expect(await view()).toBe('"persp"');
+  const back = await cam(page);
+  back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
+  // seat
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('menuitem', { name: 'Seat' }).click();
+  await page.getByRole('button', { name: 'From seat' }).click();
+  await page.getByRole('menuitem').first().click();
+  const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
+  const l0 = await look();
+  await page.locator('.viewport canvas').hover();
+  await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
+  const l1 = await look();
+  expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByLabel('New view name').fill('From the seat');
+  await page.getByRole('button', { name: 'Save current view' }).click();
+  const sv = (await page.evaluate(() => (window as any).__pjx.app.store.project.value.views))[0];
+  expect(sv.kind).toBe('seat');
+  await cube.getByRole('button', { name: '3D' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByRole('menuitem', { name: /From the seat/ }).click();
+  expect(await view()).toContain('seat');
+  const l2 = await look();
+  l2.forEach((x: number, i: number) => expect(x).toBeCloseTo(l1[i], 2));
+});
+
 test('a big imported model is framed whole', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();

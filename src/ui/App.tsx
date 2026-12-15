@@ -7,6 +7,7 @@ import { Library, ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { ViewBar } from './ViewBar';
+import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { Readout, ContextMenu, Toasts, ToolBar } from './Overlays';
 import { StartScreen } from './StartScreen';
@@ -51,7 +52,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <aside class="left"><Outliner /><Library /></aside>
       <main class="centre">
         <ViewBar />
-        <div class="viewport" ref={slot} />
+        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /></div>
         <Legend />
         <ToolBar />
       </main>

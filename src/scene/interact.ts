@@ -350,7 +350,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    if (!['w', 'a', 's', 'd'].some((k) => held.has(k)) || typeof vp.view.value === 'object') return;
+    if (!['w', 'a', 's', 'd'].some((k) => held.has(k))) return;
+    const v = vp.view.value;
+    if (typeof v === 'object') { // from a seat: A / D look left / right, W / S look up / down
+      if ('seat' in v) {
+        const r = (held.has('shift') ? 2.4 : 0.9) * dt;
+        vp.turnSeat(((held.has('a') ? 1 : 0) - (held.has('d') ? 1 : 0)) * r, ((held.has('w') ? 1 : 0) - (held.has('s') ? 1 : 0)) * r);
+      }
+      return;
+    }
     const cam = vp.camera, fwd = new THREE.Vector3();
     cam.getWorldDirection(fwd);
     if (vp.view.value === 'top') fwd.copy(cam.up); // looking down: W moves "up" the screen

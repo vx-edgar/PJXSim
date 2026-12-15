@@ -241,7 +241,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     // Camera presets for the report: the current view and analysis, by name.
     saveView(name?: string) {
       const v = vp.currentView();
-      if (!v) return toast('Switch to Perspective, Top, Front or Side to save a view');
+      if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
       const p = store.project.value;
       const sv = { ...v, id: newId('view'), name: name?.trim() || `View ${p.views.length + 1}`, mode: p.settings.mode };
       commit('Save view', (d) => { d.views.push(sv); });

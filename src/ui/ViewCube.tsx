@@ -1,0 +1,71 @@
+// Orientation cube over the top right of the 3D view: it turns with the camera. Click a face for that flat view,
+// drag it to orbit, and use the buttons under it for the isometric and perspective views.
+import { useEffect, useRef } from 'preact/hooks';
+import * as THREE from 'three';
+import { app } from './app';
+import type { FlatView } from '../scene/viewport';
+
+const FACES: [FlatView, string, string][] = [
+  ['front', 'Front', 'translateZ(var(--h))'],
+  ['back', 'Back', 'rotateY(180deg) translateZ(var(--h))'],
+  ['side', 'Right', 'rotateY(90deg) translateZ(var(--h))'],
+  ['left', 'Left', 'rotateY(-90deg) translateZ(var(--h))'],
+  ['top', 'Top', 'rotateX(90deg) translateZ(var(--h))'],
+  ['bottom', 'Bottom', 'rotateX(-90deg) translateZ(var(--h))'],
+];
+
+// Camera rotation as a CSS matrix: three.js has y up, CSS has y down, so flip y on both sides.
+export function cubeTransform(cam: THREE.Camera): string {
+  const m = new THREE.Matrix4().extractRotation(cam.matrixWorldInverse).elements;
+  const e = [...m];
+  for (const i of [1, 4, 6, 9]) e[i] = -e[i];
+  return `matrix3d(${e.map((x) => x.toFixed(5)).join(',')})`;
+}
+
+export function ViewCube() {
+  const { vp } = app;
+  const cube = useRef<HTMLDivElement>(null);
+  useEffect(() => vp.onFrame(() => {
+    if (cube.current) cube.current.style.transform = cubeTransform(vp.camera);
+  }), []);
+
+  const v = vp.view.value;
+  const drag = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
+    let lx = e.clientX, ly = e.clientY, moved = 0;
+    el.setPointerCapture(e.pointerId);
+    const move = (m: PointerEvent) => {
+      const dx = m.clientX - lx, dy = m.clientY - ly;
+      lx = m.clientX; ly = m.clientY; moved += Math.abs(dx) + Math.abs(dy);
+      if (moved < 4) return;
+      const cur = vp.view.value;
+      if (cur !== 'persp' && cur !== 'iso') vp.setView('persp');
+      const o = vp.orbit as any;
+      o._rotateLeft(dx * 0.012); o._rotateUp(dy * 0.012); vp.orbit.update(); vp.invalidate();
+    };
+    const up = (u: PointerEvent) => {
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
+      if (moved < 4) {
+        const face = (document.elementFromPoint(u.clientX, u.clientY) as HTMLElement | null)?.closest<HTMLElement>('[data-face]')?.dataset.face as FlatView | undefined;
+        if (face) vp.setView(face);
+      }
+    };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+  };
+
+  return (
+    <div class="viewcube" role="group" aria-label="View cube">
+      <div class="cube-stage" onPointerDown={drag} title="Click a face for that view · drag to turn">
+        <div class="cube" ref={cube}>
+          {FACES.map(([k, n, t]) => <button key={k} data-face={k} class={v === k ? 'face on' : 'face'} style={{ transform: t }}
+            aria-label={`${n} view`} tabIndex={0} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') vp.setView(k); }}>{n}</button>)}
+        </div>
+      </div>
+      <div class="cube-modes">
+        <button class={v === 'iso' ? 'on' : ''} aria-pressed={v === 'iso'} title="Isometric, no perspective" onClick={() => vp.setView('iso')}>ISO</button>
+        <button class={v === 'persp' ? 'on' : ''} aria-pressed={v === 'persp'} title="Back to the perspective view where you left it" onClick={() => vp.setView('persp')}>3D</button>
+      </div>
+    </div>
+  );
+}

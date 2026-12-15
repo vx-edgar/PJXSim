@@ -9,7 +9,15 @@ import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createScaleReference } from './scale-reference';
 
-export type ViewKind = 'persp' | 'top' | 'front' | 'side' | { lens: string } | { seat: string };
+export type FlatView = 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso';
+export type ViewKind = 'persp' | FlatView | { lens: string } | { seat: string };
+// Where the camera sits (from the scene centre) and which way is up, for each flat view; 'side' is the right side.
+export const FLAT_VIEWS: Record<FlatView, { dir: [number, number, number]; up: [number, number, number] }> = {
+  top: { dir: [0, 1, 0], up: [0, 0, -1] }, bottom: { dir: [0, -1, 0], up: [0, 0, 1] },
+  front: { dir: [0, 0, 1], up: [0, 1, 0] }, back: { dir: [0, 0, -1], up: [0, 1, 0] },
+  side: { dir: [1, 0, 0], up: [0, 1, 0] }, left: { dir: [-1, 0, 0], up: [0, 1, 0] },
+  iso: { dir: [1, 1, 1], up: [0, 1, 0] },
+};
 
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -66,20 +74,30 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return box;
   }
 
+  // Leaving the perspective view remembers it, so coming back resumes where you were.
+  let lastPersp: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  // Seat view: which way the eye looks (null = at the scene centre); W A S D turn it.
+  let seatDir: THREE.Vector3 | null = null;
   function setView(v: ViewKind) {
+    const was = view.value;
+    if (was === 'persp' && v !== 'persp') lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
+    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) seatDir = null;
     view.value = v;
-    if (v === 'persp') { camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true; }
-    else if (v === 'top' || v === 'front' || v === 'side') {
-      camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = false;
+    if (v === 'persp') {
+      camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true;
+      if (was !== 'persp' && lastPersp) { persp.position.copy(lastPersp.pos); orbit.target.copy(lastPersp.target); persp.lookAt(orbit.target); }
+    }
+    else if (typeof v === 'string') {
+      camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = v === 'iso';
       const box = sceneBox(), c = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
-      const dir = v === 'top' ? new THREE.Vector3(0, 1, 0) : v === 'front' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
-      ortho.up.set(0, v === 'top' ? 0 : 1, v === 'top' ? -1 : 0);
+      const dir = new THREE.Vector3(...FLAT_VIEWS[v].dir).normalize();
+      ortho.up.set(...FLAT_VIEWS[v].up);
       const size = box.isEmpty() ? 20 : box.getSize(new THREE.Vector3()).length();
       ortho.position.copy(c).addScaledVector(dir, Math.max(100, size * 2));
       ortho.near = -Math.max(1000, size * 10); ortho.far = -ortho.near;
       orbit.target.copy(c);
       ortho.lookAt(c);
-      ortho.zoom = 20 / (size * 0.6);
+      ortho.zoom = 20 / (size * (v === 'iso' ? 0.9 : 0.6));
     } else { camera = fixed; orbit.enabled = false; }
     resize();
   }
@@ -99,8 +117,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       fixed.layers.enable(HELPER_LAYER);
       fixed.fov = 60; fixed.aspect = el.clientWidth / Math.max(1, el.clientHeight);
       fixed.position.set(seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]);
-      const box = sceneBox();
-      fixed.lookAt(box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3()));
+      fixed.up.set(0, 1, 0);
+      if (!seatDir) { const box = sceneBox(); seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(fixed.position).normalize(); }
+      fixed.lookAt(fixed.position.clone().add(seatDir));
       fixed.updateProjectionMatrix();
     }
   }
@@ -171,14 +190,35 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
   }
 
-  // Current camera as a savable preset (perspective or one of the flat views).
+  // Seat view: turn the eye left / right (yaw) and up / down (pitch), in radians; pitch stops short of straight up / down.
+  function turnSeat(yaw: number, pitch: number) {
+    if (!seatDir) return;
+    seatDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+    const el = Math.asin(THREE.MathUtils.clamp(seatDir.y, -1, 1)), want = THREE.MathUtils.clamp(el + pitch, -1.45, 1.45);
+    const flat = Math.hypot(seatDir.x, seatDir.z) || 1;
+    seatDir.set(seatDir.x / flat * Math.cos(want), Math.sin(want), seatDir.z / flat * Math.cos(want));
+    invalidate();
+  }
+
+  // Current camera as a savable preset (perspective, a flat view or a seat with its look direction).
   function currentView(): Omit<SavedView, 'id' | 'name' | 'mode'> | null {
     const v = view.value;
+    if (typeof v === 'object' && 'seat' in v) {
+      updateFixedCamera();
+      const t = fixed.position.clone().add(seatDir ?? new THREE.Vector3(0, 0, -1));
+      return { kind: 'seat', seatId: v.seat, position: fixed.position.toArray() as Vec3, target: t.toArray() as Vec3, up: [0, 1, 0], zoom: 1 };
+    }
     if (typeof v === 'object') return null;
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
     return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom };
   }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
+    if (s.kind === 'seat') {
+      if (!s.seatId || !store.project.value.seats.some((x) => x.id === s.seatId)) return setView('persp');
+      setView({ seat: s.seatId });
+      seatDir = new THREE.Vector3().fromArray(s.target).sub(new THREE.Vector3().fromArray(s.position)).normalize();
+      return;
+    }
     setView(s.kind);
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
     cam.position.fromArray(s.position); cam.up.fromArray(s.up); orbit.target.fromArray(s.target);
@@ -217,7 +257,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
