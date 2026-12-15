@@ -36,6 +36,8 @@ export interface Surface {
   model?: SurfaceModel;
   layerId?: string; parentId?: string; order?: number; // no layerId = on every layer
   pivot?: Vec3;
+  scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
+  unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; order?: number; visible?: boolean; }

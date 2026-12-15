@@ -102,7 +102,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
     e.root.position.fromArray(s.position);
     e.root.rotation.set(...s.rotation);
-    e.root.scale.set(...(s.flip ?? [1, 1, 1]));
+    const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
+    e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
   }
 

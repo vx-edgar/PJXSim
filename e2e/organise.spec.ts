@@ -406,6 +406,9 @@ test('beam rectangle in the air: drag its corner to zoom; a library lens stops a
   const k = await corner();
   const throwOf = async () => (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio;
   const t0 = await throwOf();
+  // the selected beam is labelled: width, height, throw ratio
+  const tags = await page.evaluate(() => { const { app } = (window as any).__pjx; let t = ''; app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) t = o.userData.tagText; }); return t; });
+  expect(tags).toMatch(new RegExp(`^[\\d.]+ m\\|[\\d.]+ m\\|Throw ${t0.toFixed(2)}:1`));
   await page.mouse.move(k.x, k.y);
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('nwse-resize');
   await page.mouse.down();
@@ -417,4 +420,29 @@ test('beam rectangle in the air: drag its corner to zoom; a library lens stops a
   expect(t1).toBeGreaterThanOrEqual(p.limits.throwMin - 1e-9); // a library lens never goes past its range
   const colour = await page.evaluate(() => { const { app } = (window as any).__pjx; let c = ''; app.vp.scene.traverse((o: any) => { if (o.isLineSegments && o.parent?.userData?.body && o.material.color.getHexString() === 'ff9f43') c = 'orange'; }); return c; });
   if (t1 <= p.limits.throwMin + 1e-6) expect(colour).toBe('orange');
+});
+
+test('geometry: sizes and scale factor stay in proportion, or change alone when unlinked', async ({ page }) => {
+  await freshPreset(page);
+  const field = (label: string) => page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Geometry$/ }) }).getByLabel(new RegExp(`^${label}\\b`));
+  const S = () => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value.surfaces.at(-1))));
+  // a wall: width doubles, height follows
+  await row(page, 'Screen wall').locator('.row-main').click();
+  const w0 = (await S()).params;
+  await field('Width').fill(String(w0.width * 2)); await field('Width').press('Enter');
+  await expect.poll(async () => (await S()).params.height).toBeCloseTo(w0.height * 2, 3);
+  // an imported 2 × 0.5 × 1 m crate: W 4 m scales it all to 200 %
+  const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
+  await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  await expect(field('W')).toHaveValue('2');
+  await field('W').fill('4'); await field('W').press('Enter');
+  await expect.poll(async () => (await S()).scale).toEqual([2, 2, 2]);
+  await expect(field('H')).toHaveValue('2');
+  await expect(field('Scale Z')).toHaveValue('200');
+  // unlinked: only the height changes
+  await page.locator('.inspector').getByLabel('Keep proportions').uncheck();
+  await field('Scale Z').fill('50'); await field('Scale Z').press('Enter');
+  await expect.poll(async () => (await S()).scale).toEqual([2, 0.5, 2]);
+  await expect(field('H')).toHaveValue('0.5');
+  await expect(field('W')).toHaveValue('4');
 });

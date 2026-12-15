@@ -399,6 +399,49 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
   </>;
 }
 
+// Sizes and scale factor of any surface or model. Linked (the default): changing one changes the others in proportion.
+// Shown Z up: W = data x, D = data z, H = data y.
+const UP_AXIS = [0, 2, 1];
+function GeometryFields({ s }: { s: Surface }) {
+  const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const linked = !s.unlinked, k = s.scale ?? [1, 1, 1];
+  const [base, setBase] = useState<Vec3 | null>(null); // the model's size before scaling, along its own axes
+  useEffect(() => {
+    if (!s.model) return;
+    let live = true;
+    app.vp.sync.whenLoaded().then(() => requestAnimationFrame(() => {
+      const root = app.vp.sync.objectFor(s.id);
+      if (!root || !live) return;
+      root.updateMatrixWorld(true);
+      const inv = root.matrixWorld.clone().invert(), b = new THREE.Box3(), m = new THREE.Matrix4(); // root space before its own scale
+      root.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (!g || o === root) return; g.boundingBox ?? g.computeBoundingBox(); b.union(g.boundingBox!.clone().applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld))); });
+      if (!b.isEmpty()) setBase(b.getSize(new THREE.Vector3()).toArray() as Vec3);
+    }));
+    return () => { live = false; };
+  }, [s.id, s.model?.units, s.model?.upAxis, s.model?.assetId]);
+  const setScale = (a: number, v: number) => set('Scale', (x) => {
+    const c = [...(x.scale ?? [1, 1, 1])] as Vec3, r = Math.max(1e-4, v) / c[a];
+    if (linked) for (let i = 0; i < 3; i++) c[i] *= r; else c[a] = Math.max(1e-4, v);
+    x.scale = c;
+  });
+  const resizeParam = (key: string, n: number) => set('Resize', (x) => {
+    n = Math.max(0.01, n);
+    const r = n / x.params[key];
+    if (linked && key !== 'angleDeg') for (const j of Object.keys(x.params)) if (j !== 'angleDeg') x.params[j] = Math.max(0.01, x.params[j] * r);
+    x.params[key] = n;
+  });
+  return <Group title="Geometry">
+    {s.model
+      ? <div class="xyz">{(['W', 'D', 'H'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={n} unit="m" min={0.001} disabled={!base}
+          value={base ? base[a] * k[a] : 0} onCommit={(v) => base && setScale(a, v / base[a])} />; })}</div>
+      : <div class="xyz wrap-params">{Object.entries(s.params).map(([key, v]) => (
+          <Num key={key} label={PARAM_LABEL[key] ?? key} unit={key === 'angleDeg' ? '°' : 'm'} value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
+    <div class="xyz">{(['X', 'Y', 'Z'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={`Scale ${n}`} unit="%" digits={1} step={1} min={0.01}
+      value={k[a] * 100} onCommit={(v) => setScale(a, v / 100)} />; })}</div>
+    <label class="check"><input type="checkbox" checked={linked} onChange={(e) => set(e.currentTarget.checked ? 'Keep proportions' : 'Unlink proportions', (x) => { x.unlinked = !e.currentTarget.checked || undefined; })} /> Keep proportions</label>
+  </Group>;
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
@@ -422,11 +465,8 @@ function SurfaceFields({ s }: { s: Surface }) {
         </div>
         <ModelSize s={s} box={box} />
       </>}
-      {Object.entries(s.params).map(([k, v]) => (
-        <Num key={k} label={PARAM_LABEL[k] ?? k} unit={k === 'angleDeg' ? '°' : 'm'} value={v} min={0.01}
-          onCommit={(n) => set('Resize', (x) => { x.params[k] = Math.max(0.01, n); })} />
-      ))}
     </Group>
+    <GeometryFields s={s} />
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />

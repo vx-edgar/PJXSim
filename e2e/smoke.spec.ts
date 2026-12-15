@@ -24,11 +24,11 @@ test('click selects, dragging the object does not move it, Delete key, undo', as
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y);
   await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
-  const x0 = await page.locator('.inspector .xyz input').first().inputValue();
+  const x0 = await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue();
   await page.mouse.move(c.x, c.y); await page.mouse.down();
   await page.mouse.move(c.x + 60, c.y, { steps: 8 }); await page.mouse.up();
   await page.waitForTimeout(200);
-  expect(await page.locator('.inspector .xyz input').first().inputValue()).toBe(x0); // the drag orbits the view instead
+  expect(await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue()).toBe(x0); // the drag orbits the view instead
   await page.keyboard.press('Delete');
   expect(await count(page, 'Surfaces')).toBe(0);
   await page.keyboard.press('ControlOrMeta+z');
@@ -133,7 +133,7 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y);
   await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
-  const xyz = page.locator('.inspector .xyz input');
+  const xyz = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input');
   const x0 = await xyz.first().inputValue(), y0 = await xyz.nth(1).inputValue();
   const p = await handlePoint(page, 'X', [1, 0, 0]);
   await page.mouse.down(); await page.mouse.move(p.x + 80, p.y, { steps: 10 }); await page.mouse.up();
