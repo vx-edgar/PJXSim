@@ -446,3 +446,12 @@ test('geometry: sizes and scale factor stay in proportion, or change alone when 
   await expect(field('H')).toHaveValue('0.5');
   await expect(field('W')).toHaveValue('4');
 });
+
+test('a circle array starts at 0, 0, 0 and turns about it until moved', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await toolBtn(page, 'Circle').click();
+  const e = await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors.at(-1));
+  expect(e.effect).toBe('circle');
+  expect(e.position).toEqual([0, 0, 0]);
+});
