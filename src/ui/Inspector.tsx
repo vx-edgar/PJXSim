@@ -1,4 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
+import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app';
@@ -338,8 +339,8 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
       {custom && <LensSuggestions p={p} />}
       <dl class="readonly">
-        <dt>Throw distance</dt><dd>{hit ? `${fmt(hit.distance)} m` : 'Not aimed at a surface'}</dd>
-        {img && <><dt>Image</dt><dd>{fmt(img.width)} × {fmt(img.height)} m</dd></>}
+        <dt>Throw distance</dt><dd>{hit ? fmtLen(hit.distance) : 'Not aimed at a surface'}</dd>
+        {img && <><dt>Image</dt><dd>{fmtLens([img.width, img.height])}</dd></>}
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
     </Group>
@@ -353,7 +354,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
     </Group>
     <Group title="Image centre">
-      <p class="muted small">{hit ? <>The <b>+</b> on the surface: {toUp(hit.point).map((v) => fmt(v)).join(', ')} m</> : 'Not aimed at a surface.'}</p>
+      <p class="muted small">{hit ? <>The <b>+</b> on the surface: {fmtLens(toUp(hit.point), ', ')}</> : 'Not aimed at a surface.'}</p>
       {p.aimLock ? <>
         <Vec label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
         <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
@@ -384,7 +385,7 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
     let live = true;
     app.vp.sync.whenLoaded().then(() => requestAnimationFrame(() => {
       const b = box();
-      if (live) setSize(b && !b.isEmpty() ? sizeToUp(b.getSize(new THREE.Vector3()).toArray() as Vec3).map((v) => v.toFixed(2)).join(' × ') + ' m' : '');
+      if (live) setSize(b && !b.isEmpty() ? fmtLens(sizeToUp(b.getSize(new THREE.Vector3()).toArray() as Vec3)) : '');
     }));
     return () => { live = false; };
   }, [s.id, units, up, s.params]);

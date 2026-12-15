@@ -1,5 +1,8 @@
 // Keeps the three.js scene in step with the project: surfaces, projector gizmos, seats, measurements,
 // analysis uniforms and shadow maps. Rebuilds only what changed.
+import { effect, untracked } from '@preact/signals';
+import { lengthUnit } from '../core/length';
+import { showBeams } from '../core/view-prefs';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Project, Projector, Surface, Vec3 } from '../model/types';
@@ -219,7 +222,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
     const shown = (x: { parentId?: string; visible?: boolean }) => x.visible !== false && ancestors(p, x).every((n) => n.visible);
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize]);
+      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);
@@ -291,6 +294,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   }
 
   store.subscribe(syncAll);
+  effect(() => { void lengthUnit.value; void showBeams.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
   syncAll(store.project.value);
 
   return {

@@ -1,6 +1,7 @@
+import { fmtLen } from '../core/length';
 import type { Vec3 } from '../model/types';
 import { length, sub } from '../core/vec';
-export const formatDistance = (a: Vec3, b: Vec3) => `${length(sub(b, a)).toFixed(2)} m`;
+export const formatDistance = (a: Vec3, b: Vec3) => fmtLen(length(sub(b, a)));
 // Nearest vertex within `radius` screen pixels of the cursor, or null.
 export function nearestVertex(verts: { screen: [number, number]; world: Vec3 }[], cursor: [number, number], radius: number): Vec3 | null {
   let best: Vec3 | null = null, bestD = radius;

@@ -105,7 +105,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.
-- Project → Defaults…, change the snap steps. Start a new project. Expect them used.
+- Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
 - Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or smooth).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
 
@@ -146,3 +146,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector. Expect its beam rectangle labelled: width on the top edge, height on the left edge, throw ratio at the top-left corner.
 - Toolbar → Circle on a selection. Expect the ring centred on 0, 0, 0 until you move it.
 - Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixel size, Brightness and Sharpness look as they did without it.
+
+## Round 7 (Edgar's list)
+- Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Metres by default.
+- Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.

@@ -1,4 +1,5 @@
 // Small form controls shared by the inspector.
+import { lenFactor, lenDigits, lenLabel } from '../core/length';
 import type { ComponentChildren } from 'preact';
 import { useRef, useLayoutEffect } from 'preact/hooks';
 import { app } from './app';
@@ -8,7 +9,14 @@ import { app } from './app';
 // Every value field steps by 1; Shift steps by 10, Ctrl or Cmd by 0.1 (arrow keys and label dragging).
 export const increment = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => (e.shiftKey ? 10 : e.ctrlKey || e.metaKey ? 0.1 : 1);
 
-export function Num({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled }: {
+// A length field (unit 'm') shows and takes the unit chosen in Defaults; the value stays metres.
+export function Num(props: Parameters<typeof NumRaw>[0]) {
+  if (props.unit !== 'm') return <NumRaw {...props} />;
+  const f = lenFactor(), sc = (v?: number) => (v == null ? v : v * f);
+  return <NumRaw {...props} unit={lenLabel()} value={props.value * f} min={sc(props.min)} max={sc(props.max)}
+    digits={Math.max(lenDigits(), (props.digits ?? 2) - Math.round(Math.log10(f)))} onCommit={(v) => props.onCommit(v / f)} />;
+}
+function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled }: {
   label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number; digits?: number; unit?: string; disabled?: boolean;
 }) {
   const shown = Number.isFinite(value) ? +value.toFixed(digits) : 0;

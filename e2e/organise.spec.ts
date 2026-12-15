@@ -183,8 +183,8 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await toolBtn(page, 'Defaults').click();
-  const move = page.getByLabel('Default move snap in metres');
+  await toolBtn(page, 'Settings').click();
+  const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
   await toolBtn(page, 'New').click();
@@ -470,4 +470,25 @@ test('a test pattern shows only in Coverage; other analyses look as without it',
     await pattern(true); await page.waitForTimeout(400);
     expect(await shot(), m).toBe(plain);
   }
+});
+
+test('settings: length units show everywhere while data stays metres; beams off keeps only the selected one', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'Screen wall').locator('.row-main').click();
+  const width = page.locator('.inspector').getByLabel(/^Width/);
+  await expect(width).toHaveValue('10');
+  await toolBtn(page, 'Settings').click();
+  await page.getByRole('radiogroup', { name: 'Length units' }).getByRole('radio', { name: 'mm' }).click();
+  await page.getByRole('checkbox', { name: /Projector beams/ }).uncheck();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(width).toHaveValue('10000');
+  await expect(page.locator('.inspector')).toContainText('Width mm');
+  await width.fill('12000'); await width.press('Enter');
+  await expect.poll(() => P(page).then((p) => p.surfaces[0].params.width)).toBe(12); // stored in metres
+  const beams = () => page.evaluate(() => { const { app } = (window as any).__pjx; const v: boolean[] = []; app.vp.scene.traverse((o: any) => { if (o.isLineSegments && o.parent?.userData?.body) v.push(o.visible); }); return v; });
+  expect(await beams()).toEqual([false, false]);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await expect.poll(beams).toEqual([true, false]);
+  await expect(page.locator('.inspector')).toContainText(' mm'); // throw distance and image size follow
+  await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
 });

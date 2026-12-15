@@ -1,3 +1,4 @@
+import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
@@ -20,7 +21,7 @@ export function Readout() {
   }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
-      <div class="muted small">{toUp(h.point).map((v) => v.toFixed(2)).join(', ')} m</div>
+      <div class="muted small">{fmtLens(toUp(h.point), ', ')}</div>
       {rows.length === 0 ? <div class="muted">No projector reaches here</div> : rows.map((r) => (
         <div key={r.x.id} class="readout-row"><i style={{ background: r.x.color }} />{r.x.name}
           <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
@@ -110,11 +111,11 @@ export function ToolBar() {
       </div>
       <div class="seg" role="group" aria-label="Snapping">
         <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
-        <input class="field tiny" type="number" step="0.05" min="0.01" aria-label="Snap distance in metres" value={snap.move} onChange={(e) => setSnap((s) => { s.move = Math.max(0.01, +e.currentTarget.value || 0.1); })} /><span class="unit">m</span>
+        <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
       {tool.value === 'measure' && <MeasureOptions />}
-      {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${measureLive.value.toFixed(3)} m · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );

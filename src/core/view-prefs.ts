@@ -1,0 +1,4 @@
+// View preferences from the Settings page (kept in this browser, not in the project).
+import { signal } from '@preact/signals';
+
+export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn

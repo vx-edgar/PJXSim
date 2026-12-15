@@ -1,4 +1,5 @@
 // After an import: pick the file's units against a person, box or car beside the model, then confirm (the references go away).
+import { fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app } from './app';
@@ -20,7 +21,7 @@ export function ImportCheck() {
     vp.sync.whenLoaded().then(() => requestAnimationFrame(() => {
       const b = new THREE.Box3();
       for (const id of c.ids) { const o = vp.sync.objectFor(id); if (o) b.expandByObject(o); }
-      if (live) setSize(b.isEmpty() ? '' : sizeToUp(b.getSize(new THREE.Vector3()).toArray() as Vec3).map((v) => v.toFixed(2)).join(' × ') + ' m');
+      if (live) setSize(b.isEmpty() ? '' : fmtLens(sizeToUp(b.getSize(new THREE.Vector3()).toArray() as Vec3)));
       vp.frame(c.ids);
     }));
     return () => { live = false; };

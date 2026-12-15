@@ -2,20 +2,30 @@
 import { app, overlay } from './app';
 import { defaults, resetDefaults } from '../store/defaults';
 import { Group } from './fields';
+import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 
 export function DefaultsPage() {
   const d = defaults.value, close = () => { overlay.value = null; };
   const setSnap = (patch: Partial<typeof d.snap>) => { defaults.value = { ...d, snap: { ...d.snap, ...patch } }; };
   return (
-    <div class="overlay" role="dialog" aria-label="Defaults" onClick={(e) => e.target === e.currentTarget && close()}>
+    <div class="overlay" role="dialog" aria-label="Settings" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class="dialog">
-        <h2>Defaults</h2>
-        <p class="muted">New projects start with these. Kept in this browser.</p>
+        <h2>Settings</h2>
+        <p class="muted">Kept in this browser. Snapping is what new projects start with.</p>
+        <Group title="Units">
+          <div class="seg" role="radiogroup" aria-label="Length units">
+            {LENGTH_UNITS.map(([u, n]) => <button key={u} role="radio" aria-checked={d.units === u} class={d.units === u ? 'on' : ''} onClick={() => { defaults.value = { ...d, units: u }; }}>{n}</button>)}
+          </div>
+          <p class="muted small">Lengths in fields and readouts. Files and sprinkles keep metres.</p>
+        </Group>
+        <Group title="View">
+          <label class="check"><input type="checkbox" checked={d.beams} onChange={(e) => { defaults.value = { ...d, beams: e.currentTarget.checked }; }} /> Projector beams (off: only the selected projector's beam)</label>
+        </Group>
         <Group title="Snapping">
           <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>
           <div class="xyz">
-            <label class="f"><span>Move step <i>m</i></span><input class="field" type="number" step="0.05" min="0.001" aria-label="Default move snap in metres" value={d.snap.move}
-              onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value || 0.1) })} /></label>
+            <label class="f"><span>Move step <i>{lenLabel()}</i></span><input class="field" type="number" step="any" min="0" aria-label="Default move snap" value={+(d.snap.move * lenFactor()).toFixed(4)}
+              onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1) })} /></label>
             <label class="f"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" min="0.1" aria-label="Default rotate snap in degrees" value={d.snap.rotateDeg}
               onChange={(e) => setSnap({ rotateDeg: Math.max(0.1, +e.currentTarget.value || 15) })} /></label>
           </div>

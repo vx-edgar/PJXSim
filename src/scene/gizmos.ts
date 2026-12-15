@@ -5,6 +5,8 @@ import type { Measurement, Projector, Seat } from '../model/types';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
+import { showBeams } from '../core/view-prefs';
+import { fmtLen } from '../core/length';
 
 const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
 
@@ -33,6 +35,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   lines.geometry.attributes.position.array.set(pts);
   lines.geometry.attributes.position.needsUpdate = true;
   lines.geometry.computeBoundingSphere();
+  lines.visible = selected || showBeams.value;
   beamTags(g, p, c, selected);
 }
 
@@ -40,7 +43,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const text = selected ? `${w.toFixed(2)} m|${h.toFixed(2)} m|Throw ${p.throwRatio.toFixed(2)}:1|${(w / 30).toFixed(3)}` : '';
+  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${(w / 30).toFixed(3)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
