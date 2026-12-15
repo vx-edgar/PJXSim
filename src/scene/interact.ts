@@ -1,0 +1,199 @@
+// Mouse and keyboard in the 3D view: click to select, drag an object to slide it, handles (W move / E rotate),
+// snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
+import * as THREE from 'three';
+import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { signal } from '@preact/signals';
+import type { Store } from '../store/store';
+import type { Viewport } from './viewport';
+import type { Actions } from '../actions';
+import type { Vec3 } from '../model/types';
+import { toSample } from './sync';
+import { snapValue, dragPlaneNormal } from './snap';
+import { nearestVertex } from './measure-math';
+import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
+import { newId } from '../core/ids';
+
+export type Tool = 'select' | 'move' | 'rotate' | 'measure';
+export const tool = signal<Tool>('move');
+export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
+export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
+export const measureStart = signal<Vec3 | null>(null);
+
+const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
+
+export function createInteraction(store: Store, vp: Viewport, actions: Actions) {
+  const dom = vp.renderer.domElement;
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  const find = (id: string) => actions.allItems().find((x) => x.id === id) as any;
+
+  function ray(e: { clientX: number; clientY: number }) {
+    const r = dom.getBoundingClientRect();
+    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(ndc, vp.camera);
+    raycaster.far = Infinity;
+    return raycaster;
+  }
+  function pickId(e: PointerEvent | MouseEvent) {
+    ray(e).layers.enableAll();
+    return vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
+  }
+  function surfaceHit(e: { clientX: number; clientY: number }) {
+    ray(e).layers.set(SURFACE_LAYER);
+    const hit = raycaster.intersectObjects(vp.sync.surfaceRoots(), true)[0];
+    return hit ? { ...toSample(hit, raycaster.ray.direction), hit } : null;
+  }
+
+  // ---- transform handles, attached to a proxy that mirrors the single selected item ----
+  const proxy = new THREE.Object3D();
+  vp.scene.add(proxy);
+  const handles = new TransformControls(vp.camera, dom);
+  handles.setSize(0.85);
+  const helper = handles.getHelper();
+  helper.traverse((o) => o.layers.set(HELPER_LAYER));
+  vp.scene.add(helper);
+  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; });
+  handles.addEventListener('objectChange', () => {
+    const id = store.selection.value[0];
+    const item = id && find(id);
+    if (!item) return;
+    const pos = proxy.position.toArray() as Vec3;
+    const isPrj = 'pan' in item;
+    commit(id, (x: any) => {
+      if (handles.mode === 'translate') x.position = pos;
+      else if (isPrj) { x.tilt = proxy.rotation.x; x.pan = proxy.rotation.y; x.roll = proxy.rotation.z; }
+      else if ('rotation' in x) x.rotation = [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z];
+    }, `handle:${id}:${handles.mode}`);
+  });
+
+  function commit(id: string, fn: (x: any) => void, merge: string) {
+    store.commit('Move', (d) => {
+      const x = [...d.surfaces, ...d.projectors, ...d.seats].find((y) => y.id === id);
+      if (x) fn(x);
+    }, { merge });
+  }
+
+  function syncHandles() {
+    const ids = store.selection.value, item = ids.length === 1 ? find(ids[0]) : null;
+    const s = store.project.value.settings.snap;
+    const canRotate = item && ('pan' in item || 'rotation' in item);
+    const want = item && 'position' in item && (tool.value === 'move' || (tool.value === 'rotate' && canRotate)) && typeof vp.view.value !== 'object';
+    if (!want) { if (handles.object) handles.detach(); return; }
+    handles.camera = vp.camera;
+    handles.setMode(tool.value === 'rotate' ? 'rotate' : 'translate');
+    handles.setTranslationSnap(s.on ? s.move : null);
+    handles.setRotationSnap(s.on ? THREE.MathUtils.degToRad(s.rotateDeg) : null);
+    if (!handles.dragging) {
+      proxy.position.fromArray(item.position);
+      if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
+      else proxy.rotation.set(...(item.rotation as Vec3), 'XYZ');
+      proxy.updateMatrixWorld();
+    }
+    if (handles.object !== proxy) handles.attach(proxy);
+  }
+  store.subscribe(syncHandles);
+  vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
+  const reHandles = () => syncHandles();
+
+  // ---- pointer: select, drag object along the floor plane, measure, aim ----
+  let down: { x: number; y: number; id?: string; dragging: boolean; plane?: THREE.Plane; offset?: THREE.Vector3 } | null = null;
+
+  dom.addEventListener('pointerdown', (e) => {
+    contextMenu.value = null;
+    if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
+    if (tool.value === 'measure') return;
+    if (e.altKey) return;
+    const id = pickId(e);
+    down = { x: e.clientX, y: e.clientY, id, dragging: false };
+    if (!id) return;
+    if (e.shiftKey) { actions.select(store.selection.value.includes(id) ? store.selection.value.filter((x) => x !== id) : [...store.selection.value, id]); down = null; reHandles(); return; }
+    if (!store.selection.value.includes(id)) actions.select([id]);
+    reHandles();
+    const item = find(id);
+    if (!item || !('position' in item) || typeof vp.view.value === 'object') return;
+    // Grab the object: it slides on a horizontal plane through its position.
+    const pos = new THREE.Vector3(...(item.position as Vec3));
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...dragPlaneNormal()), pos);
+    const hit = ray(e).ray.intersectPlane(plane, new THREE.Vector3());
+    if (hit) { down.plane = plane; down.offset = pos.sub(hit); vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); }
+  });
+
+  dom.addEventListener('pointermove', (e) => {
+    if (down?.plane && down.id) {
+      if (!down.dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 4) return;
+      down.dragging = true;
+      const hit = ray(e).ray.intersectPlane(down.plane, new THREE.Vector3());
+      if (!hit) return;
+      const s = store.project.value.settings.snap, snap = s.on !== e.shiftKey; // Shift flips snapping while held
+      const p = hit.add(down.offset!);
+      const pos: Vec3 = [snap ? snapValue(p.x, s.move) : p.x, p.y, snap ? snapValue(p.z, s.move) : p.z];
+      commit(down.id, (x) => { x.position = pos; }, `drag:${down.id}`);
+      return;
+    }
+    if (e.buttons) return;
+    const h = surfaceHit(e);
+    hover.value = h ? { point: h.point, normal: h.normal, surfaceId: h.surfaceId, x: e.clientX, y: e.clientY } : null;
+  });
+
+  dom.addEventListener('pointerup', (e) => {
+    const d = down;
+    down = null;
+    if (typeof vp.view.value !== 'object') vp.orbit.enabled = true;
+    if (e.button !== 0) return;
+    const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
+    if (tool.value === 'measure' && !handles.axis) return measureClick(e);
+    if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
+    if (d && !d.id && !moved && !handles.axis) { actions.select([]); reHandles(); }
+  });
+  dom.addEventListener('pointerleave', () => { hover.value = null; });
+
+  dom.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const id = pickId(e);
+    if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
+    const h = surfaceHit(e);
+    contextMenu.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
+  });
+
+  // ---- measure tool: two clicks, snapping to nearby vertices ----
+  function measureClick(e: PointerEvent) {
+    const h = surfaceHit(e);
+    if (!h) return;
+    const p = snapToVertex(h.hit, e) ?? h.point;
+    if (!measureStart.value) { measureStart.value = p; return; }
+    const a = measureStart.value;
+    measureStart.value = null;
+    store.commit('Measure', (d) => { d.measurements.push({ id: newId('msr'), a, b: p }); });
+  }
+  function snapToVertex(hit: THREE.Intersection, e: PointerEvent): Vec3 | null {
+    const mesh = hit.object as THREE.Mesh, pos = mesh.geometry?.getAttribute('position');
+    if (!pos || !hit.face) return null;
+    const r = dom.getBoundingClientRect(), v = new THREE.Vector3();
+    const verts = [hit.face.a, hit.face.b, hit.face.c].map((i) => {
+      v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+      const world = v.toArray() as Vec3, s = v.clone().project(vp.camera);
+      return { world, screen: [((s.x + 1) / 2) * r.width + r.left, ((1 - s.y) / 2) * r.height + r.top] as [number, number] };
+    });
+    return nearestVertex(verts, [e.clientX, e.clientY], 12);
+  }
+
+  // ---- keyboard ----
+  window.addEventListener('keydown', (e) => {
+    if (typing()) return;
+    const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
+    if (mod && k === 'y') { e.preventDefault(); store.redo(); return; }
+    if (mod && k === 'd') { e.preventDefault(); actions.duplicateSelection(); return; }
+    if (mod && k === 's') { e.preventDefault(); actions.saveProjectFile(); return; }
+    if (mod) return;
+    if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
+    else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
+    else if (k === 'w') { tool.value = 'move'; reHandles(); }
+    else if (k === 'e') { tool.value = 'rotate'; reHandles(); }
+    else if (k === 'q') { tool.value = 'select'; reHandles(); }
+    else if (k === 'm') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
+    else if (k === 'f') actions.frameSelection();
+  });
+
+  return { refresh: reHandles };
+}

@@ -1,0 +1,46 @@
+import { test, expect } from 'vitest';
+import * as THREE from 'three';
+import { sampleSurface, surfaceStats } from '../src/analysis/stats';
+import { createProjector } from '../src/model/projector';
+import { near } from './helpers';
+
+// A 4 x 2 m wall at z = 0 facing +Z, centred on the origin.
+const wall = new THREE.PlaneGeometry(4, 2);
+const samples = sampleSurface(wall, new THREE.Matrix4(), 0.1);
+const full = createProjector({ position: [0, 0, 4], throwRatio: 0.5, resX: 1920, resY: 1080, lumens: 10000 }); // 8 m wide image: covers it all
+const none = () => false;
+
+test('samples cover the surface area', () => {
+  near(samples.reduce((a, s) => a + s.area, 0), 8, 1e-6);
+});
+
+test('one projector covering the wall: 100 % covered, uniform lux', () => {
+  const st = surfaceStats(samples, [full], none, 1);
+  expect(st.coveredPct).toBeCloseTo(100);
+  expect(st.blendPct).toBe(0);
+  const area = 8 * 8 * 1080 / 1920;
+  near(st.lux.min, 10000 / area, 1e-6);
+  near(st.lux.max, 10000 / area, 1e-6);
+  near(st.lux.avg, 10000 / area, 1e-6);
+});
+
+test('two projectors overlapping on half the wall: 50 % blend', () => {
+  // each image 3 m wide (TR 1 at 3 m) centred at x = -0.5 and x = +0.5: overlap from -1 to +1 = half the 4 m wall
+  const a = createProjector({ position: [-0.5, 0, 3], throwRatio: 1, resX: 1000, resY: 1000 });
+  const b = createProjector({ position: [0.5, 0, 3], throwRatio: 1, resX: 1000, resY: 1000 });
+  const st = surfaceStats(samples, [a, b], none, 1);
+  expect(Math.abs(st.blendPct - 50)).toBeLessThan(2); // sampling estimate
+});
+
+test('an occluder over the left half shadows 50 %', () => {
+  const st = surfaceStats(samples, [full], (_lens, p) => p[0] < 0, 1);
+  expect(st.shadowPct).toBeCloseTo(50, 0);
+  expect(st.coveredPct).toBeCloseTo(50, 0);
+});
+
+test('nothing lit: stats are empty, not NaN', () => {
+  const away = createProjector({ position: [0, 0, -4] }); // behind the wall's back
+  const st = surfaceStats(samples, [away], none, 1);
+  expect(st.coveredPct).toBe(0);
+  expect(st.lux.avg).toBe(0);
+});

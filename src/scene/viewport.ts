@@ -1,0 +1,142 @@
+// Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { signal } from '@preact/signals';
+import type { Store } from '../store/store';
+import type { Vec3 } from '../model/types';
+import { createSync } from './sync';
+import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
+
+export type ViewKind = 'persp' | 'top' | 'front' | 'side' | { lens: string } | { seat: string };
+
+export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#14171c');
+
+  const grid = new THREE.GridHelper(60, 60, 0x3a414c, 0x232830);
+  grid.position.y = -0.004;
+  grid.layers.set(HELPER_LAYER);
+  scene.add(grid);
+
+  const persp = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
+  persp.position.set(9, 6, 12);
+  const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
+  const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
+  for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
+  let camera: THREE.Camera = persp;
+
+  const orbit = new OrbitControls(persp as THREE.Camera, renderer.domElement);
+  orbit.target.set(0, 1.5, 0);
+  orbit.enableDamping = true;
+  orbit.screenSpacePanning = true;
+
+  const sync = createSync(store, scene, onError);
+  const view = signal<ViewKind>('persp');
+
+  function sceneBox() {
+    const box = new THREE.Box3();
+    sync.surfaceRoots().forEach((r) => box.expandByObject(r));
+    return box;
+  }
+
+  function setView(v: ViewKind) {
+    view.value = v;
+    if (v === 'persp') { camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true; }
+    else if (v === 'top' || v === 'front' || v === 'side') {
+      camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = false;
+      const box = sceneBox(), c = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+      const dir = v === 'top' ? new THREE.Vector3(0, 1, 0) : v === 'front' ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(1, 0, 0);
+      ortho.up.set(0, v === 'top' ? 0 : 1, v === 'top' ? -1 : 0);
+      ortho.position.copy(c).addScaledVector(dir, 100);
+      orbit.target.copy(c);
+      ortho.lookAt(c);
+      const size = box.isEmpty() ? 20 : box.getSize(new THREE.Vector3()).length();
+      ortho.zoom = 20 / (size * 0.6);
+    } else { camera = fixed; orbit.enabled = false; }
+    resize();
+  }
+
+  // Lens and seat views follow the project every frame.
+  function updateFixedCamera() {
+    const v = view.value, p = store.project.value;
+    if (typeof v !== 'object') return;
+    if ('lens' in v) {
+      const prj = p.projectors.find((x) => x.id === v.lens);
+      if (!prj) return setView('persp');
+      placeCamera(fixed, prj);
+      fixed.layers.disable(HELPER_LAYER);
+    } else {
+      const seat = p.seats.find((s) => s.id === v.seat);
+      if (!seat) return setView('persp');
+      fixed.layers.enable(HELPER_LAYER);
+      fixed.fov = 60; fixed.aspect = el.clientWidth / Math.max(1, el.clientHeight);
+      fixed.position.set(seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]);
+      const box = sceneBox();
+      fixed.lookAt(box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3()));
+      fixed.updateProjectionMatrix();
+    }
+  }
+
+  function eye(): Vec3 | null {
+    const p = store.project.value;
+    const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
+    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : null;
+  }
+
+  function resize() {
+    const w = el.clientWidth, h = Math.max(1, el.clientHeight);
+    renderer.setSize(w, h);
+    persp.aspect = w / h; persp.updateProjectionMatrix();
+    const a = w / h;
+    ortho.left = -10 * a; ortho.right = 10 * a; ortho.top = 10; ortho.bottom = -10; ortho.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(el);
+  resize();
+
+  const frameHooks = new Set<() => void>();
+  function render() {
+    updateFixedCamera();
+    sync.beforeRender(renderer, eye());
+    renderer.render(scene, camera);
+  }
+  renderer.setAnimationLoop(() => { if (orbit.enabled) orbit.update(); frameHooks.forEach((f) => f()); render(); });
+
+  function frame(ids?: string[]) {
+    if (typeof view.value === 'object') setView('persp');
+    const box = new THREE.Box3();
+    const objs = ids?.length ? ids.map((id) => sync.objectFor(id)).filter(Boolean) as THREE.Object3D[] : sync.surfaceRoots();
+    objs.forEach((o) => box.expandByObject(o));
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new THREE.Vector3()), size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
+    orbit.target.copy(c);
+    if (camera === persp) persp.position.copy(c).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(size * 1.2));
+    else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
+  }
+
+  function screenshot(): string {
+    render();
+    return renderer.domElement.toDataURL('image/png');
+  }
+
+  // Small JPEG of the current view for the Recent list.
+  function thumbnail(): string {
+    render();
+    const c = document.createElement('canvas');
+    c.width = 240; c.height = 150;
+    c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 240, 150);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+
+  return {
+    scene, renderer, sync, view, setView, frame, screenshot, thumbnail, orbit, eye,
+    get camera() { return camera; },
+    probe: sync.probe,
+    onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
+    sceneBox,
+  };
+}
+
+export type Viewport = ReturnType<typeof createViewport>;

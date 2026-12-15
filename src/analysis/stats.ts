@@ -1,0 +1,73 @@
+// Per-surface numbers for the inspector and report, sampled on the CPU. Brightness is an ESTIMATE.
+import * as THREE from 'three';
+import type { Projector, Vec3 } from '../model/types';
+import { luxAt, pixelSizeAt } from '../model/photometry';
+
+export interface Sample { point: Vec3; normal: Vec3; area: number; }
+const MAX_SAMPLES = 20000;
+
+// Area-weighted points on a mesh in world space: each triangle is split into n x n sub-triangles
+// and their centroids are used. Spacing grows on big surfaces to stay under MAX_SAMPLES.
+export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4, spacing = 0.1): Sample[] {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry;
+  const pos = g.getAttribute('position');
+  const tris: THREE.Triangle[] = [];
+  for (let i = 0; i + 2 < pos.count; i += 3) {
+    const t = new THREE.Triangle(
+      new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, i + 1).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, i + 2).applyMatrix4(matrixWorld));
+    if (t.getArea() > 1e-12) tris.push(t);
+  }
+  const edge = (t: THREE.Triangle) => Math.max(t.a.distanceTo(t.b), t.b.distanceTo(t.c), t.c.distanceTo(t.a));
+  let need = tris.reduce((a, t) => a + Math.ceil(edge(t) / spacing) ** 2, 0);
+  if (need > MAX_SAMPLES) spacing *= Math.sqrt(need / MAX_SAMPLES);
+  const out: Sample[] = [];
+  const nrm = new THREE.Vector3(), p = new THREE.Vector3();
+  for (const t of tris) {
+    const n = Math.max(1, Math.ceil(edge(t) / spacing)), area = t.getArea() / (n * n);
+    t.getNormal(nrm);
+    const normal = nrm.toArray() as Vec3;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) {
+      // upward sub-triangle centroid, then the downward one next to it
+      for (const [u, v] of j < n - i - 1 ? [[i + 1 / 3, j + 1 / 3], [i + 2 / 3, j + 2 / 3]] : [[i + 1 / 3, j + 1 / 3]]) {
+        p.set(0, 0, 0).addScaledVector(t.a, 1 - (u + v) / n).addScaledVector(t.b, u / n).addScaledVector(t.c, v / n);
+        out.push({ point: p.toArray() as Vec3, normal, area });
+      }
+    }
+  }
+  return out;
+}
+
+export interface SurfaceStats {
+  coveredPct: number; blendPct: number; shadowPct: number;
+  lux: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
+}
+
+export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (lens: Vec3, point: Vec3) => boolean, efficiency: number): SurfaceStats {
+  let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
+  let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
+  for (const s of samples) {
+    total += s.area;
+    let count = 0, blocked = false, lux = 0, pix = Infinity;
+    for (const p of projectors) {
+      const l = luxAt(p, s.point, s.normal, efficiency);
+      if (l <= 0) continue;
+      if (occluded(p.position, s.point)) { blocked = true; continue; }
+      count++; lux += l;
+      pix = Math.min(pix, pixelSizeAt(p, s.point, s.normal)!);
+    }
+    if (count === 0) { if (blocked) shadow += s.area; continue; }
+    covered += s.area;
+    if (count > 1) blend += s.area;
+    luxSum += lux * s.area; pixSum += pix * s.area;
+    luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);
+    pixMin = Math.min(pixMin, pix); pixMax = Math.max(pixMax, pix);
+  }
+  const pct = (a: number) => (total ? (100 * a) / total : 0);
+  return {
+    coveredPct: pct(covered), blendPct: pct(blend), shadowPct: pct(shadow),
+    lux: covered ? { min: luxMin, avg: luxSum / covered, max: luxMax } : { min: 0, avg: 0, max: 0 },
+    pixelMm: covered ? { min: pixMin, avg: pixSum / covered, max: pixMax } : { min: 0, avg: 0, max: 0 },
+  };
+}
