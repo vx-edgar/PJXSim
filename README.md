@@ -35,6 +35,7 @@ Clicking selects; things move only with the handles. Number fields apply as you 
 
 ## Where things are
 
+- `src/scene/scale-reference.ts` person / 1 m cube / car beside the model to check import units (view helpers, never saved)
 - `src/model` pure maths and data: projector frustum, photometry, project file (schema 2, opens schema 1 files), `scene.ts` (anchors, groups, effectors, components / instances, anchor points: everything resolves through `resolveScene`), clipboard
 - `src/store` undo / redo store and autosave to IndexedDB (recent projects, 20 earlier versions each)
 - `src/library` projector models: Panasonic first, then other brands, plus your own (CSV or by hand)

@@ -7,6 +7,7 @@ import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
+import { createScaleReference } from './scale-reference';
 
 export type ViewKind = 'persp' | 'top' | 'front' | 'side' | { lens: string } | { seat: string };
 
@@ -38,6 +39,13 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
   const sync = createSync(store, scene, onError);
+  const scaleRefs = createScaleReference(scene, store, (ids) => {
+    const box = new THREE.Box3();
+    const sel = ids.map((id) => sync.objectFor(id)).filter((o) => o && sync.surfaceRoots().includes(o as THREE.Group)) as THREE.Object3D[];
+    (sel.length ? sel : sync.surfaceRoots()).forEach((o) => box.expandByObject(o));
+    return box;
+  }, () => sync.whenLoaded());
+  const scaleRef = scaleRefs.shown;
   const view = signal<ViewKind>('persp');
 
   function sceneBox() {
@@ -115,6 +123,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const objs = ids?.length ? ids.map((id) => sync.objectFor(id)).filter(Boolean) as THREE.Object3D[] : sync.surfaceRoots();
     objs.forEach((o) => box.expandByObject(o));
     if (box.isEmpty()) return;
+    const refs = scaleRefs.box(); // keep the person / cube / car in view, unless the model dwarfs them
+    if (!refs.isEmpty() && refs.getSize(new THREE.Vector3()).length() > box.getSize(new THREE.Vector3()).length() / 50) box.union(refs);
     const c = box.getCenter(new THREE.Vector3()), size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
     orbit.target.copy(c);
     // Keep the whole model inside the clip range however big it is.
@@ -171,7 +181,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, showGrid, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, showGrid, scaleRef, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

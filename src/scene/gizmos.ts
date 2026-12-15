@@ -52,7 +52,7 @@ export function updateSeatGizmo(g: THREE.Group, s: Seat) {
   g.userData.head.position.y = s.eyeHeight;
 }
 
-function label(text: string) {
+export function label(text: string) {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 64;
   const ctx = c.getContext('2d')!;

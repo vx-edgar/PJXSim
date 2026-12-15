@@ -276,8 +276,11 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.surfaces.push(...surfaces); });
           select(surfaces.map((s) => s.id));
           await vp.sync.whenLoaded();
+          if (vp.scaleRef.value === 'off') vp.scaleRef.value = 'all'; // a person, cube and car beside it show if the units are right
           vp.frame(surfaces.map((s) => s.id));
-          toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}`);
+          const size = new THREE.Box3().setFromObject(holder).getSize(new THREE.Vector3());
+          toast(`Imported ${file.name}${parts.length > 1 ? ` (${parts.length} parts)` : ''}: ${size.toArray().map((v) => v.toFixed(2)).join(' × ')} m read as ${m.surfaceModel.units}. `
+            + 'Compare it with the person, cube and car beside it; if the size is wrong, change File units in the inspector.', 9000);
         } catch (err) { toast((err as Error).message, 8000); }
         finally { busy(); }
       }

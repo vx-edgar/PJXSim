@@ -2,6 +2,7 @@
 import { app } from './app';
 import { Menu, MenuItem } from './Menu';
 import type { AnalysisMode } from '../model/types';
+import { SCALE_REFS } from '../scene/scale-reference';
 
 const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side']] as const;
 const MODES: [AnalysisMode, string, string][] = [
@@ -25,6 +26,12 @@ export function ViewBar() {
           {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
         </Menu>
         <button class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid</button>
+        <Menu label={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`}>
+          {(close) => <>
+            {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
+            <p class="menu-empty">Stands beside the selected model to check its size.</p>
+          </>}
+        </Menu>
         <Menu label="Saved views">
           {(close) => <>
             {p.views.map((sv) => <div key={sv.id} class="menu-row">

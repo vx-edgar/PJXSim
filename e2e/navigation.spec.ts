@@ -70,3 +70,34 @@ test('a big imported model is framed whole', async ({ page }) => {
   expect(inside.size).toBeGreaterThan(100);
   expect(inside.all).toBe(true);
 });
+
+test('import shows a person, a 1 m cube and a car beside the model; the size readout follows File units', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => localStorage.removeItem('pjx:scaleRef'));
+  // a 2000 × 1000 × 500 box: read as mm it is 2 × 1 × 0.5 m
+  const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
+  await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  const size = page.locator('.inspector').getByText(/ × .* m$/).first();
+  await expect(size).toHaveText('2.00 × 1.00 × 0.50 m');
+  const ref = () => page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const box = (name: string) => { const b = new THREE.Box3(); app.vp.scene.getObjectByName(name).traverse((o: any) => { if (o.isMesh) b.expandByObject(o); }); return b; };
+    const model = new THREE.Box3().setFromObject(app.vp.sync.objectFor(app.store.selection.value[0]));
+    const p = box('scale-person'), c = box('scale-cube'), car = box('scale-car');
+    return { on: app.vp.scaleRef.value, visible: app.vp.scene.getObjectByName('scale-reference').visible,
+      person: p.max.y - p.min.y, cube: c.max.x - c.min.x, car: car.max.x - car.min.x, beside: p.min.x > model.max.x, floor: p.min.y - model.min.y };
+  });
+  const r = await ref();
+  expect(r.on).toBe('all');
+  expect(r.visible).toBe(true);
+  expect(r.person).toBeCloseTo(1.75, 2);
+  expect(r.cube).toBeCloseTo(1, 3);
+  expect(r.car).toBeCloseTo(4.5, 3);
+  expect(r.beside).toBe(true);
+  expect(r.floor).toBeCloseTo(0, 3);
+  await page.locator('.inspector').getByLabel('File units').selectOption('m');
+  await expect(size).toHaveText('2000.00 × 1000.00 × 500.00 m');
+  await page.getByRole('button', { name: /^Scale:/ }).click();
+  await page.getByRole('menuitem', { name: /Car 4\.5 m/ }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, false, true]);
+});

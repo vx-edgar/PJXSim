@@ -1,5 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, deg, rad, fmt } from './app';
 import { Num, Slider, Group } from './fields';
@@ -288,6 +288,24 @@ function ProjectorFields({ p }: { p: Projector }) {
   </>;
 }
 
+// Size as read with the chosen units, next to a scale reference toggle: wrong units show as a silly size.
+function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
+  const [size, setSize] = useState<string>('');
+  const units = s.model?.units, up = s.model?.upAxis;
+  useEffect(() => {
+    let live = true;
+    app.vp.sync.whenLoaded().then(() => requestAnimationFrame(() => {
+      const b = box();
+      if (live) setSize(b && !b.isEmpty() ? b.getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(2)).join(' × ') + ' m' : '');
+    }));
+    return () => { live = false; };
+  }, [s.id, units, up, s.params]);
+  const on = app.vp.scaleRef.value !== 'off';
+  return <div class="f"><span>Size (W × H × D)</span>
+    <div class="actions wrap"><strong>{size || '…'}</strong>
+      <button class="btn small" aria-pressed={on} onClick={() => { app.vp.scaleRef.value = on ? 'off' : 'all'; }}>{on ? 'Hide' : 'Show'} person, cube and car</button></div></div>;
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
@@ -309,6 +327,7 @@ function SurfaceFields({ s }: { s: Surface }) {
               app.store.commit('Change up axis', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.upAxis = up; });
             }}><option value="y">Y up</option><option value="z">Z up</option></select></label>
         </div>
+        <ModelSize s={s} box={box} />
       </>}
       {Object.entries(s.params).map(([k, v]) => (
         <Num key={k} label={PARAM_LABEL[k] ?? k} unit={k === 'angleDeg' ? '°' : 'm'} value={v} min={0.01}
