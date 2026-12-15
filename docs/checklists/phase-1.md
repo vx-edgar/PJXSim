@@ -134,3 +134,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Header has no Project or Add menu: New, Open, Save, Versions, Report and Defaults sit in the File group of the tool strip; Model, Surface, Projector, Seat and Library in Add.
 - Draw a measurement. Expect a 3D arrowhead at both ends; click it to select it and move it with its gizmo.
 - Aim a projector at empty space and select it. Drag a corner or side of its beam rectangle in the air: the image grows or shrinks and the throw ratio follows. Custom lens: no limit. Library lens: stops at its range and the beam turns orange.
+
+## Round 5 (Edgar's list)
+- Tool strip → Surface. Expect the list to open over the view (it was hidden inside the strip) and add the shape you pick.
+- Import a model. Expect a "Check the size" card: pick Units (mm, cm, m, inch, ft) and Compare with (person, box, car, all) until it looks right, then Confirm size. The person, box and car go away.
+- Mouse wheel in the 3D view. Expect zoom in and out, also with a smooth-scrolling mouse. Trackpad two-finger swipe still pans.

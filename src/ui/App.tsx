@@ -1,3 +1,4 @@
+import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
@@ -74,7 +75,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /></div>
+        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><ImportCheck /></div>
         <ToolBar />
       </main>
       <aside class="right">

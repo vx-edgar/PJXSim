@@ -35,13 +35,25 @@ test('click selects, dragging the object does not move it, Delete key, undo', as
   expect(await count(page, 'Surfaces')).toBe(1);
 });
 
+test('tool strip Surface menu opens over the view and adds a surface', async ({ page }) => {
+  await freshPreset(page);
+  const n = await count(page, 'Surfaces');
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
+  const strip = (await page.getByRole('navigation', { name: 'Tools' }).boundingBox())!;
+  const at = await page.getByRole('menuitem', { name: 'Dome' }).evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el && r.y > 0; });
+  expect(at).toBe(true); // the list shows over the view, not clipped inside the scrolling strip
+  expect((await page.getByRole('menu').boundingBox())!.y).toBeGreaterThan(strip.y + strip.height - 8);
+  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  expect(await count(page, 'Surfaces')).toBe(n + 1);
+});
+
 for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
   test(`import ${f} from the Add menu`, async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Empty project' }).click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
     await chooser.setFiles(`tests/fixtures/${f}`);
-    await expect(page.locator('.toast').filter({ hasText: `Imported ${f}` })).toBeVisible();
+    await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText(f);
     expect(await count(page, 'Surfaces')).toBeGreaterThan(0);
   });
 }

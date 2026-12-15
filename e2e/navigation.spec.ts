@@ -62,6 +62,11 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   const z = await cam(page);
   await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
   await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
+  await page.waitForTimeout(300);
+  const w = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
+  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);
 });
 
 test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {
@@ -113,7 +118,7 @@ test('a big imported model is framed whole', async ({ page }) => {
   const obj = v.map((p) => `v ${p.join(' ')}`).join('\n') + '\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\nf 1 4 8 5\nf 2 3 7 6\n';
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
   await chooser.setFiles({ name: 'building.obj', mimeType: 'text/plain', buffer: Buffer.from(obj) });
-  await expect(page.locator('.toast').filter({ hasText: 'Imported building.obj' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText('building.obj');
   await page.waitForTimeout(300);
   const inside = await page.evaluate(() => {
     const { app, THREE } = (window as any).__pjx;
@@ -163,6 +168,15 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([true, false, false]);
   await page.locator('.inspector').getByRole('radiogroup', { name: 'File units' }).getByRole('radio', { name: 'inch' }).click();
   await expect(size).toHaveText('50.80 × 12.70 × 25.40 m');
+  // the import card: pick units and a reference, then confirm and the references go
+  const card = page.getByRole('dialog', { name: "Check the model's size" });
+  await card.getByRole('radiogroup', { name: 'Import units' }).getByRole('radio', { name: 'cm' }).click();
+  await expect(card).toContainText('20.00 × 5.00 × 10.00 m');
+  await card.getByRole('radiogroup', { name: 'Compare with' }).getByRole('radio', { name: 'Box' }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, true, false]);
+  await card.getByRole('button', { name: 'Confirm size' }).click();
+  await expect(card).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.scene.getObjectByName('scale-reference').visible)).toBe(false);
 });
 
 test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplicate goes 1 m along the chosen axis', async ({ page }) => {

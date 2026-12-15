@@ -3,6 +3,12 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { IconChevron } from './icons';
 
+// fixed to the button so a scrolling parent (the tool strip) can't clip the list
+function fixedBelow(el: HTMLElement | null, align: 'left' | 'right') {
+  if (!el) return undefined;
+  const r = el.getBoundingClientRect();
+  return `position: fixed; top: ${r.bottom + 4}px; ${align === 'left' ? `left: ${r.left}px` : `right: ${window.innerWidth - r.right}px`}`;
+}
 export function Menu({ label, children, title, align = 'left' }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -16,7 +22,7 @@ export function Menu({ label, children, title, align = 'left' }: { label: Compon
   return (
     <div class="menu" ref={ref}>
       <button class="btn" title={title} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
-      {open && <div class={`menu-list ${align}`} role="menu">{children(() => setOpen(false))}</div>}
+      {open && <div class={`menu-list ${align}`} role="menu" style={fixedBelow(ref.current, align)}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
