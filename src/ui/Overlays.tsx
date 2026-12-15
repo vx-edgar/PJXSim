@@ -1,0 +1,93 @@
+import { useEffect } from 'preact/hooks';
+// Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
+import { app } from './app';
+import { hover, contextMenu, tool, measureStart, type Tool } from '../scene/interact';
+import { toasts } from '../actions';
+import { readoutLines } from '../sprinkles/host';
+import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
+import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet } from './icons';
+import type { SurfaceKind } from '../model/types';
+
+export function Readout() {
+  const h = hover.value;
+  if (!h || contextMenu.value) return null;
+  const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
+  const rows = app.actions.activeProjectors().map((x) => {
+    const lux = luxAt(x, h.point, h.normal, s.efficiency);
+    return lux > 0 ? { x, lux, pix: pixelSizeAt(x, h.point, h.normal) } : null;
+  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
+  return (
+    <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
+      <div class="muted small">{h.point.map((v) => v.toFixed(2)).join(', ')} m</div>
+      {rows.length === 0 ? <div class="muted">No projector reaches here</div> : rows.map((r) => (
+        <div key={r.x.id} class="readout-row"><i style={{ background: r.x.color }} />{r.x.name}
+          <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
+      ))}
+      {rows.length > 1 && <div class="readout-row total">Together<span>{(rows.reduce((a, r) => a + r.lux, 0) / (nits ? Math.PI : 1)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
+      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.activeProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
+      <div class="est">Brightness is an estimate</div>
+    </div>
+  );
+}
+
+export function ContextMenu() {
+  const m = contextMenu.value;
+  useEffect(() => {
+    if (!m) return;
+    const off = () => { contextMenu.value = null; };
+    window.addEventListener('pointerdown', off);
+    return () => window.removeEventListener('pointerdown', off);
+  }, [m]);
+  if (!m) return null;
+  const { actions, store, refreshHandles } = app;
+  const sel = store.selection.value;
+  const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
+  const close = () => { contextMenu.value = null; };
+  const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
+    <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
+  );
+  const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
+  return (
+    <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
+      {sel.length > 0 && <>
+        {item('Frame', actions.frameSelection, 'F')}
+        {item('Duplicate', actions.duplicateSelection, '⌘D')}
+        {item('Hide', actions.hideSelection)}
+        {item('Delete', actions.deleteSelection, '⌫')}
+        <hr />
+      </>}
+      {m.point && item('Aim selected projector here', () => actions.aimSelectedAt(m.point!), '⌥ click', !hasPrj)}
+      {item('Add projector', () => actions.addProjector())}
+      {item('Add wall here', () => addHere('wall'))}
+      {item('Add seat', actions.addSeat)}
+    </div>
+  );
+}
+
+export function Toasts() {
+  return <div class="toasts" role="status" aria-live="polite">{toasts.value.map((t) => <div key={t.id} class="toast">{t.text}</div>)}</div>;
+}
+
+const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
+  ['move', 'Move', 'W', IconMove], ['rotate', 'Rotate', 'E', IconRotate], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
+
+export function ToolBar() {
+  const { store, refreshHandles } = app;
+  const snap = store.project.value.settings.snap;
+  const setSnap = (fn: (s: typeof snap) => void) => store.commit('Snap', (d) => fn(d.settings.snap), { merge: 'snap' });
+  return (
+    <div class="toolbar">
+      <div class="seg" role="radiogroup" aria-label="Tool">
+        {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
+          onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} />{n}<kbd>{key}</kbd></button>)}
+      </div>
+      <div class="seg" role="group" aria-label="Snapping">
+        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap</button>
+        <input class="field tiny" type="number" step="0.05" min="0.01" aria-label="Snap distance in metres" value={snap.move} onChange={(e) => setSnap((s) => { s.move = Math.max(0.01, +e.currentTarget.value || 0.1); })} /><span class="unit">m</span>
+        <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
+      </div>
+      {tool.value === 'measure' && <span class="hint">{measureStart.value ? 'Click the second point' : 'Click the first point'} · Esc to stop</span>}
+      {tool.value !== 'measure' && <span class="hint">Drag to move · right-click for more · Alt-click aims</span>}
+    </div>
+  );
+}

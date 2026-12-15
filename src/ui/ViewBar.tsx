@@ -1,0 +1,37 @@
+// Views and analysis modes, over the top of the 3D view.
+import { app } from './app';
+import { Menu, MenuItem } from './Menu';
+import type { AnalysisMode } from '../model/types';
+
+const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side']] as const;
+const MODES: [AnalysisMode, string, string][] = [
+  ['coverage', 'Coverage', 'Where each projector lands, with shadows'],
+  ['overlap', 'Overlap', 'How many projectors hit each spot'],
+  ['pixels', 'Pixel size', 'Size of one pixel on the surface'],
+  ['brightness', 'Brightness', 'Estimated light on the surface'],
+  ['acuity', 'Sharpness', 'Whether a seat can see single pixels'],
+];
+
+export function ViewBar() {
+  const { store, vp } = app;
+  const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
+  const prj = p.projectors.filter((x) => x.layerId === p.activeLayerId);
+  const lensOn = typeof v === 'object' && 'lens' in v, seatOn = typeof v === 'object' && 'seat' in v;
+  return (
+    <div class="viewbar">
+      <div class="seg" role="group" aria-label="View">
+        {VIEWS.map(([k, n]) => <button key={k} class={v === k ? 'on' : ''} aria-pressed={v === k} onClick={() => vp.setView(k)}>{n}</button>)}
+        <Menu label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : 'Through lens'}>
+          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
+        </Menu>
+        <Menu label={seatOn ? 'From seat' : 'From seat'}>
+          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
+        </Menu>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Analysis">
+        {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''}
+          onClick={() => store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' })}>{n}</button>)}
+      </div>
+    </div>
+  );
+}

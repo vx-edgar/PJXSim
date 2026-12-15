@@ -23,6 +23,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler2DArray;
+layout(location = 0) out vec4 fragColor;
 uniform int uCount;
 uniform int uMode;
 uniform int uPixelUnit;      // 0 mm, 1 px/m
@@ -105,8 +106,8 @@ void main() {
   } else if (shadowed) {
     col = base * 0.5;
   }
-  gl_FragColor = vec4(col * uDim, 1.0);
-  #include <colorspace_fragment>
+  fragColor = vec4(col * uDim, 1.0);
+  fragColor = linearToOutputTexel(fragColor);
 }`;
 
 export function createAnalysisMaterial(shadow: THREE.Texture) {

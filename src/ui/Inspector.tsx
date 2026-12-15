@@ -1,0 +1,196 @@
+// Fields for whatever is selected. All edits go through the store, so they undo.
+import { useState } from 'preact/hooks';
+import * as THREE from 'three';
+import { app, deg, rad, fmt } from './app';
+import { Num, Slider, Group } from './fields';
+import { IconTrash, IconFrame } from './icons';
+import { allModels, findModel } from '../library/library';
+import { applyModel, clampToLens } from '../model/projector';
+import { rayDirection, imageSizeAt } from '../model/frustum';
+import { formatDistance } from '../scene/measure-math';
+import type { Projector, Surface, Seat, Measurement, Units, Vec3 } from '../model/types';
+
+const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius', angleDeg: 'Arc' };
+const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
+
+function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
+  app.store.commit(label, (d) => {
+    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements].find((y) => y.id === id) as unknown as T | undefined;
+    if (x) fn(x);
+  }, merge ? { merge } : undefined);
+}
+
+function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+  return (
+    <Group title={label}>
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={v[i]} onCommit={(n) => { const c = [...v] as Vec3; c[i] = n; onCommit(c); }} />)}</div>
+    </Group>
+  );
+}
+
+function ProjectorFields({ p }: { p: Projector }) {
+  const { vp } = app;
+  const [warn, setWarn] = useState<string | null>(null);
+  const set = (label: string, patch: Partial<Projector>, merge?: string) => {
+    const { projector, clamped } = clampToLens({ ...p, ...patch });
+    setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
+    edit<Projector>(p.id, label, (x) => Object.assign(x, projector, { id: x.id }), merge);
+  };
+  const model = findModel(p.ref.modelId);
+  const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
+  const img = hit ? imageSizeAt(p, hit.distance) : null;
+  const L = p.limits;
+  return <>
+    <Group title="Projector">
+      <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
+      <label class="f"><span>Model</span>
+        <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
+          const m = findModel(e.currentTarget.value);
+          if (!m) return;
+          const next = applyModel(p, m, m.lenses[0].id);
+          setWarn(null);
+          edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, next, { id: x.id }));
+        }}>
+          {!model && <option value="">{p.brand} {p.model}</option>}
+          {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
+        </select></label>
+      {model && <label class="f"><span>Lens</span>
+        <select class="field" value={p.ref.lensId ?? ''} onChange={(e) => {
+          const { projector, clamped } = clampToLens(applyModel(p, model, e.currentTarget.value));
+          setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
+          edit<Projector>(p.id, 'Change lens', (x) => Object.assign(x, projector, { id: x.id }));
+        }}>{model.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}</select></label>}
+      {warn && <p class="warn" role="status">{warn}</p>}
+    </Group>
+    <Group title="Lens">
+      <Slider label="Throw ratio" value={p.throwRatio} min={L.throwMin} max={L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
+        onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
+      <Slider label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+        onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
+      <Slider label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+        onInput={(v) => set('Lens shift', { shiftV: v }, `shiftV:${p.id}`)} />
+      <div class="xyz">
+        <Num label="Throw" value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />
+        <Num label="H shift" unit="%" value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
+        <Num label="V shift" unit="%" value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
+      </div>
+      <dl class="readonly">
+        <dt>Throw distance</dt><dd>{hit ? `${fmt(hit.distance)} m` : 'Not aimed at a surface'}</dd>
+        {img && <><dt>Image</dt><dd>{fmt(img.width)} × {fmt(img.height)} m</dd></>}
+        <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
+      </dl>
+    </Group>
+    <Vec label="Position" v={p.position} onCommit={(v) => set('Move', { position: v })} />
+    <Group title="Aim">
+      <div class="xyz">
+        <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => set('Aim', { pan: rad(v) })} />
+        <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => set('Aim', { tilt: rad(v) })} />
+        <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => set('Aim', { roll: rad(v) })} />
+      </div>
+      <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
+    </Group>
+    <Group title="Light">
+      <div class="xyz">
+        <Num label="Lumens" step={100} digits={0} value={p.lumens} onCommit={(v) => set('Lumens', { lumens: Math.max(1, v) })} />
+        <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
+      </div>
+    </Group>
+    <div class="actions">
+      <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
+    </div>
+  </>;
+}
+
+function SurfaceFields({ s }: { s: Surface }) {
+  const { vp, project } = { vp: app.vp, project: app.store.project.value };
+  const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const box = () => { const o = vp.sync.objectFor(s.id); return o ? new THREE.Box3().setFromObject(o) : null; };
+  return <>
+    <Group title={s.kind === 'model' ? 'Model' : 'Surface'}>
+      <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
+      {s.model && <>
+        <p class="muted small">{project.assets[s.model.assetId]?.fileName}{s.model.part ? ` · ${s.model.part}` : ''}</p>
+        <div class="xyz">
+          <label class="f"><span>File units</span>
+            <select class="field" value={s.model.units} onChange={(e) => {
+              const units = e.currentTarget.value as Units, asset = s.model!.assetId;
+              app.store.commit('Change units', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.units = units; });
+            }}>{(['mm', 'cm', 'm', 'in', 'ft'] as Units[]).map((u) => <option key={u}>{u}</option>)}</select></label>
+          <label class="f"><span>Up axis</span>
+            <select class="field" value={s.model.upAxis} onChange={(e) => {
+              const up = e.currentTarget.value as 'y' | 'z', asset = s.model!.assetId;
+              app.store.commit('Change up axis', (d) => { for (const x of d.surfaces) if (x.model?.assetId === asset) x.model.upAxis = up; });
+            }}><option value="y">Y up</option><option value="z">Z up</option></select></label>
+        </div>
+      </>}
+      {Object.entries(s.params).map(([k, v]) => (
+        <Num key={k} label={PARAM_LABEL[k] ?? k} unit={k === 'angleDeg' ? '°' : 'm'} value={v} min={0.01}
+          onCommit={(n) => set('Resize', (x) => { x.params[k] = Math.max(0.01, n); })} />
+      ))}
+    </Group>
+    <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
+    <Group title="Rotation">
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(s.rotation[i])}
+        onCommit={(n) => set('Rotate', (x) => { x.rotation[i] = rad(n); })} />)}</div>
+    </Group>
+    <div class="actions">
+      <button class="btn" onClick={() => { const b = box(); if (b) set('Put on floor', (x) => { x.position[1] -= b.min.y; }); }}>Put on floor</button>
+      <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); set('Centre', (x) => { x.position[0] -= c.x; x.position[2] -= c.z; }); } }}>Centre</button>
+      <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> Visible</label>
+    </div>
+  </>;
+}
+
+function SeatFields({ s }: { s: Seat }) {
+  const p = app.store.project.value;
+  return <>
+    <Group title="Seat">
+      <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => edit<Seat>(s.id, 'Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
+      <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
+      <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
+    </Group>
+    <Vec label="Position" v={s.position} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
+    <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this seat</button></div>
+  </>;
+}
+
+const MeasureFields = ({ m }: { m: Measurement }) => (
+  <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
+    <p class="muted small">Measure tool: press M, click two points. Points snap to nearby corners.</p></Group>
+);
+
+function ProjectSettings() {
+  const { store } = app;
+  const s = store.project.value.settings;
+  return (
+    <Group title="Project">
+      <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
+        onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
+      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain and ambient light are not included.</p>
+      <p class="muted small">Select something in the view or the scene list to edit it. Drag an object to move it; press Delete to remove it.</p>
+    </Group>
+  );
+}
+
+export function Inspector() {
+  const { store, actions } = app;
+  const ids = store.selection.value;
+  const all = actions.allItems();
+  const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null;
+  return (
+    <section class="panel inspector" aria-label="Inspector">
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}</h3>
+      <div class="scroll">
+        {!ids.length && <ProjectSettings />}
+        {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
+        {item && 'kind' in item && <SurfaceFields key={item.id} s={item as Surface} />}
+        {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
+        {item && 'a' in item && <MeasureFields m={item as Measurement} />}
+        {ids.length > 0 && <div class="actions">
+          <button class="btn" onClick={actions.frameSelection}><IconFrame size={14} />Frame <kbd>F</kbd></button>
+          <button class="btn danger" onClick={actions.deleteSelection}><IconTrash size={14} />Delete <kbd>⌫</kbd></button>
+        </div>}
+      </div>
+    </section>
+  );
+}

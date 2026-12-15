@@ -68,6 +68,8 @@ export function createActions(store: Store, vp: Viewport) {
       const p0 = store.project.value;
       const n = p0.projectors.length;
       const { at, target } = inFront();
+      // Don't stack new projectors on one spot: step sideways past any already there.
+      while (p0.projectors.some((x) => Math.hypot(x.position[0] - at[0], x.position[2] - at[2]) < 0.5)) at[0] += 0.8;
       let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: at });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
       Object.assign(prj, aimAt(prj, target));
@@ -136,7 +138,7 @@ export function createActions(store: Store, vp: Viewport) {
           const position = placementOffset(new THREE.Box3().setFromObject(holder), 'floor');
           const assetId = newId('asset');
           const parts = m.parts.length > 1 && m.parts.length <= 200 ? m.parts : [undefined];
-          const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
+          const surfaces = parts.map((part) => createSurface('model', { name: part ? `${file.name}: ${part}` : file.name, position, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
           commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.surfaces.push(...surfaces); });
           select(surfaces.map((s) => s.id));
           setTimeout(() => vp.frame(), 50);

@@ -1,0 +1,25 @@
+// A small drop-down: a button that opens a list, closed by outside click or Escape.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { IconChevron } from './icons';
+
+export function Menu({ label, children, title, align = 'left' }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; align?: 'left' | 'right' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const off = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('pointerdown', off); window.addEventListener('keydown', esc);
+    return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };
+  }, [open]);
+  return (
+    <div class="menu" ref={ref}>
+      <button class="btn" title={title} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
+      {open && <div class={`menu-list ${align}`} role="menu">{children(() => setOpen(false))}</div>}
+    </div>
+  );
+}
+export const MenuItem = ({ onClick, children, disabled, hint }: { onClick: () => void; children: ComponentChildren; disabled?: boolean; hint?: string }) => (
+  <button class="menu-item" role="menuitem" disabled={disabled} onClick={onClick}>{children}{hint && <kbd>{hint}</kbd>}</button>
+);

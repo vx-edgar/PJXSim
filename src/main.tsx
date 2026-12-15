@@ -1,2 +1,39 @@
+// Boot: store, 3D view, actions, interaction, autosave, UI, sprinkles.
 import { render } from 'preact';
-render(<h1>PJX Sim</h1>, document.getElementById('app')!);
+import { effect } from '@preact/signals';
+import './ui/style.css';
+import { createStore } from './store/store';
+import { emptyProject } from './model/project';
+import { createViewport } from './scene/viewport';
+import { createActions, toast } from './actions';
+import { createInteraction } from './scene/interact';
+import { startAutosave, listRecent, openRecent } from './store/autosave';
+import { loadCustomModels } from './library/library';
+import { setApp, overlay, app } from './ui/app';
+import { App } from './ui/App';
+import { libVersion } from './ui/Library';
+
+async function boot() {
+  const store = createStore(emptyProject());
+  const host = document.createElement('div');
+  host.className = 'viewport-host';
+  document.body.appendChild(host); // measured once it moves into the layout
+  const vp = createViewport(host, store, (msg) => toast(msg, 8000));
+  const actions = createActions(store, vp);
+  const interaction = createInteraction(store, vp, actions);
+  const autosave = startAutosave(store, () => vp.thumbnail());
+  setApp({ store, vp, actions, refreshHandles: interaction.refresh, flushAutosave: autosave.flush });
+  // Keep transform handles on the selection after undo / redo / delete.
+  effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
+
+  // Reopen the last project; first launch shows the start screen.
+  const [last] = await listRecent().catch(() => []);
+  if (last) { try { store.load(await openRecent(last.id)); setTimeout(() => vp.frame(), 50); } catch { overlay.value = 'start'; } }
+  else overlay.value = 'start';
+  loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
+
+  render(<App viewportHost={host} />, document.getElementById('app')!);
+  const { loadSprinkles } = await import('./sprinkles/host');
+  loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
+}
+boot();
