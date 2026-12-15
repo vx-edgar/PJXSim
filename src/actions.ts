@@ -1,4 +1,5 @@
 // Every user action in one place, shared by toolbar, keys, context menu, library and sprinkles.
+import { aimCentreAt } from './model/frustum';
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
@@ -270,7 +271,11 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });
       if (g) select([g]);
     },
-        aimSelectedAt(point: Vec3) {
+        // Aim one projector's image centre at a point; a locked aim moves its lock point instead.
+    aimPointTo(id: string, point: Vec3, merge?: string) {
+      commit('Aim', (d) => { const x = d.projectors.find((y) => y.id === id); if (!x) return; if (x.aimLock) x.aimLock = point; else Object.assign(x, aimCentreAt(x, point)); }, merge ? { merge } : undefined);
+    },
+    aimSelectedAt(point: Vec3) {
       const ids = new Set(sel());
       const targets = store.project.value.projectors.filter((p) => ids.has(p.id));
       if (!targets.length) return toast('Select a projector first');

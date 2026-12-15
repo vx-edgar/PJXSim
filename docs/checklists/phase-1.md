@@ -150,3 +150,4 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Round 7 (Edgar's list)
 - Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Metres by default.
 - Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.
+- Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.

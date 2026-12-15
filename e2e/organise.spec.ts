@@ -492,3 +492,34 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await expect(page.locator('.inspector')).toContainText(' mm'); // throw distance and image size follow
   await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
 });
+
+test('the aim "+" highlights on hover, drags to re-aim, and clicks open a pop-out with the point and a lock', async ({ page }) => {
+  await freshPreset(page);
+  const mark = () => page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1');
+    const c = app.vp.sync.centreOf(x.id), r = app.vp.renderer.domElement.getBoundingClientRect();
+    const v = new THREE.Vector3(...c.point).project(app.vp.camera);
+    return { x: ((v.x + 1) / 2) * r.width + r.left, y: ((1 - v.y) / 2) * r.height + r.top };
+  });
+  const pj = () => P(page).then((p) => p.projectors.find((x: any) => x.name === 'PJ 1'));
+  const m = await mark();
+  await page.mouse.move(m.x, m.y);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('grab');
+  // drag it sideways along the wall: the projector turns
+  const pan0 = (await pj()).pan;
+  await page.mouse.down(); await page.mouse.move(m.x + 60, m.y, { steps: 6 }); await page.mouse.up();
+  await expect.poll(async () => (await pj()).pan).not.toBeCloseTo(pan0, 3);
+  // click it: the pop-out, then lock and type the height
+  const m2 = await mark();
+  await page.mouse.move(m2.x, m2.y); await page.mouse.down(); await page.mouse.up();
+  const pop = page.getByRole('dialog', { name: 'Aim point' });
+  await expect(pop).toContainText('PJ 1 aims at');
+  await pop.getByRole('button', { name: 'Unlocked' }).click();
+  await expect.poll(async () => !!(await pj()).aimLock).toBe(true);
+  const z = pop.getByLabel(/^Z/);
+  await z.fill('1.5'); await z.press('Enter');
+  await expect.poll(async () => (await pj()).aimLock[1]).toBeCloseTo(1.5, 3); // Z up = data y
+  await pop.getByRole('button', { name: 'Locked' }).click();
+  await expect.poll(async () => (await pj()).aimLock).toBeUndefined();
+});

@@ -21,6 +21,7 @@ export const tool = signal<Tool>('move');
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
 export const measureStart = signal<Vec3 | null>(null);
+export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
 // Handles follow the world axes or the selected object's own axes.
 export const gizmoSpace = signal<'world' | 'local'>(localStorage.getItem('pjx:gizmoSpace') === 'local' ? 'local' : 'world');
 effect(() => localStorage.setItem('pjx:gizmoSpace', gizmoSpace.value));
@@ -163,11 +164,28 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return null;
   }
   const CURSOR = ['ns-resize', 'ew-resize', 'ns-resize', 'ew-resize'];
+  // ---- the "+" where an image centre lands: hover highlights it, drag it over a surface to aim, click for the pop-out
+  let aimHover: string | null = null, aimDrag: { id: string; x: number; y: number; moved: boolean } | null = null;
+  function findAim(e: PointerEvent) {
+    for (const p of store.project.value.projectors) {
+      const c = vp.sync.centreOf(p.id);
+      if (c && p.visible !== false) { const s = screenOf(c.point); if (Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 14) return p.id; }
+    }
+    return null;
+  }
   dom.addEventListener('pointermove', (e) => {
     if (edgeDrag) return dragEdge(e);
+    if (aimDrag) {
+      if (Math.hypot(e.clientX - aimDrag.x, e.clientY - aimDrag.y) > 4) aimDrag.moved = true;
+      const h = aimDrag.moved ? surfaceHit(e) : null;
+      if (h) actions.aimPointTo(aimDrag.id, h.point, `aim:${aimDrag.id}`);
+      return;
+    }
     if (e.buttons || tool.value === 'measure' || handles.axis) return;
     edgeHover = findEdge(e);
-    dom.style.cursor = edgeHover ? (edgeHover.corner ? 'nwse-resize' : CURSOR[edgeHover.side]) : '';
+    aimHover = edgeHover ? null : findAim(e);
+    vp.sync.setAimHover(aimHover);
+    dom.style.cursor = edgeHover ? (edgeHover.corner ? 'nwse-resize' : CURSOR[edgeHover.side]) : aimHover ? 'grab' : '';
   });
   function dragEdge(e: PointerEvent) {
     const d = edgeDrag!, p = store.project.value.projectors.find((x) => x.id === d.id), c = vp.sync.centreOf(d.id);
@@ -197,6 +215,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (tool.value === 'measure') return;
     if (e.altKey) return;
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
+    aimPop.value = null;
+    if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     const id = pickId(e);
     down = { x: e.clientX, y: e.clientY, id };
     if (!id) return;
@@ -212,12 +232,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   dom.addEventListener('pointermove', (e) => {
     if (e.buttons) return;
-    const h = surfaceHit(e);
+    const h = aimHover || aimPop.value ? null : surfaceHit(e); // the "+" and its pop-out hide the readout
     hover.value = h ? { point: h.point, normal: h.normal, surfaceId: h.surfaceId, x: e.clientX, y: e.clientY } : null;
   });
 
   dom.addEventListener('pointerup', (e) => {
     if (edgeDrag) { edgeDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge(); return; }
+    if (aimDrag) {
+      const a = aimDrag; aimDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge();
+      if (!a.moved) { actions.select([a.id]); reHandles(); aimPop.value = { id: a.id, x: e.clientX, y: e.clientY }; }
+      return;
+    }
     const d = down;
     down = null;
     store.endMerge();

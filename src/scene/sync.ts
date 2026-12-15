@@ -122,6 +122,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
 
   // "+" where each image centre lands; a ring round it when the aim is locked to that point.
   const centreMarks = new Map<string, THREE.Group>();
+  let aimHover: string | null = null; // the "+" under the mouse: drawn bigger and white
   function updateCentreMark(x: Projector, hit: ReturnType<Probe>) {
     let m = centreMarks.get(x.id);
     if (!m) {
@@ -136,11 +137,11 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
     m.visible = !!hit;
     if (!hit) return;
-    ((m.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(x.color);
+    ((m.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(aimHover === x.id ? '#ffffff' : x.color);
     m.getObjectByName('lock')!.visible = !!x.aimLock;
     m.position.fromArray(hit.point);
     m.lookAt(new THREE.Vector3(...hit.point).add(new THREE.Vector3(...hit.normal)));
-    m.scale.setScalar(Math.max(0.05, hit.distance * 0.025));
+    m.scale.setScalar(Math.max(0.05, hit.distance * 0.025) * (aimHover === x.id ? 1.6 : 1));
   }
 
   // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
@@ -298,6 +299,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   syncAll(store.project.value);
 
   return {
+    setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
     probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
