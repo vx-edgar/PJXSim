@@ -80,3 +80,15 @@ test('switching to a lens that cannot keep the shift reports what was clamped', 
   expect(projector.shiftV).toBe(30);
   expect(clamped).toEqual(['shiftV']);
 });
+
+test('suggests lenses that reach a custom throw and shift, same projector first', async () => {
+  const { suggestLenses, allModels } = await import('../src/library/library');
+  const m = allModels().find((x) => x.lenses.length > 2)!;
+  const lens = m.lenses[1];
+  const want = { throwRatio: (lens.throwMin + lens.throwMax) / 2, shiftH: 0, shiftV: 0, brand: m.brand, ref: { modelId: m.id } };
+  const s = suggestLenses(want);
+  expect(s.length).toBeGreaterThan(0);
+  expect(s[0].model.id).toBe(m.id);
+  for (const { lens: l } of s) { expect(want.throwRatio).toBeGreaterThanOrEqual(l.throwMin - 1e-9); expect(want.throwRatio).toBeLessThanOrEqual(l.throwMax + 1e-9); }
+  expect(suggestLenses({ ...want, shiftV: 9999 })).toHaveLength(0);
+});

@@ -1,6 +1,6 @@
 // Built-in projector library (public spec sheets, Panasonic first) plus the user's own models in IndexedDB.
 import { get, set } from 'idb-keyval';
-import type { ProjectorModel } from './types';
+import type { LensSpec, ProjectorModel } from './types';
 import panasonic from './data/panasonic.json';
 import other from './data/other.json';
 
@@ -41,4 +41,14 @@ export async function importCustomModels(json: string): Promise<number> {
   if (!Array.isArray(list) || !list.every((m) => m && typeof m.model === 'string' && Array.isArray(m.lenses))) throw new Error('Not a PJX Sim projector list');
   for (const m of list) await saveCustomModel(m);
   return list.length;
+}
+
+// Library lenses that can do this throw ratio and shift: the same projector first, then the same brand, then others.
+export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; ref: { modelId: string | null } }, models = allModels(), max = 6) {
+  const fits = (l: LensSpec) => p.throwRatio >= l.throwMin - 1e-9 && p.throwRatio <= l.throwMax + 1e-9
+    && p.shiftH >= l.shiftHMin && p.shiftH <= l.shiftHMax && p.shiftV >= l.shiftVMin && p.shiftV <= l.shiftVMax;
+  const rank = (m: ProjectorModel) => (m.id === p.ref.modelId ? 0 : m.brand === p.brand ? 1 : 2);
+  return models.flatMap((m) => m.lenses.filter(fits).map((lens) => ({ model: m, lens })))
+    .sort((a, b) => rank(a.model) - rank(b.model) || (a.lens.throwMax - a.lens.throwMin) - (b.lens.throwMax - b.lens.throwMin))
+    .slice(0, max);
 }

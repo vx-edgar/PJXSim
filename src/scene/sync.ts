@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import type { Project, Surface, Vec3 } from '../model/types';
+import type { Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
 import { resolveScene, effectorOfCopy, descendants, ancestors } from '../model/scene';
@@ -88,7 +88,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
           useAnalysis(inner);
           entry.root.add(inner);
           shadowsDirty = true;
-          updateSelection(); // the box can only be drawn once the model is in
+          updateSelection(true); // the box can only be drawn once the model is in
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
       } else {
@@ -109,7 +109,55 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(SURFACE_LAYER);
   raycaster.firstHitOnly = true;
-  const reachCache = new Map<string, { key: string; depth: number }>();
+  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
+
+  // "+" where each image centre lands; a ring round it when the aim is locked to that point.
+  const centreMarks = new Map<string, THREE.Group>();
+  function updateCentreMark(x: Projector, hit: ReturnType<Probe>) {
+    let m = centreMarks.get(x.id);
+    if (!m) {
+      m = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({ color: x.color, depthTest: false, transparent: true });
+      m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => new THREE.Vector3(a, b, 0))), mat));
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 32 }, (_, i) => new THREE.Vector3(Math.cos(i / 5.093) * 0.7, Math.sin(i / 5.093) * 0.7, 0))), mat);
+      ring.name = 'lock';
+      m.add(ring);
+      m.traverse((o) => { o.layers.set(HELPER_LAYER); o.renderOrder = 8; });
+      centreMarks.set(x.id, m); scene.add(m);
+    }
+    m.visible = !!hit;
+    if (!hit) return;
+    ((m.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(x.color);
+    m.getObjectByName('lock')!.visible = !!x.aimLock;
+    m.position.fromArray(hit.point);
+    m.lookAt(new THREE.Vector3(...hit.point).add(new THREE.Vector3(...hit.normal)));
+    m.scale.setScalar(Math.max(0.05, hit.distance * 0.025));
+  }
+
+  // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
+  const outlines = new Map<string, { key: string; line: THREE.LineSegments; segs: { a: Vec3; b: Vec3; side: number }[] }>();
+  const atLimit = (x: Projector) => x.ref.lensId !== 'custom' && x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6);
+  function updateOutline(x: Projector, key: string, selected: boolean) {
+    if (!selected) return;
+    let o = outlines.get(x.id);
+    if (o?.key !== key) {
+      const N = 24, pts: { p: Vec3 | null; side: number }[] = [];
+      for (let side = 0; side < 4; side++) for (let i = 0; i < N; i++) { // sides: 0 bottom, 1 right, 2 top, 3 left
+        const t = i / N, [u, v] = [[t, 0], [1, t], [1 - t, 1], [0, 1 - t]][side];
+        pts.push({ p: probe(x.position, rayDirection(x, u, v))?.point ?? null, side });
+      }
+      const segs: { a: Vec3; b: Vec3; side: number }[] = [];
+      pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a.p && b.p && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) < 2) segs.push({ a: a.p, b: b.p, side: a.side }); });
+      if (o) dispose(o.line);
+      const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.flatMap((sg) => [new THREE.Vector3(...sg.a), new THREE.Vector3(...sg.b)])),
+        new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.9 }));
+      line.layers.set(HELPER_LAYER); line.renderOrder = 7;
+      scene.add(line);
+      o = { key, line, segs };
+      outlines.set(x.id, o);
+    }
+    (o.line.material as THREE.LineBasicMaterial).color.set(atLimit(x) ? 0xff9f43 : 0xffffff);
+  }
   const probe: Probe = (origin, dir) => {
     raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
     raycaster.far = Infinity;
@@ -117,15 +165,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
 
-  function syncAll(p: Project) {
-    const r = resolveScene(p);
-    // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
-    const ids = new Set(r.surfaces.map((s) => s.id));
-    for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
-    r.surfaces.forEach((s) => syncSurface(p, s));
-    scene.updateMatrixWorld(true);
-
-    // projectors of the active layer
+  // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
+  function syncProjectors(p: Project, r = resolveScene(p)) {
     const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible));
     const list = activeProjectors(p), sel = new Set(store.selection.value);
     const pids = new Set(list.map((x) => x.id));
@@ -138,11 +179,26 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       let reach = reachCache.get(x.id);
       if (reach?.key !== key) {
         const dir = rayDirection(x), hit = probe(x.position, dir);
-        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6 };
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id));
+      updateCentreMark(x, reach.hit);
+      updateOutline(x, key, sel.has(x.id));
     }
+    for (const [id, m] of centreMarks) if (!pids.has(id)) { dispose(m); centreMarks.delete(id); }
+    for (const [id, o] of outlines) if (!pids.has(id) || !sel.has(id)) { dispose(o.line); outlines.delete(id); }
+  }
+
+  function syncAll(p: Project) {
+    const r = resolveScene(p);
+    // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
+    const ids = new Set(r.surfaces.map((s) => s.id));
+    for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
+    r.surfaces.forEach((s) => syncSurface(p, s));
+    scene.updateMatrixWorld(true);
+
+    syncProjectors(p, r);
 
     // seats and measurements
     const sids = new Set(r.seats.map((s) => s.id));
@@ -179,6 +235,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
 
     // which shadow maps need redrawing
+    const list = activeProjectors(p);
     const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
@@ -187,10 +244,11 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     else if (changed.length === 1 && shadowsDirty === false) shadowsDirty = changed[0].id;
     lastSurfaces = surfKey; lastProjectors = projKeys;
 
-    updateSelection();
+    updateSelection(true);
   }
 
-  function updateSelection() {
+  function updateSelection(fromSync = false) {
+    if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     selectionBoxes.clear();
     const p = store.project.value;
     for (const id of store.selection.value) {
@@ -227,7 +285,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   syncAll(store.project.value);
 
   return {
-    probe, objectFor, surfaceRoots, beforeRender, updateSelection, material,
+    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;

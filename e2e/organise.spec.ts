@@ -299,3 +299,40 @@ test('symmetry asks which plane with pictures, and the plane can be changed late
   p = await P(page);
   expect(p.effectors[0].axis).toBe('z');
 });
+
+test('projector: lock the aim to the image centre, custom lens with suggestions, drag the image edge to zoom', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Lock aim to this point' }).click();
+  let p = await P(page);
+  const lock = p.projectors.find((x: any) => x.name === 'PJ 1').aimLock;
+  expect(lock).toHaveLength(3);
+  // move the projector: it keeps pointing at the locked point
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Move', (d: any) => { d.projectors.find((x: any) => x.name === 'PJ 1').position[0] += 2; }); });
+  const c = await page.evaluate(() => { const { app } = (window as any).__pjx; const x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1'); return app.vp.sync.centreOf(x.id)?.point; });
+  c.forEach((v: number, i: number) => expect(v).toBeCloseTo(lock[i], 2));
+  // custom lens: no limits, and library lenses that fit are offered
+  await page.locator('.inspector').getByRole('combobox', { name: 'Lens', exact: true }).selectOption('custom');
+  await expect(page.locator('.inspector .suggest')).toBeVisible();
+  // drag the right edge of the image outward: the throw ratio drops (wider image)
+  const before = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio;
+  const edge = await page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1');
+    const seg = app.vp.sync.outlineOf(x.id).filter((s: any) => s.side === 1)[10];
+    const r = app.vp.renderer.domElement.getBoundingClientRect();
+    const scr = (w: number[]) => { const v = new THREE.Vector3(...w).project(app.vp.camera); return { x: ((v.x + 1) / 2) * r.width + r.left, y: ((1 - v.y) / 2) * r.height + r.top }; };
+    const e = scr(seg.a), c = scr(app.vp.sync.centreOf(x.id).point);
+    const len = Math.hypot(e.x - c.x, e.y - c.y);
+    return { ...e, dx: ((e.x - c.x) / len) * 40, dy: ((e.y - c.y) / len) * 40 }; // 40 px further from the image centre
+  });
+  await page.mouse.move(edge.x, edge.y);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('ew-resize');
+  await page.mouse.down();
+  await page.mouse.move(edge.x, edge.y + 0.5); // grabbing the edge alone barely changes the zoom
+  expect(Math.abs((await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio - before)).toBeLessThan(0.02);
+  await page.mouse.move(edge.x + edge.dx, edge.y + edge.dy, { steps: 4 });
+  await page.mouse.up();
+  const after = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio;
+  expect(after).toBeLessThan(before);
+});

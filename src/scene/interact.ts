@@ -10,7 +10,8 @@ import type { Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, closestOnAxis } from './measure-math';
-import { rayDirection } from '../model/frustum';
+import { rayDirection, frustumAtUnit } from '../model/frustum';
+import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
 import { moveNode, pickTarget, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
@@ -129,11 +130,61 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // ---- pointer: select, measure, aim ----
   let down: { x: number; y: number; id?: string } | null = null;
 
+  // ---- image bounds: hover an edge or corner of a selected projector's image and drag to zoom ----
+  let edgeHover: { id: string; side: number; corner: boolean } | null = null, edgeDrag: { id: string; side: number; corner: boolean } | null = null;
+  function findEdge(e: PointerEvent) {
+    const cursor: [number, number] = [e.clientX, e.clientY];
+    for (const id of store.selection.value) {
+      const segs = vp.sync.outlineOf(id);
+      if (!segs.length) continue;
+      let best: { side: number; d: number } | null = null;
+      for (const sg of segs) {
+        const a = screenOf(sg.a), b = screenOf(sg.b);
+        const q = nearestOnSegments([[{ screen: a, world: sg.a }, { screen: b, world: sg.b }]], cursor, 8);
+        if (q) { const d = Math.hypot(...(screenOf(q).map((v, i) => v - cursor[i]) as [number, number])); if (!best || d < best.d) best = { side: sg.side, d }; }
+      }
+      if (!best) continue;
+      // near a corner: the first point of a side is a corner of the image
+      const corner = [0, 1, 2, 3].some((side) => { const first = segs.find((sg) => sg.side === side); if (!first) return false; const c = screenOf(first.a); return Math.hypot(c[0] - cursor[0], c[1] - cursor[1]) < 14; });
+      return { id, side: best.side, corner };
+    }
+    return null;
+  }
+  const CURSOR = ['ns-resize', 'ew-resize', 'ns-resize', 'ew-resize'];
+  dom.addEventListener('pointermove', (e) => {
+    if (edgeDrag) return dragEdge(e);
+    if (e.buttons || tool.value === 'measure' || handles.axis) return;
+    edgeHover = findEdge(e);
+    dom.style.cursor = edgeHover ? (edgeHover.corner ? 'nwse-resize' : CURSOR[edgeHover.side]) : '';
+  });
+  function dragEdge(e: PointerEvent) {
+    const d = edgeDrag!, p = store.project.value.projectors.find((x) => x.id === d.id), c = vp.sync.centreOf(d.id);
+    if (!p || !c) return;
+    // the cursor where it meets a surface (else the plane square to the lens axis through the image centre),
+    // seen from the lens: x, y at 1 m, the frustum's own units
+    const b = basis(p), f = frustumAtUnit(p);
+    const n = new THREE.Vector3(...b.forward), z0 = new THREE.Vector3(...c.point).sub(new THREE.Vector3(...p.position)).dot(n);
+    const onSurface = surfaceHit(e)?.point;
+    const hit = onSurface ? new THREE.Vector3(...onSurface)
+      : ray(e).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(...p.position).addScaledVector(n, z0)), new THREE.Vector3());
+    if (!hit) return;
+    const rel = hit.sub(new THREE.Vector3(...p.position)), z = rel.dot(n);
+    if (z <= 1e-6) return;
+    const x = rel.dot(new THREE.Vector3(...b.right)) / z, y = rel.dot(new THREE.Vector3(...b.up)) / z;
+    const cx = (f.left + f.right) / 2, cy = (f.bottom + f.top) / 2, hw = (f.right - f.left) / 2, hh = (f.top - f.bottom) / 2;
+    const wFromX = Math.abs(x - cx), wFromY = Math.abs(y - cy) * hw / hh; // wanted half width
+    const want = d.corner ? Math.max(wFromX, wFromY) : d.side % 2 ? wFromX : wFromY;
+    if (want < 1e-3) return;
+    const throwRatio = p.throwRatio * hw / want;
+    store.commit('Zoom', (dr) => { const x2 = dr.projectors.find((q) => q.id === d.id); if (x2) Object.assign(x2, x2.ref.lensId === 'custom' ? { throwRatio: Math.max(0.05, throwRatio) } : clampToLens({ ...x2, throwRatio }).projector, { id: x2.id }); }, { merge: `edge:${d.id}` });
+  }
+
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null;
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     if (tool.value === 'measure') return;
     if (e.altKey) return;
+    if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     const id = pickId(e);
     down = { x: e.clientX, y: e.clientY, id };
     if (!id) return;
@@ -154,6 +205,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
 
   dom.addEventListener('pointerup', (e) => {
+    if (edgeDrag) { edgeDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge(); return; }
     const d = down;
     down = null;
     store.endMerge();

@@ -5,7 +5,7 @@ import { app, deg, rad, fmt, overlay } from './app';
 import { symmetryTarget } from './SymmetryPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';
-import { allModels, findModel } from '../library/library';
+import { allModels, findModel, suggestLenses } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
@@ -203,6 +203,19 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
 }
 
 const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius', angleDeg: 'Arc' };
+// A custom lens: any zoom and any shift (planning what a lens would need), with library lenses that can do it.
+const CUSTOM_LIMITS = { throwMin: 0.05, throwMax: 20, shiftHMin: -500, shiftHMax: 500, shiftVMin: -500, shiftVMax: 500 };
+function LensSuggestions({ p }: { p: Projector }) {
+  const list = suggestLenses(p);
+  return <div class="suggest">
+    <p class="muted small">{list.length ? 'Library lenses that can do this zoom and shift:' : 'No library lens can do this zoom and shift.'}</p>
+    {list.map(({ model: m, lens: l }) => <div key={`${m.id}:${l.id}`} class="menu-row">
+      <span class="small">{m.brand} {m.model} · {l.name} <span class="muted">({l.throwMin}–{l.throwMax}:1)</span></span>
+      <button class="btn small" onClick={() => edit<Projector>(p.id, 'Use lens', (x) => Object.assign(x, changeModel(x, m, l.id).projector, { id: x.id }))}>Use</button>
+    </div>)}
+  </div>;
+}
+
 const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
 function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
@@ -232,7 +245,7 @@ function ProjectorFields({ p }: { p: Projector }) {
   const model = findModel(p.ref.modelId);
   const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
   const img = hit ? imageSizeAt(p, hit.distance) : null;
-  const L = p.limits;
+  const L = p.limits, custom = p.ref.lensId === 'custom';
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
@@ -247,16 +260,20 @@ function ProjectorFields({ p }: { p: Projector }) {
           {!model && <option value="">{p.brand} {p.model}</option>}
           {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
-      {model && <label class="f"><span>Lens</span>
-        <select class="field" value={p.ref.lensId ?? ''} onChange={(e) => {
+      <label class="f"><span>Lens</span>
+        <select class="field" value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
+          if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
+          if (!model) return;
           const { projector, clamped } = changeModel(p, model, e.currentTarget.value);
           setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
           edit<Projector>(p.id, 'Change lens', (x) => Object.assign(x, projector, { id: x.id }));
-        }}>{model.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}</select></label>}
+        }}>{model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
+          {!model && !custom && <option value="">{p.lensName}</option>}
+          <option value="custom">Custom lens (no limits)</option></select></label>
       {warn && <p class="warn" role="status">{warn}</p>}
     </Group>
     <Group title="Lens">
-      <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={L.throwMin} max={L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
+      <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={custom ? 0.1 : L.throwMin} max={custom ? 10 : L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
         onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
       <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
@@ -267,6 +284,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <Num label="H shift" unit="%" value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
         <Num label="V shift" unit="%" value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
       </div>
+      {custom && <LensSuggestions p={p} />}
       <dl class="readonly">
         <dt>Throw distance</dt><dd>{hit ? `${fmt(hit.distance)} m` : 'Not aimed at a surface'}</dd>
         {img && <><dt>Image</dt><dd>{fmt(img.width)} × {fmt(img.height)} m</dd></>}
@@ -281,6 +299,14 @@ function ProjectorFields({ p }: { p: Projector }) {
         <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => turn({ roll: rad(v) })} />
       </div>
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
+    </Group>
+    <Group title="Image centre">
+      <p class="muted small">{hit ? <>The <b>+</b> on the surface: {hit.point.map((v) => fmt(v)).join(', ')} m</> : 'Not aimed at a surface.'}</p>
+      {p.aimLock ? <>
+        <Vec label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
+        <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
+        <button class="btn" onClick={() => edit<Projector>(p.id, 'Unlock aim', (x) => { delete x.aimLock; })}>Unlock aim</button>
+      </> : <button class="btn" disabled={!hit} onClick={() => edit<Projector>(p.id, 'Lock aim', (x) => { x.aimLock = hit!.point; })}>Lock aim to this point</button>}
     </Group>
     <Group title="Light">
       <div class="xyz">
