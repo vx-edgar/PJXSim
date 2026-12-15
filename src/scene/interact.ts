@@ -12,6 +12,7 @@ import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex } from './measure-math';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { moveNode, pickTarget } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'measure';
 export const tool = signal<Tool>('move');
@@ -36,7 +37,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
   function pickId(e: PointerEvent | MouseEvent) {
     ray(e).layers.enableAll();
-    return vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
+    const id = vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
+    return id && pickTarget(store.project.value, id); // grouped elements pick their group
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
     ray(e).layers.set(SURFACE_LAYER);
@@ -60,6 +62,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!item) return;
     const pos = proxy.position.toArray() as Vec3;
     const isPrj = 'pan' in item;
+    if ('type' in item || 'effect' in item) { // a node or effector carries what hangs from it
+      const rot: Vec3 | undefined = handles.mode === 'rotate' ? [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z] : undefined;
+      store.commit('Move', (d) => moveNode(d, id, handles.mode === 'translate' ? pos : item.position, rot), { merge: `handle:${id}:${handles.mode}` });
+      return;
+    }
     commit(id, (x: any) => {
       if (handles.mode === 'translate') x.position = pos;
       else if (isPrj) { x.tilt = proxy.rotation.x; x.pan = proxy.rotation.y; x.roll = proxy.rotation.z; }
@@ -169,6 +176,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod && k === 'y') { e.preventDefault(); store.redo(); return; }
     if (mod && k === 'd') { e.preventDefault(); actions.duplicateSelection(); return; }
     if (mod && k === 's') { e.preventDefault(); actions.saveProjectFile(); return; }
+    if (mod && k === 'c') { e.preventDefault(); actions.copySelection(); return; }
+    if (mod && k === 'x') { e.preventDefault(); actions.cutSelection(); return; }
+    if (mod && k === 'v') { e.preventDefault(); actions.paste(); return; }
+    if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? actions.ungroup() : actions.addNode('group'); return; }
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
@@ -178,6 +189,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'q') { tool.value = 'select'; reHandles(); }
     else if (k === 'm') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
     else if (k === 'f') actions.frameSelection();
+    else if (k === 'h') actions.toggleEnabled();
   });
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----

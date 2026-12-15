@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { app, overlay } from './app';
 import { listRecent, openRecent, forgetRecent, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
-import { emptyProject } from '../model/project';
+import { newProject } from '../store/defaults';
 import { IconClose } from './icons';
 
 const when = (t: number) => new Date(t).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -12,7 +12,7 @@ export function StartScreen() {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
   useEffect(() => { listRecent().then(setRecent); }, []);
   const close = () => { overlay.value = null; };
-  const fresh = () => { store.load(emptyProject()); close(); };
+  const fresh = () => { store.load(newProject()); close(); };
   return (
     <div class="overlay" role="dialog" aria-label="Start">
       <div class="start">
@@ -22,7 +22,7 @@ export function StartScreen() {
         </div>
         <div class="start-actions">
           <button class="btn primary big" onClick={() => { overlay.value = 'wizard'; }}>New from a preset…</button>
-          <button class="btn big" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(emptyProject()); close(); await actions.importFiles(fs); } }}>Import a 3D model…</button>
+          <button class="btn big" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }}>Import a 3D model…</button>
           <button class="btn big" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }}>Open a project file…</button>
           <button class="btn big ghost" onClick={fresh}>Empty project</button>
         </div>

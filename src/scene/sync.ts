@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Project, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
+import { resolveScene, effectorOfCopy } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -23,6 +24,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   const gizmos = new Map<string, THREE.Group>();
   const seats = new Map<string, THREE.Group>();
   const measures = new Map<string, { g: THREE.Group; key: string }>();
+  const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
@@ -58,7 +60,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
       const root = new THREE.Group();
-      root.userData.pickId = s.id;
+      root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
       scene.add(root);
       e = { root, key };
       surfaces.set(s.id, e);
@@ -107,14 +109,15 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   };
 
   function syncAll(p: Project) {
-    // surfaces
-    const ids = new Set(p.surfaces.map((s) => s.id));
+    const r = resolveScene(p);
+    // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
+    const ids = new Set(r.surfaces.map((s) => s.id));
     for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
-    p.surfaces.forEach((s) => syncSurface(p, s));
+    r.surfaces.forEach((s) => syncSurface(p, s));
     scene.updateMatrixWorld(true);
 
     // projectors of the active layer
-    const surfacesKey = JSON.stringify(p.surfaces.filter((x) => x.visible));
+    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible));
     const list = activeProjectors(p), sel = new Set(store.selection.value);
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
@@ -133,9 +136,9 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
 
     // seats and measurements
-    const sids = new Set(p.seats.map((s) => s.id));
+    const sids = new Set(r.seats.map((s) => s.id));
     for (const [id, g] of seats) if (!sids.has(id)) { dispose(g); seats.delete(id); }
-    for (const s of p.seats) {
+    for (const s of r.seats) {
       let g = seats.get(s.id);
       if (!g) { g = createSeatGizmo(s); seats.set(s.id, g); scene.add(g); }
       updateSeatGizmo(g, s);
@@ -152,8 +155,19 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       scene.add(g);
     }
 
+    // node and effector markers: small axes at their pivot
+    const nids = new Set([...p.nodes, ...p.effectors].map((n) => n.id));
+    for (const [id, m] of markers) if (!nids.has(id)) { m.removeFromParent(); m.dispose(); markers.delete(id); }
+    for (const n of [...p.nodes, ...p.effectors]) {
+      let m = markers.get(n.id);
+      if (!m) { m = new THREE.AxesHelper(0.6); m.layers.set(HELPER_LAYER); m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
+      m.position.fromArray(n.position);
+      if ('rotation' in n) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
+      m.visible = n.visible;
+    }
+
     // which shadow maps need redrawing
-    const surfKey = JSON.stringify(p.surfaces);
+    const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
@@ -178,7 +192,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   }
 
   function objectFor(id: string): THREE.Object3D | undefined {
-    return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g;
+    return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g ?? markers.get(id);
   }
 
   // Called by the render loop before drawing.

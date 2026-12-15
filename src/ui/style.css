@@ -187,3 +187,5 @@ select.field { padding-right: 4px; }
 .right > .panel { flex: none; }
 .right > .panel .scroll { overflow: visible; flex: none; }
 .scrub { cursor: ew-resize; user-select: none; touch-action: none; }
+.row.off .row-name { opacity: .45; text-decoration: line-through; text-decoration-color: var(--muted); }
+.outliner .filter { margin: 0 10px 6px; width: calc(100% - 20px); }

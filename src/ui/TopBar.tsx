@@ -24,6 +24,7 @@ export function TopBar() {
           <MenuItem onClick={async () => { close(); const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }}>Open file…</MenuItem>
           <MenuItem hint={`${mod}S`} onClick={() => { actions.saveProjectFile(); close(); }}>Save file</MenuItem>
           <MenuItem onClick={() => { overlay.value = 'versions'; close(); }}>Earlier versions…</MenuItem>
+          <MenuItem onClick={() => { overlay.value = 'defaults'; close(); }}>Defaults…</MenuItem>
           <hr />
           <MenuItem onClick={() => { openReport(); close(); }}>One-page report…</MenuItem>
           <MenuItem onClick={() => { download(`${p.name}-equipment.csv`, equipmentCsv(p, p.activeLayerId), 'text/csv'); close(); }}>Equipment list (CSV)</MenuItem>
@@ -37,6 +38,12 @@ export function TopBar() {
           <hr />
           <MenuItem onClick={() => { actions.addProjector(); close(); }}>Projector (generic)</MenuItem>
           <MenuItem onClick={() => { actions.addSeat(); close(); }}>Seat</MenuItem>
+          <hr />
+          <MenuItem onClick={() => { actions.addNode('anchor'); close(); }}>Anchor (holds the selection)</MenuItem>
+          <MenuItem hint={`${mod}G`} onClick={() => { actions.addNode('group'); close(); }}>Group the selection</MenuItem>
+          <MenuItem onClick={() => { actions.addEffector('line'); close(); }}>Line array of the selection</MenuItem>
+          <MenuItem onClick={() => { actions.addEffector('circle'); close(); }}>Circular array of the selection</MenuItem>
+          <MenuItem onClick={() => { actions.addEffector('mirror'); close(); }}>Symmetry of the selection</MenuItem>
         </>}
       </Menu>
       <div class="spacer" />

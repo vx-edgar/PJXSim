@@ -8,7 +8,8 @@ import { frustumAtUnit } from '../model/frustum';
 
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
 export const RAMP_CSS = 'linear-gradient(90deg, #2c3cb4, #1fa6e0, #3ccf6e, #f2d43a, #e8452c)';
-const ROW = 6; // texels per projector
+const ROW = 7; // texels per projector
+export const PATTERN_INDEX: Record<string, number> = { grid: 1, checker: 2, bars: 3, white: 4 };
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -40,6 +41,29 @@ in vec3 vNormal;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
 
+// Test patterns in the projector's own image space (uv 0..1, aspect = image width / height).
+float gridLine(vec2 g) { vec2 w = fwidth(g) * 1.2; vec2 d = abs(fract(g - 0.5) - 0.5) / max(w, vec2(1e-5)); return 1.0 - clamp(min(d.x, d.y), 0.0, 1.0); }
+vec3 testPattern(int kind, vec2 uv, float aspect, vec3 tint) {
+  if (kind == 4) return vec3(1.0);
+  if (kind == 3) {
+    int b = int(clamp(uv.x * 8.0, 0.0, 7.99));
+    vec3 bars[8] = vec3[8](vec3(1.0), vec3(1.0, 1.0, 0.0), vec3(0.0, 1.0, 1.0), vec3(0.0, 1.0, 0.0), vec3(1.0, 0.0, 1.0), vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0));
+    return uv.y < 0.12 ? vec3(uv.x) : bars[b];
+  }
+  vec2 cells = vec2(16.0, max(1.0, floor(16.0 / aspect + 0.5)));
+  if (kind == 2) {
+    vec2 c = floor(uv * cells);
+    return mod(c.x + c.y, 2.0) < 1.0 ? vec3(1.0) : tint * 0.35;
+  }
+  vec3 col = tint * 0.28;
+  float line = gridLine(uv * cells);
+  vec2 q = (uv - 0.5) * vec2(aspect, 1.0);
+  float ring = 1.0 - clamp(abs(length(q) - 0.42) / (fwidth(length(q)) * 1.5), 0.0, 1.0);
+  float cross = 1.0 - clamp(min(abs(q.x), abs(q.y)) / (fwidth(q.x) * 2.0), 0.0, 1.0);
+  float edge = step(min(min(uv.x, 1.0 - uv.x) * aspect, min(uv.y, 1.0 - uv.y)), 0.01);
+  return mix(col, vec3(1.0), max(max(line * 0.8, ring), max(cross, edge)));
+}
+
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0) * 4.0;
   vec3 c0 = vec3(0.17, 0.24, 0.71), c1 = vec3(0.12, 0.65, 0.88), c2 = vec3(0.24, 0.81, 0.43), c3 = vec3(0.95, 0.83, 0.23), c4 = vec3(0.91, 0.27, 0.17);
@@ -60,9 +84,11 @@ void main() {
   vec3 colorSum = vec3(0.0);
   float lux = 0.0;
   float pix = 1e9;
+  int patterns = 0;
+  vec3 patternSum = vec3(0.0);
 
   for (int i = 0; i < uCount; i++) {
-    vec4 a = px(0, i), r = px(1, i), u = px(2, i), f = px(3, i), fr = px(4, i), c = px(5, i);
+    vec4 a = px(0, i), r = px(1, i), u = px(2, i), f = px(3, i), fr = px(4, i), c = px(5, i), t = px(6, i);
     vec3 d = vWorld - a.xyz;
     float z = dot(d, f.xyz);
     if (z <= 0.0) continue;
@@ -78,6 +104,7 @@ void main() {
     if (occluder < dist - bias) { shadowed = true; continue; }
     count++;
     colorSum += c.rgb;
+    if (t.x > 0.5) { patterns++; patternSum += testPattern(int(t.x + 0.5), uv, (fr.y - fr.x) / (fr.w - fr.z) * t.y, c.rgb); }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     lux += a.w * uEfficiency / area * cosT / cosA;
@@ -106,6 +133,7 @@ void main() {
   } else if (shadowed) {
     col = base * 0.5;
   }
+  if (patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // overlapping patterns add up, like light
   fragColor = vec4(col * uDim, 1.0);
   fragColor = linearToOutputTexel(fragColor);
 }`;
@@ -148,7 +176,8 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
-    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1], o);
+    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
+      p.pattern ? PATTERN_INDEX[p.pattern] : 0, 1, 0, 0], o);
   });
   tex.needsUpdate = true;
 }

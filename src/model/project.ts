@@ -1,6 +1,7 @@
 // Factories for project data. Surface params are metres; curved angleDeg is degrees.
 import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
+import { resolveScene } from './scene';
 
 export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   wall: { width: 6, height: 3.5 },
@@ -27,7 +28,7 @@ export const createSeat = (fields: Partial<Seat> = {}): Seat => ({ id: newId('se
 export function emptyProject(): Project {
   const layer = createLayer('Option A');
   return {
-    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [],
+    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [], nodes: [], effectors: [],
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
@@ -38,4 +39,5 @@ export function emptyProject(): Project {
   };
 }
 
-export const activeProjectors = (p: Project) => p.projectors.filter((x) => x.layerId === p.activeLayerId);
+// Projectors that shine: on the active layer (or on every layer), switched on, effector copies included.
+export const activeProjectors = (p: Project) => resolveScene(p).projectors;

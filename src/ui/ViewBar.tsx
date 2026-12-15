@@ -15,7 +15,7 @@ const MODES: [AnalysisMode, string, string][] = [
 export function ViewBar() {
   const { store, vp } = app;
   const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
-  const prj = p.projectors.filter((x) => x.layerId === p.activeLayerId);
+  const prj = app.actions.activeProjectors();
   const lensOn = typeof v === 'object' && 'lens' in v, seatOn = typeof v === 'object' && 'seat' in v;
   return (
     <div class="viewbar">

@@ -3,6 +3,7 @@ import { app } from '../ui/app';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';
+import { resolveScene } from '../model/scene';
 import { toast } from '../actions';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -13,8 +14,9 @@ export function reportHtml(): string {
   const prj = app.actions.activeProjectors();
   const shot = app.vp.screenshot();
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
-  const rows = p.surfaces.filter((x) => x.visible).slice(0, 8).map((x) => ({ name: x.name, r: computeStats([x.id])?.stats }));
-  const all = computeStats(p.surfaces.filter((x) => x.visible).map((x) => x.id))?.stats;
+  const shown = resolveScene(p).surfaces.filter((x) => x.visible);
+  const rows = shown.slice(0, 8).map((x) => ({ name: x.name, r: computeStats([x.id])?.stats }));
+  const all = computeStats(shown.map((x) => x.id))?.stats;
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const totalLm = prj.reduce((a, x) => a + x.lumens, 0);
@@ -41,7 +43,7 @@ ${extra}</div>
 ${prj.map((x) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td>${esc(`${x.brand} ${x.model}`)}<br><small>${esc(x.lensName)}</small></td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)} %</td><td>${x.position.map((v) => v.toFixed(2)).join(', ')}</td></tr>`).join('')}</table>
 <h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Avg ${nits ? 'nits' : 'lux'} (estimate)</th><th class="n">Avg pixel mm</th></tr>
 ${rows.map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r.lux.avg)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td></tr>` : '').join('')}</table>
-${p.surfaces.length > 8 ? `<p><small>First 8 of ${p.surfaces.length} surfaces shown.</small></p>` : ''}</div>
+${shown.length > 8 ? `<p><small>First 8 of ${shown.length} surfaces shown.</small></p>` : ''}</div>
 <footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain and ambient light are not included. Made with PJX Sim.</footer>
 </div></body></html>`;
 }

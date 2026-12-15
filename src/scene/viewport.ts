@@ -5,6 +5,7 @@ import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Vec3 } from '../model/types';
 import { createSync } from './sync';
+import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
 
 export type ViewKind = 'persp' | 'top' | 'front' | 'side' | { lens: string } | { seat: string };
@@ -68,7 +69,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const v = view.value, p = store.project.value;
     if (typeof v !== 'object') return;
     if ('lens' in v) {
-      const prj = p.projectors.find((x) => x.id === v.lens);
+      const prj = resolveScene(p).projectors.find((x) => x.id === v.lens);
       if (!prj) return setView('persp');
       placeCamera(fixed, prj);
       fixed.layers.disable(HELPER_LAYER);

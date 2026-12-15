@@ -51,11 +51,15 @@ export function ContextMenu() {
     <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
         {item('Frame', actions.frameSelection, 'F')}
+        {item('Copy', actions.copySelection, '⌘C')}
+        {item('Cut', actions.cutSelection, '⌘X')}
         {item('Duplicate', actions.duplicateSelection, '⌘D')}
-        {item('Hide', actions.hideSelection)}
+        {item('Group', () => actions.addNode('group'), '⌘G')}
+        {item('Switch on / off', () => actions.toggleEnabled(), 'H')}
         {item('Delete', actions.deleteSelection, '⌫')}
         <hr />
       </>}
+      {item('Paste', actions.paste, '⌘V')}
       {m.point && item('Aim selected projector here', () => actions.aimSelectedAt(m.point!), '⌥ click', !hasPrj)}
       {item('Add projector', () => actions.addProjector())}
       {item('Add wall here', () => addHere('wall'))}

@@ -1,0 +1,123 @@
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, count, viewportCentre } from './helpers';
+
+const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
+const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
+const row = (page: Page, name: string) => page.locator('.outliner .row', { hasText: name }).first();
+
+test('filter the scene list, switch elements on and off', async ({ page }) => {
+  await freshPreset(page);
+  const before = await count(page, 'Projectors');
+  await page.getByLabel('Filter the scene list').fill('PJ 1');
+  expect(await count(page, 'Projectors')).toBe(1);
+  await page.getByLabel('Filter the scene list').fill('');
+  expect(await count(page, 'Projectors')).toBe(before);
+
+  await row(page, 'PJ 1').getByRole('button', { name: 'Switch off PJ 1' }).click();
+  expect(await lit(page)).not.toContain('PJ 1');
+  await expect(row(page, 'PJ 1')).toHaveClass(/off/);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.keyboard.press('h');
+  expect(await lit(page)).toContain('PJ 1');
+});
+
+test('put a surface on one layer only', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await page.getByRole('button', { name: /Option:/ }).click();
+  await page.getByRole('menuitem', { name: 'New empty option' }).click(); // now on Option B
+  await row(page, 'Screen wall').locator('.row-main').click();
+  const layerB = (await P(page)).activeLayerId;
+  await page.locator('.inspector').getByLabel('Layer').selectOption(layerB);
+  await page.getByRole('button', { name: /Option:/ }).click();
+  await page.getByRole('menuitem', { name: /Option A/ }).click();
+  await expect(page.locator('.outliner')).not.toContainText('Screen wall');
+  const vis = await page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.surfaceRoots().length; });
+  expect(vis).toBe((await P(page)).surfaces.length - 1);
+});
+
+test('copy, paste and cut', async ({ page }) => {
+  await freshPreset(page);
+  const n = await count(page, 'Surfaces');
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await page.keyboard.press('ControlOrMeta+c');
+  await page.keyboard.press('ControlOrMeta+v');
+  expect(await count(page, 'Surfaces')).toBe(n + 1);
+  await page.keyboard.press('ControlOrMeta+x');
+  expect(await count(page, 'Surfaces')).toBe(n);
+  await page.keyboard.press('ControlOrMeta+v');
+  expect(await count(page, 'Surfaces')).toBe(n + 1);
+});
+
+test('group: a click in the view picks the group and moving it carries the members', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await row(page, 'PJ 1').locator('.row-main').click({ modifiers: ['Shift'] });
+  await page.keyboard.press('ControlOrMeta+g');
+  await expect(page.locator('.outliner')).toContainText('Groups and anchors');
+  await page.keyboard.press('Escape');
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y); // on the wall
+  await expect(page.locator('.inspector h3')).toHaveText('Group 1');
+  const wall0 = (await P(page)).surfaces.find((s: any) => s.name === 'Screen wall').position[0];
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  const gx = (await P(page)).nodes[0].position[0];
+  await x.fill(String(+(gx + 2).toFixed(2))); await x.press('Enter');
+  const moved = (await P(page)).nodes[0].position[0] - gx;
+  const p = await P(page);
+  expect(p.surfaces.find((s: any) => s.name === 'Screen wall').position[0]).toBeCloseTo(wall0 + moved, 5);
+  expect(moved).toBeCloseTo(2, 1);
+});
+
+test('circular array stays live, then bakes into a group', async ({ page }) => {
+  await freshPreset(page);
+  const base = (await lit(page)).length;
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Circular array' }).click();
+  expect((await lit(page)).length).toBe(base + 5);
+  const countField = page.locator('.inspector').getByLabel(/Count/);
+  await countField.fill('3'); await countField.press('Enter');
+  expect((await lit(page)).length).toBe(base + 2);
+  // change the source: the copies follow
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.projectors.find((x: any) => x.name === 'PJ 1').lumens = 12345; }); });
+  const copies = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((x: any) => x.id.includes('~')).map((x: any) => x.lumens));
+  expect(copies).toEqual([12345, 12345]);
+  await row(page, 'Circular array').locator('.row-main').click();
+  await page.getByRole('button', { name: 'Bake into a group' }).click();
+  const p = await P(page);
+  expect(p.effectors).toHaveLength(0);
+  expect(p.projectors.filter((x: any) => x.parentId === p.nodes[0].id)).toHaveLength(3);
+  expect((await lit(page)).length).toBe(base + 2);
+});
+
+test('test pattern on one projector and on a selection', async ({ page }) => {
+  await freshPreset(page);
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Look through lens' }).click();
+  const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
+  const before = await shot();
+  await page.locator('.inspector').getByRole('radio', { name: 'Grid' }).click();
+  expect(await shot()).not.toBe(before);
+  await page.locator('.viewbar').getByRole('button', { name: 'Perspective' }).click();
+  await row(page, 'PJ 2').locator('.row-main').click({ modifiers: ['Shift'] });
+  await page.locator('.inspector').getByRole('radio', { name: 'Colour bars' }).click();
+  const pats = (await P(page)).projectors.filter((x: any) => ['PJ 1', 'PJ 2'].includes(x.name)).map((x: any) => x.pattern);
+  expect(pats).toEqual(['bars', 'bars']);
+  expect(errors.filter((e) => /shader|WebGL|GL_/i.test(e))).toEqual([]);
+});
+
+test('snap defaults apply to new projects', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('menuitem', { name: 'Defaults…' }).click();
+  const move = page.getByLabel('Default move snap in metres');
+  await move.fill('0.25'); await move.press('Tab');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('menuitem', { name: 'New or recent…' }).click();
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  expect((await P(page)).settings.snap.move).toBe(0.25);
+});

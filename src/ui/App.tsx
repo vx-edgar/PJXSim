@@ -11,6 +11,7 @@ import { Readout, ContextMenu, Toasts, ToolBar } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
+import { DefaultsPage } from './Defaults';
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -62,6 +63,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
+      {o === 'defaults' && <DefaultsPage />}
       {o === 'model-editor' && <ModelEditor />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP or a .pjx.json project</span></p></div>}
       <Toasts />

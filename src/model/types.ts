@@ -2,8 +2,10 @@
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white';
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
+  visible?: boolean; parentId?: string; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
   lumens: number; resX: number; resY: number;
@@ -19,8 +21,18 @@ export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
   model?: SurfaceModel;
+  layerId?: string; parentId?: string; // no layerId = on every layer
 }
-export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; }
+export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; }
+// Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
+// Members keep world coordinates; moving or turning the node carries them along.
+export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; }
+// Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
+// the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
+export interface Effector {
+  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string;
+  position: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'z';
+}
 export interface Measurement { id: string; a: Vec3; b: Vec3; }
 export interface Layer { id: string; name: string; }
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity';
@@ -31,6 +43,6 @@ export interface Settings {
 }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
-  seats: Seat[]; measurements: Measurement[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
 }

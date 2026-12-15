@@ -4,7 +4,7 @@ import { app, overlay } from './app';
 import { PRESET_DIMS, buildPreset, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
 import { allModels, findModel } from '../library/library';
-import { emptyProject } from '../model/project';
+import { newProject } from '../store/defaults';
 
 const KINDS: { kind: PresetKind; name: string; note: string }[] = [
   { kind: 'flat', name: 'Flat wall', note: 'A facade or a screen' },
@@ -35,7 +35,7 @@ export function Wizard() {
 
   const pickKind = (k: PresetKind) => { setKind(k); setDims(PRESET_DIMS[k]); if (k === 'dome' || k === 'room') setArrangement('ring'); if (k === 'room') setCount(4); };
   const create = () => {
-    const p = emptyProject();
+    const p = newProject();
     p.name = KINDS.find((k) => k.kind === kind)!.name;
     p.surfaces = buildPreset(kind, dims);
     if (placed) p.projectors = placed.projectors.map((x) => ({ ...x, layerId: p.activeLayerId }));

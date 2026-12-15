@@ -9,7 +9,7 @@ export let app: App;
 export const setApp = (a: App) => { app = a; };
 
 // Which overlay is open over the workspace.
-export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor'>(null);
+export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults'>(null);
 // Panels sprinkles add; rendered in the right column.
 export const sprinklePanels = signal<{ id: string; title: string; render: (el: HTMLElement) => void | (() => void) }[]>([]);
 
