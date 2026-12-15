@@ -16,7 +16,6 @@ export function rampCss(t: number) {
   return `rgb(${c.map((v) => Math.round(Math.pow(v, 1 / 2.2) * 255)).join(',')})`; // shader colours are linear; screen is sRGB
 }
 const ROW = 7; // texels per projector
-export const PATTERN_INDEX: Record<string, number> = { grid: 1, checker: 2, bars: 3, white: 4 };
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -40,6 +39,7 @@ uniform vec2 uRange;
 uniform float uEfficiency;
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
+uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
 uniform vec3 uEye;
 uniform int uHasEye;
 uniform float uDim;
@@ -48,29 +48,6 @@ in vec3 vWorld;
 in vec3 vNormal;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
-
-// Test patterns in the projector's own image space (uv 0..1, aspect = image width / height).
-float gridLine(vec2 g) { vec2 w = fwidth(g) * 1.2; vec2 d = abs(fract(g - 0.5) - 0.5) / max(w, vec2(1e-5)); return 1.0 - clamp(min(d.x, d.y), 0.0, 1.0); }
-vec3 testPattern(int kind, vec2 uv, float aspect, vec3 tint) {
-  if (kind == 4) return vec3(1.0);
-  if (kind == 3) {
-    int b = int(clamp(uv.x * 8.0, 0.0, 7.99));
-    vec3 bars[8] = vec3[8](vec3(1.0), vec3(1.0, 1.0, 0.0), vec3(0.0, 1.0, 1.0), vec3(0.0, 1.0, 0.0), vec3(1.0, 0.0, 1.0), vec3(1.0, 0.0, 0.0), vec3(0.0, 0.0, 1.0), vec3(0.0));
-    return uv.y < 0.12 ? vec3(uv.x) : bars[b];
-  }
-  vec2 cells = vec2(16.0, max(1.0, floor(16.0 / aspect + 0.5)));
-  if (kind == 2) {
-    vec2 c = floor(uv * cells);
-    return mod(c.x + c.y, 2.0) < 1.0 ? vec3(1.0) : tint * 0.35;
-  }
-  vec3 col = tint * 0.28;
-  float line = gridLine(uv * cells);
-  vec2 q = (uv - 0.5) * vec2(aspect, 1.0);
-  float ring = 1.0 - clamp(abs(length(q) - 0.42) / (fwidth(length(q)) * 1.5), 0.0, 1.0);
-  float cross = 1.0 - clamp(min(abs(q.x), abs(q.y)) / (fwidth(q.x) * 2.0), 0.0, 1.0);
-  float edge = step(min(min(uv.x, 1.0 - uv.x) * aspect, min(uv.y, 1.0 - uv.y)), 0.01);
-  return mix(col, vec3(1.0), max(max(line * 0.8, ring), max(cross, edge)));
-}
 
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0) * 4.0;
@@ -115,7 +92,7 @@ void main() {
     vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
-    if (t.x > 0.5) { patterns++; patternSum += testPattern(int(t.x + 0.5), uv, (fr.y - fr.x) / (fr.w - fr.z) * t.y, c.rgb); }
+    if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     lux += a.w * uEfficiency / area * cosT / cosA;
@@ -158,7 +135,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
-      uData: { value: data }, uShadow: { value: shadow },
+      uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
     },
   });
@@ -166,7 +143,8 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
 
 const tmp = new THREE.Color();
 
-export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null) {
+export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }) {
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
@@ -177,6 +155,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uEfficiency.value = s.efficiency;
   u.uSteps.value = s.steps ?? 8;
   u.uShadow.value = shadow;
+  if (patterns) u.uPatterns.value = patterns.texture;
   u.uHasEye.value = eye ? 1 : 0;
   if (eye) u.uEye.value.fromArray(eye);
 
@@ -191,7 +170,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern ? PATTERN_INDEX[p.pattern] : 0, 1, 0, 0], o);
+      patterns?.layers.has(p.id) ? 1 : 0, 1, patterns?.layers.get(p.id) ?? 0, 0], o);
   });
   tex.needsUpdate = true;
 }

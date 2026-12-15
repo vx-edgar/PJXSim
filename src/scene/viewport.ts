@@ -122,6 +122,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; invalidate(); });
   orbit.addEventListener('change', invalidate);
+  sync.onRedraw(invalidate);
   for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });
   const lastCam = new THREE.Matrix4();
   renderer.setAnimationLoop(() => {

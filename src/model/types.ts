@@ -2,12 +2,23 @@
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }
-export type TestPattern = 'grid' | 'checker' | 'bars' | 'white';
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image';
+// How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
+export interface PatternOptions {
+  cellsX: number; cellsY: number | null; // grid / checker cells across; null = square cells
+  line: string; lineWidth: number; background: string | null; // null = a dark shade of the projector colour
+  circle: boolean; cross: boolean;
+  showId: boolean; idText: string | null; // null = the projector's name
+  showLogo: boolean;
+  border: boolean; borderColor: string; borderWidth: number;
+  imageAssetId: string | null; // the uploaded pattern, for 'image'
+}
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
+  patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
   lumens: number; resX: number; resY: number;
@@ -57,4 +68,5 @@ export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
   seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
+  logoAssetId?: string; // image shown on test patterns that ask for the logo
 }

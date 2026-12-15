@@ -134,6 +134,33 @@ test('test pattern on one projector and on a selection', async ({ page }) => {
   expect(errors.filter((e) => /shader|WebGL|GL_/i.test(e))).toEqual([]);
 });
 
+test('test pattern options: border, ID, cells, uploaded image', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const ins = page.locator('.inspector');
+  await ins.getByRole('button', { name: 'Look through lens' }).click();
+  const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
+  await ins.getByRole('radio', { name: 'Grid' }).click();
+  let last = await shot();
+  const changed = async () => { await expect.poll(shot).not.toBe(last); last = await shot(); };
+  await ins.getByLabel('Cells across').fill('4'); await ins.getByLabel('Cells across').press('Enter');
+  await changed();
+  await ins.getByText('Border round the image').click();
+  await changed();
+  await ins.getByText('Show projector ID').click();
+  await changed();
+  const o = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').patternOptions;
+  expect(o).toMatchObject({ cellsX: 4, border: true, showId: true });
+  await ins.getByRole('radio', { name: 'Image' }).click();
+  const chooser = page.waitForEvent('filechooser');
+  await ins.getByRole('button', { name: 'Upload an image…' }).click();
+  // 2x2 red PNG
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGP4z8DAwMDAxMAAAAZ+AQPUhNoXAAAAAElFTkSuQmCC', 'base64');
+  await (await chooser).setFiles({ name: 'red.png', mimeType: 'image/png', buffer: png });
+  await expect(ins).toContainText('red.png');
+  await changed();
+});
+
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();

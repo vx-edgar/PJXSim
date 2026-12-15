@@ -9,7 +9,9 @@ import { allModels, findModel, suggestLenses } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
-import type { Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
+import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
+import { newId } from '../core/ids';
+import type { PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
 import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed } from '../model/scene';
 import { tool } from '../scene/interact';
 
@@ -58,7 +60,7 @@ function InstanceFields({ i }: { i: Instance }) {
   </>;
 }
 
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white']];
+export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
@@ -192,12 +194,54 @@ function MultiFields({ ids }: { ids: string[] }) {
 }
 
 function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
+  const p = app.store.project.value, first = p.projectors.find((x) => ids.includes(x.id));
+  const o = first ? patternOptions(first) : DEFAULT_PATTERN;
+  const set = (label: string, patch: Partial<PatternOptions>, merge?: string) => app.store.commit(label, (d) => {
+    for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, ...patch };
+  }, merge ? { merge } : undefined);
+  const upload = (onData: (asset: { format: string; fileName: string; data: string }) => void) => {
+    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
+    input.onchange = () => { const f = input.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const url = String(r.result); onData({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); }; r.readAsDataURL(f); };
+    input.click();
+  };
+  const grid = value === 'grid' || value === 'checker';
   return (
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
       <div class="seg wrap" role="radiogroup" aria-label="Test pattern">
         {PATTERNS.map(([k, n]) => <button key={k} role="radio" aria-checked={value === k} class={value === k ? 'on' : ''}
           onClick={() => app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; })}>{n}</button>)}
       </div>
+      {value === 'image' && <div class="actions wrap">
+        <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
+          {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
+        {o.imageAssetId && <span class="muted small">{p.assets[o.imageAssetId]?.fileName}</span>}
+      </div>}
+      {value && <>
+        {grid && <div class="xyz">
+          <Num label="Cells across" digits={0} min={1} value={o.cellsX} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
+          <Num label="Cells down (0 = square)" digits={0} min={0} value={o.cellsY ?? 0} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
+          {value === 'grid' && <Num label="Line width" unit="px" digits={0} min={1} value={o.lineWidth} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
+        </div>}
+        {grid && <div class="xyz">
+          <label class="f"><span>Lines</span><input type="color" class="swatch" value={o.line} onChange={(e) => set('Pattern colour', { line: e.currentTarget.value })} /></label>
+          <label class="f"><span>Background</span><input type="color" class="swatch" value={o.background ?? '#202020'} onChange={(e) => set('Pattern colour', { background: e.currentTarget.value })} /></label>
+          {value === 'grid' && <div class="f"><span>Marks</span>
+            <label class="check"><input type="checkbox" checked={o.circle} onChange={(e) => set('Pattern circle', { circle: e.currentTarget.checked })} /> Circle</label>
+            <label class="check"><input type="checkbox" checked={o.cross} onChange={(e) => set('Pattern cross', { cross: e.currentTarget.checked })} /> Centre cross</label></div>}
+        </div>}
+        <label class="check"><input type="checkbox" checked={o.showId} onChange={(e) => set('Projector ID', { showId: e.currentTarget.checked })} /> Show projector ID</label>
+        {o.showId && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
+        <label class="check"><input type="checkbox" checked={o.showLogo} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
+        {o.showLogo && <div class="actions wrap">
+          <button class="btn" onClick={() => upload((asset) => { const id = newId('logo'); app.store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; }); })}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
+          {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector)</span>}
+        </div>}
+        <label class="check"><input type="checkbox" checked={o.border} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
+        {o.border && <div class="xyz">
+          <label class="f"><span>Border colour</span><input type="color" class="swatch" value={o.borderColor} onChange={(e) => set('Pattern border', { borderColor: e.currentTarget.value })} /></label>
+          <Num label="Border width" unit="px" digits={0} min={1} value={o.borderWidth} onCommit={(v) => set('Pattern border', { borderWidth: Math.max(1, v) }, 'pbw')} />
+        </div>}
+      </>}
     </Group>
   );
 }

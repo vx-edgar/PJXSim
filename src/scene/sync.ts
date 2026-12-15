@@ -12,6 +12,7 @@ import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shader';
+import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection } from '../model/frustum';
 import { basis } from '../model/projector';
 import { dot } from '../core/vec';
@@ -26,6 +27,8 @@ export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; di
 export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg: string) => void) {
   const shadows = createShadowMaps();
   const material = createAnalysisMaterial(shadows.texture);
+  const patterns = createPatternTextures(() => { onRedraw?.(); });
+  let onRedraw: (() => void) | undefined;
   const surfaces = new Map<string, { root: THREE.Group; key: string }>();
   const gizmos = new Map<string, THREE.Group>();
   const seats = new Map<string, THREE.Group>();
@@ -278,7 +281,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       shadows.render(renderer, scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
     }
-    updateAnalysisUniforms(material, p, list, shadows.texture, eye);
+    const layers = patterns.update(p0, list);
+    updateAnalysisUniforms(material, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
   }
 
   store.subscribe(syncAll);
@@ -291,6 +295,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
     },
+    onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
     setModeOverride: (m: Project['settings']['mode'] | null) => { modeOverride = m; },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
