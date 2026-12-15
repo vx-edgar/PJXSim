@@ -1,5 +1,7 @@
 // Boot: store, 3D view, actions, interaction, autosave, UI, sprinkles.
 import { render } from 'preact';
+import * as THREE from 'three';
+import { loadSprinkles } from './sprinkles/host';
 import { effect } from '@preact/signals';
 import './ui/style.css';
 import { createStore } from './store/store';
@@ -32,9 +34,8 @@ async function boot() {
   else overlay.value = 'start';
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE: await import('three') };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE };
   render(<App viewportHost={host} />, document.getElementById('app')!);
-  const { loadSprinkles } = await import('./sprinkles/host');
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }
 boot();

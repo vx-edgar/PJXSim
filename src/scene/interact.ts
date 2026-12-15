@@ -86,7 +86,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!handles.dragging) {
       proxy.position.fromArray(item.position);
       if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
-      else proxy.rotation.set(...(item.rotation as Vec3), 'XYZ');
+      else if ('rotation' in item) proxy.rotation.set(...(item.rotation as Vec3), 'XYZ');
+      else proxy.rotation.set(0, 0, 0);
       proxy.updateMatrixWorld();
     }
     if (handles.object !== proxy) handles.attach(proxy);
