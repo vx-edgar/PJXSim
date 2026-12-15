@@ -1,0 +1,48 @@
+// Brightness and pixel maths on a surface point. ESTIMATES for planning, not site measurements.
+// Lux = (lumens x efficiency) / A(z) x cos(incidence) / cos(off-axis), where A(z) is the image area on a plane
+// square to the lens axis at the point's depth z. No surface gain or ambient light (phase 2).
+// The analysis shader (src/analysis/shader.ts) mirrors these formulas: keep them in step.
+import type { Projector, Vec3 } from './types';
+import { basis } from './projector';
+import { frustumAtUnit, projectPoint } from './frustum';
+import { sub, dot, length } from '../core/vec';
+
+const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
+
+// depth z, distance r and cos(incidence) for a lit, front-facing point; null otherwise.
+function geometry(p: Projector, point: Vec3, normal: Vec3) {
+  const f = frustumAtUnit(p);
+  const hit = projectPoint(p, point, basis(p), f);
+  if (!hit) return null;
+  const toLens = sub(p.position, point);
+  const r = length(toLens);
+  const cosT = dot(normal, toLens) / r;
+  if (cosT <= 0) return null; // surface faces away from the lens
+  return { z: hit.local.z, r, cosT, area: hit.local.z ** 2 * f.width * f.height };
+}
+
+export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1): number {
+  const g = geometry(p, point, normal);
+  return g ? ((p.lumens * efficiency) / g.area) * g.cosT / (g.z / g.r) : 0;
+}
+
+// Luminance of a matte (gain 1) surface.
+export const nitsFromLux = (lux: number) => lux / Math.PI;
+
+// Square root of one projector pixel's footprint on the surface, in mm.
+export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3): number | null {
+  const g = geometry(p, point, normal);
+  if (!g) return null;
+  return 1000 * Math.sqrt((g.area / (p.resX * p.resY)) * (g.z / g.r) / g.cosT);
+}
+
+export function pixelDensityAt(p: Projector, point: Vec3, normal: Vec3): number | null {
+  const mm = pixelSizeAt(p, point, normal);
+  return mm === null ? null : 1000 / mm;
+}
+
+// Angular size of one pixel from an eye point, in arcminutes (1 arcmin = 20/20 vision limit).
+export function acuityAt(p: Projector, point: Vec3, normal: Vec3, eye: Vec3): number | null {
+  const mm = pixelSizeAt(p, point, normal);
+  return mm === null ? null : (mm / 1000 / length(sub(eye, point))) * ARCMIN_PER_RAD;
+}

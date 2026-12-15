@@ -1,0 +1,43 @@
+import { test, expect } from 'vitest';
+import { createProjector } from '../src/model/projector';
+import { luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
+import type { Vec3 } from '../src/model/types';
+import { near } from './helpers';
+
+const p = createProjector({ position: [0, 0, 5], throwRatio: 1, resX: 1920, resY: 1080, lumens: 10000 });
+const wallN: Vec3 = [0, 0, 1];
+const area = 5 * 5 * 1080 / 1920;
+
+test('pixel size on a square-on wall is uniform', () => {
+  near(pixelSizeAt(p, [0, 0, 0], wallN)!, 5000 / 1920);
+  near(pixelSizeAt(p, [2, 1, 0], wallN)!, 5000 / 1920);
+});
+
+test('lux estimate = lumens / area on a square-on wall', () => {
+  near(luxAt(p, [0, 0, 0], wallN), 10000 / area);
+  near(luxAt(p, [2, -1, 0], wallN), 10000 / area);
+  near(luxAt(p, [0, 0, 0], wallN, 0.8), 8000 / area);
+});
+
+test('back face gets no light and no pixels', () => {
+  expect(luxAt(p, [0, 0, 0], [0, 0, -1])).toBe(0);
+  expect(pixelSizeAt(p, [0, 0, 0], [0, 0, -1])).toBeNull();
+});
+
+test('oblique 60 deg surface: lux halves, pixel area doubles', () => {
+  const n: Vec3 = [0, Math.sin(Math.PI / 3), Math.cos(Math.PI / 3)];
+  near(luxAt(p, [0, 0, 0], n), 10000 / area * 0.5, 1e-6);
+  near(pixelSizeAt(p, [0, 0, 0], n)! ** 2, (5000 / 1920) ** 2 * 2, 1e-6);
+});
+
+test('nits for a matte surface = lux / pi', () => {
+  near(nitsFromLux(Math.PI * 100), 100);
+});
+
+test('pixel density at TR 1, 5 m, 1920 wide = 384 px/m', () => {
+  near(pixelDensityAt(p, [0, 0, 0], wallN)!, 384, 1e-6);
+});
+
+test('acuity: 2.604 mm pixel seen from 10 m is about 0.895 arcmin', () => {
+  near(acuityAt(p, [0, 0, 0], wallN, [0, 0, 10])!, 0.895, 0.001);
+});
