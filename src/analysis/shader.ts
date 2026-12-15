@@ -123,7 +123,7 @@ void main() {
   } else if (shadowed) {
     col = base * 0.5;
   }
-  if (patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // overlapping patterns add up, like light
+  if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   fragColor = vec4(col * uDim, 1.0);
   fragColor = linearToOutputTexel(fragColor);
 }`;

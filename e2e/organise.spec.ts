@@ -455,3 +455,19 @@ test('a circle array starts at 0, 0, 0 and turns about it until moved', async ({
   expect(e.effect).toBe('circle');
   expect(e.position).toEqual([0, 0, 0]);
 });
+
+test('a test pattern shows only in Coverage; other analyses look as without it', async ({ page }) => {
+  await freshPreset(page);
+  const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
+  const mode = (m: string) => page.evaluate((m) => (window as any).__pjx.app.store.commit('Analysis mode', (d: any) => { d.settings.mode = m; }), m);
+  const pattern = (on: boolean) => page.evaluate((on) => (window as any).__pjx.app.store.commit('Pattern', (d: any) => { const x = d.projectors.find((y: any) => y.name === 'PJ 1'); if (on) x.pattern = 'grid'; else delete x.pattern; }), on);
+  await mode('coverage');
+  let plain = await shot();
+  await pattern(true);
+  await expect.poll(shot).not.toBe(plain); // coverage shows it
+  for (const m of ['brightness', 'pixels', 'overlap']) {
+    await pattern(false); await mode(m); await page.waitForTimeout(200); plain = await shot();
+    await pattern(true); await page.waitForTimeout(400);
+    expect(await shot(), m).toBe(plain);
+  }
+});

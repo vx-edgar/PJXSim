@@ -144,3 +144,5 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Toolbar → Symmetry on an imported model or an uneven shape. Expect the copy to be a true mirror image (flipped), not a turned copy. A projector copy is only placed and aimed mirrored; its image is never flipped.
 - Select any surface or model → Geometry. Expect its sizes (W / D / H for a model, the shape's own sizes otherwise) and Scale X / Y / Z %. With Keep proportions on, changing one changes the rest in step; off, each changes alone.
 - Select a projector. Expect its beam rectangle labelled: width on the top edge, height on the left edge, throw ratio at the top-left corner.
+- Toolbar → Circle on a selection. Expect the ring centred on 0, 0, 0 until you move it.
+- Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixel size, Brightness and Sharpness look as they did without it.
