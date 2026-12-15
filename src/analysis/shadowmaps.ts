@@ -68,3 +68,39 @@ export function createShadowMaps() {
     },
   };
 }
+
+// CPU-side shadow test for the stats panel and report: each projector's distance map rendered small and read back,
+// so a check costs one lookup instead of a ray through every triangle (which takes minutes on a 200k-triangle model).
+export function createOcclusionTester(renderer: THREE.WebGLRenderer, scene: THREE.Scene, projectors: Projector[], size = 256) {
+  const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: true });
+  const camera = new THREE.PerspectiveCamera();
+  camera.layers.set(SURFACE_LAYER);
+  const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
+  const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, prevBackground = scene.background;
+  const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
+  scene.overrideMaterial = distanceMaterial; scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  for (const p of projectors) {
+    placeCamera(camera, p);
+    distanceMaterial.uniforms.uLens.value.fromArray(p.position);
+    renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
+    const data = new Float32Array(size * size * 4);
+    renderer.readRenderTargetPixels(rt, 0, 0, size, size, data);
+    maps.set(p.position.join(), { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), data });
+  }
+  scene.overrideMaterial = prevOverride; scene.background = prevBackground;
+  renderer.setRenderTarget(prevTarget); renderer.setClearColor(clear, prevAlpha);
+  rt.dispose();
+  const v = new THREE.Vector3();
+  return (lens: [number, number, number], point: [number, number, number]) => {
+    const e = maps.get(lens.join());
+    if (!e) return false;
+    v.fromArray(point).applyMatrix4(e.m);
+    if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return false;
+    const x = Math.min(size - 1, Math.floor(((v.x + 1) / 2) * size)), y = Math.min(size - 1, Math.floor(((v.y + 1) / 2) * size));
+    const stored = e.data[(y * size + x) * 4];
+    if (stored <= 0) return false;
+    const blocker = 1 / stored - 1, dist = Math.hypot(point[0] - lens[0], point[1] - lens[1], point[2] - lens[2]);
+    return blocker < dist - (0.05 + dist * 0.01); // bias grows with distance: one texel covers more there
+  };
+}

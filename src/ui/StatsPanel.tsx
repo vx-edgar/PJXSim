@@ -4,8 +4,7 @@ import * as THREE from 'three';
 import { app, fmt } from './app';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux } from '../model/photometry';
-import { sub, length, scale } from '../core/vec';
-import type { Vec3 } from '../model/types';
+import { createOcclusionTester } from '../analysis/shadowmaps';
 
 function samplesFor(ids: string[]): Sample[] {
   const out: Sample[] = [];
@@ -23,12 +22,9 @@ export function computeStats(ids?: string[]): { stats: SurfaceStats; scope: stri
   const surfaces = p.surfaces.filter((s) => s.visible);
   const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
   if (!chosen.length) return null;
-  const occluded = (lens: Vec3, point: Vec3) => {
-    const d = sub(point, lens), dist = length(d);
-    const hit = app.vp.probe(lens, scale(d, 1 / dist));
-    return !!hit && hit.distance < dist - 0.02;
-  };
-  const stats = surfaceStats(samplesFor(chosen), app.actions.activeProjectors(), occluded, p.settings.efficiency);
+  const projectors = app.actions.activeProjectors();
+  const occluded = createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
+  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
   const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? p.surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
   return { stats, scope };
 }

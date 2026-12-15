@@ -96,6 +96,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
 
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(SURFACE_LAYER);
+  const reachCache = new Map<string, { key: string; depth: number }>();
   const probe: Probe = (origin, dir) => {
     raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
     raycaster.far = Infinity;
@@ -111,14 +112,22 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     scene.updateMatrixWorld(true);
 
     // projectors of the active layer
+    const surfacesKey = JSON.stringify(p.surfaces.filter((x) => x.visible));
     const list = activeProjectors(p), sel = new Set(store.selection.value);
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
     for (const x of list) {
       let g = gizmos.get(x.id);
       if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
-      const dir = rayDirection(x), hit = probe(x.position, dir);
-      updateProjectorGizmo(g, x, hit ? hit.distance * dot(dir, basis(x).forward) : 6, sel.has(x.id));
+      // Ray through the scene only when the projector or the surfaces changed: it is slow on big models.
+      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY]) + surfacesKey;
+      let reach = reachCache.get(x.id);
+      if (reach?.key !== key) {
+        const dir = rayDirection(x), hit = probe(x.position, dir);
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6 };
+        reachCache.set(x.id, reach);
+      }
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id));
     }
 
     // seats and measurements

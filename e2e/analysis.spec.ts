@@ -1,0 +1,65 @@
+// The GPU colours must agree with the maths the stats and report use.
+import { test, expect } from '@playwright/test';
+import { freshPreset, viewportCentre } from './helpers';
+
+test('brightness colour matches luxAt within 1 %', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  // The hover readout uses luxAt (CPU); its "Together" line, or the single projector's line, is the expected value.
+  const readout = page.locator('.readout');
+  await expect(readout).toBeVisible();
+  const text = await readout.innerText();
+  const lux = Number((text.match(/Together\s+(\d+) lx/) ?? text.match(/(\d+) lx/))![1]);
+  expect(lux).toBeGreaterThan(0);
+  // Squeeze the legend to ±1 % around it: inside the window the ramp shows a middle colour, outside it clamps to an end.
+  const pixelAt = async (lo: number, hi: number) => {
+    await page.getByLabel('Range low').fill(String(lo)); await page.getByLabel('Range low').press('Enter');
+    await page.getByLabel('Range high').fill(String(hi)); await page.getByLabel('Range high').press('Enter');
+    await page.mouse.move(c.x, c.y);
+    await page.waitForTimeout(300);
+    return page.evaluate(([x, y]) => {
+      const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, r = cv.getBoundingClientRect();
+      const s = document.createElement('canvas'); s.width = 1; s.height = 1;
+      const g = s.getContext('2d')!; g.drawImage(cv, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 1, 1, 0, 0, 1, 1);
+      return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    }, [c.x, c.y]);
+  };
+  const [r, g, b] = await pixelAt(Math.round(lux * 0.99), Math.round(lux * 1.01));
+  expect(g).toBeGreaterThan(r); // ramp middle is green: neither the blue low end nor the red high end
+  expect(g).toBeGreaterThan(b);
+  const [r2, , b2] = await pixelAt(Math.round(lux * 1.05), Math.round(lux * 1.1));
+  expect(b2).toBeGreaterThan(r2); // 5 % above: clamps to the blue low end
+});
+
+test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'timing logged once');
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  const ms = await page.evaluate(async () => {
+    const { app, THREE } = (window as any).__pjx;
+    // 200k triangles: a 316 × 316 segment plane, saved as an OBJ asset the normal way.
+    const geo = new THREE.PlaneGeometry(20, 10, 316, 316);
+    const pos = geo.getAttribute('position'), idx = geo.getIndex();
+    let obj = '';
+    for (let i = 0; i < pos.count; i++) obj += `v ${pos.getX(i)} ${pos.getY(i) + 5} ${pos.getZ(i)}\n`;
+    for (let i = 0; i < idx.count; i += 3) obj += `f ${idx.getX(i) + 1} ${idx.getX(i + 1) + 1} ${idx.getX(i + 2) + 1}\n`;
+    await app.actions.importFiles([new File([obj], 'big.obj')]);
+    for (let i = 0; i < 16; i++) app.actions.addProjector();
+    const prj = app.store.project.value.projectors;
+    const times: number[] = [];
+    for (let f = 0; f < 30; f++) {
+      const t0 = performance.now();
+      app.store.commit('Move', (d: any) => { d.projectors[0].position[0] += 0.05; }, { merge: 'perf' });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      times.push(performance.now() - t0);
+    }
+    return { triangles: idx.count / 3, projectors: prj.length, msPerFrame: times.slice(5).reduce((a, b) => a + b, 0) / 25 };
+  });
+  console.log('PERF', JSON.stringify(ms));
+  test.info().annotations.push({ type: 'perf', description: JSON.stringify(ms) });
+  expect(ms.projectors).toBe(16);
+  expect(ms.triangles).toBeGreaterThan(190_000);
+});
