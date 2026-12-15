@@ -5,16 +5,17 @@ import { app, overlay } from './app';
 // Set to an effector's id to change its plane; null makes a new symmetry of the selection.
 export const symmetryTarget = signal<string | null>(null);
 
+// Letters and colours as the person sees them (Z up); `axis` is the data's axis (Y up).
 const AXIS_COLOUR = { x: '#e5484d', y: '#46a758', z: '#3e8ef7' };
 const CHOICES = [
-  { axis: 'x', title: 'Left ↔ right', text: 'Mirror across the X plane: copies appear on the other side, left to right.' },
-  { axis: 'y', title: 'Up ↕ down', text: 'Mirror across the Y plane: copies appear upside down, below (or above).' },
-  { axis: 'z', title: 'Front ↔ back', text: 'Mirror across the Z plane: copies appear behind (or in front).' },
+  { ui: 'x', axis: 'x', title: 'Left ↔ right', text: 'Mirror across the X plane: copies appear on the other side, left to right.' },
+  { ui: 'y', axis: 'z', title: 'Front ↔ back', text: 'Mirror across the Y plane: copies appear behind (or in front).' },
+  { ui: 'z', axis: 'y', title: 'Up ↕ down', text: 'Mirror across the Z plane: copies appear upside down, below (or above).' },
 ] as const;
 
 // A box, its mirror image (dashed) and the plane between them, drawn in a simple oblique view.
-function Picture({ axis }: { axis: 'x' | 'y' | 'z' }) {
-  const c = AXIS_COLOUR[axis];
+function Picture({ axis, ui }: { axis: 'x' | 'y' | 'z'; ui: 'x' | 'y' | 'z' }) {
+  const c = AXIS_COLOUR[ui];
   const box = (x: number, y: number, ghost = false) => (
     <g transform={`translate(${x} ${y})`} fill={ghost ? 'none' : '#bdbdbd'} stroke={ghost ? '#9a9a9a' : '#e6e6e6'} stroke-dasharray={ghost ? '3 3' : undefined} stroke-width="1.5">
       <path d="M0 10 L10 0 H34 V24 L24 34 H0 Z" fill-opacity={ghost ? 0 : 0.25} /><path d="M0 10 H24 V34 M24 10 L34 0" fill="none" />
@@ -26,7 +27,7 @@ function Picture({ axis }: { axis: 'x' | 'y' | 'z' }) {
       {box(b[0], b[1], true)}
       <g fill={c} fill-opacity="0.22" stroke={c} stroke-width="1.5">{plane}</g>
       {box(a[0], a[1])}
-      <text x="124" y="92" text-anchor="end" fill={c} font-size="14" font-weight="700">{axis.toUpperCase()}</text>
+      <text x="124" y="92" text-anchor="end" fill={c} font-size="14" font-weight="700">{ui.toUpperCase()}</text>
     </svg>
   );
 }
@@ -47,7 +48,7 @@ export function SymmetryPicker() {
         <div class="sym-choices">
           {CHOICES.map((ch) => (
             <button key={ch.axis} class={`sym-card ${e?.axis === ch.axis ? 'on' : ''}`} onClick={() => pick(ch.axis)} autoFocus={ch.axis === (e?.axis ?? 'x')}>
-              <Picture axis={ch.axis} />
+              <Picture axis={ch.axis} ui={ch.ui} />
               <strong>{ch.title}</strong>
               <span class="muted small">{ch.text}</span>
             </button>))}

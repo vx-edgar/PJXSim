@@ -7,6 +7,7 @@ import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { aspect } from '../model/projector';
+import { toUp } from '../core/axes';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import { rampCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
@@ -115,7 +116,7 @@ ${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td c
     const parent = (id?: string) => (id ? esc(p.nodes.find((x) => x.id === id)?.name ?? '') : '');
     for (let i = 0; i < prj.length; i += 16) pages.push(`<section class="page"><h2>Projector schedule</h2><table class="wide">
 <tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th><th>Child of</th></tr>
-${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${x.position.map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td><td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
+${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td><td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
 <p class="note">Distance, image size, pixel size and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.</p></section>`);
   }
 

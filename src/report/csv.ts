@@ -2,6 +2,7 @@
 import type { Project, Projector } from '../model/types';
 import type { ProjectorFacts } from './facts';
 import { toDeg } from '../core/vec';
+import { toUp } from '../core/axes';
 import { resolveScene } from '../model/scene';
 
 const cell = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -19,7 +20,7 @@ export function equipmentCsv(project: Project, layerId: string, facts?: (p: Proj
   for (const p of list) {
     const L = p.limits, x = facts?.(p);
     lines.push(row([layer, p.name, p.brand, p.model, p.lensName, p.lumens, p.resX, p.resY,
-      ...p.position.map((v) => v.toFixed(3)), toDeg(p.pan).toFixed(1), toDeg(p.tilt).toFixed(1), toDeg(p.roll).toFixed(1),
+      ...toUp(p.position).map((v) => v.toFixed(3)), toDeg(p.pan).toFixed(1), toDeg(p.tilt).toFixed(1), toDeg(p.roll).toFixed(1),
       p.throwRatio.toFixed(3), p.shiftH.toFixed(1), p.shiftV.toFixed(1),
       L.throwMin, L.throwMax, L.shiftHMin, L.shiftHMax, L.shiftVMin, L.shiftVMax,
       f(x?.distance, 3), f(x?.imageW, 3), f(x?.imageH, 3), f(x?.pixelMm, 2), f(x?.lux, 0), parent(p.parentId), p.pattern ?? '', p.color]));

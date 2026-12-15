@@ -64,6 +64,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.scene.add(proxy);
   const handles = new TransformControls(vp.camera, dom);
   handles.setSize(0.85);
+  handles.setColors(0xff0000, 0x2f6bff, 0x00d000, 0xffff00); // Z up for the person: the vertical handle is blue (Z), depth green (Y)
   const helper = handles.getHelper();
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse

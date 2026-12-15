@@ -4,6 +4,7 @@ import { useEffect } from 'preact/hooks';
 import { app } from './app';
 import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { toasts } from '../actions';
+import { toUp, axisFromUp } from '../core/axes';
 import { readoutLines } from '../sprinkles/host';
 import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
 import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor } from './icons';
@@ -19,7 +20,7 @@ export function Readout() {
   }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
-      <div class="muted small">{h.point.map((v) => v.toFixed(2)).join(', ')} m</div>
+      <div class="muted small">{toUp(h.point).map((v) => v.toFixed(2)).join(', ')} m</div>
       {rows.length === 0 ? <div class="muted">No projector reaches here</div> : rows.map((r) => (
         <div key={r.x.id} class="readout-row"><i style={{ background: r.x.color }} />{r.x.name}
           <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
@@ -87,8 +88,8 @@ function MeasureOptions() {
         <button key={k} class={o[k] ? 'on' : ''} aria-pressed={o[k]} onClick={() => set({ [k]: !o[k] })}><i class="dot" style={{ background: c }} />{n}</button>)}
     </div>
     <div class="seg" role="radiogroup" aria-label="Second point direction">
-      {(['free', 'x', 'y', 'z'] as const).map((k) => <button key={k} role="radio" aria-checked={o.axis === k} class={o.axis === k ? 'on' : ''}
-        title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: k })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>)}
+      {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
+        title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: d })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>; })}
     </div>
   </>;
 }

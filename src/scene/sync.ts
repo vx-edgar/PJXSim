@@ -231,7 +231,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     for (const [id, m] of markers) if (!nids.has(id)) { m.removeFromParent(); m.dispose(); markers.delete(id); }
     for (const n of [...p.nodes, ...p.effectors, ...p.instances]) {
       let m = markers.get(n.id);
-      if (!m) { m = new THREE.AxesHelper(0.6); m.layers.set(HELPER_LAYER); m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
+      if (!m) { m = new THREE.AxesHelper(0.6); m.setColors(new THREE.Color(0xff3b3b), new THREE.Color(0x3e8ef7), new THREE.Color(0x46c758)); m.scale.z = -1; m.layers.set(HELPER_LAYER); // Z up: blue vertical, green +Y (data -z)
+        m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
       m.position.fromArray(n.position);
       if ('rotation' in n && n.rotation) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
       m.visible = shown(n);

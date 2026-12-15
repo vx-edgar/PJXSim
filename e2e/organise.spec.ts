@@ -109,7 +109,7 @@ test('line array has position and rotation like an anchor: moving it carries the
   expect(shift).toBeCloseTo(3, 1);
   expect(moved[0]).toBeCloseTo(x0 + shift, 6); // the source came along
   expect(moved).toHaveLength(4);
-  const ry = group('Rotation').locator('input').nth(1);
+  const ry = group('Rotation').locator('input').nth(2); // Z is up: the turn about the vertical is the Z field
   await ry.fill('90'); await ry.press('Enter');
   const turned = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((p: any) => p.name.startsWith('PJ 1')).map((p: any) => p.position));
   expect(turned[3][0]).toBeCloseTo(turned[0][0], 3); // the row now runs along Z

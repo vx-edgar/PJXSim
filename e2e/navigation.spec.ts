@@ -139,7 +139,7 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
   await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
   const size = page.locator('.inspector').getByText(/ × .* m$/).first();
-  await expect(size).toHaveText('2.00 × 1.00 × 0.50 m');
+  await expect(size).toHaveText('2.00 × 0.50 × 1.00 m'); // width × depth × height (Z up)
   const ref = () => page.evaluate(() => {
     const { app, THREE } = (window as any).__pjx;
     const box = (name: string) => { const b = new THREE.Box3(); app.vp.scene.getObjectByName(name).traverse((o: any) => { if (o.isMesh) b.expandByObject(o); }); return b; };
@@ -157,7 +157,7 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   expect(r.beside).toBe(true);
   expect(r.floor).toBeCloseTo(0, 3);
   await page.locator('.inspector').getByLabel('File units').selectOption('m');
-  await expect(size).toHaveText('2000.00 × 1000.00 × 500.00 m');
+  await expect(size).toHaveText('2000.00 × 500.00 × 1000.00 m');
   await page.getByRole('button', { name: /^Scale:/ }).click();
   await page.getByRole('menuitem', { name: /Car 4\.5 m/ }).click();
   expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, false, true]);
@@ -175,11 +175,11 @@ test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplica
   await page.keyboard.press('Shift+ArrowUp');
   await page.keyboard.press('Control+ArrowUp');
   await expect.poll(async () => (await P()).projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
-  await page.locator('.inspector').getByRole('button', { name: '+Y' }).click();
+  await page.locator('.inspector').getByRole('button', { name: '+Z' }).click(); // Z is up
   const q = await P();
   expect(q.projectors).toHaveLength((await P()).projectors.length);
   expect(q.projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
-  expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6);
+  expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6); // data stays Y up
 });
 
 test('layout: tool groups, resizable panes, floating library with surface sets', async ({ page }) => {
@@ -208,4 +208,20 @@ test('layout: tool groups, resizable panes, floating library with surface sets',
   await expect(lib).toBeHidden();
   await tools.getByRole('button', { name: 'Library' }).click();
   await expect(lib).toBeVisible();
+});
+
+test('coordinates read with Z up: height is Z, axis letters follow', async ({ page }) => {
+  await freshPreset(page);
+  const ins = page.locator('.inspector');
+  await page.locator('.outliner .row', { hasText: 'PJ 1' }).first().locator('.row-main').click();
+  const pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input');
+  const data = await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position);
+  expect(Number(await pos.nth(2).inputValue())).toBeCloseTo(data[1], 2); // Z field = height
+  expect(Number(await pos.nth(1).inputValue())).toBeCloseTo(-data[2], 2);
+  await pos.nth(2).fill('5'); await pos.nth(2).press('Enter');
+  expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position))[1]).toBeCloseTo(5, 6);
+  // the Z plane in the symmetry picker mirrors up / down
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Symmetry' }).click();
+  await page.getByRole('dialog', { name: 'Symmetry plane' }).getByRole('button', { name: /Up ↕ down/ }).click();
+  expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors[0].axis))).toBe('y');
 });

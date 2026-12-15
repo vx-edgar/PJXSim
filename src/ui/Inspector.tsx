@@ -11,6 +11,7 @@ import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
 import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
+import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import type { PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
 import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed } from '../model/scene';
 import { tool } from '../scene/interact';
@@ -52,8 +53,7 @@ function InstanceFields({ i }: { i: Instance }) {
     </Group>
     <Vec label="Position" v={i.position} onCommit={(v) => move(v)} />
     <Group title="Rotation">
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, k) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(i.rotation[k])}
-        onCommit={(v) => { const r = [...i.rotation] as Vec3; r[k] = rad(v); move(i.position, r); }} />)}</div>
+      <RotFields r={i.rotation} onCommit={(r) => move(i.position, r)} />
     </Group>
     <PivotFields id={i.id} pivot={i.pivot} />
     <Placement ids={[i.id]} layerId={i.layerId} parentId={i.parentId} />
@@ -100,8 +100,7 @@ function NodeFields({ n }: { n: SceneNode }) {
     </Group>
     <Vec label="Position" v={n.position} onCommit={(v) => move(v)} />
     <Group title="Rotation">
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(n.rotation[i])}
-        onCommit={(v) => { const r = [...n.rotation] as Vec3; r[i] = rad(v); move(n.position, r); }} />)}</div>
+      <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
     </Group>
     <PivotFields id={n.id} pivot={n.pivot} />
     <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
@@ -138,16 +137,15 @@ function EffectorFields({ e }: { e: Effector }) {
       </>}
       {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
       {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
-        {(['x', 'y', 'z'] as const).map((k) => <button key={k} role="radio" aria-checked={e.axis === k} class={e.axis === k ? 'on' : ''}
-          title={{ x: 'Left / right', y: 'Up / down', z: 'Front / back' }[k]} onClick={() => set('Mirror plane', (x) => { x.axis = k; })}>{k.toUpperCase()}</button>)}
+        {(['x', 'y', 'z'] as const).map((k) => { const d = axisFromUp(k); return <button key={k} role="radio" aria-checked={e.axis === d} class={e.axis === d ? 'on' : ''}
+          title={{ x: 'Left / right', y: 'Front / back', z: 'Up / down' }[k]} onClick={() => set('Mirror plane', (x) => { x.axis = d; })}>{k.toUpperCase()}</button>; })}
       </div></div>}
       <label class="check"><input type="checkbox" checked={e.visible} onChange={() => app.actions.toggleEnabled([e.id])} /> On</label>
     </Group>
     {e.effect === 'line' && <>
       <Vec label="Position" v={e.position} onCommit={(v) => move(v)} />
       <Group title="Rotation">
-        <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(rot[i])}
-          onCommit={(v) => { const r = [...rot] as Vec3; r[i] = rad(v); move(e.position, r); }} />)}</div>
+        <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
       <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
     </>}
@@ -159,7 +157,7 @@ function EffectorFields({ e }: { e: Effector }) {
   </>;
 }
 
-const DUP: [string, Vec3][] = [['+X', [1, 0, 0]], ['−X', [-1, 0, 0]], ['+Y', [0, 1, 0]], ['−Y', [0, -1, 0]], ['+Z', [0, 0, 1]], ['−Z', [0, 0, -1]]];
+const DUP: [string, Vec3][] = [['+X', [1, 0, 0]], ['−X', [-1, 0, 0]], ['+Y', fromUp([0, 1, 0])], ['−Y', fromUp([0, -1, 0])], ['+Z', fromUp([0, 0, 1])], ['−Z', fromUp([0, 0, -1])]];
 export const DuplicateButtons = ({ after }: { after?: () => void }) => <div class="actions wrap dup">
   {DUP.map(([n, v]) => <button key={n} class="btn small" title={`Duplicate, 1 m ${n} (⌘D repeats the last one)`} onClick={() => { app.actions.duplicateSelection(v); after?.(); }}>{n}</button>)}
 </div>;
@@ -272,12 +270,19 @@ function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) =>
   }, merge ? { merge } : undefined);
 }
 
+// Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
 function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+  const u = toUp(v);
   return (
     <Group title={label}>
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={v[i]} onCommit={(n) => { const c = [...v] as Vec3; c[i] = n; onCommit(c); }} />)}</div>
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
     </Group>
   );
+}
+function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
+  const u = rotToUp(r);
+  return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(u[i])}
+    onCommit={(v) => { const c = [...u] as Vec3; c[i] = rad(v); onCommit(rotFromUp(c)); }} />)}</div>;
 }
 
 function ProjectorFields({ p }: { p: Projector }) {
@@ -348,7 +353,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
     </Group>
     <Group title="Image centre">
-      <p class="muted small">{hit ? <>The <b>+</b> on the surface: {hit.point.map((v) => fmt(v)).join(', ')} m</> : 'Not aimed at a surface.'}</p>
+      <p class="muted small">{hit ? <>The <b>+</b> on the surface: {toUp(hit.point).map((v) => fmt(v)).join(', ')} m</> : 'Not aimed at a surface.'}</p>
       {p.aimLock ? <>
         <Vec label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
         <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
@@ -379,7 +384,7 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
     let live = true;
     app.vp.sync.whenLoaded().then(() => requestAnimationFrame(() => {
       const b = box();
-      if (live) setSize(b && !b.isEmpty() ? b.getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(2)).join(' × ') + ' m' : '');
+      if (live) setSize(b && !b.isEmpty() ? sizeToUp(b.getSize(new THREE.Vector3()).toArray() as Vec3).map((v) => v.toFixed(2)).join(' × ') + ' m' : '');
     }));
     return () => { live = false; };
   }, [s.id, units, up, s.params]);
@@ -419,8 +424,7 @@ function SurfaceFields({ s }: { s: Surface }) {
     </Group>
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(s.rotation[i])}
-        onCommit={(n) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation[i] = rad(n); }); })} />)}</div>
+      <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />
     </Group>
     <div class="actions">
       <button class="btn" onClick={() => { const b = box(); if (b) set('Put on floor', (x) => { x.position[1] -= b.min.y; }); }}>Put on floor</button>

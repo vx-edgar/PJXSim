@@ -44,3 +44,8 @@ test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m w
   const csv2 = equipmentCsv({ ...p, projectors: [{ ...prj, layerId: L }] }, L, (q) => projectorFacts(q, probe, 1));
   expect(csv2.split('\n')[1]).toContain(',6.000,4.000,2.500,2.08,1000,');
 });
+
+test('positions are written with Z up (height last)', () => {
+  // the projector at data [1, 2.5, 7] (Y up) is x 1, y -7, z 2.5
+  expect(lines[1]).toContain(',1.000,-7.000,2.500,');
+});
