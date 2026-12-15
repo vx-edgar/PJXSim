@@ -3,6 +3,7 @@ import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app } from './app';
+import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { toasts } from '../actions';
 import { toUp, axisFromUp } from '../core/axes';
@@ -13,7 +14,7 @@ import type { SurfaceKind } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
-  if (!h || contextMenu.value) return null;
+  if (!h || contextMenu.value || transformLive.value) return null;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
   const rows = app.actions.activeProjectors().map((x) => {
     const lux = luxAt(x, h.point, h.normal, s.efficiency);
@@ -119,4 +120,32 @@ export function ToolBar() {
       {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
+}
+
+// Distance or angle so far, by the cursor while a handle is dragged.
+export function TransformTag() {
+  const t = transformLive.value;
+  if (!t) return null;
+  return <div class="cursor-tag" style={{ left: `${t.x + 18}px`, top: `${t.y + 18}px` }} aria-live="off">
+    {t.kind === 'rotate' ? `${t.value.toFixed(1)}°` : fmtLen(t.value)}</div>;
+}
+
+// Type an exact distance / angle: after a drag (opens on the first digit) or a click on a handle.
+export function TypeBox() {
+  const b = typeBox.value;
+  if (!b?.open) return null;
+  const rotate = b.kind === 'rotate';
+  const go = (el: HTMLInputElement) => {
+    const v = parseFloat(el.value.replace(',', '.'));
+    if (!Number.isFinite(v)) { typeBox.value = null; return; }
+    b.apply(rotate ? v : v / lenFactor());
+    app.refreshHandles();
+  };
+  return <div class="cursor-tag type-box" style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
+    <input class="field tiny" autoFocus aria-label={rotate ? 'Rotate by (degrees)' : `Move by (${lenLabel()})`} defaultValue={b.first ?? ''}
+      ref={(el) => { if (el && b.first) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }}
+      onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
+      onBlur={() => { typeBox.value = null; }} />
+    <span class="muted">{rotate ? '°' : lenLabel()}</span>
+  </div>;
 }

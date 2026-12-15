@@ -46,3 +46,7 @@ export function Beam({ color }: { color: string }) {
 export function SurfaceGlyph() {
   return <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M2 12 6 2h10l-4 10z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>;
 }
+export const IconCrosshair = I('M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4', <circle cx="8" cy="8" r="5" />);
+export const IconLensView = I('M1.5 5h7v6h-7zM8.5 7l6-3v8l-6-3');
+export const IconMore = I('M3.5 8h.01M8 8h.01M12.5 8h.01');
+export const IconCopy = I('M5 5h8.5v8.5H5zM3 11V2.5h8.5');

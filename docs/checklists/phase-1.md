@@ -156,3 +156,13 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Select a dimension, open its inspector and change Colour. Only that dimension changes; "Use default" brings it back.
 - [ ] Settings > Dimension colour changes every dimension that has no colour of its own.
 - [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
+
+### Round 8
+- [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
+- [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
+- [ ] Select a projector: width, height and throw-ratio labels are half the old size.
+- [ ] Right-click in the view: round action buttons around the cursor (Lock / Unlock, Frame, Duplicate, Delete, More…; on a projector also View from projector, Lock aim, Aim point…). On empty space: Lock all / Unlock all.
+- [ ] A locked item can't be clicked, moved or re-aimed in the view; a lock icon in the Scene list unlocks it.
+- [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
+- [ ] The tool strip and the bottom bar are 1.25x bigger.

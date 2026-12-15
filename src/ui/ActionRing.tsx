@@ -1,0 +1,69 @@
+// The action ring: round buttons around the cursor (right-click in the view, or a click on a projector's "+").
+// The hovered action's name shows in the middle; "More" opens the full right-click menu.
+import { useEffect, useState } from 'preact/hooks';
+import { app } from './app';
+import { ring, contextMenu, aimPop } from '../scene/interact';
+import { isLocked } from '../model/scene';
+import type { Projector } from '../model/types';
+import { IconLock, IconUnlock, IconLensView, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
+
+interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
+const RADIUS = 66;
+
+export function ActionRing() {
+  const r = ring.value;
+  const [hot, setHot] = useState<string | null>(null);
+  useEffect(() => {
+    if (!r) return;
+    setHot(null);
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') ring.value = null; };
+    const off = () => { ring.value = null; };
+    window.addEventListener('keydown', esc); window.addEventListener('pointerdown', off);
+    return () => { window.removeEventListener('keydown', esc); window.removeEventListener('pointerdown', off); };
+  }, [r]);
+  if (!r) return null;
+  const { store, actions, vp, refreshHandles } = app;
+  const p = store.project.value, sel = store.selection.value;
+  const prj = r.targetId ? p.projectors.find((x) => x.id === r.targetId) as Projector | undefined : undefined;
+  const slots: Slot[] = [];
+  if (r.targetId) {
+    const locked = isLocked(p, r.targetId);
+    slots.push({ name: locked ? 'Unlock' : 'Lock', icon: locked ? IconUnlock : IconLock, on: locked, run: () => actions.setLocked(!locked, sel.length ? sel : [r.targetId!]) });
+    if (prj) {
+      slots.push({ name: 'View from projector', icon: IconLensView, run: () => vp.setView({ lens: prj.id }) });
+      slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconCrosshair, on: !!prj.aimLock, run: () => setAimLock(prj, !prj.aimLock) });
+      slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
+    }
+    slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
+    if (!r.aim) {
+      slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });
+      slots.push({ name: 'Delete', icon: IconTrash, run: actions.deleteSelection });
+    }
+  } else {
+    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
+    slots.push({ name: 'Lock all', icon: IconLock, run: () => actions.setLocked(true, []) });
+    if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
+    slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });
+  }
+  slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId }; } });
+  // keep the whole ring on screen
+  const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
+  return (
+    <div class="action-ring" role="menu" aria-label="Actions" style={{ left: `${x}px`, top: `${y}px` }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
+      <div class="ring-name" aria-hidden="true">{hot ?? (prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
+      {slots.map((s, i) => {
+        const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
+        return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}
+          style={{ transform: `translate(${Math.cos(a) * RADIUS}px, ${Math.sin(a) * RADIUS}px)` }}
+          onPointerEnter={() => setHot(s.name)} onPointerLeave={() => setHot(null)}
+          onClick={() => { ring.value = null; s.run(); refreshHandles(); }}><s.icon size={18} /></button>;
+      })}
+    </div>
+  );
+}
+
+function setAimLock(p: Projector, on: boolean) {
+  const point = p.aimLock ?? app.vp.sync.centreOf(p.id)?.point;
+  if (on && !point) return;
+  app.store.commit(on ? 'Lock aim' : 'Unlock aim', (d) => { const x = d.projectors.find((y) => y.id === p.id); if (!x) return; if (on) x.aimLock = point!; else delete x.aimLock; });
+}

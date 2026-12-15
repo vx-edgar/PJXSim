@@ -493,7 +493,7 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
 });
 
-test('the aim "+" highlights on hover, drags to re-aim, and clicks open a pop-out with the point and a lock', async ({ page }) => {
+test('the aim "+" highlights on hover, drags to re-aim, and a click opens the action ring (aim lock, aim point)', async ({ page }) => {
   await freshPreset(page);
   const mark = () => page.evaluate(() => {
     const { app, THREE } = (window as any).__pjx;
@@ -510,17 +510,24 @@ test('the aim "+" highlights on hover, drags to re-aim, and clicks open a pop-ou
   const pan0 = (await pj()).pan;
   await page.mouse.down(); await page.mouse.move(m.x + 60, m.y, { steps: 6 }); await page.mouse.up();
   await expect.poll(async () => (await pj()).pan).not.toBeCloseTo(pan0, 3);
-  // click it: the pop-out, then lock and type the height
+  // click it: the action ring by the cursor, with the aim lock in it; Aim point… opens the pop-out to type the height
   const m2 = await mark();
   await page.mouse.move(m2.x, m2.y); await page.mouse.down(); await page.mouse.up();
+  const ring = page.getByRole('menu', { name: 'Actions' });
+  await ring.getByRole('menuitem', { name: 'Lock aim' }).click();
+  await expect.poll(async () => !!(await pj()).aimLock).toBe(true);
+  const m3 = await mark();
+  await page.mouse.move(m3.x, m3.y); await page.mouse.down(); await page.mouse.up();
+  await ring.getByRole('menuitem', { name: 'Aim point…' }).click();
   const pop = page.getByRole('dialog', { name: 'Aim point' });
   await expect(pop).toContainText('PJ 1 aims at');
-  await pop.getByRole('button', { name: 'Unlocked' }).click();
-  await expect.poll(async () => !!(await pj()).aimLock).toBe(true);
   const z = pop.getByLabel(/^Z/);
   await z.fill('1.5'); await z.press('Enter');
   await expect.poll(async () => (await pj()).aimLock[1]).toBeCloseTo(1.5, 3); // Z up = data y
-  await pop.getByRole('button', { name: 'Locked' }).click();
+  await page.keyboard.press('Escape');
+  const m4 = await mark();
+  await page.mouse.move(m4.x, m4.y); await page.mouse.down(); await page.mouse.up();
+  await ring.getByRole('menuitem', { name: 'Unlock aim' }).click();
   await expect.poll(async () => (await pj()).aimLock).toBeUndefined();
 });
 
@@ -581,4 +588,53 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   await page.evaluate(() => { (window as any).__pjx.app.actions.select([]); });
   await expect.poll(async () => (await state()).shaft).toBe(false);
   await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
+});
+
+test('action ring: right-click shows round actions by the cursor; Lock stops clicks and handles, Lock all / Unlock all, view from projector', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y, { button: 'right' });
+  const ring = page.getByRole('menu', { name: 'Actions' });
+  await expect(ring).toBeVisible();
+  const box = await ring.boundingBox();
+  expect(Math.abs(box!.x - c.x)).toBeLessThan(5); // centred on the cursor
+  await ring.getByRole('menuitem', { name: 'Lock' }).click();
+  const wall = () => P(page).then((p) => p.surfaces.find((x: any) => x.name === 'Screen wall'));
+  await expect.poll(async () => (await wall()).locked).toBe(true);
+  // a locked item can't be clicked or moved in the view
+  await page.mouse.click(c.x - 300, c.y - 200); // empty space first
+  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('.inspector h3')).not.toHaveText('Screen wall');
+  // it can be unlocked from the ring
+  await page.mouse.click(c.x, c.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'Unlock' }).click();
+  await expect.poll(async () => (await wall()).locked).toBeUndefined();
+  // empty space: Lock all, Unlock all
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => (window as any).__pjx.app.actions.select([]));
+  const vr = (await page.locator('.viewport canvas').boundingBox())!;
+  const corner = await page.evaluate(([x0, y0, w, h]) => { // a spot of open view: the canvas itself under the cursor, and no object there
+    const { app } = (window as any).__pjx;
+    for (let fy = 0.1; fy < 0.95; fy += 0.05) for (let fx = 0.05; fx < 0.95; fx += 0.05) {
+      const x = x0 + w * fx, y = y0 + h * fy;
+      if (document.elementFromPoint(x, y)?.tagName !== 'CANVAS') continue;
+      return { x, y };
+    }
+    return { x: x0 + 10, y: y0 + 10 };
+  }, [vr.x, vr.y, vr.width, vr.height]);
+  await page.mouse.click(corner.x, corner.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'Lock all' }).click();
+  await expect.poll(async () => (await P(page)).projectors.every((x: any) => x.locked)).toBe(true);
+  await page.mouse.click(corner.x, corner.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'Unlock all' }).click();
+  await expect.poll(async () => (await P(page)).projectors.some((x: any) => x.locked)).toBe(false);
+  // a projector: View from projector looks through its lens; More… opens the full menu
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+  const pid = await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].id);
+  await page.evaluate(([id, x, y]) => { (window as any).__pjx.ring.value = { x, y, point: null, targetId: id }; }, [pid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'View from projector' }).click();
+  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value))).toContain('lens');
+  await page.mouse.click(c.x, c.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  await expect(page.locator('.menu-list.context')).toBeVisible();
 });

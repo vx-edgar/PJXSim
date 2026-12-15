@@ -147,3 +147,43 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   await page.mouse.down(); await page.mouse.move(q.x + 80, q.y, { steps: 10 }); await page.mouse.up();
   await expect.poll(state).not.toBe(r0);
 });
+
+test('moving and rotating show the value by the cursor; a typed value goes the way it was dragged (SketchUp-style)', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const pos = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position as number[]);
+  const x0 = (await pos())[0];
+  // drag the X arrow towards -X: the tag shows the distance, then typing 2 moves exactly 2 m that way
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x - 60, p.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('m');
+  await page.mouse.up();
+  await expect(page.locator('.cursor-tag')).toHaveCount(0);
+  expect((await pos())[0]).toBeLessThan(x0);
+  await page.keyboard.type('2');
+  const box = page.getByLabel(/Move by/);
+  await expect(box).toBeFocused();
+  await box.press('Enter');
+  await expect.poll(async () => +((await pos())[0] - x0).toFixed(3)).toBe(-2);
+  // a click on the arrow (no drag) opens the box at once; a negative number goes the other way
+  const q = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await expect(box).toBeVisible();
+  await box.fill('-1'); await box.press('Enter');
+  await expect.poll(async () => +((await pos())[0] - x0).toFixed(3)).toBe(-3);
+  // rotate: the tag shows degrees; typing 30 after a drag turns exactly 30° from where it started
+  await page.keyboard.press('r');
+  const rot = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].rotation as number[]);
+  const r0 = await rot();
+  const g = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(g.x + 60, g.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('°');
+  await page.mouse.up();
+  await page.keyboard.type('30'); await page.keyboard.press('Enter');
+  await expect.poll(async () => {
+    const r = await rot();
+    return +Math.abs(((r[1] - r0[1]) * 180) / Math.PI).toFixed(1);
+  }).toBe(30);
+  void q;
+});

@@ -1,4 +1,5 @@
 import { AimPop } from './AimPop';
+import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -12,7 +13,7 @@ import { StatsPanel } from './StatsPanel';
 import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
-import { Readout, ContextMenu, Toasts, ToolBar } from './Overlays';
+import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
@@ -85,7 +86,10 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
         {sprinklePanels.value.map((p) => <SprinklePanel key={p.id} panel={p} />)}
       </aside>
       <Readout />
+      <TransformTag />
+      <TypeBox />
       <ContextMenu />
+      <ActionRing />
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}

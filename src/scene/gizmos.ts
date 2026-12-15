@@ -43,13 +43,13 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${(w / 30).toFixed(3)}` : '';
+  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${(w / 60).toFixed(3)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
   g.userData.tags = [];
   if (!selected) return;
-  const size = Math.max(0.06, w / 30), [tw, th, tr] = text.split('|');
+  const size = Math.max(0.03, w / 60), [tw, th, tr] = text.split('|');
   const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(t)); g.userData.tags.push(t); };
   at(label(tw, '', size), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', size), V(3).add(V(0)).multiplyScalar(0.5));

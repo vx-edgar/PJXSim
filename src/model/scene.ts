@@ -133,6 +133,11 @@ export function effectorCopies(p: Project, e: Effector): Element[] {
 const viewLayerOf = (p: Project, x: { viewLayerId?: string }) => (x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 export const viewLayerOn = (p: Project, x: { viewLayerId?: string }) => viewLayerOf(p, x)?.visible !== false;
 export const viewLayerLocked = (p: Project, id: string) => { const x = findPosed(p, id); return !!x && !!viewLayerOf(p, x)?.locked; };
+// Locked: can't be clicked or moved in the view (still listed and editable in the inspector). Locked itself, by a group it sits in, or by its display layer.
+export const isLocked = (p: Project, id: string): boolean => {
+  const x = findPosed(p, id);
+  return !!x && (!!(x as { locked?: boolean }).locked || !!viewLayerOf(p, x)?.locked || (!!x.parentId && isLocked(p, x.parentId)));
+};
 
 // ---- the resolved scene ----
 export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; }

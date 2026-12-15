@@ -16,6 +16,7 @@ import { setApp, overlay, app } from './ui/app';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';
+import { ring } from './scene/interact';
 
 async function boot() {
   const store = createStore(emptyProject(), applyAimLocks);
@@ -36,7 +37,7 @@ async function boot() {
   else overlay.value = 'start';
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring };
   render(<App viewportHost={host} />, document.getElementById('app')!);
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }

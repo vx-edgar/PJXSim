@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren } from './model/scene';
+import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors } from './model/project';
@@ -153,6 +153,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(on ? 'Switch off' : 'Switch on', (d) => {
         for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
       });
+    },
+    // Lock: not clickable or movable in the view. ids empty = every top-level item on the stage.
+    setLocked(on: boolean, ids = sel()) {
+      commit(on ? 'Lock' : 'Unlock', (d) => {
+        for (const x of allItems(d)) if (ids.length ? ids.includes(x.id) : !x.parentId) { if (on) x.locked = true; else delete x.locked; }
+        if (!ids.length && !on) for (const x of allItems(d)) delete x.locked; // Unlock all: nothing stays locked
+      });
+      if (on) select(store.selection.value.filter((id) => !isLocked(store.project.value, id)));
     },
     // ---- display layers (Layers tab) ----
     addViewLayer() {

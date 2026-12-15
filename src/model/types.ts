@@ -15,7 +15,7 @@ export interface PatternOptions {
 }
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
-  visible?: boolean; parentId?: string; viewLayerId?: string; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
+  visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   patternOptions?: Partial<PatternOptions>;
@@ -34,29 +34,29 @@ export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
   model?: SurfaceModel;
-  layerId?: string; parentId?: string; viewLayerId?: string; order?: number; // no layerId = on every layer
+  layerId?: string; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; // no layerId = on every layer
   pivot?: Vec3;
   scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
 }
-export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; order?: number; visible?: boolean; }
+export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
-export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; order?: number; pivot?: Vec3;
+export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3;
   component?: boolean; } // component: the master that instances copy
 // A linked copy of a component placed elsewhere: the component's members, moved from the component's pose to this one.
-export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; order?: number; pivot?: Vec3; layerId?: string; }
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; layerId?: string; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
 // An effector is a folder: its sources are its children, so moving it carries them. A line array also turns its row
 // (step is in its own axes). Symmetry mirrors across the plane through position with normal X, Y or Z.
 export interface Effector {
-  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; viewLayerId?: string; order?: number;
+  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number;
   position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
 }
 // A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
-export interface Measurement { id: string; a: Vec3; b: Vec3; parentId?: string; viewLayerId?: string; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; } // color: none = the Settings default
+export interface Measurement { id: string; a: Vec3; b: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; } // color: none = the Settings default
 export interface Layer { id: string; name: string; } // a design option (top right), shown as "Option"
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.

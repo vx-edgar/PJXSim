@@ -14,11 +14,18 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
-import { moveNode, pickTarget, viewLayerLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
+import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 export const tool = signal<Tool>('move');
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
+// While a handle is dragged: the distance or angle so far, shown by the cursor.
+export const transformLive = signal<{ kind: 'move' | 'rotate'; value: number; x: number; y: number } | null>(null);
+// After a drag, or a click on a handle: type an exact distance / angle. Positive goes the way it was dragged (SketchUp-style).
+// open: the box shows (a click opens it at once; after a drag it opens on the first digit typed)
+export const typeBox = signal<{ kind: 'move' | 'rotate'; x: number; y: number; open: boolean; first?: string; apply: (v: number) => void } | null>(null);
+// The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
+export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; aim?: boolean } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
 export const measureStart = signal<Vec3 | null>(null);
 export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
@@ -49,11 +56,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     raycaster.far = Infinity;
     return raycaster;
   }
-  function pickId(e: PointerEvent | MouseEvent) {
+  function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
     ray(e).layers.enableAll();
     const id = vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
     const t = id && pickTarget(store.project.value, id); // grouped elements pick their group
-    return t && !viewLayerLocked(store.project.value, t) ? t : undefined; // a locked layer can't be clicked in the view
+    return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
     ray(e).layers.set(SURFACE_LAYER);
@@ -72,7 +79,54 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) store.endMerge(); });
+  // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
+  let cursor = { x: 0, y: 0 };
+  dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; });
+  let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string } | null = null;
+  handles.addEventListener('mouseDown', () => {
+    typeBox.value = null;
+    start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space };
+  });
+  handles.addEventListener('mouseUp', () => {
+    const s = start, live = transformLive.value;
+    transformLive.value = null; start = null;
+    if (!s || tool.value === 'pivot') return;
+    const rotate = handles.mode === 'rotate', moved = proxy.position.distanceTo(s.pos);
+    const unitAxis = (a: string) => { const v = new THREE.Vector3(a === 'X' ? 1 : 0, a === 'Y' ? 1 : 0, a === 'Z' ? 1 : 0); return s.space === 'local' ? v.applyQuaternion(s.q) : v; };
+    let set: (v: number) => void;
+    if (rotate) {
+      // the drag's own axis and turn; a click on a ring turns about that ring's axis
+      if (!live && !'XYZ'.includes(s.axis)) return;
+      const axis = live ? ((handles as any).rotationAxis as THREE.Vector3).clone() : unitAxis(s.axis);
+      const sign = live ? Math.sign((handles as any).rotationAngle) || 1 : 1, local = !!live && s.space === 'local' && s.axis !== 'E' && s.axis !== 'XYZE';
+      set = (deg) => {
+        const turn = new THREE.Quaternion().setFromAxisAngle(axis, sign * THREE.MathUtils.degToRad(deg));
+        proxy.quaternion.copy(local ? s.q.clone().multiply(turn) : turn.multiply(s.q));
+      };
+    } else {
+      const dir = moved > 1e-9 ? proxy.position.clone().sub(s.pos).normalize() : s.axis.length === 1 ? unitAxis(s.axis) : null;
+      if (!dir) return;
+      set = (m) => { proxy.position.copy(s.pos).addScaledVector(dir, m); };
+    }
+    typeBox.value = { kind: rotate ? 'rotate' : 'move', x: cursor.x, y: cursor.y, open: !live,
+      apply: (v) => { set(v); proxy.updateMatrixWorld(); applyProxy(); store.endMerge(); typeBox.value = null; } };
+  });
+  // after a drag, typing a number opens the box with it
+  window.addEventListener('keydown', (e) => {
+    const b = typeBox.value;
+    if (!b || b.open || typing() || e.metaKey || e.ctrlKey || !/^[0-9.,-]$/.test(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    typeBox.value = { ...b, open: true, first: e.key };
+  }, true);
   handles.addEventListener('objectChange', () => {
+    if (handles.dragging && start && tool.value !== 'pivot') {
+      const rotate = handles.mode === 'rotate';
+      const value = rotate ? THREE.MathUtils.radToDeg((handles as any).rotationAngle) : proxy.position.distanceTo(start.pos);
+      transformLive.value = { kind: rotate ? 'rotate' : 'move', value, x: cursor.x, y: cursor.y };
+    }
+    applyProxy();
+  });
+  function applyProxy() {
     const id = store.selection.value[0];
     const item = id && find(id);
     if (!item) return;
@@ -95,7 +149,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if ('pan' in x) { x.tilt = rot[0]; x.pan = rot[1]; x.roll = rot[2]; }
       else if ('rotation' in x) x.rotation = rot;
     }, merge);
-  });
+  }
 
   function commit(id: string, fn: (x: any) => void, merge: string) {
     store.commit('Move', (d) => {
@@ -110,7 +164,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const canRotate = item && ('pan' in item || 'rotation' in item || ('effect' in item && item.effect === 'line'));
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
     const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
-    if (!want) { if (handles.object) handles.detach(); return; }
+    if (!want || isLocked(store.project.value, ids[0])) { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
     handles.setMode(tool.value === 'rotate' ? 'rotate' : 'translate');
     handles.setSpace(gizmoSpace.value);
@@ -140,6 +194,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function findEdge(e: PointerEvent): EdgeGrab | null {
     const cursor: [number, number] = [e.clientX, e.clientY];
     for (const id of store.selection.value) {
+      if (isLocked(store.project.value, id)) continue;
       const fr = vp.sync.frameOf(id);
       if (fr) { // the beam's rectangle: corners first, then sides (0 bottom, 1 right, 2 top, 3 left)
         const sc = fr.corners.map((c) => screenOf(c));
@@ -178,7 +233,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeDrag) return dragEdge(e);
     if (aimDrag) {
       if (Math.hypot(e.clientX - aimDrag.x, e.clientY - aimDrag.y) > 4) aimDrag.moved = true;
-      const h = aimDrag.moved ? surfaceHit(e) : null;
+      const h = aimDrag.moved && !isLocked(store.project.value, aimDrag.id) ? surfaceHit(e) : null; // a locked projector keeps its aim
       if (h) actions.aimPointTo(aimDrag.id, h.point, `aim:${aimDrag.id}`);
       return;
     }
@@ -211,7 +266,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   dom.addEventListener('pointerdown', (e) => {
-    contextMenu.value = null;
+    contextMenu.value = null; ring.value = null;
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     if (tool.value === 'measure') return;
     if (e.altKey) return;
@@ -241,7 +296,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeDrag) { edgeDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge(); return; }
     if (aimDrag) {
       const a = aimDrag; aimDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge();
-      if (!a.moved) { actions.select([a.id]); reHandles(); aimPop.value = { id: a.id, x: e.clientX, y: e.clientY }; }
+      if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, aim: true }; }
       return;
     }
     const d = down;
@@ -257,10 +312,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   dom.addEventListener('contextmenu', (e) => {
     e.preventDefault();
-    const id = pickId(e);
+    const id = pickId(e, true); // locked items too, so they can be unlocked here
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
+    if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
     const h = surfaceHit(e);
-    contextMenu.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
+    ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
   });
 
   // ---- measure tool: two clicks. The cursor snaps to a vertex, an object edge or a projected image edge

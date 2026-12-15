@@ -284,3 +284,19 @@ input[type=color].dot::-webkit-color-swatch-wrapper { padding: 0; } input[type=c
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .f.inline { flex-direction: row; display: flex; align-items: center; gap: 8px; } .f.inline > span { flex: 1; }
 input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(--ground); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+
+/* value by the cursor while moving / rotating, and the box to type an exact one */
+.cursor-tag { position: fixed; z-index: 35; pointer-events: none; padding: 3px 8px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; font-weight: 600; }
+.cursor-tag.type-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
+.cursor-tag.type-box input { width: 84px; }
+/* tool strip and bottom bar 1.25x (Edgar, round 8) */
+.actionbar, .toolbar { zoom: 1.25; }
+
+/* action ring: round buttons around the cursor */
+.action-ring { position: fixed; z-index: 46; width: 1px; height: 1px; }
+.action-ring .ring-name { position: absolute; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 999px; background: rgba(29, 29, 29, .96); border: 1px solid var(--line); white-space: nowrap; font-size: 12px; pointer-events: none; }
+.ring-btn { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(36, 36, 36, .97); color: var(--text); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; animation: ring-in .12s ease-out; }
+.ring-btn:hover, .ring-btn:focus-visible { background: var(--hover); border-color: var(--text); outline: none; }
+.ring-btn.on { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); }
+@keyframes ring-in { from { opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce) { .ring-btn { animation: none; } }

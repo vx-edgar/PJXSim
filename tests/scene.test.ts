@@ -214,3 +214,14 @@ test('display layers: a hidden layer hides its elements (and what hangs from the
   expect(viewLayerLocked(p, s1.id)).toBe(true);
   expect(viewLayerLocked(p, s3.id)).toBe(false);
 });
+
+test('isLocked: an element locked itself, inside a locked group, or on a locked display layer', async () => {
+  const { isLocked } = await import('../src/model/scene');
+  const p = emptyProject();
+  const a = createSurface('wall'), b = createSurface('wall'), c = createSurface('wall'), d = createSurface('wall');
+  const g: SceneNode = { id: 'g', name: 'G', type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, locked: true };
+  a.locked = true; b.parentId = 'g';
+  p.viewLayers = [{ id: 'L', name: 'L', color: '#fff', visible: true, locked: true }]; c.viewLayerId = 'L';
+  p.surfaces.push(a, b, c, d); p.nodes.push(g);
+  expect([a, b, c, d].map((x) => isLocked(p, x.id))).toEqual([true, true, true, false]);
+});

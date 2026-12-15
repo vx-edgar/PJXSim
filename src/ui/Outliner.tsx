@@ -154,6 +154,7 @@ function SceneList() {
               </button>
               {extra(x)}
               <LayerDot x={x} />
+              {x.locked && <button class="btn icon ghost" title="Locked in the view: click to unlock" aria-label={`Unlock ${nameOf(x)}`} onClick={() => actions.setLocked(false, [x.id])}><IconLock /></button>}
               <button class="btn icon ghost" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li>
           );
