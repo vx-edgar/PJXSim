@@ -47,8 +47,10 @@ export interface Settings {
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
 }
+// A named camera preset saved from the stage, with the analysis it shows (used by the report).
+export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'front' | 'side'; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
-  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
 }

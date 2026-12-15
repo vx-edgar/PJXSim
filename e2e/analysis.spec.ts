@@ -5,6 +5,7 @@ import { freshPreset, viewportCentre } from './helpers';
 test('brightness colour matches luxAt within 1 %', async ({ page }) => {
   await freshPreset(page);
   await page.getByRole('radio', { name: 'Brightness' }).click();
+  await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('0'); // smooth ramp for this check
   const c = await viewportCentre(page);
   await page.mouse.move(c.x, c.y);
   // The hover readout uses luxAt (CPU); its "Together" line, or the single projector's line, is the expected value.

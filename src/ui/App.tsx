@@ -12,6 +12,7 @@ import { StartScreen } from './StartScreen';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
 import { DefaultsPage } from './Defaults';
+import { ReportDialog } from './ReportDialog';
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -64,6 +65,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
       {o === 'defaults' && <DefaultsPage />}
+      {o === 'report' && <ReportDialog />}
       {o === 'model-editor' && <ModelEditor />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP or a .pjx.json project</span></p></div>}
       <Toasts />

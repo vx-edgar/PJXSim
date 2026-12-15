@@ -25,6 +25,19 @@ export function ViewBar() {
           {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
         </Menu>
         <button class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid</button>
+        <Menu label="Saved views">
+          {(close) => <>
+            {p.views.map((sv) => <div key={sv.id} class="menu-row">
+              <MenuItem onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+              <button class="btn icon ghost" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
+            {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
+            <hr />
+            <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
+              <input class="field" name="vname" placeholder={`View ${p.views.length + 1}`} aria-label="New view name" />
+              <button class="btn small" type="submit">Save current view</button>
+            </form>
+          </>}
+        </Menu>
         <Menu label={seatOn ? 'From seat' : 'From seat'}>
           {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
         </Menu>

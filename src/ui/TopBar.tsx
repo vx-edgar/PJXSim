@@ -2,9 +2,7 @@ import { app, overlay } from './app';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { IconRedo, IconUndo } from './icons';
-import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, download } from '../actions';
-import { equipmentCsv } from '../report/csv';
-import { openReport } from '../report/report';
+import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
 
 const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome']];
@@ -26,8 +24,7 @@ export function TopBar() {
           <MenuItem onClick={() => { overlay.value = 'versions'; close(); }}>Earlier versions…</MenuItem>
           <MenuItem onClick={() => { overlay.value = 'defaults'; close(); }}>Defaults…</MenuItem>
           <hr />
-          <MenuItem onClick={() => { openReport(); close(); }}>One-page report…</MenuItem>
-          <MenuItem onClick={() => { download(`${p.name}-equipment.csv`, equipmentCsv(p, p.activeLayerId), 'text/csv'); close(); }}>Equipment list (CSV)</MenuItem>
+          <MenuItem onClick={() => { overlay.value = 'report'; close(); }}>Report (PDF) and CSV…</MenuItem>
         </>}
       </Menu>
       <Menu label="Add">

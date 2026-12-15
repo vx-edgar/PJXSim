@@ -221,6 +221,22 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       select(out);
     },
     makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
+    // Camera presets for the report: the current view and analysis, by name.
+    saveView(name?: string) {
+      const v = vp.currentView();
+      if (!v) return toast('Switch to Perspective, Top, Front or Side to save a view');
+      const p = store.project.value;
+      const sv = { ...v, id: newId('view'), name: name?.trim() || `View ${p.views.length + 1}`, mode: p.settings.mode };
+      commit('Save view', (d) => { d.views.push(sv); });
+      toast(`Saved “${sv.name}”`, 1500);
+    },
+    goToView(id: string) {
+      const v = store.project.value.views.find((x) => x.id === id);
+      if (!v) return;
+      vp.applyView(v);
+      commit('Analysis mode', (d) => { d.settings.mode = v.mode; }, { merge: 'mode' });
+    },
+    deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); }); },
     bake(id: string) {
       let g: string | null = null;
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });

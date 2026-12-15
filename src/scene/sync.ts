@@ -196,8 +196,10 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   }
 
   // Called by the render loop before drawing.
+  let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   function beforeRender(renderer: THREE.WebGLRenderer, eye: Vec3 | null) {
-    const p = store.project.value, list = activeProjectors(p);
+    const p0 = store.project.value, list = activeProjectors(p0);
+    const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
     if (shadowsDirty) {
       shadows.render(renderer, scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
@@ -215,6 +217,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
     },
+    setModeOverride: (m: Project['settings']['mode'] | null) => { modeOverride = m; },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
   };

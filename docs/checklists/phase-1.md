@@ -17,9 +17,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Moving and editing
 - Click an object in the 3D view. Expect it highlighted, listed as selected, and its fields in the inspector.
-- Drag the object itself (not the arrows). Expect it to slide along the floor, snapping to 0.1 m.
-- Hold Shift while dragging. Expect snapping to switch off while held.
-- Press E, then drag a rotation ring. Expect it to turn in 15° steps.
+- Drag the object itself (not the arrows). Expect it NOT to move: the view orbits instead.
+- Drag an arrow of the handles. Expect the object to move along that axis, snapping to 0.1 m.
+- Press R, then drag a rotation ring. Expect it to turn in 15° steps. Press T to go back to moving.
 - Press Delete (or Backspace). Expect the object gone.
 - Press ⌘Z. Expect it back. Press ⌘⇧Z. Expect it gone again.
 - Right-click an object. Expect a menu with Frame, Duplicate, Hide and Delete.
@@ -71,8 +71,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
 
 ## Report and CSV
-- Project → One-page report…. Expect a new tab with a picture, projector table and surface figures, and "Print or save as PDF" making one A4 landscape page.
-- Project → Equipment list (CSV). Expect a spreadsheet of the current option's projectors and lenses.
+- Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
+- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary, your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
+- In the same dialog, Download CSV. Expect every projector and lens parameter, plus throw distance, image size, pixel size and lux (estimate) at the image centre.
 
 ## Sprinkles
 - Look at the right column, then add or delete a projector. Expect an "Example sprinkle" panel with the projector count and total lumens, updating as you go.
@@ -84,3 +85,25 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## On your Mac
 - Open in Safari. Expect everything above to work, including file pickers and drag and drop.
 - With 16 projectors and a big model, drag a projector. Expect smooth movement.
+
+## Round 2 (Edgar's list)
+- Type in a number field (e.g. X or Pan) without pressing Enter. Expect the 3D view to follow as you type; one ⌘Z undoes the whole edit.
+- Drag sideways on a field's label (e.g. "X"). Expect the value to scrub; Shift for bigger steps.
+- Import a very large model (a building). Expect the whole model in view after import.
+- Press G or the Grid button. Expect the grid hidden / shown, remembered next time.
+- Hold W, A, S or D over the 3D view. Expect to fly forward / left / back / right; Shift is faster.
+- Drag with the middle mouse button. Expect the view to pan.
+- Look at the app. Expect neutral greys with no blue or warm tint.
+- Click the eye next to a projector or surface (or press H with it selected). Expect it switched off: no light, not in stats or report.
+- Select a surface → Placement → Layer → another option. Expect it to show only on that option.
+- Type in "Filter by name". Expect the scene list narrowed to matching names.
+- ⌘C, ⌘V on a selection. Expect a copy next to it; ⌘X removes it, ⌘V brings it back.
+- Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
+- Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
+- Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
+- Try Line array and Symmetry the same way.
+- Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
+- Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
+- Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.
+- Project → Defaults…, change the snap steps. Start a new project. Expect them used.
+- Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or smooth).

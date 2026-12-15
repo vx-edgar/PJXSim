@@ -24,6 +24,7 @@ TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. 
 - `src/scene/sync.ts` turns the project into three.js objects; `src/analysis/shader.ts` colours surfaces from per-projector data and an array of shadow maps (one layer per projector, redrawn only for the moved one during a drag).
 - Maths with no DOM or scene access lives in `src/model`, `src/presets`, `src/analysis/stats.ts`, `src/report/csv.ts`, and is unit-tested. Keep the shader and `src/model/photometry.ts` in step (an e2e test checks they agree).
 - Imported models are stored once in `project.assets` (base64); surfaces point at them, optionally at one part.
+- Elements keep world coordinates. Anchors / groups (`project.nodes`), effectors and component instances are resolved by `resolveScene()` in `src/model/scene.ts`: the view, stats, lens views, report and CSV all read it, never `project.projectors` directly (use `activeProjectors()`). Moving a node goes through `moveNode()`, which carries its members.
 - Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
 ## Sprinkles

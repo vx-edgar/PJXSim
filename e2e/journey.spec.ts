@@ -48,20 +48,33 @@ test('full journey', async ({ page, context }) => {
   const after = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
   expect(after).toBe(before);
 
-  // equipment CSV
-  await page.getByRole('button', { name: 'Project' }).click();
-  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /Equipment list/ }).click()]);
-  expect(csv.suggestedFilename()).toMatch(/\.csv$/);
+  // saved view preset for the report
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByLabel('New view name').fill('Stage left');
+  await page.getByRole('button', { name: 'Save current view' }).click();
+  expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.views)).map((v: any) => [v.name, v.mode])).toEqual([['Stage left', 'brightness']]);
 
-  // report fits one A4 landscape page
+  // full CSV: every projector parameter plus measurements at the image centre
   await page.getByRole('button', { name: 'Project' }).click();
-  const [rep] = await Promise.all([context.waitForEvent('page'), page.getByRole('menuitem', { name: /One-page report/ }).click()]);
+  await page.getByRole('menuitem', { name: /Report \(PDF\)/ }).click();
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
+  expect(csv.suggestedFilename()).toMatch(/\.csv$/);
+  const text = (await import('node:fs')).readFileSync(await csv.path(), 'utf8').split('\n');
+  const cols = text[0].split(','), row1 = text[1].split(',');
+  expect(Number(row1[cols.indexOf('throw_distance_m')])).toBeGreaterThan(0);
+
+  // multi-page report: every sheet prints as exactly one A4 page
+  const [rep] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await rep.waitForLoadState();
-  await expect(rep.locator('h1')).toBeVisible();
+  await expect(rep.locator('h1').first()).toBeVisible();
+  const sheets = await rep.locator('.sheet').count();
+  expect(sheets).toBeGreaterThanOrEqual(5); // summary, views, 2 photometric, schedule, lenses, lens views...
+  await expect(rep.locator('table.scale')).toHaveCount(2);
   if (test.info().project.name === 'chromium') {
     const pdf = await rep.pdf({ preferCSSPageSize: true });
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-    expect(pages).toBe(1);
+    expect(pages).toBe(sheets);
   }
 
   // refresh: the project is restored and listed in Recent

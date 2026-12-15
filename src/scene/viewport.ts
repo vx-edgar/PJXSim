@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
-import type { Vec3 } from '../model/types';
+import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
@@ -125,6 +125,37 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
   }
 
+  // Current camera as a savable preset (perspective or one of the flat views).
+  function currentView(): Omit<SavedView, 'id' | 'name' | 'mode'> | null {
+    const v = view.value;
+    if (typeof v === 'object') return null;
+    const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom };
+  }
+  function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
+    setView(s.kind);
+    const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    cam.position.fromArray(s.position); cam.up.fromArray(s.up); orbit.target.fromArray(s.target);
+    cam.zoom = s.zoom; cam.lookAt(orbit.target); cam.updateProjectionMatrix(); orbit.update();
+  }
+  // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900): string {
+    const before = { view: view.value, cv: currentView() };
+    sync.setModeOverride(s.mode);
+    if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
+    renderer.setSize(w, h, false);
+    persp.aspect = w / h; persp.updateProjectionMatrix();
+    const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
+    if ('lens' in s) updateFixedCamera(); // the lens view keeps the projector's own aspect: pass w / h to match
+    sync.beforeRender(renderer, eye());
+    renderer.render(scene, camera);
+    const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+    sync.setModeOverride(null);
+    if (before.cv) applyView(before.cv); else setView(before.view);
+    resize();
+    return url;
+  }
+
   function screenshot(): string {
     render();
     return renderer.domElement.toDataURL('image/png');
@@ -140,7 +171,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, showGrid, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, showGrid, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

@@ -28,7 +28,7 @@ export const createSeat = (fields: Partial<Seat> = {}): Seat => ({ id: newId('se
 export function emptyProject(): Project {
   const layer = createLayer('Option A');
   return {
-    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [], nodes: [], effectors: [], instances: [],
+    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [], nodes: [], effectors: [], instances: [], views: [],
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
