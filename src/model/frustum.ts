@@ -1,0 +1,42 @@
+// Throw ratio + lens shift -> frustum. Throw ratio = throw distance / image width.
+// Lens shift is a % of image width (H) or height (V), measured from the lens axis.
+import type { Projector, Vec3 } from './types';
+import { aspect, basis, toLocal, type Basis } from './projector';
+import { add, scale } from '../core/vec';
+
+type Optics = Pick<Projector, 'throwRatio' | 'shiftH' | 'shiftV' | 'resX' | 'resY'>;
+export interface Frustum { left: number; right: number; bottom: number; top: number; width: number; height: number; }
+
+// Image window at 1 m along the lens axis, in projector space.
+export function frustumAtUnit(p: Optics): Frustum {
+  const w = 1 / p.throwRatio, h = w / aspect(p);
+  const cx = (p.shiftH / 100) * w, cy = (p.shiftV / 100) * h;
+  return { left: cx - w / 2, right: cx + w / 2, bottom: cy - h / 2, top: cy + h / 2, width: w, height: h };
+}
+
+export function imageSizeAt(p: Optics, distance: number) {
+  const f = frustumAtUnit(p);
+  return { width: f.width * distance, height: f.height * distance };
+}
+
+// Normalised image coords (0..1) of a world point when it is inside the beam, else null.
+export function projectPoint(p: Projector, point: Vec3, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)) {
+  const l = toLocal(p, point, b);
+  if (l.z <= 0) return null;
+  const x = l.x / l.z, y = l.y / l.z;
+  if (x < f.left || x > f.right || y < f.bottom || y > f.top) return null;
+  return { u: (x - f.left) / f.width, v: (y - f.bottom) / f.height, local: l };
+}
+
+// World direction of the ray through image coords (u, v); (0.5, 0.5) is the image centre.
+export function rayDirection(p: Projector, u = 0.5, v = 0.5, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)): Vec3 {
+  const x = f.left + u * f.width, y = f.bottom + v * f.height;
+  const d = add(add(b.forward, scale(b.right, x)), scale(b.up, y));
+  return scale(d, 1 / Math.hypot(...d));
+}
+
+// The four image corners at depth `distance`, in world space.
+export function cornersAt(p: Projector, distance: number, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)): Vec3[] {
+  return [[f.left, f.bottom], [f.right, f.bottom], [f.right, f.top], [f.left, f.top]].map(([x, y]) =>
+    add(p.position, scale(add(add(b.forward, scale(b.right, x)), scale(b.up, y)), distance)));
+}
