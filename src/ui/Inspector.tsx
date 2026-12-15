@@ -150,7 +150,7 @@ function EffectorFields({ e }: { e: Effector }) {
       <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
     </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
-    {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; T moves the whole effector with its sources.</p>}
+    {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <div class="actions"><button class="btn primary" onClick={() => app.actions.bake(e.id)}>Bake into a group</button></div>
@@ -462,7 +462,7 @@ function MeasureFields({ m }: { m: Measurement }) {
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
       <Num label="Text size" unit="m" value={m.fontSize ?? 0.12} min={0.02} digits={2} onCommit={(v) => set('Text size', (x) => { x.fontSize = v; })} />
-      <p class="muted small">Measure tool: press M, click two points. Move the whole measurement with the handles (T).</p></Group>
+      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
     <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
     <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
@@ -477,7 +477,7 @@ function ProjectSettings() {
       <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
       <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain and ambient light are not included.</p>
-      <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (T move, R rotate); press Delete to remove it. Fly with W A S D.</p>
+      <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (M move, R rotate); press Delete to remove it. Fly with W A S D.</p>
     </Group>
   );
 }

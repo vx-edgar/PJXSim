@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshPreset, count, viewportCentre } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 test('first launch shows the start screen', async ({ page }) => {
   await page.goto('/');
@@ -39,8 +39,7 @@ for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
   test(`import ${f} from the Add menu`, async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Empty project' }).click();
-    await page.getByRole('button', { name: 'Add' }).click();
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /3D model/ }).click()]);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
     await chooser.setFiles(`tests/fixtures/${f}`);
     await expect(page.locator('.toast').filter({ hasText: `Imported ${f}` })).toBeVisible();
     expect(await count(page, 'Surfaces')).toBeGreaterThan(0);
@@ -50,8 +49,7 @@ for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
 test('a broken SketchUp file explains what to do', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await page.getByRole('button', { name: 'Add' }).click();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /3D model/ }).click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
   await chooser.setFiles('tests/fixtures/corrupt.skp');
   await expect(page.locator('.toast').filter({ hasText: 'COLLADA' })).toBeVisible();
 });

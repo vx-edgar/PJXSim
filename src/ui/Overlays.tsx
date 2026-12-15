@@ -76,7 +76,7 @@ export function Toasts() {
 }
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'T', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
+  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
 
 const SNAP_NAME = { vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
 function MeasureOptions() {
@@ -109,7 +109,7 @@ export function ToolBar() {
           title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
       </div>
       <div class="seg" role="group" aria-label="Snapping">
-        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap</button>
+        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
         <input class="field tiny" type="number" step="0.05" min="0.01" aria-label="Snap distance in metres" value={snap.move} onChange={(e) => setSnap((s) => { s.move = Math.max(0.01, +e.currentTarget.value || 0.1); })} /><span class="unit">m</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>

@@ -16,3 +16,5 @@ export async function viewportCentre(page: Page) {
   const b = (await page.locator('.viewport canvas').boundingBox())!;
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 }
+// A button of the tool strip under the title bar.
+export const toolBtn = (page: Page, name: string) => page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true });

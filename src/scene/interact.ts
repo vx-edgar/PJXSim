@@ -1,4 +1,4 @@
-// Mouse and keyboard in the 3D view: click to select, handles move / rotate (T / R), WASD to fly, G grid,
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate (M / R), V select only, T measure, P anchor point, N snap, WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
@@ -132,10 +132,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   let down: { x: number; y: number; id?: string } | null = null;
 
   // ---- image bounds: hover an edge or corner of a selected projector's image and drag to zoom ----
-  let edgeHover: { id: string; side: number; corner: boolean } | null = null, edgeDrag: { id: string; side: number; corner: boolean } | null = null;
-  function findEdge(e: PointerEvent) {
+  // depth set: grabbed on the beam's rectangle in the air (where the centre ray lands), dragged in that plane
+  type EdgeGrab = { id: string; side: number; corner: boolean; depth?: number };
+  let edgeHover: EdgeGrab | null = null, edgeDrag: EdgeGrab | null = null;
+  function findEdge(e: PointerEvent): EdgeGrab | null {
     const cursor: [number, number] = [e.clientX, e.clientY];
     for (const id of store.selection.value) {
+      const fr = vp.sync.frameOf(id);
+      if (fr) { // the beam's rectangle: corners first, then sides (0 bottom, 1 right, 2 top, 3 left)
+        const sc = fr.corners.map((c) => screenOf(c));
+        if (sc.some((c) => Math.hypot(c[0] - cursor[0], c[1] - cursor[1]) < 12)) return { id, side: 0, corner: true, depth: fr.depth };
+        for (let side = 0; side < 4; side++) {
+          const a = fr.corners[side], b = fr.corners[(side + 1) % 4];
+          if (nearestOnSegments([[{ screen: sc[side], world: a }, { screen: sc[(side + 1) % 4], world: b }]], cursor, 7)) return { id, side, corner: false, depth: fr.depth };
+        }
+      }
       const segs = vp.sync.outlineOf(id);
       if (!segs.length) continue;
       let best: { side: number; d: number } | null = null;
@@ -160,12 +171,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
   function dragEdge(e: PointerEvent) {
     const d = edgeDrag!, p = store.project.value.projectors.find((x) => x.id === d.id), c = vp.sync.centreOf(d.id);
-    if (!p || !c) return;
+    if (!p || (!c && d.depth == null)) return;
     // the cursor where it meets a surface (else the plane square to the lens axis through the image centre),
     // seen from the lens: x, y at 1 m, the frustum's own units
     const b = basis(p), f = frustumAtUnit(p);
-    const n = new THREE.Vector3(...b.forward), z0 = new THREE.Vector3(...c.point).sub(new THREE.Vector3(...p.position)).dot(n);
-    const onSurface = surfaceHit(e)?.point;
+    const n = new THREE.Vector3(...b.forward), z0 = d.depth ?? new THREE.Vector3(...c!.point).sub(new THREE.Vector3(...p.position)).dot(n);
+    const onSurface = d.depth == null ? surfaceHit(e)?.point : undefined;
     const hit = onSurface ? new THREE.Vector3(...onSurface)
       : ray(e).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, new THREE.Vector3(...p.position).addScaledVector(n, z0)), new THREE.Vector3());
     if (!hit) return;
@@ -332,12 +343,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
-    else if (k === 't') { tool.value = 'move'; reHandles(); }
+    else if (k === 'm') { tool.value = 'move'; reHandles(); }
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
     else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
-    else if (k === 'q') { tool.value = 'select'; reHandles(); }
-    else if (k === 'm') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
+    else if (k === 'v') { tool.value = 'select'; reHandles(); }
+    else if (k === 't') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
+    else if (k === 'n') store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' });
     else if (k === 'f') actions.frameSelection();
     else if (k === 'h') actions.toggleEnabled();
   });

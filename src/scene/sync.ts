@@ -13,7 +13,7 @@ import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeat
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shader';
 import { createPatternTextures } from '../analysis/patterns';
-import { rayDirection } from '../model/frustum';
+import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { dot } from '../core/vec';
 
@@ -33,6 +33,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   const gizmos = new Map<string, THREE.Group>();
   const seats = new Map<string, THREE.Group>();
   const measures = new Map<string, { g: THREE.Group; key: string }>();
+  const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
@@ -185,7 +186,8 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
         reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id));
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x));
+      frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(x, key, sel.has(x.id));
     }
@@ -290,7 +292,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   syncAll(store.project.value);
 
   return {
-    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
+    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;

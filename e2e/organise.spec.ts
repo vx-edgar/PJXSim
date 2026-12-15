@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, count, viewportCentre } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -183,13 +183,11 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await page.getByRole('button', { name: 'Project', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Defaults…' }).click();
+  await toolBtn(page, 'Defaults').click();
   const move = page.getByLabel('Default move snap in metres');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('button', { name: 'Project', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'New or recent…' }).click();
+  await toolBtn(page, 'New').click();
   await page.getByRole('button', { name: 'Empty project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);
 });
@@ -223,8 +221,8 @@ test('component, instances, make master, unlink several', async ({ page }) => {
 
 test('blank anchor, drag an element onto it, and turn about a moved anchor point', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('button', { name: 'Add' }).click();
-  await page.getByRole('menuitem', { name: 'Blank anchor' }).click();
+  await page.evaluate(() => (window as any).__pjx.app.actions.select([]));
+  await toolBtn(page, 'Anchor').click();
   await expect(page.locator('.outliner')).toContainText('Anchor 1');
   await row(page, 'Screen wall').locator('.row-main').click();
   await row(page, 'Screen wall').dragTo(row(page, 'Anchor 1'));
@@ -307,7 +305,7 @@ test('scene list: effectors are folders, rows reorder and go into folders, Shift
 test('measurement: lands in a Measurements folder, has handles, a note and a text override; snaps with an indicator', async ({ page }) => {
   await freshPreset(page);
   const b = (await page.locator('.viewport canvas').boundingBox())!;
-  await page.keyboard.press('m');
+  await page.keyboard.press('t');
   await expect(page.getByRole('group', { name: 'Measure snapping' })).toBeVisible();
   await page.getByRole('radio', { name: 'X', exact: true }).click();
   await page.mouse.move(b.x + b.width / 2 - 60, b.y + b.height / 2);
@@ -329,7 +327,7 @@ test('measurement: lands in a Measurements folder, has handles, a note and a tex
   p = await P(page);
   expect(p.measurements[0].note).toBe('Stage left');
   await expect(page.locator('.outliner')).toContainText('Wall gap');
-  await page.keyboard.press('t');
+  await page.keyboard.press('m');
   expect(await page.evaluate(() => !!(window as any).__pjx.handles.object)).toBe(true);
 });
 
@@ -381,4 +379,42 @@ test('projector: lock the aim to the image centre, custom lens with suggestions,
   await page.mouse.up();
   const after = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio;
   expect(after).toBeLessThan(before);
+});
+
+test('beam rectangle in the air: drag its corner to zoom; a library lens stops at its limit and turns orange', async ({ page }) => {
+  await freshPreset(page);
+  // aim PJ 1 away from every surface: its beam ends in the air
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Aim', (d: any) => { const x = d.projectors.find((y: any) => y.name === 'PJ 1'); x.pan = Math.PI; x.tilt = 0.6; }); });
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const corner = () => page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1');
+    const fr = app.vp.sync.frameOf(x.id), r = app.vp.renderer.domElement.getBoundingClientRect();
+    const scr = (w: number[]) => { const v = new THREE.Vector3(...w).project(app.vp.camera); return [((v.x + 1) / 2) * r.width + r.left, ((1 - v.y) / 2) * r.height + r.top]; };
+    const k = fr.corners.map(scr), mid = [(k[0][0] + k[2][0]) / 2, (k[0][1] + k[2][1]) / 2];
+    return { x: k[2][0], y: k[2][1], ox: k[2][0] - mid[0], oy: k[2][1] - mid[1] };
+  });
+  // look at the beam from behind its projector so its whole rectangle is on screen
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    const x = app.store.project.value.projectors.find((y: any) => y.name === 'PJ 1');
+    const c = app.vp.sync.frameOf(x.id).corners, t = [0, 1, 2].map((i) => c.reduce((s: number, v: number[]) => s + v[i], 0) / 4);
+    const pos = [0, 1, 2].map((i) => x.position[i] + (x.position[i] - t[i]) * 0.8 + (i === 1 ? 1 : 0));
+    app.vp.applyView({ kind: 'persp', position: pos, target: t, up: [0, 1, 0], zoom: 1 });
+  });
+  await page.waitForTimeout(300);
+  const k = await corner();
+  const throwOf = async () => (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio;
+  const t0 = await throwOf();
+  await page.mouse.move(k.x, k.y);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('nwse-resize');
+  await page.mouse.down();
+  await page.mouse.move(k.x + k.ox * 0.5, k.y + k.oy * 0.5, { steps: 4 }); // 50 % bigger image
+  await page.mouse.up();
+  const t1 = await throwOf();
+  expect(t1).toBeLessThan(t0);
+  const p = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1');
+  expect(t1).toBeGreaterThanOrEqual(p.limits.throwMin - 1e-9); // a library lens never goes past its range
+  const colour = await page.evaluate(() => { const { app } = (window as any).__pjx; let c = ''; app.vp.scene.traverse((o: any) => { if (o.isLineSegments && o.parent?.userData?.body && o.material.color.getHexString() === 'ff9f43') c = 'orange'; }); return c; });
+  if (t1 <= p.limits.throwMin + 1e-6) expect(colour).toBe('orange');
 });

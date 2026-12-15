@@ -22,12 +22,12 @@ export function createProjectorGizmo(p: Projector) {
   return onHelperLayer(group) as THREE.Group;
 }
 
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean) {
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false) {
   const { body, lines, box } = g.userData;
   body.position.fromArray(p.position);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   box.material.color.set(p.color);
-  lines.material.color.set(selected ? '#ffffff' : p.color);
+  lines.material.color.set(selected ? (atLimit ? '#ff9f43' : '#ffffff') : p.color); // orange: a library lens at its zoom limit
   const c = cornersAt(p, throwDistance), pts: number[] = [];
   for (let i = 0; i < 4; i++) pts.push(...p.position, ...c[i], ...c[i], ...c[(i + 1) % 4]);
   lines.geometry.attributes.position.array.set(pts);
@@ -80,6 +80,23 @@ export function createMeasureGizmo(m: Measurement) {
   const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size);
   tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + size * 1.5, (m.a[2] + m.b[2]) / 2);
   g.add(line, tag);
+  // 3D arrowheads at both ends, tips on the points, and a fat invisible rod so the line is easy to click
+  const A = new THREE.Vector3(...m.a), Bv = new THREE.Vector3(...m.b), len = A.distanceTo(Bv);
+  if (len > 1e-6) {
+    const dir = Bv.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0);
+    const head = Math.min(size * 1.6, len / 3), mat = new THREE.MeshBasicMaterial({ color: 0xffd166, depthTest: false });
+    for (const [tip, d] of [[A, dir.clone().negate()], [Bv, dir]] as const) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(head * 0.35, head, 16), mat);
+      cone.quaternion.setFromUnitVectors(up, d);
+      cone.position.copy(tip).addScaledVector(d, -head / 2);
+      cone.renderOrder = 9;
+      g.add(cone);
+    }
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.5, size * 0.5, len, 6), new THREE.MeshBasicMaterial({ visible: false }));
+    rod.quaternion.setFromUnitVectors(up, dir);
+    rod.position.copy(A).add(Bv).multiplyScalar(0.5);
+    g.add(rod);
+  }
   g.userData.pickId = m.id;
   return onHelperLayer(g) as THREE.Group;
 }

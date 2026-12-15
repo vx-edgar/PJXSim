@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshPreset, viewportCentre } from './helpers';
+import { freshPreset, viewportCentre, toolBtn } from './helpers';
 
 const cam = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const { app } = (window as any).__pjx;
@@ -83,8 +83,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const back = await cam(page);
   back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
   // seat
-  await page.getByRole('button', { name: 'Add' }).click();
-  await page.getByRole('menuitem', { name: 'Seat' }).click();
+  await toolBtn(page, 'Seat').click();
   await page.getByRole('button', { name: 'From seat' }).click();
   await page.getByRole('menuitem').first().click();
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
@@ -112,8 +111,7 @@ test('a big imported model is framed whole', async ({ page }) => {
   // 150 000 mm = a 150 m building, much bigger than the default view
   const s = 150000, h = 40000, v = [[0, 0, 0], [s, 0, 0], [s, h, 0], [0, h, 0], [0, 0, s], [s, 0, s], [s, h, s], [0, h, s]];
   const obj = v.map((p) => `v ${p.join(' ')}`).join('\n') + '\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\nf 1 4 8 5\nf 2 3 7 6\n';
-  await page.getByRole('button', { name: 'Add' }).click();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: /3D model/ }).click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
   await chooser.setFiles({ name: 'building.obj', mimeType: 'text/plain', buffer: Buffer.from(obj) });
   await expect(page.locator('.toast').filter({ hasText: 'Imported building.obj' })).toBeVisible();
   await page.waitForTimeout(300);
