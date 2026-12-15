@@ -21,6 +21,13 @@ export const IconGroup = I('M2 4h5l1 1.5h6V13H2z');
 export const IconRepeat = I('M2 4h3v8H2zM6.5 4h3v8h-3zM11 4h3v8h-3z');
 export const IconComponent = I('M8 1.5 14.5 8 8 14.5 1.5 8z M8 5 11 8 8 11 5 8z');
 export const IconInstance = I('M8 1.5 14.5 8 8 14.5 1.5 8z');
+export const IconCube = I('M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8zM2 4.8 8 8l6-3.2M8 8v6.5');
+export const IconCircleArray = I('M8 2a1.3 1.3 0 1 0 0 .01M13.2 11a1.3 1.3 0 1 0 0 .01M2.8 11a1.3 1.3 0 1 0 0 .01M4.5 5.5A5 5 0 0 1 11.5 5.5M12.6 8.6l-1.3 3.4M3.4 8.6l1.3 3.4');
+export const IconMirror = I('M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z');
+export const IconReport = I('M4 1.5h5.5L12.5 4.5V14.5h-8.5zM9 1.5v3.5h3.5M6.5 8.5h4M6.5 11h4');
+export const IconSave = I('M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4');
+export const IconOpen = I('M2 4h4.5l1 1.5H14V13H2zM2 7.5h12');
+export const IconBook = I('M2.5 3h4.5a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4.5v10H9a1 1 0 0 0-1 .8 1 1 0 0 0-1-.8H2.5zM8 3.5v10.3');
 export const IconFrame = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3');
 // Projector: a body with a beam opening out of the lens. The beam takes the projector's colour.
 export function Beam({ color }: { color: string }) {

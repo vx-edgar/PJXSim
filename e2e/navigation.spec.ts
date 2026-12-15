@@ -181,3 +181,31 @@ test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplica
   expect(q.projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
   expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6);
 });
+
+test('layout: tool groups, resizable panes, floating library with surface sets', async ({ page }) => {
+  await freshPreset(page);
+  const tools = page.getByRole('navigation', { name: 'Tools' });
+  for (const g of ['File', 'Add', 'Organise', 'Copies']) await expect(tools.getByRole('group', { name: g })).toBeVisible();
+  // left pane widens by dragging its edge
+  const left = page.locator('aside.left');
+  const w0 = (await left.boundingBox())!.width;
+  const s = (await page.getByRole('separator', { name: 'Resize the left pane' }).boundingBox())!;
+  await page.mouse.move(s.x + s.width / 2, s.y + 200); await page.mouse.down();
+  await page.mouse.move(s.x + 80, s.y + 200, { steps: 5 }); await page.mouse.up();
+  expect((await left.boundingBox())!.width).toBeGreaterThan(w0 + 60);
+  // library floats over the view, collapses, closes and comes back from the tool strip
+  const lib = page.getByRole('region', { name: 'Library' });
+  await expect(lib).toBeVisible();
+  await page.getByRole('button', { name: 'Collapse library' }).click();
+  await expect(lib).toBeHidden();
+  await page.getByRole('button', { name: 'Expand library' }).click();
+  await page.getByRole('tab', { name: 'Surfaces' }).click();
+  await lib.getByRole('button', { name: /Dome/ }).last().click();
+  const p = await page.evaluate(() => (window as any).__pjx.app.store.project.value);
+  const anchor = p.nodes.find((n: any) => n.name === 'Dome');
+  expect(p.surfaces.some((x: any) => x.parentId === anchor.id)).toBe(true);
+  await page.getByRole('button', { name: 'Close library' }).click();
+  await expect(lib).toBeHidden();
+  await tools.getByRole('button', { name: 'Library' }).click();
+  await expect(lib).toBeVisible();
+});

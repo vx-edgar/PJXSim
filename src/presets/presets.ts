@@ -11,6 +11,7 @@ export const PRESET_DIMS: Record<PresetKind, Record<string, number>> = {
   building: { width: 20, depth: 12, height: 10 },
 };
 
+export const PRESET_NAMES: Record<PresetKind, string> = { flat: 'Flat wall', curved: 'Curved screen', dome: 'Dome', room: 'Room', building: 'Building' };
 export function buildPreset(kind: PresetKind, d: Record<string, number>): Surface[] {
   switch (kind) {
     case 'flat': return [createSurface('wall', { name: 'Screen wall', params: { width: d.width, height: d.height } })];

@@ -183,12 +183,12 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Defaults…' }).click();
   const move = page.getByLabel('Default move snap in metres');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   await page.getByRole('menuitem', { name: 'New or recent…' }).click();
   await page.getByRole('button', { name: 'Empty project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);

@@ -20,7 +20,7 @@ export const FLAT_VIEWS: Record<FlatView, { dir: [number, number, number]; up: [
 };
 
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }) // ask for the fast GPU on two-GPU machines;
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1a1a1a');

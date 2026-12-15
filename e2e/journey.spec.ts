@@ -37,11 +37,11 @@ test('full journey', async ({ page, context }) => {
   expect(await count(page, 'Projectors')).toBe(2);
 
   // save file, reopen it, same project
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: /Save file/ }).click()]);
   const saved = await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8');
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('menuitem', { name: 'Open file…' }).click()]);
   await chooser.setFiles({ name: 'p.pjx.json', mimeType: 'application/json', buffer: Buffer.from(saved) });
   await expect(page.locator('.toast').filter({ hasText: 'Opened' })).toBeVisible();
@@ -56,7 +56,7 @@ test('full journey', async ({ page, context }) => {
   expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.views)).map((v: any) => [v.name, v.mode])).toEqual([['Stage left', 'brightness']]);
 
   // full CSV: every projector parameter plus measurements at the image centre
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   await page.getByRole('menuitem', { name: /Report \(PDF\)/ }).click();
   const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
   expect(csv.suggestedFilename()).toMatch(/\.csv$/);
@@ -81,7 +81,7 @@ test('full journey', async ({ page, context }) => {
   await page.waitForTimeout(1200);
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
-  await page.getByRole('button', { name: 'Project' }).click();
+  await page.getByRole('button', { name: 'Project', exact: true }).click();
   await page.getByRole('menuitem', { name: 'New or recent…' }).click();
   await expect(page.locator('.recent')).toContainText('Flat wall');
 

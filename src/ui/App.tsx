@@ -1,9 +1,10 @@
 import { SymmetryPicker } from './SymmetryPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app';
-import { TopBar } from './TopBar';
+import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
-import { Library, ModelEditor } from './Library';
+import { FloatingLibrary, ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { ViewBar } from './ViewBar';
@@ -22,8 +23,27 @@ function SprinklePanel({ panel }: { panel: { id: string; title: string; render: 
   return <section class="panel sprinkle" aria-label={panel.title}><h3>{panel.title}</h3><div ref={ref} class="sprinkle-body" /></section>;
 }
 
+// Side panes are resizable by dragging their inner edge; widths are remembered in this browser.
+const paneWidths = signal<{ left: number; right: number }>({ left: 264, right: 300, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
+function Splitter({ side }: { side: 'left' | 'right' }) {
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    const sx = e.clientX, start = paneWidths.value[side];
+    const move = (m: PointerEvent) => {
+      const w = Math.min(Math.max(180, start + (side === 'left' ? 1 : -1) * (m.clientX - sx)), Math.max(240, window.innerWidth / 2 - 200));
+      paneWidths.value = { ...paneWidths.value, [side]: Math.round(w) };
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    e.preventDefault();
+  };
+  return <div class={`splitter ${side}`} role="separator" aria-orientation="vertical" aria-label={`Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
+    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: side === 'left' ? 264 : 300 }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />;
+}
+
 export function App({ viewportHost }: { viewportHost: HTMLElement }) {
-  const slot = useRef<HTMLDivElement>(null);
+  const slot = useRef<HTMLDivElement>(null), appEl = useRef<HTMLDivElement>(null);
+  const widths = paneWidths.value;
   const [dropping, setDropping] = useState(false);
   useEffect(() => { slot.current!.appendChild(viewportHost); }, []);
 
@@ -47,13 +67,14 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
 
   const o = overlay.value;
   return (
-    <div class="app">
+    <div class="app" ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px` }}>
       <TopBar />
-      <aside class="left"><Outliner /><Library /></aside>
+      <ActionBar />
+      <aside class="left"><Outliner /></aside>
       <main class="centre">
+        <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /></div>
-        <Legend />
+        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /></div>
         <ToolBar />
       </main>
       <aside class="right">

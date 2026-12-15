@@ -26,10 +26,10 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
   };
   return <>
     <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })} />
-    <div class="actions wrap">
-      <button class="btn" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag anchor point <kbd>P</kbd></button>
+    <div class="actions">
+      <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" onClick={centre}>To centre</button>
-      <button class="btn ghost" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
+      <button class="btn" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
     </div>
   </>;
 }
@@ -170,7 +170,7 @@ function SelectionActions({ ids }: { ids: string[] }) {
     <Group title="Selection">
       <div class="actions wrap">
         <button class="btn" onClick={() => actions.addNode('group')}>Group <kbd>⌘G</kbd></button>
-        <button class="btn" onClick={() => actions.addNode('anchor')}>Hang from a new anchor</button>
+        <button class="btn" onClick={() => actions.addNode('anchor')}>New anchor</button>
         <button class="btn" onClick={() => actions.toggleEnabled(ids)}>Switch on / off <kbd>H</kbd></button>
         <button class="btn" onClick={() => actions.makeComponent()}>Make component</button>
         {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
@@ -221,16 +221,17 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
       {value && <>
         {grid && <div class="xyz">
           <Num label="Cells across" digits={0} min={1} value={o.cellsX} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
-          <Num label="Cells down (0 = square)" digits={0} min={0} value={o.cellsY ?? 0} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
+          <Num label="Cells down" digits={0} min={0} value={o.cellsY ?? 0} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
           {value === 'grid' && <Num label="Line width" unit="px" digits={0} min={1} value={o.lineWidth} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
         </div>}
         {grid && <div class="xyz">
           <label class="f"><span>Lines</span><input type="color" class="swatch" value={o.line} onChange={(e) => set('Pattern colour', { line: e.currentTarget.value })} /></label>
           <label class="f"><span>Background</span><input type="color" class="swatch" value={o.background ?? '#202020'} onChange={(e) => set('Pattern colour', { background: e.currentTarget.value })} /></label>
-          {value === 'grid' && <div class="f"><span>Marks</span>
-            <label class="check"><input type="checkbox" checked={o.circle} onChange={(e) => set('Pattern circle', { circle: e.currentTarget.checked })} /> Circle</label>
-            <label class="check"><input type="checkbox" checked={o.cross} onChange={(e) => set('Pattern cross', { cross: e.currentTarget.checked })} /> Centre cross</label></div>}
         </div>}
+        {grid && <p class="muted small">Cells down 0 keeps the cells square.</p>}
+        {value === 'grid' && <div class="marks">
+          <label class="check"><input type="checkbox" checked={o.circle} onChange={(e) => set('Pattern circle', { circle: e.currentTarget.checked })} /> Circle</label>
+          <label class="check"><input type="checkbox" checked={o.cross} onChange={(e) => set('Pattern cross', { cross: e.currentTarget.checked })} /> Centre cross</label></div>}
         <label class="check"><input type="checkbox" checked={o.showId} onChange={(e) => set('Projector ID', { showId: e.currentTarget.checked })} /> Show projector ID</label>
         {o.showId && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
         <label class="check"><input type="checkbox" checked={o.showLogo} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
@@ -351,8 +352,8 @@ function ProjectorFields({ p }: { p: Projector }) {
       {p.aimLock ? <>
         <Vec label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
         <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
-        <button class="btn" onClick={() => edit<Projector>(p.id, 'Unlock aim', (x) => { delete x.aimLock; })}>Unlock aim</button>
-      </> : <button class="btn" disabled={!hit} onClick={() => edit<Projector>(p.id, 'Lock aim', (x) => { x.aimLock = hit!.point; })}>Lock aim to this point</button>}
+        <div class="actions"><button class="btn" onClick={() => edit<Projector>(p.id, 'Unlock aim', (x) => { delete x.aimLock; })}>Unlock aim</button></div>
+      </> : <div class="actions"><button class="btn" disabled={!hit} onClick={() => edit<Projector>(p.id, 'Lock aim', (x) => { x.aimLock = hit!.point; })}>Lock aim to this point</button></div>}
     </Group>
     <Group title="Light">
       <div class="xyz">

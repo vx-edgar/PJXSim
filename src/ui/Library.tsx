@@ -1,4 +1,5 @@
-// Projector library: built-in models (Panasonic first) and the user's own, kept in this browser.
+// Library, in a floating panel over the view: projectors (built-in, Panasonic first, and the user's own, kept in
+// this browser) and ready-made surfaces (single shapes and whole wall / screen / dome sets).
 import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app';
@@ -7,7 +8,60 @@ import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
-import { IconPlus } from './icons';
+import { IconPlus, IconChevron, SurfaceGlyph } from './icons';
+import type { SurfaceKind } from '../model/types';
+import { PRESET_NAMES, type PresetKind } from '../presets/presets';
+
+const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
+  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
+const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls and a floor'], ['building', 'A block seen from outside']];
+
+// Floating, movable and collapsible; position and state are remembered in this browser.
+export const libraryOpen = signal(localStorage.getItem('pjx:libOpen') !== 'no');
+export function FloatingLibrary() {
+  const saved = JSON.parse(localStorage.getItem('pjx:libPos') ?? 'null') as { x: number; y: number; w: number; h: number } | null;
+  const [pos, setPos] = useState(saved ?? { x: 12, y: 12, w: 290, h: 420 });
+  const [folded, setFolded] = useState(localStorage.getItem('pjx:libFolded') === 'yes');
+  if (!libraryOpen.value) return null;
+  const keep = (v: typeof pos) => { setPos(v); localStorage.setItem('pjx:libPos', JSON.stringify(v)); };
+  const grab = (e: PointerEvent, mode: 'move' | 'size') => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest('button') && mode === 'move') return;
+    const sx = e.clientX, sy = e.clientY, start = pos, host = (e.currentTarget as HTMLElement).closest('.viewport-wrap')!.getBoundingClientRect();
+    const move = (m: PointerEvent) => {
+      const dx = m.clientX - sx, dy = m.clientY - sy;
+      keep(mode === 'move'
+        ? { ...start, x: Math.min(Math.max(0, start.x + dx), host.width - 80), y: Math.min(Math.max(0, start.y + dy), host.height - 32) }
+        : { ...start, w: Math.max(220, start.w + dx), h: Math.max(200, start.h + dy) });
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    e.preventDefault();
+  };
+  const fold = () => { setFolded(!folded); localStorage.setItem('pjx:libFolded', folded ? 'no' : 'yes'); };
+  return (
+    <div class={folded ? 'float-panel folded' : 'float-panel'} style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: `${pos.w}px`, height: folded ? undefined : `${pos.h}px` }}>
+      <div class="float-head" onPointerDown={(e) => grab(e, 'move')} title="Drag to move">
+        <b>Library</b>
+        <span class="spacer" />
+        <button class="btn icon ghost" aria-expanded={!folded} aria-label={folded ? 'Expand library' : 'Collapse library'} onClick={fold}><span style={{ display: 'inline-flex', transform: folded ? 'rotate(-90deg)' : '' }}><IconChevron size={14} /></span></button>
+        <button class="btn icon ghost" aria-label="Close library" title="Close (open it again from the toolbar)" onClick={() => { libraryOpen.value = false; localStorage.setItem('pjx:libOpen', 'no'); }}>×</button>
+      </div>
+      {!folded && <><Library /><div class="float-size" onPointerDown={(e) => grab(e, 'size')} title="Drag to resize" /></>}
+    </div>
+  );
+}
+
+function SurfaceList() {
+  return <div class="scroll surface-lib">
+    <h4>Shapes</h4>
+    {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" onClick={() => app.actions.addSurface(k)}>
+      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
+    <h4>Ready-made sets</h4>
+    {SETS.map(([k, note]) => <button key={k} class="model-add" onClick={() => app.actions.addPresetSurfaces(k)}>
+      <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}
+    <p class="muted small">Added at 0, 0, 0. Sets come in an anchor so they move as one.</p>
+  </div>;
+}
 
 export const libVersion = signal(0); // bump after the custom list changes
 export const editing = signal<ProjectorModel | null>(null);
@@ -16,20 +70,22 @@ const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` 
 
 export function Library() {
   libVersion.value; // re-render on custom list changes
-  const [tab, setTab] = useState<'all' | 'mine'>('all');
+  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces'>('all');
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
-  const list = searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
+  const list = tab === 'surfaces' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
   const add = (m: ProjectorModel, lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
 
   return (
-    <section class="panel library" aria-label="Projector library">
+    <section class="panel library" aria-label="Library">
       <div class="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Library</button>
+        <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Projectors</button>
         <button role="tab" aria-selected={tab === 'mine'} class={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My projectors</button>
+        <button role="tab" aria-selected={tab === 'surfaces'} class={tab === 'surfaces' ? 'on' : ''} onClick={() => setTab('surfaces')}>Surfaces</button>
       </div>
+      {tab === 'surfaces' ? <SurfaceList /> : <>
       <div class="lib-filters">
-        <input class="field" type="search" placeholder="Search model or lens" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+        <input class="field" type="search" placeholder="Search" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
         {tab === 'all' && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>
           <option value="">All brands</option>{brands().map((b) => <option key={b}>{b}</option>)}</select>}
       </div>
@@ -65,7 +121,7 @@ export function Library() {
             </details>
           </li>
         ))}
-      </ul>
+      </ul></>}
     </section>
   );
 }

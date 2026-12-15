@@ -13,6 +13,7 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
+import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
 let toastId = 0;
@@ -70,6 +71,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       s.position = [0, 0, 0]; // new elements always start at the origin
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
+    },
+    // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
+    addPresetSurfaces(kind: PresetKind) {
+      const ss = buildPreset(kind, PRESET_DIMS[kind]);
+      const n: SceneNode = { id: newId('anc'), name: PRESET_NAMES[kind], type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+      for (const x of ss) { x.parentId = n.id; x.layerId = undefined; }
+      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); });
+      select([n.id]);
     },
     addProjector(model?: ProjectorModel, lensId?: string) {
       const p0 = store.project.value;
