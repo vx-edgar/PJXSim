@@ -1,8 +1,8 @@
 // The API sprinkles get. Sprinkles are plain JS under public/sprinkles/, loaded at runtime (no build).
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
-import type { App as Core } from '../ui/app';
-import { sprinklePanels } from '../ui/app';
+import type { App as Core } from '../ui/app-parts';
+import { sprinklePanels } from '../ui/app-parts';
 import { toast } from '../actions';
 import { allModels, saveCustomModel } from '../library/library';
 import { libVersion } from '../ui/Library';

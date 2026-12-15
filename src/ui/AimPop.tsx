@@ -1,6 +1,6 @@
 // Pop-out from the action ring's "Aim point…": type the point a projector aims at. The aim lock itself is in the ring.
 import { useEffect } from 'preact/hooks';
-import { app } from './app';
+import { app } from './app-parts';
 import { aimPop } from '../scene/interact';
 import { Num } from './fields';
 import { toUp, fromUp } from '../core/axes';

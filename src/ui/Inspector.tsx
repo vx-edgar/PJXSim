@@ -3,7 +3,7 @@ import { measureColor } from '../core/view-prefs';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
-import { app, deg, rad, fmt, overlay } from './app';
+import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';

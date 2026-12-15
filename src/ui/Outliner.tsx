@@ -3,7 +3,7 @@
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
 import { useState } from 'preact/hooks';
-import { app } from './app';
+import { app } from './app-parts';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { sortedChildren, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';

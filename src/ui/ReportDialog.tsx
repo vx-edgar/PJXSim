@@ -1,6 +1,6 @@
 // Choose what goes into the report, then open it (save as PDF from its tab) or download the full CSV.
 import { useState } from 'preact/hooks';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
 import { equipmentCsv } from '../report/csv';
 import { projectorFacts } from '../report/facts';

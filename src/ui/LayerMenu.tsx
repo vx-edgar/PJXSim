@@ -1,6 +1,6 @@
 // Layers are design options: each holds its own projectors over the same scene.
 import { useState } from 'preact/hooks';
-import { app } from './app';
+import { app } from './app-parts';
 import { Menu, MenuItem } from './Menu';
 import { createLayer } from '../model/project';
 import { newId } from '../core/ids';

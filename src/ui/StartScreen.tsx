@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';

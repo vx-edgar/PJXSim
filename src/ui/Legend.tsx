@@ -1,5 +1,5 @@
 // Colour key for the current analysis, with editable range and unit.
-import { app } from './app';
+import { app } from './app-parts';
 import { useEffect, useState } from 'preact/hooks';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { bandShares, type SurfaceStats } from '../analysis/stats';

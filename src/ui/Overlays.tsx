@@ -2,7 +2,7 @@ import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
-import { app } from './app';
+import { app } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { toasts } from '../actions';

@@ -1,5 +1,5 @@
 // Views and analysis modes, over the top of the 3D view.
-import { app } from './app';
+import { app } from './app-parts';
 import { Menu, MenuItem } from './Menu';
 import type { AnalysisMode } from '../model/types';
 import { SCALE_REFS } from '../scene/scale-reference';

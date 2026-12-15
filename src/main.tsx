@@ -12,7 +12,7 @@ import { createActions, toast } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels } from './library/library';
-import { setApp, overlay, app } from './ui/app';
+import { setApp, overlay, app } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';

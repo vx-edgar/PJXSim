@@ -2,7 +2,7 @@
 import { lenFactor, lenDigits, lenLabel } from '../core/length';
 import type { ComponentChildren } from 'preact';
 import { useRef, useLayoutEffect } from 'preact/hooks';
-import { app } from './app';
+import { app } from './app-parts';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
 // While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.

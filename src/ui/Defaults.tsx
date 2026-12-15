@@ -1,5 +1,5 @@
 // Defaults page: what every new project starts with.
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { defaults, resetDefaults } from '../store/defaults';
 import { Group } from './fields';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';

@@ -1,6 +1,6 @@
 // New from preset: pick a target shape and size, optionally let it place projectors.
 import { useMemo, useState } from 'preact/hooks';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { PRESET_DIMS, buildPreset, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
 import { allModels, findModel } from '../library/library';

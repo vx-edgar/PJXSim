@@ -1,4 +1,4 @@
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { IconRedo, IconUndo, IconOpen, IconSave, IconNew, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';

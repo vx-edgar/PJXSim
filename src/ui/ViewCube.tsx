@@ -2,7 +2,7 @@
 // drag it to orbit, and use the buttons under it for the isometric and perspective views.
 import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
-import { app } from './app';
+import { app } from './app-parts';
 import type { FlatView } from '../scene/viewport';
 
 const FACES: [FlatView, string, string][] = [

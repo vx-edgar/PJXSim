@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { listHistory, restore } from '../store/autosave';
 import { toast } from '../actions';
 

@@ -1,7 +1,7 @@
 // Coverage, blend, shadow, brightness and pixel size for the selected surfaces (or all of them).
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
-import { app, fmt } from './app';
+import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';

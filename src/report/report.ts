@@ -1,7 +1,7 @@
 // Projection report: A4 landscape pages in a new tab, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
-import { app } from '../ui/app';
+import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';

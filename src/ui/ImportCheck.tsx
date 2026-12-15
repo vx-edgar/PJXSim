@@ -2,7 +2,7 @@
 import { fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
-import { app } from './app';
+import { app } from './app-parts';
 import { importCheck } from '../actions';
 import { sizeToUp } from '../core/axes';
 import type { Units, Vec3 } from '../model/types';

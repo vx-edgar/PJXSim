@@ -2,7 +2,7 @@
 // this browser) and ready-made surfaces (single shapes and whole wall / screen / dome sets).
 import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 import { searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
 import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';

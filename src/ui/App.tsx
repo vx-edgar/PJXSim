@@ -4,7 +4,7 @@ import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { app, overlay, sprinklePanels } from './app';
+import { app, overlay, sprinklePanels } from './app-parts';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
 import { FloatingLibrary, ModelEditor } from './Library';

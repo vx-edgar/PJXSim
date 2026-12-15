@@ -1,6 +1,6 @@
 // Pick the mirror plane for a symmetry, with a picture of what each choice does.
 import { signal } from '@preact/signals';
-import { app, overlay } from './app';
+import { app, overlay } from './app-parts';
 
 // Set to an effector's id to change its plane; null makes a new symmetry of the selection.
 export const symmetryTarget = signal<string | null>(null);

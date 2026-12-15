@@ -1,7 +1,7 @@
 // The action ring: round buttons around the cursor (right-click in the view, or a click on a projector's "+").
 // The hovered action's name shows in the middle; "More" opens the full right-click menu.
 import { useEffect, useState } from 'preact/hooks';
-import { app } from './app';
+import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
 import type { Projector } from '../model/types';
