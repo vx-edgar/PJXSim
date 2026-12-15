@@ -1,4 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
+import { measureColor } from '../core/view-prefs';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
@@ -508,6 +509,9 @@ function MeasureFields({ m }: { m: Measurement }) {
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
       <Num label="Text size" unit="m" value={m.fontSize ?? 0.12} min={0.02} digits={2} onCommit={(v) => set('Text size', (x) => { x.fontSize = v; })} />
+      <div class="f inline"><span>Colour</span>
+        <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
+        {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
       <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
     <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
     <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />

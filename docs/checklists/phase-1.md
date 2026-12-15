@@ -153,3 +153,6 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.
 - Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
 - Brightness or Pixel size with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.
+- [ ] Select a dimension, open its inspector and change Colour. Only that dimension changes; "Use default" brings it back.
+- [ ] Settings > Dimension colour changes every dimension that has no colour of its own.
+- [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.

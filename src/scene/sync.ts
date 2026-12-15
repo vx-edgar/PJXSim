@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { showBeams } from '../core/view-prefs';
+import { showBeams, measureColor } from '../core/view-prefs';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Project, Projector, Surface, Vec3 } from '../model/types';
@@ -223,7 +223,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
     const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, lengthUnit.value]);
+      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);
@@ -263,7 +263,9 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     selectionBoxes.clear();
     const p = store.project.value;
+    for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     for (const id of store.selection.value) {
+      if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
       const own = [id, ...descendants(p, id).map((d) => d.id)];
       const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
@@ -295,7 +297,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
   syncAll(store.project.value);
 
   return {

@@ -549,3 +549,36 @@ test('layers: add, assign from the list, hide (no light), lock (no click in the 
   await page.locator('.layer-row').filter({ has: page.getByLabel('Layer name') }).getByRole('button', { name: '1' }).click();
   expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
 });
+
+test('a dimension has its own colour, a default in Settings, and shows selection as a thicker line', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.store.commit('m', (p: any) => { p.measurements.push({ id: 'm1', a: [0, 1, 0], b: [2, 1, 0] }); });
+    app.actions.select(['m1']);
+  });
+  const state = () => page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    const g = app.vp.sync.objectFor('m1');
+    const boxes: string[] = [];
+    app.vp.scene.traverse((o: any) => { if (o.type === 'Box3Helper') boxes.push(o.type); });
+    const shaft = g.getObjectByName('measure-shaft');
+    return { boxes: boxes.length, shaft: !!shaft?.visible, colour: '#' + g.children[0].material.color.getHexString() };
+  });
+  await expect.poll(async () => (await state()).boxes).toBe(0);
+  expect((await state()).shaft).toBe(true);
+  // own colour from the inspector
+  await page.getByLabel('Dimension colour', { exact: true }).evaluate((el: HTMLInputElement) => { el.value = '#00ff00'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.measurements[0].color)).toBe('#00ff00');
+  expect((await state()).colour).toBe('#00ff00');
+  // the default follows Settings when the dimension has no colour of its own
+  await page.getByRole('button', { name: 'Use default' }).click();
+  await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
+  await page.getByRole('button', { name: /Settings/ }).first().click();
+  await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
+  // deselected: thin again
+  await page.evaluate(() => { (window as any).__pjx.app.actions.select([]); });
+  await expect.poll(async () => (await state()).shaft).toBe(false);
+  await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
+});

@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams } from '../core/view-prefs';
+import { showBeams, measureColor } from '../core/view-prefs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect } from '@preact/signals';
@@ -155,7 +155,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let dirty = true, lastChange = 0, lastDraw = 0, sharp = false;
   const invalidate = () => { dirty = true; lastChange = performance.now(); };
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; invalidate(); });
   orbit.addEventListener('change', invalidate);
   sync.onRedraw(invalidate);
   for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });

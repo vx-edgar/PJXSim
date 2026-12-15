@@ -19,6 +19,7 @@ export function DefaultsPage() {
           <p class="muted small">Lengths in fields and readouts. Files and sprinkles keep metres.</p>
         </Group>
         <Group title="View">
+          <label class="f inline"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => { defaults.value = { ...d, measureColor: e.currentTarget.value }; }} /></label>
           <label class="check"><input type="checkbox" checked={d.beams} onChange={(e) => { defaults.value = { ...d, beams: e.currentTarget.checked }; }} /> Projector beams (off: only the selected projector's beam)</label>
         </Group>
         <Group title="Snapping">

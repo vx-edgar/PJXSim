@@ -5,7 +5,7 @@ import type { Measurement, Projector, Seat } from '../model/types';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
-import { showBeams } from '../core/view-prefs';
+import { showBeams, measureColor } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
 
 const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
@@ -74,7 +74,7 @@ export function updateSeatGizmo(g: THREE.Group, s: Seat) {
 }
 
 // A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
-export function label(text: string, note = '', size = 0.12) {
+export function label(text: string, note = '', size = 0.12, color = '#ffd166') {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   const big = 'bold 34px system-ui, sans-serif', small = '24px system-ui, sans-serif';
@@ -83,7 +83,7 @@ export function label(text: string, note = '', size = 0.12) {
   c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
   ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffd166'; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
+  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
   if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   const h = size * (c.height / 34); // the main line's letters are `size` tall
@@ -95,17 +95,17 @@ export function label(text: string, note = '', size = 0.12) {
 export function createMeasureGizmo(m: Measurement) {
   const g = new THREE.Group();
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.a), new THREE.Vector3(...m.b)]),
-    new THREE.LineBasicMaterial({ color: 0xffd166, depthTest: false }));
+    new THREE.LineBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false }));
   line.renderOrder = 9;
   const size = m.fontSize ?? 0.12;
-  const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size);
+  const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size, m.color ?? measureColor.value);
   tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + size * 1.5, (m.a[2] + m.b[2]) / 2);
   g.add(line, tag);
   // 3D arrowheads at both ends, tips on the points, and a fat invisible rod so the line is easy to click
   const A = new THREE.Vector3(...m.a), Bv = new THREE.Vector3(...m.b), len = A.distanceTo(Bv);
   if (len > 1e-6) {
     const dir = Bv.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0);
-    const head = Math.min(size * 1.6, len / 3), mat = new THREE.MeshBasicMaterial({ color: 0xffd166, depthTest: false });
+    const head = Math.min(size * 1.6, len / 3), mat = new THREE.MeshBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false });
     for (const [tip, d] of [[A, dir.clone().negate()], [Bv, dir]] as const) {
       const cone = new THREE.Mesh(new THREE.ConeGeometry(head * 0.35, head, 16), mat);
       cone.quaternion.setFromUnitVectors(up, d);
@@ -113,6 +113,14 @@ export function createMeasureGizmo(m: Measurement) {
       cone.renderOrder = 9;
       g.add(cone);
     }
+    // shown only while selected: a thicker line in place of a selection box
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(head * 0.09, head * 0.09, len, 8), mat);
+    shaft.name = 'measure-shaft';
+    shaft.quaternion.setFromUnitVectors(up, dir);
+    shaft.position.copy(A).add(Bv).multiplyScalar(0.5);
+    shaft.renderOrder = 9;
+    shaft.visible = false;
+    g.add(shaft);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.5, size * 0.5, len, 6), new THREE.MeshBasicMaterial({ visible: false }));
     rod.quaternion.setFromUnitVectors(up, dir);
     rod.position.copy(A).add(Bv).multiplyScalar(0.5);
