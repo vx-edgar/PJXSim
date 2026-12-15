@@ -51,6 +51,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.setSize(0.85);
   const helper = handles.getHelper();
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
+  handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) store.endMerge(); });
   handles.addEventListener('objectChange', () => {
@@ -197,5 +198,5 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'f') actions.frameSelection();
   });
 
-  return { refresh: reHandles };
+  return { refresh: reHandles, handles };
 }

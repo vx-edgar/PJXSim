@@ -94,3 +94,45 @@ test('a box in front of the wall casts a shadow in the stats', async ({ page }) 
   });
   await expect.poll(async () => Number((await page.locator('.meter.bad .meter-value').innerText()).replace('%', '')), { timeout: 10_000 }).toBeGreaterThan(0);
 });
+
+// Finds a screen point on a handle by walking out from the selected item's centre along a world axis
+// until the handles report that axis under the mouse (a real hover, as a person would do).
+async function handlePoint(page: import('@playwright/test').Page, axis: 'X' | 'Y' | 'Z', dir: [number, number, number]) {
+  const pts = await page.evaluate(([d]) => {
+    const { app, THREE } = (window as any).__pjx;
+    const id = app.store.selection.value[0];
+    const item = [...app.store.project.value.surfaces, ...app.store.project.value.projectors].find((x: any) => x.id === id);
+    const r = app.vp.renderer.domElement.getBoundingClientRect();
+    const out: [number, number][] = [];
+    for (let t = 0.05; t < 4; t += 0.05) {
+      const v = new THREE.Vector3(...item.position).add(new THREE.Vector3(...d).multiplyScalar(t)).project(app.vp.camera);
+      out.push([r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]);
+    }
+    return out;
+  }, [dir] as const);
+  for (const [x, y] of pts) {
+    await page.mouse.move(x, y);
+    if (await page.evaluate(() => (window as any).__pjx.handles.axis) === axis) return { x, y };
+  }
+  throw new Error(`no ${axis} handle found under the mouse`);
+}
+
+test('the move and rotate handles drag with a real mouse', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  const xyz = page.locator('.inspector .xyz input');
+  const x0 = await xyz.first().inputValue(), y0 = await xyz.nth(1).inputValue();
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x + 80, p.y, { steps: 10 }); await page.mouse.up();
+  await expect.poll(() => xyz.first().inputValue()).not.toBe(x0);
+  expect(await xyz.nth(1).inputValue()).toBe(y0); // only X moved
+  // rotate: grab the Y ring and turn it
+  await page.keyboard.press('e');
+  const state = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value.surfaces[0].rotation));
+  const r0 = await state();
+  const q = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(q.x + 80, q.y, { steps: 10 }); await page.mouse.up();
+  await expect.poll(state).not.toBe(r0);
+});
