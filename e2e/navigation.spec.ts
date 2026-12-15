@@ -45,6 +45,25 @@ test('W A S D fly the camera, G hides the grid, middle mouse pans', async ({ pag
   expect(d(t0, (await cam(page)).target)).toBeGreaterThan(0.2);
 });
 
+test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  const dist = (v: { pos: number[]; target: number[] }) => Math.hypot(...v.pos.map((p, i) => p - v.target[i]));
+  const a = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(12, 6);
+  await expect.poll(async () => (await cam(page)).target[0]).not.toBeCloseTo(a.target[0], 2);
+  const b = await cam(page);
+  expect(dist(b)).toBeCloseTo(dist(a), 1);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 8);
+  await page.keyboard.up('Control');
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(b) + 0.1);
+  const z = await cam(page);
+  await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
+});
+
 test('a big imported model is framed whole', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();

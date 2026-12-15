@@ -29,6 +29,19 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
   let camera: THREE.Camera = persp;
 
+  // Trackpad: two-finger scroll pans, pinch (sent as Ctrl+wheel) zooms. Registered before OrbitControls so it runs first.
+  // shortcut: guesses trackpad vs mouse wheel from the deltas (wheel notches are big and Y-only); a smooth-scrolling mouse with small steps pans too.
+  let trackpadUntil = 0;
+  renderer.domElement.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || camera !== persp && camera !== ortho) return;
+    const now = performance.now();
+    if (e.deltaMode === 0 && (e.deltaX !== 0 || Math.abs(e.deltaY) < 40)) trackpadUntil = now + 250;
+    else if (now > trackpadUntil) return;
+    trackpadUntil = now + 250;
+    e.preventDefault(); e.stopImmediatePropagation();
+    (orbit as any)._pan(-e.deltaX, -e.deltaY);
+    orbit.update();
+  }, { passive: false });
   const orbit = new OrbitControls(persp as THREE.Camera, renderer.domElement);
   orbit.target.set(0, 1.5, 0);
   orbit.enableDamping = true;
