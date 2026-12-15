@@ -1,0 +1,79 @@
+// Model and scene import: OBJ, GLB/glTF, DAE (Collada), FBX and SketchUp SKP (via openskp -> GLB).
+// The file is kept as base64 in project.assets so a saved project is self-contained.
+import * as THREE from 'three';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js';
+import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
+import type { Asset, SurfaceModel } from '../model/types';
+import { guessUnits } from './helper';
+
+export const MODEL_EXTENSIONS = ['.obj', '.glb', '.gltf', '.dae', '.fbx', '.skp'];
+export const SKP_HELP = "This SketchUp file couldn't be read. In SketchUp, use File → Export → 3D Model → COLLADA (.dae) and import that.";
+
+export interface ImportedModel { object: THREE.Object3D; parts: string[]; asset: Asset; surfaceModel: Omit<SurfaceModel, 'assetId'>; }
+
+export const extensionOf = (name: string) => name.slice(name.lastIndexOf('.')).toLowerCase();
+
+function toBase64(bytes: Uint8Array) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function fromBase64(b64: string) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+const buf = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+
+async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D> {
+  switch (format) {
+    case 'obj': return new OBJLoader().parse(new TextDecoder().decode(bytes));
+    case 'glb': case 'gltf': return (await new GLTFLoader().parseAsync(buf(bytes), '')).scene;
+    case 'dae': {
+      const r = new ColladaLoader().parse(new TextDecoder().decode(bytes), '');
+      if (!r?.scene) throw new Error('This COLLADA file has no scene');
+      return r.scene;
+    }
+    case 'fbx': return new FBXLoader().parse(buf(bytes), '');
+    case 'skp': {
+      let glb: Uint8Array;
+      try {
+        const { SkpFile, toGLB } = await import('openskp'); // big parser: loaded only when needed
+        glb = toGLB(SkpFile.fromBuffer(bytes).buildScene());
+      } catch { throw new Error(SKP_HELP); }
+      return (await new GLTFLoader().parseAsync(buf(glb), '')).scene;
+    }
+    default: throw new Error(`PJX Sim can't open .${format} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
+  }
+}
+
+export const parseEmbedded = (a: Asset) => parse(a.format, fromBase64(a.data));
+
+// Named meshes become separate parts, so a building's walls can be hidden or selected one by one.
+export function listParts(object: THREE.Object3D): string[] {
+  const names: string[] = [];
+  object.updateMatrixWorld(true);
+  object.traverse((o) => { if ((o as THREE.Mesh).isMesh) names.push(partName(o)); });
+  return [...new Set(names)];
+}
+export const partName = (o: THREE.Object3D) => o.name || o.parent?.name || 'Part';
+
+export async function loadModelFile(file: File): Promise<ImportedModel> {
+  const ext = extensionOf(file.name);
+  if (!MODEL_EXTENSIONS.includes(ext)) throw new Error(`PJX Sim can't open ${ext || 'these'} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const format = ext.slice(1);
+  const object = await parse(format, bytes);
+  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+  if (!Number.isFinite(size.x)) throw new Error(`${file.name} has no geometry PJX Sim can show`);
+  // SketchUp (via openskp) and glTF are metres by definition; COLLADA declares its unit, applied by the loader.
+  const known = format === 'skp' || format === 'glb' || format === 'gltf' || format === 'dae';
+  return {
+    object, parts: listParts(object),
+    asset: { format, fileName: file.name, data: toBase64(bytes) },
+    surfaceModel: { units: known ? 'm' : guessUnits(Math.max(size.x, size.y, size.z)), upAxis: 'y' },
+  };
+}

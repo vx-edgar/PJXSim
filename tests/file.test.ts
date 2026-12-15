@@ -39,7 +39,7 @@ test('opens a schema 1 file from the first build', () => {
   expect(wall.kind).toBe('wall');
   expect(wall.params).toEqual({ width: 8, height: 4 });
   const model = p.surfaces.find((s) => s.kind === 'model')!;
-  expect(model.model!.data.length).toBeGreaterThan(10);
+  expect(p.assets[model.model!.assetId].data.length).toBeGreaterThan(10);
   expect(model.model!.units).toBe('mm');
 });
 

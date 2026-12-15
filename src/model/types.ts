@@ -12,7 +12,9 @@ export interface Projector {
 }
 export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'floor' | 'model';
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
-export interface SurfaceModel { format: string; fileName: string; data: string; units: Units; upAxis: 'y' | 'z'; part?: string; }
+// The file itself lives once in project.assets (base64); several part-surfaces can point at it.
+export interface Asset { format: string; fileName: string; data: string; }
+export interface SurfaceModel { assetId: string; units: Units; upAxis: 'y' | 'z'; part?: string; }
 export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
@@ -30,5 +32,5 @@ export interface Settings {
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
   seats: Seat[]; measurements: Measurement[]; layers: Layer[]; activeLayerId: string; settings: Settings;
-  sprinkles: Record<string, unknown>;
+  assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
 }

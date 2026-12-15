@@ -34,7 +34,7 @@ export function emptyProject(): Project {
       ranges: { pixels: [0, 6], brightness: [0, 1500] }, efficiency: 1,
       snap: { on: true, move: 0.1, rotateDeg: 15 }, acuitySeatId: null,
     },
-    sprinkles: {},
+    assets: {}, sprinkles: {},
   };
 }
 

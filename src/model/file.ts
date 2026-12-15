@@ -32,7 +32,10 @@ function fromV1(raw: any): Project {
     const params: Record<string, number> = {};
     for (const k of V1_PARAMS[kind] ?? []) if (typeof s[k] === 'number') params[k === 'angle' ? 'angleDeg' : k] = s[k];
     const out: Surface = { id: s.id, name: s.name ?? kind, kind, visible: true, position: s.position ?? [0, 0, 0], rotation: s.rotation ?? [0, 0, 0], params };
-    if (kind === 'model' && s.model) out.model = { format: s.model.format, fileName: s.model.fileName, data: s.model.data, units: (s.units ?? 'm') as Units, upAxis: 'y' };
+    if (kind === 'model' && s.model) {
+      p.assets[s.id] = { format: s.model.format, fileName: s.model.fileName, data: s.model.data };
+      out.model = { assetId: s.id, units: (s.units ?? 'm') as Units, upAxis: 'y' };
+    }
     return out;
   });
   p.projectors = raw.projectors.map((x: any) => createProjector({
