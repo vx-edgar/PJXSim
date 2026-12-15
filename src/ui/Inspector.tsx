@@ -8,8 +8,54 @@ import { allModels, findModel } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
-import type { Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern } from '../model/types';
-import { moveNode, descendants } from '../model/scene';
+import type { Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
+import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed } from '../model/scene';
+import { tool } from '../scene/interact';
+
+// Anchor point: the spot the handles move and turn the item about, as an offset from its origin.
+function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
+  const set = (label: string, fn: (x: { pivot?: Vec3 }) => void) => edit<{ id: string; pivot?: Vec3 }>(id, label, fn);
+  const centre = () => {
+    const o = app.vp.sync.objectFor(id);
+    if (!o) return;
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).toArray() as Vec3;
+    app.store.commit('Anchor point to centre', (d) => { const x = [...d.surfaces, ...d.projectors, ...d.nodes, ...d.instances].find((y) => y.id === id); if (x) setPivotWorld(x, c); });
+  };
+  return <>
+    <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })} />
+    <div class="actions wrap">
+      <button class="btn" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag anchor point <kbd>P</kbd></button>
+      <button class="btn" onClick={centre}>To centre</button>
+      <button class="btn ghost" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
+    </div>
+  </>;
+}
+
+function InstanceFields({ i }: { i: Instance }) {
+  const p = app.store.project.value, { actions } = app;
+  const comp = p.nodes.find((n) => n.id === i.componentId);
+  const set = (label: string, fn: (x: Instance) => void) => edit<Instance>(i.id, label, fn);
+  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, i.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Instance).rotation = rotation; }) : position; moveNode(d, i.id, o, rotation); });
+  return <>
+    <Group title="Instance">
+      <label class="f"><span>Name</span><input class="field" value={i.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
+      <p class="muted small">Linked copy of <b>{comp?.name ?? 'a missing component'}</b>. Edit the master and every instance follows.</p>
+      <label class="check"><input type="checkbox" checked={i.visible} onChange={() => actions.toggleEnabled([i.id])} /> On</label>
+      <div class="actions wrap">
+        <button class="btn" onClick={() => actions.makeMaster(i.id)}>Make master</button>
+        <button class="btn" onClick={() => comp && actions.select([comp.id])}>Select master</button>
+        <button class="btn" onClick={() => actions.unlinkInstances([i.id])}>Unlink from master</button>
+      </div>
+    </Group>
+    <Vec label="Position" v={i.position} onCommit={(v) => move(v)} />
+    <Group title="Rotation">
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, k) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(i.rotation[k])}
+        onCommit={(v) => { const r = [...i.rotation] as Vec3; r[k] = rad(v); move(i.position, r); }} />)}</div>
+    </Group>
+    <PivotFields id={i.id} pivot={i.pivot} />
+    <Placement ids={[i.id]} layerId={i.layerId} parentId={i.parentId} />
+  </>;
+}
 
 export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white']];
 
@@ -25,7 +71,7 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
             <option value="">Every layer</option>
             {p.layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>}
-        <label class="f"><span>Anchor / group</span>
+        <label class="f"><span>Child of</span>
           <select class="field" value={parentId ?? ''} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
             <option value="">None</option>
             {p.nodes.filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
@@ -37,7 +83,7 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
 
 function NodeFields({ n }: { n: SceneNode }) {
   const set = (label: string, fn: (x: SceneNode) => void) => edit<SceneNode>(n.id, label, fn);
-  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => moveNode(d, n.id, position, rotation));
+  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
   const members = descendants(app.store.project.value, n.id).length;
   return <>
     <Group title={n.type === 'group' ? 'Group' : 'Anchor'}>
@@ -52,7 +98,15 @@ function NodeFields({ n }: { n: SceneNode }) {
       <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(n.rotation[i])}
         onCommit={(v) => { const r = [...n.rotation] as Vec3; r[i] = rad(v); move(n.position, r); }} />)}</div>
     </Group>
+    <PivotFields id={n.id} pivot={n.pivot} />
     <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
+    <Group title="Component">
+      {n.component ? <>
+        <p class="muted small">This is a master. {app.store.project.value.instances.filter((x) => x.componentId === n.id).length} instance(s) follow it.</p>
+        <div class="actions wrap"><button class="btn primary" onClick={() => app.actions.addInstance(n.id)}>Place an instance</button>
+          <button class="btn" onClick={() => app.actions.select(app.store.project.value.instances.filter((x) => x.componentId === n.id).map((x) => x.id))}>Select all instances</button></div>
+      </> : <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>}
+    </Group>
     <div class="actions"><button class="btn" onClick={() => app.actions.ungroup()}>{n.type === 'group' ? 'Ungroup' : 'Remove anchor, keep items'} <kbd>⇧⌘G</kbd></button></div>
   </>;
 }
@@ -94,6 +148,8 @@ function SelectionActions({ ids }: { ids: string[] }) {
         <button class="btn" onClick={() => actions.addNode('group')}>Group <kbd>⌘G</kbd></button>
         <button class="btn" onClick={() => actions.addNode('anchor')}>Hang from a new anchor</button>
         <button class="btn" onClick={() => actions.toggleEnabled(ids)}>Switch on / off <kbd>H</kbd></button>
+        <button class="btn" onClick={() => actions.makeComponent()}>Make component</button>
+        {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
       </div>
       <div class="actions wrap">
         <button class="btn" onClick={() => actions.addEffector('line')}>Line array</button>
@@ -131,7 +187,7 @@ const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertica
 
 function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
   app.store.commit(label, (d) => {
-    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors].find((y) => y.id === id) as unknown as T | undefined;
+    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
     if (x) fn(x);
   }, merge ? { merge } : undefined);
 }
@@ -152,6 +208,7 @@ function ProjectorFields({ p }: { p: Projector }) {
     setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
     edit<Projector>(p.id, label, (x) => Object.assign(x, projector, { id: x.id }), merge);
   };
+  const turn = (patch: Partial<Projector>) => { const y = structuredClone(p); turnAboutPivot(y, (x) => Object.assign(x, patch)); set('Aim', { ...patch, position: y.position }); };
   const model = findModel(p.ref.modelId);
   const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
   const img = hit ? imageSizeAt(p, hit.distance) : null;
@@ -199,9 +256,9 @@ function ProjectorFields({ p }: { p: Projector }) {
     <Vec label="Position" v={p.position} onCommit={(v) => set('Move', { position: v })} />
     <Group title="Aim">
       <div class="xyz">
-        <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => set('Aim', { pan: rad(v) })} />
-        <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => set('Aim', { tilt: rad(v) })} />
-        <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => set('Aim', { roll: rad(v) })} />
+        <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
+        <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
+        <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => turn({ roll: rad(v) })} />
       </div>
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
     </Group>
@@ -212,6 +269,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
     </Group>
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
+    <PivotFields id={p.id} pivot={p.pivot} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
     <div class="actions">
       <label class="check"><input type="checkbox" checked={p.visible !== false} onChange={() => app.actions.toggleEnabled([p.id])} /> On</label>
@@ -250,13 +308,14 @@ function SurfaceFields({ s }: { s: Surface }) {
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
       <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(s.rotation[i])}
-        onCommit={(n) => set('Rotate', (x) => { x.rotation[i] = rad(n); })} />)}</div>
+        onCommit={(n) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation[i] = rad(n); }); })} />)}</div>
     </Group>
     <div class="actions">
       <button class="btn" onClick={() => { const b = box(); if (b) set('Put on floor', (x) => { x.position[1] -= b.min.y; }); }}>Put on floor</button>
       <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); set('Centre', (x) => { x.position[0] -= c.x; x.position[2] -= c.z; }); } }}>Centre</button>
       <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
     </div>
+    <PivotFields id={s.id} pivot={s.pivot} />
     <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
   </>;
 }
@@ -307,6 +366,7 @@ export function Inspector() {
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}
         {item && 'type' in item && !('params' in item) && <NodeFields key={item.id} n={item as SceneNode} />}
         {item && 'effect' in item && <EffectorFields key={item.id} e={item as Effector} />}
+        {item && 'componentId' in item && <InstanceFields key={item.id} i={item as Instance} />}
         {ids.length > 1 && <MultiFields ids={ids} />}
         {item && ('params' in item || 'pan' in item || 'eyeHeight' in item) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}

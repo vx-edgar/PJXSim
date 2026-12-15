@@ -43,10 +43,25 @@ export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE
 export interface SurfaceStats {
   coveredPct: number; blendPct: number; shadowPct: number;
   lux: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
+  lit: { lux: number; pix: number; area: number }[]; // every lit sample, for the legend's per-band shares
+}
+
+// Share of the lit area in each of `steps` equal bands between lo and hi (values outside fall in the end bands),
+// lowest band first. Matches the shader's banding.
+export function bandShares(values: { v: number; area: number }[], lo: number, hi: number, steps: number): number[] {
+  const out = new Array(steps).fill(0);
+  const total = values.reduce((a, x) => a + x.area, 0);
+  if (!total || steps < 1) return out;
+  for (const { v, area } of values) {
+    const t = (v - lo) / Math.max(hi - lo, 1e-9);
+    out[Math.min(steps - 1, Math.max(0, Math.floor(t * steps)))] += area;
+  }
+  return out.map((a) => (100 * a) / total);
 }
 
 export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number): SurfaceStats {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
+  const lit: SurfaceStats['lit'] = [];
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
   for (const s of samples) {
     total += s.area;
@@ -64,6 +79,7 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     covered += s.area;
     if (count > 1) blend += s.area;
     luxSum += lux * s.area; pixSum += pix * s.area;
+    lit.push({ lux, pix, area: s.area });
     luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);
     pixMin = Math.min(pixMin, pix); pixMax = Math.max(pixMax, pix);
   }
@@ -72,5 +88,6 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     coveredPct: pct(covered), blendPct: pct(blend), shadowPct: pct(shadow),
     lux: covered ? { min: luxMin, avg: luxSum / covered, max: luxMax } : { min: 0, avg: 0, max: 0 },
     pixelMm: covered ? { min: pixMin, avg: pixSum / covered, max: pixMax } : { min: 0, avg: 0, max: 0 },
+    lit,
   };
 }

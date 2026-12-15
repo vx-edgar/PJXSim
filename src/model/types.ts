@@ -6,6 +6,7 @@ export type TestPattern = 'grid' | 'checker' | 'bars' | 'white';
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
+  pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
   lumens: number; resX: number; resY: number;
@@ -22,11 +23,15 @@ export interface Surface {
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
   model?: SurfaceModel;
   layerId?: string; parentId?: string; // no layerId = on every layer
+  pivot?: Vec3;
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
-export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; }
+export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; pivot?: Vec3;
+  component?: boolean; } // component: the master that instances copy
+// A linked copy of a component placed elsewhere: the component's members, moved from the component's pose to this one.
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; pivot?: Vec3; layerId?: string; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
 export interface Effector {
@@ -40,9 +45,10 @@ export interface Settings {
   mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits';
   ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
+  steps: number; // colour bands for pixel size / brightness; 0 = smooth
 }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
-  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
 }

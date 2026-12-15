@@ -1,13 +1,14 @@
 // What is actually in the scene once effectors, anchors / groups, layers and on/off switches are applied.
 // Pure data in, data out: rendering, stats and the report all read resolveScene(), so they always agree.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
-import type { Effector, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
+import type { Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
-type Posed = Surface | Projector | Seat | SceneNode | Effector;
+export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance;
 export type Element = Surface | Projector | Seat;
 export const isProjector = (x: object): x is Projector => 'pan' in x;
 export const isSurface = (x: object): x is Surface => 'params' in x;
 export const isNode = (x: object): x is SceneNode => 'type' in x && !('params' in x);
+export const isInstance = (x: object): x is Instance => 'componentId' in x;
 export const isEffector = (x: object): x is Effector => 'effect' in x;
 
 // ---- poses as matrices ----
@@ -25,7 +26,7 @@ export function setPose(x: Posed, m: Matrix4) {
 }
 
 // ---- hierarchy ----
-const posedLists = (p: Project): Posed[][] => [p.surfaces, p.projectors, p.seats, p.nodes, p.effectors];
+const posedLists = (p: Project): Posed[][] => [p.surfaces, p.projectors, p.seats, p.nodes, p.effectors, p.instances];
 export const children = (p: Project, id: string): Posed[] => posedLists(p).flatMap((l) => l.filter((x) => x.parentId === id));
 export function descendants(p: Project, id: string): Posed[] {
   const out: Posed[] = [], seen = new Set([id]);
@@ -82,7 +83,8 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'z'): T {
   return y;
 }
 
-export const copyId = (effId: string, i: number, srcId: string) => `${effId}~${i}~${srcId}`;
+// Generated copies (effector or instance) carry the generator's id, so a click on one picks the generator.
+export const copyId = (genId: string, i: number, srcId: string) => `${genId}~${i}~${srcId}`;
 export const effectorOfCopy = (id: string) => (id.includes('~') ? id.split('~')[0] : null);
 
 export function effectorCopies(p: Project, e: Effector): Element[] {
@@ -107,8 +109,9 @@ export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
   if (hit) return hit;
   const nodeOn = (x: { parentId?: string }) => ancestors(p, x).every((n) => n.visible);
-  const copies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
   const onLayer = (x: { layerId?: string }) => !x.layerId || x.layerId === p.activeLayerId;
+  const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
+  const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i) && onLayer(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
   const surfaces = [...p.surfaces, ...copies.filter(isSurface)].map((s) => {
     const visible = s.visible && onLayer(s) && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
@@ -118,6 +121,71 @@ export function resolveScene(p: Project): ResolvedScene {
   const r = { surfaces, projectors, seats };
   cache.set(p, r);
   return r;
+}
+
+// ---- components and instances ----
+// The component's members (its effector copies too), each moved from the component's pose to the instance's.
+export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] = []): Element[] {
+  const comp = p.nodes.find((n) => n.id === inst.componentId && n.component);
+  if (!comp) return [];
+  const delta = matrixOf(inst).multiply(matrixOf(comp).invert());
+  const inside = (x: Element) => ancestors(p, x).includes(comp);
+  return [...p.surfaces, ...p.projectors, ...p.seats, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
+    .map((x) => {
+      const y = structuredClone(x);
+      setPose(y, delta.clone().multiply(matrixOf(x)));
+      y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
+      delete y.parentId;
+      return y;
+    });
+}
+
+// Detach: the instance becomes a plain group of real elements where it stood.
+export function detachInstance(p: Project, id: string, newId: (prefix: string) => string): string | null {
+  const inst = p.instances.find((x) => x.id === id);
+  if (!inst) return null;
+  const group: SceneNode = { id: newId('grp'), name: inst.name, type: 'group', position: [...inst.position], rotation: [...inst.rotation], visible: true, parentId: inst.parentId, pivot: inst.pivot };
+  p.nodes.push(group);
+  const effCopies = p.effectors.flatMap((e) => effectorCopies(p, e));
+  for (const c of instanceCopies(p, inst, effCopies)) {
+    const y = { ...c, id: newId('inst'), parentId: group.id };
+    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else p.seats.push(y as Seat);
+  }
+  p.instances = p.instances.filter((x) => x !== inst);
+  return group.id;
+}
+
+// Make an instance the master: the component (with its members) moves to where the instance stood and the
+// instance takes the master's old place. Every other instance stays where it is.
+export function makeMaster(p: Project, instId: string) {
+  const inst = p.instances.find((x) => x.id === instId), comp = inst && p.nodes.find((n) => n.id === inst.componentId);
+  if (!inst || !comp) return;
+  const old = { position: [...comp.position] as Vec3, rotation: [...comp.rotation] as Vec3 };
+  moveNode(p, comp.id, inst.position, inst.rotation);
+  inst.position = old.position; inst.rotation = old.rotation;
+}
+
+// ---- anchor point (pivot) ----
+// World position of the anchor point, and the pose that puts the anchor point at `at` with rotation `rot`.
+export function pivotWorld(x: Posed): Vec3 {
+  const piv = 'pivot' in x && x.pivot ? x.pivot : [0, 0, 0];
+  return new Vector3(...piv).applyMatrix4(matrixOf(x)).toArray() as Vec3;
+}
+export function originForPivot(x: Posed, at: Vec3, rot: Quaternion): Vec3 {
+  const piv = new Vector3(...('pivot' in x && x.pivot ? x.pivot : [0, 0, 0])).applyQuaternion(rot);
+  return new Vector3(...at).sub(piv).toArray() as Vec3;
+}
+// New rotation that turns about the anchor point (which stays where it is). Mutates x; returns the new origin.
+export function turnAboutPivot(x: Posed, set: (x: Posed) => void): Vec3 {
+  const at = pivotWorld(x);
+  set(x);
+  const q = new Quaternion().setFromRotationMatrix(new Matrix4().extractRotation(matrixOf(x)));
+  return (x.position = originForPivot(x, at, q));
+}
+// Moves the anchor point to a world position without moving the element.
+export function setPivotWorld(x: Posed, at: Vec3) {
+  if (!('pivot' in x) && !isSurface(x) && !isProjector(x) && !isNode(x) && !isInstance(x)) return;
+  (x as { pivot?: Vec3 }).pivot = new Vector3(...at).applyMatrix4(matrixOf(x).invert()).toArray() as Vec3;
 }
 
 // Bake: the effector's copies become ordinary elements, together with its sources, inside a new group.

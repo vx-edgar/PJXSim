@@ -102,3 +102,46 @@ test('copy a group and paste: new ids, members follow the new group, effector so
   expect(s2.position).toEqual([1.5, 0, 0]);
   expect(new Set([s.id, s2.id, g2.id, e2.id, 'g', 'eff']).size).toBe(6);
 });
+
+test('an instance copies its component from the master pose to its own, and follows edits to the master', async () => {
+  const { detachInstance, pivotWorld, setPivotWorld, originForPivot, matrixOf } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true, position: [0, 0, 0] }));
+  const s = createSurface('box', { parentId: 'c', position: [1, 0, 0] });
+  p.surfaces.push(s);
+  p.instances.push({ id: 'i1', name: 'Booth B', componentId: 'c', position: [10, 0, 0], rotation: [0, Math.PI, 0], visible: true });
+  const copy = () => resolveScene({ ...p }).surfaces.find((x) => x.id.startsWith('i1~'))!;
+  close(copy().position, [9, 0, 0]); // turned 180° about the instance origin
+  p.surfaces[0] = { ...s, params: { ...s.params, width: 3 } };
+  expect(copy().params.width).toBe(3);
+  expect(pickTarget(p, copy().id)).toBe(copy().id); // pickId mapping happens in the view; data id is the copy's
+  const g = detachInstance(p, 'i1', nid)!;
+  expect(p.instances).toHaveLength(0);
+  expect(p.surfaces.filter((x) => x.parentId === g)).toHaveLength(1);
+
+  // anchor point: move it without moving the element, then turning about it keeps it fixed
+  const w = createSurface('wall', { position: [2, 0, 0] });
+  setPivotWorld(w, [3, 0, 0]);
+  close(w.position, [2, 0, 0]);
+  close(pivotWorld(w), [3, 0, 0]);
+  const { Quaternion, Euler } = await import('three');
+  const q = new Quaternion().setFromEuler(new Euler(0, Math.PI / 2, 0));
+  w.position = originForPivot(w, [3, 0, 0], q); w.rotation = [0, Math.PI / 2, 0];
+  close(pivotWorld(w), [3, 0, 0]);
+  close(w.position, [3, 0, 1]);
+  expect(matrixOf(w)).toBeTruthy();
+});
+
+test('make master swaps the master and an instance; other instances do not move', async () => {
+  const { makeMaster } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true });
+  const at = () => resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((x, y) => x - y);
+  const before = at();
+  makeMaster(p, 'a');
+  expect(p.surfaces[0].position[0]).toBeCloseTo(11, 6);
+  at().forEach((v, i) => expect(v).toBeCloseTo(before[i], 6));
+});

@@ -38,7 +38,7 @@ export function createStore(initial: Project): Store {
 
   const set = (p: Project, label: string) => {
     project.value = p;
-    const ids = new Set([...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors].map((x) => x.id));
+    const ids = new Set([...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].map((x) => x.id));
     if (selection.value.some((id) => !ids.has(id))) selection.value = selection.value.filter((id) => ids.has(id));
     for (const fn of listeners) fn(p, label);
   };

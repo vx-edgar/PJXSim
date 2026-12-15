@@ -39,7 +39,8 @@ export function TopBar() {
           <MenuItem onClick={() => { actions.addProjector(); close(); }}>Projector (generic)</MenuItem>
           <MenuItem onClick={() => { actions.addSeat(); close(); }}>Seat</MenuItem>
           <hr />
-          <MenuItem onClick={() => { actions.addNode('anchor'); close(); }}>Anchor (holds the selection)</MenuItem>
+          <MenuItem onClick={() => { actions.addNode('anchor', false); close(); }}>Blank anchor</MenuItem>
+          <MenuItem onClick={() => { actions.addNode('anchor'); close(); }}>Anchor holding the selection</MenuItem>
           <MenuItem hint={`${mod}G`} onClick={() => { actions.addNode('group'); close(); }}>Group the selection</MenuItem>
           <MenuItem onClick={() => { actions.addEffector('line'); close(); }}>Line array of the selection</MenuItem>
           <MenuItem onClick={() => { actions.addEffector('circle'); close(); }}>Circular array of the selection</MenuItem>

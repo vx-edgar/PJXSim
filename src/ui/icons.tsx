@@ -19,6 +19,8 @@ export const IconSeat = I('M5 2v7h6v5M5 9v5M5 9h6');
 export const IconAnchor = I('M8 2.5a1.5 1.5 0 1 0 0 .01M8 4v10M4 7h8M2.5 10a5.5 4 0 0 0 11 0');
 export const IconGroup = I('M2 4h5l1 1.5h6V13H2z');
 export const IconRepeat = I('M2 4h3v8H2zM6.5 4h3v8h-3zM11 4h3v8h-3z');
+export const IconComponent = I('M8 1.5 14.5 8 8 14.5 1.5 8z M8 5 11 8 8 11 5 8z');
+export const IconInstance = I('M8 1.5 14.5 8 8 14.5 1.5 8z');
 export const IconFrame = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3');
 // Projector: a body with a beam opening out of the lens. The beam takes the projector's colour.
 export function Beam({ color }: { color: string }) {

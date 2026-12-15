@@ -5,7 +5,7 @@ import { hover, contextMenu, tool, measureStart, type Tool } from '../scene/inte
 import { toasts } from '../actions';
 import { readoutLines } from '../sprinkles/host';
 import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
-import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet } from './icons';
+import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor } from './icons';
 import type { SurfaceKind } from '../model/types';
 
 export function Readout() {
@@ -73,7 +73,7 @@ export function Toasts() {
 }
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'T', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
+  ['move', 'Move', 'T', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'Q', IconPointer], ['measure', 'Measure', 'M', IconRuler]];
 
 export function ToolBar() {
   const { store, refreshHandles } = app;
@@ -91,7 +91,7 @@ export function ToolBar() {
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
       {tool.value === 'measure' && <span class="hint">{measureStart.value ? 'Click the second point' : 'Click the first point'} · Esc to stop</span>}
-      {tool.value !== 'measure' && <span class="hint">Drag to move · right-click for more · Alt-click aims</span>}
+      {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
 }

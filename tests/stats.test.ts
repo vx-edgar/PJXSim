@@ -57,3 +57,10 @@ test('two projectors stacked at one spot are checked for shadows separately', ()
   expect(st.shadowPct).toBe(0); // the left half is still lit by the first projector
   expect(st.blendPct).toBeCloseTo(50, 0);
 });
+
+test('band shares: area per equal band, out-of-range values in the end bands', async () => {
+  const { bandShares } = await import('../src/analysis/stats');
+  const v = [{ v: -5, area: 1 }, { v: 10, area: 1 }, { v: 55, area: 2 }, { v: 99, area: 1 }, { v: 500, area: 5 }];
+  expect(bandShares(v, 0, 100, 4)).toEqual([20, 0, 20, 60]);
+  expect(bandShares([], 0, 1, 3)).toEqual([0, 0, 0]);
+});

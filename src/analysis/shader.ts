@@ -8,6 +8,13 @@ import { frustumAtUnit } from '../model/frustum';
 
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
 export const RAMP_CSS = 'linear-gradient(90deg, #2c3cb4, #1fa6e0, #3ccf6e, #f2d43a, #e8452c)';
+// Same ramp as the shader's ramp(), for legend swatches.
+const STOPS = [[0.17, 0.24, 0.71], [0.12, 0.65, 0.88], [0.24, 0.81, 0.43], [0.95, 0.83, 0.23], [0.91, 0.27, 0.17]];
+export function rampCss(t: number) {
+  const x = Math.min(Math.max(t, 0), 1) * 4, i = Math.min(3, Math.floor(x)), f = x - i;
+  const c = STOPS[i].map((a, k) => a + (STOPS[i + 1][k] - a) * f);
+  return `rgb(${c.map((v) => Math.round(Math.pow(v, 1 / 2.2) * 255)).join(',')})`; // shader colours are linear; screen is sRGB
+}
 const ROW = 7; // texels per projector
 export const PATTERN_INDEX: Record<string, number> = { grid: 1, checker: 2, bars: 3, white: 4 };
 
@@ -35,7 +42,8 @@ uniform sampler2D uData;
 uniform sampler2DArray uShadow;
 uniform vec3 uEye;
 uniform int uHasEye;
-uniform float uDim;          // 1 = normal; < 1 dims (hidden-in-analysis look)
+uniform float uDim;
+uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
 in vec3 vNormal;
 
@@ -129,7 +137,9 @@ void main() {
     } else if (shadowed) col = base * 0.5;
   } else if (count > 0) {
     float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? lux / 3.14159265 : lux);
-    col = ramp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6)) * (0.75 + 0.25 * shade);
+    float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
+    if (uSteps > 0) t = (min(floor(t * float(uSteps)), float(uSteps) - 1.0) + 0.5) / float(uSteps);
+    col = ramp(t) * (0.75 + 0.25 * shade);
   } else if (shadowed) {
     col = base * 0.5;
   }
@@ -146,7 +156,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
       uData: { value: data }, uShadow: { value: shadow },
-      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 },
+      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
     },
   });
 }
@@ -162,6 +172,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   const range = s.mode === 'pixels' ? s.ranges.pixels : s.ranges.brightness;
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
+  u.uSteps.value = s.steps ?? 8;
   u.uShadow.value = shadow;
   u.uHasEye.value = eye ? 1 : 0;
   if (eye) u.uEye.value.fromArray(eye);

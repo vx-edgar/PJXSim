@@ -28,12 +28,12 @@ export const createSeat = (fields: Partial<Seat> = {}): Seat => ({ id: newId('se
 export function emptyProject(): Project {
   const layer = createLayer('Option A');
   return {
-    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [], nodes: [], effectors: [],
+    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], measurements: [], nodes: [], effectors: [], instances: [],
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
       ranges: { pixels: [0, 6], brightness: [0, 1500] }, efficiency: 1,
-      snap: { on: true, move: 0.1, rotateDeg: 15 }, acuitySeatId: null,
+      snap: { on: true, move: 0.1, rotateDeg: 15 }, acuitySeatId: null, steps: 8,
     },
     assets: {}, sprinkles: {},
   };

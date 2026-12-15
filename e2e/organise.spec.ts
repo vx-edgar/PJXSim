@@ -121,3 +121,53 @@ test('snap defaults apply to new projects', async ({ page }) => {
   await page.getByRole('button', { name: 'Empty project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);
 });
+
+test('component, instances, make master, unlink several', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Make component' }).click();
+  await expect(page.locator('.outliner')).toContainText('master');
+  await page.locator('.inspector').getByRole('button', { name: 'Place an instance' }).click();
+  await row(page, 'Component 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Place an instance' }).click();
+  const base = (await lit(page)).length;
+  // edit the master: both instances follow
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.projectors.find((x: any) => x.name === 'PJ 1').lumens = 7777; }); });
+  const copies = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((x: any) => x.id.includes('~')).map((x: any) => x.lumens));
+  expect(copies).toEqual([7777, 7777]);
+  // make the first instance the master
+  await row(page, 'Component 1 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Make master' }).click();
+  expect((await lit(page)).length).toBe(base);
+  // unlink both instances at once
+  await row(page, 'Component 1 1').locator('.row-main').click();
+  await row(page, 'Component 1 2').locator('.row-main').click({ modifiers: ['Shift'] });
+  await page.locator('.inspector').getByRole('button', { name: 'Unlink from master' }).click();
+  const p = await P(page);
+  expect(p.instances).toHaveLength(0);
+  expect((await lit(page)).length).toBe(base);
+  expect(p.projectors.filter((x: any) => x.lumens === 7777)).toHaveLength(3);
+});
+
+test('blank anchor, drag an element onto it, and turn about a moved anchor point', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('button', { name: 'Add' }).click();
+  await page.getByRole('menuitem', { name: 'Blank anchor' }).click();
+  await expect(page.locator('.outliner')).toContainText('Anchor 1');
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await row(page, 'Screen wall').dragTo(row(page, 'Anchor 1'));
+  let p = await P(page);
+  expect(p.surfaces.find((s: any) => s.name === 'Screen wall').parentId).toBe(p.nodes[0].id);
+  // anchor point via the inspector, then rotate about it: the anchor point stays put
+  await row(page, 'Screen wall').locator('.row-main').click();
+  const piv = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: 'Anchor point' }) }).locator('input');
+  await piv.first().fill('1'); await piv.first().press('Enter');
+  const pw = () => page.evaluate(() => (window as any).__pjx.handles.object.position.toArray().map((v: number) => +v.toFixed(3)));
+  const rot = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Rotation$/ }) }).locator('input');
+  const at = await pw();
+  await rot.nth(1).fill('90'); await rot.nth(1).press('Enter');
+  await page.waitForTimeout(100);
+  expect(await pw()).toEqual(at); // turned about the anchor point, which stayed put
+  p = await P(page);
+  expect(p.surfaces.find((s: any) => s.name === 'Screen wall').pivot[0]).toBe(1);
+});

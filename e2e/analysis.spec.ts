@@ -63,3 +63,19 @@ test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', asyn
   expect(ms.projectors).toBe(16);
   expect(ms.triangles).toBeGreaterThan(190_000);
 });
+
+test('stepped legend: bands with shares, Fit spreads the scene over the steps', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'New from a preset…' }).click();
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  const rows = page.locator('.legend .bands li');
+  await expect(rows).toHaveCount(8);
+  await expect(page.locator('.legend .bands .pct').first()).toContainText('%');
+  await page.locator('.legend').getByRole('button', { name: 'Fit' }).click();
+  const shares = async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length;
+  await expect.poll(shares).toBeGreaterThan(1);
+  await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
+  await expect(rows).toHaveCount(5);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.material.uniforms.uSteps.value)).toBe(5);
+});

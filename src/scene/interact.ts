@@ -12,9 +12,9 @@ import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex } from './measure-math';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
-import { moveNode, pickTarget } from '../model/scene';
+import { moveNode, pickTarget, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
-export type Tool = 'select' | 'move' | 'rotate' | 'measure';
+export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 export const tool = signal<Tool>('move');
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
@@ -60,18 +60,23 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const id = store.selection.value[0];
     const item = id && find(id);
     if (!item) return;
-    const pos = proxy.position.toArray() as Vec3;
-    const isPrj = 'pan' in item;
-    if ('type' in item || 'effect' in item) { // a node or effector carries what hangs from it
-      const rot: Vec3 | undefined = handles.mode === 'rotate' ? [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z] : undefined;
-      store.commit('Move', (d) => moveNode(d, id, handles.mode === 'translate' ? pos : item.position, rot), { merge: `handle:${id}:${handles.mode}` });
+    const pos = proxy.position.toArray() as Vec3; // the handles sit on the anchor point
+    const merge = `handle:${id}:${tool.value}`;
+    if (tool.value === 'pivot') return store.commit('Move anchor point', (d) => { const x = findPosed(d, id); if (x) setPivotWorld(x, pos); }, { merge });
+    const turning = handles.mode === 'rotate';
+    const rot: Vec3 = [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z];
+    const q = turning ? proxy.quaternion : new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(matrixOf(item)));
+    const origin = originForPivot(item, pos, q);
+    if ('type' in item || 'effect' in item || 'componentId' in item) { // nodes, effectors and instances carry what hangs from them
+      store.commit(turning ? 'Rotate' : 'Move', (d) => moveNode(d, id, origin, turning ? rot : undefined), { merge });
       return;
     }
     commit(id, (x: any) => {
-      if (handles.mode === 'translate') x.position = pos;
-      else if (isPrj) { x.tilt = proxy.rotation.x; x.pan = proxy.rotation.y; x.roll = proxy.rotation.z; }
-      else if ('rotation' in x) x.rotation = [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z];
-    }, `handle:${id}:${handles.mode}`);
+      x.position = origin;
+      if (!turning) return;
+      if ('pan' in x) { x.tilt = rot[0]; x.pan = rot[1]; x.roll = rot[2]; }
+      else if ('rotation' in x) x.rotation = rot;
+    }, merge);
   });
 
   function commit(id: string, fn: (x: any) => void, merge: string) {
@@ -85,14 +90,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const ids = store.selection.value, item = ids.length === 1 ? find(ids[0]) : null;
     const s = store.project.value.settings.snap;
     const canRotate = item && ('pan' in item || 'rotation' in item);
-    const want = item && 'position' in item && (tool.value === 'move' || (tool.value === 'rotate' && canRotate)) && typeof vp.view.value !== 'object';
+    const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item);
+    const want = item && 'position' in item && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
     if (!want) { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
     handles.setMode(tool.value === 'rotate' ? 'rotate' : 'translate');
     handles.setTranslationSnap(s.on ? s.move : null);
     handles.setRotationSnap(s.on ? THREE.MathUtils.degToRad(s.rotateDeg) : null);
     if (!handles.dragging) {
-      proxy.position.fromArray(item.position);
+      proxy.position.fromArray(pivotWorld(item));
       if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
       else if ('rotation' in item) proxy.rotation.set(...(item.rotation as Vec3), 'XYZ');
       else proxy.rotation.set(0, 0, 0);
@@ -185,6 +191,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
     else if (k === 't') { tool.value = 'move'; reHandles(); }
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
+    else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
     else if (k === 'q') { tool.value = 'select'; reHandles(); }
     else if (k === 'm') { tool.value = 'measure'; measureStart.value = null; reHandles(); }

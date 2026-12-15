@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Effector, Project, Projector, SceneNode, SurfaceKind, Vec3 } from './model/types';
-import { descendants, bakeEffector, findPosed } from './model/scene';
+import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3 } from './model/types';
+import { descendants, bakeEffector, findPosed, detachInstance, makeMaster } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors } from './model/project';
@@ -25,7 +25,7 @@ export function toast(text: string, ms = 4000) {
   return close;
 }
 
-const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors];
+const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
 let clipboard: Clip | null = null;
 
@@ -99,7 +99,10 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         d.seats = d.seats.filter((x) => !ids.has(x.id));
         d.measurements = d.measurements.filter((x) => !ids.has(x.id));
         // removed nodes hand their members to their own parent; effectors lose deleted sources
-        for (const n of d.nodes.filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (x.parentId === n.id) x.parentId = n.parentId;
+        for (const n of d.nodes.filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (x.parentId === n.id) x.parentId = n.parentId;
+        // a deleted master takes its instances with it (undo brings both back)
+        const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
+        d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
         d.nodes = d.nodes.filter((x) => !ids.has(x.id));
         d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) })).filter((e) => e.sourceIds.length);
         const used = new Set(d.surfaces.map((s) => s.model?.assetId));
@@ -138,13 +141,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value, first = findPosed(p, ids[0]);
       const on = first ? !('visible' in first && first.visible === false) : true;
       commit(on ? 'Switch off' : 'Switch on', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors]) if (ids.includes(x.id)) x.visible = !on;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.visible = !on;
       });
     },
     setLayerOf(ids: string[], layerId: string | undefined) {
       commit('Move to layer', (d) => {
         for (const x of d.surfaces) if (ids.includes(x.id)) x.layerId = layerId;
         for (const x of d.projectors) if (ids.includes(x.id)) x.layerId = layerId ?? '';
+        for (const x of d.instances) if (ids.includes(x.id)) x.layerId = layerId;
       });
     },
     // Hang elements from a node (or from nothing). World positions stay as they are.
@@ -152,11 +156,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value;
       if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A node can't go inside itself");
       commit(parentId ? 'Attach' : 'Detach', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (ids.includes(x.id)) x.parentId = parentId;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = parentId;
       });
     },
-    addNode(type: SceneNode['type']) {
-      const p = store.project.value, ids = sel().filter((id) => findPosed(p, id));
+    // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
+    addNode(type: SceneNode['type'], take = true) {
+      const p = store.project.value, ids = take ? sel().filter((id) => findPosed(p, id)) : [];
       const items = ids.map((id) => findPosed(p, id)!);
       const t = vp.orbit.target;
       const c: Vec3 = items.length ? [0, 1, 2].map((k) => items.reduce((a, x) => a + x.position[k], 0) / items.length) as Vec3 : [t.x, 0, t.z];
@@ -166,14 +171,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (type === 'group' && !items.length) return toast('Select the elements to group first');
       commit(type === 'group' ? 'Group' : 'Add anchor', (d) => {
         d.nodes.push(n);
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (ids.includes(x.id)) x.parentId = n.id;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
       });
       select([n.id]);
     },
     ungroup() {
       const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
       if (!groups.length) return toast('Select a group or anchor to ungroup');
-      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => x.parentId === g.id).map((x) => x.id));
+      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
       actions.deleteSelection();
       select(members);
     },
@@ -189,6 +194,33 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); });
       select([e.id]);
     },
+    // Component: the selected group becomes the master, or the selection is grouped into a new master.
+    makeComponent() {
+      const p = store.project.value, s = sel();
+      const node = s.length === 1 ? p.nodes.find((n) => n.id === s[0]) : undefined;
+      if (!node) actions.addNode('group');
+      const id = node?.id ?? sel()[0];
+      if (!id || !store.project.value.nodes.some((n) => n.id === id)) return;
+      commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; n.type = 'group'; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
+      select([id]);
+    },
+    addInstance(componentId: string) {
+      const p = store.project.value, c = p.nodes.find((n) => n.id === componentId);
+      if (!c) return;
+      const n = p.instances.filter((x) => x.componentId === componentId).length + 1;
+      const inst: Instance = { id: newId('ins'), name: `${c.name} ${n}`, componentId, position: [c.position[0] + 2 * n, c.position[1], c.position[2]], rotation: [...c.rotation], visible: true, pivot: c.pivot };
+      commit('Place instance', (d) => { d.instances.push(inst); });
+      select([inst.id]);
+    },
+    // Unlink from the master: each selected instance becomes a plain group of real elements.
+    unlinkInstances(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => p.instances.some((x) => x.id === id));
+      if (!which.length) return toast('Select one or more instances to unlink');
+      const out: string[] = [];
+      commit(which.length === 1 ? 'Unlink instance' : `Unlink ${which.length} instances`, (d) => { for (const id of which) { const g = detachInstance(d, id, newId); if (g) out.push(g); } });
+      select(out);
+    },
+    makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
     bake(id: string) {
       let g: string | null = null;
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });

@@ -156,9 +156,9 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
     }
 
     // node and effector markers: small axes at their pivot
-    const nids = new Set([...p.nodes, ...p.effectors].map((n) => n.id));
+    const nids = new Set([...p.nodes, ...p.effectors, ...p.instances].map((n) => n.id));
     for (const [id, m] of markers) if (!nids.has(id)) { m.removeFromParent(); m.dispose(); markers.delete(id); }
-    for (const n of [...p.nodes, ...p.effectors]) {
+    for (const n of [...p.nodes, ...p.effectors, ...p.instances]) {
       let m = markers.get(n.id);
       if (!m) { m = new THREE.AxesHelper(0.6); m.layers.set(HELPER_LAYER); m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
       m.position.fromArray(n.position);
