@@ -13,7 +13,7 @@ export const isEffector = (x: object): x is Effector => 'effect' in x;
 
 // ---- poses as matrices ----
 export function matrixOf(x: Posed): Matrix4 {
-  const e = isProjector(x) ? new Euler(x.tilt, x.pan, x.roll, 'YXZ') : 'rotation' in x ? new Euler(...x.rotation, 'XYZ') : new Euler();
+  const e = isProjector(x) ? new Euler(x.tilt, x.pan, x.roll, 'YXZ') : 'rotation' in x && x.rotation ? new Euler(...x.rotation, 'XYZ') : new Euler();
   return new Matrix4().compose(new Vector3(...x.position), new Quaternion().setFromEuler(e), new Vector3(1, 1, 1));
 }
 // Writes a rigid pose back. Seats and effectors only take the position.
@@ -22,7 +22,7 @@ export function setPose(x: Posed, m: Matrix4) {
   m.decompose(p, q, s);
   x.position = p.toArray() as Vec3;
   if (isProjector(x)) { const e = new Euler().setFromQuaternion(q, 'YXZ'); x.tilt = e.x; x.pan = e.y; x.roll = e.z; }
-  else if ('rotation' in x) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
+  else if ('rotation' in x || (isEffector(x) && x.effect === 'line')) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
 }
 
 // ---- hierarchy ----
@@ -50,9 +50,11 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
   if (!n) return;
   const before = matrixOf(n);
   n.position = position;
-  if (rotation && 'rotation' in n) n.rotation = rotation;
+  if (rotation && ('rotation' in n || (isEffector(n) && n.effect === 'line'))) n.rotation = rotation;
   const delta = matrixOf(n).multiply(before.invert());
-  for (const d of descendants(p, id)) setPose(d, delta.clone().multiply(matrixOf(d)));
+  const carried = new Set(descendants(p, id));
+  if (isEffector(n) && n.effect === 'line') for (const s of [...p.surfaces, ...p.projectors, ...p.seats]) if (n.sourceIds.includes(s.id)) carried.add(s);
+  for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
 }
 
 // ---- effectors ----
@@ -62,9 +64,10 @@ export function effectorTransforms(e: Effector): { m: Matrix4; mirror: boolean }
   if (e.effect === 'mirror') return [{ m: new Matrix4(), mirror: true }];
   const n = Math.max(1, Math.round(e.count));
   const full = Math.abs(Math.abs(e.angleDeg) - 360) < 1e-6;
+  const step = new Vector3(...e.step).applyEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')); // line step, in the array's own axes
   const stepAngle = (e.angleDeg * Math.PI / 180) / (full ? n : Math.max(1, n - 1));
   for (let i = 1; i < n; i++) {
-    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(e.step[0] * i, e.step[1] * i, e.step[2] * i), mirror: false });
+    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(step.clone().multiplyScalar(i)), mirror: false });
     else out.push({ m: new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new Matrix4().makeRotationY(stepAngle * i)).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z)), mirror: false });
   }
   return out;

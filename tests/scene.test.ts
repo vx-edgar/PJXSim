@@ -145,3 +145,16 @@ test('make master swaps the master and an instance; other instances do not move'
   expect(p.surfaces[0].position[0]).toBeCloseTo(11, 6);
   at().forEach((v, i) => expect(v).toBeCloseTo(before[i], 6));
 });
+
+test('a line array behaves like an anchor: moving it carries its sources, turning it turns the whole row', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ sourceIds: [s.id], position: [1, 0, 0], rotation: [0, 0, 0] }));
+  moveNode(p, 'eff', [1, 0, 5]);
+  expect(resolveScene({ ...p }).surfaces.map((x) => x.position)).toEqual([[1, 0, 5], [3, 0, 5], [5, 0, 5]]);
+  moveNode(p, 'eff', [1, 0, 5], [0, Math.PI / 2, 0]); // +90° about Y: the row now runs along -Z
+  const r = resolveScene({ ...p }).surfaces;
+  close(r[0].position, [1, 0, 5]);
+  close(r[2].position, [1, 0, 1]);
+  close(r[2].rotation, [0, Math.PI / 2, 0]);
+});

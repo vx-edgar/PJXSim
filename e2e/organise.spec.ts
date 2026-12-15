@@ -90,6 +90,28 @@ test('circular array stays live, then bakes into a group', async ({ page }) => {
   expect((await lit(page)).length).toBe(base + 2);
 });
 
+test('line array has position and rotation like an anchor: moving it carries the source and the copies', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const x0 = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').position[0];
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  const group = (t: string) => page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: new RegExp(`^${t}$`) }) });
+  const x = group('Position').locator('input').first();
+  const ex0 = (await P(page)).effectors[0].position[0];
+  await x.fill(String(Number(await x.inputValue()) + 3)); await x.press('Enter');
+  const shift = (await P(page)).effectors[0].position[0] - ex0; // the field shows a rounded value
+  const xs = () => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((p: any) => p.name.startsWith('PJ 1')).map((p: any) => p.position[0]));
+  const moved = await xs();
+  expect(shift).toBeCloseTo(3, 1);
+  expect(moved[0]).toBeCloseTo(x0 + shift, 6); // the source came along
+  expect(moved).toHaveLength(4);
+  const ry = group('Rotation').locator('input').nth(1);
+  await ry.fill('90'); await ry.press('Enter');
+  const turned = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((p: any) => p.name.startsWith('PJ 1')).map((p: any) => p.position));
+  expect(turned[3][0]).toBeCloseTo(turned[0][0], 3); // the row now runs along Z
+  expect(Math.abs(turned[3][2] - turned[0][2])).toBeCloseTo(6, 3);
+});
+
 test('test pattern on one projector and on a selection', async ({ page }) => {
   await freshPreset(page);
   const errors: string[] = [];

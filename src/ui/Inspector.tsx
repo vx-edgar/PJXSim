@@ -117,6 +117,9 @@ function EffectorFields({ e }: { e: Effector }) {
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
   const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
+  const rot = e.rotation ?? [0, 0, 0];
+  // a line array is an anchor for its row: position and rotation carry the sources and turn the row
+  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => moveNode(d, e.id, position, rotation));
   return <>
     <Group title="Effector">
       <label class="f"><span>Name</span><input class="field" value={e.name} onChange={(ev) => set('Rename', (x) => { x.name = ev.currentTarget.value; })} /></label>
@@ -132,7 +135,14 @@ function EffectorFields({ e }: { e: Effector }) {
         <option value="x">Left / right (across X)</option><option value="z">Front / back (across Z)</option></select></label>}
       <label class="check"><input type="checkbox" checked={e.visible} onChange={() => app.actions.toggleEnabled([e.id])} /> On</label>
     </Group>
-    {e.effect === 'line' && <Vec label="Step between copies" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />}
+    {e.effect === 'line' && <>
+      <Vec label="Position" v={e.position} onCommit={(v) => move(v)} />
+      <Group title="Rotation">
+        <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(rot[i])}
+          onCommit={(v) => { const r = [...rot] as Vec3; r[i] = rad(v); move(e.position, r); }} />)}</div>
+      </Group>
+      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
+    </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />

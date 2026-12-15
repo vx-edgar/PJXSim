@@ -101,7 +101,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
-- Try Line array and Symmetry the same way.
+- Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.

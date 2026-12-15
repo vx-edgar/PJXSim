@@ -34,9 +34,10 @@ export interface SceneNode { id: string; name: string; type: 'anchor' | 'group';
 export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; pivot?: Vec3; layerId?: string; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
+// A line array is also an anchor for its row: moving or turning it carries the sources; step is in its own axes.
 export interface Effector {
   id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string;
-  position: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'z';
+  position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'z';
 }
 export interface Measurement { id: string; a: Vec3; b: Vec3; }
 export interface Layer { id: string; name: string; }

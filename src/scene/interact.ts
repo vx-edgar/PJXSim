@@ -89,7 +89,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function syncHandles() {
     const ids = store.selection.value, item = ids.length === 1 ? find(ids[0]) : null;
     const s = store.project.value.settings.snap;
-    const canRotate = item && ('pan' in item || 'rotation' in item);
+    const canRotate = item && ('pan' in item || 'rotation' in item || ('effect' in item && item.effect === 'line'));
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item);
     const want = item && 'position' in item && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
     if (!want) { if (handles.object) handles.detach(); return; }
@@ -100,7 +100,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!handles.dragging) {
       proxy.position.fromArray(pivotWorld(item));
       if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
-      else if ('rotation' in item) proxy.rotation.set(...(item.rotation as Vec3), 'XYZ');
+      else if ('rotation' in item) proxy.rotation.set(...((item.rotation as Vec3 | undefined) ?? [0, 0, 0]), 'XYZ');
       else proxy.rotation.set(0, 0, 0);
       proxy.updateMatrixWorld();
     }

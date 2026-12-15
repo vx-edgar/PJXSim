@@ -190,7 +190,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const label = { line: 'Line array', circle: 'Circular array', mirror: 'Symmetry' }[effect];
       const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
         position: effect === 'circle' ? [c[0], 0, c[2] - 4] : effect === 'mirror' ? [c[0] - 2, 0, c[2]] : c,
-        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis: 'x' };
+        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); });
       select([e.id]);
     },
