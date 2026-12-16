@@ -9,24 +9,27 @@ const MAX_SAMPLES = 20000;
 
 // Area-weighted points on a mesh in world space: each triangle is split into n x n sub-triangles
 // and their centroids are used. Spacing grows on big surfaces to stay under MAX_SAMPLES.
-export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4, spacing = 0.1): Sample[] {
-  const g = geometry.index ? geometry.toNonIndexed() : geometry;
-  const pos = g.getAttribute('position');
+// A dense mesh (more triangles than max) is sampled on every k-th triangle, each counting k times its area.
+// shortcut: stride sampling assumes triangles of similar size across the mesh; area-weighted picking if stats look off on mixed meshes.
+export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4, spacing = 0.1, max = MAX_SAMPLES): Sample[] {
+  const pos = geometry.getAttribute('position'), idx = geometry.index;
+  const count = idx ? idx.count : pos.count, triCount = Math.floor(count / 3);
+  const k = Math.max(1, Math.ceil(triCount / max)), at = (i: number) => (idx ? idx.getX(i) : i);
   const tris: THREE.Triangle[] = [];
-  for (let i = 0; i + 2 < pos.count; i += 3) {
+  for (let f = 0; f < triCount; f += k) {
     const t = new THREE.Triangle(
-      new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(matrixWorld),
-      new THREE.Vector3().fromBufferAttribute(pos, i + 1).applyMatrix4(matrixWorld),
-      new THREE.Vector3().fromBufferAttribute(pos, i + 2).applyMatrix4(matrixWorld));
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f)).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f + 1)).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f + 2)).applyMatrix4(matrixWorld));
     if (t.getArea() > 1e-12) tris.push(t);
   }
   const edge = (t: THREE.Triangle) => Math.max(t.a.distanceTo(t.b), t.b.distanceTo(t.c), t.c.distanceTo(t.a));
-  let need = tris.reduce((a, t) => a + Math.ceil(edge(t) / spacing) ** 2, 0);
-  if (need > MAX_SAMPLES) spacing *= Math.sqrt(need / MAX_SAMPLES);
+  const need = tris.reduce((a, t) => a + Math.ceil(edge(t) / spacing) ** 2, 0);
+  if (need > max) spacing *= Math.sqrt(need / max);
   const out: Sample[] = [];
   const nrm = new THREE.Vector3(), p = new THREE.Vector3();
   for (const t of tris) {
-    const n = Math.max(1, Math.ceil(edge(t) / spacing)), area = t.getArea() / (n * n);
+    const n = Math.max(1, Math.ceil(edge(t) / spacing)), area = (k * t.getArea()) / (n * n);
     t.getNormal(nrm);
     const normal = nrm.toArray() as Vec3;
     for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) {

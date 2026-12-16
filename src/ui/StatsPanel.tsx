@@ -8,14 +8,23 @@ import { resolveScene } from '../model/scene';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
 
+// Samples depend only on the mesh and where it stands, so they are kept until either changes
+// (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
+const sampleCache = new WeakMap<THREE.Mesh, { key: string; samples: Sample[] }>();
 function samplesFor(ids: string[]): Sample[] {
-  const out: Sample[] = [];
+  const meshes: THREE.Mesh[] = [];
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
     root?.updateMatrixWorld(true);
-    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) out.push(...sampleSurface(m.geometry, m.matrixWorld, 0.1)); });
+    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) meshes.push(m); });
   }
-  return out;
+  const max = Math.max(2000, Math.round(60000 / meshes.length));
+  return meshes.flatMap((m) => {
+    const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
+    let c = sampleCache.get(m);
+    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max) }; sampleCache.set(m, c); }
+    return c.samples;
+  });
 }
 
 export function computeStats(ids?: string[]): { stats: SurfaceStats; scope: string } | null {
