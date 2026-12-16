@@ -1,18 +1,23 @@
 name: desktop
-# Builds the desktop app (Tauri) for Mac and Windows and puts the installers on the draft release
-# "desktop-latest" (Releases page). Release files don't count against the Actions storage quota.
+# Builds the desktop app (Tauri) for Mac and Windows and puts the installers on the pre-release "desktop-latest".
+# With the RELEASES_TOKEN secret the release lives in the public repo PJXSim-releases, where the app's
+# Settings → Update reads latest.json; without it, in this repo (installers only, no in-app update).
+# Release files don't count against the Actions storage quota.
 on:
   workflow_dispatch:
   push:
     paths: ['src-tauri/**', 'src/**', 'public/**', 'package*.json', '.github/workflows/desktop.yml']
 permissions:
   contents: write
+env:
+  GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
+  GH_REPO: ${{ secrets.RELEASES_TOKEN && 'vx-edgar/PJXSim-releases' || github.repository }}
+  VERSION: 2.1.${{ github.run_number }}
 jobs:
-  release: # one job makes the draft so the two builds don't race to create it
+  release: # one job makes the release so the two builds don't race to create it
     runs-on: ubuntu-latest
     steps:
-      - env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
-        run: gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --draft --title "PJX Sim desktop (latest build)" --notes "Unsigned test builds, replaced on every push."
+      - run: gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --prerelease --title "PJX Sim desktop (latest build)" --notes "Unsigned test builds, replaced on every push."
   build:
     needs: release
     strategy:
@@ -22,11 +27,11 @@ jobs:
           - os: macos-latest
             args: --target universal-apple-darwin
             targets: aarch64-apple-darwin,x86_64-apple-darwin
-            out: src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            bundle: src-tauri/target/universal-apple-darwin/release/bundle
           - os: windows-latest
             args: ''
             targets: ''
-            out: src-tauri/target/release/bundle/nsis/*.exe src-tauri/target/release/bundle/msi/*.msi
+            bundle: src-tauri/target/release/bundle
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +42,41 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with: { workspaces: src-tauri }
       - run: npm ci
-      - run: npx tauri build ${{ matrix.args }}
-      - name: Upload to the draft release
+      - name: Build (signed for the updater when the key is set)
         shell: bash
-        env: { GH_TOKEN: '${{ github.token }}' }
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         run: |
-          gh release upload desktop-latest ${{ matrix.out }} --clobber
+          signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
+          npx tauri build ${{ matrix.args }} --config "{\"version\":\"$VERSION\",\"bundle\":{\"createUpdaterArtifacts\":$signed}}"
+      - name: Upload to the release
+        shell: bash
+        run: |
+          mkdir out && b='${{ matrix.bundle }}'
+          # fixed names without spaces, so the update links stay the same from build to build
+          if [ '${{ runner.os }}' = macOS ]; then
+            cp "$b"/dmg/*.dmg out/PJXSim-mac.dmg
+            for f in "$b"/macos/*.app.tar.gz*; do cp "$f" "out/PJXSim-mac.app.tar.gz${f##*.tar.gz}"; done
+          else
+            for f in "$b"/nsis/*-setup.exe*; do cp "$f" "out/PJXSim-windows-setup.exe${f##*-setup.exe}"; done
+            cp "$b"/msi/*.msi out/PJXSim-windows.msi
+          fi
+          ls out && gh release upload desktop-latest out/* --clobber
+  update-manifest: # latest.json: what Settings → Update reads
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          gh release download desktop-latest -p '*.sig' -D sigs || true
+          [ -f sigs/PJXSim-mac.app.tar.gz.sig ] && [ -f sigs/PJXSim-windows-setup.exe.sig ] || { echo "no signatures: set TAURI_SIGNING_PRIVATE_KEY"; exit 0; }
+          url="https://github.com/$GH_REPO/releases/download/desktop-latest"
+          mac=$(cat sigs/PJXSim-mac.app.tar.gz.sig) win=$(cat sigs/PJXSim-windows-setup.exe.sig)
+          jq -n --arg v "$VERSION" --arg u "$url" --arg mac "$mac" --arg win "$win" --arg d "$(date -u +%FT%TZ)" '{
+            version: $v, notes: "Latest build", pub_date: $d,
+            platforms: {
+              "darwin-aarch64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
+              "darwin-x86_64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
+              "windows-x86_64": { url: "\($u)/PJXSim-windows-setup.exe", signature: $win }
+            } }' > latest.json
+          cat latest.json && gh release upload desktop-latest latest.json --clobber

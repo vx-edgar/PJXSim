@@ -3,6 +3,25 @@ import { app, overlay } from './app-parts';
 import { defaults, resetDefaults } from '../store/defaults';
 import { Group } from './fields';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
+import { signal } from '@preact/signals';
+import { isDesktop } from '../actions';
+
+// Settings → Update (desktop only): signed builds from the public PJXSim-releases repo, installed and relaunched.
+const updateState = signal(''), version = signal('');
+if (isDesktop) void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
+async function checkUpdate() {
+  updateState.value = 'Checking…';
+  try {
+    const { check } = await import('@tauri-apps/plugin-updater');
+    const u = await check();
+    if (!u) { updateState.value = 'You have the latest build.'; return; }
+    updateState.value = `Downloading ${u.version}…`;
+    await app.actions.saveNow(); // the restart must not lose the last edits
+    await u.downloadAndInstall();
+    const { relaunch } = await import('@tauri-apps/plugin-process');
+    await relaunch();
+  } catch (e) { updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; }
+}
 
 // The GPU the 3D view runs on, as the browser reports it (a built-in chip here explains a slow view).
 const gpuName = () => {
@@ -44,6 +63,9 @@ export function DefaultsPage() {
           <label class="check"><input type="checkbox" checked={d.fastView} onChange={(e) => { defaults.value = { ...d, fastView: e.currentTarget.checked }; }} /> Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)</label>
           <p class="muted small">On a Windows laptop with two graphics chips, choose High performance for PJX Sim in Settings → System → Display → Graphics.</p>
         </Group>
+        {isDesktop && <Group title="Update">
+          <p class="small"><button class="btn small" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}>Update</button> <span class="muted">{updateState.value || `Version ${version.value}. Gets the latest build, then restarts.`}</span></p>
+        </Group>}
         <Group title="Snapping">
           <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>
           <div class="xyz">

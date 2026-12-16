@@ -92,6 +92,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
 
   let lastDuplicate: Vec3 = [1, 0, 0];
   const actions = {
+    saveNow, // finish any pending autosave (before an update restarts the app)
     select,
     addSurface(kind: SurfaceKind) {
       const s = createSurface(kind);
