@@ -16,6 +16,7 @@ A browser app for planning projection mapping: put projectors around a 3D scene 
 | T / R / P | move handles / rotate handles / move the anchor point |
 | W A S D (Shift faster) | fly the camera; middle mouse pans, wheel zooms |
 | G | grid on / off |
+| B | all projector beams on / off (a selected projector always shows its beam) |
 | H | switch the selection on / off |
 | ⌘C ⌘X ⌘V ⌘D | copy, cut, paste, duplicate |
 | ⌘G / ⇧⌘G | group / ungroup |

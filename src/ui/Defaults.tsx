@@ -4,6 +4,12 @@ import { defaults, resetDefaults } from '../store/defaults';
 import { Group } from './fields';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 
+// The GPU the 3D view runs on, as the browser reports it (a built-in chip here explains a slow view).
+const gpuName = () => {
+  const gl = app.vp.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+};
+
 export function DefaultsPage() {
   const d = defaults.value, close = () => { overlay.value = null; };
   const setSnap = (patch: Partial<typeof d.snap>) => { defaults.value = { ...d, snap: { ...d.snap, ...patch } }; };
@@ -21,6 +27,11 @@ export function DefaultsPage() {
         <Group title="View">
           <label class="f inline"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => { defaults.value = { ...d, measureColor: e.currentTarget.value }; }} /></label>
           <label class="check"><input type="checkbox" checked={d.beams} onChange={(e) => { defaults.value = { ...d, beams: e.currentTarget.checked }; }} /> Projector beams (off: only the selected projector's beam)</label>
+        </Group>
+        <Group title="Graphics">
+          <p class="muted small">Drawing with: {gpuName()}</p>
+          <label class="check"><input type="checkbox" checked={d.fastView} onChange={(e) => { defaults.value = { ...d, fastView: e.currentTarget.checked }; }} /> Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)</label>
+          <p class="muted small">On a Windows laptop with two graphics chips, choose High performance for PJX Sim in Settings → System → Display → Graphics.</p>
         </Group>
         <Group title="Snapping">
           <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>

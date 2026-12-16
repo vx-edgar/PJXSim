@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor } from '../core/view-prefs';
+import { showBeams, measureColor, fastView } from '../core/view-prefs';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect } from '@preact/signals';
@@ -151,7 +151,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
   // analysis shader runs once per pixel per projector, so idle frames and full-res drags were most of the GPU load.
-  const fullRatio = Math.min(window.devicePixelRatio, 2), movingRatio = Math.min(fullRatio, 1);
+  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1);
   let dirty = true, lastChange = 0, lastDraw = 0, sharp = false;
   const invalidate = () => { dirty = true; lastChange = performance.now(); };
   store.subscribe(invalidate);
@@ -166,7 +166,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     updateFixedCamera();
     if (!lastCam.equals(camera.matrixWorld)) { lastCam.copy(camera.matrixWorld); invalidate(); }
     const now = performance.now(), moving = now - lastChange < 250;
-    const want = moving ? movingRatio : fullRatio;
+    const want = moving ? movingRatio() : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {

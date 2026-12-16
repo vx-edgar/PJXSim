@@ -490,6 +490,10 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await row(page, 'PJ 1').locator('.row-main').click();
   await expect.poll(beams).toEqual([true, false]);
   await expect(page.locator('.inspector')).toContainText(' mm'); // throw distance and image size follow
+  await page.getByRole('button', { name: 'Beams', exact: true }).click(); // all beams on from the view bar
+  await expect.poll(beams).toEqual([true, true]);
+  await page.locator('.viewport canvas').focus(); await page.keyboard.press('b'); // and off again with B
+  await expect.poll(beams).toEqual([true, false]);
   await page.evaluate(() => localStorage.removeItem('pjx:defaults'));
 });
 

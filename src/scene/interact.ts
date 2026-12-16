@@ -17,6 +17,7 @@ import { newId } from '../core/ids';
 import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
+import { toggleBeams } from '../store/defaults';
 export const tool = signal<Tool>('move');
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 // While a handle is dragged: the distance or angle so far, shown by the cursor.
@@ -422,6 +423,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
     else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
+    else if (k === 'b') toggleBeams();
     else if (k === 'v') { tool.value = 'select'; reHandles(); }
     else if (k === 't') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
     else if (k === 'n') store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' });

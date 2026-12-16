@@ -7,3 +7,4 @@ export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, n
 export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean }, key: 'pixels' | 'brightness') =>
   (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
 export const measureColor = signal('#ffd166'); // dimensions with no colour of their own
+export const fastView = signal(false); // draw at one pixel per screen point: far less GPU work on high-DPI screens
