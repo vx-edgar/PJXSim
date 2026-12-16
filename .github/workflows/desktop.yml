@@ -3,6 +3,7 @@ name: desktop
 # With the RELEASES_TOKEN secret the release lives in the public repo PJXSim-releases, where the app's
 # Settings → Update reads latest.json; without it, in this repo (installers only, no in-app update).
 # Release files don't count against the Actions storage quota.
+# Builds only when Edgar asks: run it by hand (Actions → desktop → Run workflow) or push a commit whose message has [build].
 on:
   workflow_dispatch:
   push:
@@ -15,6 +16,7 @@ env:
   VERSION: 2.1.${{ github.run_number }}
 jobs:
   release: # one job makes the release so the two builds don't race to create it
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
     steps:
       - run: gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --prerelease --title "PJX Sim desktop (latest build)" --notes "Unsigned test builds, replaced on every push."

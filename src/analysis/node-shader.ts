@@ -2,7 +2,7 @@
 // Same maths, data layout and colours as the GLSL one in shader.ts: keep the two (and model/photometry.ts) in step.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, Loop, If, Continue, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection,
+  Fn, Loop, If, Continue, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt,
 } from 'three/tsl';
 import { RAMP_STOPS, MODE_INDEX, writeProjectorRows } from './shader';
@@ -34,6 +34,9 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
+    // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
+    const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
+    const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
     const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar();
 
@@ -47,15 +50,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       If(x.lessThan(fr.x).or(x.greaterThan(fr.y)).or(y.lessThan(fr.z)).or(y.greaterThan(fr.w)), () => { Continue(); });
       const dist = length(d).toVar();
       const cosT = abs(dot(n, d.negate().div(dist))).toVar(); // either side of a face takes light, as model/photometry
-      If(cosT.lessThanEqual(0), () => { Continue(); });
+      If(cosT.lessThanEqual(0).or(dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0)), () => { Continue(); }); // you see the side the lens doesn't
       const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
       const s = shadowTex.sample(uv).depth(i).r.toVar();
       const occluder = select(s.greaterThan(0), float(1).div(s).sub(1), float(1e9));
       const bias = float(0.02).add(dist.mul(0.004).div(max(cosT, 0.15)));
-      If(occluder.lessThan(dist.sub(bias)), () => { // no shadow mark on a face turned away from the lens (the back of a model)
-        If(dot(normalWorldGeometry, d).lessThan(0), () => { shadowed.assign(1); });
-        Continue();
-      });
+      If(occluder.lessThan(dist.sub(bias)), () => { shadowed.assign(1); Continue(); });
       const c = px(5, i), t = px(6, i);
       count.addAssign(1);
       colorSum.addAssign(c.rgb);

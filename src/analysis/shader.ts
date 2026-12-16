@@ -68,6 +68,10 @@ void main() {
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
   vec3 base = vec3(0.34) * shade;
 
+  // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
+  // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
+  vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
+  float viewSide = dot(faceN, cameraPosition - vWorld);
   int count = 0;
   bool shadowed = false;
   vec3 colorSum = vec3(0.0);
@@ -87,12 +91,12 @@ void main() {
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
-    if (cosT <= 0.0) continue;
+    if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
-    if (occluder < dist - bias) { if (dot(vNormal, d) < 0.0) shadowed = true; continue; } // no shadow mark on a face turned away from the lens (the back of a model)
+    if (occluder < dist - bias) { shadowed = true; continue; }
     vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
