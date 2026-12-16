@@ -103,6 +103,6 @@ export function Legend() {
 }
 
 // a lit sample in the legend's unit
-function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
+export function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
   return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux;
 }

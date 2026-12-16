@@ -1,38 +1,79 @@
-// Choose what goes into the report, then open it (save as PDF from its tab) or download the full CSV.
+// Choose a report layout and what goes into it, then open it (save as PDF from its tab) or download the full CSV.
+// Technical: A4 pages of tables. Presentation: dark 16:9 pages for a client, pages and text set here and saved with the project.
 import { useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
+import { resolveDesign, PRES_PAGES, TEXT_FIELDS, textOf, type TextKey } from '../report/design';
+import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { equipmentCsv } from '../report/csv';
 import { projectorFacts } from '../report/facts';
-import { download } from '../actions';
+import { download, toast } from '../actions';
+import type { ReportDesign } from '../model/types';
+
+const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer']);
 
 export function ReportDialog() {
   const p = app.store.project.value;
   const [o, setO] = useState<ReportOptions>(defaultReportOptions(p));
+  const d = resolveDesign(p.report, loadDefaultDesign());
+  const save = (label: string, fn: (x: Required<ReportDesign>) => void, merge = label) =>
+    app.store.commit(label, (draft) => { const x = resolveDesign(draft.report, loadDefaultDesign()); fn(x); draft.report = x; }, { merge: `report:${merge}` });
   const close = () => { overlay.value = null; };
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
+  const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
+  const pres = d.layout === 'presentation';
   return (
     <div class="overlay" role="dialog" aria-label="Report" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div class="dialog">
+      <div class={`dialog${pres ? ' wide' : ''}`}>
         <h2>Projection report</h2>
-        <p class="muted">A4 landscape pages. Open it, then use “Print or save as PDF”.</p>
-        <h4>Views</h4>
-        {p.views.length ? p.views.map((v) => (
-          <label key={v.id} class="check"><input type="checkbox" checked={ids.includes(v.id)}
-            onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
-        )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
-        <h4>Pages</h4>
-        {tick('photometric', 'Photometric pages: brightness and pixel size with stepped scales')}
-        {tick('surfaces', 'Surface table')}
-        {tick('schedule', 'Projector schedule with every parameter')}
-        {tick('lenses', 'Projectors and lenses list')}
-        {tick('lensViews', 'Through each lens')}
+        <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
+          {([['technical', 'Technical (A4, full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
+            <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
+        </div></div>
+        {!pres && <>
+          <p class="muted">A4 landscape pages. Open it, then use “Print or save as PDF”.</p>
+          <h4>Views</h4>
+          {p.views.length ? p.views.map((v) => (
+            <label key={v.id} class="check"><input type="checkbox" checked={ids.includes(v.id)}
+              onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
+          )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
+          <h4>Pages</h4>
+          {tick('photometric', 'Photometric pages: brightness and pixel size with stepped scales')}
+          {tick('surfaces', 'Surface table')}
+          {tick('schedule', 'Projector schedule with every parameter')}
+          {tick('lenses', 'Projectors and lenses list')}
+          {tick('lensViews', 'Through each lens')}
+        </>}
+        {pres && <div class="report-pres">
+          <div>
+            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span></h4>
+            <ol class="page-list">{d.pages.map((pg, i) => (
+              <li key={pg.id}>
+                <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => save('Report pages', (x) => { x.pages[i].on = e.currentTarget.checked; }, `on${pg.id}`)} /> {PRES_PAGES.find((x) => x[0] === pg.id)?.[1]}</label>
+                <button class="btn small" aria-label={`Move ${pg.id} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                <button class="btn small" aria-label={`Move ${pg.id} down`} disabled={i === d.pages.length - 1} onClick={() => move(i, 1)}>↓</button>
+              </li>))}
+            </ol>
+            <p class="muted small">Views pages hold the standard 3D, plan and elevation views plus every saved view. The cover uses the project logo (Inspector, Test pattern).</p>
+          </div>
+          <div class="pres-text">
+            <h4>Text <span class="muted small">blank = automatic</span></h4>
+            {TEXT_FIELDS.map(([k, label]) => (
+              <label key={k} class="f"><span>{label}</span>
+                {LONG.has(k)
+                  ? <textarea class="field" rows={k === 'overview' || k === 'disclaimer' ? 3 : 2} aria-label={label} value={textOf(d, k)} placeholder={k === 'overview' || k === 'assessment' ? 'Written from the project' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />
+                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? 'This month' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
+              </label>))}
+          </div>
+        </div>}
         <div class="dialog-foot">
+          {pres && <button class="btn" title="New projects start with these pages and the house text (study type, prepared by, objectives, scope, requirements, disclaimer)"
+            onClick={() => { saveDefaultDesign(d); toast('Saved as your default for new projects'); }}>Save as my default</button>}
           <button class="btn" onClick={() => download(`${p.name}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
-          <button class="btn primary" onClick={() => { openReport(o); close(); }}>Open report</button>
+          <button class="btn primary" onClick={() => { openReport(o, d.layout); close(); }}>Open report</button>
         </div>
       </div>
     </div>
