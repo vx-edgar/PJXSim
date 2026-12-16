@@ -94,7 +94,6 @@ export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.
   (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
   const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
   for (const d of drawn) { maps.set(d.p.id, { m: d.m, data: await readFloats(renderer, d.rt, size) }); d.rt.dispose(); }
-  dist.material.dispose();
   const v = new THREE.Vector3();
   return (p: Projector, point: [number, number, number]) => {
     const e = maps.get(p.id), lens = p.position;

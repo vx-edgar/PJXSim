@@ -32,7 +32,14 @@ export async function readFloats(r: AnyRenderer, rt: THREE.RenderTarget, size: n
 }
 
 // A material that writes 1 / (1 + distance to the lens) in red: 0 (the clear colour) means "nothing in the way".
+// One per renderer, kept: a disposed material's shader is thrown away and compiled again next time (slow on Windows / Mac GPUs).
+const distanceCache = new WeakMap<object, { material: THREE.Material; lens: THREE.Vector3 }>();
 export function distanceMaterial(r: AnyRenderer) {
+  let d = distanceCache.get(r);
+  if (!d) distanceCache.set(r, d = makeDistanceMaterial(r));
+  return d;
+}
+function makeDistanceMaterial(r: AnyRenderer) {
   const lens = new THREE.Vector3();
   if (isNodeRenderer(r)) {
     const m = new GPU.NodeMaterial();

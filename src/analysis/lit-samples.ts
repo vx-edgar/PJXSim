@@ -32,13 +32,23 @@ function make(renderer: AnyRenderer, pass: 0 | 1, counted: boolean, lens: THREE.
   });
 }
 
+// Kept per renderer (see distanceMaterial in gpu.ts): compiling these on every stats run cost seconds on some GPUs.
+const cache = new WeakMap<object, { lens: THREE.Vector3; mats: Record<'pos' | 'posOther' | 'nrm', THREE.Material> }>();
+function materials(renderer: AnyRenderer) {
+  let c = cache.get(renderer);
+  if (!c) {
+    const lens = new THREE.Vector3();
+    cache.set(renderer, c = { lens, mats: { pos: make(renderer, 0, true, lens), posOther: make(renderer, 0, false, lens), nrm: make(renderer, 1, true, lens) } });
+  }
+  return c;
+}
+
 export interface LitSample { lux: number; pix: number; area: number; }
 
 // `counted`: the meshes whose lit area is wanted (all others still cast shadows).
 export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256): Promise<LitSample[]> {
   if (!projectors.length) return [];
-  const lens = new THREE.Vector3();
-  const mats = { pos: make(renderer, 0, true, lens), posOther: make(renderer, 0, false, lens), nrm: make(renderer, 1, true, lens) };
+  const { lens, mats } = materials(renderer);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER);
@@ -68,7 +78,6 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
     views.push({ m: d.m, pos: await readFloats(renderer, d.targets[0], size), nrm: await readFloats(renderer, d.targets[1], size) });
     d.targets.forEach((t) => t.dispose());
   }
-  Object.values(mats).forEach((m) => m.dispose());
 
   // is `point` the first thing projector q's light meets? (looks it up in q's own view)
   const v = new THREE.Vector3();
