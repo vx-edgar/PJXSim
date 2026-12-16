@@ -22,8 +22,8 @@ export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: 
 // While a handle is dragged: the distance or angle so far, shown by the cursor.
 export const transformLive = signal<{ kind: 'move' | 'rotate'; value: number; x: number; y: number } | null>(null);
 // After a drag, or a click on a handle: type an exact distance / angle. Positive goes the way it was dragged (SketchUp-style).
-// open: the box shows (a click opens it at once; after a drag it opens on the first digit typed)
-export const typeBox = signal<{ kind: 'move' | 'rotate'; x: number; y: number; open: boolean; first?: string; apply: (v: number) => void } | null>(null);
+// open: the box shows, focused, after every drag or handle click
+export const typeBox = signal<{ kind: 'move' | 'rotate'; x: number; y: number; open: boolean; apply: (v: number) => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; aim?: boolean } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
@@ -108,16 +108,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!dir) return;
       set = (m) => { proxy.position.copy(s.pos).addScaledVector(dir, m); };
     }
-    typeBox.value = { kind: rotate ? 'rotate' : 'move', x: cursor.x, y: cursor.y, open: !live,
+    typeBox.value = { kind: rotate ? 'rotate' : 'move', x: cursor.x, y: cursor.y, open: true, // ready to type at once (Edgar)
       apply: (v) => { set(v); proxy.updateMatrixWorld(); applyProxy(); store.endMerge(); typeBox.value = null; } };
   });
-  // after a drag, typing a number opens the box with it
-  window.addEventListener('keydown', (e) => {
-    const b = typeBox.value;
-    if (!b || b.open || typing() || e.metaKey || e.ctrlKey || !/^[0-9.,-]$/.test(e.key)) return;
-    e.preventDefault(); e.stopImmediatePropagation();
-    typeBox.value = { ...b, open: true, first: e.key };
-  }, true);
   handles.addEventListener('objectChange', () => {
     if (handles.dragging && start && tool.value !== 'pivot') {
       const rotate = handles.mode === 'rotate';

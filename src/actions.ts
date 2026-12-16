@@ -48,7 +48,20 @@ export async function download(name: string, text: string, type = 'application/j
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export function pickFiles(accept: string, multiple = false): Promise<File[]> {
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
+  // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
+  if (isDesktop) {
+    const [{ open }, { readFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const extensions = accept.split(',').flatMap((a) => a.trim() === 'image/*' ? IMAGE_EXTS : a.trim().startsWith('.') ? [a.trim().slice(1)] : []);
+    const picked = await open({ multiple, filters: extensions.length ? [{ name: 'Files', extensions }] : undefined });
+    const paths = picked == null ? [] : Array.isArray(picked) ? picked : [picked];
+    return Promise.all(paths.map(async (path) => {
+      const name = path.split(/[\\/]/).pop()!, ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+      const type = IMAGE_EXTS.includes(ext) ? `image/${ext === 'jpg' ? 'jpeg' : ext === 'svg' ? 'svg+xml' : ext}` : '';
+      return new File([await readFile(path)], name, { type });
+    }));
+  }
   return new Promise((resolve) => {
     const input = document.createElement('input');
     input.type = 'file'; input.accept = accept; input.multiple = multiple;

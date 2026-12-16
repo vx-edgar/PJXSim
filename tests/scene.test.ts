@@ -225,3 +225,15 @@ test('isLocked: an element locked itself, inside a locked group, or on a locked 
   p.surfaces.push(a, b, c, d); p.nodes.push(g);
   expect([a, b, c, d].map((x) => isLocked(p, x.id))).toEqual([true, true, true, false]);
 });
+
+test("a projector's anchor point is its lens nodal point: moving it moves the beam origin, not the case", async () => {
+  const { setPivotWorld, pivotWorld, projectorBodyWorld } = await import('../src/model/scene');
+  const pr = createProjector({ position: [1, 2, 3], pan: Math.PI / 2 });
+  close(projectorBodyWorld(pr), [1, 2, 3]);
+  setPivotWorld(pr, [1, 2, 2.5]);
+  close(pr.position, [1, 2, 2.5]); // the beam now starts here
+  close(pivotWorld(pr), [1, 2, 2.5]);
+  close(projectorBodyWorld(pr), [1, 2, 3]); // the case stayed
+  setPivotWorld(pr, [1, 2, 3]);
+  expect(pr.body).toBeUndefined();
+});

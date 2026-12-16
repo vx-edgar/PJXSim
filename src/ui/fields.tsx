@@ -23,12 +23,19 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   const ref = useRef<HTMLInputElement>(null);
   const key = useRef(`num:${Math.random()}`).current;
   const latest = useRef(shown);
+  const wheel = useRef(0);
   latest.current = shown;
   useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(shown); });
   const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
   const live = (v: number) => { if (Number.isFinite(v)) app.store.withMerge(key, () => onCommit(clampV(v))); };
   // After the edit settles, show the stored value (it may have been clamped, e.g. to the lens range).
   const done = () => { app.store.endMerge(); requestAnimationFrame(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); };
+  const stepBy = (el: HTMLInputElement, dir: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
+    const cur = parseFloat(el.value);
+    const v = clampV(+((Number.isFinite(cur) ? cur : value) + dir * increment(e)).toFixed(Math.max(digits, 3)));
+    el.value = String(+v.toFixed(digits));
+    live(v);
+  };
   // Drag the label left / right to scrub the value: one increment per 6 pixels (see increment()).
   const scrub = (e: PointerEvent) => {
     if (disabled || e.button !== 0) return;
@@ -44,14 +51,19 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
       <span class="scrub" title="Drag sideways to change" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
       <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} disabled={disabled}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
-        onChange={done} onBlur={done} onKeyDown={(e) => {
+        onChange={done} onBlur={done}
+        // The wheel steps a focused field like the arrow keys (WebKit, the Mac desktop app's engine, has no wheel on number fields).
+        onWheel={(e) => {
+          if (document.activeElement !== e.currentTarget || !e.deltaY) return;
+          e.preventDefault();
+          wheel.current += e.deltaMode ? Math.sign(e.deltaY) * 50 : e.deltaY; // trackpads send many small deltas: one step per 50 px
+          if (Math.abs(wheel.current) < 50) return;
+          stepBy(e.currentTarget, wheel.current < 0 ? 1 : -1, e); wheel.current = 0;
+        }}
+        onKeyDown={(e) => {
           if (e.key === 'Enter') { done(); e.currentTarget.blur(); return; }
           if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-          e.preventDefault();
-          const cur = parseFloat(e.currentTarget.value);
-          const v = clampV(+((Number.isFinite(cur) ? cur : value) + (e.key === 'ArrowUp' ? 1 : -1) * increment(e)).toFixed(Math.max(digits, 3)));
-          e.currentTarget.value = String(+v.toFixed(digits));
-          live(v);
+          e.preventDefault(); stepBy(e.currentTarget, e.key === 'ArrowUp' ? 1 : -1, e);
         }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') app.store.endMerge(); }} />
     </label>
   );

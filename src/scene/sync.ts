@@ -192,7 +192,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
         reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x));
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit);
       frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(x, key, sel.has(x.id));

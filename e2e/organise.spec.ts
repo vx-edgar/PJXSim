@@ -638,3 +638,18 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await ring.getByRole('menuitem', { name: 'More…' }).click();
   await expect(page.locator('.menu-list.context')).toBeVisible();
 });
+
+test('projector: type the distance to the +, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const dist = page.locator('.inspector label.f').filter({ hasText: 'Distance to +' }).locator('input');
+  await dist.fill('7'); await dist.press('Enter');
+  const d = () => page.evaluate(() => { const { app } = (window as any).__pjx; return +app.vp.sync.centreOf(app.store.project.value.projectors[0].id).distance.toFixed(3); });
+  await expect.poll(d).toBe(7);
+  await page.screenshot({ path: 'test-results/distance-tag.png' });
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  const x0 = +(await x.inputValue());
+  await x.focus(); await x.hover();
+  await page.mouse.wheel(0, -100);
+  await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
+});

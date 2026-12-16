@@ -159,11 +159,10 @@ test('moving and rotating show the value by the cursor; a typed value goes the w
   await page.mouse.down(); await page.mouse.move(p.x - 60, p.y, { steps: 8 });
   await expect(page.locator('.cursor-tag')).toContainText('m');
   await page.mouse.up();
-  await expect(page.locator('.cursor-tag')).toHaveCount(0);
+  const box = page.getByLabel(/Move by/);
+  await expect(box).toBeFocused(); // ready to type straight away, no click needed
   expect((await pos())[0]).toBeLessThan(x0);
   await page.keyboard.type('2');
-  const box = page.getByLabel(/Move by/);
-  await expect(box).toBeFocused();
   await box.press('Enter');
   await expect.poll(async () => +((await pos())[0] - x0).toFixed(3)).toBe(-2);
   // a click on the arrow (no drag) opens the box at once; a negative number goes the other way

@@ -15,8 +15,24 @@ import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import type { PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
-import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed } from '../model/scene';
+import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
+import { pickFiles } from '../actions';
+
+// A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
+function NodalFields({ p }: { p: Projector }) {
+  const move = (label: string, offset: Vec3) => app.store.commit(label, (d) => {
+    const x = d.projectors.find((y) => y.id === p.id); if (!x) return;
+    setPivotWorld(x, new THREE.Vector3(...offset).applyEuler(new THREE.Euler(x.tilt, x.pan, x.roll, 'YXZ')).add(new THREE.Vector3(...projectorBodyWorld(x))).toArray() as Vec3);
+  });
+  return <>
+    <Vec label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)} />
+    <div class="actions">
+      <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
+      <button class="btn" onClick={() => move('Reset anchor point', [0, 0, 0])}>Reset</button>
+    </div>
+  </>;
+}
 
 // Anchor point: the spot the handles move and turn the item about, as an offset from its origin.
 function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
@@ -207,9 +223,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
     for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, ...patch };
   }, merge ? { merge } : undefined);
   const upload = (onData: (asset: { format: string; fileName: string; data: string }) => void) => {
-    const input = document.createElement('input'); input.type = 'file'; input.accept = 'image/*';
-    input.onchange = () => { const f = input.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = () => { const url = String(r.result); onData({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); }; r.readAsDataURL(f); };
-    input.click();
+    pickFiles('image/*').then(([f]) => { if (!f) return; const r = new FileReader(); r.onload = () => { const url = String(r.result); onData({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); }; r.readAsDataURL(f); });
   };
   const grid = value === 'grid' || value === 'checker';
   return (
@@ -344,8 +358,14 @@ function ProjectorFields({ p }: { p: Projector }) {
         <Num label="V shift" unit="%" value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
       </div>
       {custom && <LensSuggestions p={p} />}
+      {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
+      {hit && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
+        if (!(d > 0)) return;
+        const dir = rayDirection(p, 0.5, 0.5);
+        set('Distance to +', { position: hit.point.map((c, i) => c - dir[i] * d) as Vec3 });
+      }} />}
       <dl class="readonly">
-        <dt>Throw distance</dt><dd>{hit ? fmtLen(hit.distance) : 'Not aimed at a surface'}</dd>
+        {!hit && <><dt>Throw distance</dt><dd>Not aimed at a surface</dd></>}
         {img && <><dt>Image</dt><dd>{fmtLens([img.width, img.height])}</dd></>}
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
@@ -374,7 +394,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
     </Group>
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
-    <PivotFields id={p.id} pivot={p.pivot} />
+    <NodalFields p={p} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
     <div class="actions">
       <label class="check"><input type="checkbox" checked={p.visible !== false} onChange={() => app.actions.toggleEnabled([p.id])} /> On</label>

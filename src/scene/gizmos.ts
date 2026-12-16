@@ -1,7 +1,7 @@
 // Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
 import * as THREE from 'three';
-import type { Measurement, Projector, Seat } from '../model/types';
+import type { Measurement, Projector, Seat, Vec3 } from '../model/types';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
@@ -19,15 +19,18 @@ export function createProjectorGizmo(p: Projector) {
   body.userData.pickId = p.id;
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.85 }));
   lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(16 * 3), 3));
-  group.add(body, lines);
-  group.userData = { body, lines, box };
+  // the throw: a line from the lens to the "+" where the image centre lands, with its length
+  const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.15, gapSize: 0.1, depthTest: false }));
+  centre.renderOrder = 9;
+  group.add(body, lines, centre);
+  group.userData = { body, lines, box, centre };
   return onHelperLayer(group) as THREE.Group;
 }
 
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false) {
-  const { body, lines, box } = g.userData;
-  body.position.fromArray(p.position);
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; distance: number } | null = null) {
+  const { body, lines, box, centre } = g.userData;
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
+  body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
   lines.material.color.set(selected ? (atLimit ? '#ff9f43' : '#ffffff') : p.color); // orange: a library lens at its zoom limit
   const c = cornersAt(p, throwDistance), pts: number[] = [];
@@ -36,24 +39,29 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   lines.geometry.attributes.position.needsUpdate = true;
   lines.geometry.computeBoundingSphere();
   lines.visible = selected || showBeams.value;
-  beamTags(g, p, c, selected);
+  centre.visible = selected && !!hit;
+  if (centre.visible) { centre.geometry.setFromPoints([new THREE.Vector3(...p.position), new THREE.Vector3(...hit!.point)]); centre.computeLineDistances(); }
+  beamTags(g, p, c, selected, hit);
 }
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
-function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean) {
+// And the distance from the lens to the "+" (image centre), halfway along the dashed line.
+function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; distance: number } | null) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${(w / 60).toFixed(3)}` : '';
+  const dist = hit ? fmtLen(hit.distance) : '';
+  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${(w / 60).toFixed(3)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
   g.userData.tags = [];
   if (!selected) return;
-  const size = Math.max(0.03, w / 60), [tw, th, tr] = text.split('|');
+  const size = 1.5 * Math.max(0.03, w / 60), [tw, th, tr] = text.split('|');
   const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(t)); g.userData.tags.push(t); };
   at(label(tw, '', size), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', size), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', size), V(3));
+  if (hit) at(label(dist, '', size), new THREE.Vector3(...p.position).lerp(new THREE.Vector3(...hit.point), 0.5));
 }
 
 export function createSeatGizmo(s: Seat) {

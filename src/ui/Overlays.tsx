@@ -142,9 +142,11 @@ export function TypeBox() {
     app.refreshHandles();
   };
   return <div class="cursor-tag type-box" style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
-    <input class="field tiny" autoFocus aria-label={rotate ? 'Rotate by (degrees)' : `Move by (${lenLabel()})`} defaultValue={b.first ?? ''}
-      ref={(el) => { if (el && b.first) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }}
-      onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
+    <input class="field tiny" autoFocus aria-label={rotate ? 'Rotate by (degrees)' : `Move by (${lenLabel()})`} defaultValue=''
+      ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }} // autoFocus only works once per page
+      onKeyDown={(e) => {
+        if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) { e.currentTarget.blur(); return; } // a letter is a shortcut (R rotate, M move…): close and let it through
+        e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
       onBlur={() => { typeBox.value = null; }} />
     <span class="muted">{rotate ? '°' : lenLabel()}</span>
   </div>;

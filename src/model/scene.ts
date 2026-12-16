@@ -221,8 +221,17 @@ export function turnAboutPivot(x: Posed, set: (x: Posed) => void): Vec3 {
   if (!isMeasurement(x)) x.position = o;
   return o;
 }
-// Moves the anchor point to a world position without moving the element.
+// A projector's anchor point is its lens nodal point, where the beam starts: moving it moves the beam, not the case.
+export const projectorBodyWorld = (p: Projector): Vec3 => new Vector3(...(p.body ?? [0, 0, 0])).applyMatrix4(matrixOf(p)).toArray() as Vec3;
+// Moves the anchor point to a world position without moving the element (a projector's case stays put).
 export function setPivotWorld(x: Posed, at: Vec3) {
+  if (isProjector(x)) {
+    const body = new Vector3(...projectorBodyWorld(x));
+    x.position = [...at]; delete x.pivot;
+    const local = body.applyMatrix4(matrixOf(x).invert());
+    if (local.lengthSq() < 1e-12) delete x.body; else x.body = local.toArray() as Vec3;
+    return;
+  }
   if (!('pivot' in x) && !isSurface(x) && !isProjector(x) && !isNode(x) && !isInstance(x)) return;
   (x as { pivot?: Vec3 }).pivot = new Vector3(...at).applyMatrix4(matrixOf(x).invert()).toArray() as Vec3;
 }

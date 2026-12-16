@@ -17,6 +17,7 @@ export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
+  body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;
