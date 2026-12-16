@@ -237,3 +237,21 @@ test("a projector's anchor point is its lens nodal point: moving it moves the be
   setPivotWorld(pr, [1, 2, 3]);
   expect(pr.body).toBeUndefined();
 });
+
+test('an effector inside another is repeated as one object: a line array under a circular array, and back again', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [5, 0, 0] });
+  p.surfaces.push(s);
+  p.effectors.push(eff({ id: 'line', sourceIds: [s.id], count: 3, step: [0, 0, 1] }));
+  s.parentId = 'line';
+  p.effectors.push(eff({ id: 'ring', effect: 'circle', sourceIds: ['line'], count: 4, angleDeg: 360, position: [0, 0, 0] }));
+  p.effectors[0].parentId = 'ring';
+  const all = resolveScene(p).surfaces;
+  expect(all).toHaveLength(12); // 3 in the row x 4 round the ring
+  const ringOnly = all.filter((x) => x.id.startsWith('ring~'));
+  expect(ringOnly).toHaveLength(9); // 3 turned copies of the whole row (source + 2 line copies)
+  expect(ringOnly.some((x) => x.id.includes('line~'))).toBe(true);
+  // a cycle never loops
+  p.effectors[1].parentId = 'line';
+  expect(() => resolveScene({ ...p })).not.toThrow();
+});

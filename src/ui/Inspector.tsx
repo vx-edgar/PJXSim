@@ -142,7 +142,7 @@ const EFFECT_LABEL = { line: 'Line array', circle: 'Circular array', mirror: 'Sy
 function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
-  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes].find((x) => x.id === id)?.name).filter(Boolean);
+  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
   // a line array is an anchor for its row: position and rotation carry the sources and turn the row
@@ -176,6 +176,13 @@ function EffectorFields({ e }: { e: Effector }) {
     {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
+    <Group title="Repeat this effector">
+      <div class="actions wrap">
+        <button class="btn" onClick={() => app.actions.addEffector('line')}>Line array</button>
+        <button class="btn" onClick={() => app.actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
+      </div>
+    </Group>
     <div class="actions"><button class="btn primary" onClick={() => app.actions.bake(e.id)}>Bake into a group</button></div>
   </>;
 }

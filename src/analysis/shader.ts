@@ -86,7 +86,7 @@ void main() {
     float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
     float dist = length(d);
-    float cosT = dot(n, -d / dist);
+    float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
     if (cosT <= 0.0) continue;
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
     float s = texture(uShadow, vec3(uv, float(i))).r;

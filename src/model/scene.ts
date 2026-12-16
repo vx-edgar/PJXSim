@@ -112,10 +112,15 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z'):
 export const copyId = (genId: string, i: number, srcId: string) => `${genId}~${i}~${srcId}`;
 export const effectorOfCopy = (id: string) => (id.includes('~') ? id.split('~')[0] : null);
 
-export function effectorCopies(p: Project, e: Effector): Element[] {
-  // everything in the effector's folder, plus its listed sources and whatever anchors / groups among them hold
+export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()): Element[] {
+  // everything in the effector's folder, plus its listed sources and whatever anchors / groups among them hold;
+  // an effector inside it counts as one object with its own copies (a line array under a circular array, and so on)
+  if (busy.has(e.id)) return []; // an effector can't repeat itself
+  busy.add(e.id);
   const inside = new Set([e.id, ...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
-  const sources = [...p.surfaces, ...p.projectors, ...p.seats].filter((x) => inside.has(x.id));
+  const inner = p.effectors.filter((x) => x.id !== e.id && x.visible && inside.has(x.id)).flatMap((x) => effectorCopies(p, x, busy));
+  busy.delete(e.id);
+  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
   const out: Element[] = [];
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {

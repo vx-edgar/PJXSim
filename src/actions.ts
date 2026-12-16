@@ -258,7 +258,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
       const p = store.project.value;
-      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes].filter((x) => sel().includes(x.id)); // anchors bring what they hold
+      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
       if (!src.length) return toast('Select the elements or anchors to repeat first');
       const at = src.map((x) => pivotWorld(x));
       const c = [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3;
@@ -268,7 +268,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
       select([e.id]);
     },
     // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
