@@ -14,7 +14,8 @@ import { formatDistance } from '../scene/measure-math';
 import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
-import type { PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
+import { pickVideo, videoMissing } from '../core/video';
+import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
 import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles } from '../actions';
@@ -78,7 +79,7 @@ function InstanceFields({ i }: { i: Instance }) {
   </>;
 }
 
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image']];
+export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image'], ['video', 'Video']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
@@ -244,6 +245,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
           {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
         {o.imageAssetId && <span class="muted small">{p.assets[o.imageAssetId]?.fileName}</span>}
       </div>}
+      {value === 'video' && <VideoPick v={o.video} onPick={(video) => set('Projector video', { video })} />}
       {value && <>
         {grid && <div class="xyz">
           <Num label="Cells across" digits={0} min={1} value={o.cellsX} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
@@ -476,6 +478,16 @@ function GeometryFields({ s }: { s: Surface }) {
   </Group>;
 }
 
+// Choose a linked video; in the browser a video from an earlier session must be picked again.
+function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; onPick: (v: VideoRef) => void; onRemove?: () => void }) {
+  const pick = () => { void pickVideo().then((x) => { if (x) onPick(x); }); };
+  return <div class="actions wrap">
+    <button class="btn" onClick={pick}>{v ? 'Replace video…' : 'Choose a video…'}</button>
+    {v && onRemove && <button class="btn ghost" onClick={onRemove}>Remove</button>}
+    {v && <span class="muted small">{v.name}{videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
+  </div>;
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
@@ -501,6 +513,10 @@ function SurfaceFields({ s }: { s: Surface }) {
       </>}
     </Group>
     <GeometryFields s={s} />
+    <Group title="Video">
+      <p class="muted small">Plays on the surface like a screen (muted, looped). Projector light isn't shown on it.</p>
+      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; })} onRemove={() => set('Remove video', (x) => { delete x.video; })} />
+    </Group>
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />

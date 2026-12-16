@@ -21,6 +21,7 @@ import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { dot } from '../core/vec';
+import { playerFor } from '../core/video';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -51,13 +52,26 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
-  function useAnalysis(o: THREE.Object3D) {
+  // A surface showing a video: an unlit material, one per file, shared by every surface that shows it.
+  const videoMaterials = new Map<string, THREE.Material>();
+  function videoMaterial(v: NonNullable<Surface['video']>) {
+    const k = v.path ?? v.name;
+    let m = videoMaterials.get(k);
+    if (!m) {
+      const t = new THREE.VideoTexture(playerFor(v));
+      t.colorSpace = THREE.SRGBColorSpace;
+      videoMaterials.set(k, m = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+    }
+    return m;
+  }
+
+  function useAnalysis(o: THREE.Object3D, s?: Surface) {
     o.traverse((c) => {
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = material;
+      m.material = s?.video ? videoMaterial(s.video) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -73,7 +87,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function syncSurface(project: Project, s: Surface) {
-    const key = s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`;
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
+      + (s.video ? `|video:${s.video.path ?? s.video.name}` : ''); // a new video rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
@@ -96,7 +111,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           inner.scale.setScalar(unitScale(m.units));
           inner.rotation.set(...upAxisRotation(m.upAxis));
           inner.add(copy);
-          useAnalysis(inner);
+          useAnalysis(inner, s);
           entry.root.add(inner);
           shadowsDirty = true;
           updateSelection(true); // the box can only be drawn once the model is in
@@ -104,7 +119,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         loading.add(job);
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
-        useAnalysis(e.root);
+        useAnalysis(e.root, s);
       }
     }
     e.root.position.fromArray(s.position);

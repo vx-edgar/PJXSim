@@ -2,10 +2,11 @@
 // one texture array. Only projectors showing a pattern get a layer, and a layer is redrawn only when its inputs change.
 import * as THREE from 'three';
 import type { PatternOptions, Project, Projector } from '../model/types';
+import { videoFor } from '../core/video';
 
 export const DEFAULT_PATTERN: PatternOptions = {
   cellsX: 16, cellsY: null, line: '#ffffff', lineWidth: 2, background: null, circle: true, cross: true,
-  showId: false, idText: null, showLogo: false, border: false, borderColor: '#ff3b30', borderWidth: 8, imageAssetId: null,
+  showId: false, idText: null, showLogo: false, border: false, borderColor: '#ff3b30', borderWidth: 8, imageAssetId: null, video: null,
 };
 export const patternOptions = (p: Projector): PatternOptions => ({ ...DEFAULT_PATTERN, ...p.patternOptions });
 
@@ -43,6 +44,9 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   } else if (p.pattern === 'checker') {
     ctx.fillStyle = o.line;
     for (let i = 0; i < o.cellsX; i++) for (let j = 0; j < cellsY; j++) if ((i + j) % 2 === 0) ctx.fillRect((i * w) / o.cellsX, (j * h) / cellsY, w / o.cellsX + 0.5, h / cellsY + 0.5);
+  } else if (p.pattern === 'video') {
+    const v = o.video && videoFor(o.video, onImage);
+    if (v) ctx.drawImage(v, 0, 0, w, h);
   } else if (p.pattern === 'image') {
     const img = imageFor(project, o.imageAssetId, onImage);
     if (img) ctx.drawImage(img, 0, 0, w, h);
@@ -96,7 +100,8 @@ export function createPatternTextures(onChange: () => void) {
       }
       const force = redraw; redraw = false;
       showing.forEach((p, i) => {
-        const key = JSON.stringify([p.pattern, p.patternOptions, p.name, p.color, p.resX, p.resY, p.pattern === 'image' ? p.patternOptions?.imageAssetId : 0, project.logoAssetId]);
+        const key = JSON.stringify([p.pattern, p.patternOptions, p.name, p.color, p.resX, p.resY, p.pattern === 'image' ? p.patternOptions?.imageAssetId : 0, project.logoAssetId,
+          p.pattern === 'video' ? performance.now() : 0]); // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
         if (!force && keys[i] === key) return;
         keys[i] = key;
         // draw at the projector's aspect, then stretch into the square layer (the shader samples it by image uv)

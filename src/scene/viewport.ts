@@ -2,6 +2,7 @@
 import { lengthUnit } from '../core/length';
 import { showBeams, measureColor, fastView } from '../core/view-prefs';
 import * as THREE from 'three';
+import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
@@ -178,6 +179,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     frameHooks.forEach((f) => f());
     updateFixedCamera();
     if (!lastCam.equals(camera.matrixWorld)) { lastCam.copy(camera.matrixWorld); invalidate(); }
+    if (anyVideoPlaying()) dirty = true; // videos on surfaces or through projectors move on their own
     const now = performance.now(), moving = now - lastChange < 250;
     const want = moving ? movingRatio() : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }

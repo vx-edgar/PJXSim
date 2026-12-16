@@ -657,3 +657,38 @@ test('projector: type the distance to the +, it slides along its centre line; th
   await page.mouse.wheel(0, -100);
   await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
 });
+
+test('video: plays on a surface as its material, and through a projector as its pattern', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  const centre = () => page.evaluate(async () => {
+    const { app } = (window as any).__pjx, cv = app.vp.renderer.domElement as HTMLCanvasElement;
+    const img = new Image(); img.src = app.vp.screenshot(); await img.decode();
+    const s = document.createElement('canvas'); s.width = s.height = 1;
+    const g = s.getContext('2d')!; g.drawImage(img, cv.width * 0.6, cv.height * 0.7, 1, 1, 0, 0, 1, 1); // off centre: the gizmo and labels sit in the middle
+    return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+  });
+  const pick = async (button: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: button }).click();
+    await (await chooser).setFiles('e2e/fixtures/red.webm');
+  };
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); const id = app.store.project.value.surfaces[0].id; app.store.selection.value = [id]; app.vp.setView('front'); app.vp.frame([id]); });
+  await pick('Choose a video…');
+  await expect(page.getByText('red.webm')).toBeVisible();
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 150 && g < 80 && b < 80; }).toBe(true);
+  await page.getByRole('button', { name: 'Remove' }).click();
+  await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // grey again
+
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.actions.addProjector();
+    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1 }); });
+    app.store.selection.value = [app.store.project.value.projectors[0].id];
+  });
+  await page.getByRole('radio', { name: 'Coverage' }).click();
+  await page.getByRole('radio', { name: 'Video' }).click();
+  await pick('Choose a video…');
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
+});
