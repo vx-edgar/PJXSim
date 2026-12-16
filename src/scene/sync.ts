@@ -114,7 +114,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           useAnalysis(inner, s);
           entry.root.add(inner);
           shadowsDirty = true;
-          updateSelection(true); // the box can only be drawn once the model is in
+          modelsIn++; // beams already traced through the scene missed this model: trace them again
+          updateSelection(); // the box can only be drawn once the model is in; beams re-reach
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
       } else {
@@ -137,6 +138,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(SURFACE_LAYER);
   raycaster.firstHitOnly = true;
+  let modelsIn = 0;
   const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
 
   // "+" where each image centre lands; a ring round it when the aim is locked to that point.
@@ -196,7 +198,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
   function syncProjectors(p: Project, r = resolveScene(p)) {
-    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible));
+    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible)) + modelsIn;
     const list = activeProjectors(p), sel = new Set(store.selection.value);
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
@@ -322,7 +324,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
-    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
+    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {

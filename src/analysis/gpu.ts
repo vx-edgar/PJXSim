@@ -19,8 +19,9 @@ export function renderTarget(r: AnyRenderer, size: number, opts: { depth?: numbe
 export async function readFloats(r: AnyRenderer, rt: THREE.RenderTarget, size: number): Promise<Float32Array> {
   const fromHalf = (h: Uint16Array) => Float32Array.from(h, THREE.DataUtils.fromHalfFloat);
   if (!isNodeRenderer(r)) {
-    if (rt.texture.type === THREE.FloatType) { const d = new Float32Array(size * size * 4); r.readRenderTargetPixels(rt as THREE.WebGLRenderTarget, 0, 0, size, size, d); return d; }
-    const h = new Uint16Array(size * size * 4); r.readRenderTargetPixels(rt as THREE.WebGLRenderTarget, 0, 0, size, size, h); return fromHalf(h);
+    // async: the page keeps responding while the GPU finishes (a plain read stalls it, for seconds on big scenes)
+    if (rt.texture.type === THREE.FloatType) return r.readRenderTargetPixelsAsync(rt as THREE.WebGLRenderTarget, 0, 0, size, size, new Float32Array(size * size * 4)) as Promise<Float32Array>;
+    return fromHalf(await r.readRenderTargetPixelsAsync(rt as THREE.WebGLRenderTarget, 0, 0, size, size, new Uint16Array(size * size * 4)) as Uint16Array);
   }
   const raw = await r.readRenderTargetPixelsAsync(rt, 0, 0, size, size);
   const d = raw instanceof Float32Array ? raw : fromHalf(raw as Uint16Array);

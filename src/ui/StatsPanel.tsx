@@ -27,7 +27,17 @@ function samplesFor(ids: string[]): Sample[] {
   });
 }
 
-export async function computeStats(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
+// Same project and same surfaces: the answer can't have changed (a click that only selects a projector costs nothing).
+let last: { p: unknown; ids: string; res: ReturnType<typeof compute> } | null = null;
+export function computeStats(ids?: string[]) {
+  const p = app.store.project.value, sel = new Set(app.store.selection.value);
+  const chosen = ids ?? (resolveScene(p).surfaces.some((s) => s.visible && sel.has(s.id)) ? [...sel].sort() : ['*']);
+  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded(); // a model that finished loading changes the answer too
+  if (last?.p !== p || last.ids !== key) last = { p, ids: key, res: compute(ids) };
+  return last.res;
+}
+
+async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
   const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
