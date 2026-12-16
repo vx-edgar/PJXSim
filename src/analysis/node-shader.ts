@@ -1,0 +1,125 @@
+// The analysis shader for the WebGPU renderer, in three.js TSL (runs on WebGPU, or on its WebGL 2 fallback).
+// Same maths, data layout and colours as the GLSL one in shader.ts: keep the two (and model/photometry.ts) in step.
+import * as THREE from 'three/webgpu';
+import {
+  Fn, Loop, If, Continue, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt,
+} from 'three/tsl';
+import { RAMP_STOPS, MODE_INDEX, writeProjectorRows } from './shader';
+import type { Project, Projector, Vec3 } from '../model/types';
+import { rangeFor } from '../core/view-prefs';
+
+const ROW = 7;
+const blankArray = () => { const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; };
+
+export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
+  const data = new THREE.DataTexture(new Float32Array(ROW * 4 * 4), ROW, 4, THREE.RGBAFormat, THREE.FloatType);
+  data.needsUpdate = true;
+  const u = {
+    count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
+    range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
+    dim: uniform(1), steps: uniform(8, 'int'),
+  };
+  const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
+  const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
+  const S = RAMP_STOPS.map((c) => vec3(...c));
+  const ramp = (t: any) => {
+    const x = clamp(t, 0, 1).mul(S.length - 1);
+    let c: any = mix(S[0], S[1], clamp(x, 0, 1));
+    for (let i = 1; i < S.length - 1; i++) c = select(x.greaterThanEqual(i), mix(S[i], S[i + 1], clamp(x.sub(i), 0, 1)), c);
+    return pow(c, vec3(2.2)); // stops are sRGB; the shader works in linear light
+  };
+
+  const colour = Fn(() => {
+    const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
+    const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
+    const base = vec3(0.34).mul(shade).toVar();
+    const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
+    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar();
+
+    Loop({ start: int(0), end: u.count, type: 'int', condition: '<' }, ({ i }: { i: any }) => {
+      const a = px(0, i), f = px(3, i);
+      const d = positionWorld.sub(a.xyz).toVar();
+      const z = dot(d, f.xyz).toVar();
+      If(z.lessThanEqual(0), () => { Continue(); });
+      const r = px(1, i), up = px(2, i), fr = px(4, i);
+      const x = dot(d, r.xyz).div(z).toVar(), y = dot(d, up.xyz).div(z).toVar();
+      If(x.lessThan(fr.x).or(x.greaterThan(fr.y)).or(y.lessThan(fr.z)).or(y.greaterThan(fr.w)), () => { Continue(); });
+      const dist = length(d).toVar();
+      const cosT = abs(dot(n, d.negate().div(dist))).toVar(); // either side of a face takes light, as model/photometry
+      If(cosT.lessThanEqual(0), () => { Continue(); });
+      const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
+      const s = shadowTex.sample(uv).depth(i).r.toVar();
+      const occluder = select(s.greaterThan(0), float(1).div(s).sub(1), float(1e9));
+      const bias = float(0.02).add(dist.mul(0.004).div(max(cosT, 0.15)));
+      If(occluder.lessThan(dist.sub(bias)), () => { // no shadow mark on a face turned away from the lens (the back of a model)
+        If(dot(normalWorldGeometry, d).lessThan(0), () => { shadowed.assign(1); });
+        Continue();
+      });
+      const c = px(5, i), t = px(6, i);
+      count.addAssign(1);
+      colorSum.addAssign(c.rgb);
+      If(t.x.greaterThan(0.5), () => { patterns.addAssign(1); patternSum.addAssign(patternTex.sample(uv).depth(int(t.z)).rgb); });
+      const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
+      const cosA = z.div(dist);
+      lux.addAssign(a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA));
+      pix.assign(min(pix, sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000)));
+    });
+
+    const col = base.toVar();
+    const stripe = step(0.5, fract(positionWorld.x.add(positionWorld.y).add(positionWorld.z).mul(6)));
+    If(u.mode.equal(0), () => {
+      If(count.equal(1), () => { col.assign(mix(base, colorSum, 0.7)); })
+        .ElseIf(count.greaterThan(1), () => { col.assign(mix(colorSum.div(float(count)), vec3(1), stripe.mul(0.25).add(0.25))); })
+        .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.5), vec3(0.5, 0.05, 0.08), stripe.mul(0.35).add(0.25))); });
+    }).ElseIf(u.mode.equal(1), () => {
+      If(count.equal(1), () => { col.assign(mix(base, vec3(0.24, 0.81, 0.43), 0.75)); })
+        .ElseIf(count.equal(2), () => { col.assign(vec3(0.95, 0.83, 0.23)); })
+        .ElseIf(count.greaterThan(2), () => { col.assign(vec3(0.91, 0.27, 0.17)); })
+        .ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
+    }).ElseIf(u.mode.equal(4), () => {
+      If(count.greaterThan(0).and(u.hasEye.equal(1)), () => {
+        const arcmin = pix.div(1000).div(length(u.eye.sub(positionWorld))).mul(3437.7468);
+        col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
+      }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
+    }).ElseIf(count.greaterThan(0), () => {
+      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(1), lux.div(3.14159265), lux));
+      const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
+      If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
+      col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
+    }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
+    If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85))); });
+    return vec4(col.mul(u.dim), 1);
+  });
+
+  const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
+  material.colorNode = colour();
+  return { material, u, dataTex, shadowTex, patternTex };
+}
+export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
+
+export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }) {
+  const { u } = a, s = project.settings;
+  u.count.value = projectors.length;
+  u.mode.value = MODE_INDEX[s.mode];
+  u.pixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
+  u.brightUnit.value = s.brightnessUnit === 'nits' ? 1 : 0;
+  const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
+  u.range.value.set(range[0], range[1]);
+  u.efficiency.value = s.efficiency;
+  u.steps.value = s.steps ?? 8;
+  a.shadowTex.value = shadow;
+  if (patterns) a.patternTex.value = patterns.texture;
+  u.hasEye.value = eye ? 1 : 0;
+  if (eye) u.eye.value.fromArray(eye);
+  let tex = a.dataTex.value as THREE.DataTexture;
+  if (tex.image.height < projectors.length) {
+    tex.dispose();
+    const h = Math.max(projectors.length, tex.image.height * 2);
+    tex = new THREE.DataTexture(new Float32Array(ROW * 4 * h), ROW, h, THREE.RGBAFormat, THREE.FloatType);
+    a.dataTex.value = tex;
+  }
+  writeProjectorRows(tex.image.data as Float32Array, projectors, patterns?.layers);
+  tex.needsUpdate = true;
+}

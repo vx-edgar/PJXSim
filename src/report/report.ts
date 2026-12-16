@@ -63,13 +63,13 @@ const legendLine = (mode: AnalysisMode) => ({
   pixels: 'Stepped scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
 }[mode]);
 
-export function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): string {
+export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
   const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits';
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const shown = resolveScene(p).surfaces.filter((x) => x.visible);
-  const all = computeStats(shown.map((x) => x.id))?.stats;
+  const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
 
   // snapshots
@@ -106,7 +106,8 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
 
   // 4 surfaces
   if (opts.surfaces && shown.length) {
-    const rows = shown.map((x) => ({ name: x.name, r: computeStats([x.id])?.stats }));
+    const rows: { name: string; r: SurfaceStats | undefined }[] = [];
+    for (const x of shown) rows.push({ name: x.name, r: (await computeStats([x.id]))?.stats });
     for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
 ${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r.lux.min)}</td><td class="n">${b(r.lux.avg)}</td><td class="n">${b(r.lux.max)}</td><td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
@@ -166,7 +167,7 @@ export async function openReport(opts?: ReportOptions) {
     const close = toast('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: app.store.project.value.name, html: reportHtml(opts) });
+      await invoke('open_report', { name: app.store.project.value.name, html: await reportHtml(opts) });
     } catch (e) { toast(`Could not open the report: ${e}`); }
     finally { close(); }
     return;
@@ -174,6 +175,6 @@ export async function openReport(opts?: ReportOptions) {
   const w = window.open('', '_blank');
   if (!w) return toast('The browser blocked the report tab: allow pop-ups for this page and try again');
   const close = toast('Making the report…', 0);
-  try { const html = reportHtml(opts); w.document.open(); w.document.write(html); w.document.close(); }
+  try { const html = await reportHtml(opts); w.document.open(); w.document.write(html); w.document.close(); }
   finally { close(); }
 }

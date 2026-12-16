@@ -10,5 +10,9 @@ export default defineConfig({
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, launchOptions: { args: gl } } },
     { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+    // the WebGPU renderer (Settings → Graphics) on its WebGL 2 backend: headless WebGPU here can't draw to the screen
+    // (e2e/webgpu.spec.ts checks the real WebGPU backend off screen)
+    { name: 'webgpu', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, launchOptions: { args: [...gl, '--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader'] },
+      storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'pjx:defaults', value: JSON.stringify({ renderer: 'webgpu' }) }, { name: 'pjx:forceWebGL', value: '1' }] }] } } },
   ],
 });

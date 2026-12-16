@@ -6,8 +6,14 @@ import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 
 // The GPU the 3D view runs on, as the browser reports it (a built-in chip here explains a slow view).
 const gpuName = () => {
-  const gl = app.vp.renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
-  return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+  const r = app.vp.renderer as any;
+  if (r.isWebGPURenderer && r.backend.isWebGPUBackend) {
+    const i = r.backend.device?.adapterInfo ?? {};
+    return `WebGPU · ${[i.vendor, i.architecture, i.description].filter(Boolean).join(' ') || 'unknown GPU'}`;
+  }
+  const gl: WebGLRenderingContext = r.isWebGPURenderer ? r.backend.gl : r.getContext();
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  return `${r.isWebGPURenderer ? 'WebGL 2 (WebGPU not available here)' : 'WebGL 2'} · ${String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))}`;
 };
 
 export function DefaultsPage() {
@@ -30,6 +36,11 @@ export function DefaultsPage() {
         </Group>
         <Group title="Graphics">
           <p class="muted small">Drawing with: {gpuName()}</p>
+          <div class="f"><span>Renderer (takes effect when the app restarts)</span><div class="seg" role="radiogroup" aria-label="Renderer">
+            {([['webgl', 'WebGL (classic)'], ['webgpu', 'WebGPU (beta)']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={d.renderer === k} class={d.renderer === k ? 'on' : ''}
+              onClick={() => { defaults.value = { ...d, renderer: k }; }}>{n}</button>)}
+          </div></div>
+          {d.renderer !== ((app.vp.renderer as any).isWebGPURenderer ? 'webgpu' : 'webgl') && <p class="small"><button class="btn small" onClick={() => location.reload()}>Restart the 3D view now</button></p>}
           <label class="check"><input type="checkbox" checked={d.fastView} onChange={(e) => { defaults.value = { ...d, fastView: e.currentTarget.checked }; }} /> Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)</label>
           <p class="muted small">On a Windows laptop with two graphics chips, choose High performance for PJX Sim in Settings → System → Display → Graphics.</p>
         </Group>

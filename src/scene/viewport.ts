@@ -9,6 +9,7 @@ import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
+import type { AnyRenderer } from '../analysis/gpu';
 import { createScaleReference } from './scale-reference';
 
 export type FlatView = 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso';
@@ -21,8 +22,19 @@ export const FLAT_VIEWS: Record<FlatView, { dir: [number, number, number]; up: [
   iso: { dir: [1, 1, 1], up: [0, 1, 0] },
 };
 
-export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }) // ask for the fast GPU on two-GPU machines;
+// Settings → Graphics → Renderer: the classic WebGL one, or three.js WebGPU (falls back to WebGL 2 where WebGPU is missing).
+export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRenderer> {
+  if (kind === 'webgpu') {
+    const { WebGPURenderer } = await import('three/webgpu');
+    // pjx:forceWebGL (tests only): the same node renderer on its WebGL 2 backend, for machines with no WebGPU on screen
+    const r = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: localStorage.getItem('pjx:forceWebGL') === '1' });
+    await r.init();
+    return r;
+  }
+  return new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); // ask for the fast GPU on two-GPU machines
+}
+
+export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void, renderer: AnyRenderer) {
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#1a1a1a');
@@ -36,6 +48,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   persp.position.set(9, 6, 12);
   const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
   const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
+  fixed.coordinateSystem = renderer.coordinateSystem; // its lens frustum is set by hand (placeCamera), in the renderer's clip space
   for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
   let camera: THREE.Camera = persp;
 
@@ -61,7 +74,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
-  const sync = createSync(store, scene, onError);
+  const sync = createSync(store, scene, renderer, onError);
   const scaleRefs = createScaleReference(scene, store, (ids) => {
     const box = new THREE.Box3();
     const sel = ids.map((id) => sync.objectFor(id)).filter((o) => o && sync.surfaceRoots().includes(o as THREE.Group)) as THREE.Object3D[];
@@ -146,7 +159,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const frameHooks = new Set<() => void>();
   function render() {
     updateFixedCamera();
-    sync.beforeRender(renderer, eye());
+    sync.beforeRender(eye());
     renderer.render(scene, camera);
   }
   // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
@@ -169,6 +182,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const want = moving ? movingRatio() : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
+    if (moving && now - lastDraw < 30) return; // while moving, skip frames: at most ~30 redraws a second, so the GPU keeps up on big scenes
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
       render();
       dirty = false; lastDraw = now; sharp = !moving;
@@ -236,7 +250,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
     if ('lens' in s) updateFixedCamera(); // the lens view keeps the projector's own aspect: pass w / h to match
-    sync.beforeRender(renderer, eye());
+    sync.beforeRender(eye());
     renderer.render(scene, camera);
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
     sync.setModeOverride(null);

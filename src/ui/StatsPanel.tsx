@@ -27,18 +27,18 @@ function samplesFor(ids: string[]): Sample[] {
   });
 }
 
-export function computeStats(ids?: string[]): { stats: SurfaceStats; scope: string } | null {
+export async function computeStats(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
   const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
   const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
   if (!chosen.length) return null;
   const projectors = app.actions.activeProjectors();
-  const occluded = createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
+  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
   const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
   const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
     ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
     : { min: 0, avg: 0, max: 0 };
@@ -50,10 +50,11 @@ export function computeStats(ids?: string[]): { stats: SurfaceStats; scope: stri
 export function StatsPanel() {
   const { store } = app;
   const p = store.project.value, sel = store.selection.value;
-  const [res, setRes] = useState<ReturnType<typeof computeStats>>(null);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null);
   useEffect(() => {
-    const t = setTimeout(() => setRes(computeStats()), 300); // let drags settle first
-    return () => clearTimeout(t);
+    let live = true; // a later edit wins over a slow earlier answer
+    const t = setTimeout(() => computeStats().then((r) => { if (live) setRes(r); }), 300); // let drags settle first
+    return () => { live = false; clearTimeout(t); };
   }, [p, sel]);
   const nits = p.settings.brightnessUnit === 'nits';
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);

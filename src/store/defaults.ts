@@ -5,9 +5,9 @@ import { emptyProject } from '../model/project';
 import { lengthUnit, type LengthUnit } from '../core/length';
 import { showBeams, measureColor, fastView } from '../core/view-prefs';
 
-export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; measureColor: string; fastView: boolean; }
+export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; measureColor: string; fastView: boolean; renderer: 'webgl' | 'webgpu'; }
 const KEY = 'pjx:defaults';
-const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, measureColor: '#ffd166', fastView: false });
+const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, measureColor: '#ffd166', fastView: false, renderer: 'webgl' });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap } } : factory(); } catch { return factory(); }

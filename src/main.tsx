@@ -7,7 +7,8 @@ import { effect } from '@preact/signals';
 import './ui/style.css';
 import { createStore } from './store/store';
 import { emptyProject } from './model/project';
-import { createViewport } from './scene/viewport';
+import { createViewport, createRenderer } from './scene/viewport';
+import { defaults } from './store/defaults';
 import { createActions, toast } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
@@ -23,7 +24,10 @@ async function boot() {
   const host = document.createElement('div');
   host.className = 'viewport-host';
   document.body.appendChild(host); // measured once it moves into the layout
-  const vp = createViewport(host, store, (msg) => toast(msg, 8000));
+  let renderer;
+  try { renderer = await createRenderer(defaults.value.renderer); }
+  catch (e) { toast(`WebGPU could not start (${(e as Error).message}): using the classic renderer`, 12000); renderer = await createRenderer('webgl'); }
+  const vp = createViewport(host, store, (msg) => toast(msg, 8000), renderer);
   const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000));
   const actions = createActions(store, vp, autosave.flush);
   const interaction = createInteraction(store, vp, actions);

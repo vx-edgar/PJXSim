@@ -7,6 +7,7 @@ A browser app for planning projection mapping: put projectors around a 3D scene 
 - **On a Mac, from the zip:** unzip, double-click `Start PJX Sim.command` (see `HOW-TO-RUN-ON-MAC.txt`).
 - **On Windows, from the zip:** unzip, double-click `Start PJX Sim.bat` (see `HOW-TO-RUN-ON-WINDOWS.txt`). Nothing to install: it uses PowerShell.
 - **Desktop app (Mac / Windows):** install the `.dmg` (Mac) or `.exe` / `.msi` (Windows) from the draft release **desktop-latest** on the GitHub Releases page (rebuilt on every push). The builds are not code-signed yet: on a Mac, right-click the app → Open the first time (or run `xattr -cr "/Applications/PJX Sim.app"`); on Windows, choose More info → Run anyway.
+- **Slow view?** Settings → Graphics shows which GPU draws the view. Try Fast view, or Renderer → WebGPU (beta) and Restart the 3D view. While you move, the view redraws at most ~30 times a second.
 - **From source:** `npm ci`, then `npm run dev` and open the address it prints.
 
 ## Keys

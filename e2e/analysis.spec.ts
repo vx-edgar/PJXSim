@@ -20,10 +20,12 @@ test('brightness colour matches luxAt within 1 %', async ({ page }) => {
     await page.getByLabel('Range high').fill(String(hi)); await page.getByLabel('Range high').press('Enter');
     await page.mouse.move(c.x, c.y);
     await page.waitForTimeout(300);
-    return page.evaluate(([x, y]) => {
+    return page.evaluate(async ([x, y]) => {
       const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, r = cv.getBoundingClientRect();
+      // a fresh frame: the WebGPU renderer does not keep its drawing buffer after the frame is shown
+      const img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
       const s = document.createElement('canvas'); s.width = 1; s.height = 1;
-      const g = s.getContext('2d')!; g.drawImage(cv, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 1, 1, 0, 0, 1, 1);
+      const g = s.getContext('2d')!; g.drawImage(img, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 1, 1, 0, 0, 1, 1);
       return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)];
     }, [c.x, c.y]);
   };
@@ -78,7 +80,7 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
   await expect.poll(shares).toBeGreaterThan(1);
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
   await expect(rows).toHaveCount(5);
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.material.uniforms.uSteps.value)).toBe(5); // uniforms update on the next drawn frame
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.steps())).toBe(5); // uniforms update on the next drawn frame
 });
 
 test('legend shares count only the surface the light lands on, not hidden faces right behind it', async ({ page }) => {
@@ -92,7 +94,7 @@ test('legend shares count only the surface the light lands on, not hidden faces 
     app.actions.addProjector();
     app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 2, 6], pan: 0, tilt: 0, throwRatio: 1.5 }); }); // a 4 × 2.5 m image on the wall
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const s = computeStats().stats;
+    const s = (await computeStats()).stats;
     return s.lit.reduce((a: number, x: any) => a + x.area, 0);
   });
   expect(area).toBeGreaterThan(8.5);
@@ -106,7 +108,7 @@ test('legend range follows the lit surfaces on its own (Auto), until a value is 
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
   const range = async () => [+(await page.getByLabel('Range low').inputValue()), +(await page.getByLabel('Range high').inputValue())];
   await expect.poll(async () => (await range()).join()).not.toBe('0,1500'); // fitted, not the stored default
-  const stats = await page.evaluate(() => (window as any).__pjx.computeStats().stats.lux);
+  const stats = await page.evaluate(async () => (await (window as any).__pjx.computeStats()).stats.lux);
   const [lo, hi] = await range();
   expect(lo).toBeLessThanOrEqual(stats.avg); expect(hi).toBeGreaterThanOrEqual(stats.avg);
   await expect.poll(async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length).toBeGreaterThan(1);

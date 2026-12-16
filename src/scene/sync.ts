@@ -15,6 +15,8 @@ import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shader';
+import { createNodeAnalysisMaterial, updateNodeAnalysis } from '../analysis/node-shader';
+import { isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
@@ -27,9 +29,11 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string } | null;
 
-export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg: string) => void) {
-  const shadows = createShadowMaps();
-  const material = createAnalysisMaterial(shadows.texture);
+export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
+  const shadows = createShadowMaps(renderer);
+  // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
+  const nodeAnalysis = isNodeRenderer(renderer) ? createNodeAnalysisMaterial(shadows.texture) : null;
+  const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
   const patterns = createPatternTextures(() => { onRedraw?.(); });
   let onRedraw: (() => void) | undefined;
   const surfaces = new Map<string, { root: THREE.Group; key: string }>();
@@ -285,15 +289,16 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
 
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
-  function beforeRender(renderer: THREE.WebGLRenderer, eye: Vec3 | null) {
+  function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, list = activeProjectors(p0);
     const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
     if (shadowsDirty) {
-      shadows.render(renderer, scene, list, shadowsDirty === true ? undefined : shadowsDirty);
+      shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
     }
     const layers = patterns.update(p0, list);
-    updateAnalysisUniforms(material, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    if (nodeAnalysis) updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
   }
 
   store.subscribe(syncAll);
@@ -303,6 +308,7 @@ export function createSync(store: Store, scene: THREE.Scene, onModelError: (msg:
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
     probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material,
+    steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;

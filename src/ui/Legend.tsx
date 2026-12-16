@@ -20,8 +20,9 @@ export function Legend() {
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
     if (!ramped) return;
-    const t = setTimeout(() => setStats(computeStats(store.project.value.surfaces.length ? undefined : [])?.stats ?? null), 350);
-    return () => clearTimeout(t);
+    let live = true;
+    const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live) setStats(r?.stats ?? null); }), 350);
+    return () => { live = false; clearTimeout(t); };
   }, [store.project.value, ramped]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
   if (s.mode === 'coverage') return (

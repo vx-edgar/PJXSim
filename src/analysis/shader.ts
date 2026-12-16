@@ -12,15 +12,15 @@ export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 
 // gets the same stops in linear light (built below), so view, legend and report agree.
 const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
 export const RAMP_CSS = `linear-gradient(90deg, ${RAMP_HEX.join(', ')})`;
-const STOPS = RAMP_HEX.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); // sRGB 0–1, blended in sRGB
+export const RAMP_STOPS = RAMP_HEX.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); // sRGB 0–1, blended in sRGB
 export function rampCss(t: number) {
-  const n = STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
-  return `rgb(${STOPS[i].map((a, k) => Math.round((a + (STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
+  const n = RAMP_STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  return `rgb(${RAMP_STOPS[i].map((a, k) => Math.round((a + (RAMP_STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
 }
 // Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
-const GLSL_RAMP = `const vec3 RAMP[${STOPS.length}] = vec3[](${STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
+const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
 const ROW = 7; // texels per projector
 
 const vertexShader = /* glsl */ `
@@ -92,7 +92,7 @@ void main() {
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
-    if (occluder < dist - bias) { shadowed = true; continue; }
+    if (occluder < dist - bias) { if (dot(vNormal, d) < 0.0) shadowed = true; continue; } // no shadow mark on a face turned away from the lens (the back of a model)
     vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
@@ -169,12 +169,16 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
     const h = Math.max(projectors.length, tex.image.height * 2);
     tex = u.uData.value = new THREE.DataTexture(new Float32Array(ROW * 4 * h), ROW, h, THREE.RGBAFormat, THREE.FloatType);
   }
-  const a = tex.image.data as Float32Array;
+  writeProjectorRows(tex.image.data as Float32Array, projectors, patterns?.layers);
+  tex.needsUpdate = true;
+}
+
+// One row of 7 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern.
+export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      patterns?.layers.has(p.id) ? 1 : 0, 1, patterns?.layers.get(p.id) ?? 0, 0], o);
+      layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o);
   });
-  tex.needsUpdate = true;
 }

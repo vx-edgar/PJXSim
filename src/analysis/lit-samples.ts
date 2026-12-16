@@ -5,27 +5,42 @@ import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { placeCamera, SURFACE_LAYER } from './shadowmaps';
+import * as GPU from 'three/webgpu';
+import { Fn, uniform, positionWorld, normalWorldGeometry, normalize, dot, select, vec4 } from 'three/tsl';
+import { isNodeRenderer, readFloats, renderTarget, type AnyRenderer } from './gpu';
 
 const vertexShader = `varying vec3 vWorld; varying vec3 vNormal;
 void main(){ vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; vNormal = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 // pass 0: world position, w = 1 on a counted surface, 0.5 on one that only blocks light; pass 1: normal turned to the lens
-const make = (pass: 0 | 1, counted: boolean) => new THREE.ShaderMaterial({
-  side: THREE.DoubleSide, vertexShader,
-  uniforms: { uLens: { value: new THREE.Vector3() } },
-  fragmentShader: pass === 0
-    ? `varying vec3 vWorld; void main(){ gl_FragColor = vec4(vWorld, ${counted ? '1.0' : '0.5'}); }`
-    : `uniform vec3 uLens; varying vec3 vWorld; varying vec3 vNormal; void main(){ vec3 n = normalize(vNormal); if (dot(n, uLens - vWorld) < 0.0) n = -n; gl_FragColor = vec4(n, 1.0); }`,
-});
-const mats = { pos: make(0, true), posOther: make(0, false), nrm: make(1, true) };
+function make(renderer: AnyRenderer, pass: 0 | 1, counted: boolean, lens: THREE.Vector3): THREE.Material {
+  if (isNodeRenderer(renderer)) {
+    const m = new GPU.NodeMaterial();
+    m.side = THREE.DoubleSide;
+    m.blending = THREE.NoBlending; // targets have no alpha to blend with
+    m.fragmentNode = pass === 0 ? vec4(positionWorld, counted ? 1 : 0.5) : Fn(() => {
+      const n = normalize(normalWorldGeometry).toVar();
+      return vec4(select(dot(n, uniform(lens).sub(positionWorld)).lessThan(0), n.negate(), n), 1);
+    })();
+    return m;
+  }
+  return new THREE.ShaderMaterial({
+    side: THREE.DoubleSide, vertexShader,
+    uniforms: { uLens: { value: lens } },
+    fragmentShader: pass === 0
+      ? `varying vec3 vWorld; void main(){ gl_FragColor = vec4(vWorld, ${counted ? '1.0' : '0.5'}); }`
+      : `uniform vec3 uLens; varying vec3 vWorld; varying vec3 vNormal; void main(){ vec3 n = normalize(vNormal); if (dot(n, uLens - vWorld) < 0.0) n = -n; gl_FragColor = vec4(n, 1.0); }`,
+  });
+}
 
 export interface LitSample { lux: number; pix: number; area: number; }
 
 // `counted`: the meshes whose lit area is wanted (all others still cast shadows).
-export function litSamples(renderer: THREE.WebGLRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256): LitSample[] {
+export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256): Promise<LitSample[]> {
   if (!projectors.length) return [];
-  const full = renderer.extensions.has('EXT_color_buffer_float');
-  const rt = new THREE.WebGLRenderTarget(size, size, { type: full ? THREE.FloatType : THREE.HalfFloatType, format: THREE.RGBAFormat, depthBuffer: true });
+  const lens = new THREE.Vector3();
+  const mats = { pos: make(renderer, 0, true, lens), posOther: make(renderer, 0, false, lens), nrm: make(renderer, 1, true, lens) };
   const camera = new THREE.PerspectiveCamera();
+  camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER);
   const meshes: { m: THREE.Mesh; mat: THREE.Material | THREE.Material[] }[] = [];
   scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && o.layers.isEnabled(SURFACE_LAYER)) meshes.push({ m, mat: m.material }); });
@@ -33,25 +48,27 @@ export function litSamples(renderer: THREE.WebGLRenderer, scene: THREE.Scene, pr
   const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
   scene.background = null; scene.overrideMaterial = null;
   renderer.setClearColor(0x000000, 0);
-  const read = () => {
-    if (full) { const d = new Float32Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, d); return d; }
-    const h = new Uint16Array(size * size * 4); renderer.readRenderTargetPixels(rt, 0, 0, size, size, h); return Float32Array.from(h, THREE.DataUtils.fromHalfFloat);
-  };
-  const views = projectors.map((p) => {
+  // draw every view first (one target each) and put the scene back before any read, which may wait on WebGPU
+  const drawn = projectors.map((p) => {
     placeCamera(camera, p);
-    const out = { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), pos: new Float32Array(), nrm: new Float32Array() };
-    for (const pass of ['pos', 'nrm'] as const) {
-      mats.nrm.uniforms.uLens.value.fromArray(p.position);
+    lens.fromArray(p.position);
+    const targets = (['pos', 'nrm'] as const).map((pass) => {
       for (const { m } of meshes) m.material = pass === 'nrm' ? mats.nrm : isCounted(m, counted) ? mats.pos : mats.posOther;
-      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera);
-      out[pass] = read();
-    }
-    return out;
+      const rt = renderTarget(renderer, size, {});
+      (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); renderer.render(scene, camera);
+      return rt;
+    });
+    return { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), targets };
   });
   for (const { m, mat } of meshes) m.material = mat;
   scene.background = prevBackground; scene.overrideMaterial = prevOverride;
-  renderer.setRenderTarget(prevTarget); renderer.setClearColor(clear, prevAlpha);
-  rt.dispose();
+  (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+  const views: { m: THREE.Matrix4; pos: Float32Array; nrm: Float32Array }[] = [];
+  for (const d of drawn) {
+    views.push({ m: d.m, pos: await readFloats(renderer, d.targets[0], size), nrm: await readFloats(renderer, d.targets[1], size) });
+    d.targets.forEach((t) => t.dispose());
+  }
+  Object.values(mats).forEach((m) => m.dispose());
 
   // is `point` the first thing projector q's light meets? (looks it up in q's own view)
   const v = new THREE.Vector3();
