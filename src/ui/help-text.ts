@@ -184,7 +184,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Keep proportions': { tip: 'Change all sizes together' },
   'Choose a video…': { tip: 'Use a video as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The video is linked to the file on disk, not stored in the project; after reopening you may need to pick it again.' },
   'Choose an image…': { tip: 'Use an image as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The image is stored in the project.' },
-  'Replace image…': { tip: 'Pick another image' }, 'Remove image': { tip: 'Take the image off this surface' },
+  'Replace image…': { tip: 'Pick another image' }, Play: { tip: 'Play the video' }, Pause: { tip: 'Pause the video (every surface and projector showing it)' }, 'Remove image': { tip: 'Take the image off this surface' },
   'Content › Remove': { name: 'Remove', tip: 'Take the video off this surface' },
   'Replace video…': { tip: 'Pick another video' },
   'Put on floor': { tip: 'Rest the bottom on the floor' }, Centre: { tip: 'Move to the middle of the floor' },

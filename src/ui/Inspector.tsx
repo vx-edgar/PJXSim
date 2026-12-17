@@ -14,7 +14,7 @@ import { formatDistance } from '../scene/measure-math';
 import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
-import { pickVideo, videoMissing } from '../core/video';
+import { pickVideo, videoMissing, togglePlay, isPlaying } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
 import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
@@ -487,6 +487,7 @@ function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; on
   const pick = () => { void pickVideo().then((x) => { if (x) onPick(x); }); };
   return <div class="actions wrap">
     <button class="btn" onClick={pick}>{v ? 'Replace video…' : 'Choose a video…'}</button>
+    {v && !videoMissing(v) && <button class="btn" onClick={() => togglePlay(v)}>{isPlaying(v) ? 'Pause' : 'Play'}</button>}
     {v && onRemove && <button class="btn ghost" onClick={onRemove}>Remove</button>}
     {v && <span class="muted small">{v.name}{videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
   </div>;

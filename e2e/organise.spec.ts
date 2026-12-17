@@ -725,3 +725,25 @@ test('surface content (video, image) shows only under a Surface content projecto
   await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
 });
+
+test('a picked video loads again by itself after a reload; Play / Pause', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  const selWall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  await page.evaluate(() => (window as any).__pjx.app.actions.addSurface('wall'));
+  await selWall();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose a video…' }).click();
+  await (await chooser).setFiles('e2e/fixtures/red.webm');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await page.waitForTimeout(1500); // autosave
+  await page.reload();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  await page.keyboard.press('Escape'); // close Home: the last project is behind it
+  await selWall();
+  await expect(page.getByText('red.webm')).toBeVisible();
+  await expect(page.getByText('not loaded')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+});
