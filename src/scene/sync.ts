@@ -70,15 +70,28 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     return m;
   }
-  // content is placed by the mesh's own UVs; a mesh without any gets a flat mapping over its two largest sides
-  function ensureUv(g: THREE.BufferGeometry) {
-    if (g.getAttribute('uv')) return;
-    const pos = g.getAttribute('position'); if (!pos) return;
-    g.computeBoundingBox();
-    const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
-    const uv = new Float32Array(pos.count * 2), lo = b.min.toArray();
-    for (let k = 0; k < pos.count; k++) { uv[k * 2] = (pos.getComponent(k, i) - lo[i]) / (size[i] || 1); uv[k * 2 + 1] = (pos.getComponent(k, j) - lo[j]) / (size[j] || 1); }
-    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  // Content is placed by the mesh's own UVs, turned so it never shows mirrored or upside down: glTF (and SketchUp, read through glTF) counts V from the top,
+  // inward shapes (curved screen, dome) and mirrored copies are seen from the other side. A mesh without UVs gets a flat
+  // mapping over its two largest sides, upright and read from the side its faces point to.
+  function contentUv(g: THREE.BufferGeometry, mirrorU: boolean, flipV: boolean) {
+    const pos = g.getAttribute('position'); if (!pos) return g;
+    g = g.clone();
+    if (!g.getAttribute('uv')) {
+      g.computeBoundingBox();
+      const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
+      const nrm = g.getAttribute('normal'); let facing = 0;
+      for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
+      // v runs up (Y) when Y is one of the two sides, else away (-Z) on a floor; u runs to the viewer's right: up × normal
+      const vAx = i === 1 || j === 1 ? 1 : j, uAx = vAx === i ? j : i, vSign = vAx === 1 ? 1 : (vAx === 2 ? -1 : 1);
+      const up = [0, 0, 0], n = [0, 0, 0]; up[vAx] = vSign; n[k] = facing < 0 ? -1 : 1;
+      const right = new THREE.Vector3(...up).cross(new THREE.Vector3(...n)).toArray(), uSign = right[uAx] < 0 ? -1 : 1;
+      const uv = new Float32Array(pos.count * 2), lo = b.min.toArray(), t = (p: number, a: number, sg: number) => { const x = (pos.getComponent(p, a) - lo[a]) / (size[a] || 1); return sg < 0 ? 1 - x : x; };
+      for (let p = 0; p < pos.count; p++) { uv[p * 2] = t(p, uAx, uSign); uv[p * 2 + 1] = t(p, vAx, vSign); }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    const uv = g.getAttribute('uv');
+    if (mirrorU || flipV) for (let p = 0; p < uv.count; p++) uv.setXY(p, mirrorU ? 1 - uv.getX(p) : uv.getX(p), flipV ? 1 - uv.getY(p) : uv.getY(p));
+    return g;
   }
 
   function useAnalysis(o: THREE.Object3D, s?: Surface) {
@@ -86,8 +99,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
+      if (contentKey(s)) {
+        const f = s!.flip ?? [1, 1, 1], gltf = s!.kind === 'model' && /^(gl(b|tf)|skp)$/i.test(store.project.value.assets[s!.model!.assetId]?.format ?? '');
+        m.geometry = contentUv(m.geometry, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
+      }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      if (contentKey(s)) ensureUv(m.geometry);
       m.material = contentKey(s) ? contentMaterial(s!) : material;
       m.layers.set(SURFACE_LAYER);
     });
@@ -105,7 +121,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
-      + `|${contentKey(s)}`; // new content rebuilds the surface with its material
+      + `|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);

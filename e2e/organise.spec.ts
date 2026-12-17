@@ -750,3 +750,35 @@ test('a picked video loads again by itself after a reload; Play / Pause', async 
   await expect(page.getByText('not loaded')).toHaveCount(0);
   await expect(page.locator('.mediabar').getByRole('button', { name: 'Pause' })).toBeVisible();
 });
+
+test('surface content is never upside down or mirrored: glTF models (V from the top) and curved screens (seen from inside)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  // a 2 × 2 glTF quad facing +Z whose UVs count V from the top, as glTF does
+  const f32 = (a: number[]) => Buffer.from(new Float32Array(a).buffer), bin = Buffer.concat([f32([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), f32([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), f32([0, 1, 1, 1, 1, 0, 0, 0]), Buffer.from(new Uint16Array([0, 1, 2, 0, 2, 3]).buffer)]);
+  const gltf = JSON.stringify({ asset: { version: '2.0' }, scenes: [{ nodes: [0] }], scene: 0, nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3 }] }],
+    buffers: [{ byteLength: bin.length, uri: 'data:application/octet-stream;base64,' + bin.toString('base64') }],
+    bufferViews: [[0, 48], [48, 48], [96, 32], [128, 12]].map(([byteOffset, byteLength]) => ({ buffer: 0, byteOffset, byteLength })),
+    accessors: [{ bufferView: 0, componentType: 5126, count: 4, type: 'VEC3', min: [-1, -1, 0], max: [1, 1, 0] }, { bufferView: 1, componentType: 5126, count: 4, type: 'VEC3' }, { bufferView: 2, componentType: 5126, count: 4, type: 'VEC2' }, { bufferView: 3, componentType: 5123, count: 6, type: 'SCALAR' }] });
+  // UV at the mesh's top-left vertex (as seen from the front, +Z): upright and unmirrored content has u ≈ 0, v ≈ 1 there
+  const topLeftUv = await page.evaluate(async (gltf) => {
+    const { app } = (window as any).__pjx;
+    await app.actions.importFiles([new File([gltf], 'quad.gltf')]);
+    app.actions.addSurface('curved');
+    app.store.commit('Content', (d: any) => { d.assets.img = { format: 'png', fileName: 'x.png', data: '' }; d.surfaces.forEach((s: any) => { s.image = 'img'; }); });
+    await app.vp.sync.whenLoaded();
+    return app.store.project.value.surfaces.map((s: any) => {
+      let best: number[] | null = null, score = -Infinity;
+      app.vp.scene.traverse((o: any) => {
+        if (!o.isMesh || !o.material?.uniforms?.uContent) return;
+        let r = o; while (r && r.userData.pickId !== s.id) r = r.parent;
+        if (!r) return;
+        const p = o.geometry.getAttribute('position'), uv = o.geometry.getAttribute('uv');
+        for (let i = 0; i < p.count; i++) { const k = p.getY(i) - p.getX(i); if (k > score) { score = k; best = [uv.getX(i), uv.getY(i)]; } }
+      });
+      return best;
+    });
+  }, gltf);
+  for (const uv of topLeftUv) { expect(uv![0]).toBeLessThan(0.1); expect(uv![1]).toBeGreaterThan(0.9); }
+});
