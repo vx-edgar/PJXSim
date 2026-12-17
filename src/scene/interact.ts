@@ -14,6 +14,7 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { collectClip, pasteClip } from '../model/clipboard';
 import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
@@ -84,8 +85,16 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   let cursor = { x: 0, y: 0 };
   dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; });
   let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string } | null = null;
+  // Alt held when a move or rotate drag starts: leave a copy where it was and carry on dragging (Edgar)
+  let altDown = false, altCopied = false;
+  dom.addEventListener('pointerdown', (e) => { altDown = e.altKey; }, { capture: true });
   handles.addEventListener('mouseDown', () => {
     typeBox.value = null;
+    if (altDown && tool.value !== 'pivot' && store.selection.value.length) {
+      const clip = collectClip(store.project.value, store.selection.value);
+      store.commit('Duplicate', (d) => { pasteClip(d, clip, [0, 0, 0]); });
+      altCopied = true;
+    }
     start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space };
   });
   handles.addEventListener('mouseUp', () => {
@@ -303,6 +312,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
     if (tool.value === 'measure' && !handles.axis) return measureClick(e);
+    if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (d && !d.id && !moved && !handles.axis) { actions.select([]); reHandles(); }
   });

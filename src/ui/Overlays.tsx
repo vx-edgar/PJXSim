@@ -121,7 +121,7 @@ export function ToolBar() {
       </div>
       {tool.value === 'measure' && <MeasureOptions />}
       {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
-      {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
+      {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
 }
