@@ -337,6 +337,12 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .cursor-tag.type-box input { width: 84px; }
 /* tool strip and bottom bar 1.25x (Edgar, round 8) */
 .actionbar, .toolbar { zoom: 1.25; }
+/* the view bar matches the bottom tool bar at 1.25×, sized directly: zoom would shift its fixed-position menus */
+.viewbar { font-size: 15.6px; gap: 10px; padding: 9px 12px; }
+.viewbar .seg { padding: 2.5px; gap: 2.5px; border-radius: 9px; flex-wrap: wrap; max-width: 100%; }
+.viewbar { min-width: 0; overflow: hidden; }
+.viewbar .seg > button, .viewbar .seg .menu > .btn { height: 30px; padding: 0 11px; border-radius: 6px; font-size: inherit; white-space: nowrap; }
+.viewbar kbd { font-size: 13px; margin-left: 4px; }
 
 /* action ring: round buttons around the cursor */
 .action-ring { position: fixed; z-index: 46; width: 1px; height: 1px; }
@@ -366,3 +372,11 @@ body.home-window { overflow: hidden; }
 .page-list .btn.small { padding: 0 6px; }
 .pres-text textarea.field { resize: vertical; min-height: 40px; font: inherit; padding: 5px 7px; }
 .import-check .group-block { padding: 2px 0 4px; } .import-check .group-block h4 { margin: 0 0 2px; }
+/* inspector sections: red titles (the app icon's red), fold open / shut */
+:root { --brand: #ff4040; }
+.group-block > summary { list-style: none; cursor: pointer; }
+.group-block > summary::-webkit-details-marker { display: none; }
+.group-block > summary > h4 { color: var(--brand); }
+.group-block > summary > h4::before { content: ''; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; align-self: center; transition: transform .12s; }
+.group-block:not([open]) > summary > h4::before { transform: rotate(-90deg); }
+.group-block:not([open]) { padding-bottom: 2px; }

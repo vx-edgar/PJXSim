@@ -259,9 +259,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     store.commit('Zoom', (dr) => { const x2 = dr.projectors.find((q) => q.id === d.id); if (x2) Object.assign(x2, x2.ref.lensId === 'custom' ? { throwRatio: Math.max(0.05, throwRatio) } : clampToLens({ ...x2, throwRatio }).projector, { id: x2.id }); }, { merge: `edge:${d.id}` });
   }
 
+  let seatClick: { x: number; y: number } | null = null;
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null; ring.value = null;
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
+    const v = vp.view.value;
+    if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
     if (tool.value === 'measure') return;
     if (e.altKey) return;
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
@@ -293,6 +296,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, aim: true }; }
       return;
     }
+    if (seatClick) { const c = seatClick; seatClick = null; if (e.button === 0 && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 4) vp.leaveSeat(); return; }
     const d = down;
     down = null;
     store.endMerge();

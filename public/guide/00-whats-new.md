@@ -8,6 +8,7 @@
 - Sprinkles can add tooltip and Info text for their own controls.
 - Right-click a seat for **View from seat**. The Measurements folder in the Scene list now shows a ruler, not an anchor.
 - An **imported model goes into its own group**, named after the file, and the size check card has **Position** and **Rotation** fields.
+- A selected surface or model part is tinted blue, so you can see which one you are working on. A click inside a seat view takes you back to the view you came from. Shadow in Coverage is dark grey with red stripes.
 
 ## 16 December 2026
 

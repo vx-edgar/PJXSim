@@ -689,8 +689,12 @@ test('video: plays on a surface as its material, and through a projector as its 
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); const id = app.store.project.value.surfaces[0].id; app.store.selection.value = [id]; app.vp.setView('front'); app.vp.frame([id]); });
   await pick('Choose a video…');
   await expect(page.getByText('red.webm')).toBeVisible();
+  const wall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select(app.store.selection.value.length ? [] : [app.store.project.value.surfaces[0].id]); }); // the selection tint would colour the check
+  await wall();
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 150 && g < 80 && b < 80; }).toBe(true);
+  await wall();
   await page.getByRole('button', { name: 'Remove' }).click();
+  await wall();
   await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // grey again
 
   await page.evaluate(() => {

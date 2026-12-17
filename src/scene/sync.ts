@@ -43,6 +43,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
+  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
@@ -298,6 +299,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
       h.layers.set(HELPER_LAYER);
       selectionBoxes.add(h);
+      // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
+      surfaces.get(id)?.root.traverse((m) => {
+        if (!(m instanceof THREE.Mesh)) return;
+        m.updateWorldMatrix(true, false);
+        const t = new THREE.Mesh(m.geometry, selectTint);
+        t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
+        selectionBoxes.add(t);
+      });
     }
   }
 

@@ -83,6 +83,10 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format }
   );
 }
 
+// A section that folds open / shut by its title; which titles are shut is remembered for the session.
+const shut = new Set<string>();
 export const Group = ({ title, children }: { title: string; children: ComponentChildren }) => (
-  <div class="group-block"><h4>{title}</h4>{children}</div>
+  <details class="group-block" open={!shut.has(title)} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) shut.delete(title); else shut.add(title); }}>
+    <summary><h4>{title}</h4></summary>{children}
+  </details>
 );
