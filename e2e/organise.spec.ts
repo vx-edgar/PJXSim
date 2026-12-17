@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
@@ -738,9 +739,19 @@ test('a picked video loads again by itself after a reload; Play / Pause', async 
   await (await chooser).setFiles('e2e/fixtures/red.webm');
   await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click(); // floats at the top centre of the view
   await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Play all videos' }).click(); // one button for every video at once
-  await expect(page.getByRole('button', { name: 'Pause all videos' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /all videos/ })).toHaveCount(0); // one video: no Play all
+  // a second video on a second wall: Play all / Pause all appears under the per-video buttons and does both at once
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); app.actions.select([app.store.project.value.surfaces[1].id]); });
+  const chooser2 = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose a video…' }).click();
+  await (await chooser2).setFiles({ name: 'second.webm', mimeType: 'video/webm', buffer: readFileSync('e2e/fixtures/red.webm') });
+  await expect(page.locator('.mediabar button')).toHaveCount(2);
   await page.getByRole('button', { name: 'Pause all videos' }).click();
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Play all videos' }).click();
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Pause' })).toHaveCount(2);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('One video', (d: any) => { d.surfaces.pop(); }); });
+  await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click();
   await page.waitForTimeout(1500); // autosave
   await page.reload();
   await page.waitForFunction(() => !!(window as any).__pjx);

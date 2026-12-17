@@ -385,12 +385,13 @@ body.home-window { overflow: hidden; }
 .actionbar .menu > .btn > svg:last-child, .toolbar .menu > .btn > svg:last-child { color: var(--muted); }
 
 /* Video Play / Pause floating over the view */
-.mediabar { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); max-width: calc(100% - 220px); }
+.media { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 6px; max-width: calc(100% - 220px); }
+.mediabar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 5px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); }
 .mediabar button { display: flex; align-items: center; gap: 7px; justify-content: flex-start; }
 .mediabar button svg { color: var(--brand); flex: none; }
 .mediabar button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
 
 /* App icon and name centred at the top of the window */
 .topbar .brand.mid { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; pointer-events: none; }
-.mediabar-all { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 7px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); backdrop-filter: blur(6px); }
+.mediabar-all { display: flex; align-items: center; gap: 7px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); backdrop-filter: blur(6px); }
 .mediabar-all svg { color: var(--brand); }
