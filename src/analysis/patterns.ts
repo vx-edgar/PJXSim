@@ -87,7 +87,7 @@ export function createPatternTextures(onChange: () => void) {
     get texture() { return texture; },
     // Layer index for each projector id that shows a pattern.
     update(project: Project, projectors: Projector[]): Map<string, number> {
-      const showing = projectors.filter((p) => p.pattern);
+      const showing = projectors.filter((p) => p.pattern && p.pattern !== 'surface'); // surface content is drawn by the analysis shader itself
       const layers = new Map(showing.map((p, i) => [p.id, i]));
       const want = showing.length > 12 ? 512 : 1024; // keep memory sane with many patterned projectors
       if (want !== size || texture.image.depth < Math.max(1, showing.length) || texture.image.width === 1) {

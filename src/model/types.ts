@@ -2,7 +2,7 @@
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }
-export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video';
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface'; // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
 export interface VideoRef { name: string; path?: string; }
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
@@ -43,7 +43,8 @@ export interface Surface {
   scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
-  video?: VideoRef; // plays on the surface like a self-lit screen (no projector light shown on it)
+  video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
+  image?: string; // content as an image: asset id in project.assets (video wins if both are set)
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).

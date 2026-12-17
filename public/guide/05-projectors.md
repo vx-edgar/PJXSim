@@ -34,4 +34,4 @@ A projector turns around its lens nodal point, where the beam starts. Its offset
 
 ## Test patterns
 
-Each projector can show a grid, checkerboard, colour bars, full white, your own image or a video. Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.
+Each projector can show a grid, checkerboard, colour bars, full white, your own image, a video, or **Surface content** (each lit surface shows its own image or video, see Surfaces and models). Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.

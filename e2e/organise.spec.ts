@@ -670,7 +670,7 @@ test('projector: type the distance to the +, it slides along its centre line; th
   await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
 });
 
-test('video: plays on a surface as its material, and through a projector as its pattern', async ({ page }) => {
+test('surface content (video, image) shows only under a Surface content projector; a projector can also play a video', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
@@ -686,28 +686,38 @@ test('video: plays on a surface as its material, and through a projector as its 
     await page.getByRole('button', { name: button }).click();
     await (await chooser).setFiles('e2e/fixtures/red.webm');
   };
+  const all = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([]); });
+  const selWall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); const id = app.store.project.value.surfaces[0].id; app.store.selection.value = [id]; app.vp.setView('front'); app.vp.frame([id]); });
   await pick('Choose a video…');
   await expect(page.getByText('red.webm')).toBeVisible();
-  const wall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select(app.store.selection.value.length ? [] : [app.store.project.value.surfaces[0].id]); }); // the selection tint would colour the check
-  await wall();
-  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 150 && g < 80 && b < 80; }).toBe(true);
-  await wall();
-  await page.getByRole('button', { name: 'Remove' }).click();
-  await wall();
-  await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // grey again
-
+  await all();
+  await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // no projector: the content doesn't show
   await page.evaluate(() => {
     const { app } = (window as any).__pjx;
     app.actions.addProjector();
-    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1 }); });
-    app.store.selection.value = [app.store.project.value.projectors[0].id];
+    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1, pattern: 'surface' }); d.settings.mode = 'coverage'; });
+    app.actions.select([]);
   });
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true); // lit: the red video shows
+  // an image as content: a solid blue PNG
+  const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#0000ff'; g.fillRect(0, 0, 8, 8); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await selWall();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose an image…' }).click();
+  await (await chooser).setFiles({ name: 'blue.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByText('blue.png')).toBeVisible();
+  await all();
+  await expect.poll(async () => { const [r, g, b] = await centre(); return b > 120 && r < 80 && g < 80; }).toBe(true);
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].video)).toBeUndefined(); // the image replaced the video
+
+  // a projector playing a video through its lens
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('No content', (d: any) => { delete d.surfaces[0].image; }); app.store.selection.value = [app.store.project.value.projectors[0].id]; });
   await page.getByRole('radio', { name: 'Brightness' }).click();
   // choosing Video asks for the file at once and switches to Coverage, where patterns show
-  const chooser = page.waitForEvent('filechooser');
+  const chooser2 = page.waitForEvent('filechooser');
   await page.getByRole('radio', { name: 'Video' }).click();
-  await (await chooser).setFiles('e2e/fixtures/red.webm');
+  await (await chooser2).setFiles('e2e/fixtures/red.webm');
   await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
 });

@@ -14,7 +14,7 @@ import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
-import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shader';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
 import { createNodeAnalysisMaterial, updateNodeAnalysis } from '../analysis/node-shader';
 import { isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
@@ -53,17 +53,32 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
-  // A surface showing a video: an unlit material, one per file, shared by every surface that shows it.
-  const videoMaterials = new Map<string, THREE.Material>();
-  function videoMaterial(v: NonNullable<Surface['video']>) {
-    const k = v.path ?? v.name;
-    let m = videoMaterials.get(k);
+  // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
+  // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
+  const contentMaterials = new Map<string, THREE.Material>();
+  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : '';
+  function contentMaterial(s: Surface) {
+    const k = contentKey(s);
+    let m = contentMaterials.get(k);
     if (!m) {
-      const t = new THREE.VideoTexture(playerFor(v));
+      const a = s.image ? store.project.value.assets[s.image] : undefined;
+      const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
+        : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace;
-      videoMaterials.set(k, m = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      contentMaterials.set(k, m);
     }
     return m;
+  }
+  // content is placed by the mesh's own UVs; a mesh without any gets a flat mapping over its two largest sides
+  function ensureUv(g: THREE.BufferGeometry) {
+    if (g.getAttribute('uv')) return;
+    const pos = g.getAttribute('position'); if (!pos) return;
+    g.computeBoundingBox();
+    const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
+    const uv = new Float32Array(pos.count * 2), lo = b.min.toArray();
+    for (let k = 0; k < pos.count; k++) { uv[k * 2] = (pos.getComponent(k, i) - lo[i]) / (size[i] || 1); uv[k * 2 + 1] = (pos.getComponent(k, j) - lo[j]) / (size[j] || 1); }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   }
 
   function useAnalysis(o: THREE.Object3D, s?: Surface) {
@@ -72,7 +87,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = s?.video ? videoMaterial(s.video) : material;
+      if (contentKey(s)) ensureUv(m.geometry);
+      m.material = contentKey(s) ? contentMaterial(s!) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -89,7 +105,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
-      + (s.video ? `|video:${s.video.path ?? s.video.name}` : ''); // a new video rebuilds the surface with its material
+      + `|${contentKey(s)}`; // new content rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);

@@ -22,6 +22,8 @@ Under **Geometry** every surface and model has sizes in metres and a **Scale** i
 
 Type **Position** and **Rotation**, or use the handles (see *Moving, turning and measuring*). **Put on floor** rests the bottom on the floor; **Centre** moves it to the middle of the floor.
 
-## Video on a surface
+## Content on a surface
 
-Under **Video**, **Choose a video…** plays a file on the surface like a screen, muted and looped. The video is linked to the file on your disk, not stored in the project, so after reopening the project you may have to pick it again.
+Under **Content**, pick a video or an image for the surface: your projection content, placed by the model's own texture coordinates (a model without them gets a flat mapping over its two largest sides). It shows only where a projector set to the **Surface content** test pattern lights the surface, in **Coverage** mode, with shadows; everywhere else the surface looks as usual.
+
+Videos play muted and looped. A video is linked to the file on your disk, not stored in the project, so after reopening the project you may have to pick it again. Images are stored in the project.

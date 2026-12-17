@@ -3,7 +3,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, If, Continue, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
-  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, uv as meshUv,
 } from 'three/tsl';
 import { RAMP_STOPS, MODE_INDEX, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
@@ -30,7 +30,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     return pow(c, vec3(2.2)); // stops are sRGB; the shader works in linear light
   };
 
-  const colour = Fn(() => {
+  // content: this surface's own image / video texture node, for projectors on the 'surface' pattern (null: none, the lens shows black)
+  const colour = (content: any) => Fn(() => {
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
@@ -59,7 +60,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const c = px(5, i), t = px(6, i);
       count.addAssign(1);
       colorSum.addAssign(c.rgb);
-      If(t.x.greaterThan(0.5), () => { patterns.addAssign(1); patternSum.addAssign(patternTex.sample(uv).depth(int(t.z)).rgb); });
+      If(t.x.greaterThan(1.5), () => { patterns.addAssign(1); if (content) patternSum.addAssign(content.sample(meshUv()).rgb); })
+        .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); patternSum.addAssign(patternTex.sample(uv).depth(int(t.z)).rgb); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
       lux.addAssign(a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA));
@@ -93,8 +95,10 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   });
 
   const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
-  material.colorNode = colour();
-  return { material, u, dataTex, shadowTex, patternTex };
+  material.colorNode = colour(null)();
+  // the same material for a surface with its own content; all uniforms and textures above are shared
+  const withContent = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(texture(t))(); return m; };
+  return { material, u, dataTex, shadowTex, patternTex, withContent };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 
