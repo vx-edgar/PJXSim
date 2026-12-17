@@ -238,7 +238,11 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
       <div class="seg wrap" role="radiogroup" aria-label="Test pattern">
         {PATTERNS.map(([k, n]) => <button key={k} role="radio" aria-checked={value === k} class={value === k ? 'on' : ''}
-          onClick={() => app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; })}>{n}</button>)}
+          onClick={() => {
+            // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
+            app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
+            if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
+          }}>{n}</button>)}
       </div>
       {value === 'image' && <div class="actions wrap">
         <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>

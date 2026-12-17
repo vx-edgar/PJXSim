@@ -699,8 +699,11 @@ test('video: plays on a surface as its material, and through a projector as its 
     app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1 }); });
     app.store.selection.value = [app.store.project.value.projectors[0].id];
   });
-  await page.getByRole('radio', { name: 'Coverage' }).click();
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  // choosing Video asks for the file at once and switches to Coverage, where patterns show
+  const chooser = page.waitForEvent('filechooser');
   await page.getByRole('radio', { name: 'Video' }).click();
-  await pick('Choose a video…');
+  await (await chooser).setFiles('e2e/fixtures/red.webm');
+  await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
 });
