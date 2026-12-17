@@ -22,14 +22,17 @@ const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projector
 const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : 'surface') : 'eyeHeight' in x ? 'seat'
   : 'a' in x ? 'measure' : 'componentId' in x ? 'instance' : 'effect' in x ? 'effector' : 'folder');
 
-function icon(x: Posed) {
+function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
   if ('params' in x) return <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
   if ('a' in x) return <IconRuler />;
   if ('componentId' in x) return <IconInstance size={14} />;
   if ('effect' in x) return <IconRepeat size={14} />;
-  return x.component ? <IconComponent size={14} /> : x.type === 'group' ? <IconGroup size={14} /> : <IconAnchor size={14} />;
+  if (x.component) return <IconComponent size={14} />;
+  if (x.type === 'group') return <IconGroup size={14} />;
+  const c = sortedChildren(p, x.id); // a folder holding only measurements (e.g. the auto "Measurements" folder) reads as one
+  return c.length && c.every((k) => 'a' in k) ? <IconRuler size={14} /> : <IconAnchor size={14} />;
 }
 function extra(x: Posed) {
   if ('pan' in x) return <span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>;
@@ -150,7 +153,7 @@ function SceneList() {
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
               <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
-                {icon(x)}<span class="row-name">{nameOf(x)}</span>
+                {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
               </button>
               {extra(x)}
               <LayerDot x={x} />

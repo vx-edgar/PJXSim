@@ -6,6 +6,7 @@
 - **User guide** inside the app: press F1, Guide in the tool strip, or User guide on Home.
 - **Tooltips on every button and field**, plus an **Info** panel at the bottom right that explains whatever is under the mouse, with its shortcut.
 - Sprinkles can add tooltip and Info text for their own controls.
+- Right-click a seat for **View from seat**. The Measurements folder in the Scene list now shows a ruler, not an anchor.
 
 ## 16 December 2026
 

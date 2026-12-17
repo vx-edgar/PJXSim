@@ -5,7 +5,7 @@ import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
 import type { Projector } from '../model/types';
-import { IconLock, IconUnlock, IconLensView, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
+import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
 
 interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
 const RADIUS = 66;
@@ -30,10 +30,12 @@ export function ActionRing() {
     const locked = isLocked(p, r.targetId);
     slots.push({ name: locked ? 'Unlock' : 'Lock', icon: locked ? IconUnlock : IconLock, on: locked, run: () => actions.setLocked(!locked, sel.length ? sel : [r.targetId!]) });
     if (prj) {
-      slots.push({ name: 'View from projector', icon: IconLensView, run: () => vp.setView({ lens: prj.id }) });
+      slots.push({ name: 'View from projector', icon: IconEye, run: () => vp.setView({ lens: prj.id }) });
       slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconCrosshair, on: !!prj.aimLock, run: () => setAimLock(prj, !prj.aimLock) });
       slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
     }
+    const seat = p.seats.find((x) => x.id === r.targetId);
+    if (seat) slots.push({ name: 'View from seat', icon: IconEye, run: () => vp.setView({ seat: seat.id }) });
     slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
     if (!r.aim) {
       slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });

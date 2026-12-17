@@ -234,7 +234,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Projectors and lenses list': { tip: 'Bill of projectors and lenses' }, 'Through each lens': { tip: 'A view through every lens' },
   Lock: { tip: 'Lock: not clickable in the view' }, Duplicate: { tip: 'Duplicate in place', key: 'Ctrl/⌘ D' },
   'More…': { tip: 'More actions' }, 'Add projector': { tip: 'Add a projector aimed here' }, 'Aim point…': { tip: 'Aim the selected projector here' },
-  'View from projector': { tip: 'Look through this projector' }, 'Lock all': { tip: 'Lock everything' }, 'Unlock all': { tip: 'Unlock everything' },
+  'View from projector': { tip: 'Look through this projector' }, 'View from seat': { tip: 'Look from this seat', desc: 'Puts the camera at this seat\'s eye height, as the audience sees it.' }, 'Lock all': { tip: 'Lock everything' }, 'Unlock all': { tip: 'Unlock everything' },
 
   // ---------- dialogs
   'Units › mm': { name: 'Millimetres', tip: 'Show lengths in mm' }, 'Units › cm': { name: 'Centimetres', tip: 'Show lengths in cm' },

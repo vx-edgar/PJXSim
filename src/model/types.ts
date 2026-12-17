@@ -76,10 +76,13 @@ export interface Settings {
 }
 // A named camera preset saved from the stage, with the analysis it shows (used by the report).
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }
+// Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
   seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
   logoAssetId?: string; // image shown on test patterns that ask for the logo
+  report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default
 }

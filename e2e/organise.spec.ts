@@ -318,6 +318,7 @@ test('measurement: lands in a Measurements folder, has handles, a note and a tex
   expect(m.a[1]).toBeCloseTo(m.b[1], 6); expect(m.a[2]).toBeCloseTo(m.b[2], 6); // held on the X line
   const folder = p.nodes.find((n: any) => n.id === m.parentId);
   expect(folder.name).toBe('Measurements');
+  await expect(page.locator('.outliner .row-main', { hasText: /^Measurements$/ }).locator('svg path')).toHaveAttribute('d', /^M2 11 11 2/); // ruler, not the anchor
   await page.keyboard.press('Escape');
   await page.locator('.outliner .row-main', { hasText: /^\d+\.\d+ m$/ }).first().click();
   await page.locator('.inspector').getByLabel('Note (second line)').fill('Stage left');
@@ -641,6 +642,16 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await page.mouse.click(c.x, c.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'More…' }).click();
   await expect(page.locator('.menu-list.context')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(([id, x, y]) => { const { app, ring } = (window as any).__pjx; app.actions.select([id]); ring.value = { x, y, point: null, targetId: id }; }, [pid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  await expect(page.locator('.menu-list.context').getByRole('menuitem', { name: 'View from projector' })).toBeVisible();
+  // a seat: View from seat puts the camera at its eyes
+  await page.keyboard.press('Escape');
+  const sid = await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSeat(); const id = app.store.project.value.seats.at(-1).id; app.actions.select([id]); return id; });
+  await page.evaluate(([id, x, y]) => { (window as any).__pjx.ring.value = { x, y, point: null, targetId: id }; }, [sid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'View from seat' }).click();
+  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value))).toContain(sid);
 });
 
 test('projector: type the distance to the +, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {

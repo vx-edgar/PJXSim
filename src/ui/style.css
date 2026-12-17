@@ -358,3 +358,9 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 /* Desktop: Home in its own window (home-window.tsx) fills it, no floating frame */
 body.home-window { overflow: hidden; }
 .home.standalone { position: fixed; inset: 0; border: 0; border-radius: 0; box-shadow: none; }
+
+/* report dialog: presentation layout */
+.report-pres { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; max-height: 62vh; overflow: auto; margin-top: 8px; }
+.page-list { list-style: none; margin: 0; padding: 0; } .page-list li { display: flex; align-items: center; gap: 4px; } .page-list li .check { flex: 1; margin: 2px 0; }
+.page-list .btn.small { padding: 0 6px; }
+.pres-text textarea.field { resize: vertical; min-height: 40px; font: inherit; padding: 5px 7px; }
