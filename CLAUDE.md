@@ -30,9 +30,15 @@ Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: Web
 - Elements keep world coordinates. Anchors / groups (`project.nodes`), effectors and component instances are resolved by `resolveScene()` in `src/model/scene.ts`: the view, stats, lens views, report and CSV all read it, never `project.projectors` directly (use `activeProjectors()`). Moving a node goes through `moveNode()`, which carries its members.
 - Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
+## Help and the user guide
+
+- Every control has a tooltip and an Info panel text (bottom right) from `src/ui/help-text.ts`, found by the control's `data-help` id or its name (aria-label, field label, text, or `Group › Name`). A new button or field needs an entry; `e2e/help.spec.ts` fails on a visible control without one.
+- The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). Update the matching chapter when a feature changes.
+- The app opens on Home (`src/ui/StartScreen.tsx`); the last project loads behind it.
+
 ## Sprinkles
 
-`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js`. `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines) and `report.addSection`. Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
+`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js`. `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines), `report.addSection` and `help.register` (tooltip + Info panel text). Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
 
 ## Checks before handing work back
 

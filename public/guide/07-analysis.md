@@ -1,0 +1,29 @@
+# Analysis modes
+
+Pick a mode above the view. Every mode includes shadows: a surface hidden from a lens gets no light from it.
+
+| Mode | Shows |
+|---|---|
+| **Coverage** | Which projector lights each spot, in the projector's colour. Test patterns show here. |
+| **Overlap** | How many projectors hit each spot: check blends and gaps. |
+| **Pixel size** | The size of one pixel on the surface, in mm or pixels per metre. Smaller is sharper. |
+| **Brightness** | Light on the surface in lux, or nits for a matte white surface. |
+| **Sharpness** | Whether the chosen seat can see single pixels. |
+
+## The legend
+
+In Pixel size and Brightness a legend appears in the corner of the view. It uses stepped colour bands, each with a bar showing how much of the lit area falls in it.
+
+- **Range low / high** set the scale. **Auto** follows the lit surfaces as you work; **Fit** sets the range once.
+- **Colour steps** sets the number of bands.
+- Switch between mm and px/m, or lux and nits.
+
+## Surface stats
+
+The panel under the inspector shows how much of the surfaces is lit, in shadow and in blends, with the values for the current mode.
+
+## About the estimates
+
+Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected. Surface gain, ambient light and lamp ageing are not included. Treat every lux and nits figure as a **planning estimate**, not a site measurement.
+
+For **Sharpness**, add a seat and tick **Use this seat for the sharpness view** in its inspector.

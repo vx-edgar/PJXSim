@@ -10,11 +10,13 @@ import { Outliner } from './Outliner';
 import { FloatingLibrary, ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
+import { InfoPanel } from './InfoPanel';
 import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
 import { StartScreen } from './StartScreen';
+import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
 import { DefaultsPage } from './Defaults';
@@ -50,6 +52,12 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
   const [dropping, setDropping] = useState(false);
   useEffect(() => { slot.current!.appendChild(viewportHost); }, []);
 
+  // F1 opens the user guide from anywhere.
+  useEffect(() => {
+    const f1 = (e: KeyboardEvent) => { if (e.key === 'F1') { e.preventDefault(); openGuide(); } };
+    window.addEventListener('keydown', f1); return () => window.removeEventListener('keydown', f1);
+  }, []);
+
   // Drop a model or a project file anywhere on the window.
   useEffect(() => {
     let depth = 0;
@@ -77,13 +85,14 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><ImportCheck /></div><AimPop />
         <ToolBar />
       </main>
       <aside class="right">
         <Inspector />
         <StatsPanel />
         {sprinklePanels.value.map((p) => <SprinklePanel key={p.id} panel={p} />)}
+        <InfoPanel />
       </aside>
       <Readout />
       <TransformTag />
@@ -97,6 +106,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'report' && <ReportDialog />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'model-editor' && <ModelEditor />}
+      {o === 'guide' && <Guide />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP or a .pjx.json project</span></p></div>}
       <Toasts />
     </div>

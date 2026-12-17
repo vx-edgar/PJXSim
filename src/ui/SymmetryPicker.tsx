@@ -47,7 +47,7 @@ export function SymmetryPicker() {
         <p class="muted">The plane goes through the symmetry's centre (0, 0, 0 to start). Move it later with P.</p>
         <div class="sym-choices">
           {CHOICES.map((ch) => (
-            <button key={ch.axis} class={`sym-card ${e?.axis === ch.axis ? 'on' : ''}`} onClick={() => pick(ch.axis)} autoFocus={ch.axis === (e?.axis ?? 'x')}>
+            <button key={ch.axis} data-help="symmetry.axis" class={`sym-card ${e?.axis === ch.axis ? 'on' : ''}`} onClick={() => pick(ch.axis)} autoFocus={ch.axis === (e?.axis ?? 'x')}>
               <Picture axis={ch.axis} ui={ch.ui} />
               <strong>{ch.title}</strong>
               <span class="muted small">{ch.text}</span>

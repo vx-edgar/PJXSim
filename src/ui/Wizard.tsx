@@ -50,7 +50,7 @@ export function Wizard() {
         <h2>New from a preset</h2>
         <div class="kinds" role="radiogroup" aria-label="Shape">
           {KINDS.map((k) => (
-            <button key={k.kind} role="radio" aria-checked={k.kind === kind} class={`kind ${k.kind === kind ? 'on' : ''}`} onClick={() => pickKind(k.kind)}>
+            <button key={k.kind} role="radio" data-help="wizard.kind" aria-checked={k.kind === kind} class={`kind ${k.kind === kind ? 'on' : ''}`} onClick={() => pickKind(k.kind)}>
               <b>{k.name}</b><span class="muted small">{k.note}</span>
             </button>
           ))}

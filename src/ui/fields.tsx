@@ -48,7 +48,7 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   };
   return (
     <label class="f">
-      <span class="scrub" title="Drag sideways to change" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
+      <span class="scrub" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
       <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} disabled={disabled}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}

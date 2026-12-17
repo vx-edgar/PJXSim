@@ -1,0 +1,37 @@
+# Projectors and lenses
+
+## Adding projectors
+
+- **Projector** in the tool strip adds a generic projector aimed at the view.
+- The **Library** has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its first lens, or a lens to add it with that lens.
+- **My projectors** in the library holds your own models; add them by hand or import a CSV of specs.
+
+## Model and lens
+
+In the inspector, **Model** sets lumens, resolution and the available lenses. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
+
+**Custom lens** removes all limits so you can plan what a lens *would need*. The inspector then lists library lenses that can do that zoom and shift.
+
+## Zoom and shift
+
+- **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
+- **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height.
+- The sliders stop at the lens limits. Type exact values in the fields below them.
+
+## Aim
+
+**Pan**, **Tilt** and **Roll** turn the projector in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot.
+
+The **+** on the surface marks the image centre. **Distance to +** shows the distance from the lens; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere.
+
+## Anchor point
+
+A projector turns around its lens nodal point, where the beam starts. Its offset from the case is under **Anchor point = lens nodal point**.
+
+## Light
+
+**Lumens** is the rated output from the data sheet. **Colour** sets the colour of its beam and coverage.
+
+## Test patterns
+
+Each projector can show a grid, checkerboard, colour bars, full white, your own image or a video. Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.

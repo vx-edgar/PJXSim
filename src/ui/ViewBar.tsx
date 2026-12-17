@@ -23,12 +23,12 @@ export function ViewBar() {
     <div class="viewbar">
       <div class="seg" role="group" aria-label="View">
         {VIEWS.map(([k, n]) => <button key={k} class={v === k ? 'on' : ''} aria-pressed={v === k} onClick={() => vp.setView(k)}>{n}</button>)}
-        <Menu label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : 'Through lens'}>
-          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
+        <Menu help="view.lens" label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : 'Through lens'}>
+          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
         </Menu>
         <button class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid</button>
         <button class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams</button>
-        <Menu label={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`}>
+        <Menu help="view.scale" label={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`}>
           {(close) => <>
             {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
             <p class="menu-empty">Stands beside the selected model to check its size.</p>
@@ -37,8 +37,8 @@ export function ViewBar() {
         <Menu label="Saved views">
           {(close) => <>
             {p.views.map((sv) => <div key={sv.id} class="menu-row">
-              <MenuItem onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
-              <button class="btn icon ghost" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
+              <MenuItem help="view.go" onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+              <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
             {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
             <hr />
             <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
@@ -48,7 +48,7 @@ export function ViewBar() {
           </>}
         </Menu>
         <Menu label={seatOn ? 'From seat' : 'From seat'}>
-          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
+          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
         </Menu>
       </div>
       <div class="seg" role="radiogroup" aria-label="Analysis">

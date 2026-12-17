@@ -7,6 +7,8 @@ export default {
   name: 'Example',
   /** @param {App} app */
   setup(app) {
+    // 0. Tooltip and Info panel text for the sprinkle's own controls (matched by data-help or aria-label).
+    app.help?.register('example.notes', { name: 'Notes', tip: 'Notes printed in the report', desc: 'Saved with the project and added to the report as their own section.' });
     // 1. A panel in the right column that follows the project.
     app.ui.addPanel({
       id: ID,
@@ -18,6 +20,7 @@ export default {
         notes.rows = 3;
         notes.className = 'field';
         notes.setAttribute('aria-label', 'Notes for the report');
+        notes.dataset.help = 'example.notes';
         // Data lives under project.sprinkles[id], so it is saved with the project. commands.run makes it undoable.
         notes.onchange = () => app.commands.run('Edit notes', (p) => { p.sprinkles[ID] = { ...p.sprinkles[ID], notes: notes.value }; });
         el.append(stats, notes);

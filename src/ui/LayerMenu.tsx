@@ -16,9 +16,9 @@ export function LayerMenu() {
   };
   if (renaming) return <input class="field layer-rename" aria-label="Option name" value={active?.name} autoFocus onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') setRenaming(false); }} />;
   return (
-    <Menu title="Design options: each keeps its own projectors" label={<span>Option: <b>{active?.name}</b></span>} align="right">
+    <Menu help="option.menu" title="Design options: each keeps its own projectors" label={<span>Option: <b>{active?.name}</b></span>} align="right">
       {(close) => <>
-        {p.layers.map((l) => <MenuItem key={l.id} onClick={() => { actions.setLayer(l.id); close(); }}>{l.id === p.activeLayerId ? '● ' : '○ '}{l.name}</MenuItem>)}
+        {p.layers.map((l) => <MenuItem key={l.id} help="option.pick" onClick={() => { actions.setLayer(l.id); close(); }}>{l.id === p.activeLayerId ? '● ' : '○ '}{l.name}</MenuItem>)}
         <hr />
         <MenuItem onClick={() => { const l = createLayer(`Option ${String.fromCharCode(65 + p.layers.length)}`); store.commit('New option', (d) => { d.layers.push(l); d.activeLayerId = l.id; }); close(); }}>New empty option</MenuItem>
         <MenuItem onClick={() => {

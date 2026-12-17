@@ -1,8 +1,9 @@
 import { app, overlay } from './app-parts';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconNew, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { libraryOpen } from './Library';
+import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
@@ -39,12 +40,13 @@ export function ActionBar() {
   return (
     <nav class="actionbar" aria-label="Tools">
       <G name="File">
-        <B icon={<IconNew />} label="New" title="New or recent project" onClick={() => { overlay.value = 'start'; }} />
+        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={() => { overlay.value = 'start'; }} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
         <B icon={<IconGear />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
+        <B icon={<IconBook />} label="Guide" title="User guide (F1)" onClick={() => openGuide()} />
       </G>
       <G name="Add">
         <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />

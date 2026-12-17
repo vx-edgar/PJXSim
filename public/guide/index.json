@@ -1,0 +1,13 @@
+[
+  { "file": "01-getting-started.md", "title": "Getting started" },
+  { "file": "02-projects.md", "title": "Home and projects" },
+  { "file": "03-the-view.md", "title": "Moving around the view" },
+  { "file": "04-surfaces-and-models.md", "title": "Surfaces and models" },
+  { "file": "05-projectors.md", "title": "Projectors and lenses" },
+  { "file": "06-placing.md", "title": "Moving, turning and measuring" },
+  { "file": "07-analysis.md", "title": "Analysis modes" },
+  { "file": "08-organising.md", "title": "Groups, copies, layers and options" },
+  { "file": "09-report.md", "title": "Report and CSV" },
+  { "file": "10-settings-shortcuts.md", "title": "Settings and shortcuts" },
+  { "file": "11-sprinkles.md", "title": "Writing sprinkles" }
+]

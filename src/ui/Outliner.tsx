@@ -64,15 +64,15 @@ function LayerList() {
   return <>
     <ul class="scroll layers" aria-label="Layers">
       <li class="row layer-row"><span class="dot" style="background: var(--muted)" /><span class="row-name">Default</span>
-        <button class="btn ghost small" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
+        <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
       {(p.viewLayers ?? []).map((l) => (
         <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'}`}>
           <input type="color" class="dot" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} />
           <input class="field row-name" aria-label="Layer name" value={l.name} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
-          <button class="btn ghost small" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
-          <button class="btn icon ghost" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
-          <button class="btn icon ghost" aria-label={`${l.visible ? 'Hide' : 'Show'} ${l.name}`} onClick={() => actions.editViewLayer(l.id, { visible: !l.visible })}>{l.visible ? <IconEye /> : <IconEyeOff />}</button>
-          <button class="btn icon ghost" aria-label={`Delete ${l.name}`} title="Delete (its elements go to Default)" onClick={() => actions.deleteViewLayer(l.id)}><IconTrash /></button>
+          <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
+          <button class="btn icon ghost" data-help="layers.lock" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
+          <button class="btn icon ghost" data-help="layers.hide" aria-label={`${l.visible ? 'Hide' : 'Show'} ${l.name}`} onClick={() => actions.editViewLayer(l.id, { visible: !l.visible })}>{l.visible ? <IconEye /> : <IconEyeOff />}</button>
+          <button class="btn icon ghost" data-help="layers.delete" aria-label={`Delete ${l.name}`} title="Delete (its elements go to Default)" onClick={() => actions.deleteViewLayer(l.id)}><IconTrash /></button>
         </li>))}
     </ul>
     <div class="actions"><button class="btn" onClick={() => actions.addViewLayer()}><IconPlus />Add layer</button></div>
@@ -148,14 +148,14 @@ function SceneList() {
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
               onDragLeave={() => setDrop(null)}
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
-              {folder ? <button class="btn icon ghost twisty" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
-              <button class="row-main" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
+              {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
+              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
                 {icon(x)}<span class="row-name">{nameOf(x)}</span>
               </button>
               {extra(x)}
               <LayerDot x={x} />
-              {x.locked && <button class="btn icon ghost" title="Locked in the view: click to unlock" aria-label={`Unlock ${nameOf(x)}`} onClick={() => actions.setLocked(false, [x.id])}><IconLock /></button>}
-              <button class="btn icon ghost" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
+              {x.locked && <button class="btn icon ghost" data-help="scene.unlock" title="Locked in the view: click to unlock" aria-label={`Unlock ${nameOf(x)}`} onClick={() => actions.setLocked(false, [x.id])}><IconLock /></button>}
+              <button class="btn icon ghost" data-help="scene.hide" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li>
           );
         })}
@@ -171,7 +171,7 @@ function LayerDot({ x }: { x: Posed }) {
   const ids = app.store.selection.value.includes(x.id) ? app.store.selection.value : [x.id];
   return <label class="layer-dot" title={`Layer: ${l?.name ?? 'Default'}`}>
     <span class="dot" style={`background: ${l?.color ?? 'var(--muted)'}`} />
-    <select aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+    <select data-help="scene.layer" aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
       <option value="">Default</option>{(p.viewLayers ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select></label>;
 }

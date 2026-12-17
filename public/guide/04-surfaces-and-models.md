@@ -1,0 +1,25 @@
+# Surfaces and models
+
+## Simple surfaces
+
+**Surface** in the tool strip adds a wall, floor, box, column, curved screen or dome in front of the view. The **Surfaces** tab of the library has the same shapes plus ready-made sets. Change their size in the inspector under **Geometry**.
+
+## Importing a 3D model
+
+**Model** in the tool strip imports OBJ, GLB / glTF, DAE, FBX and SKP files. You can also drop the file on the window.
+
+After import a **size check** card appears. It shows the model's width, depth and height as read with the guessed units, next to a person, box or car. If it looks wrong (a building the size of a shoe), pick the units the file was drawn in, then **Confirm size**.
+
+You can change the **File units** and **Up axis in the file** later in the inspector. Every model is stored inside the project once, even when you use it several times.
+
+## Size and scale
+
+Under **Geometry** every surface and model has sizes in metres and a **Scale** in percent. With **Keep proportions** ticked, changing one changes the others with it. Untick it to stretch one axis.
+
+## Placing
+
+Type **Position** and **Rotation**, or use the handles (see *Moving, turning and measuring*). **Put on floor** rests the bottom on the floor; **Centre** moves it to the middle of the floor.
+
+## Video on a surface
+
+Under **Video**, **Choose a video…** plays a file on the surface like a screen, muted and looped. The video is linked to the file on your disk, not stored in the project, so after reopening the project you may have to pick it again.

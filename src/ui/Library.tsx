@@ -54,10 +54,10 @@ export function FloatingLibrary() {
 function SurfaceList() {
   return <div class="scroll surface-lib">
     <h4>Shapes</h4>
-    {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" onClick={() => app.actions.addSurface(k)}>
+    {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.surface" onClick={() => app.actions.addSurface(k)}>
       <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
     <h4>Ready-made sets</h4>
-    {SETS.map(([k, note]) => <button key={k} class="model-add" onClick={() => app.actions.addPresetSurfaces(k)}>
+    {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>
       <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}
     <p class="muted small">Added at 0, 0, 0. Sets come in an anchor so they move as one.</p>
   </div>;
@@ -107,16 +107,16 @@ export function Library() {
         {list.length === 0 && <li class="empty">{tab === 'mine' ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
         {list.map((m) => (
           <li key={m.id} class="model">
-            <button class="model-add" title="Add to the scene in front of the view" onClick={() => add(m)}>
+            <button class="model-add" data-help="library.model" title="Add to the scene in front of the view" onClick={() => add(m)}>
               <span class="model-name"><b>{m.model}</b> <span class="muted">{m.brand}</span></span>
               <span class="muted small">{m.lumens.toLocaleString()} lm · {m.resX}×{m.resY} · {m.lenses.length} lens{m.lenses.length === 1 ? '' : 'es'}</span>
             </button>
             <details class="lenses">
               <summary>Lenses</summary>
-              {m.lenses.map((l) => <button key={l.id} class="lens" onClick={() => add(m, l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>)}
+              {m.lenses.map((l) => <button key={l.id} class="lens" data-help="library.lens" onClick={() => add(m, l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>)}
               {m.custom && <div class="lib-tools">
-                <button class="btn small" onClick={() => { editing.value = structuredClone(m); overlay.value = 'model-editor'; }}>Edit</button>
-                <button class="btn small danger" onClick={async () => { await deleteCustomModel(m.id); bump(); }}>Delete</button>
+                <button class="btn small" data-help="library.edit" onClick={() => { editing.value = structuredClone(m); overlay.value = 'model-editor'; }}>Edit</button>
+                <button class="btn small danger" data-help="library.delete" onClick={async () => { await deleteCustomModel(m.id); bump(); }}>Delete</button>
               </div>}
             </details>
           </li>

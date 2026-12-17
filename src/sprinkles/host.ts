@@ -7,6 +7,7 @@ import { toast } from '../actions';
 import { allModels, saveCustomModel } from '../library/library';
 import { libVersion } from '../ui/Library';
 import { activeProjectors } from '../model/project';
+import { registerHelp, type HelpEntry } from '../ui/help';
 import type { Project, Projector, Vec3 } from '../model/types';
 import type { ProjectorModel } from '../library/types';
 
@@ -39,6 +40,8 @@ export function createAppApi(core: Core) {
       toast: (text: string) => toast(text),
     },
     analysis: { register: (l: ReadoutLine) => { readoutLines.value = [...readoutLines.value.filter((x) => x.id !== l.id), l]; } },
+    // Tooltip + Info panel text: id is a data-help value or a control's name, e.g. help.register('my-button', { tip, desc, key }).
+    help: { register: (id: string, e: HelpEntry) => registerHelp(id, e) },
     report: { addSection: (s: ReportSection) => { reportSections.value = [...reportSections.value.filter((x) => x.id !== s.id), s]; } },
   };
   return api;

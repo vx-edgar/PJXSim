@@ -7,7 +7,7 @@ import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
 
 const DELAY = 800, KEEP = 20, RECENT = 'recent';
-export interface RecentEntry { id: string; name: string; at: number; thumb?: string; }
+export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; }
 interface VersionInfo { at: number; label: string; }
 
 let lastAt = 0;
@@ -37,7 +37,7 @@ async function save(p: Project, label: string, thumb?: string, h?: History) {
   await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
-  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: thumb ?? old?.thumb }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: thumb ?? old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
 }
 
 export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {

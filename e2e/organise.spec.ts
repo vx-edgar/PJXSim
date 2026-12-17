@@ -182,13 +182,13 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.getByRole('button', { name: 'New project' }).click();
   await toolBtn(page, 'Settings').click();
   const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
-  await toolBtn(page, 'New').click();
-  await page.getByRole('button', { name: 'Empty project' }).click();
+  await toolBtn(page, 'Home').click();
+  await page.getByRole('button', { name: 'New project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);
 });
 
@@ -660,7 +660,7 @@ test('projector: type the distance to the +, it slides along its centre line; th
 
 test('video: plays on a surface as its material, and through a projector as its pattern', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.getByRole('button', { name: 'New project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
   const centre = () => page.evaluate(async () => {
     const { app } = (window as any).__pjx, cv = app.vp.renderer.domElement as HTMLCanvasElement;

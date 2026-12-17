@@ -17,7 +17,7 @@ export function Versions() {
           <ul class="versions">
             {list.map((v, i) => (
               <li key={v.at}><span>{new Date(v.at).toLocaleString()}</span><span class="muted">{v.label}</span>
-                <button class="btn" disabled={i === 0} onClick={async () => {
+                <button class="btn" data-help="versions.restore" disabled={i === 0} onClick={async () => {
                   try {
                     const old = await restore(store.project.value.id, v.at);
                     store.commit('Restore earlier version', (d) => { Object.assign(d, old, { id: d.id }); });

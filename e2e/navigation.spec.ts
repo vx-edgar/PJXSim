@@ -112,7 +112,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
 
 test('a big imported model is framed whole', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.getByRole('button', { name: 'New project' }).click();
   // 150 000 mm = a 150 m building, much bigger than the default view
   const s = 150000, h = 40000, v = [[0, 0, 0], [s, 0, 0], [s, h, 0], [0, h, 0], [0, 0, s], [s, 0, s], [s, h, s], [0, h, s]];
   const obj = v.map((p) => `v ${p.join(' ')}`).join('\n') + '\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\nf 1 4 8 5\nf 2 3 7 6\n';

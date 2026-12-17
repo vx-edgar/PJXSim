@@ -7,7 +7,7 @@ test('full journey', async ({ page, context }) => {
   page.on('pageerror', (e) => errors.push(e.stack ?? e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.goto('/');
-  await page.getByRole('button', { name: 'New from a preset…' }).click();
+  await page.getByRole('button', { name: 'From a preset' }).click();
   await page.getByLabel('Height (m)').fill('3');
   await page.getByRole('button', { name: 'Create project' }).click();
   expect(await count(page, 'Projectors')).toBe(2);
@@ -73,11 +73,10 @@ test('full journey', async ({ page, context }) => {
     expect(pages).toBe(sheets);
   }
 
-  // refresh: the project is restored and listed in Recent
+  // refresh: the app opens on Home with the project restored behind it and listed in Recent
   await page.waitForTimeout(1200);
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
-  await toolBtn(page, 'New').click();
   await expect(page.locator('.recent')).toContainText('Flat wall');
 
   expect(errors.filter((e) => !/GPU stall|GL Driver/.test(e))).toEqual([]);

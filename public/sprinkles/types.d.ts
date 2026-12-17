@@ -24,4 +24,6 @@ export interface App {
   ui: { addPanel(p: { id: string; title: string; render(el: HTMLElement, app: App): void | (() => void) }): void; toast(text: string): void };
   analysis: { register(l: { id: string; label: string; compute(sample: { point: Vec3; normal: Vec3 }, projectors: Projector[]): string }): void };
   report: { addSection(s: { id: string; render(app: App): string }): void };
+  /** Tooltip and Info panel text for your controls. id = a data-help attribute value, or the control's aria-label / label text. */
+  help: { register(id: string, e: { name?: string; tip: string; desc?: string; key?: string }): void };
 }

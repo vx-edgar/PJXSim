@@ -18,6 +18,7 @@ import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';
 import { ring } from './scene/interact';
+import { installHelp, helpFor, controlName } from './ui/help';
 
 async function boot() {
   const store = createStore(emptyProject(), applyAimLocks);
@@ -35,13 +36,14 @@ async function boot() {
   // Keep transform handles on the selection after undo / redo / delete.
   effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
 
-  // Reopen the last project; first launch shows the start screen.
+  // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
+  overlay.value = 'start';
   const [last] = await listRecent().catch(() => []);
-  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { overlay.value = 'start'; } }
-  else overlay.value = 'start';
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay };
+  installHelp();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }

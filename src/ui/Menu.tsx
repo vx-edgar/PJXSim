@@ -9,7 +9,7 @@ function fixedBelow(el: HTMLElement | null, align: 'left' | 'right') {
   const r = el.getBoundingClientRect();
   return `position: fixed; top: ${r.bottom + 4}px; ${align === 'left' ? `left: ${r.left}px` : `right: ${window.innerWidth - r.right}px`}`;
 }
-export function Menu({ label, children, title, align = 'left' }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; align?: 'left' | 'right' }) {
+export function Menu({ label, children, title, help, align = 'left' }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; help?: string; align?: 'left' | 'right' }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -21,11 +21,11 @@ export function Menu({ label, children, title, align = 'left' }: { label: Compon
   }, [open]);
   return (
     <div class="menu" ref={ref}>
-      <button class="btn" title={title} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
+      <button class="btn" title={title} data-help={help} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
       {open && <div class={`menu-list ${align}`} role="menu" style={fixedBelow(ref.current, align)}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }
-export const MenuItem = ({ onClick, children, disabled, hint }: { onClick: () => void; children: ComponentChildren; disabled?: boolean; hint?: string }) => (
-  <button class="menu-item" role="menuitem" disabled={disabled} onClick={onClick}>{children}{hint && <kbd>{hint}</kbd>}</button>
+export const MenuItem = ({ onClick, children, disabled, hint, help }: { onClick: () => void; children: ComponentChildren; disabled?: boolean; hint?: string; help?: string }) => (
+  <button class="menu-item" role="menuitem" data-help={help} disabled={disabled} onClick={onClick}>{children}{hint && <kbd>{hint}</kbd>}</button>
 );
