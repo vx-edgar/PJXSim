@@ -17,9 +17,9 @@ export function TopBar() {
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
-      <span class="brand" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
+      <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <div class="spacer" />
       <div class="group" role="group" aria-label="History">
         <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>

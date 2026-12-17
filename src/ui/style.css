@@ -37,7 +37,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .float-size { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #5a5a5a 50%, #5a5a5a 60%, transparent 60%, transparent 72%, #5a5a5a 72%, #5a5a5a 82%, transparent 82%); }
 .surface-lib .model-add { width: 100%; }
 .surface-lib .model-name { display: inline-flex; align-items: center; gap: 8px; }
-.topbar { grid-area: top; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.topbar { grid-area: top; position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
 .left { grid-area: left; display: grid; grid-template-rows: 1fr; border-right: 1px solid var(--line); background: var(--panel); min-height: 0; }
 .right { grid-area: right; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--panel); min-height: 0; overflow-y: auto; }
 .centre { grid-area: centre; position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
@@ -389,3 +389,6 @@ body.home-window { overflow: hidden; }
 .mediabar button { display: flex; align-items: center; gap: 7px; justify-content: flex-start; }
 .mediabar button svg { color: var(--brand); flex: none; }
 .mediabar button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+
+/* App icon and name centred at the top of the window */
+.topbar .brand.mid { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; pointer-events: none; }
