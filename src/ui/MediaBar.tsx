@@ -1,4 +1,4 @@
-// Play / Pause for each video in the scene, floating at the top centre of the view.
+// Play / Pause for each video in the scene (top centre of the view), and one for all of them at once (bottom centre).
 import { app } from './app-parts';
 import { IconPause, IconPlay } from './icons';
 import { isPlaying, togglePlay, videoMissing } from '../core/video';
@@ -9,9 +9,13 @@ export function MediaBar() {
   for (const v of [...p.surfaces.map((s) => s.video), ...p.projectors.map((x) => x.pattern === 'video' ? x.patternOptions?.video : null)])
     if (v && !videoMissing(v)) seen.set(v.path ?? v.name, v);
   if (!seen.size) return null;
-  return <div class="mediabar">{[...seen.values()].map((v) => {
+  const all = [...seen.values()], anyOn = all.some(isPlaying);
+  const setAll = () => all.forEach((v) => { if (isPlaying(v) === anyOn) togglePlay(v); });
+  return <><div class="mediabar">{all.map((v) => {
     const on = isPlaying(v);
     return <button key={v.path ?? v.name} class="btn ghost" aria-label={on ? 'Pause' : 'Play'} onClick={() => togglePlay(v)}>
       {on ? <IconPause /> : <IconPlay />}<span>{v.name}</span></button>;
-  })}</div>;
+  })}</div>
+    <button class="btn mediabar-all" aria-label={anyOn ? 'Pause all videos' : 'Play all videos'} onClick={setAll}>
+      {anyOn ? <IconPause /> : <IconPlay />}{anyOn ? 'Pause all' : 'Play all'}</button></>;
 }

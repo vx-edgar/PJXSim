@@ -738,6 +738,9 @@ test('a picked video loads again by itself after a reload; Play / Pause', async 
   await (await chooser).setFiles('e2e/fixtures/red.webm');
   await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click(); // floats at the top centre of the view
   await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Play all videos' }).click(); // one button for every video at once
+  await expect(page.getByRole('button', { name: 'Pause all videos' })).toBeVisible();
+  await page.getByRole('button', { name: 'Pause all videos' }).click();
   await page.waitForTimeout(1500); // autosave
   await page.reload();
   await page.waitForFunction(() => !!(window as any).__pjx);
