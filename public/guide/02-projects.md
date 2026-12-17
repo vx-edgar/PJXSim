@@ -2,16 +2,16 @@
 
 ## The Home page
 
-The app opens on **Home**. It lists your recent projects with a picture of each, newest first. Click one to open it. Type in the search box to find a project by name. The **×** on a card removes it from the list and from this browser's storage; files you saved are not touched.
+The app opens on **Home**. The big **Continue** card shows the project you worked on last; press **Open** to pick it up where you left it. Below it, **Recent** lists your other projects with a picture of each, newest first. Click one to open it, or type in **Search** to find a project by name. The **×** on a project removes it from the list and from this browser's storage; files you saved are not touched.
 
-From Home you can also start:
+**Start something new** offers:
 
-- **New project**: an empty scene.
+- **Empty project**: a blank scene in metres.
 - **From a preset**: a wall, curved screen, dome, room or building, with projectors placed for you.
-- **Import model**: start from a 3D file (see *Surfaces and models*).
-- **Open file**: open a `.pjx.json` project file.
+- **Import a 3D model**: start from a 3D file (see *Surfaces and models*).
+- **Open a project file**: open a `.pjx.json` project file.
 
-Go back to Home at any time with **Home** in the tool strip. You can also drop a model or a project file anywhere on the window.
+**User guide** (top right, or F1) opens this guide. Go back to Home at any time with **Home** in the tool strip. You can also drop a model or a project file anywhere on the window.
 
 ## Saving
 

@@ -3,7 +3,7 @@ import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 test('first launch shows the start screen', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Recent projects' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Start something new' })).toBeVisible();
 });
 
 test('preset, library, layer and undo', async ({ page }) => {
@@ -50,7 +50,7 @@ test('tool strip Surface menu opens over the view and adds a surface', async ({ 
 for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
   test(`import ${f} from the Add menu`, async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'New project' }).click();
+    await page.getByRole('button', { name: 'Empty project' }).click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
     await chooser.setFiles(`tests/fixtures/${f}`);
     await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText(f);
@@ -60,7 +60,7 @@ for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
 
 test('a broken SketchUp file explains what to do', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('button', { name: 'Empty project' }).click();
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
   await chooser.setFiles('tests/fixtures/corrupt.skp');
   await expect(page.locator('.toast').filter({ hasText: 'COLLADA' })).toBeVisible();

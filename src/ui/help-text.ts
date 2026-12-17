@@ -260,12 +260,12 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'home.new': { name: 'New project', tip: 'Start with an empty scene', desc: 'A blank project in metres. Add surfaces, models and projectors from the tool strip.' },
+  'home.new': { name: 'Empty project', tip: 'Start with an empty scene', desc: 'A blank project in metres. Add surfaces, models and projectors from the tool strip.' },
   'home.preset': { name: 'From a preset', tip: 'Wall, curved screen, dome, room…', desc: 'Pick a shape, type its size, and the projectors are placed and blended for you.' },
-  'home.import': { name: 'Import model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
-  'home.open': { name: 'Open file', tip: 'Open a .pjx.json project file', desc: 'Opens a project saved with Save, for example from another computer.' },
+  'home.import': { name: 'Import a 3D model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
+  'home.open': { name: 'Open a project file', tip: 'Open a .pjx.json project file', desc: 'Opens a project saved with Save, for example from another computer.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'How to use every part of PJX Sim, from a first plan to the report and sprinkles.' },
-  'home.back': { name: 'Back', tip: 'Back to the open project' },
+  'home.continue': { name: 'Continue', tip: 'Open your latest project', desc: 'Picks up the project you worked on last, where you left it.' },
   'home.search': { name: 'Search projects', tip: 'Find a recent project by name' },
   'guide.search': { name: 'Search the guide', tip: 'Search every chapter' },
   'guide.chapter': { name: 'Chapter', tip: 'Open this chapter' },

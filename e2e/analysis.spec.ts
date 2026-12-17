@@ -39,7 +39,7 @@ test('brightness colour matches luxAt within 1 %', async ({ page }) => {
 test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'timing logged once');
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('button', { name: 'Empty project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
   const ms = await page.evaluate(async () => {
     const { app, THREE } = (window as any).__pjx;
@@ -85,7 +85,7 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
 
 test('legend shares count only the surface the light lands on, not hidden faces right behind it', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('button', { name: 'Empty project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
   const area = await page.evaluate(async () => {
     const { app, computeStats } = (window as any).__pjx;

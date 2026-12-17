@@ -270,9 +270,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function thumbnail(): string {
     render();
     const c = document.createElement('canvas');
-    c.width = 240; c.height = 150;
-    c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 240, 150);
-    return c.toDataURL('image/jpeg', 0.7);
+    c.width = 640; c.height = 400; // sharp enough for Home's large Continue card
+    c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 640, 400);
+    return c.toDataURL('image/jpeg', 0.8);
   }
 
   return {

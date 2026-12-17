@@ -1,5 +1,6 @@
 // Home: the page the app opens on. Recent projects (kept in this browser) and the ways to start one.
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import { app, overlay } from './app-parts';
 import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
@@ -30,41 +31,57 @@ export function StartScreen() {
     if (r.id === cur.id && hasWork) return close();
     try { const p = await openRecent(r.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
   };
+  const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
+  const last = q ? undefined : shown?.[0];
+  const rest = last ? shown!.slice(1) : shown;
+  const starts: [string, ComponentChildren, string, string, () => void][] = [
+    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => { store.load(newProject()); close(); }],
+    ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => { overlay.value = 'wizard'; }],
+    ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }],
+  ];
   return (
     <div class="page home" role="dialog" aria-label="Home">
-      <aside class="home-side">
-        <span class="brand home-brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim</span>
-        <button class="btn primary home-act" data-help="home.new" onClick={() => { store.load(newProject()); close(); }}><IconPlus size={15} />New project</button>
-        <button class="btn ghost home-act" data-help="home.preset" onClick={() => { overlay.value = 'wizard'; }}><IconPreset size={15} />From a preset</button>
-        <button class="btn ghost home-act" data-help="home.import" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }}><IconCube size={15} />Import model</button>
-        <button class="btn ghost home-act" data-help="home.open" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }}><IconOpen size={15} />Open file</button>
-        <p class="muted small home-hint">Or drop a model or a .pjx.json file anywhere on the window.</p>
+      <header class="home-top">
+        <span class="brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim</span>
         <div class="spacer" />
-        <button class="btn ghost home-act" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
-      </aside>
-      <main class="home-main">
-        <div class="home-head">
-          <h2>Recent projects</h2>
-          {hasWork && <button class="btn ghost" data-help="home.back" onClick={close}>Back to {cur.name}</button>}
-          <div class="spacer" />
-          <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search projects" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
+        <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
+      </header>
+      <div class={`home-hero${last ? '' : ' solo'}`}>
+        {last && <div class="continue">
+          {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
+          <div class="continue-foot">
+            <div><div class="eyebrow">Continue</div><div class="continue-name">{last.name}</div><div class="muted small">{ago(last.at)}{contents(last)}</div></div>
+            <button class="btn primary" data-help="home.continue" onClick={() => open(last)}>Open</button>
+          </div>
+        </div>}
+        <div class="starts">
+          <h1>Start something new</h1>
+          {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
+            <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
+          <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>
         </div>
-        {shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p>
-          : !shown.length ? <p class="muted home-empty">No project matches “{q}”.</p> : (
-          <ul class="recent">
-            {shown.map((r) => (
-              <li key={r.id}>
-                <button class="recent-open" data-help="start.recent" onClick={() => open(r)}>
-                  {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
-                  <span class="recent-name">{r.name}</span>
-                  <span class="muted small">{ago(r.at)}{contents(r)}</span>
-                </button>
-                <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={async () => { await forgetRecent(r.id); setRecent(await listRecent()); }}><IconClose size={12} /></button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </main>
+      </div>
+      <div class="home-head">
+        <div class="eyebrow">Recent</div>
+        <div class="spacer" />
+        <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
+      </div>
+      {shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p>
+        : !shown.length ? <p class="muted home-empty">No project matches “{q}”.</p> : (
+        <ul class="recent">
+          {rest!.map((r) => (
+            <li key={r.id}>
+              <button class="recent-open" data-help="start.recent" onClick={() => open(r)}>
+                {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
+                <span class="recent-name">{r.name}</span>
+                <span class="muted small">{ago(r.at)}{contents(r)}</span>
+              </button>
+              <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
