@@ -29,7 +29,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'File › Report': { tip: 'Report (PDF) and CSV', desc: 'Builds the printable report: views, photometric pages, surface table and projector schedule, plus a CSV with every parameter.' },
   'File › Settings': { tip: 'Units, beams, graphics and snapping', desc: 'App settings kept in this browser: length units, beams, renderer, fast view and the snap steps new projects start with.' },
   'File › Guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'The manual that ships with the app: getting started, every tool, analysis modes, the report and writing sprinkles.' },
-  'Add › Model': { tip: 'Import a 3D model', desc: 'Imports OBJ, GLB / glTF, DAE, FBX or SKP. A size check appears so you can confirm the units before you start.' },
+  'Add › Model': { tip: 'Import a 3D model', desc: 'Imports OBJ, GLB / glTF, DAE, FBX or SKP. A size check appears so you can confirm the units before you start. A projector table (.csv / .txt, as exported by Mapping Matter) adds its projectors instead.' },
   'Add › Surface': { name: 'Surface', tip: 'Add a simple surface', desc: 'Adds a wall, floor, box, column, curved screen or dome in metres, in front of the view.' },
   'Add › Projector': { tip: 'Add a generic projector', desc: 'Adds a projector aimed at the view. Pick a real model and lens in the inspector or from the library.' },
   'Add › Seat': { tip: 'Add a viewer position', desc: 'A seat is a viewer\'s eye point. Use it to look from the audience and for the Sharpness analysis.' },

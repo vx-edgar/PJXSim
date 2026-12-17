@@ -50,7 +50,7 @@ export function ActionBar() {
         <B icon={<IconBook />} label="Guide" title="User guide (F1)" onClick={() => openGuide()} />
       </G>
       <G name="Add">
-        <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
+        <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
         <Menu label={<><SurfaceGlyph />Surface</>} title="Add a surface">
           {(close) => SURFACES.map(([k, n]) => <MenuItem key={k} onClick={() => { actions.addSurface(k); close(); }}>{n}</MenuItem>)}
         </Menu>

@@ -14,6 +14,7 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
+import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
@@ -73,7 +74,7 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
 // The model just imported, waiting for its units to be confirmed against the size references.
 export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
 const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
-export const IMPORT_ACCEPT = MODEL_EXTENSIONS.join(',');
+export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
 export const OPEN_ACCEPT = '.json,.pjx';
 
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
@@ -336,10 +337,38 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     frameSelection: () => vp.frame(sel()),
 
+    // Mapping Matter / disguise projector table: new names go into a group named after the file, a name already in the project is updated.
+    importProjectorTable(fileName: string, text: string) {
+      if (!isProjectorTable(text)) return toast(`${fileName} is not a projector table (needs Lens_X/Y/Z and a throw ratio column)`, 8000);
+      const { projectors, skipped } = parseProjectorTable(text);
+      if (!projectors.length) return toast(`No projectors in ${fileName}${skipped[0] ? `: line ${skipped[0].line}, ${skipped[0].reason}` : ''}`, 8000);
+      const p0 = store.project.value, byName = new Map(p0.projectors.map((x) => [x.name, x.id]));
+      const group: SceneNode = { id: newId('grp'), name: fileName.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+      const ids: string[] = [];
+      let added = 0;
+      commit(`Import ${fileName}`, (d) => {
+        for (const t of projectors) {
+          const old = d.projectors.find((x) => x.id === byName.get(t.name));
+          const limits = (L: Projector['limits']) => ({ ...L, throwMin: Math.min(L.throwMin, t.throwRatio), throwMax: Math.max(L.throwMax, t.throwRatio),
+            shiftHMin: Math.min(L.shiftHMin, t.shiftH), shiftHMax: Math.max(L.shiftHMax, t.shiftH), shiftVMin: Math.min(L.shiftVMin, t.shiftV), shiftVMax: Math.max(L.shiftVMax, t.shiftV) });
+          if (old) { Object.assign(old, t, { limits: limits(old.limits) }); ids.push(old.id); continue; }
+          const n = d.projectors.length;
+          const prj = createProjector({ layerId: d.activeLayerId, color: PALETTE[n % PALETTE.length], parentId: group.id, ...t });
+          prj.limits = limits(prj.limits);
+          d.projectors.push(prj); ids.push(prj.id); added++;
+        }
+        if (added) d.nodes.push(group);
+      });
+      select(added ? [group.id] : ids);
+      vp.frame(ids);
+      const updated = projectors.length - added;
+      toast(`${added} projector${added === 1 ? '' : 's'} added${updated ? `, ${updated} updated` : ''}${skipped.length ? `, ${skipped.length} line${skipped.length === 1 ? '' : 's'} skipped (line ${skipped[0].line}: ${skipped[0].reason})` : ''}`, 8000);
+    },
     async importFiles(files: File[]) {
       for (const file of files) {
         const ext = extensionOf(file.name);
         if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
+        if (ext === '.csv' || ext === '.txt') { actions.importProjectorTable(file.name, await file.text()); continue; }
         const mb = file.size / 1e6;
         const busy = toast(`Importing ${file.name}${mb > 100 ? ` (${mb.toFixed(0)} MB: this can take a while and use a lot of memory)` : ''}…`, 0);
         try {

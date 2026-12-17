@@ -793,3 +793,19 @@ test('surface content is never upside down or mirrored: glTF models (V from the 
   }, gltf);
   for (const uv of topLeftUv) { expect(uv![0]).toBeLessThan(0.1); expect(uv![1]).toBeGreaterThan(0.9); }
 });
+
+test('import a Mapping Matter projector table', async ({ page }) => {
+  await freshPreset(page);
+  const before = (await P(page)).projectors.length;
+  const head = 'Projector_Name,Projector_Qte(Stack),Projector_Native-Rez-X,Projector_Native-Rez-Y,Projector_Lumens(lux),Projector_Brightness(%),Projector_Total_Lumens(lux),Projector_Trow-Ratio,Lens_Shift-H(%),Lens_Shift-V(%),Lens_X,Lens_Y,Lens_Z,Pitch(deg),Yaw(deg),Roll(deg),Target_X,Target_Y,Target_Z,Unit_Dim';
+  const csv = `${head}\nMM A,1,3840,2160,20000,100,20000,1.1,0,10,-2,8,3,0,0,0,-2,0,2,m\nMM B,1,3840,2160,20000,100,20000,1.1,0,10,2,8,3,0,0,0,2,0,2,m\n`;
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  await chooser.setFiles({ name: 'mm-job.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.getByText('2 projectors added')).toBeVisible();
+  const p = await P(page);
+  expect(p.projectors.length).toBe(before + 2);
+  const a = p.projectors.find((x: any) => x.name === 'MM A');
+  expect(a.position).toEqual([-2, 3, -8]); // Z up in the table, Y up in the data
+  expect(a.throwRatio).toBe(1.1);
+  expect(p.nodes.find((n: any) => n.id === a.parentId).name).toBe('mm-job');
+});

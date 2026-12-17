@@ -17,12 +17,12 @@ const ALIASES: Record<string, string[]> = {
   shiftvmin: ['shiftvmin', 'vshiftmin'], shiftvmax: ['shiftvmax', 'vshiftmax'],
 };
 
-function splitLine(line: string): string[] {
+export function splitLine(line: string, sep = ','): string[] {
   const out: string[] = []; let cur = '', q = false;
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (q) { if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
-    else if (c === '"') q = true; else if (c === ',') { out.push(cur); cur = ''; } else cur += c;
+    else if (c === '"') q = true; else if (c === sep) { out.push(cur); cur = ''; } else cur += c;
   }
   out.push(cur);
   return out.map((s) => s.trim());

@@ -6,6 +6,10 @@
 - The **Library** has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its first lens, or a lens to add it with that lens.
 - **My projectors** in the library holds your own models; add them by hand or import a CSV of specs.
 
+## From a projector table
+
+Model import (and drag and drop) also reads a projector table, the .csv or .txt that Mapping Matter exports and disguise reads with "Import projectors from table". Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.
+
 ## Model and lens
 
 In the inspector, **Model** sets lumens, resolution and the available lenses. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
