@@ -60,7 +60,11 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const c = px(5, i), t = px(6, i);
       count.addAssign(1);
       colorSum.addAssign(c.rgb);
-      If(t.x.greaterThan(1.5), () => { patterns.addAssign(1); if (content) patternSum.addAssign(content.sample(meshUv()).rgb); })
+      If(t.x.greaterThan(1.5), () => { // the surface's own content (black if none), under this projector's border / ID / logo
+        patterns.addAssign(1);
+        const ov = patternTex.sample(uv).depth(int(t.z)).toVar();
+        patternSum.addAssign(mix(content ? content.sample(meshUv()).rgb : vec3(0), ov.rgb, ov.a));
+      })
         .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); patternSum.addAssign(patternTex.sample(uv).depth(int(t.z)).rgb); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);

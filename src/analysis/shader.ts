@@ -105,7 +105,11 @@ void main() {
     vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
-    if (t.x > 1.5) { patterns++; if (uHasContent == 1) patternSum += texture(uContent, vUv).rgb; } // no content: the lens shows black
+    if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
+      patterns++;
+      vec4 ov = texture(uPatterns, vec3(uv, t.z));
+      patternSum += mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+    }
     else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
@@ -197,6 +201,6 @@ export function writeProjectorRows(a: Float32Array, projectors: Projector[], lay
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: show the lit surface's own content
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
   });
 }

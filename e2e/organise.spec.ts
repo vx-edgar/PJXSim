@@ -710,6 +710,10 @@ test('surface content (video, image) shows only under a Surface content projecto
   await all();
   await expect.poll(async () => { const [r, g, b] = await centre(); return b > 120 && r < 80 && g < 80; }).toBe(true);
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].video)).toBeUndefined(); // the image replaced the video
+  // the projector's border draws over the content: a border wider than the image covers it all in the border colour
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Border', (d: any) => { d.projectors[0].patternOptions = { ...d.projectors[0].patternOptions, border: true, borderColor: '#ff0000', borderWidth: 5000 }; }));
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('No border', (d: any) => { d.projectors[0].patternOptions.border = false; }));
 
   // a projector playing a video through its lens
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('No content', (d: any) => { delete d.surfaces[0].image; }); app.store.selection.value = [app.store.project.value.projectors[0].id]; });
