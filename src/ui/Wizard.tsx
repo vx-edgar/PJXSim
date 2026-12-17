@@ -58,7 +58,7 @@ export function Wizard() {
         <div class="row-fields">
           {Object.keys(PRESET_DIMS[kind]).map((key) => (
             <label key={key} class="f"><span>{LABEL[key] ?? key}</span>
-              <input class="field" type="number" step="0.1" min="0.1" value={dims[key]} onInput={(e) => setDims({ ...dims, [key]: Math.max(0.1, +e.currentTarget.value || 0.1) })} /></label>
+              <input class="field" type="number" step="0.1" min="0.1" value={dims[key]} onChange={(e) => setDims({ ...dims, [key]: Math.max(0.1, +e.currentTarget.value || 0.1) })} /></label>
           ))}
         </div>
         <label class="check"><input type="checkbox" checked={withPj} onChange={(e) => setWithPj(e.currentTarget.checked)} /> Place projectors for me</label>
@@ -74,8 +74,8 @@ export function Wizard() {
               </select></label>
           </div>
           <div class="row-fields">
-            <label class="f"><span>How many</span><input class="field" type="number" min="1" max="64" value={count} onInput={(e) => setCount(Math.max(1, Math.min(64, +e.currentTarget.value || 1)))} /></label>
-            <label class="f"><span>Blend overlap (%)</span><input class="field" type="number" min="0" max="50" value={overlap} onInput={(e) => setOverlap(Math.max(0, Math.min(50, +e.currentTarget.value || 0)))} /></label>
+            <label class="f"><span>How many</span><input class="field" type="number" min="1" max="64" value={count} onChange={(e) => setCount(Math.max(1, Math.min(64, +e.currentTarget.value || 1)))} /></label>
+            <label class="f"><span>Blend overlap (%)</span><input class="field" type="number" min="0" max="50" value={overlap} onChange={(e) => setOverlap(Math.max(0, Math.min(50, +e.currentTarget.value || 0)))} /></label>
             {ringOk && <label class="f"><span>Arrangement</span>
               <select class="field" value={arr} onChange={(e) => setArrangement(e.currentTarget.value as 'row' | 'ring')}><option value="row">In a row</option><option value="ring">In a ring</option></select></label>}
           </div>

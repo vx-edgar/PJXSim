@@ -213,3 +213,19 @@ test('moving and rotating show the value by the cursor; a typed value goes the w
   }).toBe(30);
   void q;
 });
+
+test('number fields keep a typed decimal point (preset wizard, inspector)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'From a preset' }).click();
+  const width = page.getByRole('dialog').locator('label', { hasText: 'Width (m)' }).locator('input');
+  await width.fill(''); await width.pressSequentially('12.5');
+  await expect(width).toHaveValue('12.5');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(12.5);
+  // inspector: typing 3.25 into Width lands as 3.25
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  const w = page.locator('.inspector').getByLabel('Width', { exact: false }).first();
+  await w.click({ clickCount: 3 }); await w.pressSequentially('3.25');
+  await expect(w).toHaveValue('3.25');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(3.25);
+});

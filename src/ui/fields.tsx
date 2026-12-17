@@ -27,9 +27,19 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   latest.current = shown;
   useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(shown); });
   const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
-  const live = (v: number) => { if (Number.isFinite(v)) app.store.withMerge(key, () => onCommit(clampV(v))); };
+  // At most one edit per frame however fast the wheel, keys or typing go: each edit redraws the scene and shadows, which on a
+  // big model can take longer than a wheel tick. The first edit applies at once; ticks within that frame fold into one more.
+  const pending = useRef<{ busy: boolean; v: number | null }>({ busy: false, v: null });
+  const apply = (v: number) => app.store.withMerge(key, () => onCommit(v));
+  const live = (v: number) => {
+    if (!Number.isFinite(v)) return;
+    const q = pending.current;
+    if (q.busy) { q.v = clampV(v); return; }
+    apply(clampV(v)); q.busy = true;
+    requestAnimationFrame(() => { q.busy = false; if (q.v !== null) { const x = q.v; q.v = null; live(x); } });
+  };
   // After the edit settles, show the stored value (it may have been clamped, e.g. to the lens range).
-  const done = () => { app.store.endMerge(); requestAnimationFrame(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); };
+  const done = () => requestAnimationFrame(() => { app.store.endMerge(); const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); // after the pending edit
   const stepBy = (el: HTMLInputElement, dir: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
     const cur = parseFloat(el.value);
     const v = clampV(+((Number.isFinite(cur) ? cur : value) + dir * increment(e)).toFixed(Math.max(digits, 3)));
@@ -64,7 +74,7 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
           if (e.key === 'Enter') { done(); e.currentTarget.blur(); return; }
           if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
           e.preventDefault(); stepBy(e.currentTarget, e.key === 'ArrowUp' ? 1 : -1, e);
-        }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') app.store.endMerge(); }} />
+        }} onKeyUp={(e) => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') requestAnimationFrame(() => app.store.endMerge()); }} />
     </label>
   );
 }

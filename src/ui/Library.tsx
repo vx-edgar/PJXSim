@@ -135,7 +135,7 @@ export function ModelEditor() {
   const set = (patch: Partial<ProjectorModel>) => { editing.value = { ...m, ...patch }; };
   const setLens = (i: number, patch: Partial<LensSpec>) => set({ lenses: m.lenses.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
   const close = () => { overlay.value = null; editing.value = null; };
-  const num = (v: string) => +v || 0;
+  const num = (v: string) => +v || 0; // number fields here take the value on Enter / leaving the field, so a half-typed "2." keeps its point
   const lensKeys: [keyof LensSpec, string][] = [['throwMin', 'Throw min'], ['throwMax', 'Throw max'], ['shiftHMin', 'Shift H min %'], ['shiftHMax', 'Shift H max %'], ['shiftVMin', 'Shift V min %'], ['shiftVMax', 'Shift V max %']];
   return (
     <div class="overlay" role="dialog" aria-label="Edit projector">
@@ -146,15 +146,15 @@ export function ModelEditor() {
           <label class="f grow"><span>Model</span><input class="field" value={m.model} onInput={(e) => set({ model: e.currentTarget.value })} /></label>
         </div>
         <div class="row-fields">
-          <label class="f"><span>Lumens</span><input class="field" type="number" value={m.lumens} onInput={(e) => set({ lumens: num(e.currentTarget.value) })} /></label>
-          <label class="f"><span>Pixels wide</span><input class="field" type="number" value={m.resX} onInput={(e) => set({ resX: num(e.currentTarget.value) })} /></label>
-          <label class="f"><span>Pixels high</span><input class="field" type="number" value={m.resY} onInput={(e) => set({ resY: num(e.currentTarget.value) })} /></label>
+          <label class="f"><span>Lumens</span><input class="field" type="number" value={m.lumens} onChange={(e) => set({ lumens: num(e.currentTarget.value) })} /></label>
+          <label class="f"><span>Pixels wide</span><input class="field" type="number" value={m.resX} onChange={(e) => set({ resX: num(e.currentTarget.value) })} /></label>
+          <label class="f"><span>Pixels high</span><input class="field" type="number" value={m.resY} onChange={(e) => set({ resY: num(e.currentTarget.value) })} /></label>
         </div>
         <h3>Lenses</h3>
         {m.lenses.map((l, i) => (
           <div key={l.id} class="lens-edit">
             <label class="f grow"><span>Name</span><input class="field" value={l.name} onInput={(e) => setLens(i, { name: e.currentTarget.value })} /></label>
-            {lensKeys.map(([k, label]) => <label key={k} class="f narrow"><span>{label}</span><input class="field" type="number" step="0.01" value={l[k] as number} onInput={(e) => setLens(i, { [k]: num(e.currentTarget.value) })} /></label>)}
+            {lensKeys.map(([k, label]) => <label key={k} class="f narrow"><span>{label}</span><input class="field" type="number" step="0.01" value={l[k] as number} onChange={(e) => setLens(i, { [k]: num(e.currentTarget.value) })} /></label>)}
             <button class="btn icon ghost" disabled={m.lenses.length < 2} aria-label="Remove lens" onClick={() => set({ lenses: m.lenses.filter((_, j) => j !== i) })}>×</button>
           </div>
         ))}
