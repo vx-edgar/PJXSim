@@ -24,7 +24,7 @@ export async function presentationHtml(): Promise<string> {
   const d = resolveDesign(p.report, loadDefaultDesign());
   const raw = (k: TextKey) => textOf(d, k);
   const title = raw('title') || p.name, kicker = raw('kicker'), rev = raw('revision');
-  const date = raw('date') || new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const date = raw('date') || reportDate(); // the day the report is made, unless a date is typed
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const f = (x: Projector) => facts.get(x.id)!;
@@ -224,3 +224,5 @@ figure { margin: 0; } figure > b { display: block; margin-bottom: 1mm; } .vlist 
 .thanks h1 { font-size: 50pt; } .thanks .sub { color: #c8c8cc; font-size: 13pt; margin: 0 0 2mm; } .thanks .kick { margin-top: 30mm; }
 .print { position: fixed; top: 8px; right: 8px; padding: 6px 12px; z-index: 9; } @media print { .print { display: none; } }
 @media screen { body { width: max-content; margin: 16px auto; } .pg { margin-bottom: 16px; box-shadow: 0 4px 24px rgba(0,0,0,.6); } }`;
+
+export const reportDate = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' });

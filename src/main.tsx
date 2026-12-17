@@ -42,7 +42,8 @@ async function boot() {
   // On the desktop Home is its own window and this one stays hidden until a project is picked.
   if (isDesktop) await startHomeWindow().catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); });
   overlay.value = 'start';
-  const [last] = await listRecent().catch(() => []);
+  // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
+  const [last] = document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 

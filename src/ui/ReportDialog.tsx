@@ -6,6 +6,7 @@ import { openReport, defaultReportOptions, type ReportOptions } from '../report/
 import { resolveDesign, PRES_PAGES, TEXT_FIELDS, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { equipmentCsv } from '../report/csv';
+import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
 import { download, toast } from '../actions';
 import type { ReportDesign } from '../model/types';
@@ -65,7 +66,7 @@ export function ReportDialog() {
               <label key={k} class="f"><span>{label}</span>
                 {LONG.has(k)
                   ? <textarea class="field" rows={k === 'overview' || k === 'disclaimer' ? 3 : 2} aria-label={label} value={textOf(d, k)} placeholder={k === 'overview' || k === 'assessment' ? 'Written from the project' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />
-                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? 'This month' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
+                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? reportDate() : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
               </label>))}
           </div>
         </div>}

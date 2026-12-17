@@ -11,6 +11,8 @@
 - A selected surface or model part is tinted blue, so you can see which one you are working on. A click inside a seat view takes you back to the view you came from. Shadow in Coverage is dark grey with red stripes.
 - **Surface content**: give a surface an image or a video (Content section). It shows only where a projector with the new **Surface content** test pattern lights it. Picking Video as a test pattern asks for the file at once and switches to Coverage. Tool bar icons are red, and inspector sections are red and fold shut.
 - A video you picked loads again by itself in the same browser. **Play / Pause** for each video sits at the top centre of the view, with **Play all / Pause all** under it when there is more than one video. Surface content is never upside down or mirrored (glTF and SketchUp models, curved screens, domes, mirrored copies).
+- Beam labels stay the same size on screen, in regular weight. Under the "+" you see the estimated lux and pixel size in mm.
+- The report's **Date** is the day you make it unless you type one in.
 - Hold **Alt** when you start dragging a move or rotate handle to leave a copy behind. The app icon and name sit at the top centre of the window.
 
 ## 16 December 2026

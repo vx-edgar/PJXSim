@@ -15,6 +15,7 @@ In the inspector, **Model** sets lumens, resolution and the available lenses. **
 ## Zoom and shift
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
+- The selected projector's beam shows its image width, height, throw ratio and distance to the "+" (image centre), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
 - **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
 
