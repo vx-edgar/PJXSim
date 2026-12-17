@@ -2,7 +2,7 @@
 
 ## The Home page
 
-The app opens on **Home**, a floating window sized to 60% of your screen. The big **Continue** card shows the project you worked on last; press **Open** to pick it up where you left it. Below it, **Recent** lists your other projects with a picture of each, newest first. Click one to open it, or type in **Search** to find a project by name. The **×** on a project removes it from the list and from this browser's storage; files you saved are not touched.
+The app opens on **Home**, sized to 60% of your screen. In the desktop app it is a window of its own: pick a project or a way to start, and the main window opens with it. Closing Home at start-up quits; the **Home** button brings it back later. The big **Continue** card shows the project you worked on last; press **Open** to pick it up where you left it. Below it, **Recent** lists your other projects with a picture of each, newest first. Click one to open it, or type in **Search** to find a project by name. The **×** on a project removes it from the list and from this browser's storage; files you saved are not touched.
 
 **Start something new** offers:
 

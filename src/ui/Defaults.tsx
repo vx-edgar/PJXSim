@@ -17,7 +17,7 @@ export async function checkUpdate() {
     const u = await check();
     if (!u) { updateState.value = 'You have the latest build.'; return; }
     updateState.value = `Downloading ${u.version}…`;
-    await app.actions.saveNow(); // the restart must not lose the last edits
+    await app?.actions.saveNow(); // the restart must not lose the last edits (none in the Home window)
     await u.downloadAndInstall();
     const { relaunch } = await import('@tauri-apps/plugin-process');
     await relaunch();

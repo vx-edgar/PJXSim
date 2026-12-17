@@ -22,30 +22,40 @@ const homeSize = () => ({ width: `min(${Math.round(screen.width * 0.6)}px, 100vw
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const contents = (r: RecentEntry) => r.projectors == null ? '' : ` · ${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
 
-export function StartScreen() {
-  const { store, actions, vp } = app;
+// What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
+export type HomePick = { kind: 'recent'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
+export async function runPick(pick: HomePick) {
+  const { store, actions, vp } = app, close = () => { overlay.value = null; };
+  const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
+  if (pick.kind === 'recent') {
+    if (pick.id === cur.id && hasWork) return close();
+    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
+  } else if (pick.kind === 'new') { store.load(newProject()); close(); }
+  else if (pick.kind === 'preset') overlay.value = 'wizard';
+  else if (pick.kind === 'import') { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }
+  else { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }
+}
+
+// standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
+export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
   const [q, setQ] = useState('');
   useEffect(() => { listRecent().then(setRecent); }, []);
   const close = () => { overlay.value = null; };
-  const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
+  const go = (p: HomePick) => (send ? send(p) : void runPick(p));
   const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()));
-  const open = async (r: RecentEntry) => {
-    if (r.id === cur.id && hasWork) return close();
-    try { const p = await openRecent(r.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
-  };
+  const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
   const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
   const last = q ? undefined : shown?.[0];
   const rest = last ? shown!.slice(1) : shown;
   const starts: [string, ComponentChildren, string, string, () => void][] = [
-    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => { store.load(newProject()); close(); }],
-    ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => { overlay.value = 'wizard'; }],
-    ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }],
-    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }],
+    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
+    ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
+    ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', () => go({ kind: 'open' })],
   ];
-  return (
-    <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
-    <div class="home" role="dialog" aria-label="Home" style={homeSize()}>
+  const page = (
+    <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
       <header class="home-top">
         <span class="brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim{version.value && <span class="muted small">{version.value}</span>}</span>
         <div class="spacer" />
@@ -66,7 +76,7 @@ export function StartScreen() {
           <h1>Start something new</h1>
           {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
             <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
-          <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>
+          {!send && <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>}
         </div>
       </div>
       <div class="home-head">
@@ -90,6 +100,6 @@ export function StartScreen() {
         </ul>
       )}
     </div>
-    </div>
   );
+  return send ? page : <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>{page}</div>;
 }

@@ -355,3 +355,6 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .info-body { padding: 0 12px 10px; min-height: 76px; }
 .info-name { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 3px; }
 .info-body p { margin: 0; color: #bdbdbd; }
+/* Desktop: Home in its own window (home-window.tsx) fills it, no floating frame */
+body.home-window { overflow: hidden; }
+.home.standalone { position: fixed; inset: 0; border: 0; border-radius: 0; box-shadow: none; }

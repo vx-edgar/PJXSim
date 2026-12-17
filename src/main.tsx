@@ -9,7 +9,7 @@ import { createStore } from './store/store';
 import { emptyProject } from './model/project';
 import { createViewport, createRenderer } from './scene/viewport';
 import { defaults } from './store/defaults';
-import { createActions, toast } from './actions';
+import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels } from './library/library';
@@ -19,8 +19,10 @@ import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';
 import { ring } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
+import { bootHomeWindow, startHomeWindow } from './ui/home-window';
 
 async function boot() {
+  if (location.hash === '#home') { installHelp(); return bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   const store = createStore(emptyProject(), applyAimLocks);
   const host = document.createElement('div');
   host.className = 'viewport-host';
@@ -37,6 +39,8 @@ async function boot() {
   effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
 
   // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
+  // On the desktop Home is its own window and this one stays hidden until a project is picked.
+  if (isDesktop) await startHomeWindow().catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); });
   overlay.value = 'start';
   const [last] = await listRecent().catch(() => []);
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }

@@ -2,7 +2,7 @@
 
 ## 17 December 2026
 
-- **Home** opens when you start PJX Sim, as a floating window sized to 60% of your screen. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.
+- **Home** opens when you start PJX Sim, sized to 60% of your screen. In the desktop app it is a window of its own, and the main window opens once you pick a project; closing Home at start-up quits. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.
 - **User guide** inside the app: press F1, Guide in the tool strip, or User guide on Home.
 - **Tooltips on every button and field**, plus an **Info** panel at the bottom right that explains whatever is under the mouse, with its shortcut.
 - Sprinkles can add tooltip and Info text for their own controls.
