@@ -8,7 +8,9 @@
 
 **Model** in the tool strip imports OBJ, GLB / glTF, DAE, FBX and SKP files. You can also drop the file on the window.
 
-After import a **size check** card appears. It shows the model's width, depth and height as read with the guessed units, next to a person, box or car. If it looks wrong (a building the size of a shoe), pick the units the file was drawn in, then **Confirm size**.
+After import a **size check** card appears. It shows the model's width, depth and height as read with the guessed units, next to a person, box or car. If it looks wrong (a building the size of a shoe), pick the units the file was drawn in. You can also type the model's **Position** and **Rotation** on the card before you **Confirm size**.
+
+Each import goes into its own group, named after the file. Moving or turning the group carries every part of the model; parts that came in separately keep their own names inside it.
 
 You can change the **File units** and **Up axis in the file** later in the inspector. Every model is stored inside the project once, even when you use it several times.
 

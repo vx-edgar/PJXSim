@@ -301,7 +301,7 @@ function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) =>
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+export function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
   const u = toUp(v);
   return (
     <Group title={label}>
@@ -309,7 +309,7 @@ function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCom
     </Group>
   );
 }
-function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
+export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
   const u = rotToUp(r);
   return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(u[i])}
     onCommit={(v) => { const c = [...u] as Vec3; c[i] = rad(v); onCommit(rotFromUp(c)); }} />)}</div>;

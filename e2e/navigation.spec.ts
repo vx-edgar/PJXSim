@@ -141,6 +141,7 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   // a 2000 × 1000 × 500 box: read as mm it is 2 × 1 × 0.5 m
   const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
   await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces.at(-1).id]); }); // the import selects its group; open the model itself
   const size = page.locator('.inspector').getByText(/ × .* m$/).first();
   await expect(size).toHaveText('2.00 × 0.50 × 1.00 m'); // width × depth × height (Z up)
   const ref = () => page.evaluate(() => {
@@ -174,6 +175,14 @@ test('import shows a person, a 1 m cube and a car beside the model; the size rea
   await expect(card).toContainText('20.00 × 5.00 × 10.00 m');
   await card.getByRole('radiogroup', { name: 'Compare with' }).getByRole('radio', { name: 'Box' }).click();
   expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, true, false]);
+  // position and rotation on the card (Z up in the UI, Y up in data)
+  const nums = card.locator('input[type=number]');
+  await nums.nth(2).fill('2'); await nums.nth(2).press('Enter');
+  await nums.nth(5).fill('90'); await nums.nth(5).press('Enter');
+  const g = await page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value, s = p.surfaces.at(-1); return { s, g: p.nodes.find((n: any) => n.id === s.parentId) }; });
+  expect(g.g.name).toBe('crate'); // the import's group is named after the file
+  expect(g.g.position[1]).toBeCloseTo(2, 3);
+  expect(g.g.rotation[1]).toBeCloseTo(Math.PI / 2, 3);
   await card.getByRole('button', { name: 'Confirm size' }).click();
   await expect(card).toHaveCount(0);
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.scene.getObjectByName('scale-reference').visible)).toBe(false);

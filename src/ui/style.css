@@ -312,8 +312,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .import-check { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 7; width: min(400px, calc(100% - 24px)); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: rgba(29, 29, 29, .97); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
 .import-check h3 { margin: 0; font-size: 13px; }
 .import-check p { margin: 0; }
-.import-check .f { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; margin: 0; }
-.import-check .f .seg { margin: 0; }
+.import-check > .f { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; margin: 0; }
+.import-check > .f .seg { margin: 0; }
 .import-check .actions { display: flex; justify-content: flex-end; margin-top: 2px; }
 .aim-pop { position: fixed; z-index: 45; width: 280px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: rgba(29, 29, 29, .97); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
 .aim-pop-head { display: flex; align-items: center; gap: 6px; } .aim-pop-head strong { flex: 1; font-size: 12.5px; }
@@ -364,3 +364,4 @@ body.home-window { overflow: hidden; }
 .page-list { list-style: none; margin: 0; padding: 0; } .page-list li { display: flex; align-items: center; gap: 4px; } .page-list li .check { flex: 1; margin: 2px 0; }
 .page-list .btn.small { padding: 0 6px; }
 .pres-text textarea.field { resize: vertical; min-height: 40px; font: inherit; padding: 5px 7px; }
+.import-check .group-block { padding: 2px 0 4px; } .import-check .group-block h4 { margin: 0 0 2px; }

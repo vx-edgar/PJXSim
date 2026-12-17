@@ -435,6 +435,7 @@ test('geometry: sizes and scale factor stay in proportion, or change alone when 
   // an imported 2 × 0.5 × 1 m crate: W 4 m scales it all to 200 %
   const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
   await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces.at(-1).id]); }); // the import selects its group; open the model itself
   await expect(field('W')).toHaveValue('2');
   await field('W').fill('4'); await field('W').press('Enter');
   await expect.poll(async () => (await S()).scale).toEqual([2, 2, 2]);
