@@ -690,7 +690,7 @@ test('surface content (video, image) shows only under a Surface content projecto
   const selWall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); const id = app.store.project.value.surfaces[0].id; app.store.selection.value = [id]; app.vp.setView('front'); app.vp.frame([id]); });
   await pick('Choose a video…');
-  await expect(page.getByText('red.webm')).toBeVisible();
+  await expect(page.getByText('red.webm').first()).toBeVisible();
   await all();
   await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // no projector: the content doesn't show
   await page.evaluate(() => {
@@ -736,14 +736,14 @@ test('a picked video loads again by itself after a reload; Play / Pause', async 
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'Choose a video…' }).click();
   await (await chooser).setFiles('e2e/fixtures/red.webm');
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click(); // floats at the top centre of the view
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await page.waitForTimeout(1500); // autosave
   await page.reload();
   await page.waitForFunction(() => !!(window as any).__pjx);
   await page.keyboard.press('Escape'); // close Home: the last project is behind it
   await selWall();
-  await expect(page.getByText('red.webm')).toBeVisible();
+  await expect(page.getByText('red.webm').first()).toBeVisible();
   await expect(page.getByText('not loaded')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Pause' })).toBeVisible();
 });

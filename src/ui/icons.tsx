@@ -12,6 +12,8 @@ export const IconMagnet = I('M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3');
 export const IconEye = I('M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z', <circle cx="8" cy="8" r="2" />);
 export const IconEyeOff = I('M2 2l12 12M6.5 3.3A7 7 0 0 1 8 3c4.5 0 7 5 7 5a12 12 0 0 1-2 2.6M4 5.2A12 12 0 0 0 1 8s2.5 5 7 5a6.8 6.8 0 0 0 3-.7');
 export const IconTrash = I('M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5');
+export const IconPlay = I('M5 3v10l8-5z');
+export const IconPause = I('M5 3v10M11 3v10');
 export const IconPlus = I('M8 3v10M3 8h10');
 export const IconChevron = I('m4 6 4 4 4-4');
 export const IconClose = I('m4 4 8 8M12 4l-8 8');

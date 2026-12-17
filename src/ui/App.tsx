@@ -1,3 +1,4 @@
+import { MediaBar } from './MediaBar';
 import { AimPop } from './AimPop';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
@@ -85,7 +86,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
         <ToolBar />
       </main>
       <aside class="right">
