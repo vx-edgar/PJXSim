@@ -114,6 +114,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           useAnalysis(inner, s);
           entry.root.add(inner);
           shadowsDirty = true;
+          entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
