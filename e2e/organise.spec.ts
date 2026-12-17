@@ -642,6 +642,10 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await page.mouse.click(c.x, c.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'More…' }).click();
   await expect(page.locator('.menu-list.context')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(([id, x, y]) => { const { app, ring } = (window as any).__pjx; app.actions.select([id]); ring.value = { x, y, point: null, targetId: id }; }, [pid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  await expect(page.locator('.menu-list.context').getByRole('menuitem', { name: 'View from projector' })).toBeVisible();
   // a seat: View from seat puts the camera at its eyes
   await page.keyboard.press('Escape');
   const sid = await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSeat(); const id = app.store.project.value.seats.at(-1).id; app.actions.select([id]); return id; });

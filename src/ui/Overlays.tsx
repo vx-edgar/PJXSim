@@ -47,6 +47,7 @@ export function ContextMenu() {
   const sel = store.selection.value;
   const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
   const seat = sel.length === 1 ? store.project.value.seats.find((s) => s.id === sel[0]) : undefined;
+  const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
     <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
@@ -56,6 +57,7 @@ export function ContextMenu() {
     <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
         {seat && item('View from seat', () => app.vp.setView({ seat: seat.id }))}
+        {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
         {item('Cut', actions.cutSelection, '⌘X')}
