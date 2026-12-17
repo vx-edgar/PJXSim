@@ -6,7 +6,11 @@ import { frustumAtUnit } from '../model/frustum';
 import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
 
 export const SURFACE_LAYER = 0;
-export const HELPER_LAYER = 1; // projector bodies, grid, handles: never cast shadows
+export const HELPER_LAYER = 1; // projector gizmos, grid, handles: never cast shadows
+export const BODY_LAYER = 2; // a solid stand-in for each projector's case, seen only from the lenses: it blocks the others' light
+export const bodies = new Map<string, THREE.Object3D>(); // projector id → its stand-in (gizmos.ts)
+// A lens never sees its own case; undefined shows them all again.
+export const bodiesExcept = (id?: string) => bodies.forEach((o, k) => { o.visible = k !== id; });
 const SIZE = 1024;
 
 // A three.js camera exactly at the projector, with its off-axis (lens-shifted) frustum.
@@ -26,7 +30,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
   let target = makeTarget(4);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
-  camera.layers.set(SURFACE_LAYER);
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 
@@ -61,8 +65,10 @@ export function createShadowMaps(renderer: AnyRenderer) {
         renderer.clear();
         placeCamera(camera, p);
         dist.lens.fromArray(p.position);
+        bodiesExcept(p.id);
         renderer.render(scene, camera);
       });
+      bodiesExcept();
       scene.overrideMaterial = prevOverride;
       scene.background = prevBackground;
       (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget);
@@ -76,7 +82,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
 export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], size = 256) {
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
-  camera.layers.set(SURFACE_LAYER);
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
   const dist = distanceMaterial(renderer);
   const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, prevBackground = scene.background;
   const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
@@ -87,9 +93,11 @@ export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.
     const rt = renderTarget(renderer, size, {});
     placeCamera(camera, p);
     dist.lens.fromArray(p.position);
+    bodiesExcept(p.id);
     (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); renderer.render(scene, camera);
     return { p, rt, m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse) };
   });
+  bodiesExcept();
   scene.overrideMaterial = prevOverride; scene.background = prevBackground;
   (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
   const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();

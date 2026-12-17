@@ -1,6 +1,6 @@
 # Analysis modes
 
-Pick a mode above the view. Every mode includes shadows: a surface hidden from a lens gets no light from it.
+Pick a mode above the view. Every mode includes shadows: a surface hidden from a lens gets no light from it. Projectors are solid too: a projector's case standing in another one's beam casts a shadow (the case is a 42 × 18 × 34 cm box for every model). A projector never shadows its own light.
 
 | Mode | Shows |
 |---|---|

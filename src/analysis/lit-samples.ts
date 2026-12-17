@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { luxAt, pixelSizeAt } from '../model/photometry';
-import { placeCamera, SURFACE_LAYER } from './shadowmaps';
+import { placeCamera, SURFACE_LAYER, BODY_LAYER, bodiesExcept } from './shadowmaps';
 import * as GPU from 'three/webgpu';
 import { Fn, uniform, positionWorld, normalWorldGeometry, normalize, dot, select, vec4 } from 'three/tsl';
 import { isNodeRenderer, readFloats, renderTarget, type AnyRenderer } from './gpu';
@@ -51,9 +51,9 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
   const { lens, mats } = materials(renderer);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
-  camera.layers.set(SURFACE_LAYER);
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); // projector cases block light too
   const meshes: { m: THREE.Mesh; mat: THREE.Material | THREE.Material[] }[] = [];
-  scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && o.layers.isEnabled(SURFACE_LAYER)) meshes.push({ m, mat: m.material }); });
+  scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (o.layers.isEnabled(SURFACE_LAYER) || o.layers.isEnabled(BODY_LAYER))) meshes.push({ m, mat: m.material }); });
   const prevTarget = renderer.getRenderTarget(), prevBackground = scene.background, prevOverride = scene.overrideMaterial;
   const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
   scene.background = null; scene.overrideMaterial = null;
@@ -62,6 +62,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
   const drawn = projectors.map((p) => {
     placeCamera(camera, p);
     lens.fromArray(p.position);
+    bodiesExcept(p.id);
     const targets = (['pos', 'nrm'] as const).map((pass) => {
       for (const { m } of meshes) m.material = pass === 'nrm' ? mats.nrm : isCounted(m, counted) ? mats.pos : mats.posOther;
       const rt = renderTarget(renderer, size, {});
@@ -70,6 +71,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
     });
     return { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), targets };
   });
+  bodiesExcept();
   for (const { m, mat } of meshes) m.material = mat;
   scene.background = prevBackground; scene.overrideMaterial = prevOverride;
   (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);

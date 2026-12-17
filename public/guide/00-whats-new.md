@@ -13,6 +13,7 @@
 - A video you picked loads again by itself in the same browser. **Play / Pause** for each video sits at the top centre of the view, with **Play all / Pause all** under it when there is more than one video. Surface content is never upside down or mirrored (glTF and SketchUp models, curved screens, domes, mirrored copies).
 - Beam labels stay the same size on screen, in regular weight. Under the "+" you see the estimated lux and pixel size in mm.
 - The report's **Date** is the day you make it unless you type one in.
+- A projector's case now casts a shadow when it stands in another projector's beam.
 - Hold **Alt** when you start dragging a move or rotate handle to leave a copy behind. The app icon and name sit at the top centre of the window.
 
 ## 16 December 2026

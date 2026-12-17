@@ -306,8 +306,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
+    const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 4)); // a moved or turned case shadows the others' light: redraw them all
+    const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
-    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
+    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1 || (moved && list.length > 1)) shadowsDirty = true;
     else if (changed.length === 1 && shadowsDirty === false) shadowsDirty = changed[0].id;
     lastSurfaces = surfKey; lastProjectors = projKeys;
 

@@ -120,3 +120,22 @@ test('legend range follows the lit surfaces on its own (Auto), until a value is 
   await expect(auto).toHaveAttribute('aria-pressed', 'false');
   expect((await range())[1]).toBe(5000);
 });
+
+test("a projector's case blocks another projector's light (shadow on the wall), never its own", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  const shadow = (front: boolean) => page.evaluate(async (front) => {
+    const { app, computeStats } = (window as any).__pjx;
+    app.store.commit('Place', (d: any) => {
+      Object.assign(d.projectors[0], { position: [0, 2, 6], pan: 0, tilt: 0, throwRatio: 1.5 });
+      // the second one points up, so it lights nothing; it hangs in the first one's beam, or off to the side
+      Object.assign(d.projectors[1], { position: front ? [0, 2, 3] : [8, 2, 3], pan: 0, tilt: 1.4, throwRatio: 1.5 });
+    });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return (await computeStats()).stats.shadowPct;
+  }, front);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); app.actions.addProjector(); app.actions.addProjector(); });
+  expect(await shadow(false)).toBeLessThan(0.5); // its own case doesn't shadow the first projector
+  expect(await shadow(true)).toBeGreaterThan(1); // the case in the beam leaves a shadow
+});

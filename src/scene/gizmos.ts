@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { Measurement, Projector, Seat, Vec3 } from '../model/types';
 import { cornersAt } from '../model/frustum';
-import { HELPER_LAYER } from '../analysis/shadowmaps';
+import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
 import { showBeams, measureColor } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
@@ -18,6 +18,8 @@ export function createProjectorGizmo(p: Projector) {
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2).translate(0, 0, -0.19), new THREE.MeshBasicMaterial({ color: 0x111111 }));
   body.add(box, lens);
   body.userData.pickId = p.id;
+  const solid = new THREE.Mesh(box.geometry, new THREE.MeshBasicMaterial()); // the case as other lenses see it: it casts shadows
+  body.add(solid); bodies.set(p.id, solid);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.85 }));
   lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(16 * 3), 3));
   // the throw: a line from the lens to the "+" where the image centre lands, with its length
@@ -25,7 +27,8 @@ export function createProjectorGizmo(p: Projector) {
   centre.renderOrder = 9;
   group.add(body, lines, centre);
   group.userData = { body, lines, box, centre };
-  return onHelperLayer(group) as THREE.Group;
+  onHelperLayer(group); solid.layers.set(BODY_LAYER);
+  return group;
 }
 
 export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1) {
