@@ -54,3 +54,12 @@ export const IconPreset = I('M2.5 2.5h11v11h-11zM5.5 11V7.5M8 11V5M10.5 11V8.5')
 export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14');
 export const IconSpark = I('M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z');
 export const IconRefresh = I('M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3');
+
+/** The app icon (src-tauri/icons/icon.svg) without its rounded square. */
+export const AppLogo = () => (
+  <svg width="22" height="18" viewBox="164 244 660 536" aria-hidden="true">
+    <path d="M690 318L434 512L690 706" fill="none" stroke="#FF4040" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M788 280V744" fill="none" stroke="#8A90A0" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="200" y="422" width="196" height="180" rx="44" fill="#8A90A0" />
+  </svg>
+);

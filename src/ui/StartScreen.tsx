@@ -7,6 +7,7 @@ import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
 import { checkUpdate, updateState, version } from './Defaults';
+import { AppLogo } from './icons';
 import { IconBook, IconClose, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
 
 const ago = (t: number) => {
@@ -57,7 +58,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const page = (
     <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
       <header class="home-top">
-        <span class="brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim{version.value && <span class="muted small">{version.value}</span>}</span>
+        <span class="brand"><AppLogo />PJX Sim{version.value && <span class="muted small">{version.value}</span>}</span>
         <div class="spacer" />
         {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
         <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>

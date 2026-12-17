@@ -1,6 +1,7 @@
 import { app, overlay } from './app-parts';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
+import { AppLogo } from './icons';
 import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { libraryOpen } from './Library';
 import { openGuide } from './Guide';
@@ -16,7 +17,7 @@ export function TopBar() {
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
-      <span class="brand" aria-label="PJX Sim"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim</span>
+      <span class="brand" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       <div class="spacer" />
