@@ -28,7 +28,7 @@ export function Legend() {
   if (s.mode === 'coverage') return (
     <div class="legend"><b>Coverage</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour</span>
-      <span class="key"><i class="striped" />blend</span><span class="key"><i style={{ background: '#5a1d26' }} />shadow</span></div>
+      <span class="key"><i class="striped" />blend</span><span class="key"><i class="shadowed" />shadow</span></div>
   );
   if (s.mode === 'overlap') return (
     <div class="legend"><b>Overlap</b>
@@ -103,6 +103,6 @@ export function Legend() {
 }
 
 // a lit sample in the legend's unit
-function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
+export function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
   return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux;
 }

@@ -165,6 +165,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Checkerboard: { tip: 'Checkerboard pattern' }, 'Colour bars': { tip: 'Colour bars' }, 'Full white': { tip: 'Full white image' },
   'Test pattern › Image': { name: 'Image', tip: 'Project an image of your own' },
   'Test pattern › Video': { name: 'Video', tip: 'Project a video file (linked, not stored)' },
+  'Test pattern › Surface content': { name: 'Surface content', tip: 'Show each lit surface\'s own image or video', desc: 'Where this projector lights a surface that has content (Content section of the surface), that content shows; elsewhere the lens shows black.' },
   'Cells across': { tip: 'Number of grid cells across' }, 'Cells down': { tip: 'Cells down; 0 keeps them square' },
   'Line width': { tip: 'Grid line width in pixels' }, Lines: { tip: 'Grid line colour' }, Background: { tip: 'Pattern background colour' },
   Circle: { tip: 'Draw a circle' }, 'Centre cross': { tip: 'Draw a centre cross' },
@@ -181,7 +182,10 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Geometry › W': { name: 'Width', tip: 'Model width in metres' }, 'Geometry › D': { name: 'Depth', tip: 'Model depth in metres' }, 'Geometry › H': { name: 'Height', tip: 'Model height in metres' },
   'Scale X': { tip: 'Scale along X, %' }, 'Scale Y': { tip: 'Scale along Y, %' }, 'Scale Z': { tip: 'Scale along Z, %' },
   'Keep proportions': { tip: 'Change all sizes together' },
-  'Choose a video…': { tip: 'Play a video on this surface', desc: 'The video is linked to the file on disk, not stored in the project; after reopening you may need to pick it again.' },
+  'Choose a video…': { tip: 'Use a video as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The video is linked to the file on disk, not stored in the project; after reopening you may need to pick it again.' },
+  'Choose an image…': { tip: 'Use an image as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The image is stored in the project.' },
+  'Replace image…': { tip: 'Pick another image' }, Play: { tip: 'Play the video' }, 'Play all videos': { tip: 'Start every video in the scene at once (shows with more than one video)' }, 'Pause all videos': { tip: 'Pause every video in the scene at once' }, Pause: { tip: 'Pause the video (every surface and projector showing it)' }, 'Remove image': { tip: 'Take the image off this surface' },
+  'Content › Remove': { name: 'Remove', tip: 'Take the video off this surface' },
   'Replace video…': { tip: 'Pick another video' },
   'Put on floor': { tip: 'Rest the bottom on the floor' }, Centre: { tip: 'Move to the middle of the floor' },
 
@@ -234,7 +238,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Projectors and lenses list': { tip: 'Bill of projectors and lenses' }, 'Through each lens': { tip: 'A view through every lens' },
   Lock: { tip: 'Lock: not clickable in the view' }, Duplicate: { tip: 'Duplicate in place', key: 'Ctrl/⌘ D' },
   'More…': { tip: 'More actions' }, 'Add projector': { tip: 'Add a projector aimed here' }, 'Aim point…': { tip: 'Aim the selected projector here' },
-  'View from projector': { tip: 'Look through this projector' }, 'Lock all': { tip: 'Lock everything' }, 'Unlock all': { tip: 'Unlock everything' },
+  'View from projector': { tip: 'Look through this projector' }, 'View from seat': { tip: 'Look from this seat', desc: 'Puts the camera at this seat\'s eye height, as the audience sees it.' }, 'Lock all': { tip: 'Lock everything' }, 'Unlock all': { tip: 'Unlock everything' },
 
   // ---------- dialogs
   'Units › mm': { name: 'Millimetres', tip: 'Show lengths in mm' }, 'Units › cm': { name: 'Centimetres', tip: 'Show lengths in cm' },

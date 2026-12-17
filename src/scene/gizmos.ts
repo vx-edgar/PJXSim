@@ -7,6 +7,7 @@ import { HELPER_LAYER } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
 import { showBeams, measureColor } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
+import { luxAt, pixelSizeAt } from '../model/photometry';
 
 const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
 
@@ -27,7 +28,7 @@ export function createProjectorGizmo(p: Projector) {
   return onHelperLayer(group) as THREE.Group;
 }
 
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; distance: number } | null = null) {
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1) {
   const { body, lines, box, centre } = g.userData;
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
@@ -41,27 +42,32 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   lines.visible = selected || showBeams.value;
   centre.visible = selected && !!hit;
   if (centre.visible) { centre.geometry.setFromPoints([new THREE.Vector3(...p.position), new THREE.Vector3(...hit!.point)]); centre.computeLineDistances(); }
-  beamTags(g, p, c, selected, hit);
+  beamTags(g, p, c, selected, hit, efficiency);
 }
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
-// And the distance from the lens to the "+" (image centre), halfway along the dashed line.
-function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; distance: number } | null) {
+// And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
+// lux (an estimate) and pixel size there.
+function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
   const dist = hit ? fmtLen(hit.distance) : '';
-  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${(w / 60).toFixed(3)}` : '';
+  const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
+  const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
+  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
   g.userData.tags = [];
   if (!selected) return;
-  const size = 1.5 * Math.max(0.03, w / 60), [tw, th, tr] = text.split('|');
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(t)); g.userData.tags.push(t); };
-  at(label(tw, '', size), V(2).add(V(3)).multiplyScalar(0.5));
-  at(label(th, '', size), V(3).add(V(0)).multiplyScalar(0.5));
-  at(label(tr, '', size), V(3));
-  if (hit) at(label(dist, '', size), new THREE.Vector3(...p.position).lerp(new THREE.Vector3(...hit.point), 0.5));
+  const [tw, th, tr] = text.split('|');
+  // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13))); g.userData.tags.push(t); };
+  at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
+  at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
+  at(label(tr, '', 1, undefined, false), V(3));
+  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...p.position).lerp(new THREE.Vector3(...hit.point), 0.5));
+  if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
 
 export function createSeatGizmo(s: Seat) {
@@ -82,10 +88,10 @@ export function updateSeatGizmo(g: THREE.Group, s: Seat) {
 }
 
 // A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
-export function label(text: string, note = '', size = 0.12, color = '#ffd166') {
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
-  const big = 'bold 34px system-ui, sans-serif', small = '24px system-ui, sans-serif';
+  const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = '24px system-ui, sans-serif';
   ctx.font = big; let w = ctx.measureText(text).width;
   if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
   c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
@@ -97,6 +103,22 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166') {
   const h = size * (c.height / 34); // the main line's letters are `size` tall
   sprite.scale.set(h * c.width / c.height, h, 1);
   sprite.renderOrder = 10;
+  return sprite;
+}
+
+// Rescale a label (made with size 1) before each draw so its letters stay `px` pixels tall on screen.
+function screenSized(sprite: THREE.Sprite, px: number) {
+  const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
+  sprite.onBeforeRender = (renderer: any, _s, camera) => {
+    const hpx = renderer.domElement.clientHeight || 1;
+    const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
+    const perPx = cam.isPerspectiveCamera
+      ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx
+      : (cam.top - cam.bottom) / cam.zoom / hpx;
+    const h = px * (64 / 34) * perPx; // the label's canvas is 64 px tall for 34 px letters
+    sprite.scale.set(h * aspect, h, 1);
+    sprite.updateMatrixWorld();
+  };
   return sprite;
 }
 

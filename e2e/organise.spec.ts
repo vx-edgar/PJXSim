@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
@@ -318,6 +319,7 @@ test('measurement: lands in a Measurements folder, has handles, a note and a tex
   expect(m.a[1]).toBeCloseTo(m.b[1], 6); expect(m.a[2]).toBeCloseTo(m.b[2], 6); // held on the X line
   const folder = p.nodes.find((n: any) => n.id === m.parentId);
   expect(folder.name).toBe('Measurements');
+  await expect(page.locator('.outliner .row-main', { hasText: /^Measurements$/ }).locator('svg path')).toHaveAttribute('d', /^M2 11 11 2/); // ruler, not the anchor
   await page.keyboard.press('Escape');
   await page.locator('.outliner .row-main', { hasText: /^\d+\.\d+ m$/ }).first().click();
   await page.locator('.inspector').getByLabel('Note (second line)').fill('Stage left');
@@ -434,6 +436,7 @@ test('geometry: sizes and scale factor stay in proportion, or change alone when 
   // an imported 2 × 0.5 × 1 m crate: W 4 m scales it all to 200 %
   const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
   await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces.at(-1).id]); }); // the import selects its group; open the model itself
   await expect(field('W')).toHaveValue('2');
   await field('W').fill('4'); await field('W').press('Enter');
   await expect.poll(async () => (await S()).scale).toEqual([2, 2, 2]);
@@ -641,6 +644,16 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await page.mouse.click(c.x, c.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'More…' }).click();
   await expect(page.locator('.menu-list.context')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(([id, x, y]) => { const { app, ring } = (window as any).__pjx; app.actions.select([id]); ring.value = { x, y, point: null, targetId: id }; }, [pid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  await expect(page.locator('.menu-list.context').getByRole('menuitem', { name: 'View from projector' })).toBeVisible();
+  // a seat: View from seat puts the camera at its eyes
+  await page.keyboard.press('Escape');
+  const sid = await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSeat(); const id = app.store.project.value.seats.at(-1).id; app.actions.select([id]); return id; });
+  await page.evaluate(([id, x, y]) => { (window as any).__pjx.ring.value = { x, y, point: null, targetId: id }; }, [sid, c.x, c.y] as const);
+  await ring.getByRole('menuitem', { name: 'View from seat' }).click();
+  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value))).toContain(sid);
 });
 
 test('projector: type the distance to the +, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {
@@ -658,7 +671,7 @@ test('projector: type the distance to the +, it slides along its centre line; th
   await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
 });
 
-test('video: plays on a surface as its material, and through a projector as its pattern', async ({ page }) => {
+test('surface content (video, image) shows only under a Surface content projector; a projector can also play a video', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
@@ -674,21 +687,109 @@ test('video: plays on a surface as its material, and through a projector as its 
     await page.getByRole('button', { name: button }).click();
     await (await chooser).setFiles('e2e/fixtures/red.webm');
   };
+  const all = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([]); });
+  const selWall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); const id = app.store.project.value.surfaces[0].id; app.store.selection.value = [id]; app.vp.setView('front'); app.vp.frame([id]); });
   await pick('Choose a video…');
-  await expect(page.getByText('red.webm')).toBeVisible();
-  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 150 && g < 80 && b < 80; }).toBe(true);
-  await page.getByRole('button', { name: 'Remove' }).click();
-  await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // grey again
-
+  await expect(page.getByText('red.webm').first()).toBeVisible();
+  await all();
+  await expect.poll(async () => { const [r, g] = await centre(); return Math.abs(r - g) < 30; }).toBe(true); // no projector: the content doesn't show
   await page.evaluate(() => {
     const { app } = (window as any).__pjx;
     app.actions.addProjector();
-    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1 }); });
-    app.store.selection.value = [app.store.project.value.projectors[0].id];
+    app.store.commit('Place', (d: any) => { Object.assign(d.projectors[0], { position: [0, 1.5, 6], pan: 0, tilt: 0, throwRatio: 1, pattern: 'surface' }); d.settings.mode = 'coverage'; });
+    app.actions.select([]);
   });
-  await page.getByRole('radio', { name: 'Coverage' }).click();
-  await page.getByRole('radio', { name: 'Video' }).click();
-  await pick('Choose a video…');
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true); // lit: the red video shows
+  // an image as content: a solid blue PNG
+  const png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d')!; g.fillStyle = '#0000ff'; g.fillRect(0, 0, 8, 8); return c.toDataURL('image/png').split(',')[1]; }), 'base64');
+  await selWall();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose an image…' }).click();
+  await (await chooser).setFiles({ name: 'blue.png', mimeType: 'image/png', buffer: png });
+  await expect(page.getByText('blue.png')).toBeVisible();
+  await all();
+  await expect.poll(async () => { const [r, g, b] = await centre(); return b > 120 && r < 80 && g < 80; }).toBe(true);
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].video)).toBeUndefined(); // the image replaced the video
+  // the projector's border draws over the content: a border wider than the image covers it all in the border colour
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Border', (d: any) => { d.projectors[0].patternOptions = { ...d.projectors[0].patternOptions, border: true, borderColor: '#ff0000', borderWidth: 5000 }; }));
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('No border', (d: any) => { d.projectors[0].patternOptions.border = false; }));
+
+  // a projector playing a video through its lens
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('No content', (d: any) => { delete d.surfaces[0].image; }); app.store.selection.value = [app.store.project.value.projectors[0].id]; });
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  // choosing Video asks for the file at once and switches to Coverage, where patterns show
+  const chooser2 = page.waitForEvent('filechooser');
+  await page.getByRole('radio', { name: 'Video' }).click();
+  await (await chooser2).setFiles('e2e/fixtures/red.webm');
+  await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
+  await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
+});
+
+test('a picked video loads again by itself after a reload; Play / Pause', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  const selWall = () => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  await page.evaluate(() => (window as any).__pjx.app.actions.addSurface('wall'));
+  await selWall();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose a video…' }).click();
+  await (await chooser).setFiles('e2e/fixtures/red.webm');
+  await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click(); // floats at the top centre of the view
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /all videos/ })).toHaveCount(0); // one video: no Play all
+  // a second video on a second wall: Play all / Pause all appears under the per-video buttons and does both at once
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); app.actions.select([app.store.project.value.surfaces[1].id]); });
+  const chooser2 = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'Choose a video…' }).click();
+  await (await chooser2).setFiles({ name: 'second.webm', mimeType: 'video/webm', buffer: readFileSync('e2e/fixtures/red.webm') });
+  await expect(page.locator('.mediabar button')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Pause all videos' }).click();
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Play', exact: true })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Play all videos' }).click();
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Pause' })).toHaveCount(2);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('One video', (d: any) => { d.surfaces.pop(); }); });
+  await page.locator('.mediabar').getByRole('button', { name: 'Pause' }).click();
+  await page.waitForTimeout(1500); // autosave
+  await page.reload();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  await page.keyboard.press('Escape'); // close Home: the last project is behind it
+  await selWall();
+  await expect(page.getByText('red.webm').first()).toBeVisible();
+  await expect(page.getByText('not loaded')).toHaveCount(0);
+  await expect(page.locator('.mediabar').getByRole('button', { name: 'Pause' })).toBeVisible();
+});
+
+test('surface content is never upside down or mirrored: glTF models (V from the top) and curved screens (seen from inside)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  // a 2 × 2 glTF quad facing +Z whose UVs count V from the top, as glTF does
+  const f32 = (a: number[]) => Buffer.from(new Float32Array(a).buffer), bin = Buffer.concat([f32([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), f32([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1]), f32([0, 1, 1, 1, 1, 0, 0, 0]), Buffer.from(new Uint16Array([0, 1, 2, 0, 2, 3]).buffer)]);
+  const gltf = JSON.stringify({ asset: { version: '2.0' }, scenes: [{ nodes: [0] }], scene: 0, nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3 }] }],
+    buffers: [{ byteLength: bin.length, uri: 'data:application/octet-stream;base64,' + bin.toString('base64') }],
+    bufferViews: [[0, 48], [48, 48], [96, 32], [128, 12]].map(([byteOffset, byteLength]) => ({ buffer: 0, byteOffset, byteLength })),
+    accessors: [{ bufferView: 0, componentType: 5126, count: 4, type: 'VEC3', min: [-1, -1, 0], max: [1, 1, 0] }, { bufferView: 1, componentType: 5126, count: 4, type: 'VEC3' }, { bufferView: 2, componentType: 5126, count: 4, type: 'VEC2' }, { bufferView: 3, componentType: 5123, count: 6, type: 'SCALAR' }] });
+  // UV at the mesh's top-left vertex (as seen from the front, +Z): upright and unmirrored content has u ≈ 0, v ≈ 1 there
+  const topLeftUv = await page.evaluate(async (gltf) => {
+    const { app } = (window as any).__pjx;
+    await app.actions.importFiles([new File([gltf], 'quad.gltf')]);
+    app.actions.addSurface('curved');
+    app.store.commit('Content', (d: any) => { d.assets.img = { format: 'png', fileName: 'x.png', data: '' }; d.surfaces.forEach((s: any) => { s.image = 'img'; }); });
+    await app.vp.sync.whenLoaded();
+    return app.store.project.value.surfaces.map((s: any) => {
+      let best: number[] | null = null, score = -Infinity;
+      app.vp.scene.traverse((o: any) => {
+        if (!o.isMesh || !o.material?.uniforms?.uContent) return;
+        let r = o; while (r && r.userData.pickId !== s.id) r = r.parent;
+        if (!r) return;
+        const p = o.geometry.getAttribute('position'), uv = o.geometry.getAttribute('uv');
+        for (let i = 0; i < p.count; i++) { const k = p.getY(i) - p.getX(i); if (k > score) { score = k; best = [uv.getX(i), uv.getY(i)]; } }
+      });
+      return best;
+    });
+  }, gltf);
+  for (const uv of topLeftUv) { expect(uv![0]).toBeLessThan(0.1); expect(uv![1]).toBeGreaterThan(0.9); }
 });

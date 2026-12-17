@@ -11,11 +11,14 @@ import { toUp } from '../core/axes';
 import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
+import { presentationHtml } from './presentation';
+import { valueOf } from '../ui/Legend';
+import { autoFit } from '../core/view-prefs';
 import { toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat' };
+export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat' };
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
@@ -25,7 +28,7 @@ export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p
 type Shot = { title: string; sub: string; img: string; mode: AnalysisMode };
 
 // When no views are saved: the current 3D view in coverage, top and front, plus the two photometric looks.
-function standardViews(): Omit<SavedView, 'id'>[] {
+export function standardViews(): Omit<SavedView, 'id'>[] {
   const vp = app.vp, was = vp.view.value, here = vp.currentView();
   const flat = (k: 'top' | 'front') => { vp.setView(k); return vp.currentView()!; };
   const top = flat('top'), front = flat('front');
@@ -56,12 +59,21 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
 <p class="note">Bars: share of the lit surface in each step.${pix ? (s.pixelUnit === 'mm' ? ' Smaller is sharper.' : ' Higher is sharper.') : ''}</p>`;
 }
 
-const legendLine = (mode: AnalysisMode) => ({
+export const legendLine = (mode: AnalysisMode) => ({
   coverage: 'Colour = projector · striped = blend · dark red = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
   acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
   pixels: 'Stepped scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
 }[mode]);
+
+// The 3D view's auto range is fitted by the legend only for the mode on screen: fit both here, so every snapshot's colours match the report's scales.
+export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
+  if (p.settings.autoRange === false || !stats) return;
+  for (const key of ['pixels', 'brightness'] as const) {
+    const f = fitRange(stats.lit.map((x) => ({ v: valueOf(p.settings, key, x), area: x.area })));
+    if (f) autoFit.value = { ...autoFit.value, [key]: f };
+  }
+}
 
 export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
   const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits';
@@ -71,6 +83,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const shown = resolveScene(p).surfaces.filter((x) => x.visible);
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
+  fitAutoRanges(p, all);
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
@@ -162,12 +175,13 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 </body></html>`;
 }
 
-export async function openReport(opts?: ReportOptions) {
+export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical') {
+  const make = () => (layout === 'presentation' ? presentationHtml() : reportHtml(opts));
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const close = toast('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: app.store.project.value.name, html: await reportHtml(opts) });
+      await invoke('open_report', { name: app.store.project.value.name, html: await make() });
     } catch (e) { toast(`Could not open the report: ${e}`); }
     finally { close(); }
     return;
@@ -175,6 +189,6 @@ export async function openReport(opts?: ReportOptions) {
   const w = window.open('', '_blank');
   if (!w) return toast('The browser blocked the report tab: allow pop-ups for this page and try again');
   const close = toast('Making the report…', 0);
-  try { const html = await reportHtml(opts); w.document.open(); w.document.write(html); w.document.close(); }
+  try { const html = await make(); w.document.open(); w.document.write(html); w.document.close(); }
   finally { close(); }
 }

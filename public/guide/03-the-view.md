@@ -16,7 +16,7 @@ Hold **W A S D** to fly forward, left, back and right; hold **Shift** to go fast
 The buttons above the view switch between **Perspective**, **Top**, **Front** and **Side**. The flat views have no perspective, so they read like a plan or an elevation.
 
 - **Through lens**: see the scene exactly as one projector sees it.
-- **From seat**: put the camera at a seat's eye height.
+- **From seat**: put the camera at a seat's eye height You can also right-click a seat and pick **View from seat**. Click anywhere in the view to go back to the view you were in before.
 - **Saved views**: type a name and **Save current view** to keep the camera and analysis mode. The report can lay these out.
 - **Scale**: stand a person, box or car beside the selected model to check its size.
 - **Grid** (G) and **Beams** (B) show or hide the floor grid and the light cones. The selected projector always shows its beam.

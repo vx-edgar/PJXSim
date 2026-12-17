@@ -32,6 +32,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   const o = patternOptions(p), k = w / p.resX;
   const px = (n: number) => Math.max(1, n * k);
   ctx.save();
+  if (p.pattern === 'surface') { ctx.clearRect(0, 0, w, h); drawOverlays(ctx, w, h, p, project, onImage, o, px); ctx.restore(); return; } // only the marks, over each surface's own content
   ctx.fillStyle = o.background ?? dark(p.color);
   ctx.fillRect(0, 0, w, h);
   const cellsY = o.cellsY ?? Math.max(1, Math.round(o.cellsX * h / w));
@@ -60,6 +61,12 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
     if (o.circle) { ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.42, 0, Math.PI * 2); ctx.stroke(); }
     if (o.cross) { ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke(); }
   }
+  drawOverlays(ctx, w, h, p, project, onImage, o, px);
+  ctx.restore();
+}
+
+// Logo, ID and border: drawn over any pattern, and alone (on transparent) for Surface content.
+function drawOverlays(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, project: Project, onImage: () => void, o: ReturnType<typeof patternOptions>, px: (n: number) => number) {
   if (o.showLogo) {
     const logo = imageFor(project, project.logoAssetId, onImage);
     if (logo) { const s = Math.min(w * 0.22 / logo.naturalWidth, h * 0.22 / logo.naturalHeight); const lw = logo.naturalWidth * s, lh = logo.naturalHeight * s; ctx.drawImage(logo, (w - lw) / 2, h * 0.62, lw, lh); }
@@ -72,7 +79,6 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillStyle = '#ffffff'; ctx.fillText(text, w / 2, h * 0.3);
   }
   if (o.border) { const b = px(o.borderWidth); ctx.strokeStyle = o.borderColor; ctx.lineWidth = b; ctx.strokeRect(b / 2, b / 2, w - b, h - b); }
-  ctx.restore();
 }
 
 export function createPatternTextures(onChange: () => void) {
@@ -87,7 +93,7 @@ export function createPatternTextures(onChange: () => void) {
     get texture() { return texture; },
     // Layer index for each projector id that shows a pattern.
     update(project: Project, projectors: Projector[]): Map<string, number> {
-      const showing = projectors.filter((p) => p.pattern);
+      const showing = projectors.filter((p) => p.pattern); // for Surface content the layer holds only the overlays (transparent elsewhere)
       const layers = new Map(showing.map((p, i) => [p.id, i]));
       const want = showing.length > 12 ? 512 : 1024; // keep memory sane with many patterned projectors
       if (want !== size || texture.image.depth < Math.max(1, showing.length) || texture.image.width === 1) {

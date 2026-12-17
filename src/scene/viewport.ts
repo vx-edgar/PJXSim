@@ -95,8 +95,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let lastPersp: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
   // Seat view: which way the eye looks (null = at the scene centre); W A S D turn it.
   let seatDir: THREE.Vector3 | null = null;
+  let beforeSeat: ViewKind = 'persp'; // a click in a seat view goes back here
   function setView(v: ViewKind) {
     const was = view.value;
+    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) beforeSeat = was;
     if (was === 'persp' && v !== 'persp') lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) seatDir = null;
     view.value = v;
@@ -276,7 +278,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

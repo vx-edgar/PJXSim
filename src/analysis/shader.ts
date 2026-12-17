@@ -26,7 +26,9 @@ const ROW = 7; // texels per projector
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
 out vec3 vNormal;
+out vec2 vUv;
 void main() {
+  vUv = uv;
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
@@ -49,9 +51,12 @@ uniform sampler2DArray uPatterns; // one layer per projector showing a test patt
 uniform vec3 uEye;
 uniform int uHasEye;
 uniform float uDim;
+uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
+uniform int uHasContent;
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
 in vec3 vNormal;
+in vec2 vUv;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
 
@@ -100,7 +105,12 @@ void main() {
     vec4 c = px(5, i), t = px(6, i);
     count++;
     colorSum += c.rgb;
-    if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
+    if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
+      patterns++;
+      vec4 ov = texture(uPatterns, vec3(uv, t.z));
+      patternSum += mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+    }
+    else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     lux += a.w * uEfficiency / area * cosT / cosA;
@@ -112,7 +122,7 @@ void main() {
   if (uMode == 0) {
     if (count == 1) col = mix(base, colorSum, 0.7);
     else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
-    else if (shadowed) col = mix(base * 0.5, vec3(0.5, 0.05, 0.08), 0.35 * stripe + 0.25);
+    else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
   } else if (uMode == 1) {
     if (count == 1) col = mix(base, vec3(0.24, 0.81, 0.43), 0.75);
     else if (count == 2) col = vec3(0.95, 0.83, 0.23);
@@ -145,8 +155,16 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
+      uContent: { value: null }, uHasContent: { value: 0 },
     },
   });
+}
+
+// The same material for a surface with its own content: every other uniform is shared by reference, so it updates with the base.
+export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) {
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: 1 } } });
+  return m;
 }
 
 const tmp = new THREE.Color();
@@ -183,6 +201,6 @@ export function writeProjectorRows(a: Float32Array, projectors: Projector[], lay
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o);
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
   });
 }

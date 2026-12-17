@@ -79,7 +79,7 @@ function InstanceFields({ i }: { i: Instance }) {
   </>;
 }
 
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image'], ['video', 'Video']];
+export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
@@ -238,7 +238,11 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
       <div class="seg wrap" role="radiogroup" aria-label="Test pattern">
         {PATTERNS.map(([k, n]) => <button key={k} role="radio" aria-checked={value === k} class={value === k ? 'on' : ''}
-          onClick={() => app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; })}>{n}</button>)}
+          onClick={() => {
+            // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
+            app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
+            if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
+          }}>{n}</button>)}
       </div>
       {value === 'image' && <div class="actions wrap">
         <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
@@ -301,7 +305,7 @@ function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) =>
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+export function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
   const u = toUp(v);
   return (
     <Group title={label}>
@@ -309,7 +313,7 @@ function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCom
     </Group>
   );
 }
-function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
+export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
   const u = rotToUp(r);
   return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(u[i])}
     onCommit={(v) => { const c = [...u] as Vec3; c[i] = rad(v); onCommit(rotFromUp(c)); }} />)}</div>;
@@ -513,9 +517,22 @@ function SurfaceFields({ s }: { s: Surface }) {
       </>}
     </Group>
     <GeometryFields s={s} />
-    <Group title="Video">
-      <p class="muted small">Plays on the surface like a screen (muted, looped). Projector light isn't shown on it.</p>
-      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; })} onRemove={() => set('Remove video', (x) => { delete x.video; })} />
+    <Group title="Content">
+      <p class="muted small">Your projection content, placed on this surface. It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
+      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
+      <div class="actions wrap">
+        <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
+            d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
+            const x = d.surfaces.find((y) => y.id === s.id); if (x) { x.image = id; delete x.video; }
+          }); };
+          r.readAsDataURL(f);
+        })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
+        {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
+          <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
+      </div>
     </Group>
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">

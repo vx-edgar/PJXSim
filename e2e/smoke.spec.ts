@@ -148,6 +148,33 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   await expect.poll(state).not.toBe(r0);
 });
 
+test('Alt held on the handles leaves a copy where it was (move and rotate)', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const surfaces = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.map((s: any) => ({ id: s.id, p: s.position.join(), r: s.rotation.join() })));
+  const before = await surfaces(), id = await page.evaluate(() => (window as any).__pjx.app.store.selection.value[0]);
+  const orig = before.find((s: any) => s.id === id)!;
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.keyboard.down('Alt'); await page.mouse.down(); await page.keyboard.up('Alt');
+  await page.mouse.move(p.x + 80, p.y, { steps: 10 }); await page.mouse.up();
+  const after = await surfaces();
+  expect(after.length).toBe(before.length + 1);
+  expect(after.find((s: any) => s.id === id)!.p).not.toBe(orig.p); // the dragged one moved
+  expect(after.filter((s: any) => s.id !== id && s.p === orig.p && s.r === orig.r).length).toBe(before.filter((s: any) => s.p === orig.p).length); // a copy stayed behind
+  // rotate with Alt: one more copy
+  await page.keyboard.press('Escape'); await page.keyboard.press('r');
+  const q = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.keyboard.down('Alt'); await page.mouse.down(); await page.keyboard.up('Alt');
+  await page.mouse.move(q.x + 80, q.y, { steps: 10 }); await page.mouse.up();
+  expect((await surfaces()).length).toBe(before.length + 2);
+  // without Alt: no copy
+  await page.keyboard.press('Escape');
+  const q2 = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(q2.x + 60, q2.y, { steps: 8 }); await page.mouse.up();
+  expect((await surfaces()).length).toBe(before.length + 2);
+});
+
 test('moving and rotating show the value by the cursor; a typed value goes the way it was dragged (SketchUp-style)', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);

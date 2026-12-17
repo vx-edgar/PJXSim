@@ -15,6 +15,7 @@ In the inspector, **Model** sets lumens, resolution and the available lenses. **
 ## Zoom and shift
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
+- The selected projector's beam shows its image width, height, throw ratio and distance to the "+" (image centre), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
 - **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
 
@@ -34,4 +35,4 @@ A projector turns around its lens nodal point, where the beam starts. Its offset
 
 ## Test patterns
 
-Each projector can show a grid, checkerboard, colour bars, full white, your own image or a video. Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.
+Each projector can show a grid, checkerboard, colour bars, full white, your own image, a video, or **Surface content** (each lit surface shows its own image or video, see Surfaces and models). Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.

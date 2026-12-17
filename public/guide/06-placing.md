@@ -30,6 +30,7 @@ While dragging a handle, type a number and press Enter to move or turn by exactl
 
 ## Duplicate, copy and paste
 
+- Hold **Alt** as you start dragging a move or rotate handle: a copy stays where it was and you carry on moving or turning.
 - Ctrl/⌘ D duplicates; the **Duplicate 1 m along** buttons copy 1 m along an axis, and Ctrl/⌘ D repeats the last one.
 - Ctrl/⌘ C, X and V copy, cut and paste.
 - **H** switches the selection on or off. Items switched off give no light and are left out of stats and the report.

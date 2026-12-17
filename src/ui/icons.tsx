@@ -12,6 +12,8 @@ export const IconMagnet = I('M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3');
 export const IconEye = I('M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z', <circle cx="8" cy="8" r="2" />);
 export const IconEyeOff = I('M2 2l12 12M6.5 3.3A7 7 0 0 1 8 3c4.5 0 7 5 7 5a12 12 0 0 1-2 2.6M4 5.2A12 12 0 0 0 1 8s2.5 5 7 5a6.8 6.8 0 0 0 3-.7');
 export const IconTrash = I('M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5');
+export const IconPlay = I('M5 3v10l8-5z');
+export const IconPause = I('M5 3v10M11 3v10');
 export const IconPlus = I('M8 3v10M3 8h10');
 export const IconChevron = I('m4 6 4 4 4-4');
 export const IconClose = I('m4 4 8 8M12 4l-8 8');
@@ -47,7 +49,6 @@ export function SurfaceGlyph() {
   return <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M2 12 6 2h10l-4 10z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>;
 }
 export const IconCrosshair = I('M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4', <circle cx="8" cy="8" r="5" />);
-export const IconLensView = I('M1.5 5h7v6h-7zM8.5 7l6-3v8l-6-3');
 export const IconMore = I('M3.5 8h.01M8 8h.01M12.5 8h.01');
 export const IconCopy = I('M5 5h8.5v8.5H5zM3 11V2.5h8.5');
 export const IconHome = I('M2 7.5 8 2.5l6 5M3.5 6.5v7.5h3.5v-4h2v4h3.5V6.5');
@@ -55,3 +56,12 @@ export const IconPreset = I('M2.5 2.5h11v11h-11zM5.5 11V7.5M8 11V5M10.5 11V8.5')
 export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14');
 export const IconSpark = I('M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z');
 export const IconRefresh = I('M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3');
+
+/** The app icon (src-tauri/icons/icon.svg) without its rounded square. */
+export const AppLogo = () => (
+  <svg width="22" height="18" viewBox="164 244 660 536" aria-hidden="true">
+    <path d="M690 318L434 512L690 706" fill="none" stroke="#FF4040" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M788 280V744" fill="none" stroke="#8A90A0" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="200" y="422" width="196" height="180" rx="44" fill="#8A90A0" />
+  </svg>
+);

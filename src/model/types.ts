@@ -2,7 +2,7 @@
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }
-export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video';
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface'; // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
 export interface VideoRef { name: string; path?: string; }
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
@@ -43,7 +43,8 @@ export interface Surface {
   scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
-  video?: VideoRef; // plays on the surface like a self-lit screen (no projector light shown on it)
+  video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
+  image?: string; // content as an image: asset id in project.assets (video wins if both are set)
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
@@ -76,10 +77,13 @@ export interface Settings {
 }
 // A named camera preset saved from the stage, with the analysis it shows (used by the report).
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }
+// Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
   seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
   logoAssetId?: string; // image shown on test patterns that ask for the logo
+  report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default
 }

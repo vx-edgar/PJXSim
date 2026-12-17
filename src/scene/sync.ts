@@ -14,7 +14,7 @@ import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
-import { createAnalysisMaterial, updateAnalysisUniforms } from '../analysis/shader';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
 import { createNodeAnalysisMaterial, updateNodeAnalysis } from '../analysis/node-shader';
 import { isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
@@ -43,6 +43,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
+  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
@@ -52,17 +53,45 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
-  // A surface showing a video: an unlit material, one per file, shared by every surface that shows it.
-  const videoMaterials = new Map<string, THREE.Material>();
-  function videoMaterial(v: NonNullable<Surface['video']>) {
-    const k = v.path ?? v.name;
-    let m = videoMaterials.get(k);
+  // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
+  // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
+  const contentMaterials = new Map<string, THREE.Material>();
+  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : '';
+  function contentMaterial(s: Surface) {
+    const k = contentKey(s);
+    let m = contentMaterials.get(k);
     if (!m) {
-      const t = new THREE.VideoTexture(playerFor(v));
+      const a = s.image ? store.project.value.assets[s.image] : undefined;
+      const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
+        : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace;
-      videoMaterials.set(k, m = new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      contentMaterials.set(k, m);
     }
     return m;
+  }
+  // Content is placed by the mesh's own UVs, turned so it never shows mirrored or upside down: glTF (and SketchUp, read through glTF) counts V from the top,
+  // inward shapes (curved screen, dome) and mirrored copies are seen from the other side. A mesh without UVs gets a flat
+  // mapping over its two largest sides, upright and read from the side its faces point to.
+  function contentUv(g: THREE.BufferGeometry, mirrorU: boolean, flipV: boolean) {
+    const pos = g.getAttribute('position'); if (!pos) return g;
+    g = g.clone();
+    if (!g.getAttribute('uv')) {
+      g.computeBoundingBox();
+      const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
+      const nrm = g.getAttribute('normal'); let facing = 0;
+      for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
+      // v runs up (Y) when Y is one of the two sides, else away (-Z) on a floor; u runs to the viewer's right: up × normal
+      const vAx = i === 1 || j === 1 ? 1 : j, uAx = vAx === i ? j : i, vSign = vAx === 1 ? 1 : (vAx === 2 ? -1 : 1);
+      const up = [0, 0, 0], n = [0, 0, 0]; up[vAx] = vSign; n[k] = facing < 0 ? -1 : 1;
+      const right = new THREE.Vector3(...up).cross(new THREE.Vector3(...n)).toArray(), uSign = right[uAx] < 0 ? -1 : 1;
+      const uv = new Float32Array(pos.count * 2), lo = b.min.toArray(), t = (p: number, a: number, sg: number) => { const x = (pos.getComponent(p, a) - lo[a]) / (size[a] || 1); return sg < 0 ? 1 - x : x; };
+      for (let p = 0; p < pos.count; p++) { uv[p * 2] = t(p, uAx, uSign); uv[p * 2 + 1] = t(p, vAx, vSign); }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    const uv = g.getAttribute('uv');
+    if (mirrorU || flipV) for (let p = 0; p < uv.count; p++) uv.setXY(p, mirrorU ? 1 - uv.getX(p) : uv.getX(p), flipV ? 1 - uv.getY(p) : uv.getY(p));
+    return g;
   }
 
   function useAnalysis(o: THREE.Object3D, s?: Surface) {
@@ -70,8 +99,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
+      if (contentKey(s)) {
+        const f = s!.flip ?? [1, 1, 1], gltf = s!.kind === 'model' && /^(gl(b|tf)|skp)$/i.test(store.project.value.assets[s!.model!.assetId]?.format ?? '');
+        m.geometry = contentUv(m.geometry, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
+      }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = s?.video ? videoMaterial(s.video) : material;
+      m.material = contentKey(s) ? contentMaterial(s!) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -88,7 +121,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
-      + (s.video ? `|video:${s.video.path ?? s.video.name}` : ''); // a new video rebuilds the surface with its material
+      + `|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
@@ -114,6 +147,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           useAnalysis(inner, s);
           entry.root.add(inner);
           shadowsDirty = true;
+          entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
@@ -213,7 +247,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit);
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency);
       frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(x, key, sel.has(x.id));
@@ -297,6 +331,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
       h.layers.set(HELPER_LAYER);
       selectionBoxes.add(h);
+      // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
+      surfaces.get(id)?.root.traverse((m) => {
+        if (!(m instanceof THREE.Mesh)) return;
+        m.updateWorldMatrix(true, false);
+        const t = new THREE.Mesh(m.geometry, selectTint);
+        t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
+        selectionBoxes.add(t);
+      });
     }
   }
 

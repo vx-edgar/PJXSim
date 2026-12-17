@@ -46,6 +46,8 @@ export function ContextMenu() {
   const { actions, store, refreshHandles } = app;
   const sel = store.selection.value;
   const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
+  const seat = sel.length === 1 ? store.project.value.seats.find((s) => s.id === sel[0]) : undefined;
+  const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
     <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
@@ -54,6 +56,8 @@ export function ContextMenu() {
   return (
     <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
+        {seat && item('View from seat', () => app.vp.setView({ seat: seat.id }))}
+        {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
         {item('Cut', actions.cutSelection, '⌘X')}
@@ -117,7 +121,7 @@ export function ToolBar() {
       </div>
       {tool.value === 'measure' && <MeasureOptions />}
       {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
-      {tool.value !== 'measure' && <span class="hint">Drag handles to move · WASD fly · right-click for more · Alt-click aims</span>}
+      {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
 }

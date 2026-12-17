@@ -71,7 +71,7 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
 }
 
 // The model just imported, waiting for its units to be confirmed against the size references.
-export const importCheck = signal<{ assetId: string; fileName: string; ids: string[] } | null>(null);
+export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
 const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
 export const IMPORT_ACCEPT = MODEL_EXTENSIONS.join(',');
 export const OPEN_ACCEPT = '.json,.pjx';
@@ -354,13 +354,15 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           const position = placementOffset(new THREE.Box3().setFromObject(holder), 'floor');
           const assetId = newId('asset');
           const parts = m.parts.length > 1 && m.parts.length <= 200 ? m.parts : [undefined];
-          const surfaces = parts.map((part) => createSurface('model', { name: part ? `${file.name}: ${part}` : file.name, position, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
-          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.surfaces.push(...surfaces); });
-          select(surfaces.map((s) => s.id));
+          // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
+          const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+          const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
+          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); });
+          select([group.id]);
           await vp.sync.whenLoaded();
           vp.scaleRef.value = 'all'; // a person, box and car beside it show if the units are right
           vp.frame(surfaces.map((s) => s.id));
-          importCheck.value = { assetId, fileName: file.name, ids: surfaces.map((s) => s.id) };
+          importCheck.value = { assetId, fileName: file.name, ids: surfaces.map((s) => s.id), groupId: group.id };
         } catch (err) { toast((err as Error).message, 8000); }
         finally { busy(); }
       }

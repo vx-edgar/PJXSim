@@ -14,6 +14,7 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { collectClip, pasteClip } from '../model/clipboard';
 import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
@@ -84,8 +85,16 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   let cursor = { x: 0, y: 0 };
   dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; });
   let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string } | null = null;
+  // Alt held when a move or rotate drag starts: leave a copy where it was and carry on dragging (Edgar)
+  let altDown = false, altCopied = false;
+  dom.addEventListener('pointerdown', (e) => { altDown = e.altKey; }, { capture: true });
   handles.addEventListener('mouseDown', () => {
     typeBox.value = null;
+    if (altDown && tool.value !== 'pivot' && store.selection.value.length) {
+      const clip = collectClip(store.project.value, store.selection.value);
+      store.commit('Duplicate', (d) => { pasteClip(d, clip, [0, 0, 0]); });
+      altCopied = true;
+    }
     start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space };
   });
   handles.addEventListener('mouseUp', () => {
@@ -259,9 +268,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     store.commit('Zoom', (dr) => { const x2 = dr.projectors.find((q) => q.id === d.id); if (x2) Object.assign(x2, x2.ref.lensId === 'custom' ? { throwRatio: Math.max(0.05, throwRatio) } : clampToLens({ ...x2, throwRatio }).projector, { id: x2.id }); }, { merge: `edge:${d.id}` });
   }
 
+  let seatClick: { x: number; y: number } | null = null;
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null; ring.value = null;
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
+    const v = vp.view.value;
+    if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
     if (tool.value === 'measure') return;
     if (e.altKey) return;
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
@@ -293,12 +305,14 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, aim: true }; }
       return;
     }
+    if (seatClick) { const c = seatClick; seatClick = null; if (e.button === 0 && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 4) vp.leaveSeat(); return; }
     const d = down;
     down = null;
     store.endMerge();
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
     if (tool.value === 'measure' && !handles.axis) return measureClick(e);
+    if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (d && !d.id && !moved && !handles.axis) { actions.select([]); reHandles(); }
   });
