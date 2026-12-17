@@ -35,7 +35,7 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await expect(page.getByRole('dialog', { name: 'User guide' })).toHaveCount(0);
 
   await toolBtn(page, 'Home').click();
-  await expect(page.locator('.page.home')).toContainText('Flat wall');
+  await expect(page.locator('.home')).toContainText('Flat wall');
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzz');
   await expect(page.locator('.home-empty')).toContainText('No project matches');
 });

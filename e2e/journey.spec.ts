@@ -77,7 +77,7 @@ test('full journey', async ({ page, context }) => {
   await page.waitForTimeout(1200);
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
-  await expect(page.locator('.page.home')).toContainText('Flat wall');
+  await expect(page.locator('.home')).toContainText('Flat wall');
 
   expect(errors.filter((e) => !/GPU stall|GL Driver/.test(e))).toEqual([]);
 });

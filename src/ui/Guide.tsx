@@ -8,7 +8,7 @@ import { IconClose } from './icons';
 interface Chapter { file: string; title: string; text: string; }
 // Where the guide returns to when closed, and which chapter it opens on.
 export const guideFrom = signal<typeof overlay.value>(null);
-export const guideChapter = signal(0);
+export const guideChapter = signal(1); // 0 is What's new
 export const openGuide = (chapter = guideChapter.value) => { if (overlay.value !== 'guide') guideFrom.value = overlay.value; guideChapter.value = chapter; overlay.value = 'guide'; };
 
 let loaded: Promise<Chapter[]> | null = null;
@@ -51,7 +51,7 @@ export function Guide() {
           {hits ? (hits.length ? hits.map((h) => <button key={h.i} class="guide-hit" data-help="guide.chapter" onClick={() => { guideChapter.value = h.i; setQ(''); }}><b>{h.title}</b><span class="muted small">{h.snip}</span></button>)
             : <p class="muted small">Nothing found for “{q}”.</p>)
             : chapters?.map((c, i) => <button key={c.file} class={i === at ? 'on' : ''} aria-current={i === at ? 'page' : undefined} data-help="guide.chapter" onClick={() => { guideChapter.value = i; }}>
-              <span class="muted">{String(i + 1).padStart(2, '0')}</span>{c.title}</button>)}
+              <span class="muted">{i ? String(i).padStart(2, '0') : '✦'}</span>{c.title}</button>)}
         </nav>
       </aside>
       <main class="guide-page" onClick={click}>

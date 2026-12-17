@@ -265,6 +265,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.import': { name: 'Import a 3D model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
   'home.open': { name: 'Open a project file', tip: 'Open a .pjx.json project file', desc: 'Opens a project saved with Save, for example from another computer.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'How to use every part of PJX Sim, from a first plan to the report and sprinkles.' },
+  'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
+  'home.update': { name: 'Check for updates', tip: 'Get the latest build', desc: 'In the desktop app this downloads and installs the newest signed build, saves your work and restarts. The browser version is always the latest after a reload.' },
   'home.continue': { name: 'Continue', tip: 'Open your latest project', desc: 'Picks up the project you worked on last, where you left it.' },
   'home.search': { name: 'Search projects', tip: 'Find a recent project by name' },
   'guide.search': { name: 'Search the guide', tip: 'Search every chapter' },

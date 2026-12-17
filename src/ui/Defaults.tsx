@@ -7,9 +7,10 @@ import { signal } from '@preact/signals';
 import { isDesktop } from '../actions';
 
 // Settings → Update (desktop only): signed builds from the public PJXSim-releases repo, installed and relaunched.
-const updateState = signal(''), version = signal('');
+export const updateState = signal(''), version = signal('');
 if (isDesktop) void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
-async function checkUpdate() {
+export async function checkUpdate() {
+  if (!isDesktop) { updateState.value = 'The browser version is always the latest build: reload the page to get it.'; return; }
   updateState.value = 'Checking…';
   try {
     const { check } = await import('@tauri-apps/plugin-updater');

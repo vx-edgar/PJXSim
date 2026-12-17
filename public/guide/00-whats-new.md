@@ -1,0 +1,24 @@
+# What's new
+
+## 17 December 2026
+
+- **Home** opens when you start PJX Sim, as a floating window sized to 60% of your screen. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.
+- **User guide** inside the app: press F1, Guide in the tool strip, or User guide on Home.
+- **Tooltips on every button and field**, plus an **Info** panel at the bottom right that explains whatever is under the mouse, with its shortcut.
+- Sprinkles can add tooltip and Info text for their own controls.
+
+## 16 December 2026
+
+- **Desktop app** for Mac and Windows. **Check for updates** installs the latest signed build and restarts.
+- **Video**: a linked video plays on a surface, or through a projector as its test pattern.
+- **WebGPU renderer (beta)** in Settings → Graphics. Settings also shows which graphics chip is drawing, and has a **Fast view** option.
+- **Beams** are off by default: the **Beams** button (B) shows them all, and the selected projector always shows its own.
+- Light and shadow only show on the side of a face that both you and the lens can see.
+- Big models are much faster: surface stats are cached, and a click no longer stalls the view.
+
+## 15 December 2026
+
+- First release of the rebuilt app: projectors and lenses from manufacturers' data sheets (Panasonic first), model import (OBJ, GLB, DAE, FBX, SKP), coverage, overlap, pixel size, brightness estimates and sharpness, a multi-page report and a full CSV.
+- **Z is up** everywhere you see coordinates.
+- Groups, anchors, components with linked instances, live line, circle and symmetry copies, display layers and design options.
+- Measurements with snapping, a view cube, saved views, seats, typed exact moves, the action ring on right-click, and test patterns.

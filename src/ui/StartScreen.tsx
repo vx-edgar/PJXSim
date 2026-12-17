@@ -6,7 +6,8 @@ import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } f
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
-import { IconBook, IconClose, IconCube, IconOpen, IconPlus, IconPreset, IconSearch } from './icons';
+import { checkUpdate, updateState, version } from './Defaults';
+import { IconBook, IconClose, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
 
 const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -16,6 +17,8 @@ const ago = (t: number) => {
   if (m < 60 * 48) return 'Yesterday';
   return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
 };
+// A floating window 60% of the screen's resolution (never larger than the app window).
+const homeSize = () => ({ width: `min(${Math.round(screen.width * 0.6)}px, 100vw - 24px)`, height: `min(${Math.round(screen.height * 0.6)}px, 100vh - 24px)` });
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const contents = (r: RecentEntry) => r.projectors == null ? '' : ` · ${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
 
@@ -41,10 +44,14 @@ export function StartScreen() {
     ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }],
   ];
   return (
-    <div class="page home" role="dialog" aria-label="Home">
+    <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>
+    <div class="home" role="dialog" aria-label="Home" style={homeSize()}>
       <header class="home-top">
-        <span class="brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim</span>
+        <span class="brand"><svg width="20" height="16" viewBox="0 0 20 16" aria-hidden="true"><path d="M8 8 19 2v12z" fill="var(--lamp)" opacity=".5" /><rect x="1" y="4.5" width="8" height="7" rx="2" fill="none" stroke="var(--lamp)" stroke-width="1.6" /></svg>PJX Sim{version.value && <span class="muted small">{version.value}</span>}</span>
         <div class="spacer" />
+        {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
+        <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
+        <button class="btn ghost" data-help="home.update" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}><IconRefresh size={15} />Check for updates</button>
         <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
       </header>
       <div class={`home-hero${last ? '' : ' solo'}`}>
@@ -82,6 +89,7 @@ export function StartScreen() {
           ))}
         </ul>
       )}
+    </div>
     </div>
   );
 }
