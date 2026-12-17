@@ -71,7 +71,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     If(u.mode.equal(0), () => {
       If(count.equal(1), () => { col.assign(mix(base, colorSum, 0.7)); })
         .ElseIf(count.greaterThan(1), () => { col.assign(mix(colorSum.div(float(count)), vec3(1), stripe.mul(0.25).add(0.25))); })
-        .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.5), vec3(0.5, 0.05, 0.08), stripe.mul(0.35).add(0.25))); });
+        .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.3), vec3(0.7, 0.06, 0.08), stripe.mul(0.85))); }); // dark grey with red stripes
     }).ElseIf(u.mode.equal(1), () => {
       If(count.equal(1), () => { col.assign(mix(base, vec3(0.24, 0.81, 0.43), 0.75)); })
         .ElseIf(count.equal(2), () => { col.assign(vec3(0.95, 0.83, 0.23)); })

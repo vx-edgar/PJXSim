@@ -180,6 +180,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend .key { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
 .legend .key i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .legend .key i.striped { background: repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px); }
+.legend .key i.shadowed { background: repeating-linear-gradient(45deg, #b3141b 0 3px, #2a2a2a 3px 6px); }
 .warn-inline { color: var(--warn); }
 .readout { position: fixed; z-index: 30; pointer-events: none; min-width: 200px; padding: 8px 10px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; }
 .readout-row { display: grid; grid-template-columns: 12px 1fr auto auto; align-items: center; gap: 4px 8px; margin-top: 3px; }

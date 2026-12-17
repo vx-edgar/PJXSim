@@ -112,7 +112,7 @@ void main() {
   if (uMode == 0) {
     if (count == 1) col = mix(base, colorSum, 0.7);
     else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
-    else if (shadowed) col = mix(base * 0.5, vec3(0.5, 0.05, 0.08), 0.35 * stripe + 0.25);
+    else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
   } else if (uMode == 1) {
     if (count == 1) col = mix(base, vec3(0.24, 0.81, 0.43), 0.75);
     else if (count == 2) col = vec3(0.95, 0.83, 0.23);
