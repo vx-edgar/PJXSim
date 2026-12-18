@@ -1,5 +1,9 @@
 # What's new
 
+## 18 December 2026
+
+- **Mouse**: left drag pans, right drag orbits. A right click without dragging still opens the action ring.
+
 ## 17 December 2026
 
 - **Home** opens when you start PJX Sim, sized to 60% of your screen. In the desktop app it is a window of its own, and the main window opens once you pick a project; closing Home at start-up quits. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.

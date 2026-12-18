@@ -254,3 +254,26 @@ test('coordinates read with Z up: height is Z, axis letters follow', async ({ pa
   await page.getByRole('dialog', { name: 'Symmetry plane' }).getByRole('button', { name: /Up ↕ down/ }).click();
   expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors[0].axis))).toBe('y');
 });
+
+test('left drag pans, right drag orbits without opening the action ring', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  const drag = async (button: 'left' | 'right') => {
+    await page.waitForTimeout(1200); // let the previous move's damping settle
+    const before = await cam(page);
+    await page.mouse.move(c.x - 60, c.y + 150); await page.mouse.down({ button });
+    await page.mouse.move(c.x + 40, c.y + 150, { steps: 8 }); await page.mouse.up({ button });
+    await page.waitForTimeout(1200);
+    const after = await cam(page);
+    const d = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
+    const off = (s: typeof before) => s.pos.map((v, i) => v - s.target[i]);
+    return { targetMoved: d(after.target, before.target), turned: d(off(after), off(before)) };
+  };
+  const pan = await drag('left');
+  expect(pan.targetMoved).toBeGreaterThan(0.05); // panning carries the target along
+  expect(pan.turned).toBeLessThan(0.01);
+  const orbit = await drag('right');
+  expect(orbit.targetMoved).toBeLessThan(0.01);
+  expect(orbit.turned).toBeGreaterThan(0.05);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+});

@@ -269,8 +269,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   let seatClick: { x: number; y: number } | null = null;
+  let rightDown: { x: number; y: number } | null = null;
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null; ring.value = null;
+    if (e.button === 2) rightDown = { x: e.clientX, y: e.clientY };
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     const v = vp.view.value;
     if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
@@ -318,14 +320,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });
 
-  dom.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
+  // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
+  dom.addEventListener('contextmenu', (e) => e.preventDefault());
+  dom.addEventListener('pointerup', (e) => {
+    const r = rightDown;
+    if (e.button !== 2 || !r) return;
+    rightDown = null;
+    if (Math.hypot(e.clientX - r.x, e.clientY - r.y) <= 4) openRing(e);
+  });
+  function openRing(e: PointerEvent) {
     const id = pickId(e, true); // locked items too, so they can be unlocked here
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
     if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
     const h = surfaceHit(e);
     ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
-  });
+  }
 
   // ---- measure tool: two clicks. The cursor snaps to a vertex, an object edge or a projected image edge
   // (each can be switched off), and the second point can be held on the X, Y or Z line through the first. ----
