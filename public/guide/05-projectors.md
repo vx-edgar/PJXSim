@@ -25,6 +25,8 @@ In **My projectors**, open a model and press **Add body shape**. Type the case f
 - **Periscope and mirror lenses**: pick the **Head**. A periscope turns the beam sideways (Beam turn 90°), a mirror (reverse) lens throws it back over the body (Beam turn 180°, tilted up). The projector's position is always the beam start, so the case swings round it.
 - **Built into the body**: for small projectors that only come with their own lens. The inspector's lens choice is then fixed.
 
+**Read a PDF…** at the top of the editor fills the model from a Panasonic PDF, on this computer with no internet. A projector spec sheet gives the case size and feet. A lens spec sheet or lens manual adds the lens: throw ratio and nodal point from its throw formula (16:10), the shift range for this projector, the Ø steps of the barrel, the protrusion L1 when the manual lists it, and a mirror head for mirror lenses. Name the model first (for example PT-RZ44K) so the right shift and L1 rows are picked. A line under the button says what was taken; check it against the drawing.
+
 The preview shows the case, the lens, the beam start (orange dot) and the beam direction. In the scene the projector shows its real case and lens, and both cast shadows on other beams.
 
 ## Zoom and shift

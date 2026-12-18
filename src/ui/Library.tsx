@@ -12,6 +12,9 @@ import { IconPlus, IconChevron, SurfaceGlyph } from './icons';
 import type { SurfaceKind } from '../model/types';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
 import { BodyFields, LensShapeFields, HardwarePreview, blankBody } from './HardwareEditor';
+import { pdfLines } from '../importers/pdf-text';
+import { parsePanasonicText } from '../importers/panasonic-pdf';
+import { applyPdf } from '../library/from-pdf';
 
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
   ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
@@ -133,6 +136,7 @@ const blankModel = (): ProjectorModel => ({ id: newId('my'), brand: 'My brand', 
 export function ModelEditor() {
   const m = editing.value;
   const [shown, setShown] = useState(0); // the lens shown in the body preview
+  const [read, setRead] = useState<string | null>(null); // what the last PDF gave
   if (!m) return null;
   const set = (patch: Partial<ProjectorModel>) => { editing.value = { ...m, ...patch }; };
   const setLens = (i: number, patch: Partial<LensSpec>) => set({ lenses: m.lenses.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
@@ -143,6 +147,17 @@ export function ModelEditor() {
     <div class="overlay" role="dialog" aria-label="Edit projector">
       <div class="dialog wide">
         <h2>{m.model}</h2>
+        <div class="pdf-read">
+          <button class="btn small" onClick={async () => {
+            const [file] = await pickFiles('.pdf,application/pdf'); if (!file) return;
+            try {
+              const { model, found } = applyPdf(m, parsePanasonicText(await pdfLines(await file.arrayBuffer())), blankBody);
+              if (!found.length) return setRead(`Nothing found in ${file.name}. Panasonic spec sheets and lens instructions work best.`);
+              editing.value = model; setRead(`From ${file.name}: ${found.join('; ')}. Check these against the drawing.`);
+            } catch (e) { setRead(`Couldn't read ${file.name}: ${(e as Error).message}`); }
+          }}>Read a PDF…</button>
+          <span class="muted small">{read ?? 'A Panasonic projector spec sheet fills the case; a lens spec sheet or manual adds the lens for this projector.'}</span>
+        </div>
         <div class="row-fields">
           <label class="f grow"><span>Brand</span><input class="field" value={m.brand} onInput={(e) => set({ brand: e.currentTarget.value })} /></label>
           <label class="f grow"><span>Model</span><input class="field" value={m.model} onInput={(e) => set({ model: e.currentTarget.value })} /></label>

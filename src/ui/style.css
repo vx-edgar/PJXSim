@@ -409,3 +409,6 @@ body.home-window { overflow: hidden; }
 .topbar .brand.mid { position: absolute; left: 50%; transform: translateX(-50%); margin: 0; pointer-events: none; }
 .mediabar-all { display: flex; align-items: center; gap: 7px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); backdrop-filter: blur(6px); }
 .mediabar-all svg { color: var(--brand); }
+
+.pdf-read { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; }
+.pdf-read .btn { flex: none; white-space: nowrap; }

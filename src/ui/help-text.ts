@@ -123,6 +123,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Export list': { tip: 'Save your models as a file' },
   'Remove lens': { tip: 'Remove this lens' }, 'Add lens': { tip: 'Add another lens' },
   // projector editor: real body and lens shape (HardwareEditor.tsx)
+  'Read a PDF…': { tip: 'Fill this model from a Panasonic PDF', desc: 'Reads the printed numbers in a projector spec sheet (case size, feet) or a lens spec sheet / manual (throw formula, shift for this projector, Ø steps, protrusion L1). Runs on this computer, no internet. Check the result against the drawing.' },
   'Add body shape': { tip: 'Give this model its real case', desc: 'Type the case size and corner cuts from the data-sheet drawing. The projector then shows its real case and lens in the scene, and they cast shadows.' },
   'Remove body shape': { tip: 'Go back to a plain box' },
   'Width mm': { tip: 'Case width, without feet or lens' }, 'Height mm': { tip: 'Case height, without feet' }, 'Depth mm': { tip: 'Case depth, without the lens' },
