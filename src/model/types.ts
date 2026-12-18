@@ -86,7 +86,9 @@ export interface Effector {
   position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
 }
 // A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
-export interface Measurement { id: string; a: Vec3; b: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; } // color: none = the Settings default
+// A measurement end tied to a surface: f is its place as a fraction of the surface's own box, so it follows moves, turns and resizes.
+export interface MeasureAnchor { id: string; f: Vec3; }
+export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; } // color: none = the Settings default
 export interface Layer { id: string; name: string; } // a design option (top right), shown as "Option"
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.

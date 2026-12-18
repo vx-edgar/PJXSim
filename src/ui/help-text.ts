@@ -62,7 +62,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Overlap: { tip: 'How many projectors hit each spot', desc: 'Counts projectors per spot: useful to check blend zones and gaps.' },
   'Pixel size': { tip: 'Size of one pixel on the surface', desc: 'Heatmap of pixel size in mm (or pixels per metre). Smaller is sharper. Overlaps show the smallest pixel.' },
   Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits, summed over overlapping projectors. A planning estimate, not a site measurement.' },
-  Sharpness: { tip: 'Can a seat see single pixels?', desc: 'Compares pixel size with what the eye resolves from the chosen seat. Pick the seat in its inspector.' },
+  Sharpness: { tip: 'Can a seat see single pixels?', desc: 'Compares pixel size with what the eye resolves from the chosen seat: green = pixels too small to see, amber = just visible, red = visible pixels. With no seat it judges from where you are looking now. Only lit areas are coloured.' },
 
   // ---------- view cube
   'Front view': { tip: 'Look from the front' }, 'Back view': { tip: 'Look from the back' },

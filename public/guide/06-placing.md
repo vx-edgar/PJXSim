@@ -37,4 +37,4 @@ While dragging a handle, type a number and press Enter to move or turn by exactl
 
 ## Measuring
 
-Press **T** and click two points. The measure snaps to corners, object edges and projected image edges (switch them in the tool bar), and can be locked to an axis. Measurements stay in the scene, can carry a text and a note, and appear in the report.
+Press **T** and click two points. The measure snaps to corners, object edges and projected image edges (switch them in the tool bar), and can be locked to an axis. Measurements stay in the scene, can carry a text and a note, and appear in the report. An end clicked on a surface or model stays on it: move or resize that object and the dimension updates. Typing a Start or End point frees that end.

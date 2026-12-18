@@ -3,6 +3,8 @@
 ## 18 December 2026
 
 - Selecting a group, effector or imported model selects everything inside it: the members light up in the view and the scene list, and Copy, Cut, Paste and Delete take them all.
+- A **measurement** drawn on a surface remembers it: move, turn or resize the wall or model and the dimension follows (one undo puts both back). Typing a Start or End point frees that end.
+- **Sharpness** with no seat now judges from where you are looking, instead of showing plain grey.
 - **Mouse**: left drag pans, right drag orbits. A right click without dragging still opens the action ring.
 - **Shift pad** in the projector's Lens section: the lens's real shift range for this projector, with a dot you drag. Ranges can be one-sided or have cut corners, as the data sheets draw them. The ET-D3QW200 on a PT-RQ50K now has its published range (vertical −8 % to +50 %, horizontal 0 to +17 %). My projectors and the spec CSV take an optional corner cut (shiftcuth, shiftcutv).
 - Deleting a group now deletes everything inside it. Ungroup (Ctrl/⌘ ⇧ G) keeps the items.

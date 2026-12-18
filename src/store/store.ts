@@ -19,7 +19,7 @@ export function clone<T>(v: T): T {
 export interface Store {
   project: ReadonlySignal<Project>;
   selection: Signal<string[]>;
-  commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string }): void;
+  commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string; amend?: boolean }): void; // amend: fold into the last step (follow-up the app makes itself)
   undo(): void; redo(): void;
   endMerge(): void; // a drag or slide ended: the next commit is its own undo step
   withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
@@ -53,6 +53,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       const draft = clone(project.value);
       recipe(draft);
       normalise(draft);
+      if (opts?.amend) { set(draft, label); return; }
       const merge = opts?.merge ?? scopeMerge;
       if (!(merge && merge === lastMerge)) past.value = [...past.value, project.value].slice(-LIMIT);
       lastMerge = merge;

@@ -147,7 +147,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function eye(): Vec3 | null {
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
-    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : null;
+    // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
+    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : camera.position.toArray() as Vec3;
   }
 
   function resize() {

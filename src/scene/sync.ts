@@ -5,7 +5,7 @@ import { lengthUnit } from '../core/length';
 import { showBeams, measureColor } from '../core/view-prefs';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import type { Project, Projector, Surface, Vec3 } from '../model/types';
+import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
 import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
@@ -51,6 +51,35 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   let shadowsDirty: true | string | false = true;
   let lastSurfaces = '', lastProjectors = new Map<string, string>();
+
+  // Measurement ends tied to a surface follow it: the end is kept as a fraction of the surface's own (local) box.
+  function localBox(root: THREE.Object3D) {
+    root.updateWorldMatrix(true, true);
+    const inv = root.matrixWorld.clone().invert(), box = new THREE.Box3();
+    root.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (!g) return; if (!g.boundingBox) g.computeBoundingBox(); box.union(g.boundingBox!.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); });
+    return box.isEmpty() ? null : box;
+  }
+  function anchorAt(o: THREE.Object3D | null, point: Vec3): MeasureAnchor | undefined {
+    for (; o; o = o.parent) for (const [id, e] of surfaces) if (e.root === o) {
+      const box = localBox(o); if (!box) return;
+      const l = new THREE.Vector3(...point).applyMatrix4(o.matrixWorld.clone().invert()), s = box.getSize(new THREE.Vector3());
+      return { id, f: [0, 1, 2].map((i) => (s.getComponent(i) > 1e-9 ? (l.getComponent(i) - box.min.getComponent(i)) / s.getComponent(i) : 0.5)) as Vec3 };
+    }
+  }
+  function anchorPoint(a: MeasureAnchor): Vec3 | null {
+    const root = surfaces.get(a.id)?.root, box = root && localBox(root);
+    if (!root || !box) return null;
+    const s = box.getSize(new THREE.Vector3());
+    return new THREE.Vector3(...a.f).multiply(s).add(box.min).applyMatrix4(root.matrixWorld).toArray() as Vec3;
+  }
+  function followMeasures() {
+    const moves: [string, 'a' | 'b', Vec3][] = [];
+    for (const m of store.project.value.measurements) for (const k of ['a', 'b'] as const) {
+      const at = m[`${k}At`], q = at && anchorPoint(at);
+      if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
+    }
+    if (moves.length) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
+  }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
@@ -151,6 +180,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
+          followMeasures();
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
       } else {
@@ -316,6 +346,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lastSurfaces = surfKey; lastProjectors = projKeys;
 
     updateSelection(true);
+    followMeasures();
   }
 
   function updateSelection(fromSync = false) {
@@ -370,7 +401,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
-    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
+    probe, objectFor, surfaceRoots, anchorAt, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
