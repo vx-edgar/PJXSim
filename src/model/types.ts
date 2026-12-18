@@ -17,11 +17,34 @@ export interface PatternOptions {
   imageAssetId: string | null; // the uploaded pattern, for 'image'
   video: VideoRef | null; // for 'video'
 }
+// Real projector hardware, in metres (model/hardware.ts). A closed outline, counter-clockwise.
+export type Outline = [number, number][];
+export interface BodyShape {
+  width: number; height: number; depth: number; // the case without feet or protrusions
+  feet?: number; // foot height below the case
+  mountX: number; mountY: number; // lens axis at the case front: sideways from the case centre (+ right, seen from behind), height above the case bottom
+  frontCuts?: number[]; sideCuts?: number[]; topCuts?: number[]; round?: boolean; // corner chamfers [top-left, top-right, bottom-right, bottom-left]
+  front?: Outline; side?: Outline; top?: Outline; // outlines traced from a drawing win over the cuts
+}
+export interface LensShape {
+  barrel: [number, number][]; // [diameter, length] steps from the front of the lens backwards
+  block?: [number, number, number]; // square rear block: width, height, length
+  head?: { kind: 'periscope' | 'mirror'; size: [number, number, number] }; // bent heads: width, height, depth at the lens front
+}
+// How a lens sits on a body (per body + lens pair).
+export interface LensFit {
+  protrusion: number; // lens front ahead of the case front (Panasonic L1)
+  nodal: number; // beam start this far behind the lens front (negative: ahead of it)
+  turnYaw?: number; turnPitch?: number; // degrees: the beam leaves turned (periscope, mirror lenses); yaw + = left, pitch + = up
+  exit?: Vec3; // where the beam leaves a turned lens, in the body frame (model/hardware.ts)
+}
+export interface Hardware { body: BodyShape; lens?: LensShape; fit?: LensFit; }
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
+  hardware?: Hardware; // the real body and lens, copied from the library so a file stays self-contained
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;

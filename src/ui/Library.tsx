@@ -11,6 +11,7 @@ import { newId } from '../core/ids';
 import { IconPlus, IconChevron, SurfaceGlyph } from './icons';
 import type { SurfaceKind } from '../model/types';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
+import { BodyFields, LensShapeFields, HardwarePreview, blankBody } from './HardwareEditor';
 
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
   ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
@@ -131,6 +132,7 @@ const blankModel = (): ProjectorModel => ({ id: newId('my'), brand: 'My brand', 
 
 export function ModelEditor() {
   const m = editing.value;
+  const [shown, setShown] = useState(0); // the lens shown in the body preview
   if (!m) return null;
   const set = (patch: Partial<ProjectorModel>) => { editing.value = { ...m, ...patch }; };
   const setLens = (i: number, patch: Partial<LensSpec>) => set({ lenses: m.lenses.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
@@ -150,12 +152,24 @@ export function ModelEditor() {
           <label class="f"><span>Pixels wide</span><input class="field" type="number" value={m.resX} onChange={(e) => set({ resX: num(e.currentTarget.value) })} /></label>
           <label class="f"><span>Pixels high</span><input class="field" type="number" value={m.resY} onChange={(e) => set({ resY: num(e.currentTarget.value) })} /></label>
         </div>
+        <h3>Body</h3>
+        {m.body ? <>
+          <div class="hw-row">
+            <BodyFields body={m.body} onChange={(body) => set({ body })} />
+            <HardwarePreview hw={{ body: m.body, lens: m.lenses[shown]?.shape, fit: m.lenses[shown]?.fit }} />
+          </div>
+          <button class="btn small ghost" onClick={() => set({ body: undefined })}>Remove body shape</button>
+        </> : <button class="btn small" onClick={() => set({ body: blankBody() })}><IconPlus size={12} />Add body shape</button>}
         <h3>Lenses</h3>
         {m.lenses.map((l, i) => (
           <div key={l.id} class="lens-edit">
             <label class="f grow"><span>Name</span><input class="field" value={l.name} onInput={(e) => setLens(i, { name: e.currentTarget.value })} /></label>
             {lensKeys.map(([k, label]) => <label key={k} class="f narrow"><span>{label}</span><input class="field" type="number" step="0.01" value={(l[k] as number | undefined) ?? 0} onChange={(e) => setLens(i, { [k]: num(e.currentTarget.value) })} /></label>)}
             <button class="btn icon ghost" disabled={m.lenses.length < 2} aria-label="Remove lens" onClick={() => set({ lenses: m.lenses.filter((_, j) => j !== i) })}>×</button>
+            {m.body && <details class="lens-shape" open={shown === i} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setShown(i); }}>
+              <summary>Shape and fit on this body</summary>
+              <LensShapeFields shape={l.shape} fit={l.fit} builtIn={l.builtIn} onChange={(x) => setLens(i, x)} />
+            </details>}
           </div>
         ))}
         <button class="btn small" onClick={() => set({ lenses: [...m.lenses, blankLens()] })}><IconPlus size={12} />Add lens</button>

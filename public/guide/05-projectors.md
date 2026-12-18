@@ -16,6 +16,17 @@ In the inspector, **Model** sets lumens, resolution and the available lenses. **
 
 **Custom lens** removes all limits so you can plan what a lens *would need*. The inspector then lists library lenses that can do that zoom and shift.
 
+## Real body and lens shape
+
+In **My projectors**, open a model and press **Add body shape**. Type the case from the data-sheet drawing in millimetres: width, height and depth without feet or lens, the feet height, and where the lens axis leaves the case front. Panasonic drawings are marked "not drawn to scale", so use the printed numbers, not a ruler.
+
+- **Corners**: give the cut size of each corner in the front, side and top views. The case is what lies inside all three outlines, so a chamfer on any view shows in 3D. Tick **Rounded corners** for curves instead of bevels.
+- **Each lens** has **Shape and fit on this body**: the barrel steps (diameter × length from the front), the rear block, the **Protrusion** (lens front ahead of the case front, Panasonic's L1) and the **Nodal point** (where the beam starts, behind the lens front; from a throw formula L = a × size + b it is −b).
+- **Periscope and mirror lenses**: pick the **Head**. A periscope turns the beam sideways (Beam turn 90°), a mirror (reverse) lens throws it back over the body (Beam turn 180°, tilted up). The projector's position is always the beam start, so the case swings round it.
+- **Built into the body**: for small projectors that only come with their own lens. The inspector's lens choice is then fixed.
+
+The preview shows the case, the lens, the beam start (orange dot) and the beam direction. In the scene the projector shows its real case and lens, and both cast shadows on other beams.
+
 ## Zoom and shift
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.

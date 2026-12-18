@@ -348,7 +348,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
       <label class="f"><span>Lens</span>
-        <select class="field" value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
+        <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
           if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
           if (!model) return;
           const { projector, clamped } = changeModel(p, model, e.currentTarget.value);

@@ -58,6 +58,7 @@ export function aimAt(p: Pick<Projector, 'position'>, target: Vec3) {
 import type { ProjectorModel } from '../library/types';
 import type { LensLimits } from './types';
 import { clampShift } from './shift';
+import { caseOffset } from './hardware';
 
 // New model and lens, with what had to be clamped to fit the new lens (for the inspector's warning).
 export function changeModel(p: Projector, m: ProjectorModel, lensId: string) {
@@ -65,8 +66,14 @@ export function changeModel(p: Projector, m: ProjectorModel, lensId: string) {
   const { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax, shiftCutH, shiftCutV } = lens;
   const limits: LensLimits = { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax };
   if (shiftCutH && shiftCutV) Object.assign(limits, { shiftCutH, shiftCutV });
-  return clampToLens({ ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
-    limits, ref: { modelId: m.id, lensId: lens.id } });
+  const next: Projector = { ...p, brand: m.brand, model: m.model, lensName: lens.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+    limits, ref: { modelId: m.id, lensId: lens.id } };
+  // the real body and lens: the case sits where the pairing puts it, the beam start (position) stays put
+  if (m.body) {
+    next.hardware = { body: m.body, ...(lens.shape && { lens: lens.shape }), ...(lens.fit && { fit: lens.fit }) };
+    next.body = caseOffset(next.hardware);
+  } else if (p.hardware) { delete next.hardware; delete next.body; }
+  return clampToLens(next);
 }
 export const applyModel = (p: Projector, m: ProjectorModel, lensId: string): Projector => changeModel(p, m, lensId).projector;
 

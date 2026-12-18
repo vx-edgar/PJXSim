@@ -202,7 +202,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 /* ---------- dialogs ---------- */
 .overlay { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(10, 10, 10, .72); padding: 24px; overflow-y: auto; }
 .dialog { width: min(480px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); }
-.dialog.wide { width: min(760px, 100%); }
+.dialog.wide { width: min(900px, 100%); }
 .dialog h2 { margin: 0 0 10px; font-size: 16px; } .dialog h3 { font-size: 13px; margin: 14px 0 4px; }
 .dialog-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .row-fields { display: flex; gap: 10px; flex-wrap: wrap; } .row-fields .f { width: 130px; } .row-fields .f.grow { flex: 1; min-width: 220px; }
@@ -211,6 +211,12 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .kind:hover { background: var(--raise); } .kind.on { border-color: var(--lamp); background: var(--raise); }
 .lens-edit { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 4px; }
 .lens-edit .f.narrow { width: 82px; } .lens-edit .f.grow { flex: 1; min-width: 160px; }
+.hw-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; } .hw-row .hw-edit { flex: 1; min-width: 380px; }
+.hw-preview { width: 320px; height: 260px; background: var(--ground); border-radius: var(--r-m); }
+.hw-edit .row-fields .f.narrow { width: 104px; } .hw-cuts { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; margin-top: 6px; } .hw-cuts > span { width: 100%; }
+.hw-cuts .f.narrow { width: 86px; }
+.lens-shape { width: 100%; } .lens-shape summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 4px 0; }
+.dialog.wide { max-height: 92vh; overflow: auto; }
 .versions { list-style: none; padding: 0; margin: 0; max-height: 50vh; overflow-y: auto; }
 .versions li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 

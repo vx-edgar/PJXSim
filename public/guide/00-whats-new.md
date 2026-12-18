@@ -3,6 +3,7 @@
 ## 18 December 2026
 
 - **Shift pad** in the projector's Lens section: the lens's real shift range for this projector, with a dot you drag. Ranges can be one-sided or have cut corners, as the data sheets draw them. The ET-D3QW200 on a PT-RQ50K now has its published range (vertical −8 % to +50 %, horizontal 0 to +17 %). My projectors and the spec CSV take an optional corner cut (shiftcuth, shiftcutv).
+- **Real projector bodies and lenses**: in My projectors, give a model its case size, chamfered or rounded corners, feet and lens axis from the data-sheet drawing, and each lens its barrel, protrusion and nodal point, with a 3D preview. Periscope and mirror (reverse) lenses turn the beam sideways or back over the body. Built-in lenses for small projectors stay fixed. The scene then shows the real case and lens, and they cast shadows.
 
 ## 17 December 2026
 
