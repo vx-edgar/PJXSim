@@ -37,6 +37,7 @@ export function ShiftPad({ limits: L, h, v, image, onInput, onDone }: {
   return (
     <div class="shift-pad" data-help="Shift pad">
       <svg ref={ref} viewBox={`0 0 ${W} ${H}`} role="slider" tabIndex={0} aria-label="Shift pad"
+        onContextMenu={(e) => { e.preventDefault(); onInput(0, 0); onDone?.(); }}
         aria-valuetext={`Horizontal ${h.toFixed(0)} %, vertical ${v.toFixed(0)} %`} onKeyDown={key}
         onPointerDown={(e) => { (e.currentTarget as Element).setPointerCapture(e.pointerId); fromEvent(e); }}
         onPointerMove={(e) => { if ((e.currentTarget as Element).hasPointerCapture(e.pointerId)) fromEvent(e); }}

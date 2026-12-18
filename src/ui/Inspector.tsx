@@ -364,14 +364,14 @@ function ProjectorFields({ p }: { p: Projector }) {
         onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
       {!custom && <ShiftPad limits={L} h={p.shiftH} v={p.shiftV} image={img} onDone={app.store.endMerge}
         onInput={(h, v) => set('Lens shift', { shiftH: h, shiftV: v }, `shift:${p.id}`)} />}
-      <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} reset={0} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
-      <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} reset={0} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftV: v }, `shiftV:${p.id}`)} />
       <div class="xyz">
         <Num label="Throw" value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />
-        <Num label="H shift" unit="%" value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
-        <Num label="V shift" unit="%" value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
+        <Num label="H shift" unit="%" reset={0} value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
+        <Num label="V shift" unit="%" reset={0} value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
