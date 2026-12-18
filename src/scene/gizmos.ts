@@ -29,6 +29,7 @@ export function createProjectorGizmo(p: Projector) {
   centre.renderOrder = 9;
   group.add(body, lines, centre);
   const edges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.5 }));
+  edges.raycast = () => {}; // outline only; an empty geometry's sphere (radius -1) passes the ray test and crashes Line.raycast near the lens
   body.add(edges);
   group.userData = { body, lines, box, centre, lens, solid, edges, plain: { box: box.geometry, lens: lens.geometry, material: box.material, lensMaterial: lens.material } };
   onHelperLayer(group); solid.layers.set(BODY_LAYER);
