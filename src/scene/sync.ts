@@ -22,6 +22,7 @@ import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { dot } from '../core/vec';
 import { playerFor } from '../core/video';
+import { atShiftEdge } from '../model/shift';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -201,7 +202,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
   const outlines = new Map<string, { key: string; line: THREE.LineSegments; segs: { a: Vec3; b: Vec3; side: number }[] }>();
-  const atLimit = (x: Projector) => x.ref.lensId !== 'custom' && x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6);
+  const atLimit = (x: Projector) => x.ref.lensId !== 'custom' && ((x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6))
+    || atShiftEdge(x.limits, x.shiftH, x.shiftV));
   function updateOutline(x: Projector, key: string, selected: boolean) {
     if (!selected) return;
     let o = outlines.get(x.id);

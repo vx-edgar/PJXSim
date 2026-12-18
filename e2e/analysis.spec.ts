@@ -139,3 +139,23 @@ test("a projector's case blocks another projector's light (shadow on the wall), 
   expect(await shadow(false)).toBeLessThan(0.5); // its own case doesn't shadow the first projector
   expect(await shadow(true)).toBeGreaterThan(1); // the case in the beam leaves a shadow
 });
+
+test("a projector's real case and lens (from the library) cast a shadow too", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await page.waitForFunction(() => !!(window as any).__pjx);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('wall'); app.actions.addProjector(); app.actions.addProjector(); });
+  const shadow = (front: boolean) => page.evaluate(async (front) => {
+    const { app, computeStats } = (window as any).__pjx;
+    app.store.commit('Place', (d: any) => {
+      Object.assign(d.projectors[0], { position: [0, 2, 6], pan: 0, tilt: 0, throwRatio: 1.5 });
+      Object.assign(d.projectors[1], { position: front ? [0, 2, 3] : [8, 2, 3], pan: 0, tilt: 1.4, throwRatio: 1.5, body: [0, -0.02, 0.59],
+        hardware: { body: { width: 0.6, height: 0.35, depth: 0.78, feet: 0.03, mountX: 0, mountY: 0.2, frontCuts: [0.05, 0.05, 0, 0] },
+          lens: { barrel: [[0.18, 0.2]] }, fit: { protrusion: 0.2, nodal: 0 } } });
+    });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return (await computeStats()).stats.shadowPct;
+  }, front);
+  expect(await shadow(false)).toBeLessThan(0.5);
+  expect(await shadow(true)).toBeGreaterThan(1);
+});

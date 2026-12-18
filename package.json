@@ -22,8 +22,10 @@
     "idb-keyval": "^6.3.0",
     "libsodium-wrappers": "^0.8.4",
     "openskp": "^1.9.0",
+    "pdfjs-dist": "^6.5.438",
     "preact": "^11.3.0",
     "three": "^0.187.0",
+    "three-bvh-csg": "^0.0.19",
     "three-mesh-bvh": "^0.10.1"
   },
   "devDependencies": {

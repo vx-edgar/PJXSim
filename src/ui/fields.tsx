@@ -13,11 +13,12 @@ export const increment = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boo
 export function Num(props: Parameters<typeof NumRaw>[0]) {
   if (props.unit !== 'm') return <NumRaw {...props} />;
   const f = lenFactor(), sc = (v?: number) => (v == null ? v : v * f);
-  return <NumRaw {...props} unit={lenLabel()} value={props.value * f} min={sc(props.min)} max={sc(props.max)}
+  return <NumRaw {...props} unit={lenLabel()} value={props.value * f} min={sc(props.min)} max={sc(props.max)} reset={sc(props.reset)}
     digits={Math.max(lenDigits(), (props.digits ?? 2) - Math.round(Math.log10(f)))} onCommit={(v) => props.onCommit(v / f)} />;
 }
-function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled }: {
+function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled, reset }: {
   label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number; digits?: number; unit?: string; disabled?: boolean;
+  reset?: number; // right-click sets this value
 }) {
   const shown = Number.isFinite(value) ? +value.toFixed(digits) : 0;
   const ref = useRef<HTMLInputElement>(null);
@@ -60,6 +61,7 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
     <label class="f">
       <span class="scrub" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
       <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} disabled={disabled}
+        onContextMenu={reset == null || disabled ? undefined : (e) => { e.preventDefault(); apply(clampV(reset)); done(); }}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}
         // The wheel steps a focused field like the arrow keys (WebKit, the Mac desktop app's engine, has no wheel on number fields).
@@ -79,12 +81,13 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   );
 }
 
-export function Slider({ label, value, min, max, step, onInput, onDone, format }: {
+export function Slider({ label, value, min, max, step, onInput, onDone, format, reset }: {
   label: string; value: number; min: number; max: number; step: number; onInput: (v: number) => void; onDone?: () => void; format: (v: number) => string;
+  reset?: number; // right-click sets this value
 }) {
   const fixed = min === max;
   return (
-    <label class="f slider">
+    <label class="f slider" onContextMenu={reset == null || fixed ? undefined : (e) => { e.preventDefault(); onInput(reset); onDone?.(); }}>
       <span>{label}<output>{format(value)}</output></span>
       <input type="range" min={min} max={fixed ? min + 1 : max} step={step} value={value} disabled={fixed} aria-label={label}
         onInput={(e) => onInput(+e.currentTarget.value)} onChange={onDone} />

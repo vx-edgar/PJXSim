@@ -1,5 +1,6 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { measureColor } from '../core/view-prefs';
+import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
@@ -347,7 +348,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
       <label class="f"><span>Lens</span>
-        <select class="field" value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
+        <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
           if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
           if (!model) return;
           const { projector, clamped } = changeModel(p, model, e.currentTarget.value);
@@ -361,14 +362,16 @@ function ProjectorFields({ p }: { p: Projector }) {
     <Group title="Lens">
       <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={custom ? 0.1 : L.throwMin} max={custom ? 10 : L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
         onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
-      <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      {!custom && <ShiftPad limits={L} h={p.shiftH} v={p.shiftV} image={img} onDone={app.store.endMerge}
+        onInput={(h, v) => set('Lens shift', { shiftH: h, shiftV: v }, `shift:${p.id}`)} />}
+      <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} reset={0} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
-      <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
+      <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} reset={0} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftV: v }, `shiftV:${p.id}`)} />
       <div class="xyz">
         <Num label="Throw" value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />
-        <Num label="H shift" unit="%" value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
-        <Num label="V shift" unit="%" value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
+        <Num label="H shift" unit="%" reset={0} value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
+        <Num label="V shift" unit="%" reset={0} value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}

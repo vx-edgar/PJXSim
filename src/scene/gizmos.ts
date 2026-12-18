@@ -8,6 +8,8 @@ import { formatDistance } from './measure-math';
 import { showBeams, measureColor } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
+import { hardwareGeometry, shadedMaterial } from './projector-mesh';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
 
@@ -26,13 +28,16 @@ export function createProjectorGizmo(p: Projector) {
   const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.15, gapSize: 0.1, depthTest: false }));
   centre.renderOrder = 9;
   group.add(body, lines, centre);
-  group.userData = { body, lines, box, centre };
+  const edges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.5 }));
+  body.add(edges);
+  group.userData = { body, lines, box, centre, lens, solid, edges, plain: { box: box.geometry, lens: lens.geometry, material: box.material, lensMaterial: lens.material } };
   onHelperLayer(group); solid.layers.set(BODY_LAYER);
   return group;
 }
 
 export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1) {
   const { body, lines, box, centre } = g.userData;
+  setHardware(g, p);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
@@ -46,6 +51,28 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   centre.visible = selected && !!hit;
   if (centre.visible) { centre.geometry.setFromPoints([new THREE.Vector3(...p.position), new THREE.Vector3(...hit!.point)]); centre.computeLineDistances(); }
   beamTags(g, p, c, selected, hit, efficiency);
+}
+
+// The real body and lens when the projector has them (library hardware), else the plain stand-in box.
+function setHardware(g: THREE.Group, p: Projector) {
+  const key = p.hardware ? JSON.stringify(p.hardware) : '';
+  if (g.userData.hwKey === key) return;
+  g.userData.hwKey = key;
+  const { box, lens, solid, edges, plain } = g.userData;
+  if (box.material !== plain.material) { box.material.dispose(); lens.material.dispose(); }
+  edges.geometry.dispose();
+  if (solid.geometry !== plain.box) solid.geometry.dispose();
+  if (!p.hardware) {
+    box.geometry = plain.box; lens.geometry = plain.lens; box.material = plain.material; lens.material = plain.lensMaterial; solid.geometry = plain.box;
+    edges.geometry = new THREE.BufferGeometry();
+    return;
+  }
+  const hw = hardwareGeometry(p.hardware);
+  box.geometry = hw.body; box.material = shadedMaterial(p.color);
+  lens.geometry = hw.lens ?? new THREE.BufferGeometry();
+  solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
+  lens.material = shadedMaterial(0x3a3a3a);
+  edges.geometry = new THREE.EdgesGeometry(hw.body, 25);
 }
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
