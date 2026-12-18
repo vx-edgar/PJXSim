@@ -136,7 +136,7 @@ export function ModelEditor() {
   const setLens = (i: number, patch: Partial<LensSpec>) => set({ lenses: m.lenses.map((l, j) => (j === i ? { ...l, ...patch } : l)) });
   const close = () => { overlay.value = null; editing.value = null; };
   const num = (v: string) => +v || 0; // number fields here take the value on Enter / leaving the field, so a half-typed "2." keeps its point
-  const lensKeys: [keyof LensSpec, string][] = [['throwMin', 'Throw min'], ['throwMax', 'Throw max'], ['shiftHMin', 'Shift H min %'], ['shiftHMax', 'Shift H max %'], ['shiftVMin', 'Shift V min %'], ['shiftVMax', 'Shift V max %']];
+  const lensKeys: [keyof LensSpec, string][] = [['throwMin', 'Throw min'], ['throwMax', 'Throw max'], ['shiftHMin', 'Shift H min %'], ['shiftHMax', 'Shift H max %'], ['shiftVMin', 'Shift V min %'], ['shiftVMax', 'Shift V max %'], ['shiftCutH', 'Corner cut H %'], ['shiftCutV', 'Corner cut V %']];
   return (
     <div class="overlay" role="dialog" aria-label="Edit projector">
       <div class="dialog wide">
@@ -154,7 +154,7 @@ export function ModelEditor() {
         {m.lenses.map((l, i) => (
           <div key={l.id} class="lens-edit">
             <label class="f grow"><span>Name</span><input class="field" value={l.name} onInput={(e) => setLens(i, { name: e.currentTarget.value })} /></label>
-            {lensKeys.map(([k, label]) => <label key={k} class="f narrow"><span>{label}</span><input class="field" type="number" step="0.01" value={l[k] as number} onChange={(e) => setLens(i, { [k]: num(e.currentTarget.value) })} /></label>)}
+            {lensKeys.map(([k, label]) => <label key={k} class="f narrow"><span>{label}</span><input class="field" type="number" step="0.01" value={(l[k] as number | undefined) ?? 0} onChange={(e) => setLens(i, { [k]: num(e.currentTarget.value) })} /></label>)}
             <button class="btn icon ghost" disabled={m.lenses.length < 2} aria-label="Remove lens" onClick={() => set({ lenses: m.lenses.filter((_, j) => j !== i) })}>×</button>
           </div>
         ))}

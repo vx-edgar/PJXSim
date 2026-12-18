@@ -92,3 +92,10 @@ test('suggests lenses that reach a custom throw and shift, same projector first'
   for (const { lens: l } of s) { expect(want.throwRatio).toBeGreaterThanOrEqual(l.throwMin - 1e-9); expect(want.throwRatio).toBeLessThanOrEqual(l.throwMax + 1e-9); }
   expect(suggestLenses({ ...want, shiftV: 9999 })).toHaveLength(0);
 });
+
+test('spec CSV reads corner cuts, and the RQ50K ET-D3QW200 shift is one-sided', () => {
+  const { models } = parseSpecCsv('brand,model,lumens,resolution,lens,throw,shiftvmin,shiftvmax,shifthmin,shifthmax,shiftcuth,shiftcutv\nAcme,X1,10000,1920x1200,L1,1.5-2,-60,60,-29,29,10,20');
+  expect(models[0].lenses[0]).toMatchObject({ shiftCutH: 10, shiftCutV: 20 });
+  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200')!;
+  expect([qw.shiftVMin, qw.shiftVMax, qw.shiftHMin, qw.shiftHMax]).toEqual([-8, 50, 0, 17]);
+});

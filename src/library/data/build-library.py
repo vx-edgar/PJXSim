@@ -13,6 +13,8 @@ P=[]
 # --- 3-chip DLP PT-RQ50K (native 4K) ---
 F1=[('ET-D3QW200',.548,.650),('ET-D3QW300',1.11,1.70),('ET-D3QS400',1.43,2.09),('ET-D3QT500',2.00,3.41),('ET-D3QT600',2.69,3.88),('ET-D3QT700',3.89,5.47),('ET-D3QT800',4.97,7.76)]
 def rq50shift(n):
+    # ET-D3QW200: one-sided, with the RQ50K's handle fitted (V -50..+50 with it removed). docs.connect.panasonic.com/projector/products/d3qw200/
+    if n=='ET-D3QW200': return (-8,50),(0,17)
     if n=='ET-D3QT600': return (-25,25),(-8,8)
     if n in('ET-D3QT700','ET-D3QT800'): return (-30,30),(-10,10)
     if n=='ET-D3QW300': return (-40,40),(-14,14)

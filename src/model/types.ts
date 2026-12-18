@@ -1,7 +1,8 @@
 // All project data. Plain JSON-able objects: metres, radians, shift in % of image width / height.
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
-export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }
+export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
+  shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
 export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface'; // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
 export interface VideoRef { name: string; path?: string; }

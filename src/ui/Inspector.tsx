@@ -1,5 +1,6 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { measureColor } from '../core/view-prefs';
+import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
@@ -361,6 +362,8 @@ function ProjectorFields({ p }: { p: Projector }) {
     <Group title="Lens">
       <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={custom ? 0.1 : L.throwMin} max={custom ? 10 : L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
         onInput={(v) => set('Zoom', { throwRatio: v }, `zoom:${p.id}`)} />
+      {!custom && <ShiftPad limits={L} h={p.shiftH} v={p.shiftV} image={img} onDone={app.store.endMerge}
+        onInput={(h, v) => set('Lens shift', { shiftH: h, shiftV: v }, `shift:${p.id}`)} />}
       <Slider onDone={app.store.endMerge} label="Shift horizontal" value={p.shiftH} min={L.shiftHMin} max={L.shiftHMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftH: v }, `shiftH:${p.id}`)} />
       <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} format={(v) => `${v.toFixed(0)} %`}

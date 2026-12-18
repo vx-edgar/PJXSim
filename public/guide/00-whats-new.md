@@ -1,5 +1,9 @@
 # What's new
 
+## 18 December 2026
+
+- **Shift pad** in the projector's Lens section: the lens's real shift range for this projector, with a dot you drag. Ranges can be one-sided or have cut corners, as the data sheets draw them. The ET-D3QW200 on a PT-RQ50K now has its published range (vertical −8 % to +50 %, horizontal 0 to +17 %). My projectors and the spec CSV take an optional corner cut (shiftcuth, shiftcutv).
+
 ## 17 December 2026
 
 - **Home** opens when you start PJX Sim, sized to 60% of your screen. In the desktop app it is a window of its own, and the main window opens once you pick a project; closing Home at start-up quits. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.

@@ -15,6 +15,7 @@ const ALIASES: Record<string, string[]> = {
   throwmax: ['throwmax', 'maxthrow', 'throwratiomax', 'maxthrowratio'],
   shifthmin: ['shifthmin', 'hshiftmin'], shifthmax: ['shifthmax', 'hshiftmax'],
   shiftvmin: ['shiftvmin', 'vshiftmin'], shiftvmax: ['shiftvmax', 'vshiftmax'],
+  shiftcuth: ['shiftcuth', 'cornercuth', 'hcut'], shiftcutv: ['shiftcutv', 'cornercutv', 'vcut'],
 };
 
 export function splitLine(line: string, sep = ','): string[] {
@@ -55,7 +56,9 @@ export function parseSpecCsv(text: string) {
       id: slug(cell('lens') || 'lens'), name: cell('lens') || 'Lens', throwMin: Math.min(m.throwMin!, m.throwMax!), throwMax: Math.max(m.throwMin!, m.throwMax!),
       shiftHMin: num('shifthmin', 0)!, shiftHMax: num('shifthmax', 0)!, shiftVMin: num('shiftvmin', 0)!, shiftVMax: num('shiftvmax', 0)!,
     };
-    if ([lens.shiftHMin, lens.shiftHMax, lens.shiftVMin, lens.shiftVMax].some(Number.isNaN)) { skipped.push({ line: i + 1, reason: 'lens shift is not a number' }); continue; }
+    const cutH = num('shiftcuth', 0)!, cutV = num('shiftcutv', 0)!;
+    if (cutH > 0 && cutV > 0) Object.assign(lens, { shiftCutH: cutH, shiftCutV: cutV });
+    if ([lens.shiftHMin, lens.shiftHMax, lens.shiftVMin, lens.shiftVMax, cutH, cutV].some(Number.isNaN)) { skipped.push({ line: i + 1, reason: 'lens shift is not a number' }); continue; }
     const key = `${m.brand}|${m.model}`;
     const model = byKey.get(key) ?? { id: `csv-${slug(m.brand as string)}-${slug(m.model as string)}`, brand: m.brand as string, model: m.model as string,
       lumens: m.lumens!, resX: m.resX!, resY: m.resY!, lenses: [], source: 'csv import', custom: true };

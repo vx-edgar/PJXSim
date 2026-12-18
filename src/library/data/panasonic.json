@@ -12,10 +12,10 @@
     "name": "ET-D3QW200",
     "throwMin": 0.548,
     "throwMax": 0.65,
-    "shiftVMin": -45,
-    "shiftVMax": 45,
-    "shiftHMin": -16,
-    "shiftHMax": 16
+    "shiftVMin": -8,
+    "shiftVMax": 50,
+    "shiftHMin": 0,
+    "shiftHMax": 17
    },
    {
     "id": "et-d3qw300",

@@ -20,7 +20,8 @@ In the inspector, **Model** sets lumens, resolution and the available lenses. **
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
 - The selected projector's beam shows its image width, height, throw ratio and distance to the "+" (image centre), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
-- **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height.
+- **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height. The image slides without keystone: it stays rectangular and the same size.
+- The **shift pad** above them draws the shift this lens allows on this projector, from its data sheet, with a dot for the current shift. Drag the dot or use the arrow keys (Shift for 5 % steps). Some lenses only shift one way (the ET-D3QW200 on a PT-RQ50K: vertical −8 % to +50 %, horizontal 0 to +17 %), and some lose part of their vertical shift when shifted sideways: the pad then has cut corners. At the edge the dot and the image outline turn orange. Under the pad you see the shift in metres on the surface.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
 
 ## Aim

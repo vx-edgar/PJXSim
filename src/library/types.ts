@@ -1,6 +1,7 @@
 export interface LensSpec {
   id: string; name: string; throwMin: number; throwMax: number;
   shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; // % of image width / height
+  shiftCutH?: number; shiftCutV?: number; // the shift range's corners are cut by this much (%) on this body
   fixed?: boolean;
 }
 export interface ProjectorModel {

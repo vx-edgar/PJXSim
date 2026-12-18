@@ -142,6 +142,14 @@ select.field { padding-right: 4px; }
 .xyz > * { flex: 1 1 0; min-width: 0; }
 .slider input[type=range] { width: 100%; accent-color: var(--lamp); margin: 0; }
 .slider output { color: var(--text); font-variant-numeric: tabular-nums; }
+.shift-pad { margin: 4px 0 8px; }
+.shift-pad svg { width: 100%; height: auto; display: block; background: var(--ground); border-radius: var(--r-m); cursor: crosshair; touch-action: none; }
+.shift-pad svg:focus-visible { outline: 2px solid var(--lamp); }
+.shift-pad .axis { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+.shift-pad .range { fill: rgba(255,255,255,.06); stroke: var(--muted); stroke-width: 1.25; }
+.shift-pad .dot { fill: #fff; stroke: #111; stroke-width: 1.5; }
+.shift-pad .dot.edge { fill: var(--warn); }
+.shift-pad p { margin: 4px 0 0; }
 .range-ends { display: flex; justify-content: space-between; }
 .readonly { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 8px 0 0; }
 .readonly dt { color: var(--muted); } .readonly dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
