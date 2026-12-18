@@ -4,6 +4,7 @@
 
 - **Group** (Ctrl/⌘ G) makes items move as one. A click on any member picks the whole group.
 - **Anchor** is a handle that carries its members, but each member stays clickable on its own.
+- **Delete** on a group removes the group and everything inside it (undo brings them back). To keep the items, ungroup instead.
 - Ctrl/⌘ ⇧ G ungroups. Drag items onto a group in the Scene list to put them inside, or use **Child of** in the inspector.
 
 ## Components

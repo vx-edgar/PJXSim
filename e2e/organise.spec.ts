@@ -72,6 +72,13 @@ test('group: a click in the view picks the group and moving it carries the membe
   const p = await P(page);
   expect(p.surfaces.find((s: any) => s.name === 'Screen wall').position[0]).toBeCloseTo(wall0 + moved, 5);
   expect(moved).toBeCloseTo(2, 1);
+  // Delete on the group removes what is inside it too; Ungroup keeps the members
+  const ids = async () => { const q = await P(page); return [q.nodes.length, q.surfaces.some((s: any) => s.name === 'Screen wall'), q.projectors.some((s: any) => s.name === 'PJ 1')]; };
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.nodes[0].id]); app.actions.deleteSelection(); });
+  expect(await ids()).toEqual([0, false, false]);
+  await page.keyboard.press('ControlOrMeta+z');
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.nodes[0].id]); app.actions.ungroup(); });
+  expect(await ids()).toEqual([0, true, true]);
 });
 
 test('circular array stays live, then bakes into a group', async ({ page }) => {

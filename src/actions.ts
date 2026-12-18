@@ -92,6 +92,35 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
   }
 
   let lastDuplicate: Vec3 = [1, 0, 0];
+  // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
+  // members to their own parent.
+  function deleteIds(chosen: string[], withGroupContents: boolean) {
+    const ids = new Set(chosen);
+    if (!ids.size) return toast('Select something to delete');
+    if (withGroupContents) {
+      const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
+      const inside = new Set(p.nodes.filter((n) => ids.has(n.id) && n.type === 'group').map((n) => n.id));
+      for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
+    }
+    commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+      d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
+      d.projectors = d.projectors.filter((x) => !ids.has(x.id));
+      d.seats = d.seats.filter((x) => !ids.has(x.id));
+      d.measurements = d.measurements.filter((x) => !ids.has(x.id));
+      // removed nodes hand their members to their own parent; effectors lose deleted sources
+      for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
+      // a deleted master takes its instances with it (undo brings both back)
+      const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
+      d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
+      d.nodes = d.nodes.filter((x) => !ids.has(x.id));
+      d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
+      const used = new Set([...d.surfaces.map((s) => s.model?.assetId), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
+      for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
+      if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
+    });
+    select([]);
+  }
+
   const actions = {
     saveNow, // finish any pending autosave (before an update restarts the app)
     select,
@@ -123,26 +152,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Add seat', (d) => { d.seats.push(s); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
       select([s.id]);
     },
-    deleteSelection() {
-      const ids = new Set(sel());
-      if (!ids.size) return toast('Select something to delete');
-      commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
-        d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
-        d.projectors = d.projectors.filter((x) => !ids.has(x.id));
-        d.seats = d.seats.filter((x) => !ids.has(x.id));
-        d.measurements = d.measurements.filter((x) => !ids.has(x.id));
-        // removed nodes hand their members to their own parent; effectors lose deleted sources
-        for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
-        // a deleted master takes its instances with it (undo brings both back)
-        const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
-        d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
-        d.nodes = d.nodes.filter((x) => !ids.has(x.id));
-        d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-        const used = new Set([...d.surfaces.map((s) => s.model?.assetId), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
-        for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
-        if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
-      });
-      select([]);
+    deleteSelection() { deleteIds(sel(), true); },
+    ungroup() {
+      const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
+      if (!groups.length) return toast('Select a group or anchor to ungroup');
+      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
+      deleteIds(groups.map((g) => g.id), false);
+      select(members);
     },
     // Duplicate, offset 1 m along an axis (the last one used, +X at first).
     duplicateSelection(offset?: Vec3) {
@@ -250,13 +266,6 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
       });
       select([n.id]);
-    },
-    ungroup() {
-      const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
-      if (!groups.length) return toast('Select a group or anchor to ungroup');
-      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
-      actions.deleteSelection();
-      select(members);
     },
     addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
       const p = store.project.value;
