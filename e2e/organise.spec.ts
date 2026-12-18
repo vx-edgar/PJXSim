@@ -816,3 +816,19 @@ test('import a Mapping Matter projector table', async ({ page }) => {
   expect(a.throwRatio).toBe(1.1);
   expect(p.nodes.find((n: any) => n.id === a.parentId).name).toBe('mm-job');
 });
+
+test('selecting an effector selects what is inside; copy and delete take it all', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  const n0 = (await P(page)).projectors.length;
+  await row(page, 'Line array').locator('.row-main').click();
+  await expect(row(page, 'PJ 1')).toHaveClass(/\bon\b/); // the source inside lights up too
+  await page.keyboard.press('Control+c'); await page.keyboard.press('Control+v');
+  expect((await P(page)).projectors.length).toBe(n0 + 1); // the pasted effector brought its source
+  await row(page, 'Line array').locator('.row-main').click();
+  await page.keyboard.press('Delete');
+  const p = await P(page);
+  expect(p.projectors.length).toBe(n0); // the first effector and PJ 1 are gone, the pasted copy stays
+  expect(p.effectors).toHaveLength(1);
+});

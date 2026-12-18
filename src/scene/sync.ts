@@ -8,7 +8,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import type { Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors } from '../model/project';
-import { resolveScene, effectorOfCopy, descendants, ancestors, viewLayerOn } from '../model/scene';
+import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -235,7 +235,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
   function syncProjectors(p: Project, r = resolveScene(p)) {
     const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible)) + modelsIn;
-    const list = activeProjectors(p), sel = new Set(store.selection.value);
+    const list = activeProjectors(p), sel = new Set(withContents(p, store.selection.value)); // a selected group selects its projectors too
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
     for (const x of list) {
@@ -336,7 +336,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       h.layers.set(HELPER_LAYER);
       selectionBoxes.add(h);
       // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
-      surfaces.get(id)?.root.traverse((m) => {
+      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) e.root.traverse((m) => {
         if (!(m instanceof THREE.Mesh)) return;
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, selectTint);
