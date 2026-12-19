@@ -380,6 +380,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 @media (max-width: 1320px) { .act > span { display: none; } }
 .centre { container-type: inline-size; }
 @container (max-width: 980px) { .toolbar .tname { display: none; } }
+.toolbar:has([aria-label="Measure snapping"]) { flex-wrap: wrap; } /* measuring: its options take a second row rather than run under the side panel */
 @container (max-width: 780px) { .viewbar, .viewbar .seg, .toolbar { flex-wrap: wrap; } }
 @media (min-width: 1700px) { .viewbar .short { display: none; } }
 
