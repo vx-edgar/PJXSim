@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
-import { activeProjectors } from '../model/project';
+import { activeProjectors, litProjectors } from '../model/project';
 import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
@@ -333,7 +333,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
 
     // which shadow maps need redrawing
-    const list = activeProjectors(p);
+    const list = litProjectors(p);
     const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
@@ -387,7 +387,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   function beforeRender(eye: Vec3 | null) {
-    const p0 = store.project.value, list = activeProjectors(p0);
+    const p0 = store.project.value, list = litProjectors(p0);
     const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);

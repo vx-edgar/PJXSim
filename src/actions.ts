@@ -8,7 +8,7 @@ import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Ve
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
-import { createSurface, createSeat, activeProjectors } from './model/project';
+import { createSurface, createSeat, activeProjectors, litProjectors } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
@@ -419,6 +419,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
+    litProjectors: () => litProjectors(store.project.value), // as the light goes: fold mirrors applied (model/fold.ts)
     allItems: () => allItems(store.project.value),
   };
   return actions;

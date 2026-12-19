@@ -43,7 +43,7 @@ async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: st
   const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
   const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
   if (!chosen.length) return null;
-  const projectors = app.actions.activeProjectors();
+  const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
   const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)

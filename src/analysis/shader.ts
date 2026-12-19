@@ -21,7 +21,7 @@ export function rampCss(t: number) {
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
-const ROW = 7; // texels per projector
+export const ROW = 10; // texels per projector
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -84,6 +84,7 @@ void main() {
   float pix = 1e9;
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
+  float cover = 0.0;
 
   for (int i = 0; i < uCount; i++) {
     // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
@@ -94,9 +95,19 @@ void main() {
     vec4 r = px(1, i), u = px(2, i), fr = px(4, i);
     float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
+    vec4 mc = px(7, i);
+    if (mc.w > 0.5) { // fold mirror (model/fold.ts): light only past the plate and through it
+      vec3 mu = px(8, i).xyz, mv = px(9, i).xyz, mn = normalize(cross(mu, mv));
+      float k = -dot(a.xyz - mc.xyz, mn) / dot(d, mn); // where the ray from the lens image crosses the plate
+      if (k <= 0.0 || k >= 1.0) continue;
+      vec3 h = a.xyz + d * k - mc.xyz;
+      if (abs(dot(h, mu)) > dot(mu, mu) || abs(dot(h, mv)) > dot(mv, mv)) continue;
+    }
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
     if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
+    // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
+    float fade = smoothstep(0.06, 0.3, dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
@@ -104,6 +115,7 @@ void main() {
     if (occluder < dist - bias) { shadowed = true; continue; }
     vec4 c = px(5, i), t = px(6, i);
     count++;
+    cover = max(cover, fade);
     colorSum += c.rgb;
     if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
       patterns++;
@@ -142,6 +154,7 @@ void main() {
     col = base * 0.5;
   }
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
+  if (count > 0) col = mix(base, col, cover);
   fragColor = vec4(col * uDim, 1.0);
   fragColor = linearToOutputTexel(fragColor);
 }`;
@@ -195,12 +208,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 7 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern.
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern,
+// then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 2: the lit surface's own content, with the layer's overlays on top
+      ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }
