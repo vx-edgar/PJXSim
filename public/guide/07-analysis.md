@@ -12,7 +12,7 @@ The analysis modes colour the surfaces to show what the projectors do. Pick a mo
 
 ## Coverage
 
-Each surface takes the colour of the projector that lights it. Blend zones, where two images overlap, are hatched; shadows are dark grey with red stripes. The legend at the bottom right of the view explains the colours. Test patterns and surface content show only in this mode.
+Each surface takes the colour of the projector that lights it. Blend zones, where two images overlap, are hatched. Light adds up in a blend, so it is brighter than the rest (about twice with two projectors) until edge blending in the media server or projector fades each image down across the overlap; the analysis shows the overlap before that blending. Shadows are dark grey with red stripes. The legend at the bottom right of the view explains the colours. Test patterns and surface content show only in this mode.
 
 ![Coverage](img/07-coverage.jpg)
 
@@ -55,7 +55,7 @@ In Pixel size and Brightness a legend appears in the corner of the view. It uses
 The **Surface stats** panel under the inspector shows, for all visible surfaces (or the selected ones):
 
 - **Lit**: the share of the surface area that gets light.
-- **Blend**: the share lit by two or more projectors.
+- **Blend**: the share lit by two or more projectors. These areas are brighter (light adds up) unless the images are edge-blended; a line under the bar says so.
 - **In shadow**: the share a projector aims at but something blocks.
 - **Lux** and **Pixel mm**: the minimum, average and maximum. Lux is marked as an estimate.
 

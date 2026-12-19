@@ -75,7 +75,8 @@ export function StatsPanel() {
       <h3>Surface stats <span class="muted small">{scope}</span></h3>
       <div class="meters">
         <Meter label="Lit" pct={s.coveredPct} />
-        <Meter label="Blend" pct={s.blendPct} />
+        <Meter label="Blend" pct={s.blendPct} help="stats.blend" />
+        {s.blendPct > 0 && <p class="muted small" data-help="stats.blend">Lit by two or more projectors, so brighter there unless blended.</p>}
         <Meter label="In shadow" pct={s.shadowPct} tone="bad" />
       </div>
       <table class="mma">
@@ -89,8 +90,8 @@ export function StatsPanel() {
   );
 }
 
-const Meter = ({ label, pct, tone }: { label: string; pct: number; tone?: 'bad' }) => (
-  <div class={`meter ${tone ?? ''}`}>
+const Meter = ({ label, pct, tone, help }: { label: string; pct: number; tone?: 'bad'; help?: string }) => (
+  <div class={`meter ${tone ?? ''}`} data-help={help}>
     <span class="meter-label">{label}</span><span class="meter-value">{pct.toFixed(0)}%</span>
     <span class="meter-track"><span style={{ width: `${Math.min(100, pct)}%` }} /></span>
   </div>
