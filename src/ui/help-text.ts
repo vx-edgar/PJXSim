@@ -70,6 +70,10 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Top view': { tip: 'Look from above' }, 'Bottom view': { tip: 'Look from below' },
   ISO: { name: 'Isometric', tip: 'Isometric view, no perspective', desc: 'A 3D view with parallel lines, handy for drawings.' },
   '3D': { name: 'Back to 3D', tip: 'Back to the perspective view' },
+  'Zoom in': { tip: 'Zoom in (or scroll the wheel)', desc: 'Moves the camera closer to the point you look at. The mouse wheel zooms too, towards the mouse.' },
+  'Zoom out': { tip: 'Zoom out (or scroll the wheel)', desc: 'Moves the camera away from the point you look at.' },
+  'Zoom extents': { tip: 'Fit every surface in the view', desc: 'Zooms so every surface and model fits in the view.' },
+  'Frame selection': { tip: 'Zoom to the selection', key: 'F', desc: 'Zooms so the selected items fill the view. Select something first.' },
 
   // ---------- tool bar (bottom of the view)
   Move: { tip: 'Move with handles', key: 'M', desc: 'Drag the arrows to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },

@@ -281,3 +281,22 @@ test('left drag pans, right drag orbits without opening the action ring', async 
   expect(orbit.turned).toBeGreaterThan(0.05);
   await expect(page.locator('.action-ring')).toHaveCount(0);
 });
+
+test('zoom buttons by the view cube: − / + zoom, extents fits everything, frame needs a selection', async ({ page }) => {
+  await freshPreset(page);
+  const dist = (v: { pos: number[]; target: number[] }) => Math.hypot(...v.pos.map((p, i) => p - v.target[i]));
+  const cube = page.getByRole('group', { name: 'View cube' });
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled();
+  const a = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(a - 0.1);
+  const b = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom out' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(b + 0.1);
+  for (let i = 0; i < 6; i++) await cube.getByRole('button', { name: 'Zoom in' }).click();
+  const c = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom extents' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(c + 0.5);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
+});

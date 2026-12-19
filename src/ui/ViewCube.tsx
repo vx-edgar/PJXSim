@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import { app } from './app-parts';
 import type { FlatView } from '../scene/viewport';
+import { IconExtents, IconFrame, IconMinus, IconPlus } from './icons';
 
 const FACES: [FlatView, string, string][] = [
   ['front', 'Front', 'translateZ(var(--h))'],
@@ -29,7 +30,8 @@ export function ViewCube() {
     if (cube.current) cube.current.style.transform = cubeTransform(vp.camera);
   }), []);
 
-  const v = vp.view.value;
+  const v = vp.view.value, none = !app.store.selection.value.length;
+  const zoom = (k: number) => { vp.orbit.dollyIn(k); vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
@@ -65,6 +67,12 @@ export function ViewCube() {
       <div class="cube-modes">
         <button class={v === 'iso' ? 'on' : ''} aria-pressed={v === 'iso'} title="Isometric, no perspective" onClick={() => vp.setView('iso')}>ISO</button>
         <button class={v === 'persp' ? 'on' : ''} aria-pressed={v === 'persp'} title="Back to the perspective view where you left it" onClick={() => vp.setView('persp')}>3D</button>
+      </div>
+      <div class="cube-modes zoom">
+        <button aria-label="Zoom out" onClick={() => zoom(1.25)}><IconMinus size={14} /></button>
+        <button aria-label="Zoom in" onClick={() => zoom(0.8)}><IconPlus size={14} /></button>
+        <button aria-label="Zoom extents" onClick={() => vp.frame()}><IconExtents size={14} /></button>
+        <button aria-label="Frame selection" disabled={none} onClick={app.actions.frameSelection}><IconFrame size={14} /></button>
       </div>
     </div>
   );

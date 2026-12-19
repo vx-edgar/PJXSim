@@ -7,7 +7,7 @@
 | **Left drag** | Pan: slide the view. |
 | **Right drag** | Orbit around the point you look at. |
 | **Right click** (no drag) | Open the action ring (see *Moving, turning and measuring*). |
-| **Wheel** | Zoom towards the mouse. |
+| **Wheel** | Zoom towards the mouse. On a trackpad, pinch to zoom; a two-finger swipe pans. |
 | **Click** | Select an item. |
 | **Alt/⌥ click** on a surface | Aim the selected projector at that spot. |
 
@@ -39,6 +39,12 @@ The bar above the view holds the camera buttons on the left and the analysis mod
 ![The view cube](img/03-viewcube.jpg)
 
 The cube in the top right corner of the view turns with the camera, so it always shows which way you are looking. Click a face (Front, Back, Left, Right, Top, Bottom) to look straight at it from that side. **ISO** gives an isometric view: 3D with parallel lines, handy for drawings. **3D** goes back to the perspective view where you were.
+
+The buttons under it:
+
+- **−** and **+** zoom out and in, like the mouse wheel.
+- **Zoom extents** (the arrows pointing out) fits every surface and model in the view.
+- **Frame selection** (the corners) zooms to what is selected, like **F**. It is greyed out when nothing is selected.
 
 ## Axes and units
 
