@@ -10,11 +10,17 @@ The **Library** tab of the left panel lists real projectors and their lenses. Ev
 
 ## Real size and shape
 
+![Panasonic projectors side by side, each at its true size](img/05b-lineup.jpg)
+
 Each Panasonic body and lens is drawn from Panasonic's own 3D CAD (STEP) file for that projector, simplified so the scene stays fast. The case keeps its chamfered edges, feet, handles and frame (the PT-RQ50K stands in its frame), so a projector on stage has its true footprint and height. Where Panasonic publishes no 3D file (the PT-RZ990 series), the body is a plain box of the sheet's case size, and the library says so.
 
 Each lens has its real outline, not a plain cylinder. A few lenses have no 3D file at all (for example ET-C1T700 to ET-C1T900, ET-EMS650, ET-EMT750, ET-EMT850): they are drawn as a plain barrel of the sheet's lens size, still with the sheet's protrusion. **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200) are listed four times, once for each way the head can turn the beam: up, down, left or right, as seen from behind the projector. **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body; the projector faces away from the screen.
 
+![A periscope lens set to beam up: to throw level, the body stands on its front](img/05b-periscope.jpg)
+
 ## Specs and limits
+
+![Specs and limits of a lens](img/05b-specs.jpg)
 
 Under each lens, **Specs and limits** shows what the maker publishes for that lens on that projector:
 
