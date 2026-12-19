@@ -26,4 +26,4 @@ The panel under the inspector shows how much of the surfaces is lit, in shadow a
 
 Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected. Surface gain, ambient light and lamp ageing are not included. Treat every lux and nits figure as a **planning estimate**, not a site measurement.
 
-For **Sharpness**, add a seat and tick **Use this seat for the sharpness view** in its inspector.
+For **Sharpness**, add a seat and tick **Use this seat for the sharpness view** in its inspector. With no seat, it judges from where you are looking now. Only lit areas are coloured.

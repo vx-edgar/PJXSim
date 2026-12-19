@@ -54,6 +54,8 @@ export function descendants(p: Project, id: string): Posed[] {
   }
   return out;
 }
+// The ids plus everything inside them (group, effector, anchor contents): what a selection covers.
+export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, ...ids.flatMap((id) => descendants(p, id).map((d) => d.id))])];
 export const ancestors = (p: Project, x: { parentId?: string }) => {
   const out: (SceneNode | Effector)[] = [];
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }

@@ -42,7 +42,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Copies › Symmetry': { tip: 'Mirror copy of the selection', desc: 'A live mirrored copy across the X, Y or Z plane. Projectors are placed mirrored, never flipped.' },
 
   // ---------- view bar
-  Perspective: { tip: '3D view', desc: 'Orbit with the left mouse button, pan with the right, zoom with the wheel. Fly with W A S D.' },
+  Perspective: { tip: '3D view', desc: 'Pan with the left mouse button, orbit with the right, zoom with the wheel. Fly with W A S D.' },
   Top: { tip: 'Plan view from above', desc: 'Looks straight down, without perspective. Good for placing projectors on a plan.' },
   Front: { tip: 'Front elevation', desc: 'Looks along Y without perspective.' },
   Side: { tip: 'Side elevation', desc: 'Looks along X without perspective.' },
@@ -62,7 +62,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Overlap: { tip: 'How many projectors hit each spot', desc: 'Counts projectors per spot: useful to check blend zones and gaps.' },
   'Pixel size': { tip: 'Size of one pixel on the surface', desc: 'Heatmap of pixel size in mm (or pixels per metre). Smaller is sharper. Overlaps show the smallest pixel.' },
   Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits, summed over overlapping projectors. A planning estimate, not a site measurement.' },
-  Sharpness: { tip: 'Can a seat see single pixels?', desc: 'Compares pixel size with what the eye resolves from the chosen seat. Pick the seat in its inspector.' },
+  Sharpness: { tip: 'Can a seat see single pixels?', desc: 'Compares pixel size with what the eye resolves from the chosen seat: green = pixels too small to see, amber = just visible, red = visible pixels. With no seat it judges from where you are looking now. Only lit areas are coloured.' },
 
   // ---------- view cube
   'Front view': { tip: 'Look from the front' }, 'Back view': { tip: 'Look from the back' },
@@ -308,5 +308,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag orbits, right drag pans, wheel zooms. Right-click for actions. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits, wheel zooms. Right-click for actions. Alt/⌥-click a surface to aim the selected projector there.' },
 };

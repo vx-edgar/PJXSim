@@ -71,7 +71,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   orbit.target.set(0, 1.5, 0);
   orbit.enableDamping = true;
   orbit.screenSpacePanning = true;
-  orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN; // middle button pans, wheel zooms
+  // Edgar: left drag pans, right drag orbits, middle pans, wheel zooms (a right click without a drag opens the action ring)
+  orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = THREE.MOUSE.ROTATE; orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
@@ -146,7 +147,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function eye(): Vec3 | null {
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
-    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : null;
+    // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
+    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : camera.position.toArray() as Vec3;
   }
 
   function resize() {

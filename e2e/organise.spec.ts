@@ -816,3 +816,36 @@ test('import a Mapping Matter projector table', async ({ page }) => {
   expect(a.throwRatio).toBe(1.1);
   expect(p.nodes.find((n: any) => n.id === a.parentId).name).toBe('mm-job');
 });
+
+test('selecting an effector selects what is inside; copy and delete take it all', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  const n0 = (await P(page)).projectors.length;
+  await row(page, 'Line array').locator('.row-main').click();
+  await expect(row(page, 'PJ 1')).toHaveClass(/\bon\b/); // the source inside lights up too
+  await page.keyboard.press('Control+c'); await page.keyboard.press('Control+v');
+  expect((await P(page)).projectors.length).toBe(n0 + 1); // the pasted effector brought its source
+  await row(page, 'Line array').locator('.row-main').click();
+  await page.keyboard.press('Delete');
+  const p = await P(page);
+  expect(p.projectors.length).toBe(n0); // the first effector and PJ 1 are gone, the pasted copy stays
+  expect(p.effectors).toHaveLength(1);
+});
+
+test('a measurement on a surface follows it when it moves or is resized', async ({ page }) => {
+  await freshPreset(page);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.keyboard.press('t');
+  for (const dx of [-60, 60]) { await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2); await page.mouse.click(b.x + b.width / 2 + dx, b.y + b.height / 2); }
+  let m = (await P(page)).measurements[0];
+  expect(m.aAt?.id && m.bAt?.id).toBeTruthy();
+  const wallId = m.aAt.id, len = (x: any) => Math.hypot(x.b[0] - x.a[0], x.b[2] - x.a[2]); // across the wall (height stays)
+  const before = { a: m.a, len: len(m) };
+  await page.evaluate((id) => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { const s = d.surfaces.find((x: any) => x.id === id); s.position[0] += 1; s.params.width *= 2; }); }, wallId);
+  await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len * 2, 3); // the dimension grew with the wall
+  m = (await P(page)).measurements[0];
+  expect(m.a[1]).toBeCloseTo(before.a[1], 4); // same height
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); // one undo puts back the wall and the dimension
+  await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len, 4);
+});

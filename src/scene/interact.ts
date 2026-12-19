@@ -6,7 +6,7 @@ import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import type { Actions } from '../actions';
-import type { Vec3 } from '../model/types';
+import type { MeasureAnchor, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, closestOnAxis } from './measure-math';
@@ -269,8 +269,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   let seatClick: { x: number; y: number } | null = null;
+  let rightDown: { x: number; y: number } | null = null;
   dom.addEventListener('pointerdown', (e) => {
     contextMenu.value = null; ring.value = null;
+    if (e.button === 2) rightDown = { x: e.clientX, y: e.clientY };
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     const v = vp.view.value;
     if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
@@ -318,14 +320,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });
 
-  dom.addEventListener('contextmenu', (e) => {
-    e.preventDefault();
+  // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
+  dom.addEventListener('contextmenu', (e) => e.preventDefault());
+  dom.addEventListener('pointerup', (e) => {
+    const r = rightDown;
+    if (e.button !== 2 || !r) return;
+    rightDown = null;
+    if (Math.hypot(e.clientX - r.x, e.clientY - r.y) <= 4) openRing(e);
+  });
+  function openRing(e: PointerEvent) {
     const id = pickId(e, true); // locked items too, so they can be unlocked here
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
     if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
     const h = surfaceHit(e);
     ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
-  });
+  }
 
   // ---- measure tool: two clicks. The cursor snaps to a vertex, an object edge or a projected image edge
   // (each can be switched off), and the second point can be held on the X, Y or Z line through the first. ----
@@ -363,7 +372,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const probe = vp.sync.probe(m.clone().addScaledVector(across, 0.01).addScaledVector(n, 0.05).toArray() as Vec3, n.clone().negate().toArray() as Vec3);
     return !probe || probe.distance > 0.1 || new THREE.Vector3(...probe.normal).dot(n) < 0.95;
   }
-  function measurePoint(e: { clientX: number; clientY: number }): { p: Vec3; kind: keyof typeof SNAP_COLOUR } | null {
+  function measurePoint(e: { clientX: number; clientY: number }): { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D } | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
     const a = measureStart.value;
     if (a && o.axis !== 'free') { // hold the second point on a line through the first
@@ -375,18 +384,18 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (h && pos && h.hit.face) {
       const vs = [h.hit.face.a, h.hit.face.b, h.hit.face.c].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh!.matrixWorld));
       const pt = (v: THREE.Vector3) => ({ world: v.toArray() as Vec3, screen: screenOf(v.toArray() as Vec3) });
-      if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12); if (v) return { p: v, kind: 'vertex' }; }
+      if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12); if (v) return { p: v, kind: 'vertex', o: mesh }; }
       if (o.edge) {
         const n = new THREE.Vector3(...h.normal);
         const segs = [[0, 1], [1, 2], [2, 0]].filter(([i, j]) => isRealEdge(h.hit, vs[i], vs[j], n)).map(([i, j]) => [pt(vs[i]), pt(vs[j])] as [ReturnType<typeof pt>, ReturnType<typeof pt>]);
-        const q = nearestOnSegments(segs, cursor, 10); if (q) return { p: q, kind: 'edge' };
+        const q = nearestOnSegments(segs, cursor, 10); if (q) return { p: q, kind: 'edge', o: mesh };
       }
     }
     if (o.bounds) {
       const q = nearestOnSegments(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
       if (q) return { p: q, kind: 'bounds' };
     }
-    return h ? { p: h.point, kind: 'surface' } : null;
+    return h ? { p: h.point, kind: 'surface', o: mesh } : null;
   }
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
     const m = e && tool.value === 'measure' ? measurePoint(e) : null;
@@ -402,10 +411,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   dom.addEventListener('pointermove', (e) => { if (tool.value === 'measure' && !e.buttons) showMeasureCursor(e); });
   effect(() => { if (tool.value !== 'measure') showMeasureCursor(null); });
 
+  let startAt: MeasureAnchor | undefined;
   function measureClick(e: PointerEvent) {
     const m = measurePoint(e);
     if (!m) return;
-    if (!measureStart.value) { measureStart.value = m.p; return; }
+    const at = m.o && vp.sync.anchorAt(m.o, m.p); // the end remembers the surface it is on, and follows it
+    if (!measureStart.value) { measureStart.value = m.p; startAt = at; return; }
     const a = measureStart.value;
     measureStart.value = null;
     showMeasureCursor(e);
@@ -414,7 +425,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const id = newId('msr'), fid = folder?.id ?? newId('anc');
     store.commit('Measure', (d) => {
       if (!folder) d.nodes.push({ id: fid, name: 'Measurements', type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true });
-      d.measurements.push({ id, a, b: m.p, parentId: fid });
+      d.measurements.push({ id, a, b: m.p, parentId: fid, ...(startAt && { aAt: startAt }), ...(at && { bAt: at }) });
     });
   }
 

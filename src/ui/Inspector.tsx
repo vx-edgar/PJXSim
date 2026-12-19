@@ -576,8 +576,8 @@ function MeasureFields({ m }: { m: Measurement }) {
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
       <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
-    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
-    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />
+    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; delete x.aAt; })} />
+    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; delete x.bAt; })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }

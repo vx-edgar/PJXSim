@@ -8,7 +8,7 @@ import { signal } from '@preact/signals';
 import { Library } from './Library';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
-import { sortedChildren, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
@@ -107,6 +107,7 @@ function SceneList() {
   const roots = inFolder ? kids(inFolder) : kids(undefined);
 
   // the rows as shown, flattened, for Shift ranges
+  const inSel = new Set(withContents(p, store.selection.value)); // a selected group lights up everything inside it
   const rows: { x: Posed; depth: number }[] = [];
   const walk = (x: Posed, depth: number) => {
     if (!keep(x)) return;
@@ -148,7 +149,7 @@ function SceneList() {
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
         onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
         {rows.map(({ x, depth }) => {
-          const on = store.selection.value.includes(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
+          const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
           const dz = drop?.id === x.id ? drop.where : null;
           return (
             <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}

@@ -2,8 +2,8 @@
 
 ## Mouse
 
-- **Left drag**: orbit around the point you look at.
-- **Right drag**: pan.
+- **Left drag**: pan.
+- **Right drag**: orbit around the point you look at. A right click without dragging opens the action ring.
 - **Wheel**: zoom towards the mouse.
 - **Double-click** an item in the Scene list, or press **F**, to frame the selection.
 
