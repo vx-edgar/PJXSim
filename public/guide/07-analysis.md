@@ -42,7 +42,9 @@ Where two images overlap, their light adds up: before blending, the overlap is a
 
 ![The same wall with Blend on: even brightness](img/07-blend-on.jpg)
 
-Blend changes **Brightness**, the hover readout (each projector's share and the total) and the surface stats. Coverage still hatches the blend zones and Overlap still counts the projectors. A shadow inside a blend shows as a dip, as it would on site, because the other image is already faded there. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
+Blend changes **Coverage**, where the projector colours and test patterns cross-fade across the overlap instead of the hatched band, **Brightness**, the hover readout (each projector's share and the total) and the surface stats. Overlap still counts the projectors.
+
+![Coverage with a grid test pattern and Blend on: the two grids cross-fade](img/07-blend-coverage.jpg) A shadow inside a blend shows as a dip, as it would on site, because the other image is already faded there. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
 
 ## Sharpness
 

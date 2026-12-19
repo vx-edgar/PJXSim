@@ -28,7 +28,7 @@ export function Legend() {
   if (s.mode === 'coverage') return (
     <div class="legend"><b>Coverage</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour</span>
-      <span class="key" data-help="legend.blend"><i class="striped" />blend</span><span class="key"><i class="shadowed" />shadow</span></div>
+      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span><span class="key"><i class="shadowed" />shadow</span></div>
   );
   if (s.mode === 'overlap') return (
     <div class="legend"><b>Overlap</b>
