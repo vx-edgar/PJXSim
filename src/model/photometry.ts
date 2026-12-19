@@ -6,6 +6,7 @@ import type { Projector, Vec3 } from './types';
 import { basis } from './projector';
 import { frustumAtUnit, projectPoint } from './frustum';
 import { sub, dot, length } from '../core/vec';
+import { throughPlate } from './fold';
 
 const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 
@@ -13,7 +14,7 @@ const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 function geometry(p: Projector, point: Vec3, normal: Vec3) {
   const f = frustumAtUnit(p);
   const hit = projectPoint(p, point, basis(p), f);
-  if (!hit) return null;
+  if (!hit || (p.fold && !throughPlate(p.fold, p.position, point))) return null;
   const toLens = sub(p.position, point);
   const r = length(toLens);
   const cosT = dot(normal, toLens) / r;

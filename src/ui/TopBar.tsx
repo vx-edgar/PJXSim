@@ -1,4 +1,5 @@
 import { app, overlay } from './app-parts';
+import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { AppLogo } from './icons';
@@ -9,7 +10,7 @@ import type { ComponentChildren } from 'preact';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
 
-const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome']];
+const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere']];
 
 export function TopBar() {
   const { store, actions } = app;
@@ -64,8 +65,8 @@ export function ActionBar() {
         <B icon={<IconComponent />} label="Component" title="Make the selection a component with linked instances" onClick={() => actions.makeComponent()} />
       </G>
       <G name="Copies">
-        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => actions.addEffector('line')} />
-        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => actions.addEffector('circle')} />
+        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />
+        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => openSpread('circle')} />
         <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
       </G>
     </nav>

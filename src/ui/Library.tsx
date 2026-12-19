@@ -17,7 +17,7 @@ import { parsePanasonicText } from '../importers/panasonic-pdf';
 import { applyPdf } from '../library/from-pdf';
 
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
-  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
+  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside'], ['sphere', 'Sphere', 'A ball, seen from outside']];
 const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls and a floor'], ['building', 'A block seen from outside']];
 
 function SurfaceList() {

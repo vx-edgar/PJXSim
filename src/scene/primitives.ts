@@ -1,5 +1,5 @@
 // Geometry for the simple surface kinds, in metres, in the surface's local frame.
-// Origin: walls / curved / column / box / dome sit on their base centre (y = 0 at the bottom); floor at y = 0.
+// Origin: walls / curved / column / box / dome / sphere sit on their base centre (y = 0 at the bottom); floor at y = 0.
 import * as THREE from 'three';
 import type { Surface } from '../model/types';
 
@@ -18,6 +18,7 @@ export function buildSurfaceGeometry(s: Surface): THREE.BufferGeometry {
     }
     case 'dome':
       return flipInward(new THREE.SphereGeometry(p.radius, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2));
+    case 'sphere': return new THREE.SphereGeometry(p.radius, 64, 32).translate(0, p.radius, 0); // a ball seen from outside, resting on its base
     default: return new THREE.BufferGeometry();
   }
 }

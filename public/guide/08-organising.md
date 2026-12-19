@@ -33,10 +33,19 @@ PJX Sim has several ways to keep a big project tidy and to repeat things without
 
 ## Live copies (effectors)
 
-Select one or more items, then press **Line**, **Circle** or **Symmetry** in the tool strip (or the same buttons in the inspector).
+Select one or more items, then press **Line**, **Circle** or **Symmetry** in the tool strip (or the same buttons in the inspector). Line and Circle first ask how the copies should **spread** (change it later under **Spread** in the inspector):
+
+- **From the original**: the original stays put and the copies go on from it, one way.
+- **Centre spread**: the copies balance on the original's line. With an **odd Count** the original stays in the middle and the copies go out to both sides (Count 5: two each side). With an **even Count** the middle falls between #2 and #3, so the original moves half a step to become #2 (Count 4 over 180°: −90°, −30° for the original, +30°, +90°). Going back to an odd Count or to From the original puts it back where it was.
+
+![The spread popup: the red dot is the original](img/08-spread.jpg)
+
 
 - **Line**: copies in a row. Set the **Count** (including the source) and the **Step between copies** in metres, in the array's own axes. Moving or turning the array moves the whole row.
-- **Circle**: copies around a **Centre**, over an **Angle**, or **Full circle** to spread them evenly round 360°.
+- **Circle**: copies around a **Centre**, over an **Angle**, or **Full circle** to spread them evenly round 360° (a full circle has no middle, so it never moves the original).
+
+![A circular array of 4 over 180°, centre spread: the original (with its beam) is #2](img/08-circle.jpg)
+- **Rotation** (Circle and Symmetry): turns the effector on X, Y and Z, so a ring can stand upright round a wall or tilt with a dome, and a mirror plane can sit at any angle. These fields turn the ring axis or mirror plane only; the sources stay where they are. The **R** handles turn the whole effector together with its sources.
 - **Symmetry**: a mirrored copy across a plane. **Choose the mirror plane…** picks it, and **Mirror across** X, Y or Z flips it. Projectors are placed mirrored, never flipped upside down, and imported models are turned to face the other way.
 
 ![A line array in the inspector](img/08-array.jpg)

@@ -14,6 +14,7 @@ Surfaces are what the light lands on: walls, floors, screens, domes, buildings a
 | **Column** | A round column | Radius, height |
 | **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
 | **Dome** | A half sphere, seen from inside | Radius |
+| **Sphere** | A full ball resting on the floor, seen from outside | Radius |
 
 ![The Surface menu](img/04-surface-menu.jpg)
 
@@ -45,7 +46,7 @@ Select a surface or a model to see it in the inspector.
 
 - **Name**: used in the Scene list, labels and the report.
 - **Position** and **Rotation**: where it is (metres, Z up) and how it is turned (degrees). **Put on floor** rests its bottom on the floor; **Centre** moves it to the middle of the floor.
-- **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, changing one size changes the others with it; untick it to stretch one axis. A curved screen also has its **Arc** in degrees, a column or dome its **Radius**.
+- **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, changing one size changes the others with it; untick it to stretch one axis. A curved screen also has its **Arc** in degrees, a column, dome or sphere its **Radius**.
 - **File units** and **Up axis in the file** (models only): the units and up direction the file was drawn in. Change them if the model came in at the wrong size or lying down. **Size reference** stands a person, box or car beside it.
 - **Content**: an image or video placed on the surface (see below).
 - **Anchor point**: the point it turns around (see *Moving, turning and measuring*).

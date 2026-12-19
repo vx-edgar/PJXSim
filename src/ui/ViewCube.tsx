@@ -3,8 +3,9 @@
 import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import { app } from './app-parts';
+import { resolveScene } from '../model/scene';
 import type { FlatView } from '../scene/viewport';
-import { IconExtents, IconFrame, IconMinus, IconPlus } from './icons';
+import { IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
 
 const FACES: [FlatView, string, string][] = [
   ['front', 'Front', 'translateZ(var(--h))'],
@@ -31,6 +32,8 @@ export function ViewCube() {
   }), []);
 
   const v = vp.view.value, none = !app.store.selection.value.length;
+  // every visible surface, projector and seat (live copies too), seen from the current angle
+  const fitAll = () => { const r = resolveScene(app.store.project.value); vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats].map((x) => x.id), true); };
   const zoom = (k: number) => { vp.orbit.dollyIn(k); vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
@@ -66,13 +69,14 @@ export function ViewCube() {
       </div>
       <div class="cube-modes">
         <button class={v === 'iso' ? 'on' : ''} aria-pressed={v === 'iso'} title="Isometric, no perspective" onClick={() => vp.setView('iso')}>ISO</button>
-        <button class={v === 'persp' ? 'on' : ''} aria-pressed={v === 'persp'} title="Back to the perspective view where you left it" onClick={() => vp.setView('persp')}>3D</button>
+        <button class={v === 'persp' ? 'on' : ''} aria-pressed={v === 'persp'} title="Perspective view, from the last ISO angle or where you left it" onClick={() => vp.setView('persp')}>3D</button>
       </div>
       <div class="cube-modes zoom">
         <button aria-label="Zoom out" onClick={() => zoom(1.25)}><IconMinus size={14} /></button>
         <button aria-label="Zoom in" onClick={() => zoom(0.8)}><IconPlus size={14} /></button>
         <button aria-label="Zoom extents" onClick={() => vp.frame()}><IconExtents size={14} /></button>
         <button aria-label="Frame selection" disabled={none} onClick={app.actions.frameSelection}><IconFrame size={14} /></button>
+        <button aria-label="Fit all" onClick={fitAll}><IconFitAll size={14} /></button>
       </div>
     </div>
   );

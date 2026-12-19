@@ -42,6 +42,11 @@ export interface LensFit {
   exit?: Vec3; // where the beam leaves a turned lens, in the body frame (model/hardware.ts)
 }
 export interface Hardware { body: BodyShape; lens?: LensShape; fit?: LensFit; }
+// A fold mirror in front of the lens (metres, radians; reflect 0–1). tilt turns the plate about the projector's right
+// axis (45° folds the beam up or down), turn about its up axis; distance is from the lens along its axis.
+export interface FoldMirror { on: boolean; distance: number; tilt: number; turn: number; width: number; height: number; reflect: number; }
+// The plate in world space: centre, normal facing the lens, and half-width / half-height vectors.
+export interface Plate { c: Vec3; n: Vec3; u: Vec3; v: Vec3; }
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
@@ -49,6 +54,8 @@ export interface Projector {
   body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
   hardware?: Hardware; // the real body and lens, copied from the library so a file stays self-contained
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
+  mirror?: FoldMirror;
+  fold?: Plate; // only on the folded copy analysis uses (model/fold.ts): light passes through this plate
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
@@ -56,7 +63,7 @@ export interface Projector {
   brand: string; model: string; lensName: string; // copied specs, so a file stays self-contained
   limits: LensLimits; ref: LensRef;
 }
-export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'floor' | 'model';
+export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model';
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 // The file itself lives once in project.assets (base64); several part-surfaces can point at it.
 export interface Asset { format: string; fileName: string; data: string; }
@@ -87,6 +94,7 @@ export interface Instance { id: string; name: string; componentId: string; posit
 export interface Effector {
   id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number;
   position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
+  spread?: 'start' | 'centre'; // line / circle: copies go on from the source (none), or balance on it (odd: source in the middle; even: it moves half a step to #n/2)
 }
 // A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
 // A measurement end tied to a surface: f is its place as a fraction of the surface's own box, so it follows moves, turns and resizes.

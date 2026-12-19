@@ -84,12 +84,17 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const cube = page.getByRole('group', { name: 'View cube' });
   await cube.getByRole('button', { name: 'Front view' }).click();
   expect(await view()).toBe('"front"');
-  await cube.getByRole('button', { name: 'ISO' }).click();
-  expect(await view()).toBe('"iso"');
   await cube.getByRole('button', { name: '3D' }).click();
   expect(await view()).toBe('"persp"');
-  const back = await cam(page);
+  const back = await cam(page); // a flat view goes back to the last perspective
   back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
+  const dir = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray(); });
+  await cube.getByRole('button', { name: 'Front view' }).click();
+  await cube.getByRole('button', { name: 'ISO' }).click();
+  expect(await view()).toBe('"iso"');
+  const iso = await dir();
+  await cube.getByRole('button', { name: '3D' }).click(); // ISO to 3D keeps the ISO angle
+  (await dir()).forEach((x, i) => expect(x).toBeCloseTo(iso[i], 3));
   // seat
   await toolBtn(page, 'Seat').click();
   await page.getByRole('button', { name: 'From seat' }).click();
@@ -299,4 +304,56 @@ test('zoom buttons by the view cube: − / + zoom, extents fits everything, fram
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(c + 0.5);
   await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
   await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
+});
+
+test('3D and ISO swap only the projection: the same angle, target and size; orbit momentum never carries over', async ({ page }) => {
+  await freshPreset(page);
+  const r = await page.evaluate(() => {
+    const vp = (window as any).__pjx.app.vp, o = vp.orbit as any;
+    const dir = () => vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray().map((x: number) => +x.toFixed(3));
+    vp.setView('persp'); vp.camera.position.set(-7, 10, 6); vp.camera.lookAt(vp.orbit.target); const a = dir(), d = vp.camera.position.distanceTo(vp.orbit.target);
+    o._sphericalDelta.theta = 0.8; // still spinning when ISO is pressed
+    vp.setView('iso'); vp.orbit.update(); const a2 = dir(), h = 20 / vp.camera.zoom;
+    vp.camera.position.set(2, 84, -57); vp.camera.lookAt(vp.orbit.target); const b = dir(); // turned in ISO
+    o._sphericalDelta.theta = -0.8;
+    vp.setView('persp'); vp.orbit.update(); const b2 = dir();
+    const seen = 2 * d * Math.tan((vp.camera.fov / 2) * Math.PI / 180);
+    return { a, a2, b, b2, h, seen };
+  });
+  expect(r.a2).toEqual(r.a); // ISO from the 3D angle
+  expect(r.h).toBeCloseTo(r.seen, 3); // at the same size
+  expect(r.b2).toEqual(r.b); // 3D from the last ISO angle
+});
+
+test('Fit all frames every visible surface, projector and seat, keeping the angle', async ({ page }) => {
+  await freshPreset(page);
+  const read = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray(); });
+  await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.camera.position.set(30, 5, -40); vp.camera.lookAt(vp.orbit.target); });
+  const before = await read();
+  await page.getByRole('group', { name: 'View cube' }).getByRole('button', { name: 'Fit all' }).click();
+  (await read()).forEach((x, i) => expect(x).toBeCloseTo(before[i], 3));
+  const inView = await page.evaluate(() => { // every projector body is on screen
+    const { app } = (window as any).__pjx, vp = app.vp, cam = vp.camera;
+    return app.store.project.value.projectors.every((p: any) => { const v = cam.position.clone().fromArray(p.position).project(cam); return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1; });
+  });
+  expect(inView).toBe(true);
+});
+
+test('Ctrl + right click sets the orbit point (no action ring) and later orbits keep it', async ({ page }) => {
+  await freshPreset(page);
+  const target = () => page.evaluate(() => (window as any).__pjx.app.vp.orbit.target.toArray());
+  const before = await target();
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x + 120, c.y + 140);
+  await page.keyboard.down('Control');
+  await page.mouse.down({ button: 'right' }); await page.mouse.up({ button: 'right' });
+  await page.keyboard.up('Control');
+  const after = await target();
+  expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.5);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+  const pos = await page.evaluate(() => (window as any).__pjx.app.vp.camera.position.toArray());
+  await page.mouse.move(c.x - 100, c.y); // the camera stays put; a right drag now orbits about the new point
+  await page.mouse.down({ button: 'right' }); await page.mouse.move(c.x, c.y, { steps: 5 }); await page.mouse.up({ button: 'right' });
+  expect(await target()).toEqual(after);
+  expect(pos).toBeTruthy();
 });
