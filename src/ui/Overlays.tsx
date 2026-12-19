@@ -124,7 +124,7 @@ export function ToolBar() {
       </div>
       <div class="seg" role="group" aria-label="Blend">
         <button aria-label="Simulate blend" class={store.project.value.settings.blend ? 'on' : ''} aria-pressed={!!store.project.value.settings.blend} title="Simulate edge blending: overlapping images fade into each other, so the overlap is no brighter"
-          onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} />Blend</button>
+          onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
       </div>
       <ClearanceButton />
       {tool.value === 'measure' && <MeasureOptions />}
