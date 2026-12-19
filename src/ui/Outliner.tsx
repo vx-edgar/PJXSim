@@ -8,6 +8,7 @@ import { signal } from '@preact/signals';
 import { Library } from './Library';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
+import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
@@ -161,6 +162,7 @@ function SceneList() {
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
               <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
+                {clearance.value?.issues.some((i) => i.id === x.id) && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
               {extra(x)}
               <LayerDot x={x} />

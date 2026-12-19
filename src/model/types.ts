@@ -42,8 +42,11 @@ export interface LensFit {
   exit?: Vec3; // where the beam leaves a turned lens, in the body frame (model/hardware.ts)
 }
 export interface Hardware { body: BodyShape; lens?: LensShape; fit?: LensFit; }
+// Free space the maker asks for around the case (metres from each face; front = lens side, left / right seen from
+// behind looking along the beam, top = away from the feet). Missing side = not published.
+export interface Clearance { front?: number; back?: number; left?: number; right?: number; top?: number; bottom?: number; source?: string; note?: string; unverified?: string[]; }
 // A fold mirror in front of the lens (metres, radians; reflect 0–1). tilt turns the plate about the projector's right
-// axis (45° folds the beam up or down), turn about its up axis; distance is from the lens along its axis.
+// axis (45° folds the beam 90°), turn about the lens axis; distance is from the lens along its axis.
 export interface FoldMirror { on: boolean; distance: number; tilt: number; turn: number; width: number; height: number; reflect: number; }
 // The plate in world space: centre, normal facing the lens, and half-width / half-height vectors.
 export interface Plate { c: Vec3; n: Vec3; u: Vec3; v: Vec3; }
@@ -55,6 +58,7 @@ export interface Projector {
   hardware?: Hardware; // the real body and lens, copied from the library so a file stays self-contained
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   mirror?: FoldMirror;
+  clearance?: Clearance; // copied from the library with the model
   fold?: Plate; // only on the folded copy analysis uses (model/fold.ts): light passes through this plate
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;

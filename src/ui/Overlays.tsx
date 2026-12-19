@@ -1,3 +1,4 @@
+import { ClearanceButton } from './Clearance';
 import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
@@ -100,6 +101,7 @@ function MeasureOptions() {
   </>;
 }
 
+
 export function ToolBar() {
   const { store, refreshHandles } = app;
   const snap = store.project.value.settings.snap;
@@ -119,6 +121,7 @@ export function ToolBar() {
         <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
+      <ClearanceButton />
       {tool.value === 'measure' && <MeasureOptions />}
       {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}

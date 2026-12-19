@@ -1,4 +1,4 @@
-import type { BodyShape, LensShape, LensFit } from '../model/types';
+import type { BodyShape, LensShape, LensFit, Clearance } from '../model/types';
 export interface LensSpec {
   id: string; name: string; throwMin: number; throwMax: number;
   shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; // % of image width / height
@@ -21,4 +21,5 @@ export interface ProjectorModel {
   lenses: LensSpec[]; source: string; custom?: boolean;
   body?: BodyShape; // the real case, from the data sheet drawing or the maker's 3D CAD
   info?: BodyInfo;
+  clearance?: Clearance; // free space around the case, from the spec sheet
 }

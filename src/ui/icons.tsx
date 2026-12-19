@@ -39,6 +39,8 @@ export const IconExtents = I('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 
 export const IconMinus = I('M3 8h10');
 export const IconFitAll = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M5 6h2v2H5zM9 8h2v2H9zM6 10h2v2H6z');
 export const IconFrame = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3');
+// Clearance: a case with the space it needs drawn round it.
+export const IconClearance = I('M6 6h4v4H6zM2 4V2h2M7 2h2M12 2h2v2M14 7v2M14 12v2h-2M9 14H7M4 14H2v-2M2 9V7');
 // Projector: a body with a beam opening out of the lens. The beam takes the projector's colour.
 export function Beam({ color }: { color: string }) {
   return (

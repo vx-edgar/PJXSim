@@ -379,7 +379,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 /* narrower still: tools as icons (names in the tooltips), and bars wrap rather than hide anything */
 @media (max-width: 1320px) { .act > span { display: none; } }
 .centre { container-type: inline-size; }
-@container (max-width: 860px) { .toolbar .tname { display: none; } }
+@container (max-width: 980px) { .toolbar .tname { display: none; } }
 @container (max-width: 780px) { .viewbar, .viewbar .seg, .toolbar { flex-wrap: wrap; } }
 @media (min-width: 1700px) { .viewbar .short { display: none; } }
 
@@ -437,3 +437,9 @@ body.home-window { overflow: hidden; }
 
 .pdf-read { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; }
 .pdf-read .btn { flex: none; white-space: nowrap; }
+.clearance-panel { position: absolute; left: 12px; bottom: 12px; max-width: 360px; max-height: 45%; overflow: auto; padding: 8px 10px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: var(--r-m); backdrop-filter: blur(6px); z-index: 4; }
+.clearance-panel .clearance-head { display: flex; justify-content: space-between; align-items: center; }
+.clearance-panel ul { list-style: none; margin: 6px 0; padding: 0; }
+.clearance-panel li button.link { background: none; border: 0; color: inherit; text-align: left; padding: 3px 0; cursor: pointer; font: inherit; }
+.clearance-panel li button.link:hover { text-decoration: underline; }
+.toolbar button .badge { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff3030; color: #fff; font-size: 11px; }

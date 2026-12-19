@@ -96,6 +96,19 @@ The plate is drawn light blue in front of the lens. It turns **red** when part o
 
 Everything after the mirror follows the bounced beam: the beam lines, the image outline, shadows, all analysis modes, the throw distance (lens → mirror → surface), the report and the CSV. Brightness drops by the reflectivity (a planning estimate). The image comes off the mirror reversed, so set the projector to its rear or mirror mode on site.
 
+## Clearance check
+
+Projectors need free space round the case for air intake and exhaust. Each library model carries the minimum from its spec sheet (left, right, back and top for the Panasonic models; the sheets give none for the lens side). Click **Clearance** in the bottom tool bar to check every projector:
+
+![Two projectors side by side, too close: red outlines and the warning list](img/05-clearance.jpg)
+
+- Each case gets an outline of the space it needs: **green** when clear, **red** when a surface or another projector is too close, with the blocked side filled red.
+- The list over the view gives each warning: the projector, the side, the free space found and the minimum. Click a line to select the projector.
+- Projectors with a warning get a **⚠** in the scene list, and the Clearance button shows how many there are.
+- Projectors without clearance data (custom models, or a model whose sheet gives none) are listed as such, not guessed.
+
+The check runs again after every edit while Clearance is on. Left and right are as seen from behind the projector, looking along the beam. Some figures are read from the sheet's drawing and marked not verified in the library; check the maker's sheet for the final word.
+
 ## Test patterns
 
 Each projector can show a test pattern. Patterns show in **Coverage** mode, cut by shadows, exactly where the light lands.

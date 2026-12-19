@@ -54,6 +54,8 @@ Clicking only selects; things move only with the handles, so nothing shifts by a
 
 **World** handles follow the world axes; **Object** handles follow the item's own axes, which is easier for a turned projector.
 
+**Clearance** checks the free space round every projector against its spec sheet (see *Projectors and lenses › Clearance check*).
+
 ## Exact values
 
 - While dragging a handle, a label by the cursor shows the distance or angle. Type a number and press **Enter** to move or turn by exactly that much, in the direction you dragged (like SketchUp).
