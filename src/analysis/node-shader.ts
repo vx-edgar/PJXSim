@@ -17,7 +17,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
-    dim: uniform(1), steps: uniform(8, 'int'),
+    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'),
   };
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
   const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
@@ -39,6 +39,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
     const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), cover = float(0).toVar();
+    const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
 
     Loop({ start: int(0), end: u.count, type: 'int', condition: '<' }, ({ i }: { i: any }) => {
       const a = px(0, i), f = px(3, i);
@@ -61,6 +62,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       If(cosT.lessThanEqual(0).or(dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0)), () => { Continue(); }); // you see the side the lens doesn't
       const fade = smoothstep(0.06, 0.3, dot(n, d.negate().div(dist))); // smooth fade where a curved surface turns away (as shader.ts)
       const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
+      const w = max(1e-6, min(uv.x, uv.x.oneMinus()).mul(min(uv.y, uv.y.oneMinus())));
+      wSum.addAssign(w);
       const s = shadowTex.sample(uv).depth(i).r.toVar();
       const occluder = select(s.greaterThan(0), float(1).div(s).sub(1), float(1e9));
       const bias = float(0.02).add(dist.mul(0.004).div(max(cosT, 0.15)));
@@ -68,23 +71,29 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const c = px(5, i), t = px(6, i);
       count.addAssign(1);
       cover.assign(max(cover, fade));
-      colorSum.addAssign(c.rgb);
+      colorSum.addAssign(c.rgb); colorW.addAssign(c.rgb.mul(w)); wLit.addAssign(w);
+      const pv = vec3(0).toVar();
       If(t.x.greaterThan(1.5), () => { // the surface's own content (black if none), under this projector's border / ID / logo
         patterns.addAssign(1);
         const ov = patternTex.sample(uv).depth(int(t.z)).toVar();
-        patternSum.addAssign(mix(content ? content.sample(meshUv()).rgb : vec3(0), ov.rgb, ov.a));
+        pv.assign(mix(content ? content.sample(meshUv()).rgb : vec3(0), ov.rgb, ov.a));
       })
-        .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); patternSum.addAssign(patternTex.sample(uv).depth(int(t.z)).rgb); });
+        .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(uv).depth(int(t.z)).rgb); });
+      patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
-      lux.addAssign(a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA));
+      const l = a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA);
+      lux.addAssign(l); luxW.addAssign(w.mul(l));
       pix.assign(min(pix, sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000)));
     });
+    const blended = u.blend.equal(1).and(wSum.greaterThan(0));
+    If(blended, () => { lux.assign(luxW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
 
     const col = base.toVar();
     const stripe = step(0.5, fract(positionWorld.x.add(positionWorld.y).add(positionWorld.z).mul(6)));
     If(u.mode.equal(0), () => {
       If(count.equal(1), () => { col.assign(mix(base, colorSum, 0.7)); })
+        .ElseIf(count.greaterThan(1).and(blended), () => { col.assign(mix(base, colorW.div(wLit), 0.7)); })
         .ElseIf(count.greaterThan(1), () => { col.assign(mix(colorSum.div(float(count)), vec3(1), stripe.mul(0.25).add(0.25))); })
         .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.3), vec3(0.7, 0.06, 0.08), stripe.mul(0.85))); }); // dark grey with red stripes
     }).ElseIf(u.mode.equal(1), () => {
@@ -127,6 +136,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.range.value.set(range[0], range[1]);
   u.efficiency.value = s.efficiency;
   u.steps.value = s.steps ?? 8;
+  u.blend.value = s.blend ? 1 : 0;
   a.shadowTex.value = shadow;
   if (patterns) a.patternTex.value = patterns.texture;
   u.hasEye.value = eye ? 1 : 0;
