@@ -1,0 +1,426 @@
+// Every user action in one place, shared by toolbar, keys, context menu, library and sprinkles.
+import { aimCentreAt } from './model/frustum';
+import * as THREE from 'three';
+import { signal } from '@preact/signals';
+import type { Store } from './store/store';
+import type { Viewport } from './scene/viewport';
+import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
+import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
+import { collectClip, pasteClip, type Clip } from './model/clipboard';
+import type { ProjectorModel } from './library/types';
+import { createSurface, createSeat, activeProjectors } from './model/project';
+import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
+import { parseProject, serializeProject } from './model/file';
+import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
+import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
+import { newId } from './core/ids';
+import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
+import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
+
+export const toasts = signal<{ id: number; text: string }[]>([]);
+let toastId = 0;
+// ms 0 keeps the toast until the returned function is called.
+export function toast(text: string, ms = 4000) {
+  const id = toastId++;
+  toasts.value = [...toasts.value, { id, text }];
+  const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
+  if (ms > 0) setTimeout(close, ms);
+  return close;
+}
+
+const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
+
+let clipboard: Clip | null = null;
+
+// Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
+export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
+
+export async function download(name: string, text: string, type = 'application/json') {
+  if (isDesktop) {
+    const [{ save }, { writeTextFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const ext = name.slice(name.lastIndexOf('.') + 1);
+    const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (path) await writeTextFile(path, text).catch((e) => toast(`Could not save: ${e}`));
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
+  // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
+  if (isDesktop) {
+    const [{ open }, { readFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const extensions = accept.split(',').flatMap((a) => a.trim() === 'image/*' ? IMAGE_EXTS : a.trim().startsWith('.') ? [a.trim().slice(1)] : []);
+    const picked = await open({ multiple, filters: extensions.length ? [{ name: 'Files', extensions }] : undefined });
+    const paths = picked == null ? [] : Array.isArray(picked) ? picked : [picked];
+    return Promise.all(paths.map(async (path) => {
+      const name = path.split(/[\\/]/).pop()!, ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+      const type = IMAGE_EXTS.includes(ext) ? `image/${ext === 'jpg' ? 'jpeg' : ext === 'svg' ? 'svg+xml' : ext}` : '';
+      return new File([await readFile(path)], name, { type });
+    }));
+  }
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = accept; input.multiple = multiple;
+    input.onchange = () => resolve([...(input.files ?? [])]);
+    input.click();
+  });
+}
+
+// The model just imported, waiting for its units to be confirmed against the size references.
+export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
+const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
+export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
+export const OPEN_ACCEPT = '.json,.pjx';
+
+export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
+  const commit = store.commit;
+  const sel = () => store.selection.value;
+  const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
+
+  // A point a few metres in front of the current view, on the floor plane height of the orbit target.
+  function inFront(distance = 6): { at: Vec3; target: Vec3 } {
+    const t = vp.orbit.target.clone();
+    const toCam = vp.camera.position.clone().sub(t).setY(0);
+    if (toCam.lengthSq() < 1e-6) toCam.set(0, 0, 1);
+    toCam.normalize().multiplyScalar(distance);
+    return { at: [t.x + toCam.x, Math.max(t.y, 1) + 0.6, t.z + toCam.z], target: [t.x, t.y, t.z] };
+  }
+
+  let lastDuplicate: Vec3 = [1, 0, 0];
+  // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
+  // members to their own parent.
+  function deleteIds(chosen: string[], withGroupContents: boolean) {
+    const ids = new Set(chosen);
+    if (!ids.size) return toast('Select something to delete');
+    if (withGroupContents) {
+      const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
+      const inside = new Set(p.nodes.filter((n) => ids.has(n.id) && n.type === 'group').map((n) => n.id));
+      for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
+    }
+    commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+      d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
+      d.projectors = d.projectors.filter((x) => !ids.has(x.id));
+      d.seats = d.seats.filter((x) => !ids.has(x.id));
+      d.measurements = d.measurements.filter((x) => !ids.has(x.id));
+      // removed nodes hand their members to their own parent; effectors lose deleted sources
+      for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
+      // a deleted master takes its instances with it (undo brings both back)
+      const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
+      d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
+      d.nodes = d.nodes.filter((x) => !ids.has(x.id));
+      d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
+      const used = new Set([...d.surfaces.map((s) => s.model?.assetId), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
+      for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
+      if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
+    });
+    select([]);
+  }
+
+  const actions = {
+    saveNow, // finish any pending autosave (before an update restarts the app)
+    select,
+    addSurface(kind: SurfaceKind) {
+      const s = createSurface(kind);
+      s.position = [0, 0, 0]; // new elements always start at the origin
+      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
+      select([s.id]);
+    },
+    // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
+    addPresetSurfaces(kind: PresetKind) {
+      const ss = buildPreset(kind, PRESET_DIMS[kind]);
+      const n: SceneNode = { id: newId('anc'), name: PRESET_NAMES[kind], type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+      for (const x of ss) { x.parentId = n.id; x.layerId = undefined; }
+      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); });
+      select([n.id]);
+    },
+    addProjector(model?: ProjectorModel, lensId?: string) {
+      const p0 = store.project.value;
+      const n = p0.projectors.length;
+      let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
+      if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
+      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); });
+      select([prj.id]);
+      return prj;
+    },
+    addSeat() {
+      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` });
+      commit('Add seat', (d) => { d.seats.push(s); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
+      select([s.id]);
+    },
+    deleteSelection() { deleteIds(sel(), true); },
+    ungroup() {
+      const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
+      if (!groups.length) return toast('Select a group or anchor to ungroup');
+      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
+      deleteIds(groups.map((g) => g.id), false);
+      select(members);
+    },
+    // Duplicate, offset 1 m along an axis (the last one used, +X at first).
+    duplicateSelection(offset?: Vec3) {
+      if (!sel().length) return;
+      if (offset) lastDuplicate = offset;
+      const clip = collectClip(store.project.value, sel());
+      let fresh: string[] = [];
+      commit('Duplicate', (d) => { fresh = pasteClip(d, clip, lastDuplicate); });
+      select(fresh);
+    },
+    copySelection() {
+      if (!sel().length) return toast('Select something to copy');
+      clipboard = collectClip(store.project.value, sel());
+      toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
+    },
+    cutSelection() {
+      if (!sel().length) return toast('Select something to cut');
+      clipboard = collectClip(store.project.value, sel());
+      actions.deleteSelection();
+    },
+    paste() {
+      if (!clipboard) return toast('Nothing copied yet');
+      const clip = clipboard;
+      let fresh: string[] = [];
+      commit('Paste', (d) => { fresh = pasteClip(d, clip, [0.5, 0, 0.5]); });
+      select(fresh);
+    },
+    // On / off: a switched-off projector gives no light; a switched-off surface, node or effector disappears.
+    toggleEnabled(ids = sel()) {
+      if (!ids.length) return;
+      const p = store.project.value, first = findPosed(p, ids[0]);
+      const on = first ? !('visible' in first && first.visible === false) : true;
+      commit(on ? 'Switch off' : 'Switch on', (d) => {
+        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
+      });
+    },
+    // Lock: not clickable or movable in the view. ids empty = every top-level item on the stage.
+    setLocked(on: boolean, ids = sel()) {
+      commit(on ? 'Lock' : 'Unlock', (d) => {
+        for (const x of allItems(d)) if (ids.length ? ids.includes(x.id) : !x.parentId) { if (on) x.locked = true; else delete x.locked; }
+        if (!ids.length && !on) for (const x of allItems(d)) delete x.locked; // Unlock all: nothing stays locked
+      });
+      if (on) select(store.selection.value.filter((id) => !isLocked(store.project.value, id)));
+    },
+    // ---- display layers (Layers tab) ----
+    addViewLayer() {
+      const id = newId('vl');
+      commit('Add layer', (d) => { const n = (d.viewLayers ??= []).length; d.viewLayers.push({ id, name: `Layer ${n + 1}`, color: PALETTE[(n + 3) % PALETTE.length], visible: true, locked: false }); });
+      return id;
+    },
+    editViewLayer(id: string, patch: Partial<Omit<ViewLayer, 'id'>>) {
+      commit(patch.name != null ? 'Rename layer' : patch.visible != null ? (patch.visible ? 'Show layer' : 'Hide layer') : patch.locked != null ? (patch.locked ? 'Lock layer' : 'Unlock layer') : 'Layer colour',
+        (d) => { const l = d.viewLayers?.find((x) => x.id === id); if (l) Object.assign(l, patch); });
+    },
+    deleteViewLayer(id: string) { // its elements go back to Default
+      commit('Delete layer', (d) => { d.viewLayers = d.viewLayers?.filter((x) => x.id !== id); for (const x of everyPosed(d)) if (x.viewLayerId === id) delete x.viewLayerId; });
+    },
+    setViewLayerOf(ids: string[], layerId: string | undefined) {
+      commit('Assign layer', (d) => { for (const x of everyPosed(d)) if (ids.includes(x.id)) { if (layerId) x.viewLayerId = layerId; else delete x.viewLayerId; } });
+    },
+    setLayerOf(ids: string[], layerId: string | undefined) {
+      commit('Move to layer', (d) => {
+        for (const x of d.surfaces) if (ids.includes(x.id)) x.layerId = layerId;
+        for (const x of d.projectors) if (ids.includes(x.id)) x.layerId = layerId ?? '';
+        for (const x of d.instances) if (ids.includes(x.id)) x.layerId = layerId;
+      });
+    },
+    // Hang elements from a node (or from nothing). World positions stay as they are.
+    setParent(ids: string[], parentId: string | undefined) {
+      const p = store.project.value;
+      if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A node can't go inside itself");
+      commit(parentId ? 'Attach' : 'Detach', (d) => {
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (ids.includes(x.id)) x.parentId = parentId;
+      });
+    },
+    // Scene list drag and drop: put ids just before / after another row, or into a folder, and renumber that folder.
+    moveInList(ids: string[], targetId: string, where: 'before' | 'after' | 'into') {
+      const p = store.project.value, target = findPosed(p, targetId);
+      if (!target || ids.includes(targetId)) return;
+      const parentId = where === 'into' ? targetId : target.parentId;
+      if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A folder can't go inside itself");
+      const rest = sortedChildren(p, parentId).filter((x) => !ids.includes(x.id)).map((x) => x.id);
+      const at = where === 'into' ? rest.length : rest.indexOf(targetId) + (where === 'after' ? 1 : 0);
+      const seq = [...rest.slice(0, at), ...ids, ...rest.slice(at)];
+      commit(where === 'into' ? 'Move into folder' : 'Reorder', (d) => {
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) {
+          if (ids.includes(x.id)) x.parentId = parentId;
+          const i = seq.indexOf(x.id);
+          if (i >= 0) x.order = i;
+        }
+      });
+    },
+    // A new anchor or group. With take = false it starts empty, at the view's centre (a blank anchor).
+    addNode(type: SceneNode['type'], take = true) {
+      const p = store.project.value, ids = take ? sel().filter((id) => findPosed(p, id)) : [];
+      const items = ids.map((id) => findPosed(p, id)!);
+      const at = items.map((x) => pivotWorld(x));
+      const c: Vec3 = items.length ? [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3 : [0, 0, 0];
+      const parents = new Set(items.map((x) => x.parentId));
+      const n: SceneNode = { id: newId(type === 'group' ? 'grp' : 'anc'), name: `${type === 'group' ? 'Group' : 'Anchor'} ${p.nodes.filter((x) => x.type === type).length + 1}`,
+        type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : undefined };
+      if (type === 'group' && !items.length) return toast('Select the elements to group first');
+      commit(type === 'group' ? 'Group' : 'Add anchor', (d) => {
+        d.nodes.push(n);
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
+      });
+      select([n.id]);
+    },
+    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
+      const p = store.project.value;
+      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
+      if (!src.length) return toast('Select the elements or anchors to repeat first');
+      const at = src.map((x) => pivotWorld(x));
+      const c = [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3;
+      const label = { line: 'Line array', circle: 'Circular array', mirror: 'Symmetry' }[effect];
+      const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
+        position: effect === 'line' ? c : [0, 0, 0], // a ring turns about the origin and symmetry mirrors across it, until moved
+        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
+      const parents = new Set(src.map((x) => x.parentId));
+      e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      select([e.id]);
+    },
+    // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
+    makeComponent() {
+      const p = store.project.value, s = sel();
+      const node = s.length === 1 ? p.nodes.find((n) => n.id === s[0]) : undefined;
+      if (!node) actions.addNode('group');
+      const id = node?.id ?? sel()[0];
+      if (!id || !store.project.value.nodes.some((n) => n.id === id)) return;
+      commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
+      select([id]);
+    },
+    addInstance(componentId: string) {
+      const p = store.project.value, c = p.nodes.find((n) => n.id === componentId);
+      if (!c) return;
+      const n = p.instances.filter((x) => x.componentId === componentId).length + 1;
+      const inst: Instance = { id: newId('ins'), name: `${c.name} ${n}`, componentId, position: [c.position[0] + 2 * n, c.position[1], c.position[2]], rotation: [...c.rotation], visible: true, pivot: c.pivot };
+      commit('Place instance', (d) => { d.instances.push(inst); });
+      select([inst.id]);
+    },
+    // Unlink from the master: each selected instance becomes a plain group of real elements.
+    unlinkInstances(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => p.instances.some((x) => x.id === id));
+      if (!which.length) return toast('Select one or more instances to unlink');
+      const out: string[] = [];
+      commit(which.length === 1 ? 'Unlink instance' : `Unlink ${which.length} instances`, (d) => { for (const id of which) { const g = detachInstance(d, id, newId); if (g) out.push(g); } });
+      select(out);
+    },
+    makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
+    // Camera presets for the report: the current view and analysis, by name.
+    saveView(name?: string) {
+      const v = vp.currentView();
+      if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
+      const p = store.project.value;
+      const sv = { ...v, id: newId('view'), name: name?.trim() || `View ${p.views.length + 1}`, mode: p.settings.mode };
+      commit('Save view', (d) => { d.views.push(sv); });
+      toast(`Saved “${sv.name}”`, 1500);
+    },
+    goToView(id: string) {
+      const v = store.project.value.views.find((x) => x.id === id);
+      if (!v) return;
+      vp.applyView(v);
+      commit('Analysis mode', (d) => { d.settings.mode = v.mode; }, { merge: 'mode' });
+    },
+    deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); }); },
+    bake(id: string) {
+      let g: string | null = null;
+      commit('Bake', (d) => { g = bakeEffector(d, id, newId); });
+      if (g) select([g]);
+    },
+        // Aim one projector's image centre at a point; a locked aim moves its lock point instead.
+    aimPointTo(id: string, point: Vec3, merge?: string) {
+      commit('Aim', (d) => { const x = d.projectors.find((y) => y.id === id); if (!x) return; if (x.aimLock) x.aimLock = point; else Object.assign(x, aimCentreAt(x, point)); }, merge ? { merge } : undefined);
+    },
+    aimSelectedAt(point: Vec3) {
+      const ids = new Set(sel());
+      const targets = store.project.value.projectors.filter((p) => ids.has(p.id));
+      if (!targets.length) return toast('Select a projector first');
+      commit('Aim projector', (d) => { for (const p of d.projectors) if (ids.has(p.id)) Object.assign(p, aimAt(p, point)); });
+    },
+    hideSelection() {
+      const ids = new Set(sel());
+      commit('Hide', (d) => { for (const s of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors]) if (ids.has(s.id)) s.visible = false; });
+    },
+    frameSelection: () => vp.frame(sel()),
+
+    // Mapping Matter / disguise projector table: new names go into a group named after the file, a name already in the project is updated.
+    importProjectorTable(fileName: string, text: string) {
+      if (!isProjectorTable(text)) return toast(`${fileName} is not a projector table (needs Lens_X/Y/Z and a throw ratio column)`, 8000);
+      const { projectors, skipped } = parseProjectorTable(text);
+      if (!projectors.length) return toast(`No projectors in ${fileName}${skipped[0] ? `: line ${skipped[0].line}, ${skipped[0].reason}` : ''}`, 8000);
+      const p0 = store.project.value, byName = new Map(p0.projectors.map((x) => [x.name, x.id]));
+      const group: SceneNode = { id: newId('grp'), name: fileName.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+      const ids: string[] = [];
+      let added = 0;
+      commit(`Import ${fileName}`, (d) => {
+        for (const t of projectors) {
+          const old = d.projectors.find((x) => x.id === byName.get(t.name));
+          const limits = (L: Projector['limits']) => ({ ...L, throwMin: Math.min(L.throwMin, t.throwRatio), throwMax: Math.max(L.throwMax, t.throwRatio),
+            shiftHMin: Math.min(L.shiftHMin, t.shiftH), shiftHMax: Math.max(L.shiftHMax, t.shiftH), shiftVMin: Math.min(L.shiftVMin, t.shiftV), shiftVMax: Math.max(L.shiftVMax, t.shiftV) });
+          if (old) { Object.assign(old, t, { limits: limits(old.limits) }); ids.push(old.id); continue; }
+          const n = d.projectors.length;
+          const prj = createProjector({ layerId: d.activeLayerId, color: PALETTE[n % PALETTE.length], parentId: group.id, ...t });
+          prj.limits = limits(prj.limits);
+          d.projectors.push(prj); ids.push(prj.id); added++;
+        }
+        if (added) d.nodes.push(group);
+      });
+      select(added ? [group.id] : ids);
+      vp.frame(ids);
+      const updated = projectors.length - added;
+      toast(`${added} projector${added === 1 ? '' : 's'} added${updated ? `, ${updated} updated` : ''}${skipped.length ? `, ${skipped.length} line${skipped.length === 1 ? '' : 's'} skipped (line ${skipped[0].line}: ${skipped[0].reason})` : ''}`, 8000);
+    },
+    async importFiles(files: File[]) {
+      for (const file of files) {
+        const ext = extensionOf(file.name);
+        if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
+        if (ext === '.csv' || ext === '.txt') { actions.importProjectorTable(file.name, await file.text()); continue; }
+        const mb = file.size / 1e6;
+        const busy = toast(`Importing ${file.name}${mb > 100 ? ` (${mb.toFixed(0)} MB: this can take a while and use a lot of memory)` : ''}…`, 0);
+        try {
+          await saveNow(); // a crash on a huge file must not lose the last edits
+          await new Promise((r) => setTimeout(r, 30)); // let the toast paint before parsing blocks the page
+          const m = await loadModelFile(file);
+          const holder = new THREE.Group();
+          holder.scale.setScalar(unitScale(m.surfaceModel.units));
+          holder.rotation.set(...upAxisRotation(m.surfaceModel.upAxis));
+          holder.add(m.object);
+          holder.updateMatrixWorld(true);
+          const position = placementOffset(new THREE.Box3().setFromObject(holder), 'floor');
+          const assetId = newId('asset');
+          const parts = m.parts.length > 1 && m.parts.length <= 200 ? m.parts : [undefined];
+          // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
+          const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
+          const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
+          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); });
+          select([group.id]);
+          await vp.sync.whenLoaded();
+          vp.scaleRef.value = 'all'; // a person, box and car beside it show if the units are right
+          vp.frame(surfaces.map((s) => s.id));
+          importCheck.value = { assetId, fileName: file.name, ids: surfaces.map((s) => s.id), groupId: group.id };
+        } catch (err) { toast((err as Error).message, 8000); }
+        finally { busy(); }
+      }
+    },
+    async openProjectFile(file: File) {
+      try {
+        store.load(parseProject(await file.text()));
+        vp.sync.whenLoaded().then(() => vp.frame());
+        toast(`Opened ${file.name}`);
+      } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
+    },
+    saveProjectFile() {
+      const p = store.project.value;
+      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx.json`, serializeProject(p));
+    },
+    setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
+    activeProjectors: () => activeProjectors(store.project.value),
+    allItems: () => allItems(store.project.value),
+  };
+  return actions;
+}
+
+export type Actions = ReturnType<typeof createActions>;

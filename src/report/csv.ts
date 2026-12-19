@@ -1,0 +1,32 @@
+// Equipment list as CSV: one row per projector of a layer, then quantities per model and lens.
+import type { Project, Projector } from '../model/types';
+import type { ProjectorFacts } from './facts';
+import { toDeg } from '../core/vec';
+import { toUp } from '../core/axes';
+import { resolveScene } from '../model/scene';
+
+const cell = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const row = (vals: (string | number)[]) => vals.map(cell).join(',');
+
+// facts: optional per-projector measurements (throw distance, image size, pixel size, lux estimate at the image centre).
+export function equipmentCsv(project: Project, layerId: string, facts?: (p: Projector) => ProjectorFacts): string {
+  const layer = project.layers.find((l) => l.id === layerId)?.name ?? '';
+  const list = resolveScene({ ...project, activeLayerId: layerId }).projectors; // switched-on, copies included
+  const parent = (id?: string) => (id ? project.nodes.find((n) => n.id === id)?.name ?? '' : '');
+  const f = (v: number | null | undefined, d: number) => (v == null || !Number.isFinite(v) ? '' : v.toFixed(d));
+  const lines = [row(['layer', 'name', 'brand', 'model', 'lens', 'lumens', 'resX', 'resY', 'x_m', 'y_m', 'z_m', 'pan_deg', 'tilt_deg', 'roll_deg', 'throw_ratio', 'shift_h_pct', 'shift_v_pct',
+    'lens_throw_min', 'lens_throw_max', 'lens_shift_h_min', 'lens_shift_h_max', 'lens_shift_v_min', 'lens_shift_v_max',
+    'throw_distance_m', 'image_w_m', 'image_h_m', 'pixel_mm_centre', 'lux_centre_estimate', 'child_of', 'test_pattern', 'colour'])];
+  for (const p of list) {
+    const L = p.limits, x = facts?.(p);
+    lines.push(row([layer, p.name, p.brand, p.model, p.lensName, p.lumens, p.resX, p.resY,
+      ...toUp(p.position).map((v) => v.toFixed(3)), toDeg(p.pan).toFixed(1), toDeg(p.tilt).toFixed(1), toDeg(p.roll).toFixed(1),
+      p.throwRatio.toFixed(3), p.shiftH.toFixed(1), p.shiftV.toFixed(1),
+      L.throwMin, L.throwMax, L.shiftHMin, L.shiftHMax, L.shiftVMin, L.shiftVMax,
+      f(x?.distance, 3), f(x?.imageW, 3), f(x?.imageH, 3), f(x?.pixelMm, 2), f(x?.lux, 0), parent(p.parentId), p.pattern ?? '', p.color]));
+  }
+  const qty = new Map<string, { b: string; m: string; l: string; n: number }>();
+  for (const p of list) { const k = `${p.brand}|${p.model}|${p.lensName}`; const e = qty.get(k) ?? { b: p.brand, m: p.model, l: p.lensName, n: 0 }; e.n++; qty.set(k, e); }
+  lines.push('', row(['brand', 'model', 'lens', 'quantity']), ...[...qty.values()].map((e) => row([e.b, e.m, e.l, e.n])));
+  return lines.join('\n') + '\n';
+}

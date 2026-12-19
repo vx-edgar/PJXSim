@@ -1,0 +1,115 @@
+import { MediaBar } from './MediaBar';
+import { AimPop } from './AimPop';
+import { ActionRing } from './ActionRing';
+import { ImportCheck } from './ImportCheck';
+import { SymmetryPicker } from './SymmetryPicker';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { signal } from '@preact/signals';
+import { app, overlay, sprinklePanels } from './app-parts';
+import { TopBar, ActionBar } from './TopBar';
+import { Outliner } from './Outliner';
+import { ModelEditor } from './Library';
+import { Inspector } from './Inspector';
+import { StatsPanel } from './StatsPanel';
+import { InfoPanel } from './InfoPanel';
+import { ViewBar } from './ViewBar';
+import { ViewCube } from './ViewCube';
+import { Legend } from './Legend';
+import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
+import { StartScreen } from './StartScreen';
+import { Guide, openGuide } from './Guide';
+import { Wizard } from './Wizard';
+import { Versions } from './Versions';
+import { DefaultsPage } from './Defaults';
+import { ReportDialog } from './ReportDialog';
+
+function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const off = panel.render(ref.current!); return () => { if (typeof off === 'function') off(); }; }, [panel]);
+  return <section class="panel sprinkle" aria-label={panel.title}><h3>{panel.title}</h3><div ref={ref} class="sprinkle-body" /></section>;
+}
+
+// Side panes are resizable by dragging their inner edge; widths are remembered in this browser.
+const paneWidths = signal<{ left: number; right: number }>({ left: 264, right: 300, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
+function Splitter({ side }: { side: 'left' | 'right' }) {
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0) return;
+    const sx = e.clientX, start = paneWidths.value[side];
+    const move = (m: PointerEvent) => {
+      const w = Math.min(Math.max(180, start + (side === 'left' ? 1 : -1) * (m.clientX - sx)), Math.max(240, window.innerWidth / 2 - 200));
+      paneWidths.value = { ...paneWidths.value, [side]: Math.round(w) };
+    };
+    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+    e.preventDefault();
+  };
+  return <div class={`splitter ${side}`} role="separator" aria-orientation="vertical" aria-label={`Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
+    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: side === 'left' ? 264 : 300 }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />;
+}
+
+export function App({ viewportHost }: { viewportHost: HTMLElement }) {
+  const slot = useRef<HTMLDivElement>(null), appEl = useRef<HTMLDivElement>(null);
+  const widths = paneWidths.value;
+  const [dropping, setDropping] = useState(false);
+  useEffect(() => { slot.current!.appendChild(viewportHost); }, []);
+
+  // F1 opens the user guide from anywhere.
+  useEffect(() => {
+    const f1 = (e: KeyboardEvent) => { if (e.key === 'F1') { e.preventDefault(); openGuide(); } };
+    window.addEventListener('keydown', f1); return () => window.removeEventListener('keydown', f1);
+  }, []);
+
+  // Drop a model or a project file anywhere on the window.
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+    const enter = (e: DragEvent) => { if (hasFiles(e)) { depth++; setDropping(true); } };
+    const leave = () => { depth = Math.max(0, depth - 1); if (!depth) setDropping(false); };
+    const over = (e: DragEvent) => { if (hasFiles(e)) e.preventDefault(); };
+    const drop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); depth = 0; setDropping(false);
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (files.length) { overlay.value = null; app.actions.importFiles(files); }
+    };
+    window.addEventListener('dragenter', enter); window.addEventListener('dragleave', leave);
+    window.addEventListener('dragover', over); window.addEventListener('drop', drop);
+    return () => { window.removeEventListener('dragenter', enter); window.removeEventListener('dragleave', leave); window.removeEventListener('dragover', over); window.removeEventListener('drop', drop); };
+  }, []);
+
+  const o = overlay.value;
+  return (
+    <div class="app" ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px` }}>
+      <TopBar />
+      <ActionBar />
+      <aside class="left"><Outliner /></aside>
+      <main class="centre">
+        <Splitter side="left" /><Splitter side="right" />
+        <ViewBar />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
+        <ToolBar />
+      </main>
+      <aside class="right">
+        <Inspector />
+        <StatsPanel />
+        {sprinklePanels.value.map((p) => <SprinklePanel key={p.id} panel={p} />)}
+        <InfoPanel />
+      </aside>
+      <Readout />
+      <TransformTag />
+      <TypeBox />
+      <ContextMenu />
+      <ActionRing />
+      {o === 'start' && <StartScreen />}
+      {o === 'wizard' && <Wizard />}
+      {o === 'versions' && <Versions />}
+      {o === 'defaults' && <DefaultsPage />}
+      {o === 'report' && <ReportDialog />}
+      {o === 'symmetry' && <SymmetryPicker />}
+      {o === 'model-editor' && <ModelEditor />}
+      {o === 'guide' && <Guide />}
+      {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx.json project</span></p></div>}
+      <Toasts />
+    </div>
+  );
+}

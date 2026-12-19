@@ -1,0 +1,18 @@
+PJX Sim on a Mac
+
+1. Unzip pjx-sim-v2.zip. You get a folder called pjx-sim.
+2. Double-click "Start PJX Sim.command" in that folder.
+   The first time, macOS may say it comes from an unidentified developer:
+   right-click it, choose Open, then Open again.
+   If macOS offers to install "command line developer tools", accept it, then double-click again.
+3. Your browser opens PJX Sim at http://localhost:8765. Leave the small Terminal window open while you work;
+   close it when you are done.
+
+Why not just double-click index.html? Browsers block apps like this one from running straight off the disk,
+so it needs the small local server that the .command file starts. Nothing is sent over the internet:
+the app works with Wi-Fi off, and your projects are kept in the browser (Project > New or recent).
+Use Project > Save file to keep a copy you can move to another computer.
+
+Your own add-ons ("sprinkles") go in the sprinkles folder: see sprinkles/example/index.js and sprinkles/index.js.
+
+Works in Safari, Chrome, Edge and Firefox. Brightness figures are planning estimates, not site measurements.

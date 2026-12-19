@@ -1,0 +1,136 @@
+{
+ "schemaVersion": 1,
+ "name": "Sample stage",
+ "units": "metres; angles in radians; models embedded as base64",
+ "settings": {
+  "efficiency": 1,
+  "mode": "coverage",
+  "pixelRange": [
+   0,
+   6
+  ],
+  "luxRange": [
+   0,
+   1500
+  ]
+ },
+ "surfaces": [
+  {
+   "id": "srf-mxobck4j-0",
+   "type": "wall",
+   "name": "Back wall",
+   "position": [
+    0,
+    2,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "width": 8,
+   "height": 4
+  },
+  {
+   "id": "srf-mxobck4j-1",
+   "type": "wall",
+   "name": "Floor",
+   "position": [
+    0,
+    0,
+    3
+   ],
+   "rotation": [
+    -1.5707963267948966,
+    0,
+    0
+   ],
+   "width": 10,
+   "height": 6
+  },
+  {
+   "id": "srf-mxobck4j-2",
+   "type": "column",
+   "name": "Column",
+   "position": [
+    -0.6,
+    1.5,
+    2
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "radius": 0.25,
+   "height": 3
+  },
+  {
+   "id": "srf-model",
+   "type": "model",
+   "name": "tri.obj",
+   "position": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "units": "mm",
+   "model": {
+    "format": "obj",
+    "fileName": "tri.obj",
+    "data": "diAwIDAgMAp2IDEwMDAgMCAwCnYgMCAxMDAwIDAKZiAxIDIgMwo="
+   }
+  }
+ ],
+ "projectors": [
+  {
+   "id": "prj-mxobck4j-0",
+   "name": "PJ A",
+   "color": "#ff6b4a",
+   "position": [
+    -1.6,
+    2.4,
+    7
+   ],
+   "pan": 0,
+   "tilt": -0.05708078240626459,
+   "roll": 0,
+   "throwRatio": 1.4,
+   "throwMin": 1.2,
+   "throwMax": 2,
+   "shiftH": 0,
+   "shiftV": 0,
+   "lumens": 12000,
+   "resX": 1920,
+   "resY": 1200
+  },
+  {
+   "id": "prj-mxobck4j-1",
+   "name": "PJ B",
+   "color": "#3fb6ff",
+   "position": [
+    1.6,
+    2.4,
+    7
+   ],
+   "pan": 0,
+   "tilt": -0.05708078240626459,
+   "roll": 0,
+   "throwRatio": 1.4,
+   "throwMin": 1.2,
+   "throwMax": 2,
+   "shiftH": 0,
+   "shiftV": 0,
+   "lumens": 12000,
+   "resX": 1920,
+   "resY": 1200
+  }
+ ],
+ "sprinkles": {}
+}

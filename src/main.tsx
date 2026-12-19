@@ -1,0 +1,55 @@
+// Boot: store, 3D view, actions, interaction, autosave, UI, sprinkles.
+import { applyAimLocks } from './model/scene';
+import { render } from 'preact';
+import * as THREE from 'three';
+import { loadSprinkles } from './sprinkles/host';
+import { effect } from '@preact/signals';
+import './ui/style.css';
+import { createStore } from './store/store';
+import { emptyProject } from './model/project';
+import { createViewport, createRenderer } from './scene/viewport';
+import { defaults } from './store/defaults';
+import { createActions, toast, isDesktop } from './actions';
+import { createInteraction } from './scene/interact';
+import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
+import { loadCustomModels } from './library/library';
+import { setApp, overlay, app } from './ui/app-parts';
+import { App } from './ui/App';
+import { libVersion } from './ui/Library';
+import { computeStats } from './ui/StatsPanel';
+import { ring } from './scene/interact';
+import { installHelp, helpFor, controlName } from './ui/help';
+import { bootHomeWindow, startHomeWindow } from './ui/home-window';
+
+async function boot() {
+  if (location.hash === '#home') { installHelp(); return bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
+  const store = createStore(emptyProject(), applyAimLocks);
+  const host = document.createElement('div');
+  host.className = 'viewport-host';
+  document.body.appendChild(host); // measured once it moves into the layout
+  let renderer;
+  try { renderer = await createRenderer(defaults.value.renderer); }
+  catch (e) { toast(`WebGPU could not start (${(e as Error).message}): using the classic renderer`, 12000); renderer = await createRenderer('webgl'); }
+  const vp = createViewport(host, store, (msg) => toast(msg, 8000), renderer);
+  const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000));
+  const actions = createActions(store, vp, autosave.flush);
+  const interaction = createInteraction(store, vp, actions);
+  setApp({ store, vp, actions, refreshHandles: interaction.refresh, flushAutosave: autosave.flush });
+  // Keep transform handles on the selection after undo / redo / delete.
+  effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
+
+  // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
+  // On the desktop Home is its own window and this one stays hidden until a project is picked.
+  if (isDesktop) await startHomeWindow().catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); });
+  overlay.value = 'start';
+  // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
+  const [last] = document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
+  loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
+
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay };
+  installHelp();
+  render(<App viewportHost={host} />, document.getElementById('app')!);
+  loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
+}
+boot();

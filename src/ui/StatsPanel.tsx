@@ -1,0 +1,97 @@
+// Coverage, blend, shadow, brightness and pixel size for the selected surfaces (or all of them).
+import { useEffect, useState } from 'preact/hooks';
+import * as THREE from 'three';
+import { app, fmt } from './app-parts';
+import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
+import { nitsFromLux } from '../model/photometry';
+import { resolveScene } from '../model/scene';
+import { createOcclusionTester } from '../analysis/shadowmaps';
+import { litSamples } from '../analysis/lit-samples';
+
+// Samples depend only on the mesh and where it stands, so they are kept until either changes
+// (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
+const sampleCache = new WeakMap<THREE.Mesh, { key: string; samples: Sample[] }>();
+function samplesFor(ids: string[]): Sample[] {
+  const meshes: THREE.Mesh[] = [];
+  for (const id of ids) {
+    const root = app.vp.sync.objectFor(id);
+    root?.updateMatrixWorld(true);
+    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) meshes.push(m); });
+  }
+  const max = Math.max(2000, Math.round(60000 / meshes.length));
+  return meshes.flatMap((m) => {
+    const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
+    let c = sampleCache.get(m);
+    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max) }; sampleCache.set(m, c); }
+    return c.samples;
+  });
+}
+
+// Same project and same surfaces: the answer can't have changed (a click that only selects a projector costs nothing).
+let last: { p: unknown; ids: string; res: ReturnType<typeof compute> } | null = null;
+export function computeStats(ids?: string[]) {
+  const p = app.store.project.value, sel = new Set(app.store.selection.value);
+  const chosen = ids ?? (resolveScene(p).surfaces.some((s) => s.visible && sel.has(s.id)) ? [...sel].sort() : ['*']);
+  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded(); // a model that finished loading changes the answer too
+  if (last?.p !== p || last.ids !== key) last = { p, ids: key, res: compute(ids) };
+  return last.res;
+}
+
+async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
+  const p = app.store.project.value;
+  const sel = new Set(app.store.selection.value);
+  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
+  const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
+  if (!chosen.length) return null;
+  const projectors = app.actions.activeProjectors();
+  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
+  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
+  // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
+  const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
+  const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
+    ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
+    : { min: 0, avg: 0, max: 0 };
+  Object.assign(stats, { lit, lux: span('lux'), pixelMm: span('pix') });
+  const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
+  return { stats, scope };
+}
+
+export function StatsPanel() {
+  const { store } = app;
+  const p = store.project.value, sel = store.selection.value;
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null);
+  useEffect(() => {
+    let live = true; // a later edit wins over a slow earlier answer
+    const t = setTimeout(() => computeStats().then((r) => { if (live) setRes(r); }), 300); // let drags settle first
+    return () => { live = false; clearTimeout(t); };
+  }, [p, sel]);
+  const nits = p.settings.brightnessUnit === 'nits';
+  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
+  if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
+  const { stats: s, scope } = res;
+  return (
+    <section class="panel stats" aria-label="Surface stats">
+      <h3>Surface stats <span class="muted small">{scope}</span></h3>
+      <div class="meters">
+        <Meter label="Lit" pct={s.coveredPct} />
+        <Meter label="Blend" pct={s.blendPct} />
+        <Meter label="In shadow" pct={s.shadowPct} tone="bad" />
+      </div>
+      <table class="mma">
+        <thead><tr><th /><th>min</th><th>avg</th><th>max</th></tr></thead>
+        <tbody>
+          <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{b(s.lux.min)}</td><td>{b(s.lux.avg)}</td><td>{b(s.lux.max)}</td></tr>
+          <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+const Meter = ({ label, pct, tone }: { label: string; pct: number; tone?: 'bad' }) => (
+  <div class={`meter ${tone ?? ''}`}>
+    <span class="meter-label">{label}</span><span class="meter-value">{pct.toFixed(0)}%</span>
+    <span class="meter-track"><span style={{ width: `${Math.min(100, pct)}%` }} /></span>
+  </div>
+);

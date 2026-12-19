@@ -1,0 +1,63 @@
+// Views and analysis modes, over the top of the 3D view.
+import { app } from './app-parts';
+import { defaults, toggleBeams } from '../store/defaults';
+import { Menu, MenuItem } from './Menu';
+import type { AnalysisMode } from '../model/types';
+import { SCALE_REFS } from '../scene/scale-reference';
+
+const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side']] as const;
+const MODES: [AnalysisMode, string, string][] = [
+  ['coverage', 'Coverage', 'Where each projector lands, with shadows'],
+  ['overlap', 'Overlap', 'How many projectors hit each spot'],
+  ['pixels', 'Pixel size', 'Size of one pixel on the surface'],
+  ['brightness', 'Brightness', 'Estimated light on the surface'],
+  ['acuity', 'Sharpness', 'Whether a seat can see single pixels'],
+];
+
+// Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
+const L = (long: string, short: string) => <><span class="long">{long}</span><span class="short">{short}</span></>;
+
+export function ViewBar() {
+  const { store, vp } = app;
+  const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
+  const prj = app.actions.activeProjectors();
+  const lensOn = typeof v === 'object' && 'lens' in v;
+  return (
+    <div class="viewbar">
+      <div class="seg" role="group" aria-label="View">
+        {VIEWS.map(([k, n]) => <button key={k} class={`${v === k ? 'on' : ''} view-${k}`} aria-label={n} aria-pressed={v === k} onClick={() => vp.setView(k)}>{k === 'persp' ? L(n, '3D') : n}</button>)}
+        <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
+          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
+        </Menu>
+        <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
+        <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>
+        <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
+          {(close) => <>
+            {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
+            <p class="menu-empty">Stands beside the selected model to check its size.</p>
+          </>}
+        </Menu>
+        <Menu name="Saved views" label={L('Saved views', 'Views')}>
+          {(close) => <>
+            {p.views.map((sv) => <div key={sv.id} class="menu-row">
+              <MenuItem help="view.go" onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+              <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
+            {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
+            <hr />
+            <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
+              <input class="field" name="vname" placeholder={`View ${p.views.length + 1}`} aria-label="New view name" />
+              <button class="btn small" type="submit">Save current view</button>
+            </form>
+          </>}
+        </Menu>
+        <Menu name="From seat" label={L('From seat', 'Seat')}>
+          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
+        </Menu>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Analysis">
+        {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''}
+          onClick={() => store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' })}>{n}</button>)}
+      </div>
+    </div>
+  );
+}

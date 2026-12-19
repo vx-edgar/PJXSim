@@ -1,0 +1,168 @@
+# PJX Sim phase 1: test checklist
+
+Tick each line once it behaves as described. Brightness numbers are planning estimates.
+
+## Start and import
+- Open the app for the first time. Expect the start screen with "New from a preset", "Import a 3D model", "Open a project file" and "Empty project".
+- Click New from a preset, pick Flat wall, keep "Place projectors for me", click Create project. Expect a wall with two Panasonic projectors lighting it.
+- In the wizard, try Curved screen, Dome, Room and Building. Expect each shape, and a warning in amber when the lens can't fill it.
+- Add → 3D model… and pick an OBJ file. Expect it in the scene list, standing on the floor.
+- Do the same with a GLB (or glTF) file. Expect it imported; a model with several parts lists each part.
+- Do the same with a DAE (COLLADA) file. Expect it imported in metres.
+- Do the same with an FBX file. Expect it imported; if it is the wrong size, change "File units" in the inspector.
+- Do the same with a SketchUp SKP file. Expect it imported in metres.
+- Try a SketchUp file from a recent SketchUp version that fails. Expect a clear message telling you to export COLLADA (.dae) instead, and the project untouched.
+- Drag a model file from Finder onto the window. Expect "Drop to import", then the model.
+- Drag a .pjx.json project file onto the window. Expect it to open.
+
+## Moving and editing
+- Click an object in the 3D view. Expect it highlighted, listed as selected, and its fields in the inspector.
+- Drag the object itself (not the arrows). Expect it NOT to move: the view orbits instead.
+- Drag an arrow of the handles. Expect the object to move along that axis, snapping to 0.1 m.
+- Press R, then drag a rotation ring. Expect it to turn in 15° steps. Press T to go back to moving.
+- Press Delete (or Backspace). Expect the object gone.
+- Press ⌘Z. Expect it back. Press ⌘⇧Z. Expect it gone again.
+- Right-click an object. Expect a menu with Frame, Duplicate, Hide and Delete.
+- Press ⌘D on a selection. Expect a copy next to it.
+- Type a new width for a wall in the inspector. Expect the wall to resize; ⌘Z puts it back.
+- Click a surface's eye icon in the scene list. Expect it hidden and left out of the stats.
+- Press M and click two points on a surface. Expect a measurement in metres, snapping to corners nearby.
+
+## Projectors and library
+- Search the library for "RZ" and filter by Panasonic. Expect only matching Panasonic models.
+- Click a model in the library. Expect a projector added in front of the view, with its first lens.
+- Open "Lenses" under a model and click a lens. Expect a projector with that lens.
+- Change a projector's lens in the inspector to one with a different zoom range. Expect the zoom kept inside the new lens, with an amber note if it had to change.
+- Type a throw ratio outside the lens range. Expect it set to the nearest limit with an amber note.
+- Move the zoom and shift sliders. Expect the beam to change live; one ⌘Z undoes the whole slide.
+- Select a projector, hold Alt (⌥) and click a surface. Expect the projector to aim there.
+- Read Throw distance and Image size in the inspector. Expect them to match the wall (for example, image width = distance ÷ throw ratio).
+- In My projectors, click New, fill in a projector and a lens, Save. Expect it listed and usable.
+- In My projectors, Import CSV with a spec sheet (brand, model, lumens, resolution, throw ratio). Expect the rows added and a note about any skipped lines.
+- Export list, then Import list in another browser. Expect the same projectors.
+- Add more than 8 projectors. Expect all of them to light and cast shadows (there is no limit).
+
+## Views
+- Click Top, Front and Side. Expect flat views that fit the scene.
+- Choose Through lens → a projector. Expect the view from that lens, matching its beam.
+- Add a seat (Add → Seat), then From seat → that seat. Expect the view from its eye height.
+- Press F with something selected. Expect the view to frame it.
+
+## Analysis
+- Pick Coverage. Expect each projector's colour where it lands, stripes where two blend, dark red where something blocks the light.
+- Put a box between a projector and the wall. Expect its shadow on the wall and "In shadow" above 0 % in Surface stats.
+- Pick Overlap. Expect green for one projector, yellow for two, red for three or more.
+- Pick Pixel size, switch mm and px/m in the legend and edit the range numbers. Expect the colours to follow.
+- Pick Brightness and switch lux and nits. Expect the legend labelled "estimate" and the colours to follow.
+- Add a seat and pick Sharpness. Expect green where pixels are too small to see from that seat.
+- Hover a lit surface. Expect each projector's lux and pixel size at that point, and the total.
+- Surface stats: select one surface. Expect lit, blend and shadow percentages and min / avg / max for that surface only.
+
+## Design options (layers)
+- Option menu → Duplicate this option. Expect a copy with the same projectors.
+- Move a projector in the copy, then switch back to Option A. Expect A unchanged.
+- Rename and delete an option. Expect the last option can't be deleted.
+
+## Saving
+- Make a change, refresh the page. Expect the project exactly as you left it.
+- Project → New or recent…. Expect your project in Recent projects with a picture.
+- Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
+- ⌘S. Expect a .pjx.json file downloaded. Open it with Project → Open file…. Expect the same project.
+- Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
+
+## Report and CSV
+- Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
+- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary, your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
+- In the same dialog, Download CSV. Expect every projector and lens parameter, plus throw distance, image size, pixel size and lux (estimate) at the image centre.
+
+## Sprinkles
+- Look at the right column, then add or delete a projector. Expect an "Example sprinkle" panel with the projector count and total lumens, updating as you go.
+- Type a note in it, click away, press ⌘Z. Expect the note undone.
+- Hover a surface. Expect a "Nearest projector" line from the sprinkle.
+- Open the report. Expect your note in it.
+- Remove the example line from sprinkles/index.js and reload. Expect the panel gone, nothing else broken.
+
+## On your Mac
+- Open in Safari. Expect everything above to work, including file pickers and drag and drop.
+- With 16 projectors and a big model, drag a projector. Expect smooth movement.
+
+## Round 2 (Edgar's list)
+- Type in a number field (e.g. X or Pan) without pressing Enter. Expect the 3D view to follow as you type; one ⌘Z undoes the whole edit.
+- Drag sideways on a field's label (e.g. "X"). Expect the value to scrub; Shift for bigger steps.
+- Import a very large model (a building). Expect the whole model in view after import.
+- Press G or the Grid button. Expect the grid hidden / shown, remembered next time.
+- Hold W, A, S or D over the 3D view. Expect to fly forward / left / back / right; Shift is faster.
+- Drag with the middle mouse button. Expect the view to pan.
+- Look at the app. Expect neutral greys with no blue or warm tint.
+- Click the eye next to a projector or surface (or press H with it selected). Expect it switched off: no light, not in stats or report.
+- Select a surface → Placement → Layer → another option. Expect it to show only on that option.
+- Type in "Filter by name". Expect the scene list narrowed to matching names.
+- ⌘C, ⌘V on a selection. Expect a copy next to it; ⌘X removes it, ⌘V brings it back.
+- Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
+- Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
+- Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
+- Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
+- Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
+- Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
+- Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.
+- Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
+- Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
+- Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
+
+## Round 3 (Edgar's list)
+- Look at any position field. Expect Z to be height (Z up, like Mapping Matter); the vertical handle is blue, the depth handle green. Older project files open unchanged.
+- Click a group or an imported model. Expect a highlight box round all of it.
+- Make a change, refresh the page, press ⌘Z. Expect the change undone (undo survives a refresh).
+- Arrow Up/Down in a number field. Expect steps of 1; Shift 10, Ctrl / Cmd 0.1.
+- Add a surface, projector, seat or anchor. Expect it at 0, 0, 0. Inspector → Duplicate 1 m along ±X / ±Y / ±Z.
+- Bottom bar → World / Object. Expect the handles to follow world axes or the object's own.
+- Measure tool (T) → choose Snap to (corners, object edges, image edges) and the second point direction (Free, X, Y, Z). Expect a coloured dot telling which snap is active; measurements land in a "Measurements" folder with a gizmo, note, text size and text override.
+- Scene list: drag rows before / after / into folders, open and close folders, the eye on every row, filter by type or by folder, Ctrl / Cmd and Shift multiselect (also in the view).
+- Toolbar → Symmetry. Expect a picker with X / Y / Z pictures; the plane starts at 0, 0, 0 on X and also mirrors anchors with their contents.
+- Select a projector. Expect a "+" where its image centre hits a surface; Lock aim keeps it pointing there when you move it.
+- Hover an image edge of the selected projector. Expect a resize cursor; drag to change the throw. A library lens turns the edge orange at its limit; "Custom lens" has no limits and lists library lenses that fit.
+- Test pattern → Grid: change cells, line width, colours, circle, cross; show projector ID, logo, border colour and width; Image uploads your own pattern.
+- Trackpad: two fingers pan, pinch zooms. A mouse wheel still zooms.
+- View cube top right: click a face for that flat view, drag to turn, ISO, 3D returns to where you were. From a seat: W A S D look around; Saved views keeps seat views.
+- Any element or symmetry / array → Make component. An anchor stays an anchor.
+- Tool strip under the title: File, Add, Organise, Copies. Drag the inner edge of the left or right pane to resize (double-click resets).
+- Library floats over the view: drag its title, resize from the corner, collapse, close and reopen from the tool strip. Surfaces tab adds shapes and ready-made walls, curved screen, dome, room and building.
+- Import a model → choose File units (mm, cm, m, inch, ft) and the size reference (person, box, car, all).
+
+## Round 4 (Edgar's list)
+- Keys: V select only, M move, R rotate, P anchor point, T measure, N turns snap on and off. The bottom bar shows each key.
+- Header has no Project or Add menu: New, Open, Save, Versions, Report and Defaults sit in the File group of the tool strip; Model, Surface, Projector, Seat and Library in Add.
+- Draw a measurement. Expect a 3D arrowhead at both ends; click it to select it and move it with its gizmo.
+- Aim a projector at empty space and select it. Drag a corner or side of its beam rectangle in the air: the image grows or shrinks and the throw ratio follows. Custom lens: no limit. Library lens: stops at its range and the beam turns orange.
+
+## Round 5 (Edgar's list)
+- Tool strip → Surface. Expect the list to open over the view (it was hidden inside the strip) and add the shape you pick.
+- Import a model. Expect a "Check the size" card: pick Units (mm, cm, m, inch, ft) and Compare with (person, box, car, all) until it looks right, then Confirm size. The person, box and car go away.
+- Mouse wheel in the 3D view. Expect zoom in and out, also with a smooth-scrolling mouse. Trackpad two-finger swipe still pans.
+
+## Round 6 (Edgar's list)
+- Toolbar → Symmetry on an imported model or an uneven shape. Expect the copy to be a true mirror image (flipped), not a turned copy. A projector copy is only placed and aimed mirrored; its image is never flipped.
+- Select any surface or model → Geometry. Expect its sizes (W / D / H for a model, the shape's own sizes otherwise) and Scale X / Y / Z %. With Keep proportions on, changing one changes the rest in step; off, each changes alone.
+- Select a projector. Expect its beam rectangle labelled: width on the top edge, height on the left edge, throw ratio at the top-left corner.
+- Toolbar → Circle on a selection. Expect the ring centred on 0, 0, 0 until you move it.
+- Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixel size, Brightness and Sharpness look as they did without it.
+
+## Round 7 (Edgar's list)
+- Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Metres by default.
+- Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.
+- Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.
+- Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
+- Brightness or Pixel size with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.
+- [ ] Select a dimension, open its inspector and change Colour. Only that dimension changes; "Use default" brings it back.
+- [ ] Settings > Dimension colour changes every dimension that has no colour of its own.
+- [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
+
+### Round 8
+- [ ] Brightness on an imported model: the legend's bars match the colours you see, and Auto (on by default) fits from / to to the lit surfaces. Typing a value or Fit turns Auto off.
+- [ ] Drag a move arrow or a rotate ring: the distance or angle shows by the cursor.
+- [ ] After a drag, type a number and Enter: it moves or turns exactly that far, in the direction you dragged (a positive number). Click an arrow or ring without dragging: a box opens there to type into; a negative number goes the other way.
+- [ ] Select a projector: width, height and throw-ratio labels are half the old size.
+- [ ] Right-click in the view: round action buttons around the cursor (Lock / Unlock, Frame, Duplicate, Delete, More…; on a projector also View from projector, Lock aim, Aim point…). On empty space: Lock all / Unlock all.
+- [ ] A locked item can't be clicked, moved or re-aimed in the view; a lock icon in the Scene list unlocks it.
+- [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
+- [ ] The tool strip and the bottom bar are 1.25x bigger.

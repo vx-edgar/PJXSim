@@ -1,0 +1,206 @@
+// One shader colours every surface for the active analysis mode.
+// Per-point maths mirrors src/model/photometry.ts (luxAt, pixelSizeAt, acuityAt): keep them in step.
+// Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
+import * as THREE from 'three';
+import { rangeFor } from '../core/view-prefs';
+import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
+import { basis } from '../model/projector';
+import { frustumAtUnit } from '../model/frustum';
+
+export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
+// The analysis ramp, low to high: strong, clearly different hues so stepped bands read apart. sRGB hex; the shader
+// gets the same stops in linear light (built below), so view, legend and report agree.
+const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
+export const RAMP_CSS = `linear-gradient(90deg, ${RAMP_HEX.join(', ')})`;
+export const RAMP_STOPS = RAMP_HEX.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); // sRGB 0–1, blended in sRGB
+export function rampCss(t: number) {
+  const n = RAMP_STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  return `rgb(${RAMP_STOPS[i].map((a, k) => Math.round((a + (RAMP_STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
+}
+// Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
+// The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
+export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
+const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
+const ROW = 7; // texels per projector
+
+const vertexShader = /* glsl */ `
+out vec3 vWorld;
+out vec3 vNormal;
+out vec2 vUv;
+void main() {
+  vUv = uv;
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vWorld = w.xyz;
+  vNormal = normalize(mat3(modelMatrix) * normal);
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
+
+const fragmentShader = /* glsl */ `
+precision highp float;
+precision highp sampler2DArray;
+layout(location = 0) out vec4 fragColor;
+uniform int uCount;
+uniform int uMode;
+uniform int uPixelUnit;      // 0 mm, 1 px/m
+uniform int uBrightUnit;     // 0 lux, 1 nits
+uniform vec2 uRange;
+uniform float uEfficiency;
+uniform sampler2D uData;
+uniform sampler2DArray uShadow;
+uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
+uniform vec3 uEye;
+uniform int uHasEye;
+uniform float uDim;
+uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
+uniform int uHasContent;
+uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
+in vec3 vWorld;
+in vec3 vNormal;
+in vec2 vUv;
+
+vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
+
+${GLSL_RAMP}
+vec3 ramp(float t) {
+  float x = clamp(t, 0.0, 1.0) * float(RAMP.length() - 1);
+  int i = min(RAMP.length() - 2, int(floor(x)));
+  return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
+}
+
+void main() {
+  vec3 n = normalize(vNormal);
+  if (!gl_FrontFacing) n = -n;
+  float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
+  vec3 base = vec3(0.34) * shade;
+
+  // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
+  // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
+  vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
+  float viewSide = dot(faceN, cameraPosition - vWorld);
+  int count = 0;
+  bool shadowed = false;
+  vec3 colorSum = vec3(0.0);
+  float lux = 0.0;
+  float pix = 1e9;
+  int patterns = 0;
+  vec3 patternSum = vec3(0.0);
+
+  for (int i = 0; i < uCount; i++) {
+    // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
+    vec4 a = px(0, i), f = px(3, i);
+    vec3 d = vWorld - a.xyz;
+    float z = dot(d, f.xyz);
+    if (z <= 0.0) continue;
+    vec4 r = px(1, i), u = px(2, i), fr = px(4, i);
+    float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
+    if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
+    float dist = length(d);
+    float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
+    if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
+    vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
+    float s = texture(uShadow, vec3(uv, float(i))).r;
+    float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
+    float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
+    if (occluder < dist - bias) { shadowed = true; continue; }
+    vec4 c = px(5, i), t = px(6, i);
+    count++;
+    colorSum += c.rgb;
+    if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
+      patterns++;
+      vec4 ov = texture(uPatterns, vec3(uv, t.z));
+      patternSum += mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+    }
+    else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
+    float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
+    float cosA = z / dist;
+    lux += a.w * uEfficiency / area * cosT / cosA;
+    pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
+  }
+
+  vec3 col = base;
+  float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
+  if (uMode == 0) {
+    if (count == 1) col = mix(base, colorSum, 0.7);
+    else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
+    else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
+  } else if (uMode == 1) {
+    if (count == 1) col = mix(base, vec3(0.24, 0.81, 0.43), 0.75);
+    else if (count == 2) col = vec3(0.95, 0.83, 0.23);
+    else if (count > 2) col = vec3(0.91, 0.27, 0.17);
+    else if (shadowed) col = base * 0.5;
+  } else if (uMode == 4) {
+    if (count > 0 && uHasEye == 1) {
+      float arcmin = pix / 1000.0 / length(uEye - vWorld) * 3437.7468;
+      col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
+    } else if (shadowed) col = base * 0.5;
+  } else if (count > 0) {
+    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? lux / 3.14159265 : lux);
+    float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
+    if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
+    col = ramp(t) * (0.75 + 0.25 * shade);
+  } else if (shadowed) {
+    col = base * 0.5;
+  }
+  if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
+  fragColor = vec4(col * uDim, 1.0);
+  fragColor = linearToOutputTexel(fragColor);
+}`;
+
+export function createAnalysisMaterial(shadow: THREE.Texture) {
+  const data = new THREE.DataTexture(new Float32Array(ROW * 4 * 4), ROW, 4, THREE.RGBAFormat, THREE.FloatType);
+  return new THREE.ShaderMaterial({
+    glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
+    uniforms: {
+      uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
+      uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
+      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
+      uContent: { value: null }, uHasContent: { value: 0 },
+    },
+  });
+}
+
+// The same material for a surface with its own content: every other uniform is shared by reference, so it updates with the base.
+export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) {
+  const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: 1 } } });
+  return m;
+}
+
+const tmp = new THREE.Color();
+
+export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }) {
+  const u = mat.uniforms, s = project.settings;
+  u.uCount.value = projectors.length;
+  u.uMode.value = MODE_INDEX[s.mode];
+  u.uPixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
+  u.uBrightUnit.value = s.brightnessUnit === 'nits' ? 1 : 0;
+  const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
+  u.uRange.value.set(range[0], range[1]);
+  u.uEfficiency.value = s.efficiency;
+  u.uSteps.value = s.steps ?? 8;
+  u.uShadow.value = shadow;
+  if (patterns) u.uPatterns.value = patterns.texture;
+  u.uHasEye.value = eye ? 1 : 0;
+  if (eye) u.uEye.value.fromArray(eye);
+
+  let tex = u.uData.value as THREE.DataTexture;
+  if (tex.image.height < projectors.length) {
+    tex.dispose();
+    const h = Math.max(projectors.length, tex.image.height * 2);
+    tex = u.uData.value = new THREE.DataTexture(new Float32Array(ROW * 4 * h), ROW, h, THREE.RGBAFormat, THREE.FloatType);
+  }
+  writeProjectorRows(tex.image.data as Float32Array, projectors, patterns?.layers);
+  tex.needsUpdate = true;
+}
+
+// One row of 7 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern.
+export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
+  projectors.forEach((p, i) => {
+    const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
+    tmp.set(p.color);
+    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
+  });
+}

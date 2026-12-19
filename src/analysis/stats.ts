@@ -1,0 +1,109 @@
+// Per-surface numbers for the inspector and report, sampled on the CPU. Brightness is an ESTIMATE.
+import * as THREE from 'three';
+import type { Projector, Vec3 } from '../model/types';
+import { luxAt, pixelSizeAt } from '../model/photometry';
+import { sub, dot, scale } from '../core/vec';
+
+export interface Sample { point: Vec3; normal: Vec3; area: number; }
+const MAX_SAMPLES = 20000;
+
+// Area-weighted points on a mesh in world space: each triangle is split into n x n sub-triangles
+// and their centroids are used. Spacing grows on big surfaces to stay under MAX_SAMPLES.
+// A dense mesh (more triangles than max) is sampled on every k-th triangle, each counting k times its area.
+// shortcut: stride sampling assumes triangles of similar size across the mesh; area-weighted picking if stats look off on mixed meshes.
+export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE.Matrix4, spacing = 0.1, max = MAX_SAMPLES): Sample[] {
+  const pos = geometry.getAttribute('position'), idx = geometry.index;
+  const count = idx ? idx.count : pos.count, triCount = Math.floor(count / 3);
+  const k = Math.max(1, Math.ceil(triCount / max)), at = (i: number) => (idx ? idx.getX(i) : i);
+  const tris: THREE.Triangle[] = [];
+  for (let f = 0; f < triCount; f += k) {
+    const t = new THREE.Triangle(
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f)).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f + 1)).applyMatrix4(matrixWorld),
+      new THREE.Vector3().fromBufferAttribute(pos, at(3 * f + 2)).applyMatrix4(matrixWorld));
+    if (t.getArea() > 1e-12) tris.push(t);
+  }
+  const edge = (t: THREE.Triangle) => Math.max(t.a.distanceTo(t.b), t.b.distanceTo(t.c), t.c.distanceTo(t.a));
+  const need = tris.reduce((a, t) => a + Math.ceil(edge(t) / spacing) ** 2, 0);
+  if (need > max) spacing *= Math.sqrt(need / max);
+  const out: Sample[] = [];
+  const nrm = new THREE.Vector3(), p = new THREE.Vector3();
+  for (const t of tris) {
+    const n = Math.max(1, Math.ceil(edge(t) / spacing)), area = (k * t.getArea()) / (n * n);
+    t.getNormal(nrm);
+    const normal = nrm.toArray() as Vec3;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n - i; j++) {
+      // upward sub-triangle centroid, then the downward one next to it
+      for (const [u, v] of j < n - i - 1 ? [[i + 1 / 3, j + 1 / 3], [i + 2 / 3, j + 2 / 3]] : [[i + 1 / 3, j + 1 / 3]]) {
+        p.set(0, 0, 0).addScaledVector(t.a, 1 - (u + v) / n).addScaledVector(t.b, u / n).addScaledVector(t.c, v / n);
+        out.push({ point: p.toArray() as Vec3, normal, area });
+      }
+    }
+  }
+  return out;
+}
+
+export interface SurfaceStats {
+  coveredPct: number; blendPct: number; shadowPct: number;
+  lux: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
+  lit: { lux: number; pix: number; area: number }[]; // every lit sample, for the legend's per-band shares
+}
+
+// Share of the lit area in each of `steps` equal bands between lo and hi (values outside fall in the end bands),
+// lowest band first. Matches the shader's banding.
+export function bandShares(values: { v: number; area: number }[], lo: number, hi: number, steps: number): number[] {
+  const out = new Array(steps).fill(0);
+  const total = values.reduce((a, x) => a + x.area, 0);
+  if (!total || steps < 1) return out;
+  for (const { v, area } of values) {
+    const t = (v - lo) / Math.max(hi - lo, 1e-9);
+    out[Math.min(steps - 1, Math.max(0, Math.floor(t * steps)))] += area;
+  }
+  return out.map((a) => (100 * a) / total);
+}
+
+export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number): SurfaceStats {
+  let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
+  const lit: SurfaceStats['lit'] = [];
+  let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
+  for (const s of samples) {
+    total += s.area;
+    let count = 0, blocked = false, lux = 0, pix = Infinity;
+    for (const p of projectors) {
+      // Faces count from either side, as the shader draws them (models often have reversed faces).
+      const toLens = sub(p.position, s.point), n = dot(s.normal, toLens) < 0 ? scale(s.normal, -1) : s.normal;
+      const l = luxAt(p, s.point, n, efficiency);
+      if (l <= 0) continue;
+      if (occluded(p, s.point)) { blocked = true; continue; }
+      count++; lux += l;
+      pix = Math.min(pix, pixelSizeAt(p, s.point, n)!);
+    }
+    if (count === 0) { if (blocked) shadow += s.area; continue; }
+    covered += s.area;
+    if (count > 1) blend += s.area;
+    luxSum += lux * s.area; pixSum += pix * s.area;
+    lit.push({ lux, pix, area: s.area });
+    luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);
+    pixMin = Math.min(pixMin, pix); pixMax = Math.max(pixMax, pix);
+  }
+  const pct = (a: number) => (total ? (100 * a) / total : 0);
+  return {
+    coveredPct: pct(covered), blendPct: pct(blend), shadowPct: pct(shadow),
+    lux: covered ? { min: luxMin, avg: luxSum / covered, max: luxMax } : { min: 0, avg: 0, max: 0 },
+    pixelMm: covered ? { min: pixMin, avg: pixSum / covered, max: pixMax } : { min: 0, avg: 0, max: 0 },
+    lit,
+  };
+}
+
+// Auto legend range: the lit values between the darkest and brightest 2 % of the area, widened to round numbers.
+export function fitRange(values: { v: number; area: number }[]): [number, number] | null {
+  const vs = values.filter((x) => Number.isFinite(x.v) && x.area > 0).sort((a, b) => a.v - b.v);
+  const total = vs.reduce((a, x) => a + x.area, 0);
+  if (!total) return null;
+  const at = (q: number) => { let c = 0; for (const x of vs) { c += x.area; if (c >= q * total) return x.v; } return vs[vs.length - 1].v; };
+  let lo = at(0.02), hi = at(0.98);
+  if (hi - lo < 1e-9) { lo = lo * 0.9; hi = hi * 1.1 || 1; }
+  const step = 10 ** Math.floor(Math.log10(hi - lo)) / 2;
+  const r = (v: number) => +v.toPrecision(6);
+  return [r(Math.max(0, Math.floor(lo / step) * step)), r(Math.ceil(hi / step) * step)];
+}

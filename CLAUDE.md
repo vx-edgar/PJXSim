@@ -1,0 +1,47 @@
+# PJX Sim
+
+An original browser app for planning projection mapping. Inspired by tools such as Mapping Matter and VIOSO Experience Designer, but **not a copy**: our own name, UI, icons, wording, data and code. Never copy their screenshots, layouts, file formats, help text or branding.
+
+Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy to extend.
+
+## Working rules
+
+- Confirm scope with Edgar before a big feature (a new panel, file format or analysis mode, or a change across many modules).
+- Phases: 1 projection core (built), 2 advanced projection, 3 LED walls, 4 sharing (confirm hosting with Edgar first). Design: `docs/superpowers/specs/`.
+- Every lux / nits figure in the UI, report and CSV is labelled an estimate.
+- Axes: the person sees **Z up** (fields, gizmo colours, axis letters, report, CSV), like Mapping Matter. Data, project files, sprinkles and three.js stay **Y up**; convert only at the UI / export edge with `src/core/axes.ts` (`toUp`, `fromUp`, `rotToUp`, `axisFromUp`).
+- Units: metres in scene and files; degrees in the UI, radians in code; lens shift in % of image width (H) / height (V); pixel size in mm.
+- No artificial caps (projector count, model size). Library specs come from manufacturers' public sheets, each with its `source` URL. Panasonic first.
+- Each phase ships a tickable checklist for Edgar (`docs/checklists/`, plus a claude.ai Sheet).
+- Smallest change that works; no new dependency for a few lines.
+
+## Stack
+
+TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. Builds to a static `dist/` (no backend, works offline). Sprinkles stay plain JS in `public/sprinkles/`, loaded at runtime.
+
+Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
+
+## Architecture
+
+- One project object (plain JSON) in `src/store/store.ts`. **Every edit goes through `store.commit(label, recipe, {merge})`**: that gives undo / redo and autosave. A `merge` key folds a drag or slider into one undo step.
+- `src/scene/sync.ts` turns the project into three.js objects; `src/analysis/shader.ts` colours surfaces from per-projector data and an array of shadow maps (one layer per projector, redrawn only for the moved one during a drag).
+- Maths with no DOM or scene access lives in `src/model`, `src/presets`, `src/analysis/stats.ts`, `src/report/csv.ts`, and is unit-tested. Keep the shader and `src/model/photometry.ts` in step (an e2e test checks they agree).
+- Imported models are stored once in `project.assets` (base64); surfaces point at them, optionally at one part.
+- Elements keep world coordinates. Anchors / groups (`project.nodes`), effectors and component instances are resolved by `resolveScene()` in `src/model/scene.ts`: the view, stats, lens views, report and CSV all read it, never `project.projectors` directly (use `activeProjectors()`). Moving a node goes through `moveNode()`, which carries its members.
+- Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
+
+## Help and the user guide
+
+- Every control has a tooltip and an Info panel text (bottom right) from `src/ui/help-text.ts`, found by the control's `data-help` id or its name (aria-label, field label, text, or `Group › Name`). A new button or field needs an entry; `e2e/help.spec.ts` fails on a visible control without one.
+- The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). Update the matching chapter when a feature changes.
+- The app opens on Home (`src/ui/StartScreen.tsx`); the last project loads behind it.
+
+## Sprinkles
+
+`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js` (the example in `public/sprinkles/example/` is off by default). `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines), `report.addSection` and `help.register` (tooltip + Info panel text). Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
+
+## Checks before handing work back
+
+- `npm test`, `npm run build`, `npm run e2e` (WebKit needs a local Playwright WebKit install).
+- Walk the changed screens in a browser and look at screenshots.
+- Tick the matching lines of `docs/checklists/phase-1.md`.

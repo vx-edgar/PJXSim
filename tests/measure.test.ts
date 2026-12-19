@@ -1,0 +1,16 @@
+import { test, expect } from 'vitest';
+import { nearestOnSegments, closestOnAxis } from '../src/scene/measure-math';
+
+test('snaps to the nearest point along an edge, within the radius only', () => {
+  const seg: any = [[{ screen: [0, 0], world: [0, 0, 0] }, { screen: [100, 0], world: [10, 0, 0] }]];
+  expect(nearestOnSegments(seg, [30, 5], 10)).toEqual([3, 0, 0]);
+  expect(nearestOnSegments(seg, [30, 50], 10)).toBeNull();
+});
+
+test('axis lock: the point on the X line through a nearest the view ray', () => {
+  // ray straight down at x = 4 from above: closest point on the X axis line through the origin is x = 4
+  const p = closestOnAxis([4, 10, 0], [0, -1, 0], [0, 0, 0], 0);
+  p.forEach((v, i) => expect(v).toBeCloseTo([4, 0, 0][i], 9));
+  const q = closestOnAxis([2, 3, 10], [0, 0, -1], [0, 1, 0], 1); // looking along -Z at height 3: Y line gives y = 3
+  q.forEach((v, i) => expect(v).toBeCloseTo([0, 3, 0][i], 9));
+});

@@ -1,0 +1,257 @@
+import { test, expect } from 'vitest';
+import { emptyProject, createSurface } from '../src/model/project';
+import { createProjector, basis } from '../src/model/projector';
+import { resolveScene, moveNode, bakeEffector, pickTarget } from '../src/model/scene';
+import type { Effector, SceneNode, Vec3 } from '../src/model/types';
+
+const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
+const eff = (f: Partial<Effector>): Effector => ({ id: 'eff', name: 'Array', effect: 'line', sourceIds: [], visible: true, position: [0, 0, 0], count: 3, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...f });
+const node = (f: Partial<SceneNode> = {}): SceneNode => ({ id: 'n1', name: 'Anchor', type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, ...f });
+let ids = 0; const nid = (p: string) => `${p}${ids++}`;
+
+test('line array makes count-1 live copies stepped from the source', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ sourceIds: [s.id] }));
+  const r = resolveScene(p);
+  expect(r.surfaces.map((x) => x.position[0])).toEqual([1, 3, 5]);
+});
+
+test('circular array spreads 360° evenly, a partial angle ends on its last copy, and copies face round', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 4, sourceIds: [prj.id] }));
+  const r = resolveScene(p).projectors;
+  expect(r).toHaveLength(4);
+  close(r[1].position, [0, 2, -5]); // +90° about Y takes +X to -Z
+  expect(r[1].pan).toBeCloseTo(Math.PI / 2, 6);
+  p.effectors[0] = eff({ effect: 'circle', count: 3, angleDeg: 90, sourceIds: [prj.id] });
+  close(resolveScene({ ...p }).projectors[2].position, [0, 2, -5]);
+});
+
+test('mirror across X reflects position, aim and horizontal lens shift', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [3, 2, 4], pan: 0.4, tilt: -0.1, shiftH: 10 });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [1, 0, 0], sourceIds: [prj.id] }));
+  const m = resolveScene(p).projectors[1];
+  close(m.position, [-1, 2, 4]);
+  const f0 = basis(prj).forward, f1 = basis(m).forward;
+  close(f1, [-f0[0], f0[1], f0[2]]);
+  expect(m.shiftH).toBe(-10);
+});
+
+test('turning an anchor carries its members, keeping their world pose relative to it', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ position: [0, 0, 0] }));
+  const s = createSurface('wall', { position: [2, 0, 0], parentId: 'n1' });
+  const prj = createProjector({ position: [2, 1, 0], parentId: 'n1' });
+  p.surfaces.push(s); p.projectors.push(prj);
+  moveNode(p, 'n1', [1, 0, 0], [0, Math.PI / 2, 0]);
+  close(p.surfaces[0].position, [1, 0, -2]);
+  expect(p.surfaces[0].rotation[1]).toBeCloseTo(Math.PI / 2, 6);
+  close(p.projectors[0].position, [1, 1, -2]);
+  expect(p.projectors[0].pan).toBeCloseTo(Math.PI / 2, 6);
+});
+
+test('switching off a node, a projector or a layer removes them from the scene', () => {
+  const p = emptyProject();
+  const other = 'lay-b';
+  const a = createProjector({ layerId: p.activeLayerId }), b = createProjector({ layerId: p.activeLayerId, visible: false });
+  const s = createSurface('wall', { parentId: 'n1' }), t = createSurface('wall', { layerId: other });
+  p.projectors.push(a, b); p.surfaces.push(s, t); p.nodes.push(node({ visible: false }));
+  const r = resolveScene(p);
+  expect(r.projectors.map((x) => x.id)).toEqual([a.id]);
+  expect(r.surfaces.map((x) => x.visible)).toEqual([false, false]);
+  expect(p.surfaces[0].visible).toBe(true); // stored data untouched
+});
+
+test('a click on a grouped element picks the outermost group', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'g1', type: 'group' }), node({ id: 'g2', type: 'group', parentId: 'g1' }), node({ id: 'a1', type: 'anchor', parentId: 'g2' }));
+  const s = createSurface('wall', { parentId: 'a1' }), t = createSurface('wall');
+  p.surfaces.push(s, t);
+  expect(pickTarget(p, s.id)).toBe('g1');
+  expect(pickTarget(p, t.id)).toBe(t.id);
+});
+
+test('bake turns copies into real elements in a new group with the sources', () => {
+  const p = emptyProject();
+  const s = createSurface('box');
+  p.surfaces.push(s); p.effectors.push(eff({ sourceIds: [s.id] }));
+  const before = resolveScene(p).surfaces.map((x) => x.position as Vec3);
+  const g = bakeEffector(p, 'eff', nid)!;
+  expect(p.effectors).toHaveLength(0);
+  expect(p.surfaces).toHaveLength(3);
+  expect(p.surfaces.every((x) => x.parentId === g)).toBe(true);
+  expect(p.surfaces.map((x) => x.position)).toEqual(before);
+  expect(new Set(p.surfaces.map((x) => x.id)).size).toBe(3);
+});
+
+test('copy a group and paste: new ids, members follow the new group, effector sources remapped, shifted', async () => {
+  const { collectClip, pasteClip } = await import('../src/model/clipboard');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'g', type: 'group' }));
+  const s = createSurface('box', { parentId: 'g', position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ parentId: 'g', sourceIds: [s.id] }));
+  const top = pasteClip(p, collectClip(p, ['g']), [0.5, 0, 0]);
+  expect(top).toHaveLength(1);
+  const g2 = p.nodes[1], s2 = p.surfaces[1], e2 = p.effectors[1];
+  expect(top[0]).toBe(g2.id);
+  expect(s2.parentId).toBe(g2.id);
+  expect(e2.sourceIds).toEqual([s2.id]);
+  expect(s2.position).toEqual([1.5, 0, 0]);
+  expect(new Set([s.id, s2.id, g2.id, e2.id, 'g', 'eff']).size).toBe(6);
+});
+
+test('an instance copies its component from the master pose to its own, and follows edits to the master', async () => {
+  const { detachInstance, pivotWorld, setPivotWorld, originForPivot, matrixOf } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true, position: [0, 0, 0] }));
+  const s = createSurface('box', { parentId: 'c', position: [1, 0, 0] });
+  p.surfaces.push(s);
+  p.instances.push({ id: 'i1', name: 'Booth B', componentId: 'c', position: [10, 0, 0], rotation: [0, Math.PI, 0], visible: true });
+  const copy = () => resolveScene({ ...p }).surfaces.find((x) => x.id.startsWith('i1~'))!;
+  close(copy().position, [9, 0, 0]); // turned 180° about the instance origin
+  p.surfaces[0] = { ...s, params: { ...s.params, width: 3 } };
+  expect(copy().params.width).toBe(3);
+  expect(pickTarget(p, copy().id)).toBe(copy().id); // pickId mapping happens in the view; data id is the copy's
+  const g = detachInstance(p, 'i1', nid)!;
+  expect(p.instances).toHaveLength(0);
+  expect(p.surfaces.filter((x) => x.parentId === g)).toHaveLength(1);
+
+  // anchor point: move it without moving the element, then turning about it keeps it fixed
+  const w = createSurface('wall', { position: [2, 0, 0] });
+  setPivotWorld(w, [3, 0, 0]);
+  close(w.position, [2, 0, 0]);
+  close(pivotWorld(w), [3, 0, 0]);
+  const { Quaternion, Euler } = await import('three');
+  const q = new Quaternion().setFromEuler(new Euler(0, Math.PI / 2, 0));
+  w.position = originForPivot(w, [3, 0, 0], q); w.rotation = [0, Math.PI / 2, 0];
+  close(pivotWorld(w), [3, 0, 0]);
+  close(w.position, [3, 0, 1]);
+  expect(matrixOf(w)).toBeTruthy();
+});
+
+test('make master swaps the master and an instance; other instances do not move', async () => {
+  const { makeMaster } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true });
+  const at = () => resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((x, y) => x - y);
+  const before = at();
+  makeMaster(p, 'a');
+  expect(p.surfaces[0].position[0]).toBeCloseTo(11, 6);
+  at().forEach((v, i) => expect(v).toBeCloseTo(before[i], 6));
+});
+
+test('a line array behaves like an anchor: moving it carries its sources, turning it turns the whole row', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ sourceIds: [s.id], position: [1, 0, 0], rotation: [0, 0, 0] }));
+  moveNode(p, 'eff', [1, 0, 5]);
+  expect(resolveScene({ ...p }).surfaces.map((x) => x.position)).toEqual([[1, 0, 5], [3, 0, 5], [5, 0, 5]]);
+  moveNode(p, 'eff', [1, 0, 5], [0, Math.PI / 2, 0]); // +90° about Y: the row now runs along -Z
+  const r = resolveScene({ ...p }).surfaces;
+  close(r[0].position, [1, 0, 5]);
+  close(r[2].position, [1, 0, 1]);
+  close(r[2].rotation, [0, Math.PI / 2, 0]);
+});
+
+test('mirror across Y flips up / down: height and vertical lens shift', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [1, 3, 2], tilt: -0.2, shiftV: 15 });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'y', position: [0, 1, 0], sourceIds: [prj.id] }));
+  const m = resolveScene(p).projectors[1];
+  close(m.position, [1, -1, 2]);
+  const f0 = basis(prj).forward, f1 = basis(m).forward;
+  close(f1, [f0[0], -f0[1], f0[2]]);
+  expect(m.shiftV).toBe(-15);
+});
+
+test('symmetry mirrors an anchor with everything in it, and anything dropped into its folder', () => {
+  const p = emptyProject();
+  const a = node({ id: 'a1', position: [2, 0, 0] });
+  const s1 = createSurface('box', { position: [3, 0, 0], parentId: 'a1' });
+  const s2 = createSurface('box', { position: [5, 0, 1], parentId: 'eff' });
+  p.nodes.push(a); p.surfaces.push(s1, s2);
+  p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: ['a1'] }));
+  const xs = resolveScene(p).surfaces.map((x) => x.position[0]).sort((u, v) => u - v);
+  expect(xs).toEqual([-5, -3, 3, 5]);
+});
+
+test('symmetry flips surfaces and models into a true mirror image (a projector is placed mirrored, not flipped)', async () => {
+  const { Matrix4, Euler, Quaternion, Vector3 } = await import('three');
+  const world = (s: { position: Vec3; rotation: Vec3; flip?: Vec3 }) => new Matrix4().compose(new Vector3(...s.position), new Quaternion().setFromEuler(new Euler(...s.rotation, 'XYZ')), new Vector3(...(s.flip ?? [1, 1, 1])));
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const p = emptyProject();
+    const s = createSurface('box', { position: [3, 1, 2], rotation: [0.3, 0.7, -0.2] });
+    p.surfaces.push(s); p.effectors.push(eff({ effect: 'mirror', axis, position: [1, 0.5, -1], sourceIds: [s.id] }));
+    const m = resolveScene(p).surfaces[1];
+    expect(m.flip).toBeDefined();
+    const S = new Matrix4().makeTranslation(1, 0.5, -1).multiply(new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1)).multiply(new Matrix4().makeTranslation(-1, -0.5, 1));
+    // any local point lands on the mirror image of where the source puts it
+    for (const q of [[0.4, -0.2, 0.9], [-1, 2, 0.3]] as Vec3[]) close(new Vector3(...q).applyMatrix4(world(m)).toArray(), new Vector3(...q).applyMatrix4(world(s)).applyMatrix4(S).toArray());
+  }
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [3, 2, 4] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: [prj.id] }));
+  expect('flip' in resolveScene(p).projectors[1]).toBe(false);
+});
+
+test('display layers: a hidden layer hides its elements (and what hangs from them); a locked one reports locked', async () => {
+  const { viewLayerLocked } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.viewLayers = [{ id: 'L1', name: 'Set', color: '#f00', visible: false, locked: true }];
+  const a = node({ id: 'a1', viewLayerId: 'L1' });
+  const s1 = createSurface('box', { viewLayerId: 'L1' }), s2 = createSurface('box', { parentId: 'a1' }), s3 = createSurface('box');
+  const prj = createProjector({ layerId: p.activeLayerId, viewLayerId: 'L1' });
+  p.nodes.push(a); p.surfaces.push(s1, s2, s3); p.projectors.push(prj);
+  const r = resolveScene(p);
+  expect(r.surfaces.map((x) => x.visible)).toEqual([false, false, true]);
+  expect(r.projectors).toHaveLength(0);
+  expect(viewLayerLocked(p, s1.id)).toBe(true);
+  expect(viewLayerLocked(p, s3.id)).toBe(false);
+});
+
+test('isLocked: an element locked itself, inside a locked group, or on a locked display layer', async () => {
+  const { isLocked } = await import('../src/model/scene');
+  const p = emptyProject();
+  const a = createSurface('wall'), b = createSurface('wall'), c = createSurface('wall'), d = createSurface('wall');
+  const g: SceneNode = { id: 'g', name: 'G', type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, locked: true };
+  a.locked = true; b.parentId = 'g';
+  p.viewLayers = [{ id: 'L', name: 'L', color: '#fff', visible: true, locked: true }]; c.viewLayerId = 'L';
+  p.surfaces.push(a, b, c, d); p.nodes.push(g);
+  expect([a, b, c, d].map((x) => isLocked(p, x.id))).toEqual([true, true, true, false]);
+});
+
+test("a projector's anchor point is its lens nodal point: moving it moves the beam origin, not the case", async () => {
+  const { setPivotWorld, pivotWorld, projectorBodyWorld } = await import('../src/model/scene');
+  const pr = createProjector({ position: [1, 2, 3], pan: Math.PI / 2 });
+  close(projectorBodyWorld(pr), [1, 2, 3]);
+  setPivotWorld(pr, [1, 2, 2.5]);
+  close(pr.position, [1, 2, 2.5]); // the beam now starts here
+  close(pivotWorld(pr), [1, 2, 2.5]);
+  close(projectorBodyWorld(pr), [1, 2, 3]); // the case stayed
+  setPivotWorld(pr, [1, 2, 3]);
+  expect(pr.body).toBeUndefined();
+});
+
+test('an effector inside another is repeated as one object: a line array under a circular array, and back again', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [5, 0, 0] });
+  p.surfaces.push(s);
+  p.effectors.push(eff({ id: 'line', sourceIds: [s.id], count: 3, step: [0, 0, 1] }));
+  s.parentId = 'line';
+  p.effectors.push(eff({ id: 'ring', effect: 'circle', sourceIds: ['line'], count: 4, angleDeg: 360, position: [0, 0, 0] }));
+  p.effectors[0].parentId = 'ring';
+  const all = resolveScene(p).surfaces;
+  expect(all).toHaveLength(12); // 3 in the row x 4 round the ring
+  const ringOnly = all.filter((x) => x.id.startsWith('ring~'));
+  expect(ringOnly).toHaveLength(9); // 3 turned copies of the whole row (source + 2 line copies)
+  expect(ringOnly.some((x) => x.id.includes('line~'))).toBe(true);
+  // a cycle never loops
+  p.effectors[1].parentId = 'line';
+  expect(() => resolveScene({ ...p })).not.toThrow();
+});

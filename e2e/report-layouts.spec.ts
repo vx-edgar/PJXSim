@@ -1,0 +1,33 @@
+// Presentation layout: picked and filled in the Report dialog, kept with the project, opens as dark 16:9 pages with saved views.
+import { test, expect } from '@playwright/test';
+import { freshPreset, toolBtn } from './helpers';
+
+test('presentation report', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByLabel('New view name').fill('Guest arrival');
+  await page.getByRole('button', { name: 'Save current view' }).click();
+  await page.keyboard.press('Escape');
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  await page.getByLabel('Client').fill('Example Events');
+  await page.getByRole('checkbox', { name: 'Thank you' }).uncheck();
+  await page.getByRole('button', { name: 'Move summary up' }).click();
+  const rep = await page.evaluate(() => (window as any).__pjx.app.store.project.value.report);
+  expect(rep.layout).toBe('presentation');
+  expect(rep.text.client).toBe('Example Events');
+  expect(rep.pages.find((x: any) => x.id === 'thanks').on).toBe(false);
+  expect(rep.pages.findIndex((x: any) => x.id === 'summary')).toBe(rep.pages.findIndex((x: any) => x.id === 'audience') - 1);
+
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  await tab.waitForLoadState();
+  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events');
+  await expect(tab.locator('.vlist')).toContainText(['Guest arrival']);
+  await expect(tab.locator('.planbox svg circle').first()).toBeVisible();
+  await expect(tab.locator('.scale .band')).toHaveCount(8);
+  await expect(tab.getByText('Thank you', { exact: true })).toHaveCount(0);
+  if (test.info().project.name === 'chromium') {
+    const pdf = await tab.pdf({ preferCSSPageSize: true, printBackground: true });
+    expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(await tab.locator('.pg').count());
+  }
+});

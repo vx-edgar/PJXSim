@@ -1,0 +1,192 @@
+// Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
+// All on HELPER_LAYER, so they never cast shadows or get analysed.
+import * as THREE from 'three';
+import type { Measurement, Projector, Seat, Vec3 } from '../model/types';
+import { cornersAt } from '../model/frustum';
+import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
+import { formatDistance } from './measure-math';
+import { showBeams, measureColor } from '../core/view-prefs';
+import { fmtLen } from '../core/length';
+import { luxAt, pixelSizeAt } from '../model/photometry';
+import { hardwareGeometry, shadedMaterial } from './projector-mesh';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+const onHelperLayer = (o: THREE.Object3D) => { o.traverse((c) => c.layers.set(HELPER_LAYER)); return o; };
+
+export function createProjectorGizmo(p: Projector) {
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.34), new THREE.MeshBasicMaterial({ color: p.color }));
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2).translate(0, 0, -0.19), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+  body.add(box, lens);
+  body.userData.pickId = p.id;
+  const solid = new THREE.Mesh(box.geometry, new THREE.MeshBasicMaterial()); // the case as other lenses see it: it casts shadows
+  body.add(solid); bodies.set(p.id, solid);
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.85 }));
+  lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(16 * 3), 3));
+  // the throw: a line from the lens to the "+" where the image centre lands, with its length
+  const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.15, gapSize: 0.1, depthTest: false }));
+  centre.renderOrder = 9;
+  group.add(body, lines, centre);
+  const edges = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.5 }));
+  edges.raycast = () => {}; // outline only; an empty geometry's sphere (radius -1) passes the ray test and crashes Line.raycast near the lens
+  body.add(edges);
+  group.userData = { body, lines, box, centre, lens, solid, edges, plain: { box: box.geometry, lens: lens.geometry, material: box.material, lensMaterial: lens.material } };
+  onHelperLayer(group); solid.layers.set(BODY_LAYER);
+  return group;
+}
+
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1) {
+  const { body, lines, box, centre } = g.userData;
+  setHardware(g, p);
+  body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
+  body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
+  box.material.color.set(p.color);
+  lines.material.color.set(selected ? (atLimit ? '#ff9f43' : '#ffffff') : p.color); // orange: a library lens at its zoom limit
+  const c = cornersAt(p, throwDistance), pts: number[] = [];
+  for (let i = 0; i < 4; i++) pts.push(...p.position, ...c[i], ...c[i], ...c[(i + 1) % 4]);
+  lines.geometry.attributes.position.array.set(pts);
+  lines.geometry.attributes.position.needsUpdate = true;
+  lines.geometry.computeBoundingSphere();
+  lines.visible = selected || showBeams.value;
+  centre.visible = selected && !!hit;
+  if (centre.visible) { centre.geometry.setFromPoints([new THREE.Vector3(...p.position), new THREE.Vector3(...hit!.point)]); centre.computeLineDistances(); }
+  beamTags(g, p, c, selected, hit, efficiency);
+}
+
+// The real body and lens when the projector has them (library hardware), else the plain stand-in box.
+function setHardware(g: THREE.Group, p: Projector) {
+  const key = p.hardware ? JSON.stringify(p.hardware) : '';
+  if (g.userData.hwKey === key) return;
+  g.userData.hwKey = key;
+  const { box, lens, solid, edges, plain } = g.userData;
+  if (box.material !== plain.material) { box.material.dispose(); lens.material.dispose(); }
+  edges.geometry.dispose();
+  if (solid.geometry !== plain.box) solid.geometry.dispose();
+  if (!p.hardware) {
+    box.geometry = plain.box; lens.geometry = plain.lens; box.material = plain.material; lens.material = plain.lensMaterial; solid.geometry = plain.box;
+    edges.geometry = new THREE.BufferGeometry();
+    return;
+  }
+  const hw = hardwareGeometry(p.hardware);
+  box.geometry = hw.body; box.material = shadedMaterial(p.color);
+  lens.geometry = hw.lens ?? new THREE.BufferGeometry();
+  solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
+  lens.material = shadedMaterial(0x3a3a3a);
+  edges.geometry = new THREE.EdgesGeometry(hw.body, 25);
+}
+
+// Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
+// And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
+// lux (an estimate) and pixel size there.
+function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number) {
+  const V = (i: number) => new THREE.Vector3(...c[i]);
+  const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
+  const dist = hit ? fmtLen(hit.distance) : '';
+  const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
+  const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
+  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}` : '';
+  if (g.userData.tagText === text) return;
+  g.userData.tagText = text;
+  for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
+  g.userData.tags = [];
+  if (!selected) return;
+  const [tw, th, tr] = text.split('|');
+  // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13))); g.userData.tags.push(t); };
+  at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
+  at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
+  at(label(tr, '', 1, undefined, false), V(3));
+  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...p.position).lerp(new THREE.Vector3(...hit.point), 0.5));
+  if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
+}
+
+export function createSeatGizmo(s: Seat) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshBasicMaterial({ color: 0xd9dde4 });
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.12, 1, 12).translate(0, 0.5, 0), mat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), mat);
+  g.add(stem, head);
+  g.userData = { stem, head };
+  g.userData.pickId = s.id;
+  return onHelperLayer(g) as THREE.Group;
+}
+
+export function updateSeatGizmo(g: THREE.Group, s: Seat) {
+  g.position.fromArray(s.position);
+  g.userData.stem.scale.y = s.eyeHeight;
+  g.userData.head.position.y = s.eyeHeight;
+}
+
+// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d')!;
+  const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = '24px system-ui, sans-serif';
+  ctx.font = big; let w = ctx.measureText(text).width;
+  if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
+  c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
+  ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
+  if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  const h = size * (c.height / 34); // the main line's letters are `size` tall
+  sprite.scale.set(h * c.width / c.height, h, 1);
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+// Rescale a label (made with size 1) before each draw so its letters stay `px` pixels tall on screen.
+function screenSized(sprite: THREE.Sprite, px: number) {
+  const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
+  sprite.onBeforeRender = (renderer: any, _s, camera) => {
+    const hpx = renderer.domElement.clientHeight || 1;
+    const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
+    const perPx = cam.isPerspectiveCamera
+      ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx
+      : (cam.top - cam.bottom) / cam.zoom / hpx;
+    const h = px * (64 / 34) * perPx; // the label's canvas is 64 px tall for 34 px letters
+    sprite.scale.set(h * aspect, h, 1);
+    sprite.updateMatrixWorld();
+  };
+  return sprite;
+}
+
+export function createMeasureGizmo(m: Measurement) {
+  const g = new THREE.Group();
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.a), new THREE.Vector3(...m.b)]),
+    new THREE.LineBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false }));
+  line.renderOrder = 9;
+  const size = m.fontSize ?? 0.12;
+  const tag = label(m.label || formatDistance(m.a, m.b), m.note ?? '', size, m.color ?? measureColor.value);
+  tag.position.set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + size * 1.5, (m.a[2] + m.b[2]) / 2);
+  g.add(line, tag);
+  // 3D arrowheads at both ends, tips on the points, and a fat invisible rod so the line is easy to click
+  const A = new THREE.Vector3(...m.a), Bv = new THREE.Vector3(...m.b), len = A.distanceTo(Bv);
+  if (len > 1e-6) {
+    const dir = Bv.clone().sub(A).normalize(), up = new THREE.Vector3(0, 1, 0);
+    const head = Math.min(size * 1.6, len / 3), mat = new THREE.MeshBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false });
+    for (const [tip, d] of [[A, dir.clone().negate()], [Bv, dir]] as const) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(head * 0.35, head, 16), mat);
+      cone.quaternion.setFromUnitVectors(up, d);
+      cone.position.copy(tip).addScaledVector(d, -head / 2);
+      cone.renderOrder = 9;
+      g.add(cone);
+    }
+    // shown only while selected: a thicker line in place of a selection box
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(head * 0.09, head * 0.09, len, 8), mat);
+    shaft.name = 'measure-shaft';
+    shaft.quaternion.setFromUnitVectors(up, dir);
+    shaft.position.copy(A).add(Bv).multiplyScalar(0.5);
+    shaft.renderOrder = 9;
+    shaft.visible = false;
+    g.add(shaft);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(size * 0.5, size * 0.5, len, 6), new THREE.MeshBasicMaterial({ visible: false }));
+    rod.quaternion.setFromUnitVectors(up, dir);
+    rod.position.copy(A).add(Bv).multiplyScalar(0.5);
+    g.add(rod);
+  }
+  g.userData.pickId = m.id;
+  return onHelperLayer(g) as THREE.Group;
+}

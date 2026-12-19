@@ -1,0 +1,257 @@
+import { test, expect } from '@playwright/test';
+import { freshPreset, viewportCentre, toolBtn } from './helpers';
+
+const cam = (page: import('@playwright/test').Page) => page.evaluate(() => {
+  const { app } = (window as any).__pjx;
+  return { pos: app.vp.camera.position.toArray() as number[], target: app.vp.orbit.target.toArray() as number[] };
+});
+
+test('typing in a parameter field moves the item in the 3D view before Enter', async ({ page }) => {
+  await freshPreset(page);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  await x.click(); await x.fill('3.25'); // no Enter, no blur
+  await expect.poll(() => page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    const id = app.store.selection.value[0];
+    return app.store.project.value.projectors.find((p: any) => p.id === id).position[0];
+  })).toBeCloseTo(3.25, 1);
+  await x.press('Enter');
+  await page.keyboard.press('ControlOrMeta+z'); // one undo step for the whole typing
+  expect(Number(await x.inputValue())).not.toBe(3.25);
+});
+
+test('W A S D fly the camera, G hides the grid, middle mouse pans', async ({ page }) => {
+  await freshPreset(page);
+  const before = await cam(page);
+  await page.locator('.viewport canvas').hover();
+  await page.keyboard.down('w'); await page.waitForTimeout(400); await page.keyboard.up('w');
+  const after = await cam(page);
+  const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  expect(d(before.pos, after.pos)).toBeGreaterThan(0.5);
+  expect(d(before.target, after.target)).toBeGreaterThan(0.5); // moves with the camera, not towards it
+
+  const grid = () => page.evaluate(() => (window as any).__pjx.app.vp.scene.children.find((o: any) => o.type === 'GridHelper').visible);
+  expect(await grid()).toBe(true);
+  await page.keyboard.press('g');
+  expect(await grid()).toBe(false);
+  await page.getByRole('button', { name: 'Grid' }).click();
+  expect(await grid()).toBe(true);
+
+  const c = await viewportCentre(page), t0 = (await cam(page)).target;
+  await page.mouse.move(c.x, c.y); await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(c.x + 120, c.y, { steps: 8 }); await page.mouse.up({ button: 'middle' });
+  await page.waitForTimeout(300);
+  expect(d(t0, (await cam(page)).target)).toBeGreaterThan(0.2);
+});
+
+test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  const dist = (v: { pos: number[]; target: number[] }) => Math.hypot(...v.pos.map((p, i) => p - v.target[i]));
+  const a = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(12, 6);
+  await expect.poll(async () => (await cam(page)).target[0]).not.toBeCloseTo(a.target[0], 2);
+  const b = await cam(page);
+  expect(dist(b)).toBeCloseTo(dist(a), 1);
+  await page.keyboard.down('Control');
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 8);
+  await page.keyboard.up('Control');
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(b) + 0.1);
+  const z = await cam(page);
+  await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
+  await page.waitForTimeout(1000); // let the earlier gestures' damping settle
+  const w = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
+  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);
+});
+
+test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {
+  await freshPreset(page);
+  const view = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value));
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  await page.mouse.wheel(0, -300); // move the perspective camera somewhere
+  await expect.poll(async () => (await cam(page)).pos[2]).toBeLessThan(100);
+  await page.waitForTimeout(400);
+  const settled = await cam(page);
+  const cube = page.getByRole('group', { name: 'View cube' });
+  await cube.getByRole('button', { name: 'Front view' }).click();
+  expect(await view()).toBe('"front"');
+  await cube.getByRole('button', { name: 'ISO' }).click();
+  expect(await view()).toBe('"iso"');
+  await cube.getByRole('button', { name: '3D' }).click();
+  expect(await view()).toBe('"persp"');
+  const back = await cam(page);
+  back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
+  // seat
+  await toolBtn(page, 'Seat').click();
+  await page.getByRole('button', { name: 'From seat' }).click();
+  await page.getByRole('menuitem').first().click();
+  const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
+  const l0 = await look();
+  await page.locator('.viewport canvas').hover();
+  await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
+  const l1 = await look();
+  expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByLabel('New view name').fill('From the seat');
+  await page.getByRole('button', { name: 'Save current view' }).click();
+  const sv = (await page.evaluate(() => (window as any).__pjx.app.store.project.value.views))[0];
+  expect(sv.kind).toBe('seat');
+  await cube.getByRole('button', { name: '3D' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByRole('menuitem', { name: /From the seat/ }).click();
+  expect(await view()).toContain('seat');
+  const l2 = await look();
+  l2.forEach((x: number, i: number) => expect(x).toBeCloseTo(l1[i], 2));
+  // a click in the seat view goes back to the view before it
+  const r = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.mouse.click(r.x + r.width * 0.8, r.y + r.height * 0.6); // right of the floating library
+  expect(await view()).toBe('"persp"');
+});
+
+test('a big imported model is framed whole', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  // 150 000 mm = a 150 m building, much bigger than the default view
+  const s = 150000, h = 40000, v = [[0, 0, 0], [s, 0, 0], [s, h, 0], [0, h, 0], [0, 0, s], [s, 0, s], [s, h, s], [0, h, s]];
+  const obj = v.map((p) => `v ${p.join(' ')}`).join('\n') + '\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\nf 1 4 8 5\nf 2 3 7 6\n';
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  await chooser.setFiles({ name: 'building.obj', mimeType: 'text/plain', buffer: Buffer.from(obj) });
+  await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText('building.obj');
+  await page.waitForTimeout(300);
+  const inside = await page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const box = app.vp.sceneBox(), cam = app.vp.camera;
+    cam.updateMatrixWorld();
+    const out = [];
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const p = new THREE.Vector3(x, y, z).project(cam);
+      out.push(Math.abs(p.x) <= 1 && Math.abs(p.y) <= 1 && p.z > -1 && p.z < 1);
+    }
+    return { all: out.every(Boolean), size: box.getSize(new THREE.Vector3()).x };
+  });
+  expect(inside.size).toBeGreaterThan(100);
+  expect(inside.all).toBe(true);
+});
+
+test('import shows a person, a 1 m cube and a car beside the model; the size readout follows File units', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => localStorage.removeItem('pjx:scaleRef'));
+  // a 2000 × 1000 × 500 box: read as mm it is 2 × 1 × 0.5 m
+  const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
+  await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces.at(-1).id]); }); // the import selects its group; open the model itself
+  const size = page.locator('.inspector').getByText(/ × .* m$/).first();
+  await expect(size).toHaveText('2.00 × 0.50 × 1.00 m'); // width × depth × height (Z up)
+  const ref = () => page.evaluate(() => {
+    const { app, THREE } = (window as any).__pjx;
+    const box = (name: string) => { const b = new THREE.Box3(); app.vp.scene.getObjectByName(name).traverse((o: any) => { if (o.isMesh) b.expandByObject(o); }); return b; };
+    const model = new THREE.Box3().setFromObject(app.vp.sync.objectFor(app.store.selection.value[0]));
+    const p = box('scale-person'), c = box('scale-cube'), car = box('scale-car');
+    return { on: app.vp.scaleRef.value, visible: app.vp.scene.getObjectByName('scale-reference').visible,
+      person: p.max.y - p.min.y, cube: c.max.x - c.min.x, car: car.max.x - car.min.x, beside: p.min.x > model.max.x, floor: p.min.y - model.min.y };
+  });
+  const r = await ref();
+  expect(r.on).toBe('all');
+  expect(r.visible).toBe(true);
+  expect(r.person).toBeCloseTo(1.75, 2);
+  expect(r.cube).toBeCloseTo(1, 3);
+  expect(r.car).toBeCloseTo(4.5, 3);
+  expect(r.beside).toBe(true);
+  expect(r.floor).toBeCloseTo(0, 3);
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'File units' }).getByRole('radio', { name: 'm', exact: true }).click();
+  await expect(size).toHaveText('2000.00 × 500.00 × 1000.00 m');
+  await page.getByRole('button', { name: /^Scale:/ }).click();
+  await page.getByRole('menuitem', { name: /Car 4\.5 m/ }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, false, true]);
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'Size reference' }).getByRole('radio', { name: 'Person' }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([true, false, false]);
+  await page.locator('.inspector').getByRole('radiogroup', { name: 'File units' }).getByRole('radio', { name: 'inch' }).click();
+  await expect(size).toHaveText('50.80 × 12.70 × 25.40 m');
+  // the import card: pick units and a reference, then confirm and the references go
+  const card = page.getByRole('dialog', { name: "Check the model's size" });
+  await card.getByRole('radiogroup', { name: 'Import units' }).getByRole('radio', { name: 'cm' }).click();
+  await expect(card).toContainText('20.00 × 5.00 × 10.00 m');
+  await card.getByRole('radiogroup', { name: 'Compare with' }).getByRole('radio', { name: 'Box' }).click();
+  expect(await page.evaluate(() => ['person', 'cube', 'car'].map((k) => (window as any).__pjx.app.vp.scene.getObjectByName(`scale-${k}`).visible))).toEqual([false, true, false]);
+  // position and rotation on the card (Z up in the UI, Y up in data)
+  const nums = card.locator('input[type=number]');
+  await nums.nth(2).fill('2'); await nums.nth(2).press('Enter');
+  await nums.nth(5).fill('90'); await nums.nth(5).press('Enter');
+  const g = await page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value, s = p.surfaces.at(-1); return { s, g: p.nodes.find((n: any) => n.id === s.parentId) }; });
+  expect(g.g.name).toBe('crate'); // the import's group is named after the file
+  expect(g.g.position[1]).toBeCloseTo(2, 3);
+  expect(g.g.rotation[1]).toBeCloseTo(Math.PI / 2, 3);
+  await card.getByRole('button', { name: 'Confirm size' }).click();
+  await expect(card).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.scene.getObjectByName('scale-reference').visible)).toBe(false);
+});
+
+test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplicate goes 1 m along the chosen axis', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.actions.addProjector());
+  const P = () => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
+  const prj = (await P()).projectors.at(-1);
+  expect(prj.position).toEqual([0, 0, 0]);
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  await x.focus();
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Control+ArrowUp');
+  await expect.poll(async () => (await P()).projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
+  await page.locator('.inspector').getByRole('button', { name: '+Z' }).click(); // Z is up
+  const q = await P();
+  expect(q.projectors).toHaveLength((await P()).projectors.length);
+  expect(q.projectors.at(-1).position[0]).toBeCloseTo(11.1, 6);
+  expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6); // data stays Y up
+});
+
+test('layout: tool groups, resizable panes, floating library with surface sets', async ({ page }) => {
+  await freshPreset(page);
+  const tools = page.getByRole('navigation', { name: 'Tools' });
+  for (const g of ['File', 'Add', 'Organise', 'Copies']) await expect(tools.getByRole('group', { name: g })).toBeVisible();
+  // left pane widens by dragging its edge
+  const left = page.locator('aside.left');
+  const w0 = (await left.boundingBox())!.width;
+  const s = (await page.getByRole('separator', { name: 'Resize the left pane' }).boundingBox())!;
+  await page.mouse.move(s.x + s.width / 2, s.y + 200); await page.mouse.down();
+  await page.mouse.move(s.x + 80, s.y + 200, { steps: 5 }); await page.mouse.up();
+  expect((await left.boundingBox())!.width).toBeGreaterThan(w0 + 60);
+  // the library is a tab of the left panel; the tool strip's Library button opens and closes it
+  const lib = page.getByRole('region', { name: 'Library' });
+  await expect(lib).toBeHidden();
+  await tools.getByRole('button', { name: 'Library' }).click();
+  await expect(lib).toBeVisible();
+  await page.getByRole('tab', { name: 'Surfaces' }).click();
+  await lib.getByRole('button', { name: /Dome/ }).last().click();
+  const p = await page.evaluate(() => (window as any).__pjx.app.store.project.value);
+  const anchor = p.nodes.find((n: any) => n.name === 'Dome');
+  expect(p.surfaces.some((x: any) => x.parentId === anchor.id)).toBe(true);
+  // it never covers the 3D view
+  const v = (await page.locator('.viewport').boundingBox())!, l = (await lib.boundingBox())!;
+  expect(l.x + l.width).toBeLessThanOrEqual(v.x);
+  await tools.getByRole('button', { name: 'Library' }).click();
+  await expect(lib).toBeHidden();
+  await expect(page.locator('.outliner')).toContainText('Screen wall');
+});
+
+test('coordinates read with Z up: height is Z, axis letters follow', async ({ page }) => {
+  await freshPreset(page);
+  const ins = page.locator('.inspector');
+  await page.locator('.outliner .row', { hasText: 'PJ 1' }).first().locator('.row-main').click();
+  const pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input');
+  const data = await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position);
+  expect(Number(await pos.nth(2).inputValue())).toBeCloseTo(data[1], 2); // Z field = height
+  expect(Number(await pos.nth(1).inputValue())).toBeCloseTo(-data[2], 2);
+  await pos.nth(2).fill('5'); await pos.nth(2).press('Enter');
+  expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position))[1]).toBeCloseTo(5, 6);
+  // the Z plane in the symmetry picker mirrors up / down
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Symmetry' }).click();
+  await page.getByRole('dialog', { name: 'Symmetry plane' }).getByRole('button', { name: /Up ↕ down/ }).click();
+  expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors[0].axis))).toBe('y');
+});

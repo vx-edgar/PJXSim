@@ -1,0 +1,18 @@
+// Model unit / up-axis / placement helpers. Pure, so the inspector and tests share them.
+import * as THREE from 'three';
+import type { Units, Vec3 } from '../model/types';
+
+const SCALE: Record<Units, number> = { mm: 0.001, cm: 0.01, m: 1, in: 0.0254, ft: 0.3048 };
+export const unitScale = (u: Units) => SCALE[u];
+
+// Largest extent in file units -> likely unit (a building in mm is thousands of units).
+export const guessUnits = (maxExtent: number): Units => (maxExtent > 500 ? 'mm' : maxExtent > 50 ? 'cm' : 'm');
+
+export const upAxisRotation = (up: 'y' | 'z'): Vec3 => (up === 'z' ? [-Math.PI / 2, 0, 0] : [0, 0, 0]);
+
+// Translation that puts a bounding box on the floor (centred in x/z) or centres it on the origin.
+export function placementOffset(box: THREE.Box3, mode: 'floor' | 'centre' | 'none'): Vec3 {
+  if (mode === 'none' || box.isEmpty()) return [0, 0, 0];
+  const c = box.getCenter(new THREE.Vector3());
+  return [-c.x, mode === 'floor' ? -box.min.y : -c.y, -c.z];
+}

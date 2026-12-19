@@ -1,0 +1,73 @@
+import { app, overlay } from './app-parts';
+import { Menu, MenuItem } from './Menu';
+import { LayerMenu } from './LayerMenu';
+import { AppLogo } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { leftTab, showTab } from './Outliner';
+import { openGuide } from './Guide';
+import type { ComponentChildren } from 'preact';
+import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
+import type { SurfaceKind } from '../model/types';
+
+const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome']];
+
+export function TopBar() {
+  const { store, actions } = app;
+  const p = store.project.value;
+  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
+  return (
+    <header class="topbar">
+      <input class="project-name" aria-label="Project name" value={p.name}
+        onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
+      <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
+      <div class="spacer" />
+      <div class="group" role="group" aria-label="History">
+        <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>
+        <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value} onClick={store.redo}><IconRedo /></button>
+      </div>
+      <LayerMenu />
+    </header>
+  );
+}
+
+// The tool strip under the title bar: the common commands as icon + text, in labelled groups.
+export function ActionBar() {
+  const { actions } = app;
+  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
+  const B = ({ icon, label, title, on, onClick }: { icon: ComponentChildren; label: string; title?: string; on?: boolean; onClick: () => void }) =>
+    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-label={label} aria-pressed={on} onClick={onClick}>{icon}<span>{label}</span></button>;
+  const G = ({ name, children }: { name: string; children: ComponentChildren }) =>
+    <div class="act-group" role="group" aria-label={name}><span class="act-name">{name}</span><div class="act-row">{children}</div></div>;
+  return (
+    <nav class="actionbar" aria-label="Tools">
+      <G name="File">
+        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={() => { overlay.value = 'start'; }} />
+        <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
+        <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
+        <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
+        <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
+        <B icon={<IconGear />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
+        <B icon={<IconBook />} label="Guide" title="User guide (F1)" onClick={() => openGuide()} />
+      </G>
+      <G name="Add">
+        <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
+        <Menu label={<><SurfaceGlyph />Surface</>} title="Add a surface">
+          {(close) => SURFACES.map(([k, n]) => <MenuItem key={k} onClick={() => { actions.addSurface(k); close(); }}>{n}</MenuItem>)}
+        </Menu>
+        <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
+        <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />
+        <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={leftTab.value === 'library'} onClick={() => showTab(leftTab.value === 'library' ? 'scene' : 'library')} />
+      </G>
+      <G name="Organise">
+        <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
+        <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
+        <B icon={<IconComponent />} label="Component" title="Make the selection a component with linked instances" onClick={() => actions.makeComponent()} />
+      </G>
+      <G name="Copies">
+        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => actions.addEffector('line')} />
+        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => actions.addEffector('circle')} />
+        <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
+      </G>
+    </nav>
+  );
+}

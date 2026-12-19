@@ -1,0 +1,106 @@
+// Home: the page the app opens on. Recent projects (kept in this browser) and the ways to start one.
+import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { app, overlay } from './app-parts';
+import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } from '../store/autosave';
+import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
+import { newProject } from '../store/defaults';
+import { openGuide } from './Guide';
+import { checkUpdate, updateState, version } from './Defaults';
+import { AppLogo } from './icons';
+import { IconBook, IconClose, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
+
+const ago = (t: number) => {
+  const m = (Date.now() - t) / 60000;
+  if (m < 1) return 'Just now';
+  if (m < 60) return `${Math.round(m)} min ago`;
+  if (m < 60 * 24 && new Date(t).getDate() === new Date().getDate()) return `${Math.round(m / 60)} h ago`;
+  if (m < 60 * 48) return 'Yesterday';
+  return new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+};
+// A floating window 60% of the screen's resolution (never larger than the app window).
+const homeSize = () => ({ width: `min(${Math.round(screen.width * 0.6)}px, 100vw - 24px)`, height: `min(${Math.round(screen.height * 0.6)}px, 100vh - 24px)` });
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const contents = (r: RecentEntry) => r.projectors == null ? '' : ` · ${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
+
+// What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
+export type HomePick = { kind: 'recent'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
+export async function runPick(pick: HomePick) {
+  const { store, actions, vp } = app, close = () => { overlay.value = null; };
+  const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
+  if (pick.kind === 'recent') {
+    if (pick.id === cur.id && hasWork) return close();
+    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
+  } else if (pick.kind === 'new') { store.load(newProject()); close(); }
+  else if (pick.kind === 'preset') overlay.value = 'wizard';
+  else if (pick.kind === 'import') { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }
+  else { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }
+}
+
+// standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
+export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
+  const [recent, setRecent] = useState<RecentEntry[] | null>(null);
+  const [q, setQ] = useState('');
+  useEffect(() => { listRecent().then(setRecent); }, []);
+  const close = () => { overlay.value = null; };
+  const go = (p: HomePick) => (send ? send(p) : void runPick(p));
+  const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
+  const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
+  const last = q ? undefined : shown?.[0];
+  const rest = last ? shown!.slice(1) : shown;
+  const starts: [string, ComponentChildren, string, string, () => void][] = [
+    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
+    ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
+    ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', () => go({ kind: 'open' })],
+  ];
+  const page = (
+    <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
+      <header class="home-top">
+        <span class="brand"><AppLogo />PJX Sim{version.value && <span class="muted small">{version.value}</span>}</span>
+        <div class="spacer" />
+        {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
+        <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
+        <button class="btn ghost" data-help="home.update" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}><IconRefresh size={15} />Check for updates</button>
+        <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
+      </header>
+      <div class={`home-hero${last ? '' : ' solo'}`}>
+        {last && <div class="continue">
+          {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
+          <div class="continue-foot">
+            <div><div class="eyebrow">Continue</div><div class="continue-name">{last.name}</div><div class="muted small">{ago(last.at)}{contents(last)}</div></div>
+            <button class="btn primary" data-help="home.continue" onClick={() => open(last)}>Open</button>
+          </div>
+        </div>}
+        <div class="starts">
+          <h1>Start something new</h1>
+          {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
+            <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
+          {!send && <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>}
+        </div>
+      </div>
+      <div class="home-head">
+        <div class="eyebrow">Recent</div>
+        <div class="spacer" />
+        <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
+      </div>
+      {shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p>
+        : !shown.length ? <p class="muted home-empty">No project matches “{q}”.</p> : (
+        <ul class="recent">
+          {rest!.map((r) => (
+            <li key={r.id}>
+              <button class="recent-open" data-help="start.recent" onClick={() => open(r)}>
+                {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
+                <span class="recent-name">{r.name}</span>
+                <span class="muted small">{ago(r.at)}{contents(r)}</span>
+              </button>
+              <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+  return send ? page : <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>{page}</div>;
+}

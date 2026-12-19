@@ -1,0 +1,51 @@
+import { test, expect } from 'vitest';
+import { equipmentCsv } from '../src/report/csv';
+import { emptyProject } from '../src/model/project';
+import { createProjector } from '../src/model/projector';
+
+const p = emptyProject();
+const L = p.activeLayerId;
+p.projectors.push(
+  createProjector({ layerId: L, name: 'PJ "A", left', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20', pan: 0.5235987756, position: [1, 2.5, 7] }),
+  createProjector({ layerId: L, name: 'PJ B', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20' }),
+  createProjector({ layerId: 'other', name: 'PJ C' }),
+);
+const csv = equipmentCsv(p, L);
+const lines = csv.split('\n');
+
+test('header is exact', () => {
+  expect(lines[0]).toBe('layer,name,brand,model,lens,lumens,resX,resY,x_m,y_m,z_m,pan_deg,tilt_deg,roll_deg,throw_ratio,shift_h_pct,shift_v_pct,'
+    + 'lens_throw_min,lens_throw_max,lens_shift_h_min,lens_shift_h_max,lens_shift_v_min,lens_shift_v_max,'
+    + 'throw_distance_m,image_w_m,image_h_m,pixel_mm_centre,lux_centre_estimate,child_of,test_pattern,colour');
+});
+
+test('angles in degrees, names quoted when needed', () => {
+  expect(lines[1]).toContain('"PJ ""A"", left"');
+  expect(lines[1].split(',').includes('30.0')).toBe(true);
+});
+
+test('only the chosen layer, then a quantity summary', () => {
+  expect(csv).not.toContain('PJ C');
+  const i = lines.indexOf('brand,model,lens,quantity');
+  expect(i).toBeGreaterThan(0);
+  expect(lines[i + 1]).toBe('Panasonic,PT-RQ35K2,ET-D3LES20,2');
+});
+
+test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m wide image', async () => {
+  const { projectorFacts } = await import('../src/report/facts');
+  const prj = createProjector({ position: [0, 0, 6], throwRatio: 1.5, resX: 1920, resY: 1200, lumens: 10000 });
+  // wall at z = 0 facing +z
+  const probe = (o: number[], d: number[]) => { const t = -o[2] / d[2]; return { point: [o[0] + d[0] * t, o[1] + d[1] * t, 0] as [number, number, number], normal: [0, 0, 1] as [number, number, number], distance: t }; };
+  const f = projectorFacts(prj, probe, 1);
+  expect(f.imageW).toBeCloseTo(4, 6);
+  expect(f.imageH).toBeCloseTo(2.5, 6);
+  expect(f.pixelMm).toBeCloseTo(4000 / 1920, 3);
+  expect(f.lux).toBeCloseTo(10000 / 10, 0);
+  const csv2 = equipmentCsv({ ...p, projectors: [{ ...prj, layerId: L }] }, L, (q) => projectorFacts(q, probe, 1));
+  expect(csv2.split('\n')[1]).toContain(',6.000,4.000,2.500,2.08,1000,');
+});
+
+test('positions are written with Z up (height last)', () => {
+  // the projector at data [1, 2.5, 7] (Y up) is x 1, y -7, z 2.5
+  expect(lines[1]).toContain(',1.000,-7.000,2.500,');
+});

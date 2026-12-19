@@ -1,0 +1,105 @@
+import 'fake-indexeddb/auto';
+import { test, expect } from 'vitest';
+import { createStore } from '../src/store/store';
+import { startAutosave, listRecent, openRecent, listHistory, restore } from '../src/store/autosave';
+import { emptyProject } from '../src/model/project';
+
+const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
+
+test('commit then undo restores, redo re-applies', () => {
+  const s = createStore(emptyProject());
+  rename(s, 'A');
+  expect(s.project.value.name).toBe('A');
+  s.undo(); expect(s.project.value.name).toBe('Untitled');
+  s.redo(); expect(s.project.value.name).toBe('A');
+});
+
+test('commits with the same merge key undo in one step', () => {
+  const s = createStore(emptyProject());
+  rename(s, 'A', 'drag:x'); rename(s, 'B', 'drag:x'); rename(s, 'C', 'drag:x');
+  s.undo(); expect(s.project.value.name).toBe('Untitled');
+});
+
+test('a new commit clears redo', () => {
+  const s = createStore(emptyProject());
+  rename(s, 'A'); s.undo(); rename(s, 'B');
+  expect(s.canRedo.value).toBe(false);
+});
+
+test('undo history keeps 200 steps', () => {
+  const s = createStore(emptyProject());
+  for (let i = 0; i < 201; i++) rename(s, `n${i}`);
+  let steps = 0;
+  while (s.canUndo.value) { s.undo(); steps++; }
+  expect(steps).toBe(200);
+  expect(s.project.value.name).toBe('n0');
+});
+
+test('committed projects are not mutated by later edits', () => {
+  const s = createStore(emptyProject());
+  const before = s.project.value;
+  rename(s, 'A');
+  expect(before.name).toBe('Untitled');
+});
+
+test('autosave lists the project in Recent and keeps 20 versions', async () => {
+  const s = createStore(emptyProject());
+  const saver = startAutosave(s);
+  for (let i = 0; i < 25; i++) { rename(s, `v${i}`); await saver.flush(); }
+  const recent = await listRecent();
+  expect(recent[0].id).toBe(s.project.value.id);
+  expect(recent[0].name).toBe('v24');
+  expect((await openRecent(s.project.value.id)).name).toBe('v24');
+  const history = await listHistory(s.project.value.id);
+  expect(history).toHaveLength(20);
+  const old = await restore(s.project.value.id, history[history.length - 1].at);
+  expect(old.name).toBe('v5');
+  saver.stop();
+});
+
+test('autosave keeps a model file once, not inside every version', async () => {
+  const { get } = await import('idb-keyval');
+  const p = emptyProject();
+  p.assets.a1 = { format: 'obj', fileName: 'big.obj', data: 'X'.repeat(10_000) };
+  const s = createStore(p);
+  const saver = startAutosave(s);
+  for (let i = 0; i < 3; i++) { rename(s, `m${i}`); await saver.flush(); }
+  const history = await listHistory(p.id);
+  for (const v of history) expect(JSON.stringify(await get(`ver:${p.id}:${v.at}`)).length).toBeLessThan(5_000);
+  expect((await restore(p.id, history[2].at)).assets.a1.data).toHaveLength(10_000);
+  expect((await openRecent(p.id)).assets.a1.data).toHaveLength(10_000);
+  saver.stop();
+});
+
+test('opening another project right after an edit still saves the edit', async () => {
+  const s = createStore(emptyProject());
+  const saver = startAutosave(s);
+  const firstId = s.project.value.id;
+  rename(s, 'last edit');
+  s.load(emptyProject()); // within the 800 ms debounce
+  await saver.flush();
+  expect((await openRecent(firstId)).name).toBe('last edit');
+  saver.stop();
+});
+
+test('separate gestures with the same merge key undo separately', () => {
+  const s = createStore(emptyProject());
+  rename(s, 'A', 'drag:x'); rename(s, 'B', 'drag:x');
+  s.endMerge();
+  rename(s, 'C', 'drag:x');
+  s.undo();
+  expect(s.project.value.name).toBe('B');
+  s.undo();
+  expect(s.project.value.name).toBe('Untitled');
+});
+
+test('live typing in a field is one undo step (withMerge)', () => {
+  const s = createStore(emptyProject());
+  for (const n of ['1', '12', '123']) s.withMerge('num:a', () => rename(s, n));
+  s.endMerge();
+  rename(s, 'after');
+  s.undo();
+  expect(s.project.value.name).toBe('123');
+  s.undo();
+  expect(s.project.value.name).toBe('Untitled');
+});

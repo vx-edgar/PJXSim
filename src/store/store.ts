@@ -1,0 +1,87 @@
+// The one project store. Every edit goes through commit(), which gives undo / redo and autosave.
+// Committed projects are never mutated: commit clones, the recipe edits the clone.
+import { signal, computed, type Signal, type ReadonlySignal } from '@preact/signals';
+import type { Project } from '../model/types';
+
+const LIMIT = 200;
+
+// Deep copy of plain data. Strings (e.g. base64 models) are shared, not copied, so snapshots stay small.
+export function clone<T>(v: T): T {
+  if (Array.isArray(v)) return v.map(clone) as T;
+  if (v && typeof v === 'object') {
+    const out: any = {};
+    for (const k in v) out[k] = clone((v as any)[k]);
+    return out;
+  }
+  return v;
+}
+
+export interface Store {
+  project: ReadonlySignal<Project>;
+  selection: Signal<string[]>;
+  commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string }): void;
+  undo(): void; redo(): void;
+  endMerge(): void; // a drag or slide ended: the next commit is its own undo step
+  withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
+  canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
+  load(p: Project, history?: { past: Project[]; future: Project[] }): void;
+  history(): { past: Project[]; future: Project[] }; // for keeping undo across a page reload
+  subscribe(fn: (p: Project, label: string) => void): () => void;
+}
+
+// normalise runs on every committed draft (e.g. keep locked projectors aimed); it must be idempotent.
+export function createStore(initial: Project, normalise: (draft: Project) => void = () => {}): Store {
+  const project = signal(initial);
+  const selection = signal<string[]>([]);
+  const past = signal<Project[]>([]);
+  const future = signal<Project[]>([]);
+  const listeners = new Set<(p: Project, label: string) => void>();
+  let lastMerge: string | undefined, scopeMerge: string | undefined;
+
+  const set = (p: Project, label: string) => {
+    project.value = p;
+    const ids = new Set([...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].map((x) => x.id));
+    if (selection.value.some((id) => !ids.has(id))) selection.value = selection.value.filter((id) => ids.has(id));
+    for (const fn of listeners) fn(p, label);
+  };
+
+  return {
+    project, selection,
+    canUndo: computed(() => past.value.length > 0),
+    canRedo: computed(() => future.value.length > 0),
+    commit(label, recipe, opts) {
+      const draft = clone(project.value);
+      recipe(draft);
+      normalise(draft);
+      const merge = opts?.merge ?? scopeMerge;
+      if (!(merge && merge === lastMerge)) past.value = [...past.value, project.value].slice(-LIMIT);
+      lastMerge = merge;
+      future.value = [];
+      set(draft, label);
+    },
+    undo() {
+      const prev = past.value.at(-1);
+      if (!prev) return;
+      past.value = past.value.slice(0, -1);
+      future.value = [project.value, ...future.value];
+      lastMerge = undefined;
+      set(prev, 'undo');
+    },
+    redo() {
+      const next = future.value[0];
+      if (!next) return;
+      future.value = future.value.slice(1);
+      past.value = [...past.value, project.value];
+      lastMerge = undefined;
+      set(next, 'redo');
+    },
+    load(p, h) {
+      past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = [];
+      set(p, 'load');
+    },
+    history: () => ({ past: past.value, future: future.value }),
+    endMerge() { lastMerge = undefined; },
+    withMerge(key, fn) { scopeMerge = key; try { fn(); } finally { scopeMerge = undefined; } },
+    subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
+  };
+}

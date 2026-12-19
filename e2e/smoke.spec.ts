@@ -1,0 +1,241 @@
+import { test, expect } from '@playwright/test';
+import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
+
+test('first launch shows the start screen', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Start something new' })).toBeVisible();
+});
+
+test('preset, library, layer and undo', async ({ page }) => {
+  await freshPreset(page);
+  expect(await count(page, 'Projectors')).toBe(2);
+  await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
+  await page.getByRole('button', { name: /PT-MZ14KL/ }).first().click();
+  expect(await count(page, 'Projectors')).toBe(4);
+  await page.getByRole('button', { name: /^Option:/ }).click();
+  await page.getByRole('menuitem', { name: 'New empty option' }).click();
+  expect(await count(page, 'Projectors')).toBe(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await count(page, 'Projectors')).toBe(4);
+});
+
+test('click selects, dragging the object does not move it, Delete key, undo', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  const x0 = await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue();
+  await page.mouse.move(c.x, c.y); await page.mouse.down();
+  await page.mouse.move(c.x + 60, c.y, { steps: 8 }); await page.mouse.up();
+  await page.waitForTimeout(200);
+  expect(await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue()).toBe(x0); // the drag orbits the view instead
+  await page.keyboard.press('Delete');
+  expect(await count(page, 'Surfaces')).toBe(0);
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await count(page, 'Surfaces')).toBe(1);
+});
+
+test('tool strip Surface menu opens over the view and adds a surface', async ({ page }) => {
+  await freshPreset(page);
+  const n = await count(page, 'Surfaces');
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
+  const strip = (await page.getByRole('navigation', { name: 'Tools' }).boundingBox())!;
+  const at = await page.getByRole('menuitem', { name: 'Dome' }).evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el && r.y > 0; });
+  expect(at).toBe(true); // the list shows over the view, not clipped inside the scrolling strip
+  expect((await page.getByRole('menu').boundingBox())!.y).toBeGreaterThan(strip.y + strip.height - 8);
+  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  expect(await count(page, 'Surfaces')).toBe(n + 1);
+});
+
+for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
+  test(`import ${f} from the Add menu`, async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Empty project' }).click();
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+    await chooser.setFiles(`tests/fixtures/${f}`);
+    await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText(f);
+    expect(await count(page, 'Surfaces')).toBeGreaterThan(0);
+  });
+}
+
+test('a broken SketchUp file explains what to do', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  await chooser.setFiles('tests/fixtures/corrupt.skp');
+  await expect(page.locator('.toast').filter({ hasText: 'COLLADA' })).toBeVisible();
+});
+
+test('refresh keeps the project (autosave)', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
+  await page.waitForTimeout(1200); // autosave debounce
+  await page.reload();
+  await expect(page.locator('.outliner')).toContainText('Screen wall');
+  expect(await count(page, 'Projectors')).toBe(3);
+});
+
+test('no example sprinkle panel by default', async ({ page }) => {
+  await freshPreset(page);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  await expect(page.locator('section[aria-label="Example sprinkle"]')).toHaveCount(0);
+});
+
+test('example sprinkle panel follows the project and its notes undo', async ({ page }) => {
+  // the example is off by default: serve a sprinkle list that turns it on
+  await page.route('**/sprinkles/index.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export default ['./example/index.js'];" }));
+  await freshPreset(page);
+  const panel = page.locator('section[aria-label="Example sprinkle"]');
+  await expect(panel).toContainText('2 projectors, 100,000 lm total');
+  const notes = panel.getByLabel('Notes for the report');
+  await notes.fill('Check rigging points'); await notes.blur();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(notes).toHaveValue('');
+});
+
+test('lens limits: typing a zoom outside the lens shows a warning and clamps', async ({ page }) => {
+  await freshPreset(page);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  const throwField = page.getByLabel('Throw', { exact: true });
+  await throwField.fill('9'); await throwField.press('Enter');
+  await expect(page.locator('.inspector .warn')).toContainText('Kept inside the lens range');
+  await expect.poll(async () => Number(await throwField.inputValue())).toBeLessThan(9);
+});
+
+test('a box in front of the wall casts a shadow in the stats', async ({ page }) => {
+  await freshPreset(page);
+  await expect(page.locator('.stats')).toContainText('In shadow0%');
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.actions.addSurface('box');
+    app.store.commit('Move', (d: any) => { const b = d.surfaces.at(-1); b.position = [d.projectors[0].position[0], 1.5, d.projectors[0].position[2] / 2]; });
+    app.actions.select([]);
+  });
+  await expect.poll(async () => Number((await page.locator('.meter.bad .meter-value').innerText()).replace('%', '')), { timeout: 10_000 }).toBeGreaterThan(0);
+});
+
+// Finds a screen point on a handle by walking out from the selected item's centre along a world axis
+// until the handles report that axis under the mouse (a real hover, as a person would do).
+async function handlePoint(page: import('@playwright/test').Page, axis: 'X' | 'Y' | 'Z', dir: [number, number, number]) {
+  const pts = await page.evaluate(([d]) => {
+    const { app, THREE } = (window as any).__pjx;
+    const id = app.store.selection.value[0];
+    const item = [...app.store.project.value.surfaces, ...app.store.project.value.projectors].find((x: any) => x.id === id);
+    const r = app.vp.renderer.domElement.getBoundingClientRect();
+    const out: [number, number][] = [];
+    for (let t = 0.05; t < 4; t += 0.05) {
+      const v = new THREE.Vector3(...item.position).add(new THREE.Vector3(...d).multiplyScalar(t)).project(app.vp.camera);
+      out.push([r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]);
+    }
+    return out;
+  }, [dir] as const);
+  for (const [x, y] of pts) {
+    await page.mouse.move(x, y);
+    if (await page.evaluate(() => (window as any).__pjx.handles.axis) === axis) return { x, y };
+  }
+  throw new Error(`no ${axis} handle found under the mouse`);
+}
+
+test('the move and rotate handles drag with a real mouse', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  const xyz = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input');
+  const x0 = await xyz.first().inputValue(), y0 = await xyz.nth(1).inputValue();
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x + 80, p.y, { steps: 10 }); await page.mouse.up();
+  await expect.poll(() => xyz.first().inputValue()).not.toBe(x0);
+  expect(await xyz.nth(1).inputValue()).toBe(y0); // only X moved
+  // rotate: grab the Y ring and turn it
+  await page.keyboard.press('r');
+  const state = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value.surfaces[0].rotation));
+  const r0 = await state();
+  const q = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(q.x + 80, q.y, { steps: 10 }); await page.mouse.up();
+  await expect.poll(state).not.toBe(r0);
+});
+
+test('Alt held on the handles leaves a copy where it was (move and rotate)', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const surfaces = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.map((s: any) => ({ id: s.id, p: s.position.join(), r: s.rotation.join() })));
+  const before = await surfaces(), id = await page.evaluate(() => (window as any).__pjx.app.store.selection.value[0]);
+  const orig = before.find((s: any) => s.id === id)!;
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.keyboard.down('Alt'); await page.mouse.down(); await page.keyboard.up('Alt');
+  await page.mouse.move(p.x + 80, p.y, { steps: 10 }); await page.mouse.up();
+  const after = await surfaces();
+  expect(after.length).toBe(before.length + 1);
+  expect(after.find((s: any) => s.id === id)!.p).not.toBe(orig.p); // the dragged one moved
+  expect(after.filter((s: any) => s.id !== id && s.p === orig.p && s.r === orig.r).length).toBe(before.filter((s: any) => s.p === orig.p).length); // a copy stayed behind
+  // rotate with Alt: one more copy
+  await page.keyboard.press('Escape'); await page.keyboard.press('r');
+  const q = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.keyboard.down('Alt'); await page.mouse.down(); await page.keyboard.up('Alt');
+  await page.mouse.move(q.x + 80, q.y, { steps: 10 }); await page.mouse.up();
+  expect((await surfaces()).length).toBe(before.length + 2);
+  // without Alt: no copy
+  await page.keyboard.press('Escape');
+  const q2 = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(q2.x + 60, q2.y, { steps: 8 }); await page.mouse.up();
+  expect((await surfaces()).length).toBe(before.length + 2);
+});
+
+test('moving and rotating show the value by the cursor; a typed value goes the way it was dragged (SketchUp-style)', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const pos = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position as number[]);
+  const x0 = (await pos())[0];
+  // drag the X arrow towards -X: the tag shows the distance, then typing 2 moves exactly 2 m that way
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x - 60, p.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('m');
+  await page.mouse.up();
+  const box = page.getByLabel(/Move by/);
+  await expect(box).toBeFocused(); // ready to type straight away, no click needed
+  expect((await pos())[0]).toBeLessThan(x0);
+  await page.keyboard.type('2');
+  await box.press('Enter');
+  await expect.poll(async () => +((await pos())[0] - x0).toFixed(3)).toBe(-2);
+  // a click on the arrow (no drag) opens the box at once; a negative number goes the other way
+  const q = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await expect(box).toBeVisible();
+  await box.fill('-1'); await box.press('Enter');
+  await expect.poll(async () => +((await pos())[0] - x0).toFixed(3)).toBe(-3);
+  // rotate: the tag shows degrees; typing 30 after a drag turns exactly 30° from where it started
+  await page.keyboard.press('r');
+  const rot = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].rotation as number[]);
+  const r0 = await rot();
+  const g = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(g.x + 60, g.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('°');
+  await page.mouse.up();
+  await page.keyboard.type('30'); await page.keyboard.press('Enter');
+  await expect.poll(async () => {
+    const r = await rot();
+    return +Math.abs(((r[1] - r0[1]) * 180) / Math.PI).toFixed(1);
+  }).toBe(30);
+  void q;
+});
+
+test('number fields keep a typed decimal point (preset wizard, inspector)', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'From a preset' }).click();
+  const width = page.getByRole('dialog').locator('label', { hasText: 'Width (m)' }).locator('input');
+  await width.fill(''); await width.pressSequentially('12.5');
+  await expect(width).toHaveValue('12.5');
+  await page.getByRole('button', { name: 'Create project' }).click();
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(12.5);
+  // inspector: typing 3.25 into Width lands as 3.25
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  const w = page.locator('.inspector').getByLabel('Width', { exact: false }).first();
+  await w.click({ clickCount: 3 }); await w.pressSequentially('3.25');
+  await expect(w).toHaveValue('3.25');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(3.25);
+});

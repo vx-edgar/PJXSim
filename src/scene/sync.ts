@@ -1,0 +1,398 @@
+// Keeps the three.js scene in step with the project: surfaces, projector gizmos, seats, measurements,
+// analysis uniforms and shadow maps. Rebuilds only what changed.
+import { effect, untracked } from '@preact/signals';
+import { lengthUnit } from '../core/length';
+import { showBeams, measureColor } from '../core/view-prefs';
+import * as THREE from 'three';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import type { Project, Projector, Surface, Vec3 } from '../model/types';
+import type { Store } from '../store/store';
+import { activeProjectors } from '../model/project';
+import { resolveScene, effectorOfCopy, descendants, ancestors, viewLayerOn } from '../model/scene';
+import { buildSurfaceGeometry } from './primitives';
+import { parseEmbedded, partName } from '../importers/load';
+import { unitScale, upAxisRotation } from '../importers/helper';
+import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
+import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
+import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
+import { createPatternTextures } from '../analysis/patterns';
+import { rayDirection, cornersAt } from '../model/frustum';
+import { basis } from '../model/projector';
+import { dot } from '../core/vec';
+import { playerFor } from '../core/video';
+import { atShiftEdge } from '../model/shift';
+
+// Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string } | null;
+
+export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
+  const shadows = createShadowMaps(renderer);
+  // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
+  const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
+  const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
+  const patterns = createPatternTextures(() => { onRedraw?.(); });
+  let onRedraw: (() => void) | undefined;
+  const surfaces = new Map<string, { root: THREE.Group; key: string }>();
+  const gizmos = new Map<string, THREE.Group>();
+  const seats = new Map<string, THREE.Group>();
+  const measures = new Map<string, { g: THREE.Group; key: string }>();
+  const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
+  const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
+  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const selectionBoxes = new THREE.Group();
+  scene.add(selectionBoxes);
+  const assetCache = new Map<string, Promise<THREE.Object3D>>();
+  const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
+  let shadowsDirty: true | string | false = true, settle: ReturnType<typeof setTimeout> | undefined;
+  let lastSurfaces = '', lastProjectors = new Map<string, string>();
+
+  const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
+
+  // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
+  // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
+  const contentMaterials = new Map<string, THREE.Material>();
+  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : '';
+  function contentMaterial(s: Surface) {
+    const k = contentKey(s);
+    let m = contentMaterials.get(k);
+    if (!m) {
+      const a = s.image ? store.project.value.assets[s.image] : undefined;
+      const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
+        : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
+      t.colorSpace = THREE.SRGBColorSpace;
+      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      contentMaterials.set(k, m);
+    }
+    return m;
+  }
+  // Content is placed by the mesh's own UVs, turned so it never shows mirrored or upside down: glTF (and SketchUp, read through glTF) counts V from the top,
+  // inward shapes (curved screen, dome) and mirrored copies are seen from the other side. A mesh without UVs gets a flat
+  // mapping over its two largest sides, upright and read from the side its faces point to.
+  function contentUv(g: THREE.BufferGeometry, mirrorU: boolean, flipV: boolean) {
+    const pos = g.getAttribute('position'); if (!pos) return g;
+    g = g.clone();
+    if (!g.getAttribute('uv')) {
+      g.computeBoundingBox();
+      const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
+      const nrm = g.getAttribute('normal'); let facing = 0;
+      for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
+      // v runs up (Y) when Y is one of the two sides, else away (-Z) on a floor; u runs to the viewer's right: up × normal
+      const vAx = i === 1 || j === 1 ? 1 : j, uAx = vAx === i ? j : i, vSign = vAx === 1 ? 1 : (vAx === 2 ? -1 : 1);
+      const up = [0, 0, 0], n = [0, 0, 0]; up[vAx] = vSign; n[k] = facing < 0 ? -1 : 1;
+      const right = new THREE.Vector3(...up).cross(new THREE.Vector3(...n)).toArray(), uSign = right[uAx] < 0 ? -1 : 1;
+      const uv = new Float32Array(pos.count * 2), lo = b.min.toArray(), t = (p: number, a: number, sg: number) => { const x = (pos.getComponent(p, a) - lo[a]) / (size[a] || 1); return sg < 0 ? 1 - x : x; };
+      for (let p = 0; p < pos.count; p++) { uv[p * 2] = t(p, uAx, uSign); uv[p * 2 + 1] = t(p, vAx, vSign); }
+      g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    }
+    const uv = g.getAttribute('uv');
+    if (mirrorU || flipV) for (let p = 0; p < uv.count; p++) uv.setXY(p, mirrorU ? 1 - uv.getX(p) : uv.getX(p), flipV ? 1 - uv.getY(p) : uv.getY(p));
+    return g;
+  }
+
+  function useAnalysis(o: THREE.Object3D, s?: Surface) {
+    o.traverse((c) => {
+      const m = c as THREE.Mesh;
+      if (!m.isMesh) return;
+      if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
+      if (contentKey(s)) {
+        const f = s!.flip ?? [1, 1, 1], gltf = s!.kind === 'model' && /^(gl(b|tf)|skp)$/i.test(store.project.value.assets[s!.model!.assetId]?.format ?? '');
+        m.geometry = contentUv(m.geometry, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
+      }
+      if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
+      m.material = contentKey(s) ? contentMaterial(s!) : material;
+      m.layers.set(SURFACE_LAYER);
+    });
+  }
+
+  function loadAsset(project: Project, id: string) {
+    let p = assetCache.get(id);
+    if (!p) {
+      const a = project.assets[id];
+      p = a ? parseEmbedded(a) : Promise.reject(new Error('Model data is missing from this project'));
+      assetCache.set(id, p);
+    }
+    return p;
+  }
+
+  function syncSurface(project: Project, s: Surface) {
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
+      + `|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+    let e = surfaces.get(s.id);
+    if (!e || e.key !== key) {
+      if (e) dispose(e.root);
+      const root = new THREE.Group();
+      root.userData.pickId = effectorOfCopy(s.id) ?? s.id; // a click on a live copy picks its effector
+      scene.add(root);
+      e = { root, key };
+      surfaces.set(s.id, e);
+      if (s.kind === 'model') {
+        const entry = e, m = s.model!;
+        const job = loadAsset(project, m.assetId).then((obj) => {
+          if (surfaces.get(s.id) !== entry) return; // replaced meanwhile
+          const copy = obj.clone(true);
+          if (m.part) {
+            const drop: THREE.Object3D[] = [];
+            copy.traverse((c) => { if ((c as THREE.Mesh).isMesh && partName(c) !== m.part) drop.push(c); });
+            drop.forEach((c) => c.removeFromParent());
+          }
+          const inner = new THREE.Group();
+          inner.scale.setScalar(unitScale(m.units));
+          inner.rotation.set(...upAxisRotation(m.upAxis));
+          inner.add(copy);
+          useAnalysis(inner, s);
+          entry.root.add(inner);
+          shadowsDirty = true;
+          entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
+          modelsIn++; // beams already traced through the scene missed this model: trace them again
+          updateSelection(); // the box can only be drawn once the model is in; beams re-reach
+        }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
+        loading.add(job);
+      } else {
+        e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
+        useAnalysis(e.root, s);
+      }
+    }
+    e.root.position.fromArray(s.position);
+    e.root.rotation.set(...s.rotation);
+    const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
+    e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
+    e.root.visible = s.visible;
+  }
+
+  function dispose(o: THREE.Object3D) {
+    o.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
+    o.removeFromParent();
+  }
+
+  const raycaster = new THREE.Raycaster();
+  raycaster.layers.set(SURFACE_LAYER);
+  raycaster.firstHitOnly = true;
+  let modelsIn = 0;
+  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
+
+  // "+" where each image centre lands; a ring round it when the aim is locked to that point.
+  const centreMarks = new Map<string, THREE.Group>();
+  let aimHover: string | null = null; // the "+" under the mouse: drawn bigger and white
+  function updateCentreMark(x: Projector, hit: ReturnType<Probe>) {
+    let m = centreMarks.get(x.id);
+    if (!m) {
+      m = new THREE.Group();
+      const mat = new THREE.LineBasicMaterial({ color: x.color, depthTest: false, transparent: true });
+      m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => new THREE.Vector3(a, b, 0))), mat));
+      const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 32 }, (_, i) => new THREE.Vector3(Math.cos(i / 5.093) * 0.7, Math.sin(i / 5.093) * 0.7, 0))), mat);
+      ring.name = 'lock';
+      m.add(ring);
+      m.traverse((o) => { o.layers.set(HELPER_LAYER); o.renderOrder = 8; });
+      centreMarks.set(x.id, m); scene.add(m);
+    }
+    m.visible = !!hit;
+    if (!hit) return;
+    ((m.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(aimHover === x.id ? '#ffffff' : x.color);
+    m.getObjectByName('lock')!.visible = !!x.aimLock;
+    m.position.fromArray(hit.point);
+    m.lookAt(new THREE.Vector3(...hit.point).add(new THREE.Vector3(...hit.normal)));
+    m.scale.setScalar(Math.max(0.05, hit.distance * 0.025) * (aimHover === x.id ? 1.6 : 1));
+  }
+
+  // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
+  const outlines = new Map<string, { key: string; line: THREE.LineSegments; segs: { a: Vec3; b: Vec3; side: number }[] }>();
+  const atLimit = (x: Projector) => x.ref.lensId !== 'custom' && ((x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6))
+    || atShiftEdge(x.limits, x.shiftH, x.shiftV));
+  function updateOutline(x: Projector, key: string, selected: boolean) {
+    if (!selected) return;
+    let o = outlines.get(x.id);
+    if (o?.key !== key) {
+      const N = 24, pts: { p: Vec3 | null; side: number }[] = [];
+      for (let side = 0; side < 4; side++) for (let i = 0; i < N; i++) { // sides: 0 bottom, 1 right, 2 top, 3 left
+        const t = i / N, [u, v] = [[t, 0], [1, t], [1 - t, 1], [0, 1 - t]][side];
+        pts.push({ p: probe(x.position, rayDirection(x, u, v))?.point ?? null, side });
+      }
+      const segs: { a: Vec3; b: Vec3; side: number }[] = [];
+      pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a.p && b.p && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) < 2) segs.push({ a: a.p, b: b.p, side: a.side }); });
+      if (o) dispose(o.line);
+      const line = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(segs.flatMap((sg) => [new THREE.Vector3(...sg.a), new THREE.Vector3(...sg.b)])),
+        new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.9 }));
+      line.layers.set(HELPER_LAYER); line.renderOrder = 7;
+      scene.add(line);
+      o = { key, line, segs };
+      outlines.set(x.id, o);
+    }
+    (o.line.material as THREE.LineBasicMaterial).color.set(atLimit(x) ? 0xff9f43 : 0xffffff);
+  }
+  const probe: Probe = (origin, dir) => {
+    raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
+    raycaster.far = Infinity;
+    const hit = raycaster.intersectObjects(surfaceRoots(), true)[0];
+    return hit ? toSample(hit, raycaster.ray.direction) : null;
+  };
+
+  // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
+  function syncProjectors(p: Project, r = resolveScene(p)) {
+    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible)) + modelsIn;
+    const list = activeProjectors(p), sel = new Set(store.selection.value);
+    const pids = new Set(list.map((x) => x.id));
+    for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
+    for (const x of list) {
+      let g = gizmos.get(x.id);
+      if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
+      // Ray through the scene only when the projector or the surfaces changed: it is slow on big models.
+      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY]) + surfacesKey;
+      let reach = reachCache.get(x.id);
+      if (reach?.key !== key) {
+        const dir = rayDirection(x), hit = probe(x.position, dir);
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
+        reachCache.set(x.id, reach);
+      }
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency);
+      frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
+      updateCentreMark(x, reach.hit);
+      updateOutline(x, key, sel.has(x.id));
+    }
+    for (const [id, m] of centreMarks) if (!pids.has(id)) { dispose(m); centreMarks.delete(id); }
+    for (const [id, o] of outlines) if (!pids.has(id) || !sel.has(id)) { dispose(o.line); outlines.delete(id); }
+  }
+
+  function syncAll(p: Project) {
+    const r = resolveScene(p);
+    // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
+    const ids = new Set(r.surfaces.map((s) => s.id));
+    for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
+    r.surfaces.forEach((s) => syncSurface(p, s));
+    scene.updateMatrixWorld(true);
+
+    syncProjectors(p, r);
+
+    // seats and measurements
+    const sids = new Set(r.seats.map((s) => s.id));
+    for (const [id, g] of seats) if (!sids.has(id)) { dispose(g); seats.delete(id); }
+    for (const s of r.seats) {
+      let g = seats.get(s.id);
+      if (!g) { g = createSeatGizmo(s); seats.set(s.id, g); scene.add(g); }
+      updateSeatGizmo(g, s);
+    }
+    const mids = new Set(p.measurements.map((m) => m.id));
+    for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
+    const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
+    for (const m of p.measurements) {
+      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
+      let e = measures.get(m.id);
+      if (e?.key !== key) {
+        if (e) dispose(e.g);
+        e = { g: createMeasureGizmo(m), key };
+        measures.set(m.id, e);
+        scene.add(e.g);
+      }
+      e.g.visible = shown(m);
+    }
+
+    // node and effector markers: small axes at their pivot
+    const nids = new Set([...p.nodes, ...p.effectors, ...p.instances].map((n) => n.id));
+    for (const [id, m] of markers) if (!nids.has(id)) { m.removeFromParent(); m.dispose(); markers.delete(id); }
+    for (const n of [...p.nodes, ...p.effectors, ...p.instances]) {
+      let m = markers.get(n.id);
+      if (!m) { m = new THREE.AxesHelper(0.6); m.setColors(new THREE.Color(0xff3b3b), new THREE.Color(0x3e8ef7), new THREE.Color(0x46c758)); m.scale.z = -1; m.layers.set(HELPER_LAYER); // Z up: blue vertical, green +Y (data -z)
+        m.userData.pickId = n.id; markers.set(n.id, m); scene.add(m); }
+      m.position.fromArray(n.position);
+      if ('rotation' in n && n.rotation) m.rotation.set(...n.rotation); else m.rotation.set(0, 0, 0);
+      m.visible = shown(n);
+    }
+
+    // which shadow maps need redrawing
+    const list = activeProjectors(p);
+    const surfKey = JSON.stringify(r.surfaces);
+    const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
+    const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
+    const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 4)); // a moved or turned case shadows the others' light: redraw them all
+    const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
+    const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
+    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
+    else if (changed.length === 1) {
+      if (shadowsDirty === false) shadowsDirty = changed[0].id;
+      // its case also shadows the others' light: redraw theirs once it stops moving, not on every drag step
+      if (moved && list.length > 1) { clearTimeout(settle); settle = setTimeout(() => { shadowsDirty = true; onRedraw?.(); }, 200); }
+    }
+    lastSurfaces = surfKey; lastProjectors = projKeys;
+
+    updateSelection(true);
+  }
+
+  function updateSelection(fromSync = false) {
+    if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
+    selectionBoxes.clear();
+    const p = store.project.value;
+    for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
+    for (const id of store.selection.value) {
+      if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
+      // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
+      const own = [id, ...descendants(p, id).map((d) => d.id)];
+      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
+        .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
+      const box = new THREE.Box3();
+      objs.forEach((o) => box.expandByObject(o));
+      if (box.isEmpty()) continue;
+      const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
+      h.layers.set(HELPER_LAYER);
+      selectionBoxes.add(h);
+      // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
+      surfaces.get(id)?.root.traverse((m) => {
+        if (!(m instanceof THREE.Mesh)) return;
+        m.updateWorldMatrix(true, false);
+        const t = new THREE.Mesh(m.geometry, selectTint);
+        t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
+        selectionBoxes.add(t);
+      });
+    }
+  }
+
+  function objectFor(id: string): THREE.Object3D | undefined {
+    return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g ?? markers.get(id);
+  }
+
+  // Called by the render loop before drawing.
+  let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
+  function beforeRender(eye: Vec3 | null) {
+    const p0 = store.project.value, list = activeProjectors(p0);
+    const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
+    if (shadowsDirty) {
+      shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
+      shadowsDirty = false;
+    }
+    const layers = patterns.update(p0, list);
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+  }
+
+  store.subscribe(syncAll);
+  effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  syncAll(store.project.value);
+
+  return {
+    setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
+    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
+    steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
+    pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
+    idFor(o: THREE.Object3D | null): string | undefined {
+      while (o && !o.userData.pickId) o = o.parent;
+      return o?.userData.pickId;
+    },
+    onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
+    setModeOverride: (m: Project['settings']['mode'] | null) => { modeOverride = m; },
+    whenLoaded: () => Promise.all([...loading]),
+    resync: () => { shadowsDirty = true; syncAll(store.project.value); },
+  };
+}
+
+export function toSample(hit: THREE.Intersection, dir: THREE.Vector3) {
+  const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);
+  if (n.dot(dir) > 0) n.negate(); // face the side the ray came from
+  let o: THREE.Object3D | null = hit.object;
+  while (o && !o.userData.pickId) o = o.parent;
+  return { point: hit.point.toArray() as Vec3, normal: n.toArray() as Vec3, distance: hit.distance, surfaceId: o?.userData.pickId as string | undefined };
+}
+
+export type Sync = ReturnType<typeof createSync>;

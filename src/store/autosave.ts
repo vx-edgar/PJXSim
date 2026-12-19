@@ -1,0 +1,123 @@
+// Autosave to IndexedDB: a moment after each change, and at once when the page is hidden or closed.
+// Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
+// versions hold the project without them, each under its own key, so a save never rewrites big data.
+import { get, set, del } from 'idb-keyval';
+import type { Project } from '../model/types';
+import type { Store } from './store';
+import { serializeProject, parseProject } from '../model/file';
+
+const DELAY = 800, KEEP = 20, RECENT = 'recent';
+export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; }
+interface VersionInfo { at: number; label: string; }
+
+let lastAt = 0;
+const stamp = () => (lastAt = Math.max(Date.now(), lastAt + 1));
+const index = new Map<string, VersionInfo[]>(); // versions:<id>, cached so a save starts writing at once
+const storedAssets = new Set<string>();
+const verKey = (id: string, at: number) => `ver:${id}:${at}`;
+
+const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, { ...a, data: '' }])) });
+
+// Undo / redo survive a reload: the last UNDO_KEEP steps each way, without model data (that is stored once).
+const UNDO_KEEP = 50;
+const serialized = new WeakMap<Project, string>(); // snapshots never change, so each is serialised once
+const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
+type History = { past: Project[]; future: Project[] };
+
+async function save(p: Project, label: string, thumb?: string, h?: History) {
+  const at = stamp();
+  const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
+  const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) });
+  const assets = Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a).then(() => storedAssets.add(k)));
+  await Promise.all([write, undo, ...assets]);
+  const list = index.get(p.id) ?? (await get(`versions:${p.id}`)) ?? [];
+  const next = [{ at, label }, ...list];
+  index.set(p.id, next.slice(0, KEEP));
+  await set(`versions:${p.id}`, next.slice(0, KEEP));
+  await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
+  const recent: RecentEntry[] = (await get(RECENT)) ?? [];
+  const old = recent.find((r) => r.id === p.id);
+  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: thumb ?? old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+}
+
+export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pending: { p: Project; label: string } | null = null;
+  let queue = Promise.resolve();
+  const flush = () => {
+    clearTimeout(timer);
+    if (pending) {
+      const { p, label } = pending;
+      pending = null;
+      const thumb = thumbnail?.(), h = store.history();
+      // One save at a time, so two saves never race on the same project's index.
+      queue = queue.then(() => save(p, label, thumb, h)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
+    }
+    return queue;
+  };
+  const unsub = store.subscribe((p, label) => {
+    if (pending && pending.p.id !== p.id) void flush(); // another project opened: keep the last edit of this one
+    pending = { p, label };
+    clearTimeout(timer);
+    timer = setTimeout(flush, DELAY);
+  });
+  const onHide = () => { void flush(); };
+  const onVisibility = () => { if (document.visibilityState === 'hidden') onHide(); };
+  if (typeof window !== 'undefined') {
+    window.addEventListener('pagehide', onHide);
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+  return {
+    flush,
+    stop: () => {
+      unsub(); clearTimeout(timer);
+      if (typeof window !== 'undefined') { window.removeEventListener('pagehide', onHide); document.removeEventListener('visibilitychange', onVisibility); }
+    },
+  };
+}
+
+export const listRecent = async (): Promise<RecentEntry[]> => (await get(RECENT)) ?? [];
+
+export async function listHistory(id: string): Promise<VersionInfo[]> {
+  return index.get(id) ?? (await get(`versions:${id}`)) ?? [];
+}
+
+export async function restore(id: string, at: number): Promise<Project> {
+  const data: string | undefined = await get(verKey(id, at));
+  if (!data) throw new Error('That version is no longer kept');
+  const p = parseProject(data);
+  for (const [k, a] of Object.entries(p.assets)) {
+    const stored = await get(`asset:${k}`);
+    if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
+    p.assets[k] = stored;
+  }
+  return p;
+}
+
+// The undo / redo steps saved with the project, with model data filled in from the project or the browser.
+export async function loadHistory(current: Project): Promise<History> {
+  const raw: { past: string[]; future: string[] } | undefined = await get(`undo:${current.id}`);
+  if (!raw) return { past: [], future: [] };
+  const fill = async (data: string) => {
+    const p = parseProject(data);
+    for (const k of Object.keys(p.assets)) p.assets[k] = current.assets[k] ?? (await get(`asset:${k}`)) ?? p.assets[k];
+    return p;
+  };
+  try { return { past: await Promise.all(raw.past.map(fill)), future: await Promise.all(raw.future.map(fill)) }; }
+  catch { return { past: [], future: [] }; } // an unreadable history must not block opening the project
+}
+
+export async function openRecent(id: string): Promise<Project> {
+  const [latest] = await listHistory(id);
+  if (!latest) throw new Error('This project is no longer in the browser');
+  return restore(id, latest.at);
+}
+
+// shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
+export async function forgetRecent(id: string) {
+  await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
+  await del(`versions:${id}`);
+  await del(`undo:${id}`);
+  index.delete(id);
+  await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
+}

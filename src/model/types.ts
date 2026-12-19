@@ -1,0 +1,113 @@
+// All project data. Plain JSON-able objects: metres, radians, shift in % of image width / height.
+export type Vec3 = [number, number, number];
+export interface LensRef { modelId: string | null; lensId: string | null; }
+export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
+  shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface'; // surface: shows each lit surface's own content
+// A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
+export interface VideoRef { name: string; path?: string; }
+// How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
+export interface PatternOptions {
+  cellsX: number; cellsY: number | null; // grid / checker cells across; null = square cells
+  line: string; lineWidth: number; background: string | null; // null = a dark shade of the projector colour
+  circle: boolean; cross: boolean;
+  showId: boolean; idText: string | null; // null = the projector's name
+  showLogo: boolean;
+  border: boolean; borderColor: string; borderWidth: number;
+  imageAssetId: string | null; // the uploaded pattern, for 'image'
+  video: VideoRef | null; // for 'video'
+}
+// Real projector hardware, in metres (model/hardware.ts). A closed outline, counter-clockwise.
+export type Outline = [number, number][];
+export interface BodyShape {
+  width: number; height: number; depth: number; // the case without feet or protrusions
+  feet?: number; // foot height below the case
+  mountX: number; mountY: number; // lens axis at the case front: sideways from the case centre (+ right, seen from behind), height above the case bottom
+  frontCuts?: number[]; sideCuts?: number[]; topCuts?: number[]; round?: boolean; // corner chamfers [top-left, top-right, bottom-right, bottom-left]
+  front?: Outline; side?: Outline; top?: Outline; // outlines traced from a drawing win over the cuts
+}
+export interface LensShape {
+  barrel: [number, number][]; // [diameter, length] steps from the front of the lens backwards
+  block?: [number, number, number]; // square rear block: width, height, length
+  head?: { kind: 'periscope' | 'mirror'; size: [number, number, number] }; // bent heads: width, height, depth at the lens front
+}
+// How a lens sits on a body (per body + lens pair).
+export interface LensFit {
+  protrusion: number; // lens front ahead of the case front (Panasonic L1)
+  nodal: number; // beam start this far behind the lens front (negative: ahead of it)
+  turnYaw?: number; turnPitch?: number; // degrees: the beam leaves turned (periscope, mirror lenses); yaw + = left, pitch + = up
+  exit?: Vec3; // where the beam leaves a turned lens, in the body frame (model/hardware.ts)
+}
+export interface Hardware { body: BodyShape; lens?: LensShape; fit?: LensFit; }
+export interface Projector {
+  id: string; name: string; color: string; layerId: string;
+  visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
+  pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
+  body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
+  hardware?: Hardware; // the real body and lens, copied from the library so a file stays self-contained
+  aimLock?: Vec3; // the image centre stays on this world point however the projector moves
+  patternOptions?: Partial<PatternOptions>;
+  position: Vec3; pan: number; tilt: number; roll: number;
+  throwRatio: number; shiftH: number; shiftV: number;
+  lumens: number; resX: number; resY: number;
+  brand: string; model: string; lensName: string; // copied specs, so a file stays self-contained
+  limits: LensLimits; ref: LensRef;
+}
+export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'floor' | 'model';
+export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
+// The file itself lives once in project.assets (base64); several part-surfaces can point at it.
+export interface Asset { format: string; fileName: string; data: string; }
+export interface SurfaceModel { assetId: string; units: Units; upAxis: 'y' | 'z'; part?: string; }
+export interface Surface {
+  id: string; name: string; kind: SurfaceKind; visible: boolean;
+  position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
+  model?: SurfaceModel;
+  layerId?: string; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; // no layerId = on every layer
+  pivot?: Vec3;
+  scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
+  unlinked?: boolean; // sizes and scale change independently instead of in proportion
+  flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
+  video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
+  image?: string; // content as an image: asset id in project.assets (video wins if both are set)
+}
+export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
+// Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
+// Members keep world coordinates; moving or turning the node carries them along.
+export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3;
+  component?: boolean; } // component: the master that instances copy
+// A linked copy of a component placed elsewhere: the component's members, moved from the component's pose to this one.
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; layerId?: string; }
+// Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
+// the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
+// An effector is a folder: its sources are its children, so moving it carries them. A line array also turns its row
+// (step is in its own axes). Symmetry mirrors across the plane through position with normal X, Y or Z.
+export interface Effector {
+  id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number;
+  position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
+}
+// A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
+export interface Measurement { id: string; a: Vec3; b: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; } // color: none = the Settings default
+export interface Layer { id: string; name: string; } // a design option (top right), shown as "Option"
+// A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
+// Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.
+export interface ViewLayer { id: string; name: string; color: string; visible: boolean; locked: boolean; }
+export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity';
+export interface Settings {
+  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits';
+  ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
+  snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
+  steps: number; // colour bands for pixel size / brightness; 0 = smooth
+  autoRange?: boolean; // none = on: the legend range follows the lit surfaces
+}
+// A named camera preset saved from the stage, with the analysis it shows (used by the report).
+export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }
+// Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; }
+export interface Project {
+  schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
+  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+  assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
+  viewLayers?: ViewLayer[];
+  logoAssetId?: string; // image shown on test patterns that ask for the logo
+  report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default
+}

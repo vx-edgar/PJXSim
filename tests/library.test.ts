@@ -1,0 +1,101 @@
+import 'fake-indexeddb/auto';
+import { test, expect } from 'vitest';
+import { allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { parseSpecCsv } from '../src/library/csv';
+import { createProjector, applyModel, clampToLens } from '../src/model/projector';
+import type { ProjectorModel } from '../src/library/types';
+
+const zoom: ProjectorModel = { id: 'x-1', brand: 'Acme', model: 'A1', lumens: 9000, resX: 1920, resY: 1200, source: 'https://example.com',
+  lenses: [{ id: 'l1', name: 'Std', throwMin: 1.3, throwMax: 1.7, shiftHMin: -10, shiftHMax: 10, shiftVMin: -50, shiftVMax: 50 },
+    { id: 'l2', name: 'Wide', throwMin: 0.8, throwMax: 1.0, shiftHMin: -5, shiftHMax: 5, shiftVMin: -20, shiftVMax: 20 }] };
+
+test('library entries are complete and sourced', () => {
+  const ids = new Set<string>();
+  for (const m of allModels()) {
+    expect(m.lenses.length, m.model).toBeGreaterThan(0);
+    for (const l of m.lenses) expect(l.throwMin, `${m.model} ${l.name}`).toBeLessThanOrEqual(l.throwMax);
+    expect(m.source).toMatch(/^https:\/\//);
+    expect(ids.has(m.id)).toBe(false);
+    ids.add(m.id);
+  }
+  expect(allModels().length).toBeGreaterThanOrEqual(30);
+});
+
+test('Panasonic models come first', () => {
+  expect(allModels()[0].brand).toBe('Panasonic');
+});
+
+test('search finds PT-RQ35K by a fragment', () => {
+  expect(searchModels('rq35').some((m) => m.model.startsWith('PT-RQ35K'))).toBe(true);
+  expect(searchModels('', { brand: 'Panasonic' }).every((m) => m.brand === 'Panasonic')).toBe(true);
+});
+
+test('clampToLens pulls zoom into the lens range and reports it', () => {
+  const p = applyModel(createProjector(), zoom, 'l1');
+  const r = clampToLens({ ...p, throwRatio: 5 });
+  expect(r.projector.throwRatio).toBe(1.7);
+  expect(r.clamped).toEqual(['throw']);
+});
+
+test('switching lens clamps zoom and shift', () => {
+  const p = applyModel({ ...applyModel(createProjector(), zoom, 'l1'), shiftV: 40 }, zoom, 'l2');
+  expect(p.throwRatio).toBe(1.0);
+  expect(p.shiftV).toBe(20);
+  expect(p.lensName).toBe('Wide');
+  expect(p.lumens).toBe(9000);
+});
+
+test('CSV: two lens rows for one model make one model with two lenses', () => {
+  const csv = 'Brand,Model,Lumens,ResX,ResY,Lens,ThrowMin,ThrowMax,ShiftVMin,ShiftVMax\nAcme,Z9,12000,3840,2160,L1,1.2,1.5,-30,30\nAcme,Z9,12000,3840,2160,L2,2,3,-30,30\n';
+  const r = parseSpecCsv(csv);
+  expect(r.models).toHaveLength(1);
+  expect(r.models[0].lenses.map((l) => l.name)).toEqual(['L1', 'L2']);
+  expect(r.skipped).toEqual([]);
+});
+
+test('CSV: bad number is skipped with its line number', () => {
+  const r = parseSpecCsv('brand,model,lumens,resx,resy,lens,throwmin,throwmax\nAcme,Z9,abc,1920,1080,L1,1,2\n');
+  expect(r.models).toHaveLength(0);
+  expect(r.skipped[0].line).toBe(2);
+});
+
+test('CSV: accepts "1920x1200" resolution and "1.2-1.7" throw columns', () => {
+  const r = parseSpecCsv('Manufacturer,Projector,Brightness,Resolution,Lens,Throw Ratio\nAcme,"Z 1",8000,1920x1200,Std,1.2-1.7\n');
+  expect(r.models[0]).toMatchObject({ brand: 'Acme', model: 'Z 1', lumens: 8000, resX: 1920, resY: 1200 });
+  expect(r.models[0].lenses[0]).toMatchObject({ throwMin: 1.2, throwMax: 1.7 });
+});
+
+test('custom models persist and round-trip through JSON', async () => {
+  await saveCustomModel({ ...zoom, custom: true });
+  expect((await loadCustomModels()).map((m) => m.id)).toContain('x-1');
+  const json = await exportCustomModels();
+  expect(await importCustomModels(json)).toBe(1);
+});
+
+test('switching to a lens that cannot keep the shift reports what was clamped', async () => {
+  const { changeModel } = await import('../src/model/projector');
+  const narrow: ProjectorModel = { ...zoom, id: 'x-2', lenses: [{ id: 'n', name: 'Narrow', throwMin: 1, throwMax: 2, shiftHMin: -5, shiftHMax: 5, shiftVMin: -30, shiftVMax: 30 }] };
+  const p = { ...createProjector(), shiftV: 60, throwRatio: 1.5 };
+  const { projector, clamped } = changeModel(p, narrow, 'n');
+  expect(projector.shiftV).toBe(30);
+  expect(clamped).toEqual(['shiftV']);
+});
+
+test('suggests lenses that reach a custom throw and shift, same projector first', async () => {
+  const { suggestLenses, allModels } = await import('../src/library/library');
+  const m = allModels().find((x) => x.lenses.length > 2)!;
+  const lens = m.lenses[1];
+  const want = { throwRatio: (lens.throwMin + lens.throwMax) / 2, shiftH: 0, shiftV: 0, brand: m.brand, ref: { modelId: m.id } };
+  const s = suggestLenses(want);
+  expect(s.length).toBeGreaterThan(0);
+  expect(s[0].model.id).toBe(m.id);
+  for (const { lens: l } of s) { expect(want.throwRatio).toBeGreaterThanOrEqual(l.throwMin - 1e-9); expect(want.throwRatio).toBeLessThanOrEqual(l.throwMax + 1e-9); }
+  expect(suggestLenses({ ...want, shiftV: 9999 })).toHaveLength(0);
+});
+
+test('spec CSV reads corner cuts, and the RQ50K ET-D3QW200 shift is one-sided', () => {
+  const { models } = parseSpecCsv('brand,model,lumens,resolution,lens,throw,shiftvmin,shiftvmax,shifthmin,shifthmax,shiftcuth,shiftcutv\nAcme,X1,10000,1920x1200,L1,1.5-2,-60,60,-29,29,10,20');
+  expect(models[0].lenses[0]).toMatchObject({ shiftCutH: 10, shiftCutV: 20 });
+  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200')!;
+  expect([qw.shiftVMin, qw.shiftVMax, qw.shiftHMin, qw.shiftHMax]).toEqual([-8, 50, 0, 17]);
+});

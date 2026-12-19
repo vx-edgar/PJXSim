@@ -1,0 +1,157 @@
+import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
+import { DuplicateButtons } from './Inspector';
+import { useEffect } from 'preact/hooks';
+// Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
+import { app } from './app-parts';
+import { transformLive, typeBox } from '../scene/interact';
+import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { toasts } from '../actions';
+import { toUp, axisFromUp } from '../core/axes';
+import { readoutLines } from '../sprinkles/host';
+import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
+import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor } from './icons';
+import type { SurfaceKind } from '../model/types';
+
+export function Readout() {
+  const h = hover.value;
+  if (!h || contextMenu.value || transformLive.value) return null;
+  const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
+  const rows = app.actions.activeProjectors().map((x) => {
+    const lux = luxAt(x, h.point, h.normal, s.efficiency);
+    return lux > 0 ? { x, lux, pix: pixelSizeAt(x, h.point, h.normal) } : null;
+  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
+  return (
+    <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
+      <div class="muted small">{fmtLens(toUp(h.point), ', ')}</div>
+      {rows.length === 0 ? <div class="muted">No projector reaches here</div> : rows.map((r) => (
+        <div key={r.x.id} class="readout-row"><i style={{ background: r.x.color }} />{r.x.name}
+          <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
+      ))}
+      {rows.length > 1 && <div class="readout-row total">Together<span>{(rows.reduce((a, r) => a + r.lux, 0) / (nits ? Math.PI : 1)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
+      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.activeProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
+      <div class="est">Brightness is an estimate</div>
+    </div>
+  );
+}
+
+export function ContextMenu() {
+  const m = contextMenu.value;
+  useEffect(() => {
+    if (!m) return;
+    const off = () => { contextMenu.value = null; };
+    window.addEventListener('pointerdown', off);
+    return () => window.removeEventListener('pointerdown', off);
+  }, [m]);
+  if (!m) return null;
+  const { actions, store, refreshHandles } = app;
+  const sel = store.selection.value;
+  const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
+  const seat = sel.length === 1 ? store.project.value.seats.find((s) => s.id === sel[0]) : undefined;
+  const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
+  const close = () => { contextMenu.value = null; };
+  const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
+    <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
+  );
+  const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
+  return (
+    <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
+      {sel.length > 0 && <>
+        {seat && item('View from seat', () => app.vp.setView({ seat: seat.id }))}
+        {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
+        {item('Frame', actions.frameSelection, 'F')}
+        {item('Copy', actions.copySelection, '⌘C')}
+        {item('Cut', actions.cutSelection, '⌘X')}
+        {item('Duplicate', () => actions.duplicateSelection(), '⌘D')}
+        <div class="menu-row"><span class="muted small">1 m</span><DuplicateButtons after={() => { close(); refreshHandles(); }} /></div>
+        {item('Group', () => actions.addNode('group'), '⌘G')}
+        {item('Switch on / off', () => actions.toggleEnabled(), 'H')}
+        {item('Delete', actions.deleteSelection, '⌫')}
+        <hr />
+      </>}
+      {item('Paste', actions.paste, '⌘V')}
+      {m.point && item('Aim selected projector here', () => actions.aimSelectedAt(m.point!), '⌥ click', !hasPrj)}
+      {item('Add projector', () => actions.addProjector())}
+      {item('Add wall here', () => addHere('wall'))}
+      {item('Add seat', actions.addSeat)}
+    </div>
+  );
+}
+
+export function Toasts() {
+  return <div class="toasts" role="status" aria-live="polite">{toasts.value.map((t) => <div key={t.id} class="toast">{t.text}</div>)}</div>;
+}
+
+const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
+  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
+
+const SNAP_NAME = { vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
+function MeasureOptions() {
+  const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
+  return <>
+    <div class="seg" role="group" aria-label="Measure snapping">
+      <span class="unit">Snap to</span>
+      {([['vertex', 'Corners', '#4fd1ff'], ['edge', 'Object edges', '#7dff8a'], ['bounds', 'Image edges', '#ff9f43']] as const).map(([k, n, c]) =>
+        <button key={k} class={o[k] ? 'on' : ''} aria-pressed={o[k]} onClick={() => set({ [k]: !o[k] })}><i class="dot" style={{ background: c }} />{n}</button>)}
+    </div>
+    <div class="seg" role="radiogroup" aria-label="Second point direction">
+      {(['free', 'x', 'y', 'z'] as const).map((k) => { const d = k === 'free' ? k : axisFromUp(k); return <button key={k} role="radio" aria-checked={o.axis === d} class={o.axis === d ? 'on' : ''}
+        title={k === 'free' ? 'Second point anywhere' : `Second point straight along ${k.toUpperCase()} from the first`} onClick={() => set({ axis: d })}>{k === 'free' ? 'Free' : k.toUpperCase()}</button>; })}
+    </div>
+  </>;
+}
+
+export function ToolBar() {
+  const { store, refreshHandles } = app;
+  const snap = store.project.value.settings.snap;
+  const setSnap = (fn: (s: typeof snap) => void) => store.commit('Snap', (d) => fn(d.settings.snap), { merge: 'snap' });
+  return (
+    <div class="toolbar">
+      <div class="seg" role="radiogroup" aria-label="Tool">
+        {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
+          onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /><span class="tname">{n}</span><kbd>{key}</kbd></button>)}
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Handle axes">
+        {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
+          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
+      </div>
+      <div class="seg" role="group" aria-label="Snapping">
+        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
+        <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
+        <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
+      </div>
+      {tool.value === 'measure' && <MeasureOptions />}
+      {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
+    </div>
+  );
+}
+
+// Distance or angle so far, by the cursor while a handle is dragged.
+export function TransformTag() {
+  const t = transformLive.value;
+  if (!t) return null;
+  return <div class="cursor-tag" style={{ left: `${t.x + 18}px`, top: `${t.y + 18}px` }} aria-live="off">
+    {t.kind === 'rotate' ? `${t.value.toFixed(1)}°` : fmtLen(t.value)}</div>;
+}
+
+// Type an exact distance / angle: after a drag (opens on the first digit) or a click on a handle.
+export function TypeBox() {
+  const b = typeBox.value;
+  if (!b?.open) return null;
+  const rotate = b.kind === 'rotate';
+  const go = (el: HTMLInputElement) => {
+    const v = parseFloat(el.value.replace(',', '.'));
+    if (!Number.isFinite(v)) { typeBox.value = null; return; }
+    b.apply(rotate ? v : v / lenFactor());
+    app.refreshHandles();
+  };
+  return <div class="cursor-tag type-box" style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
+    <input class="field tiny" autoFocus aria-label={rotate ? 'Rotate by (degrees)' : `Move by (${lenLabel()})`} defaultValue=''
+      ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }} // autoFocus only works once per page
+      onKeyDown={(e) => {
+        if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) { e.currentTarget.blur(); return; } // a letter is a shortcut (R rotate, M move…): close and let it through
+        e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
+      onBlur={() => { typeBox.value = null; }} />
+    <span class="muted">{rotate ? '°' : lenLabel()}</span>
+  </div>;
+}

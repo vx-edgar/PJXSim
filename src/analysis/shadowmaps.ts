@@ -1,0 +1,117 @@
+// Shadows: each projector renders distance-to-lens into one layer of a float array texture.
+// The array grows as projectors are added, so there is no fixed projector limit.
+import * as THREE from 'three';
+import type { Projector } from '../model/types';
+import { frustumAtUnit } from '../model/frustum';
+import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
+
+export const SURFACE_LAYER = 0;
+export const HELPER_LAYER = 1; // projector gizmos, grid, handles: never cast shadows
+export const BODY_LAYER = 2; // a solid stand-in for each projector's case, seen only from the lenses: it blocks the others' light
+export const bodies = new Map<string, THREE.Object3D>(); // projector id → its stand-in (gizmos.ts)
+// A lens never sees its own case; undefined shows them all again.
+export const bodiesExcept = (id?: string) => bodies.forEach((o, k) => { o.visible = k !== id; });
+const SIZE = 1024;
+
+// A three.js camera exactly at the projector, with its off-axis (lens-shifted) frustum.
+export function placeCamera(camera: THREE.PerspectiveCamera, p: Projector, near = 0.05, far = 1000) {
+  const f = frustumAtUnit(p);
+  camera.position.fromArray(p.position);
+  camera.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
+  camera.updateMatrixWorld(true);
+  camera.projectionMatrix.makePerspective(f.left * near, f.right * near, f.top * near, f.bottom * near, near, far, camera.coordinateSystem); // the renderer's clip space (WebGPU: z 0..1)
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+}
+
+export function createShadowMaps(renderer: AnyRenderer) {
+  let type: THREE.TextureDataType = THREE.FloatType;
+  // WebGPU: half floats, which every GPU can filter and draw into (2 cm at 50 m, well inside the shadow bias)
+  if (isNodeRenderer(renderer)) type = THREE.HalfFloatType;
+  let target = makeTarget(4);
+  const camera = new THREE.PerspectiveCamera();
+  camera.coordinateSystem = renderer.coordinateSystem;
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
+  const clear = new THREE.Color();
+  const dist = distanceMaterial(renderer);
+
+  function makeTarget(depth: number) {
+    const t = renderTarget(renderer, SIZE, { depth, type, format: THREE.RedFormat });
+    t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter;
+    return t;
+  }
+
+  return {
+    get texture() { return target.texture; },
+    // Redraw all layers, or only the projector named in `only` (used while dragging).
+    render(scene: THREE.Scene, projectors: Projector[], only?: string) {
+      if (type === THREE.FloatType && !isNodeRenderer(renderer) && !renderer.extensions.has('EXT_color_buffer_float')) {
+        type = THREE.HalfFloatType; // some GPUs can't draw into 32-bit float textures; 16-bit is enough for distances
+        target.dispose(); target = makeTarget(target.depth); only = undefined;
+      }
+      if (projectors.length > target.depth) {
+        target.dispose();
+        target = makeTarget(Math.max(projectors.length, target.depth * 2));
+        only = undefined;
+      }
+      const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha();
+      renderer.getClearColor(clear);
+      const prevOverride = scene.overrideMaterial, prevBackground = scene.background;
+      scene.overrideMaterial = dist.material;
+      scene.background = null;
+      renderer.setClearColor(0x000000, 0);
+      projectors.forEach((p, i) => {
+        if (only && p.id !== only) return;
+        (renderer as THREE.WebGLRenderer).setRenderTarget(target as THREE.WebGLRenderTarget, i);
+        renderer.clear();
+        placeCamera(camera, p);
+        dist.lens.fromArray(p.position);
+        bodiesExcept(p.id);
+        renderer.render(scene, camera);
+      });
+      bodiesExcept();
+      scene.overrideMaterial = prevOverride;
+      scene.background = prevBackground;
+      (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget);
+      renderer.setClearColor(clear, prevAlpha);
+    },
+  };
+}
+
+// CPU-side shadow test for the stats panel and report: each projector's distance map rendered small and read back,
+// so a check costs one lookup instead of a ray through every triangle (which takes minutes on a 200k-triangle model).
+export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], size = 256) {
+  const camera = new THREE.PerspectiveCamera();
+  camera.coordinateSystem = renderer.coordinateSystem;
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
+  const dist = distanceMaterial(renderer);
+  const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, prevBackground = scene.background;
+  const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
+  scene.overrideMaterial = dist.material; scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  // draw every map first (one target each) and put the scene back before any read, which may wait on WebGPU
+  const drawn = projectors.map((p) => {
+    const rt = renderTarget(renderer, size, {});
+    placeCamera(camera, p);
+    dist.lens.fromArray(p.position);
+    bodiesExcept(p.id);
+    (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); renderer.render(scene, camera);
+    return { p, rt, m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse) };
+  });
+  bodiesExcept();
+  scene.overrideMaterial = prevOverride; scene.background = prevBackground;
+  (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+  const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
+  for (const d of drawn) { maps.set(d.p.id, { m: d.m, data: await readFloats(renderer, d.rt, size) }); d.rt.dispose(); }
+  const v = new THREE.Vector3();
+  return (p: Projector, point: [number, number, number]) => {
+    const e = maps.get(p.id), lens = p.position;
+    if (!e) return false;
+    v.fromArray(point).applyMatrix4(e.m);
+    if (Math.abs(v.x) > 1 || Math.abs(v.y) > 1) return false;
+    const x = Math.min(size - 1, Math.floor(((v.x + 1) / 2) * size)), y = Math.min(size - 1, Math.floor(((v.y + 1) / 2) * size));
+    const stored = e.data[(y * size + x) * 4];
+    if (stored <= 0) return false;
+    const blocker = 1 / stored - 1, dist = Math.hypot(point[0] - lens[0], point[1] - lens[1], point[2] - lens[2]);
+    return blocker < dist - (0.05 + dist * 0.01); // bias grows with distance: one texel covers more there
+  };
+}

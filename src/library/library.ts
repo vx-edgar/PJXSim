@@ -1,0 +1,55 @@
+// Built-in projector library (public spec sheets, Panasonic first) plus the user's own models in IndexedDB.
+import { get, set } from 'idb-keyval';
+import { insideShift } from '../model/shift';
+import type { LensSpec, ProjectorModel } from './types';
+import panasonic from './data/panasonic.json';
+import other from './data/other.json';
+
+const BUILT_IN = [...panasonic, ...other] as ProjectorModel[];
+const KEY = 'customModels';
+let custom: ProjectorModel[] = [];
+
+export const allModels = (): ProjectorModel[] => [...BUILT_IN, ...custom];
+
+export function searchModels(q: string, f: { brand?: string; minLumens?: number; minResX?: number } = {}) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return allModels().filter((m) => {
+    const text = `${m.brand} ${m.model} ${m.lenses.map((l) => l.name).join(' ')}`.toLowerCase().replace(/[-\s]/g, '');
+    return words.every((w) => text.includes(w.replace(/-/g, '')))
+      && (!f.brand || m.brand === f.brand) && m.lumens >= (f.minLumens ?? 0) && m.resX >= (f.minResX ?? 0);
+  });
+}
+
+export const brands = () => [...new Set(allModels().map((m) => m.brand))];
+export const findModel = (id: string | null) => allModels().find((m) => m.id === id);
+
+export async function loadCustomModels() {
+  custom = (await get(KEY)) ?? [];
+  return custom;
+}
+export async function saveCustomModel(m: ProjectorModel) {
+  await loadCustomModels();
+  custom = [...custom.filter((x) => x.id !== m.id), { ...m, custom: true }];
+  await set(KEY, custom);
+}
+export async function deleteCustomModel(id: string) {
+  custom = custom.filter((x) => x.id !== id);
+  await set(KEY, custom);
+}
+export const exportCustomModels = async () => JSON.stringify(await loadCustomModels(), null, 1);
+export async function importCustomModels(json: string): Promise<number> {
+  const list = JSON.parse(json);
+  if (!Array.isArray(list) || !list.every((m) => m && typeof m.model === 'string' && Array.isArray(m.lenses))) throw new Error('Not a PJX Sim projector list');
+  for (const m of list) await saveCustomModel(m);
+  return list.length;
+}
+
+// Library lenses that can do this throw ratio and shift: the same projector first, then the same brand, then others.
+export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; ref: { modelId: string | null } }, models = allModels(), max = 6) {
+  const fits = (l: LensSpec) => p.throwRatio >= l.throwMin - 1e-9 && p.throwRatio <= l.throwMax + 1e-9
+    && insideShift(l, p.shiftH, p.shiftV);
+  const rank = (m: ProjectorModel) => (m.id === p.ref.modelId ? 0 : m.brand === p.brand ? 1 : 2);
+  return models.flatMap((m) => m.lenses.filter(fits).map((lens) => ({ model: m, lens })))
+    .sort((a, b) => rank(a.model) - rank(b.model) || (a.lens.throwMax - a.lens.throwMin) - (b.lens.throwMax - b.lens.throwMin))
+    .slice(0, max);
+}
