@@ -23,6 +23,8 @@ The copies follow the source as you edit it. Change the count, step or angle in 
 
 The **Layers** tab sorts items into display layers. The dot on a Scene row puts an item on a layer.
 
+![The Layers tab](img/08-layers.jpg)
+
 - **Hide** a layer: its items give no light and cast no shadow.
 - **Lock** a layer: its items can't be clicked in the view.
 - The number on a layer selects everything on it.

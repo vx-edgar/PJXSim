@@ -18,6 +18,8 @@ You can change the **File units** and **Up axis in the file** later in the inspe
 
 Under **Geometry** every surface and model has sizes in metres and a **Scale** in percent. With **Keep proportions** ticked, changing one changes the others with it. Untick it to stretch one axis.
 
+![A surface in the inspector: Geometry sizes and scale](img/04-surface.jpg)
+
 ## Placing
 
 Type **Position** and **Rotation**, or use the handles (see *Moving, turning and measuring*). **Put on floor** rests the bottom on the floor; **Centre** moves it to the middle of the floor.

@@ -4,6 +4,8 @@
 
 **Settings** in the tool strip is kept in this browser (or the desktop app):
 
+![Settings](img/10-settings.jpg)
+
 - **Units**: show lengths in mm, cm, m or inches. Files always store metres.
 - **View**: the default dimension colour, and beams for all projectors.
 - **Graphics**: the renderer (WebGL by default, WebGPU in beta) and **Fast view** for smoother drawing on high-resolution screens.

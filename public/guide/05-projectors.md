@@ -6,6 +6,8 @@
 - The **Library** (a tab of the left panel, or **Library** in the tool strip) has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its first lens, or a lens to add it with that lens.
 - **My projectors** in the library holds your own models; add them by hand or import a CSV of specs.
 
+![The Library tab](img/05-library.jpg)
+
 ## From a projector table
 
 Model import (and drag and drop) also reads a projector table, the .csv or .txt that Mapping Matter exports and disguise reads with "Import projectors from table". Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.
@@ -13,6 +15,8 @@ Model import (and drag and drop) also reads a projector table, the .csv or .txt 
 ## Model and lens
 
 In the inspector, **Model** sets lumens, resolution and the available lenses. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
+
+![A projector in the inspector](img/05-inspector.jpg)
 
 **Custom lens** removes all limits so you can plan what a lens *would need*. The inspector then lists library lenses that can do that zoom and shift.
 
@@ -54,3 +58,5 @@ A projector turns around its lens nodal point, where the beam starts. Its offset
 ## Test patterns
 
 Each projector can show a grid, checkerboard, colour bars, full white, your own image, a video, or **Surface content** (each lit surface shows its own image or video, see Surfaces and models). Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.
+
+![Colour bars on PJ 1 in Coverage](img/05-test-pattern.jpg)

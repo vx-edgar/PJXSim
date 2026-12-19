@@ -15,6 +15,8 @@ Hold **W A S D** to fly forward, left, back and right; hold **Shift** to go fast
 
 The buttons above the view switch between **Perspective**, **Top**, **Front** and **Side**. The flat views have no perspective, so they read like a plan or an elevation.
 
+![View buttons and analysis modes](img/03-viewbar.jpg)
+
 - **Through lens**: see the scene exactly as one projector sees it.
 - **From seat**: put the camera at a seat's eye height You can also right-click a seat and pick **View from seat**. Click anywhere in the view to go back to the view you were in before.
 - **Saved views**: type a name and **Save current view** to keep the camera and analysis mode. The report can lay these out.
@@ -24,6 +26,8 @@ The buttons above the view switch between **Perspective**, **Top**, **Front** an
 ## View cube
 
 The cube in the corner shows which way you are looking. Click a face to look from that side, **ISO** for an isometric view, **3D** to go back to where you were in perspective.
+
+![The view cube](img/03-viewcube.jpg)
 
 ## Axes
 

@@ -10,9 +10,19 @@ Pick a mode above the view. Every mode includes shadows: a surface hidden from a
 | **Brightness** | Light on the surface in lux, or nits for a matte white surface. |
 | **Sharpness** | Whether the chosen seat can see single pixels. |
 
+![Coverage](img/07-coverage.jpg)
+
+![Overlap](img/07-overlap.jpg)
+
+![Pixel size, with its legend](img/07-pixel-size.jpg)
+
+![Brightness (estimate)](img/07-brightness.jpg)
+
 ## The legend
 
 In Pixel size and Brightness a legend appears in the corner of the view. It uses stepped colour bands, each with a bar showing how much of the lit area falls in it.
+
+![The legend in Pixel size](img/07-legend.jpg)
 
 - **Range low / high** set the scale. **Auto** follows the lit surfaces as you work; **Fit** sets the range once.
 - **Colour steps** sets the number of bands.
@@ -21,6 +31,8 @@ In Pixel size and Brightness a legend appears in the corner of the view. It uses
 ## Surface stats
 
 The panel under the inspector shows how much of the surfaces is lit, in shadow and in blends, with the values for the current mode.
+
+![Surface stats](img/07-stats.jpg)
 
 ## About the estimates
 

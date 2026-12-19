@@ -4,9 +4,13 @@
 
 Click an item in the view or in the Scene list. Shift-click selects a range in the list; Ctrl/⌘-click adds or removes. **Esc** clears the selection. Right-click in the view for quick actions.
 
+![The action ring (right-click)](img/06-ring.jpg)
+
 ## Tools
 
 The tool bar under the view has the tools, each with a key:
+
+![The tool bar under the view](img/06-toolbar.jpg)
 
 | Tool | Key | What it does |
 |---|---|---|
@@ -38,3 +42,5 @@ While dragging a handle, type a number and press Enter to move or turn by exactl
 ## Measuring
 
 Press **T** and click two points. The measure snaps to corners, object edges and projected image edges (switch them in the tool bar), and can be locked to an axis. Measurements stay in the scene, can carry a text and a note, and appear in the report. An end clicked on a surface or model stays on it: move or resize that object and the dimension updates. Typing a Start or End point frees that end.
+
+![A measurement on the wall](img/06-measure.jpg)

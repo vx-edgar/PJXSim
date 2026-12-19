@@ -11,6 +11,8 @@ Press **Report** in the tool strip.
 - **Projectors and lenses list**: what to hire.
 - **Through each lens**: a view from every projector.
 
+![The report dialog](img/09-report.jpg)
+
 **Open report** opens A4 landscape pages. Use *Print or save as PDF* there. In the desktop app the report opens in your web browser.
 
 **Download CSV** saves one row per projector with every parameter, for a spreadsheet or a hire list.
