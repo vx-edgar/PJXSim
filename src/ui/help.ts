@@ -1,4 +1,5 @@
 // Help for every control: a short tooltip and a longer description shown in the Info panel (bottom right).
+import { placeTip } from './tip-place';
 // A control is found by its data-help id, else by its name (aria-label, field label, title or text), so most
 // controls need no markup. Entries live in help-text.ts; sprinkles add their own with app.help.register().
 import { signal } from '@preact/signals';
@@ -58,10 +59,8 @@ export function installHelp() {
     timer = window.setTimeout(() => {
       tip.textContent = h.key ? `${h.tip}  ·  ${h.key}` : h.tip;
       tip.hidden = false;
-      const r = c.getBoundingClientRect(), w = tip.offsetWidth, ht = tip.offsetHeight;
-      const below = r.bottom + 6 + ht < window.innerHeight;
-      tip.style.left = `${Math.max(4, Math.min(window.innerWidth - w - 4, r.left + r.width / 2 - w / 2))}px`;
-      tip.style.top = `${below ? r.bottom + 6 : r.top - ht - 6}px`;
+      const at = placeTip(c.getBoundingClientRect(), { w: tip.offsetWidth, h: tip.offsetHeight }, { w: window.innerWidth, h: window.innerHeight });
+      tip.style.left = `${at.x}px`; tip.style.top = `${at.y}px`;
     }, 450);
   });
   document.addEventListener('pointerdown', hide, true);

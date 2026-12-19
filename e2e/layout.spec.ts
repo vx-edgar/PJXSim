@@ -47,6 +47,29 @@ test.describe('laptop layout (1366 × 700)', () => {
     expect(scroll).toBeLessThanOrEqual(client);
   });
 
+  test('one text size for tool strip, view bar, bottom bar, scene list and inspector', async ({ page }) => {
+    await freshPreset(page);
+    await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+    const sizes = await page.evaluate(() => ['.act > span', '.viewbar .seg > button', '.toolbar .seg > button', '.outliner .row-main', '.inspector input.field']
+      .map((s) => { const e = document.querySelector(s); if (!e) return `${s}: missing`; const z = parseFloat(getComputedStyle(e.closest('.actionbar, .toolbar') ?? e).zoom || '1');
+        return `${(parseFloat(getComputedStyle(e).fontSize) * z).toFixed(1)}`; }));
+    expect(new Set(sizes)).toEqual(new Set(['12.5']));
+  });
+
+  test('a tooltip never covers its own button', async ({ page }) => {
+    await freshPreset(page);
+    for (const name of ['Model', 'Coverage', 'Move']) {
+      const b = page.getByRole('button', { name, exact: true }).or(page.getByRole('radio', { name, exact: true })).first();
+      await b.hover();
+      const tip = page.locator('.tip');
+      await expect(tip).toBeVisible();
+      const r = (await b.boundingBox())!, t = (await tip.boundingBox())!;
+      const hit = t.x < r.x + r.width && t.x + t.width > r.x && t.y < r.y + r.height && t.y + t.height > r.y;
+      expect(hit, name).toBe(false);
+      await page.mouse.move(5, 300);
+    }
+  });
+
   test('bottom tool bar is one row', async ({ page }) => {
     await freshPreset(page);
     expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThanOrEqual(44);
