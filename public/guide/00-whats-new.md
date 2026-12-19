@@ -8,7 +8,7 @@
 - **Smoother drags with many projectors:** while you drag one, only its own shadow is redrawn; the others' shadows catch up a moment after you stop.
 - **Opens faster:** the WebGPU renderer and the model importers load only when you use them.
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
-- **Pictures in this guide:** every chapter shows the screens it describes.
+- **The user guide is a full manual now**: every feature explained step by step, with a picture of each screen it describes, plus two new chapters, **Questions and fixes** and **Glossary**.
 
 ## 18 December 2026
 

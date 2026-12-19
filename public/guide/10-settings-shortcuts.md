@@ -2,15 +2,17 @@
 
 ## Settings
 
-**Settings** in the tool strip is kept in this browser (or the desktop app):
+**Settings** (the gear in the tool strip) holds app settings. They are kept in this browser (or the desktop app), not in the project, so they apply to every project.
 
 ![Settings](img/10-settings.jpg)
 
 - **Units**: show lengths in mm, cm, m or inches. Files always store metres.
-- **View**: the default dimension colour, and beams for all projectors.
-- **Graphics**: the renderer (WebGL by default, WebGPU in beta) and **Fast view** for smoother drawing on high-resolution screens.
-- **Snapping**: the move and rotate steps new projects start with. **Use in this project** applies them now.
+- **View**: the **Dimension colour** new measurements start with, and **Projector beams** for all projectors (off shows only the selected projector's beam).
+- **Graphics**: the line under the title names the graphics chip in use. Choose the renderer: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer; **Restart the 3D view now** switches. **Fast view** draws one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer. On a Windows laptop with two graphics chips, choose High performance for PJX Sim in Windows Settings › System › Display › Graphics.
+- **Snapping**: whether new projects start with **Snap on**, and their **Move step** and **Rotate step**. **Use in this project** applies them to the open project now.
 - **Update** (desktop app): gets the latest build and restarts.
+
+**Done** closes the window.
 
 ## Shortcuts
 
@@ -32,3 +34,15 @@
 | B | Beams |
 | W A S D | Fly (Shift: faster) |
 | Alt/⌥ click | Aim the selected projector at a surface |
+
+## The desktop app
+
+PJX Sim also comes as a desktop app for Mac and Windows. It is the same app in its own window and works offline.
+
+- **Home** opens as a window of its own at start-up; closing it then quits the app.
+- Projects are kept by the app, like the browser keeps them. **Save** writes a project file wherever you choose.
+- **Check for updates** on Home (or **Update** in Settings) downloads and installs the newest signed build, saves your work and restarts.
+- The report opens in your web browser, where you print it or save it as a PDF.
+- Videos on surfaces open again from their place on disk.
+
+The browser version needs no install: open its page and it is always the newest build after a reload.

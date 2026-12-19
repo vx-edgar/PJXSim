@@ -1,20 +1,37 @@
 # Report and CSV
 
-Press **Report** in the tool strip.
+Press **Report** in the tool strip to make a printable report of the plan, or a CSV for a spreadsheet. Choose one of two layouts at the top of the window.
 
-## Choosing what goes in
+## Technical report
 
-- **Views**: tick the saved views to lay out. With no saved views the report uses 3D, plan and elevation.
-- **Photometric pages**: brightness and pixel size, with stepped scales.
-- **Surface table**: size, area and lit share per surface.
-- **Projector schedule**: every projector and lens setting.
-- **Projectors and lenses list**: what to hire.
+**Technical (A4, full detail)** is for the crew and the integrator: A4 landscape pages with every figure.
+
+![The Technical report window](img/09-report.jpg)
+
+- **Views**: tick the saved views to lay out. With no saved views the report uses a standard set: 3D, plan and elevation. Save your own with **Saved views** above the 3D view (see *Moving around the view*).
+- **Photometric pages**: brightness and pixel size, each with a stepped colour scale.
+- **Surface table**: size, area, and lit share per surface.
+- **Projector schedule**: every projector with its model, lens, position, aim, zoom, shift and lumens.
+- **Projectors and lenses list**: how many of each projector and lens, for hire.
 - **Through each lens**: a view from every projector.
 
-![The report dialog](img/09-report.jpg)
+## Presentation report
 
-**Open report** opens A4 landscape pages. Use *Print or save as PDF* there. In the desktop app the report opens in your web browser.
+**Presentation (client, dark 16:9)** is a dark, wide report for the client, page by page.
 
-**Download CSV** saves one row per projector with every parameter, for a spreadsheet or a hire list.
+![The Presentation report window](img/09-presentation.jpg)
+
+- **Pages**: tick a page to include it, and use the arrows to change the order. The pages are: Cover, Project overview, Projection system overview, Projector and lens, Projector positioning (plan), Mounting and projection angles, Projection coverage, Projected illuminance, Brightness and uniformity, Pixel density, Views (standard and saved), Audience perspective, Technical summary, Conclusion and Thank you.
+- **Text**: study type, title, location, client, prepared by, revision, date, overview, objectives, scope, assessment, outstanding requirements and disclaimer. Leave a field blank to have it written from the project (for example the title, date, overview and assessment).
+- **Save as my default**: new projects start with these pages and your house text (study type, prepared by, objectives, scope, requirements and disclaimer). The job's own title, client and findings are not kept.
+- The cover uses the logo set on a projector's test pattern (**Show logo**). Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
+
+## Opening and saving the report
+
+**Open report** opens the pages in a new tab. Use *Print or save as PDF* there to save a PDF or print it. In the desktop app the report opens in your web browser.
+
+## CSV
+
+**Download CSV** saves one row per switched-on projector of the active design option, array copies included, with every parameter: option, name, brand, model, lens, lumens, resolution, position (x, y, z in metres, Z up), pan, tilt and roll in degrees, throw ratio, lens shift in %, the lens's throw and shift limits, throw distance, image width and height, pixel size and lux at the image centre (an estimate), the group it sits in, its test pattern and colour. Below the projectors comes a list of how many of each projector and lens. Open it in any spreadsheet, or use it as a hire list.
 
 Every brightness figure in the report and the CSV is marked as an estimate.

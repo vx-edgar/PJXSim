@@ -44,6 +44,14 @@
     "title": "Settings and shortcuts"
   },
   {
+    "file": "12-questions.md",
+    "title": "Questions and fixes"
+  },
+  {
+    "file": "13-glossary.md",
+    "title": "Glossary"
+  },
+  {
     "file": "11-sprinkles.md",
     "title": "Writing sprinkles"
   }
