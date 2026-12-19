@@ -3,7 +3,7 @@
 // Geometry is centred on the case centre and turned into the projector's frame; the gizmo places it with `body`.
 import * as THREE from 'three';
 import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
 import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
 import { meshGeometry } from '../library/meshes';
@@ -71,7 +71,9 @@ export function hardwareGeometry(h: Hardware) {
   const rot = new THREE.Matrix4().set(r[0], r[1], r[2], 0, u[0], u[1], u[2], 0, f[0], f[1], f[2], 0, 0, 0, 0, 1);
   const raw = buildInBodyFrame(h);
   g = { body: raw.body.applyMatrix4(rot), lens: raw.lens?.applyMatrix4(rot) ?? null };
-  g.body.computeVertexNormals(); g.lens?.computeVertexNormals();
+  // maker's meshes: smooth shading across faces closer than 30°, so simplified flat panels read flat and chamfers stay crisp
+  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo, Math.PI / 6) : (geo.computeVertexNormals(), geo));
+  g = { body: shade(g.body, h.body.mesh), lens: g.lens && shade(g.lens, h.lens?.mesh) };
   const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
   if (!waiting) cache.set(key, g); // a CAD mesh not loaded yet: build again once it is
   return g;

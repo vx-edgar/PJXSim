@@ -116,3 +116,20 @@ test('Panasonic library: each lens sits where the sheet says (3D protrusion with
   }
   expect(compared).toBeGreaterThan(400);
 });
+
+test('Panasonic 3D shapes have no holes (every edge is shared by two or more triangles; points at the same spot count as one)', async () => {
+  const fs = await import('fs');
+  const meshes: Record<string, { p: string; i: string; i32?: boolean }> = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  for (const [key, m] of Object.entries(meshes)) {
+    const b = Buffer.from(m.i, 'base64'), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+    const I = m.i32 ? new Uint32Array(ab) : new Uint16Array(ab), uses = new Map<string, number>();
+    const pb = Buffer.from(m.p, 'base64'), q = new Int16Array(pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.length));
+    const spot = (i: number) => `${q[i * 3]},${q[i * 3 + 1]},${q[i * 3 + 2]}`;
+    for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) {
+      const a = spot(I[t + j]), c = spot(I[t + (j + 1) % 3]), k = a < c ? a + '|' + c : c + '|' + a;
+      uses.set(k, (uses.get(k) ?? 0) + 1);
+    }
+    let open = 0; for (const n of uses.values()) if (n === 1) open++;
+    expect(open, key).toBe(0);
+  }
+});
