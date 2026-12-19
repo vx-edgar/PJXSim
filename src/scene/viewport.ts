@@ -54,13 +54,13 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let camera: THREE.Camera = persp;
 
   // Trackpad: two-finger scroll pans, pinch (sent as Ctrl+wheel) zooms. Registered before OrbitControls so it runs first.
-  // shortcut: guesses trackpad vs mouse wheel. A wheel is Y-only in whole steps, so it always zooms; a trackpad gesture is
-  // recognised by sideways or fractional movement and keeps panning until it stops. A perfectly straight swipe zooms.
+  // shortcut: guesses trackpad vs mouse wheel. A wheel moves only in Y (a Mac mouse in fractional steps), so it always zooms;
+  // a trackpad gesture is recognised by sideways movement and keeps panning until it stops. A perfectly straight swipe zooms.
   let trackpadUntil = 0;
   renderer.domElement.addEventListener('wheel', (e) => {
     if (e.ctrlKey || camera !== persp && camera !== ortho) return;
     const now = performance.now();
-    if (e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY))) trackpadUntil = now + 250;
+    if (e.deltaMode === 0 && e.deltaX !== 0) trackpadUntil = now + 250;
     else if (now > trackpadUntil) return;
     trackpadUntil = now + 250;
     e.preventDefault(); e.stopImmediatePropagation();
@@ -71,7 +71,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   orbit.target.set(0, 1.5, 0);
   orbit.enableDamping = true;
   orbit.screenSpacePanning = true;
-  orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN; // middle button pans, wheel zooms
+  // Edgar: left drag pans, right drag orbits, middle pans, wheel zooms (a right click without a drag opens the action ring)
+  orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = THREE.MOUSE.ROTATE; orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
@@ -96,15 +97,21 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // Seat view: which way the eye looks (null = at the scene centre); W A S D turn it.
   let seatDir: THREE.Vector3 | null = null;
   let beforeSeat: ViewKind = 'persp'; // a click in a seat view goes back here
+  // 3D <-> ISO keeps the angle, target and scale: only the projection changes (Edgar). Ortho shows 20 / zoom metres high.
+  const halfTan = () => Math.tan(THREE.MathUtils.degToRad(persp.fov / 2));
   function setView(v: ViewKind) {
     const was = view.value;
+    const o = orbit as any; o._sphericalDelta.set(0, 0, 0); o._panOffset.set(0, 0, 0); o._scale = 1; // drop damping momentum: it would carry into the next camera
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) beforeSeat = was;
     if (was === 'persp' && v !== 'persp') lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) seatDir = null;
     view.value = v;
     if (v === 'persp') {
       camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true;
-      if (was !== 'persp' && lastPersp) { persp.position.copy(lastPersp.pos); orbit.target.copy(lastPersp.target); persp.lookAt(orbit.target); }
+      if (was === 'iso') { // from the ISO angle, at the distance that shows the same size
+        const dir = ortho.position.clone().sub(orbit.target).normalize();
+        persp.position.copy(orbit.target).addScaledVector(dir, 20 / (ortho.zoom * 2 * halfTan())); persp.lookAt(orbit.target);
+      } else if (was !== 'persp' && lastPersp) { persp.position.copy(lastPersp.pos); orbit.target.copy(lastPersp.target); persp.lookAt(orbit.target); }
     }
     else if (typeof v === 'string') {
       camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = v === 'iso';
@@ -117,6 +124,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       orbit.target.copy(c);
       ortho.lookAt(c);
       ortho.zoom = 20 / (size * (v === 'iso' ? 0.9 : 0.6));
+      if (v === 'iso' && was === 'persp' && lastPersp) { // from the 3D angle and target, same size
+        const dir = lastPersp.pos.clone().sub(lastPersp.target), d = dir.length();
+        orbit.target.copy(lastPersp.target); ortho.up.set(0, 1, 0);
+        ortho.position.copy(lastPersp.target).addScaledVector(dir.normalize(), Math.max(100, size * 2)); ortho.lookAt(orbit.target);
+        ortho.zoom = 20 / (2 * d * halfTan());
+      }
     } else { camera = fixed; orbit.enabled = false; }
     resize();
   }
@@ -146,7 +159,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function eye(): Vec3 | null {
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
-    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : null;
+    // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
+    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : camera.position.toArray() as Vec3;
   }
 
   function resize() {
@@ -193,7 +207,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     }
   });
 
-  function frame(ids?: string[]) {
+  function frame(ids?: string[], keepAngle = false) {
     if (typeof view.value === 'object') setView('persp');
     const box = new THREE.Box3();
     const objs = ids?.length ? ids.map((id) => sync.objectFor(id)).filter(Boolean) as THREE.Object3D[] : sync.surfaceRoots();
@@ -202,12 +216,14 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const refs = scaleRefs.box(); // keep the person / cube / car in view, unless the model dwarfs them
     if (!refs.isEmpty() && refs.getSize(new THREE.Vector3()).length() > box.getSize(new THREE.Vector3()).length() / 50) box.union(refs);
     const c = box.getCenter(new THREE.Vector3()), size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
+    const dir = keepAngle ? camera.position.clone().sub(orbit.target).normalize() : new THREE.Vector3(0.6, 0.45, 1).normalize();
+    if (camera !== persp) camera.position.add(c.clone().sub(orbit.target)); // ortho: slide along with the new target
     orbit.target.copy(c);
     // Keep the whole model inside the clip range however big it is.
     persp.near = Math.min(0.05, Math.max(0.005, size / 20000)) * (size > 200 ? size / 200 : 1);
     persp.far = Math.max(2000, size * 20);
     persp.updateProjectionMatrix();
-    if (camera === persp) persp.position.copy(c).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(size * 1.2));
+    if (camera === persp) { persp.position.copy(c).addScaledVector(dir, size * 1.2); persp.lookAt(c); }
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
   }
 

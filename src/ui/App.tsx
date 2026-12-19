@@ -3,6 +3,7 @@ import { AimPop } from './AimPop';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
+import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
@@ -15,6 +16,7 @@ import { InfoPanel } from './InfoPanel';
 import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
+import { ClearancePanel, startClearance } from './Clearance';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
@@ -51,7 +53,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
   const slot = useRef<HTMLDivElement>(null), appEl = useRef<HTMLDivElement>(null);
   const widths = paneWidths.value;
   const [dropping, setDropping] = useState(false);
-  useEffect(() => { slot.current!.appendChild(viewportHost); }, []);
+  useEffect(() => { slot.current!.appendChild(viewportHost); startClearance(); }, []);
 
   // F1 opens the user guide from anywhere.
   useEffect(() => {
@@ -86,7 +88,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop />
         <ToolBar />
       </main>
       <aside class="right">
@@ -106,6 +108,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'defaults' && <DefaultsPage />}
       {o === 'report' && <ReportDialog />}
       {o === 'symmetry' && <SymmetryPicker />}
+      {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {o === 'guide' && <Guide />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx.json project</span></p></div>}

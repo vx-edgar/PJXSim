@@ -2,17 +2,43 @@
 
 ## Adding projectors
 
-- **Projector** in the tool strip adds a generic projector aimed at the view.
-- The **Library** (a tab of the left panel, or **Library** in the tool strip) has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its first lens, or a lens to add it with that lens.
-- **My projectors** in the library holds your own models; add them by hand or import a CSV of specs.
+There are four ways to add a projector:
+
+- **Projector** in the tool strip adds a generic projector in front of the view, aimed where you look. Pick a real model and lens for it in the inspector.
+- The **Library** has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its standard zoom lens, or open **Lenses** under it and click a lens to add it with that lens. Each lens has **Specs and limits**: see *The projector library*.
+- Right-click on a surface and pick **Add projector** in the action ring: it is added aimed at that spot.
+- A preset (*Home and projects*) or a projector table (below) places many at once.
+
+## The library
+
+Open the library with **Library** in the tool strip, or the **Library** tab of the left panel. It has three tabs.
+
+![The Library tab](img/05-library.jpg)
+
+- **Projectors**: every model in the built-in library. Type in **Search** (brand, model or lumens) or pick a **Brand**. Each row shows the lumens, the native resolution and the number of lenses. Every model's data comes from the manufacturer's public data sheet.
+- **My projectors**: your own models, kept in this browser.
+  - **New** opens the projector editor: brand, model, lumens, **Pixels wide** and **Pixels high**, and its lenses (name, throw range, shift range). **Add lens** and **Remove lens** change the list.
+  - **Import CSV** reads a spec list. The header row names the columns; names from other planning tools work too, such as Manufacturer, Model, Brightness, Resolution, Lens, Throw ratio min / max and shift min / max. Lines it can't read are skipped and listed.
+  - **Export list** saves your models as a file; **Import list** loads that file on another computer.
+  - **Edit** and **Delete** under a model of yours change or remove it.
+- **Surfaces**: simple shapes and ready-made sets (see *Surfaces and models*).
+
+![The projector editor](img/05-editor.jpg)
 
 ## From a projector table
 
 Model import (and drag and drop) also reads a projector table, the .csv or .txt that Mapping Matter exports and disguise reads with "Import projectors from table". Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.
 
+## A projector in the inspector
+
+Select a projector to see its settings. The sections from top to bottom are **Projector** (name, model, lens), **Lens** (zoom and shift), **Aim**, **Image centre**, **Light**, **Test pattern**, **Anchor point** and **Placement**. Each section title folds its section away; click it again to open it.
+
+![A projector in the inspector](img/05-inspector.jpg)
+
 ## Model and lens
 
 In the inspector, **Model** sets lumens, resolution and the available lenses. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
+
 
 **Custom lens** removes all limits so you can plan what a lens *would need*. The inspector then lists library lenses that can do that zoom and shift.
 
@@ -39,18 +65,69 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 
 ## Aim
 
-**Pan**, **Tilt** and **Roll** turn the projector in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot.
+**Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens axis) turn the projector, in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot. You can also right-click a spot and pick **Aim point…** in the action ring.
 
-The **+** on the surface marks the image centre. **Distance to +** shows the distance from the lens; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere.
+The **+** on the surface marks the image centre. Under **Image centre**, **Distance to +** shows the distance from the lens; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
 
 ## Anchor point
 
-A projector turns around its lens nodal point, where the beam starts. Its offset from the case is under **Anchor point = lens nodal point**.
+A projector turns around its lens nodal point, where the beam starts. Its offset from the case is under **Anchor point = lens nodal point**. For a model with a real body this comes from the lens's **Nodal point** and **Protrusion**, so you rarely need to change it.
 
 ## Light
 
-**Lumens** is the rated output from the data sheet. **Colour** sets the colour of its beam and coverage.
+**Lumens** is the rated output (ISO lumens) from the data sheet; change it to plan with a dimmer lamp setting or an older unit. Brightness in the analysis is lumens × the project's **Optical efficiency**, spread over the image (see *Analysis modes*). **Colour** sets the colour of this projector's beam and its colour in **Coverage**.
+
+**Look through lens** jumps to the view from this projector.
+
+## Fold mirror
+
+A fold mirror is a flat mirror plate in front of the lens that bounces the beam: for a projector lying on the floor or hanging flat under a low ceiling, or to win throw distance in a short room. Turn on **Mirror in front of the lens** in the **Fold mirror** group of the inspector.
+
+![A projector looking up into a fold mirror that sends the image to the wall](img/05-mirror.jpg)
+
+- **Distance**: lens to the middle of the plate, along the lens axis.
+- **Mirror tilt**: the plate's angle to the lens axis. 45° folds the beam 90°.
+- **Mirror turn**: turns the plate about the lens axis to choose which way the beam goes: 0° towards the projector's feet, 90° and −90° to its sides, 180° towards its top.
+- **Plate width** and **Plate height** in mm, and **Reflectivity** (a front-surface mirror reflects about 95%, a glass mirror about 85%).
+
+![The Fold mirror fields, with the warning shown when the plate is too small](img/05-mirror-fields.jpg)
+
+The plate is drawn light blue in front of the lens. It turns **red** when part of the beam runs past its edge: that light is lost, and the image on the surface is cut where the plate ends. **Fit plate to beam** sets the plate to just catch the whole beam, rounded up to 10 mm.
+
+Everything after the mirror follows the bounced beam: the beam lines, the image outline, shadows, all analysis modes, the throw distance (lens → mirror → surface), the report and the CSV. Brightness drops by the reflectivity (a planning estimate). The image comes off the mirror reversed, so set the projector to its rear or mirror mode on site.
+
+## Clearance check
+
+Projectors need free space round the case for air intake and exhaust. Each library model carries the minimum from its spec sheet (left, right, back and top for the Panasonic models; the sheets give none for the lens side). Click **Clearance** in the bottom tool bar to check every projector:
+
+![Two projectors side by side, too close: red outlines and the warning list](img/05-clearance.jpg)
+
+- Each case gets an outline of the space it needs: **green** when clear, **red** when a surface or another projector is too close, with the blocked side filled red.
+- The list over the view gives each warning: the projector, the side, the free space found and the minimum. Click a line to select the projector.
+- Projectors with a warning get a **⚠** in the scene list, and the Clearance button shows how many there are.
+- Projectors without clearance data (custom models, or a model whose sheet gives none) are listed as such, not guessed.
+
+The check runs again after every edit while Clearance is on. Left and right are as seen from behind the projector, looking along the beam. Some figures are read from the sheet's drawing and marked not verified in the library; check the maker's sheet for the final word.
 
 ## Test patterns
 
-Each projector can show a grid, checkerboard, colour bars, full white, your own image, a video, or **Surface content** (each lit surface shows its own image or video, see Surfaces and models). Patterns show in **Coverage** mode. Grid options include cell count, line width, colours, a circle and a centre cross, the projector's ID and your logo.
+Each projector can show a test pattern. Patterns show in **Coverage** mode, cut by shadows, exactly where the light lands.
+
+| Pattern | Shows |
+|---|---|
+| **None** | Plain coverage colour |
+| **Grid** | Grid lines; set **Cells across**, **Cells down** (0 keeps cells square), **Line width**, the **Lines** and **Background** colours, a **Circle** and a **Centre cross** |
+| **Checkerboard** | A checkerboard with the same cell settings |
+| **Colour bars** | Standard colour bars |
+| **Full white** | A white image, to judge overlap brightness by eye |
+| **Image** | An image of your own |
+| **Video** | A video file, linked rather than stored |
+| **Surface content** | Each lit surface's own image or video (see *Surfaces and models*); black elsewhere |
+
+On any pattern you can add **Show projector ID** (the projector's name), **Show logo** (your logo, also used on the report cover) and a **Border round the image** with its colour and width. Select several projectors to give them all the same pattern at once.
+
+![Colour bars on PJ 1 in Coverage](img/05-test-pattern.jpg)
+
+## Several projectors at once
+
+Select several projectors (Shift or Ctrl/⌘ click in the Scene list) to change their test pattern together, group them, make arrays from them, or put them on a layer or option. Projectors that stand together and aim the same way are listed as one stack in the Presentation report ("PJ 1 ×2").

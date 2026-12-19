@@ -2,15 +2,34 @@
 
 ## 19 December 2026
 
+- **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See Analysis modes › Blend.
+- **Clearance check:** **Clearance** in the bottom tool bar checks the free space round every projector against the minimum on its spec sheet. Projectors too close to a surface or another projector turn red, with the blocked side filled, a list of warnings and a ⚠ in the scene list. See Projectors and lenses › Clearance check.
+- **Fold mirror:** a mirror plate in front of the lens bounces the beam (Fold mirror in the projector inspector). Set its distance, tilt, turn, size and reflectivity; the plate turns red when the beam runs past it, and **Fit plate to beam** sizes it for you. Light, shadows, analysis, report and CSV all follow the bounced beam. See Projectors and lenses › Fold mirror.
+- **Panasonic projector library, true to size.** 48 Panasonic projectors (large-venue 3-chip DLP, 1-chip DLP and 3LCD laser models) and 640 projector and lens pairs, with bodies and lenses drawn from Panasonic's own 3D files: chamfers, feet, frames and the real lens outline. Each lens shows how far it sticks out of the case, where its beam starts, its shift range on that projector, its notes and limits, and a link to the spec sheet; anything unpublished is marked not verified. Periscope lenses come in four beam directions; mirror lenses throw back over the body. See The projector library.
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.
 - **Library is a tab** of the left panel (Scene · Layers · Library), so it never covers the view. **Library** in the tool strip opens and closes it.
 - Tooltips never sit on their own button.
 - **Smoother drags with many projectors:** while you drag one, only its own shadow is redrawn; the others' shadows catch up a moment after you stop.
 - **Opens faster:** the WebGPU renderer and the model importers load only when you use them.
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
+- **Spread for Line and Circle arrays:** a popup asks From the original or Centre spread. Centre spread balances the copies on the original: an odd count keeps it in the middle, an even count moves it half a step to #2 of 4.
+- **Effectors turn on every axis:** Circle and Symmetry have a Rotation (X, Y, Z) for the ring axis or mirror plane.
+- **Smooth light edge on curved surfaces:** where a sphere, dome or column turns away from a lens, the light now fades out smoothly in every analysis mode instead of a stepped edge.
+- **Sphere surface:** a full ball, seen from outside, in Surface and the Library's Surfaces tab.
+- **Ctrl + right click sets the orbit point:** right drag then turns the view around that spot.
+- **3D and ISO share the angle:** switching between them keeps the same angle and size; only the perspective changes.
+- **Fit all** (by the view cube) fits every visible surface, projector and seat, copies too, without turning the camera.
+- **Measure snaps to projectors**: the lens centre first, then the body corners and the middle of every edge and side.
+- **Mouse wheel over a field** changes only that value and never scrolls the panel; a wheel that starts elsewhere scrolls the panel.
+- **Zoom buttons** under the view cube: − / +, Zoom extents and Frame selection. The mouse wheel zooms again on a Mac (it panned before).
+- **The user guide is a full manual now**: every feature explained step by step, with a picture of each screen it describes, plus two new chapters, **Questions and fixes** and **Glossary**.
 
 ## 18 December 2026
 
+- Selecting a group, effector or imported model selects everything inside it: the members light up in the view and the scene list, and Copy, Cut, Paste and Delete take them all.
+- A **measurement** drawn on a surface remembers it: move, turn or resize the wall or model and the dimension follows (one undo puts both back). Typing a Start or End point frees that end.
+- **Sharpness** with no seat now judges from where you are looking, instead of showing plain grey.
+- **Mouse**: left drag pans, right drag orbits. A right click without dragging still opens the action ring.
 - **Shift pad** in the projector's Lens section: the lens's real shift range for this projector, with a dot you drag. Ranges can be one-sided or have cut corners, as the data sheets draw them. The ET-D3QW200 on a PT-RQ50K now has its published range (vertical −8 % to +50 %, horizontal 0 to +17 %). My projectors and the spec CSV take an optional corner cut (shiftcuth, shiftcutv).
 - Deleting a group now deletes everything inside it. Ungroup (Ctrl/⌘ ⇧ G) keeps the items.
 - Right-click the shift pad, a shift slider or the H / V shift field to centre the shift (0 %).

@@ -3,9 +3,10 @@
 // Geometry is centred on the case centre and turned into the projector's frame; the gizmo places it with `body`.
 import * as THREE from 'three';
 import { Brush, Evaluator, INTERSECTION } from 'three-bvh-csg';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Hardware, Outline } from '../model/types';
 import { bodyOutlines, bodyToBeam, lensFront, NO_FIT } from '../model/hardware';
+import { meshGeometry } from '../library/meshes';
 
 const shape = (o: Outline) => new THREE.Shape(o.map(([x, y]) => new THREE.Vector2(x, y)));
 // An outline pushed straight through `len`, centred on its own plane: local x, y = outline, z = through.
@@ -15,7 +16,11 @@ const cache = new Map<string, { body: THREE.BufferGeometry; lens: THREE.BufferGe
 
 // Body frame geometry: case (with feet) and lens. See model/hardware.ts for the frames.
 function buildInBodyFrame(h: Hardware) {
-  const b = h.body, o = bodyOutlines(b), m = 0.01;
+  const b = h.body, cad = b.mesh ? meshGeometry(b.mesh) : null;
+  const lensCad = h.lens?.mesh ? meshGeometry(h.lens.mesh) : null;
+  const lens = lensCad ? lensCad.clone().rotateZ(((h.lens!.meshRoll ?? 0) * Math.PI) / 180).translate(...lensFront(b, h.fit ?? NO_FIT)) : lensFromShape(h);
+  if (cad) return { body: cad.clone(), lens };
+  const o = bodyOutlines(b), m = 0.01;
   const front = prism(o.front, b.depth + m); // x right, y up, through z
   const side = prism(o.side, b.width + m).rotateY(-Math.PI / 2); // outline x -> +z (towards the back), through x
   const top = prism(o.top, b.height + m).rotateX(Math.PI / 2); // outline y -> +z, through y
@@ -31,6 +36,12 @@ function buildInBodyFrame(h: Hardware) {
     }
   }
   const body = mergeGeometries(parts.map((g) => g.index ? g.toNonIndexed() : g));
+  return { body, lens };
+}
+
+// A lens turned from its barrel steps (and a box head), when there is no CAD mesh.
+function lensFromShape(h: Hardware) {
+  const b = h.body;
   let lens: THREE.BufferGeometry | null = null;
   if (h.lens) {
     const f = h.fit ?? NO_FIT, [lx, ly, lz] = lensFront(b, f), lp: THREE.BufferGeometry[] = [];
@@ -48,7 +59,7 @@ function buildInBodyFrame(h: Hardware) {
     }
     if (lp.length) lens = mergeGeometries(lp.map((g) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; }));
   }
-  return { body, lens };
+  return lens;
 }
 
 // In the projector's frame, centred on the case centre (the gizmo adds the `body` offset). Cached by shape.
@@ -60,8 +71,11 @@ export function hardwareGeometry(h: Hardware) {
   const rot = new THREE.Matrix4().set(r[0], r[1], r[2], 0, u[0], u[1], u[2], 0, f[0], f[1], f[2], 0, 0, 0, 0, 1);
   const raw = buildInBodyFrame(h);
   g = { body: raw.body.applyMatrix4(rot), lens: raw.lens?.applyMatrix4(rot) ?? null };
-  g.body.computeVertexNormals(); g.lens?.computeVertexNormals();
-  cache.set(key, g);
+  // maker's meshes: smooth shading across faces closer than 30°, so simplified flat panels read flat and chamfers stay crisp
+  const shade = (geo: THREE.BufferGeometry, mesh?: string) => (mesh ? toCreasedNormals(geo, Math.PI / 6) : (geo.computeVertexNormals(), geo));
+  g = { body: shade(g.body, h.body.mesh), lens: g.lens && shade(g.lens, h.lens?.mesh) };
+  const waiting = (h.body.mesh && !meshGeometry(h.body.mesh)) || (h.lens?.mesh && !meshGeometry(h.lens.mesh));
+  if (!waiting) cache.set(key, g); // a CAD mesh not loaded yet: build again once it is
   return g;
 }
 

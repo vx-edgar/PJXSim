@@ -1,29 +1,66 @@
 # Surfaces and models
 
+Surfaces are what the light lands on: walls, floors, screens, domes, buildings and any 3D model you import. Every surface takes part in the analysis and casts shadows on the others.
+
 ## Simple surfaces
 
-**Surface** in the tool strip adds a wall, floor, box, column, curved screen or dome in front of the view. The **Surfaces** tab of the library has the same shapes plus ready-made sets. Change their size in the inspector under **Geometry**.
+**Surface** in the tool strip opens a menu of simple shapes, added in front of the view:
+
+| Shape | What it is | Sizes |
+|---|---|---|
+| **Wall** | A flat vertical rectangle | Width, height |
+| **Floor** | A flat rectangle lying down | Width, depth |
+| **Box** | A box with six faces | Width, height, depth |
+| **Column** | A round column | Radius, height |
+| **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
+| **Dome** | A half sphere, seen from inside | Radius |
+| **Sphere** | A full ball resting on the floor, seen from outside | Radius |
+
+![The Surface menu](img/04-surface-menu.jpg)
+
+The **Surfaces** tab of the **Library** has the same shapes plus **ready-made sets**: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room (four walls and a floor) and a building block. Click one to add it.
 
 ## Importing a 3D model
 
-**Model** in the tool strip imports OBJ, GLB / glTF, DAE, FBX and SKP files. You can also drop the file on the window.
+**Model** in the tool strip imports **OBJ**, **GLB / glTF**, **DAE** (Collada), **FBX** and **SKP** (SketchUp) files. You can also drop the file on the window, or start from **Import a 3D model** on Home.
 
-After import a **size check** card appears. It shows the model's width, depth and height as read with the guessed units, next to a person, box or car. If it looks wrong (a building the size of a shoe), pick the units the file was drawn in. You can also type the model's **Position** and **Rotation** on the card before you **Confirm size**.
+After the import a **size check** card appears. It shows the model's width, depth and height as read with the guessed units, standing next to a person, box or car (**Compare with**). If it looks wrong, a building the size of a shoe for example, pick the **Units** the file was drawn in: mm, cm, m, inch or ft. In the picture the stage was drawn in centimetres but read as millimetres, so it came in at 1.2 m wide: picking cm fixes it. You can also type the model's **Position** and **Rotation** on the card. **Confirm size** keeps it and removes the reference.
 
-Each import goes into its own group, named after the file. Moving or turning the group carries every part of the model; parts that came in separately keep their own names inside it.
+![The size check after an import](img/04-size-check.jpg)
 
-You can change the **File units** and **Up axis in the file** later in the inspector. Every model is stored inside the project once, even when you use it several times.
+Each import goes into its own group, named after the file. Moving or turning the group carries every part of the model; parts that came in separately keep their own names inside it, so you can select one part (a single façade, say) and give it its own content.
 
-## Size and scale
+A model is stored inside the project once, even when you use it several times, and it travels inside the saved project file.
 
-Under **Geometry** every surface and model has sizes in metres and a **Scale** in percent. With **Keep proportions** ticked, changing one changes the others with it. Untick it to stretch one axis.
+**Tips for models**
 
-## Placing
+- Keep models light: the venue's surfaces are enough; furniture and small detail slow the view without changing the plan.
+- SketchUp files: if an SKP won't load, export a DAE or GLB from SketchUp instead.
+- If the model lies on its side, change **Up axis in the file** in the inspector.
 
-Type **Position** and **Rotation**, or use the handles (see *Moving, turning and measuring*). **Put on floor** rests the bottom on the floor; **Centre** moves it to the middle of the floor.
+## A surface in the inspector
+
+Select a surface or a model to see it in the inspector.
+
+![A surface in the inspector](img/04-surface.jpg)
+
+- **Name**: used in the Scene list, labels and the report.
+- **Position** and **Rotation**: where it is (metres, Z up) and how it is turned (degrees). **Put on floor** rests its bottom on the floor; **Centre** moves it to the middle of the floor.
+- **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, changing one size changes the others with it; untick it to stretch one axis. A curved screen also has its **Arc** in degrees, a column, dome or sphere its **Radius**.
+- **File units** and **Up axis in the file** (models only): the units and up direction the file was drawn in. Change them if the model came in at the wrong size or lying down. **Size reference** stands a person, box or car beside it.
+- **Content**: an image or video placed on the surface (see below).
+- **Anchor point**: the point it turns around (see *Moving, turning and measuring*).
+- **Placement**: its display **Layer**, the design **Option** it belongs to (or every option), and the group, anchor or array it sits in (**Child of**).
+- **On**, **Frame**, **Delete** at the bottom: switch it off (no light, no shadow, left out of stats and the report), zoom the view to it, or delete it.
 
 ## Content on a surface
 
-Under **Content**, pick a video or an image for the surface: your projection content, placed by the model's own texture coordinates (a model without them gets a flat mapping over its two largest sides). It shows only where a projector set to the **Surface content** test pattern lights the surface, in **Coverage** mode, with shadows; everywhere else the surface looks as usual.
+Under **Content**, pick a video (**Choose a video…**) or an image (**Choose an image…**) for the surface: your show content, placed by the model's own texture coordinates. A model without texture coordinates gets a flat mapping over its two largest sides.
 
-Videos play muted and looped. The **Play / Pause** buttons at the top centre of the view stop or start each video everywhere it shows; with more than one video, **Play all / Pause all** under them does every video at once. A video is linked to the file, not stored in the project: the desktop app reopens it from its place on disk, and the browser keeps its own copy so it loads again by itself. On another computer or browser you pick it once more. Images are stored in the project.
+Content shows only where a projector set to the **Surface content** test pattern lights the surface, in **Coverage** mode, with shadows. Everywhere else the surface looks as usual. That way you see your real content as the audience would: cut by shadows, and only where light reaches.
+
+![Surface content shown by a projector](img/04-content.jpg)
+
+Videos play muted and on a loop. **Play / Pause** buttons float at the top centre of the view, one per video; they stop or start that video everywhere it shows. With more than one video, **Play all / Pause all** under them do every video at once.
+
+A video is linked to its file, not stored in the project. The desktop app opens it again from its place on disk, and the browser keeps its own copy so it loads again by itself. On another computer or browser, pick it once more. Images are stored in the project. **Replace…** picks another file, **Remove** takes it off.

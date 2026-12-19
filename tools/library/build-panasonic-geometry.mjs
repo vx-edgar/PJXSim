@@ -1,0 +1,102 @@
+// Panasonic bodies and lenses from Panasonic's public STEP data ("Step data" on each projector's Resources page,
+// https://pim-api.connect.panasonic.com/mediaStream/<id>). Writes our simplified meshes to
+// public/library/panasonic-meshes.json and the measured facts to src/library/data/panasonic-geometry.json.
+//
+// Run: unzip the STEP zips into $STEP_DIR, tessellate each .stp with step2bin.py into $STEP_BIN (same relative name,
+// "/", " ", ",", "(", ")" turned into "_", .bin), then `node tools/library/build-panasonic-geometry.mjs`.
+import fs from 'fs';
+import path from 'path';
+import { body, lens, exitFace } from './step-geo.mjs';
+
+const BIN = process.env.STEP_BIN ?? 'step-bin';
+const bin = (dir, file) => path.join(BIN, (dir ? `${dir}/${file}` : file).replace(/[/ ,()]/g, '_') + '.bin');
+const STEP = 'https://pim-api.connect.panasonic.com/mediaStream/';
+
+// Each body: its STEP zip, spec-sheet case size W x H x D (mm, as printed), the files, and its lenses (file suffix -> lens).
+const SERIES = [
+  { id: 'rq50k', zip: 184301, size: [720, 445, 1070], dir: 'PT-RQ50K Step data', pre: 'RQ50K_', suf: '_FACE', body: { file: 'FACE' },
+    lenses: ['D3QS400', 'D3QT500', 'D3QT600', 'D3QT700', 'D3QT800', 'D3QW300', 'D3QW200_D', 'D3QW200_L', 'D3QW200_R', 'D3QW200_U'] },
+  { id: 'rq35k', zip: 184303, size: [598, 353, 780], dir: 'PT-RQ35K2(RQ35K) series Step data', pre: 'RQ35K2(RQ35K) series_', suf: '_FACE', body: { file: 'FACE' },
+    lenses: ['D3LEF70', 'D3LES20', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU100_D', 'D3LEU100_L', 'D3LEU100_R', 'D3LEU100_U', 'D3LEW10',
+      'D3LEW200_D', 'D3LEW200_L', 'D3LEW200_R', 'D3LEW200_U', 'D3LEW50', 'D3LEW60', 'D75LE10', 'D75LE20', 'D75LE30', 'D75LE40', 'D75LE50', 'D75LE6', 'D75LE8', 'D75LE90', 'D75LE95'] },
+  { id: 'rq25k', zip: 184304, size: [550, 220, 570], dir: 'PT-RQ25K series_PT-RZ14K Step data', pre: 'RQ25K series, RZ14K_', suf: '_FACE', body: { file: 'FACE' },
+    lenses: ['D3LEF70', 'D3LES20', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU100', 'D3LEW10', 'D3LEW200', 'D3LEW50', 'D3LEW600', 'D3LEW60',
+      'D75LE10', 'D75LE20', 'D75LE30', 'D75LE40', 'D75LE50', 'D75LE6', 'D75LE8', 'D75LE90', 'D75LE95'] },
+  { id: 'rq45k', zip: 184302, size: [598, 352, 780], dir: 'PT-RQ45K series Step data', pre: 'RQ45K series_', suf: '_SRF', body: { pair: ['D3LES20', 'D3LET80'] },
+    lenses: ['D3LEF70', 'D3LES20', 'D3LES250', 'D3LET30', 'D3LET40', 'D3LET80', 'D3LEU101', 'D3LEW10', 'D3LEW201', 'D3LEW300', 'D3LEW50', 'D3LEW600', 'D3LEW60', 'D75LE95'] },
+  { id: 'req15', zip: 184306, size: [498, 212, 538], dir: 'PT-REQ15, REZ15 series Step data', pre: 'REQ15, REZ15 series_', suf: '_SRF', body: { file: 'SRF', bare: true },
+    lenses: ['C1S600(standard lens)', 'C1U100', 'C1U200', 'C1W300', 'C1W400', 'C1W500'] },
+  { id: 'rq7', zip: 184305, size: [498, 170, 440], bottom: 'feet', dir: 'PT-RQ7 series Step data', pre: 'RQ7 series_', suf: '_SRF', body: { pair: ['DLE150', 'DLE450'] },
+    lenses: ['DLE020', 'DLE035', 'DLE055', 'DLE060', 'DLE085', 'DLE105', 'DLE150', 'DLE170', 'DLE250', 'DLE350', 'DLE450'] },
+  { id: 'mz20k', zip: 184308, size: [650, 185, 440], dir: 'PT-MZ20K(MZ16K) series Step data', pre: 'MZ20K(MZ16K) series_', suf: '_FACE', body: { file: 'FACE' },
+    lenses: ['EMS600', 'EMT700', 'EMT800', 'EMU100_SRF!', 'EMW200', 'EMW300', 'EMW400', 'EMW500'] },
+  { id: 'htq20', zip: 188201, size: [590, 220, 600], dir: '', pre: 'HTQ20_D3LES250_STANDARD_LENS', suf: '', body: { file: '_SRF', bare: true, single: 'D3LES250' }, lenses: [] },
+  { id: 'frq60', builtIn: true, zip: 184294, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRQ60 series Step data', pre: 'FRQ60 series', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
+  { id: 'frz60', builtIn: true, zip: 184310, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRZ60 series Step data', pre: 'FRZ50 series', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
+  { id: 'frz55', builtIn: true, zip: 184293, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRZ55 Step data', pre: 'FRZ55', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
+];
+const only = process.argv[2]?.split(',');
+const file = (s, n) => {
+  if (n.endsWith('!')) return bin(s.dir, s.pre + n.slice(0, -1)); // suffix already in the name
+  return bin(s.dir, s.pre + n + s.suf);
+};
+const bodyFile = (s) => bin(s.dir, s.body.bare ? s.pre + s.body.file : s.pre + s.body.file);
+
+const outMeshes = 'public/library/panasonic-meshes.json', outFacts = 'src/library/data/panasonic-geometry.json';
+const meshes = fs.existsSync(outMeshes) ? JSON.parse(fs.readFileSync(outMeshes, 'utf8')).meshes : {};
+const facts = fs.existsSync(outFacts) ? JSON.parse(fs.readFileSync(outFacts, 'utf8')) : { note: '', bodies: {} };
+facts.note = 'Measured from Panasonic STEP data by tools/library/build-panasonic-geometry.mjs. mm, body frame: case centre, x right seen from behind, y up, lens towards -z.';
+
+const lensKey = (n) => 'pana-lens-' + n.replace(/\(.*\)|!|_SRF/g, '').toLowerCase().replace(/_/g, '-');
+const fresh = new Set();
+for (const s of SERIES) {
+  if (only && !only.includes(s.id)) continue;
+  const [W, H, D] = s.size, t0 = Date.now();
+  const src = s.body.pair ? { pair: s.body.pair.map((n) => file(s, n)) } : { file: bodyFile(s) };
+  // sizes measured "with legs at shortest position": the case bottom is found from the flat underside, feet below
+  const bopt = s.bottom ? { bottom: 0 } : {};
+  let b = body(src, s.size, bopt);
+  if (s.body.single) { // the standard lens is in the body file: find its axis, then leave it out of the body
+    const r = lens(null, b, D, { from: b.full, radius: 140 }).ring;
+    b = body(src, s.size, { ...bopt, cutAhead: [r.c[0], r.c[1], 140] });
+  }
+  const f = { zip: STEP + s.zip, size: s.size, found: b.found, centre: b.c.map(Math.round), bbox: b.bbox, feet: b.feet, mesh: 'pana-' + s.id, tris: b.tris, lenses: {} };
+  meshes['pana-' + s.id] = b.mesh;
+  // the lens mount axis: the median front-ring centre of the straight lenses (their front element is round, on axis)
+  const rows = [];
+  for (const n of s.lenses) {
+    if (!fs.existsSync(file(s, n))) { f.lenses[n] = { missing: true }; continue; }
+    rows.push([n, lens(file(s, n), b, D)]);
+  }
+  // the lens mount axis: the median front-ring centre (most lenses are straight, their front element round and on axis)
+  const med = (k) => { const v = rows.map(([, l]) => l.ring.c[k]).sort((a, c) => a - c); return v.length ? v[v.length >> 1] : 0; };
+  const axis = [med(0), med(1)];
+  f.mount = { x: axis[0], y: Math.round(axis[1] + H / 2) };
+  for (const [n] of rows) {
+    const l = lens(file(s, n), b, D, { axis });
+    const k = lensKey(n);
+    if (!fresh.has(k)) { meshes[k] = l.mesh; fresh.add(k); } // a lens's own shape is the same on every body: first series in this run wins
+    // a bent head: its front face (the "ring" found at the tip) sits well off the mount axis, on the side it turns to
+    const dx = l.ring.c[0] - axis[0], dy = l.ring.c[1] - axis[1], bent = Math.hypot(dx, dy) > 40;
+    const dir = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0, 0] : [0, Math.sign(dy), 0];
+    f.lenses[n] = { mesh: k, protrusion: l.protrusion, ring: l.ring, extent: l.extent, tris: l.tris,
+      ...(bent && { bent: { dir, exit: exitFace(l.local, dir) } }) };
+  }
+  if (s.body.single) { // one file holds body and its standard lens: the lens is what lies ahead of the case front on the axis
+    const l = lens(null, b, D, { from: b.cut, axis, all: true }); // the parts cut from the body, rear in the bay included
+    meshes[lensKey(s.body.single) + '-' + s.id] = l.mesh;
+    f.lenses[s.body.single] = { mesh: lensKey(s.body.single) + '-' + s.id, protrusion: l.protrusion, ring: l.ring, extent: l.extent, tris: l.tris, note: 'standard lens in the body file' };
+  }
+  if (s.builtIn) { // a fixed lens that is part of the body: measure where it is (the body mesh keeps it)
+    const l = lens(null, b, D, { from: b.full });
+    f.lenses['Built-in lens'] = { builtIn: true, protrusion: l.protrusion, ring: l.ring, extent: l.extent };
+    f.mount = { x: l.ring.c[0], y: Math.round(l.ring.c[1] + H / 2), note: 'centre of the built-in lens front' };
+  }
+  facts.bodies[s.id] = f;
+  console.log(s.id, JSON.stringify({ found: b.found, feet: b.feet, mount: f.mount, ms: Date.now() - t0 }));
+  for (const [n, l] of Object.entries(f.lenses)) console.log('  ', n, l.missing ? 'MISSING' : `L1 ${l.protrusion} ring ${l.ring.d}@${l.ring.c}${l.bent ? ` BENT ${l.bent.dir} exit ${l.bent.exit}` : ''}`);
+}
+fs.mkdirSync(path.dirname(outMeshes), { recursive: true });
+fs.writeFileSync(outMeshes, JSON.stringify({ source: 'Simplified from Panasonic STEP data (see src/library/data/panasonic-geometry.json)', meshes }));
+fs.writeFileSync(outFacts, JSON.stringify(facts, null, 1));
+console.log('meshes', Object.keys(meshes).length, (fs.statSync(outMeshes).size / 1e6).toFixed(2), 'MB');

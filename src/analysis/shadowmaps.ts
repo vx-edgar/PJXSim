@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import type { Projector } from '../model/types';
 import { frustumAtUnit } from '../model/frustum';
+import { basis } from '../model/projector';
+import { add, dot, scale, sub } from '../core/vec';
 import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
 
 export const SURFACE_LAYER = 0;
@@ -16,6 +18,9 @@ const SIZE = 1024;
 // A three.js camera exactly at the projector, with its off-axis (lens-shifted) frustum.
 export function placeCamera(camera: THREE.PerspectiveCamera, p: Projector, near = 0.05, far = 1000) {
   const f = frustumAtUnit(p);
+  // a folded beam starts at its mirror: nothing between the lens image and the plate may cast a shadow
+  // shortcut: the near plane stops at the plate's nearest corner, so a sliver beside a steeply tilted plate can still shade; clip per pixel if it shows
+  if (p.fold) { const fw = basis(p).forward, { c, u, v } = p.fold; near = Math.max(near, 0.999 * Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => dot(sub(add(c, add(scale(u, a), scale(v, b))), p.position), fw)))); }
   camera.position.fromArray(p.position);
   camera.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   camera.updateMatrixWorld(true);

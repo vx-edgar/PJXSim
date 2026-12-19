@@ -1,7 +1,10 @@
 // Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
 import * as THREE from 'three';
-import type { Measurement, Projector, Seat, Vec3 } from '../model/types';
+import type { Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
+import { beamOnPlate, onPlate } from '../model/fold';
+import { basis } from '../model/projector';
+import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
@@ -23,7 +26,7 @@ export function createProjectorGizmo(p: Projector) {
   const solid = new THREE.Mesh(box.geometry, new THREE.MeshBasicMaterial()); // the case as other lenses see it: it casts shadows
   body.add(solid); bodies.set(p.id, solid);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.85 }));
-  lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(16 * 3), 3));
+  lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(32 * 3), 3)); // 16 with a fold mirror
   // the throw: a line from the lens to the "+" where the image centre lands, with its length
   const centre = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.15, gapSize: 0.1, depthTest: false }));
   centre.renderOrder = 9;
@@ -36,22 +39,49 @@ export function createProjectorGizmo(p: Projector) {
   return group;
 }
 
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1) {
+// f: the folded projector when p has a fold mirror (model/fold.ts): the beam runs lens → plate → surfaces.
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p) {
   const { body, lines, box, centre } = g.userData;
   setHardware(g, p);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
   lines.material.color.set(selected ? (atLimit ? '#ff9f43' : '#ffffff') : p.color); // orange: a library lens at its zoom limit
-  const c = cornersAt(p, throwDistance), pts: number[] = [];
-  for (let i = 0; i < 4; i++) pts.push(...p.position, ...c[i], ...c[i], ...c[(i + 1) % 4]);
+  const c = cornersAt(f, throwDistance), pts: number[] = [];
+  const pl = f.fold, on = pl ? beamOnPlate(p, pl) : null;
+  const at = (h: { s: number; t: number } | null) => (h ? add(pl!.c, add(scale(pl!.u, h.s), scale(pl!.v, h.t))) : pl!.c);
+  if (pl && on) { // lens → plate, plate → image, the image's edge, the plate's edge
+    const q = on.corners.map(at), e = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([a, b]) => add(pl.c, add(scale(pl.u, a), scale(pl.v, b))));
+    for (let i = 0; i < 4; i++) pts.push(...p.position, ...q[i], ...q[i], ...c[i], ...c[i], ...c[(i + 1) % 4], ...e[i], ...e[(i + 1) % 4]);
+  } else for (let i = 0; i < 4; i++) pts.push(...p.position, ...c[i], ...c[i], ...c[(i + 1) % 4]);
   lines.geometry.attributes.position.array.set(pts);
+  lines.geometry.setDrawRange(0, pts.length / 3);
   lines.geometry.attributes.position.needsUpdate = true;
   lines.geometry.computeBoundingSphere();
   lines.visible = selected || showBeams.value;
+  plateMesh(g, pl, !!on?.ok);
   centre.visible = selected && !!hit;
-  if (centre.visible) { centre.geometry.setFromPoints([new THREE.Vector3(...p.position), new THREE.Vector3(...hit!.point)]); centre.computeLineDistances(); }
-  beamTags(g, p, c, selected, hit, efficiency);
+  if (centre.visible) {
+    const mid = pl ? [at(onPlate(pl, p.position, add(p.position, basis(p).forward)))] : [];
+    centre.geometry.setFromPoints([p.position, ...mid, hit!.point].map((v) => new THREE.Vector3(...v))); centre.computeLineDistances();
+  }
+  beamTags(g, f, c, selected, hit, efficiency, p.position);
+}
+
+// The fold mirror's plate: glass blue, red where the beam runs past its edge.
+function plateMesh(g: THREE.Group, pl: Plate | undefined, ok: boolean) {
+  let m: THREE.Mesh | undefined = g.userData.plate;
+  if (!pl) { if (m) m.visible = false; return; }
+  if (!m) {
+    m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false }));
+    m.userData.pickId = g.userData.body.userData.pickId;
+    g.add(onHelperLayer(m)); g.userData.plate = m;
+  }
+  const u = new THREE.Vector3(...pl.u), v = new THREE.Vector3(...pl.v);
+  m.matrixAutoUpdate = false;
+  m.matrix.makeBasis(u, v, new THREE.Vector3(...pl.n).normalize()).setPosition(...pl.c);
+  (m.material as THREE.MeshBasicMaterial).color.set(ok ? 0x7fb7e6 : 0xff3030);
+  m.visible = true;
 }
 
 // The real body and lens when the projector has them (library hardware), else the plain stand-in box.
@@ -73,13 +103,13 @@ function setHardware(g: THREE.Group, p: Projector) {
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
   solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
   lens.material = shadedMaterial(0x3a3a3a);
-  edges.geometry = new THREE.EdgesGeometry(hw.body, 25);
+  edges.geometry = new THREE.EdgesGeometry(hw.body, p.hardware.body.mesh ? 35 : 25); // maker's meshes: real creases only, not the gentle folds of a simplified panel
 }
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
 // And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
 // lux (an estimate) and pixel size there.
-function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number) {
+function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
   const dist = hit ? fmtLen(hit.distance) : '';
@@ -97,7 +127,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
-  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...p.position).lerp(new THREE.Vector3(...hit.point), 0.5));
+  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...hit.point), 0.5));
   if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
 

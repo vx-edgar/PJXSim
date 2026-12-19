@@ -1,9 +1,11 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
-import { allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { loadLibrary, allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
 import { parseSpecCsv } from '../src/library/csv';
 import { createProjector, applyModel, clampToLens } from '../src/model/projector';
 import type { ProjectorModel } from '../src/library/types';
+
+await loadLibrary();
 
 const zoom: ProjectorModel = { id: 'x-1', brand: 'Acme', model: 'A1', lumens: 9000, resX: 1920, resY: 1200, source: 'https://example.com',
   lenses: [{ id: 'l1', name: 'Std', throwMin: 1.3, throwMax: 1.7, shiftHMin: -10, shiftHMax: 10, shiftVMin: -50, shiftVMax: 50 },
@@ -96,6 +98,47 @@ test('suggests lenses that reach a custom throw and shift, same projector first'
 test('spec CSV reads corner cuts, and the RQ50K ET-D3QW200 shift is one-sided', () => {
   const { models } = parseSpecCsv('brand,model,lumens,resolution,lens,throw,shiftvmin,shiftvmax,shifthmin,shifthmax,shiftcuth,shiftcutv\nAcme,X1,10000,1920x1200,L1,1.5-2,-60,60,-29,29,10,20');
   expect(models[0].lenses[0]).toMatchObject({ shiftCutH: 10, shiftCutV: 20 });
-  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200')!;
+  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200 · beam up')!;
   expect([qw.shiftVMin, qw.shiftVMax, qw.shiftHMin, qw.shiftHMax]).toEqual([-8, 50, 0, 17]);
+});
+
+test('Panasonic library: each lens sits where the sheet says (3D protrusion within 7 mm of the printed L1) and its 3D shape exists', async () => {
+  const fs = await import('fs');
+  const meshes = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  let compared = 0;
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    expect(m.source).toMatch(/^https:\/\//);
+    if (m.body?.mesh) expect(meshes[m.body.mesh], m.model).toBeTruthy();
+    for (const l of m.lenses) {
+      if (l.shape?.mesh) expect(meshes[l.shape.mesh], `${m.model} ${l.name}`).toBeTruthy();
+      if (l.fit && l.info?.l1 != null) { compared++; expect(Math.abs(l.fit.protrusion - l.info.l1), `${m.model} ${l.name}`).toBeLessThanOrEqual(0.007); }
+    }
+  }
+  expect(compared).toBeGreaterThan(400);
+});
+
+test('Panasonic 3D shapes have no holes (every edge is shared by two or more triangles; points at the same spot count as one)', async () => {
+  const fs = await import('fs');
+  const meshes: Record<string, { p: string; i: string; i32?: boolean }> = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  for (const [key, m] of Object.entries(meshes)) {
+    const b = Buffer.from(m.i, 'base64'), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+    const I = m.i32 ? new Uint32Array(ab) : new Uint16Array(ab), uses = new Map<string, number>();
+    const pb = Buffer.from(m.p, 'base64'), q = new Int16Array(pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.length));
+    const spot = (i: number) => `${q[i * 3]},${q[i * 3 + 1]},${q[i * 3 + 2]}`;
+    for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) {
+      const a = spot(I[t + j]), c = spot(I[t + (j + 1) % 3]), k = a < c ? a + '|' + c : c + '|' + a;
+      uses.set(k, (uses.get(k) ?? 0) + 1);
+    }
+    let open = 0; for (const n of uses.values()) if (n === 1) open++;
+    expect(open, key).toBe(0);
+  }
+});
+
+test('Panasonic models carry the spec file\'s recommended clearance (metres, with the page it comes from)', () => {
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    const c = (m as { clearance?: { left: number; right: number; back: number; top: number; source: string } }).clearance;
+    expect(c, m.model).toBeTruthy();
+    for (const v of [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
+    expect(c!.source, m.model).toMatch(/^https:\/\/.+#page=\d+$/);
+  }
 });

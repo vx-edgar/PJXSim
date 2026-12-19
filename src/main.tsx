@@ -12,7 +12,8 @@ import { defaults } from './store/defaults';
 import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
-import { loadCustomModels } from './library/library';
+import { loadCustomModels, findModel, loadLibrary } from './library/library';
+import { loadMeshes } from './library/meshes';
 import { setApp, overlay, app } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
@@ -23,6 +24,7 @@ import { bootHomeWindow, startHomeWindow } from './ui/home-window';
 
 async function boot() {
   if (location.hash === '#home') { installHelp(); return bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
+  await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
   const store = createStore(emptyProject(), applyAimLocks);
   const host = document.createElement('div');
   host.className = 'viewport-host';
@@ -47,7 +49,7 @@ async function boot() {
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel };
   installHelp();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));

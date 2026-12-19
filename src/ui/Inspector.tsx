@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
+import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
@@ -16,8 +17,9 @@ import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
-import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
+import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance, FoldMirror } from '../model/types';
+import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
+import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles } from '../actions';
 
@@ -144,6 +146,7 @@ const EFFECT_LABEL = { line: 'Line array', circle: 'Circular array', mirror: 'Sy
 function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
+  const arc = (label: string, fn: (x: Effector) => void) => app.store.commit(label, (d) => editSpread(d, e.id, fn)); // keeps the arc on its middle line
   const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
@@ -152,14 +155,18 @@ function EffectorFields({ e }: { e: Effector }) {
   return <>
     <Group title="Effector">
       <label class="f"><span>Name</span><input class="field" value={e.name} onChange={(ev) => set('Rename', (x) => { x.name = ev.currentTarget.value; })} /></label>
-      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => set('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
+      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => arc('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
-      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => set('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
       {e.effect === 'circle' && <>
-        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
-        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => set('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
+        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
+        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
+      {e.effect !== 'mirror' && <div class="f"><span>Spread</span><div class="seg" role="radiogroup" aria-label="Spread">
+        {([['start', 'From the original'], ['centre', 'Centre spread']] as const).map(([k, v]) => { const on = (e.spread ?? 'start') === k; return <button key={k} role="radio" aria-checked={on} class={on ? 'on' : ''}
+          onClick={() => arc('Spread', (x) => { x.spread = k; })}>{v}</button>; })}
+      </div></div>}
       {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
       {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
         {(['x', 'y', 'z'] as const).map((k) => { const d = axisFromUp(k); return <button key={k} role="radio" aria-checked={e.axis === d} class={e.axis === d ? 'on' : ''}
@@ -172,16 +179,20 @@ function EffectorFields({ e }: { e: Effector }) {
       <Group title="Rotation">
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
-      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
+      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />
     </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <Group title="Rotation">
+      <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
+      <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
+    </Group>}
     {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <Group title="Repeat this effector">
       <div class="actions wrap">
-        <button class="btn" onClick={() => app.actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => app.actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
@@ -206,8 +217,8 @@ function SelectionActions({ ids }: { ids: string[] }) {
         {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
       </div>
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
@@ -330,8 +341,9 @@ function ProjectorFields({ p }: { p: Projector }) {
   };
   const turn = (patch: Partial<Projector>) => { const y = structuredClone(p); turnAboutPivot(y, (x) => Object.assign(x, patch)); set('Aim', { ...patch, position: y.position }); };
   const model = findModel(p.ref.modelId);
-  const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
-  const img = hit ? imageSizeAt(p, hit.distance) : null;
+  const f = folded(p), fdir = rayDirection(f, 0.5, 0.5), start = beamStart(f, fdir), h0 = vp.probe(start.from, fdir);
+  const hit = h0 && { ...h0, distance: h0.distance + start.k }; // a folded beam's throw runs lens → mirror → surface
+  const img = hit ? imageSizeAt(f, hit.distance) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
   return <>
     <Group title="Projector">
@@ -375,7 +387,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
-      {hit && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
+      {hit && !f.fold && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
         if (!(d > 0)) return;
         const dir = rayDirection(p, 0.5, 0.5);
         set('Distance to +', { position: hit.point.map((c, i) => c - dir[i] * d) as Vec3 });
@@ -409,6 +421,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
+    <MirrorFields p={p} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
     <NodalFields p={p} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
@@ -417,6 +430,30 @@ function ProjectorFields({ p }: { p: Projector }) {
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
     </div>
   </>;
+}
+
+// Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.
+function MirrorFields({ p }: { p: Projector }) {
+  const m = p.mirror, set = (label: string, patch: Partial<FoldMirror>) => edit<Projector>(p.id, label, (x) => { x.mirror = { ...(x.mirror ?? DEFAULT_MIRROR), ...patch }; });
+  const on = beamOnPlate(p), fit = () => { const f = fitPlate(p); if (f) set('Fit plate to beam', f); };
+  return <Group title="Fold mirror">
+    <label class="check"><input type="checkbox" checked={!!m?.on} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
+    {m?.on && <>
+      <div class="xyz">
+        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} value={m.distance} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
+        <Num label="Mirror tilt" unit="°" digits={1} step={1} value={deg(m.tilt)} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
+        <Num label="Mirror turn" unit="°" digits={1} step={1} value={deg(m.turn)} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
+      </div>
+      <div class="xyz">
+        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} value={m.width * 1000} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
+        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} value={m.height * 1000} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
+        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} value={m.reflect * 100} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
+      </div>
+      {on && !on.ok && <p class="warn small">The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
+      <div class="actions"><button class="btn" onClick={fit}>Fit plate to beam</button></div>
+      <p class="muted small">45° tilt folds the beam 90°. Brightness drops by the reflectivity (an estimate). Light lands only past the mirror and through the plate. The image comes off the mirror reversed: set the projector to rear / mirror mode on site.</p>
+    </>}
+  </Group>;
 }
 
 // Size as read with the chosen units, next to a scale reference toggle: wrong units show as a silly size.
@@ -576,8 +613,8 @@ function MeasureFields({ m }: { m: Measurement }) {
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
       <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
-    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
-    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />
+    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; delete x.aAt; })} />
+    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; delete x.bAt; })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }

@@ -5,10 +5,10 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
-import { createSurface, createSeat, activeProjectors } from './model/project';
+import { createSurface, createSeat, activeProjectors, litProjectors } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
@@ -99,7 +99,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     if (!ids.size) return toast('Select something to delete');
     if (withGroupContents) {
       const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
-      const inside = new Set(p.nodes.filter((n) => ids.has(n.id) && n.type === 'group').map((n) => n.id));
+      const inside = new Set([...p.nodes.filter((n) => n.type === 'group'), ...p.effectors].filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's or effector's contents go too
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
@@ -267,7 +267,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       });
       select([n.id]);
     },
-    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
+    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x', spread?: Effector['spread']) {
       const p = store.project.value;
       const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
       if (!src.length) return toast('Select the elements or anchors to repeat first');
@@ -279,7 +279,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id;
+        if (spread) editSpread(d, e.id, (x) => { x.spread = spread; }); }); // a centre spread moves an even count's source to its slot
       select([e.id]);
     },
     // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
@@ -418,6 +419,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
+    litProjectors: () => litProjectors(store.project.value), // as the light goes: fold mirrors applied (model/fold.ts)
     allItems: () => allItems(store.project.value),
   };
   return actions;

@@ -6,6 +6,7 @@ import type { Projector, Vec3 } from './types';
 import { basis } from './projector';
 import { frustumAtUnit, projectPoint } from './frustum';
 import { sub, dot, length } from '../core/vec';
+import { throughPlate } from './fold';
 
 const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 
@@ -13,7 +14,7 @@ const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 function geometry(p: Projector, point: Vec3, normal: Vec3) {
   const f = frustumAtUnit(p);
   const hit = projectPoint(p, point, basis(p), f);
-  if (!hit) return null;
+  if (!hit || (p.fold && !throughPlate(p.fold, p.position, point))) return null;
   const toLens = sub(p.position, point);
   const r = length(toLens);
   const cosT = dot(normal, toLens) / r;
@@ -45,4 +46,11 @@ export function pixelDensityAt(p: Projector, point: Vec3, normal: Vec3): number 
 export function acuityAt(p: Projector, point: Vec3, normal: Vec3, eye: Vec3): number | null {
   const mm = pixelSizeAt(p, point, normal);
   return mm === null ? null : (mm / 1000 / length(sub(eye, point))) * ARCMIN_PER_RAD;
+}
+
+// Simulated edge blend (Settings.blend): each image fades out towards its edges and overlapping images share the
+// light by these weights, so the total equals a single image (no hotspot). Same ramp as the analysis shader.
+export function blendWeight(p: Projector, point: Vec3): number {
+  const h = projectPoint(p, point, basis(p), frustumAtUnit(p));
+  return h ? Math.max(1e-6, Math.min(h.u, 1 - h.u) * Math.min(h.v, 1 - h.v)) : 0; // product: side-by-side images ramp straight across
 }

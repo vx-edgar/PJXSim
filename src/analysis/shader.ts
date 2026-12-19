@@ -21,7 +21,7 @@ export function rampCss(t: number) {
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
-const ROW = 7; // texels per projector
+export const ROW = 10; // texels per projector
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -53,6 +53,7 @@ uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
 uniform int uHasContent;
+uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
 in vec3 vNormal;
@@ -84,6 +85,8 @@ void main() {
   float pix = 1e9;
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
+  float cover = 0.0;
+  float wSum = 0.0, luxW = 0.0, wLit = 0.0; vec3 colorW = vec3(0.0), patternW = vec3(0.0); // blend: each image fades out towards its edges, weights shared where images overlap
 
   for (int i = 0; i < uCount; i++) {
     // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
@@ -94,33 +97,52 @@ void main() {
     vec4 r = px(1, i), u = px(2, i), fr = px(4, i);
     float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
+    vec4 mc = px(7, i);
+    if (mc.w > 0.5) { // fold mirror (model/fold.ts): light only past the plate and through it
+      vec3 mu = px(8, i).xyz, mv = px(9, i).xyz, mn = normalize(cross(mu, mv));
+      float k = -dot(a.xyz - mc.xyz, mn) / dot(d, mn); // where the ray from the lens image crosses the plate
+      if (k <= 0.0 || k >= 1.0) continue;
+      vec3 h = a.xyz + d * k - mc.xyz;
+      if (abs(dot(h, mu)) > dot(mu, mu) || abs(dot(h, mv)) > dot(mv, mv)) continue;
+    }
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
     if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
+    // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
+    float fade = smoothstep(0.06, 0.3, dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
+    float w = max(1e-6, min(uv.x, 1.0 - uv.x) * min(uv.y, 1.0 - uv.y)); // product: side-by-side images ramp straight across
+    wSum += w; // a shadowed image still has its blend ramp: the shadow shows as a dip
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
     if (occluder < dist - bias) { shadowed = true; continue; }
     vec4 c = px(5, i), t = px(6, i);
     count++;
-    colorSum += c.rgb;
+    cover = max(cover, fade);
+    colorSum += c.rgb; colorW += w * c.rgb; wLit += w;
+    vec3 pv = vec3(0.0);
     if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
       patterns++;
       vec4 ov = texture(uPatterns, vec3(uv, t.z));
-      patternSum += mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+      pv = mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
     }
-    else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
+    else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
+    patternSum += pv; patternW += w * pv;
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
-    lux += a.w * uEfficiency / area * cosT / cosA;
+    float l = a.w * uEfficiency / area * cosT / cosA;
+    lux += l; luxW += w * l;
     pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
   }
 
+  bool blended = uBlend == 1 && wSum > 0.0;
+  if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
   vec3 col = base;
   float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
   if (uMode == 0) {
     if (count == 1) col = mix(base, colorSum, 0.7);
+    else if (count > 1 && blended) col = mix(base, colorW / wLit, 0.7); // blended: one colour fades into the next
     else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
     else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
   } else if (uMode == 1) {
@@ -142,6 +164,7 @@ void main() {
     col = base * 0.5;
   }
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
+  if (count > 0) col = mix(base, col, cover);
   fragColor = vec4(col * uDim, 1.0);
   fragColor = linearToOutputTexel(fragColor);
 }`;
@@ -154,7 +177,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
-      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
+      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uContent: { value: null }, uHasContent: { value: 0 },
     },
   });
@@ -180,6 +203,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
   u.uSteps.value = s.steps ?? 8;
+  u.uBlend.value = s.blend ? 1 : 0;
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;
   u.uHasEye.value = eye ? 1 : 0;
@@ -195,12 +219,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 7 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern.
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern,
+// then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 2: the lit surface's own content, with the layer's overlays on top
+      ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }

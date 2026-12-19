@@ -28,17 +28,17 @@ export function Legend() {
   if (s.mode === 'coverage') return (
     <div class="legend"><b>Coverage</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour</span>
-      <span class="key"><i class="striped" />blend</span><span class="key"><i class="shadowed" />shadow</span></div>
+      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span><span class="key"><i class="shadowed" />shadow</span></div>
   );
   if (s.mode === 'overlap') return (
     <div class="legend"><b>Overlap</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />1</span><span class="key"><i style={{ background: '#f2d43a' }} />2</span><span class="key"><i style={{ background: '#e8452c' }} />3+</span></div>
   );
   if (s.mode === 'acuity') return (
-    <div class="legend"><b>Sharpness from seat</b>
+    <div class="legend"><b>{store.project.value.seats.length ? 'Sharpness from seat' : 'Sharpness from this view'}</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
       <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
-      {!store.project.value.seats.length && <span class="warn-inline">Add a seat first</span>}</div>
+      {!store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const auto = s.autoRange !== false;

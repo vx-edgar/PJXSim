@@ -20,7 +20,7 @@ export function matrixOf(x: Posed): Matrix4 {
   const e = isProjector(x) ? new Euler(x.tilt, x.pan, x.roll, 'YXZ') : 'rotation' in x && x.rotation ? new Euler(...x.rotation, 'XYZ') : new Euler();
   return new Matrix4().compose(new Vector3(...x.position), new Quaternion().setFromEuler(e), new Vector3(1, 1, 1));
 }
-// Writes a rigid pose back. Seats and effectors only take the position.
+// Writes a rigid pose back. Seats only take the position.
 export function setPose(x: Posed, m: Matrix4) {
   if (isMeasurement(x)) { // both ends follow the move
     const d = m.clone().multiply(matrixOf(x).invert());
@@ -31,7 +31,7 @@ export function setPose(x: Posed, m: Matrix4) {
   m.decompose(p, q, s);
   x.position = p.toArray() as Vec3;
   if (isProjector(x)) { const e = new Euler().setFromQuaternion(q, 'YXZ'); x.tilt = e.x; x.pan = e.y; x.roll = e.z; }
-  else if ('rotation' in x || (isEffector(x) && x.effect === 'line')) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
+  else if ('rotation' in x || isEffector(x)) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
 }
 
 // ---- hierarchy ----
@@ -54,6 +54,8 @@ export function descendants(p: Project, id: string): Posed[] {
   }
   return out;
 }
+// The ids plus everything inside them (group, effector, anchor contents): what a selection covers.
+export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, ...ids.flatMap((id) => descendants(p, id).map((d) => d.id))])];
 export const ancestors = (p: Project, x: { parentId?: string }) => {
   const out: (SceneNode | Effector)[] = [];
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }
@@ -70,7 +72,7 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
   const before = matrixOf(n);
   if (isMeasurement(n)) return setPose(n, new Matrix4().setPosition(...position)); // a measurement holds nothing
   n.position = position;
-  if (rotation && ('rotation' in n || (isEffector(n) && n.effect === 'line'))) n.rotation = rotation;
+  if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
   const delta = matrixOf(n).multiply(before.invert());
   const carried = new Set(descendants(p, id));
   if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
@@ -80,24 +82,57 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
 // ---- effectors ----
 // Copy i (1-based) of an effector, as a matrix applied to the source's world pose.
 export function effectorTransforms(e: Effector): { m: Matrix4; mirror: boolean }[] {
-  const c = new Vector3(...e.position), out: { m: Matrix4; mirror: boolean }[] = [];
+  const out: { m: Matrix4; mirror: boolean }[] = [];
   if (e.effect === 'mirror') return [{ m: new Matrix4(), mirror: true }];
   const n = Math.max(1, Math.round(e.count));
-  const full = Math.abs(Math.abs(e.angleDeg) - 360) < 1e-6;
-  const step = new Vector3(...e.step).applyEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')); // line step, in the array's own axes
+  const full = isFull(e);
+  const turn = new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')); // the effector's own axes
+  const step = new Vector3(...e.step).applyMatrix4(turn); // line step, in the array's own axes
   const stepAngle = (e.angleDeg * Math.PI / 180) / (full ? n : Math.max(1, n - 1));
-  for (let i = 1; i < n; i++) {
-    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(step.clone().multiplyScalar(i)), mirror: false });
-    else out.push({ m: new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new Matrix4().makeRotationY(stepAngle * i)).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z)), mirror: false });
+  const slot = sourceSlot(e);
+  for (let j = 0; j < n; j++) {
+    if (j === slot) continue;
+    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(step.clone().multiplyScalar(j - slot)), mirror: false });
+    else out.push({ m: ringTurn(e, stepAngle * (j - slot)), mirror: false });
   }
   return out;
 }
 
-// Mirror image of a pose across the plane through c with normal X or Z: reflect the position, conjugate the rotation
-// (S·R·L stays a proper rotation) and give surfaces the local flip L, so S·R = (S·R·L)·L is a true mirror image.
-// Projectors and seats are only placed and aimed mirrored: a projector's image is never flipped.
-function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z'): T {
-  const S = new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1);
+// A turn by a round a circle effector's centre, about its own up axis.
+function ringTurn(e: Effector, a: number) {
+  const c = new Vector3(...e.position), turn = new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'));
+  return new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(turn).multiply(new Matrix4().makeRotationY(a)).multiply(turn.clone().invert()).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+}
+// Centre spread (Edgar): the row / arc balances on its middle line and the source is slot #(slot+1) of count, the copies fill
+// the rest. Odd: the source is the middle one. Even: one before the middle (#2 of 4). A full circle has no middle: slot 0.
+const isFull = (e: Effector) => Math.abs(Math.abs(e.angleDeg) - 360) < 1e-6;
+const centred = (e: Effector) => e.effect !== 'mirror' && e.spread === 'centre' && !(e.effect === 'circle' && isFull(e));
+const sourceSlot = (e: Effector) => (centred(e) ? Math.floor((Math.max(1, Math.round(e.count)) - 1) / 2) : 0);
+// Where the source sits from the middle line: half a step back on an even centre spread, else on it.
+function sourceOffset(e: Effector) {
+  const n = Math.max(1, Math.round(e.count)), k = centred(e) ? sourceSlot(e) - (n - 1) / 2 : 0; // 0 or -0.5 steps
+  if (e.effect === 'circle') return ringTurn(e, k * (e.angleDeg * Math.PI / 180) / Math.max(1, n - 1));
+  if (e.effect === 'line') return new Matrix4().makeTranslation(new Vector3(...e.step).applyEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')).multiplyScalar(k));
+  return new Matrix4();
+}
+// Edits an effector's count / angle / step / effect / spread and moves its sources to their new slot, so a centre spread stays on its middle line.
+export function editSpread(p: Project, id: string, fn: (e: Effector) => void) {
+  const e = p.effectors.find((x) => x.id === id);
+  if (!e) return;
+  const before = sourceOffset(e);
+  fn(e);
+  const m = sourceOffset(e).multiply(before.invert());
+  if (m.equals(new Matrix4())) return;
+  const carried = new Set<Posed>(descendants(p, id));
+  for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
+  for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x)));
+}
+
+// Mirror image of a pose across the plane through c with normal X, Y or Z of the effector's own axes (turn): reflect the
+// position, conjugate the rotation (S·R·L stays a proper rotation) and give surfaces the local flip L, so S·R = (S·R·L)·L
+// is a true mirror image. Projectors and seats are only placed and aimed mirrored: a projector's image is never flipped.
+function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', turn: Matrix4): T {
+  const S = turn.clone().multiply(new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1)).multiply(turn.clone().invert());
   const R = new Matrix4().extractRotation(matrixOf(x));
   const rot = S.clone().multiply(R).multiply(new Matrix4().makeScale(axis === 'y' ? 1 : -1, axis === 'y' ? -1 : 1, 1)); // world mirror, then a local flip (X, or Y for an up / down mirror)
   const pos = new Vector3(...x.position).sub(c).applyMatrix4(S).add(c);
@@ -124,7 +159,7 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
   const out: Element[] = [];
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
-      const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis) : structuredClone(s);
+      const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis, new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'))) : structuredClone(s);
       if (!mirror) setPose(y, m.clone().multiply(matrixOf(s)));
       y.id = copyId(e.id, k + 1, s.id);
       y.name = `${s.name} · ${e.name} ${k + 1}`;

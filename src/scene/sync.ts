@@ -5,10 +5,10 @@ import { lengthUnit } from '../core/length';
 import { showBeams, measureColor } from '../core/view-prefs';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import type { Project, Projector, Surface, Vec3 } from '../model/types';
+import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
-import { activeProjectors } from '../model/project';
-import { resolveScene, effectorOfCopy, descendants, ancestors, viewLayerOn } from '../model/scene';
+import { activeProjectors, litProjectors } from '../model/project';
+import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -19,7 +19,8 @@ import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
-import { dot } from '../core/vec';
+import { add, dot, scale, sub } from '../core/vec';
+import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
 import { atShiftEdge } from '../model/shift';
 
@@ -50,6 +51,35 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   let shadowsDirty: true | string | false = true, settle: ReturnType<typeof setTimeout> | undefined;
   let lastSurfaces = '', lastProjectors = new Map<string, string>();
+
+  // Measurement ends tied to a surface follow it: the end is kept as a fraction of the surface's own (local) box.
+  function localBox(root: THREE.Object3D) {
+    root.updateWorldMatrix(true, true);
+    const inv = root.matrixWorld.clone().invert(), box = new THREE.Box3();
+    root.traverse((m) => { const g = (m as THREE.Mesh).geometry; if (!g) return; if (!g.boundingBox) g.computeBoundingBox(); box.union(g.boundingBox!.clone().applyMatrix4(inv.clone().multiply(m.matrixWorld))); });
+    return box.isEmpty() ? null : box;
+  }
+  function anchorAt(o: THREE.Object3D | null, point: Vec3): MeasureAnchor | undefined {
+    for (; o; o = o.parent) for (const [id, e] of surfaces) if (e.root === o) {
+      const box = localBox(o); if (!box) return;
+      const l = new THREE.Vector3(...point).applyMatrix4(o.matrixWorld.clone().invert()), s = box.getSize(new THREE.Vector3());
+      return { id, f: [0, 1, 2].map((i) => (s.getComponent(i) > 1e-9 ? (l.getComponent(i) - box.min.getComponent(i)) / s.getComponent(i) : 0.5)) as Vec3 };
+    }
+  }
+  function anchorPoint(a: MeasureAnchor): Vec3 | null {
+    const root = surfaces.get(a.id)?.root, box = root && localBox(root);
+    if (!root || !box) return null;
+    const s = box.getSize(new THREE.Vector3());
+    return new THREE.Vector3(...a.f).multiply(s).add(box.min).applyMatrix4(root.matrixWorld).toArray() as Vec3;
+  }
+  function followMeasures() {
+    const moves: [string, 'a' | 'b', Vec3][] = [];
+    for (const m of store.project.value.measurements) for (const k of ['a', 'b'] as const) {
+      const at = m[`${k}At`], q = at && anchorPoint(at);
+      if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
+    }
+    if (moves.length) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
+  }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
@@ -150,6 +180,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
+          followMeasures();
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
       } else {
@@ -210,7 +241,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const N = 24, pts: { p: Vec3 | null; side: number }[] = [];
       for (let side = 0; side < 4; side++) for (let i = 0; i < N; i++) { // sides: 0 bottom, 1 right, 2 top, 3 left
         const t = i / N, [u, v] = [[t, 0], [1, t], [1 - t, 1], [0, 1 - t]][side];
-        pts.push({ p: probe(x.position, rayDirection(x, u, v))?.point ?? null, side });
+        pts.push({ p: probeFrom(x, rayDirection(x, u, v))?.point ?? null, side });
       }
       const segs: { a: Vec3; b: Vec3; side: number }[] = [];
       pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a.p && b.p && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) < 2) segs.push({ a: a.p, b: b.p, side: a.side }); });
@@ -230,28 +261,35 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const hit = raycaster.intersectObjects(surfaceRoots(), true)[0];
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
+  // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
+  const probeFrom = (x: Projector, dir: Vec3) => {
+    if (!x.fold) return probe(x.position, dir);
+    const k = dot(sub(x.fold.c, x.position), x.fold.n) / dot(dir, x.fold.n), h = probe(add(x.position, scale(dir, k)), dir);
+    return h && { ...h, distance: h.distance + k };
+  };
 
   // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
   function syncProjectors(p: Project, r = resolveScene(p)) {
     const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible)) + modelsIn;
-    const list = activeProjectors(p), sel = new Set(store.selection.value);
+    const list = activeProjectors(p), sel = new Set(withContents(p, store.selection.value)); // a selected group selects its projectors too
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
     for (const x of list) {
       let g = gizmos.get(x.id);
       if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
+      const fx = folded(x); // the light, after a fold mirror; the case stays where x is
       // Ray through the scene only when the projector or the surfaces changed: it is slow on big models.
-      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY]) + surfacesKey;
+      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY, x.mirror]) + surfacesKey;
       let reach = reachCache.get(x.id);
       if (reach?.key !== key) {
-        const dir = rayDirection(x), hit = probe(x.position, dir);
-        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
+        const dir = rayDirection(fx), hit = probeFrom(fx, dir);
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency);
-      frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
+      frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
-      updateOutline(x, key, sel.has(x.id));
+      updateOutline(fx, key, sel.has(x.id));
     }
     for (const [id, m] of centreMarks) if (!pids.has(id)) { dispose(m); centreMarks.delete(id); }
     for (const [id, o] of outlines) if (!pids.has(id) || !sel.has(id)) { dispose(o.line); outlines.delete(id); }
@@ -303,7 +341,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
 
     // which shadow maps need redrawing
-    const list = activeProjectors(p);
+    const list = litProjectors(p);
     const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
@@ -319,6 +357,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lastSurfaces = surfKey; lastProjectors = projKeys;
 
     updateSelection(true);
+    followMeasures();
   }
 
   function updateSelection(fromSync = false) {
@@ -339,7 +378,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       h.layers.set(HELPER_LAYER);
       selectionBoxes.add(h);
       // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
-      surfaces.get(id)?.root.traverse((m) => {
+      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) e.root.traverse((m) => {
         if (!(m instanceof THREE.Mesh)) return;
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, selectTint);
@@ -356,7 +395,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   function beforeRender(eye: Vec3 | null) {
-    const p0 = store.project.value, list = activeProjectors(p0);
+    const p0 = store.project.value, list = litProjectors(p0);
     const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
@@ -373,7 +412,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
-    probe, objectFor, surfaceRoots, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
+    probe, objectFor, surfaceRoots, anchorAt, outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {

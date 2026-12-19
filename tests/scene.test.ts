@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import { emptyProject, createSurface } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, bakeEffector, pickTarget } from '../src/model/scene';
+import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget } from '../src/model/scene';
 import type { Effector, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -17,6 +17,20 @@ test('line array makes count-1 live copies stepped from the source', () => {
   expect(r.surfaces.map((x) => x.position[0])).toEqual([1, 3, 5]);
 });
 
+test('a line array spread from the centre: odd keeps the source in the middle, even moves it half a step to #2', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ count: 3, spread: 'centre', sourceIds: [s.id] }));
+  const xs = () => resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((a, b) => a - b);
+  expect(xs()).toEqual([-1, 1, 3]);
+  editSpread(p, 'eff', (e) => { e.count = 4; });
+  expect(s.position[0]).toBeCloseTo(0, 6);
+  expect(xs().map((v) => +v.toFixed(6))).toEqual([-2, 0, 2, 4]);
+  editSpread(p, 'eff', (e) => { e.spread = 'start'; }); // back to from the original: the source is home again
+  expect(s.position[0]).toBeCloseTo(1, 6);
+  expect(xs().map((v) => +v.toFixed(6))).toEqual([1, 3, 5, 7]);
+});
+
 test('circular array spreads 360° evenly, a partial angle ends on its last copy, and copies face round', () => {
   const p = emptyProject();
   const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
@@ -25,8 +39,19 @@ test('circular array spreads 360° evenly, a partial angle ends on its last copy
   expect(r).toHaveLength(4);
   close(r[1].position, [0, 2, -5]); // +90° about Y takes +X to -Z
   expect(r[1].pan).toBeCloseTo(Math.PI / 2, 6);
-  p.effectors[0] = eff({ effect: 'circle', count: 3, angleDeg: 90, sourceIds: [prj.id] });
-  close(resolveScene({ ...p }).projectors[2].position, [0, 2, -5]);
+  p.effectors[0] = eff({ effect: 'circle', count: 3, angleDeg: 90, spread: 'centre', sourceIds: [prj.id] }); // odd: source in the middle, one each side
+  const s = 5 * Math.SQRT1_2, odd = resolveScene({ ...p }).projectors;
+  close(odd[1].position, [s, 2, s]); close(odd[2].position, [s, 2, -s]);
+});
+
+test('an effector turned on any axis turns its ring axis and its mirror plane', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 4, rotation: [Math.PI / 2, 0, 0], sourceIds: [prj.id] }));
+  close(resolveScene(p).projectors[1].position, [-2, 5, 0]); // ring round data Z
+  p.effectors[0] = eff({ effect: 'mirror', axis: 'x', rotation: [0, Math.PI / 2, 0], sourceIds: [prj.id] });
+  prj.position = [3, 2, 4];
+  close(resolveScene({ ...p }).projectors[1].position, [3, 2, -4]); // normal X turned to Z
 });
 
 test('mirror across X reflects position, aim and horizontal lens shift', () => {
@@ -254,4 +279,17 @@ test('an effector inside another is repeated as one object: a line array under a
   // a cycle never loops
   p.effectors[1].parentId = 'line';
   expect(() => resolveScene({ ...p })).not.toThrow();
+});
+
+test('an even arc sits on the line the source stood on: the source moves to #2 of 4, the copies fill the rest', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 3, angleDeg: 180, spread: 'centre', sourceIds: [prj.id] }));
+  const at = () => resolveScene({ ...p }).projectors.map((x) => Math.round(Math.atan2(-x.position[2], x.position[0]) * 180 / Math.PI) + 0).sort((a, b) => a - b);
+  expect(at()).toEqual([-90, 0, 90]); // odd: source in the middle
+  editSpread(p, 'eff', (e) => { e.count = 4; });
+  expect(Math.round(Math.atan2(-prj.position[2], prj.position[0]) * 180 / Math.PI)).toBe(-30);
+  expect(at()).toEqual([-90, -30, 30, 90]);
+  editSpread(p, 'eff', (e) => { e.count = 5; }); // back to odd: the source is home again
+  close(prj.position, [5, 2, 0]);
 });

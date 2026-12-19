@@ -1,3 +1,4 @@
+import { ClearanceButton } from './Clearance';
 import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
@@ -8,18 +9,19 @@ import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, m
 import { toasts } from '../actions';
 import { toUp, axisFromUp } from '../core/axes';
 import { readoutLines } from '../sprinkles/host';
-import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
-import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor } from './icons';
+import { blendWeight, luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
+import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor, IconBlend } from './icons';
 import type { SurfaceKind } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
   if (!h || contextMenu.value || transformLive.value) return null;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
-  const rows = app.actions.activeProjectors().map((x) => {
+  const rows = app.actions.litProjectors().map((x) => {
     const lux = luxAt(x, h.point, h.normal, s.efficiency);
-    return lux > 0 ? { x, lux, pix: pixelSizeAt(x, h.point, h.normal) } : null;
-  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
+    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, h.normal) } : null;
+  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null }[];
+  if (s.blend) { const W = rows.reduce((a, r) => a + r.w, 0); for (const r of rows) r.lux *= r.w / W; } // each image's share after the blend
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
       <div class="muted small">{fmtLens(toUp(h.point), ', ')}</div>
@@ -28,7 +30,7 @@ export function Readout() {
           <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
       ))}
       {rows.length > 1 && <div class="readout-row total">Together<span>{(rows.reduce((a, r) => a + r.lux, 0) / (nits ? Math.PI : 1)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
-      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.activeProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
+      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.litProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
       <div class="est">Brightness is an estimate</div>
     </div>
   );
@@ -84,7 +86,7 @@ export function Toasts() {
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
 
-const SNAP_NAME = { vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
+const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
 function MeasureOptions() {
   const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
   return <>
@@ -99,6 +101,7 @@ function MeasureOptions() {
     </div>
   </>;
 }
+
 
 export function ToolBar() {
   const { store, refreshHandles } = app;
@@ -119,6 +122,11 @@ export function ToolBar() {
         <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
+      <div class="seg" role="group" aria-label="Blend">
+        <button aria-label="Simulate blend" class={store.project.value.settings.blend ? 'on' : ''} aria-pressed={!!store.project.value.settings.blend} title="Simulate edge blending: overlapping images fade into each other, so the overlap is no brighter"
+          onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
+      </div>
+      <ClearanceButton />
       {tool.value === 'measure' && <MeasureOptions />}
       {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}

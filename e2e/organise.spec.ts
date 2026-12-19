@@ -85,7 +85,7 @@ test('circular array stays live, then bakes into a group', async ({ page }) => {
   await freshPreset(page);
   const base = (await lit(page)).length;
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Circular array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Circular array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   expect((await lit(page)).length).toBe(base + 5);
   const countField = page.locator('.inspector').getByLabel(/Count/);
   await countField.fill('3'); await countField.press('Enter');
@@ -106,7 +106,7 @@ test('line array has position and rotation like an anchor: moving it carries the
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
   const x0 = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').position[0];
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   const group = (t: string) => page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: new RegExp(`^${t}$`) }) });
   const x = group('Position').locator('input').first();
   const ex0 = (await P(page)).effectors[0].position[0];
@@ -263,7 +263,7 @@ test('a selected group and a baked array show a selection box; baked items are c
   expect(p.nodes.find((n: any) => n.type === 'group')).toBeTruthy();
   // bake a line array: the result is an anchor, so a click on one baked copy picks that copy
   await row(page, 'Screen wall').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   await page.getByRole('button', { name: 'Bake into a group' }).click();
   const q = await P(page);
   const baked = q.nodes.find((n: any) => n.name.includes('baked'));
@@ -286,7 +286,7 @@ test('undo still works after the page is reloaded', async ({ page }) => {
 test('scene list: effectors are folders, rows reorder and go into folders, Shift selects a range', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   let p = await P(page);
   const eff = p.effectors[0];
   expect(p.projectors.find((x: any) => x.name === 'PJ 1').parentId).toBe(eff.id); // the source sits inside its effector
@@ -461,8 +461,10 @@ test('a circle array starts at 0, 0, 0 and turns about it until moved', async ({
   await freshPreset(page);
   await row(page, 'Screen wall').locator('.row-main').click();
   await toolBtn(page, 'Circle').click();
+  await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /Centre spread/ }).click(); // the spread popup comes first
   const e = await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors.at(-1));
   expect(e.effect).toBe('circle');
+  expect(e.spread).toBe('centre');
   expect(e.position).toEqual([0, 0, 0]);
 });
 
@@ -815,4 +817,87 @@ test('import a Mapping Matter projector table', async ({ page }) => {
   expect(a.position).toEqual([-2, 3, -8]); // Z up in the table, Y up in the data
   expect(a.throwRatio).toBe(1.1);
   expect(p.nodes.find((n: any) => n.id === a.parentId).name).toBe('mm-job');
+});
+
+test('selecting an effector selects what is inside; copy and delete take it all', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
+  const n0 = (await P(page)).projectors.length;
+  await row(page, 'Line array').locator('.row-main').click();
+  await expect(row(page, 'PJ 1')).toHaveClass(/\bon\b/); // the source inside lights up too
+  await page.keyboard.press('Control+c'); await page.keyboard.press('Control+v');
+  expect((await P(page)).projectors.length).toBe(n0 + 1); // the pasted effector brought its source
+  await row(page, 'Line array').locator('.row-main').click();
+  await page.keyboard.press('Delete');
+  const p = await P(page);
+  expect(p.projectors.length).toBe(n0); // the first effector and PJ 1 are gone, the pasted copy stays
+  expect(p.effectors).toHaveLength(1);
+});
+
+test('a measurement on a surface follows it when it moves or is resized', async ({ page }) => {
+  await freshPreset(page);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.keyboard.press('t');
+  for (const dx of [-60, 60]) { await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2); await page.mouse.click(b.x + b.width / 2 + dx, b.y + b.height / 2); }
+  let m = (await P(page)).measurements[0];
+  expect(m.aAt?.id && m.bAt?.id).toBeTruthy();
+  const wallId = m.aAt.id, len = (x: any) => Math.hypot(x.b[0] - x.a[0], x.b[2] - x.a[2]); // across the wall (height stays)
+  const before = { a: m.a, len: len(m) };
+  await page.evaluate((id) => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { const s = d.surfaces.find((x: any) => x.id === id); s.position[0] += 1; s.params.width *= 2; }); }, wallId);
+  await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len * 2, 3); // the dimension grew with the wall
+  m = (await P(page)).measurements[0];
+  expect(m.a[1]).toBeCloseTo(before.a[1], 4); // same height
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); // one undo puts back the wall and the dimension
+  await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len, 4);
+});
+
+test('measure snaps to projectors: lens centre first, then body corners and edge / side middles', async ({ page }) => {
+  await freshPreset(page);
+  await page.keyboard.press('t');
+  const toScreen = (w: number[]) => page.evaluate((w) => {
+    const { app } = (window as any).__pjx, r = app.vp.renderer.domElement.getBoundingClientRect();
+    const v = new app.vp.camera.position.constructor(...w).project(app.vp.camera);
+    return [((v.x + 1) / 2) * r.width + r.left, ((1 - v.y) / 2) * r.height + r.top];
+  }, w);
+  const pj = (await P(page)).projectors[0];
+  await page.evaluate((id) => (window as any).__pjx.app.vp.frame([id]), pj.id); // bring the projector into view
+  await page.waitForTimeout(300);
+  const [x, y] = await toScreen(pj.position);
+  await page.mouse.move(x + 3, y + 2);
+  await page.mouse.click(x + 3, y + 2);
+  const corner = await page.evaluate((id) => { // a body corner in world space
+    const { app } = (window as any).__pjx, box = app.vp.sync.objectFor(id).parent.userData.box;
+    box.geometry.computeBoundingBox(); return box.geometry.boundingBox.max.clone().applyMatrix4(box.matrixWorld).toArray();
+  }, pj.id);
+  const [cx, cy] = await toScreen(corner);
+  await page.mouse.move(cx + 2, cy - 2);
+  await page.mouse.click(cx + 2, cy - 2);
+  const m = (await P(page)).measurements[0];
+  expect(Math.hypot(...m.a.map((v: number, i: number) => v - pj.position[i]))).toBeLessThan(0.3); // starts on the lens (nodal point, lens middle or front)
+  expect(Math.hypot(...m.b.map((v: number, i: number) => v - corner[i]))).toBeLessThan(1e-4); // ends exactly on the body corner
+});
+
+test('the wheel over a number field changes only the value; a wheel that starts on the panel only scrolls it', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const pane = page.locator('.inspector');
+  const top = () => pane.evaluate((el) => { let e: Element | null = el; while (e && e.scrollHeight <= e.clientHeight) e = e.parentElement; return e?.scrollTop ?? 0; });
+  const lm = page.getByRole('spinbutton', { name: 'Lumens' });
+  await lm.scrollIntoViewIfNeeded();
+  const v0 = +(await lm.inputValue()), t0 = await top();
+  const b = (await lm.boundingBox())!;
+  await page.mouse.move(b.x + 20, b.y + b.height / 2); // not clicked: hovering is enough
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+  await expect.poll(async () => +(await lm.inputValue())).toBe(v0 + 4);
+  expect(await top()).toBe(t0); // the panel stayed put
+  await page.waitForTimeout(500);
+  // a scroll that starts on the panel's text keeps scrolling the panel when a field comes under the mouse
+  await page.evaluate(() => { // one quick gesture: on a heading first, then over the Lumens field
+    const wheel = (el: Element) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true }));
+    wheel(document.querySelector('.inspector h4')!);
+    for (const el of document.querySelectorAll('.inspector input[type=number]')) if ((el as HTMLInputElement).labels?.[0]?.textContent?.startsWith('Lumens')) wheel(el);
+  });
+  await page.waitForTimeout(200);
+  expect(+(await lm.inputValue())).toBe(v0 + 4);
 });

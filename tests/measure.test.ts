@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { nearestOnSegments, closestOnAxis } from '../src/scene/measure-math';
+import { nearestOnSegments, closestOnAxis, boxSnapPoints } from '../src/scene/measure-math';
 
 test('snaps to the nearest point along an edge, within the radius only', () => {
   const seg: any = [[{ screen: [0, 0], world: [0, 0, 0] }, { screen: [100, 0], world: [10, 0, 0] }]];
@@ -13,4 +13,13 @@ test('axis lock: the point on the X line through a nearest the view ray', () => 
   p.forEach((v, i) => expect(v).toBeCloseTo([4, 0, 0][i], 9));
   const q = closestOnAxis([2, 3, 10], [0, 0, -1], [0, 1, 0], 1); // looking along -Z at height 3: Y line gives y = 3
   q.forEach((v, i) => expect(v).toBeCloseTo([0, 3, 0][i], 9));
+});
+
+test('boxSnapPoints: 8 corners, 12 edge middles and 6 side middles', () => {
+  const pts = boxSnapPoints([0, 0, 0], [2, 4, 6]);
+  expect(pts).toHaveLength(26);
+  expect(pts).toContainEqual([0, 0, 0]); expect(pts).toContainEqual([2, 4, 6]); // corners
+  expect(pts).toContainEqual([1, 0, 0]); // middle of an edge
+  expect(pts).toContainEqual([1, 2, 6]); // middle of a side
+  expect(pts).not.toContainEqual([1, 2, 3]); // not the centre
 });
