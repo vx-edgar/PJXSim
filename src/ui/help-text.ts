@@ -30,7 +30,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'File › Settings': { tip: 'Units, beams, graphics and snapping', desc: 'App settings kept in this browser: length units, beams, renderer, fast view and the snap steps new projects start with.' },
   'File › Guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'The manual that ships with the app: getting started, every tool, analysis modes, the report and writing sprinkles.' },
   'Add › Model': { tip: 'Import a 3D model', desc: 'Imports OBJ, GLB / glTF, DAE, FBX or SKP. A size check appears so you can confirm the units before you start. A projector table (.csv / .txt, as exported by Mapping Matter) adds its projectors instead.' },
-  'Add › Surface': { name: 'Surface', tip: 'Add a simple surface', desc: 'Adds a wall, floor, box, column, curved screen or dome in metres, in front of the view.' },
+  'Add › Surface': { name: 'Surface', tip: 'Add a simple surface', desc: 'Adds a wall, floor, box, column, curved screen, dome or sphere in metres, in front of the view.' },
   'Add › Projector': { tip: 'Add a generic projector', desc: 'Adds a projector aimed at the view. Pick a real model and lens in the inspector or from the library.' },
   'Add › Seat': { tip: 'Add a viewer position', desc: 'A seat is a viewer\'s eye point. Use it to look from the audience and for the Sharpness analysis.' },
   'Add › Library': { tip: 'Show or hide the projector library', desc: 'Opens the Library tab of the left panel, with projector models and lenses from manufacturers\' data sheets, your own models, and ready-made surfaces.' },
@@ -263,7 +263,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- action ring (right-click in the view)
   Lenses: { tip: 'Pick a lens to add with it' },
   Wall: { tip: 'Flat vertical rectangle' }, Floor: { tip: 'Flat rectangle lying down' }, Box: { tip: 'Box with six faces' },
-  Column: { tip: 'Round column' }, 'Curved screen': { tip: 'Arc of a cylinder, seen from inside' }, Dome: { tip: 'Hemisphere seen from inside' },
+  Column: { tip: 'Round column' }, 'Curved screen': { tip: 'Arc of a cylinder, seen from inside' }, Dome: { tip: 'Hemisphere seen from inside' }, Sphere: { tip: 'A ball seen from outside', desc: 'A full sphere resting on the floor. Set its Radius; projection lands on the outside.' },
   'Place projectors for me': { tip: 'Lay out projectors to cover it', desc: 'Places and blends the projectors for the size you typed. Untick to start with the surface only.' },
   Projector: { tip: 'Projector model to place' }, Lens: { tip: 'Lens to fit' }, Arrangement: { tip: 'How the projectors are laid out' },
   'Photometric pages: brightness and pixel size with stepped scales': { name: 'Photometric pages', tip: 'Brightness and pixel size pages' },

@@ -2,6 +2,7 @@
 import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
+import { folded } from './fold';
 
 export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   wall: { width: 6, height: 3.5 },
@@ -10,10 +11,11 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   column: { radius: 0.3, height: 3.5 },
   curved: { radius: 6, angleDeg: 90, height: 3 },
   dome: { radius: 5 },
+  sphere: { radius: 1 },
   model: {},
 };
 
-const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', model: 'Model' };
+const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model' };
 let count = 0;
 
 export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}): Surface {
@@ -41,3 +43,5 @@ export function emptyProject(): Project {
 
 // Projectors that shine: on the active layer (or on every layer), switched on, effector copies included.
 export const activeProjectors = (p: Project) => resolveScene(p).projectors;
+// What the light does: a projector with a fold mirror shines as its mirror image (model/fold.ts). Analysis reads these.
+export const litProjectors = (p: Project) => activeProjectors(p).map(folded);
