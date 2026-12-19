@@ -38,7 +38,7 @@ Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: Web
 
 ## Sprinkles
 
-`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js`. `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines), `report.addSection` and `help.register` (tooltip + Info panel text). Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
+`public/sprinkles/<name>/index.js` exports `{ id, name, setup(app) }`, listed in `public/sprinkles/index.js` (the example in `public/sprinkles/example/` is off by default). `app` gives `state` (get, subscribe, select, activeProjectors), `commands.run(label, fn)` for undoable edits, `three`, `scene`, `viewport.probe()`, `library`, `ui.addPanel / toast`, `analysis.register` (hover readout lines), `report.addSection` and `help.register` (tooltip + Info panel text). Data lives under `project.sprinkles[id]`. A sprinkle that throws is skipped with a message. Core code never imports from sprinkles.
 
 ## Checks before handing work back
 

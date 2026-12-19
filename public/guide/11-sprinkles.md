@@ -4,7 +4,7 @@ Sprinkles are your own features, written in plain JavaScript and loaded when the
 
 ## Where they live
 
-Each sprinkle is a folder under `sprinkles/` with an `index.js`, listed in `sprinkles/index.js`. Copy `sprinkles/example/` to start.
+Each sprinkle is a folder under `sprinkles/` with an `index.js`, listed in `sprinkles/index.js`. Copy `sprinkles/example/` to start. The example is off by default: add `'./example/index.js'` to `sprinkles/index.js` to see it.
 
 ```js
 export default {

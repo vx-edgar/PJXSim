@@ -75,7 +75,15 @@ test('refresh keeps the project (autosave)', async ({ page }) => {
   expect(await count(page, 'Projectors')).toBe(3);
 });
 
+test('no example sprinkle panel by default', async ({ page }) => {
+  await freshPreset(page);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  await expect(page.locator('section[aria-label="Example sprinkle"]')).toHaveCount(0);
+});
+
 test('example sprinkle panel follows the project and its notes undo', async ({ page }) => {
+  // the example is off by default: serve a sprinkle list that turns it on
+  await page.route('**/sprinkles/index.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export default ['./example/index.js'];" }));
   await freshPreset(page);
   const panel = page.locator('section[aria-label="Example sprinkle"]');
   await expect(panel).toContainText('2 projectors, 100,000 lm total');
