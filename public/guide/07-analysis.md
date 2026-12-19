@@ -12,7 +12,7 @@ The analysis modes colour the surfaces to show what the projectors do. Pick a mo
 
 ## Coverage
 
-Each surface takes the colour of the projector that lights it. Blend zones, where two images overlap, are hatched; shadows are dark grey with red stripes. The legend at the bottom right of the view explains the colours. Test patterns and surface content show only in this mode.
+Each surface takes the colour of the projector that lights it. Blend zones, where two images overlap, are hatched. Light adds up in a blend, so it is brighter than the rest (about twice with two projectors) until edge blending in the media server or projector fades each image down across the overlap; the analysis shows the overlap before that blending. Shadows are dark grey with red stripes. The legend at the bottom right of the view explains the colours. Test patterns and surface content show only in this mode.
 
 ![Coverage](img/07-coverage.jpg)
 
@@ -33,6 +33,18 @@ A heatmap of the size of one projector pixel on the surface, in millimetres (or 
 A heatmap of light on the surface in **lux**, summed over overlapping projectors, or **nits** (the luminance of a matte white surface). Brighter blends show where images overlap. Look for an even picture: a big step between areas shows on the show content.
 
 ![Brightness (estimate)](img/07-brightness.jpg)
+
+## Blend
+
+Where two images overlap, their light adds up: before blending, the overlap is a bright band (a hotspot), about twice as bright with two projectors. **Blend** in the bottom tool bar simulates an edge blend, the fade that the projectors or the media server apply on site: each image fades out towards its edges and the overlapping images share the light, so the overlap is as bright as the rest.
+
+![Brightness with Blend off: the overlap is a bright band](img/07-blend-off.jpg)
+
+![The same wall with Blend on: even brightness](img/07-blend-on.jpg)
+
+Blend changes **Coverage**, where the projector colours and test patterns cross-fade across the overlap instead of the hatched band, **Brightness**, the hover readout (each projector's share and the total) and the surface stats. Overlap still counts the projectors.
+
+![Coverage with a grid test pattern and Blend on: the two grids cross-fade](img/07-blend-coverage.jpg) A shadow inside a blend shows as a dip, as it would on site, because the other image is already faded there. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
 
 ## Sharpness
 
@@ -55,7 +67,7 @@ In Pixel size and Brightness a legend appears in the corner of the view. It uses
 The **Surface stats** panel under the inspector shows, for all visible surfaces (or the selected ones):
 
 - **Lit**: the share of the surface area that gets light.
-- **Blend**: the share lit by two or more projectors.
+- **Blend**: the share lit by two or more projectors. These areas are brighter (light adds up) unless the images are edge-blended; a line under the bar says so.
 - **In shadow**: the share a projector aims at but something blocks.
 - **Lux** and **Pixel mm**: the minimum, average and maximum. Lux is marked as an estimate.
 

@@ -83,6 +83,6 @@ export function ClearanceButton() {
   const n = new Set(clearance.value?.issues.map((i) => i.id)).size;
   return <div class="seg" role="group" aria-label="Checks">
     <button aria-label="Check clearance" class={clearanceOn.value ? 'on' : ''} aria-pressed={clearanceOn.value} title="Check the free space round every projector"
-      onClick={() => { clearanceOn.value = !clearanceOn.value; }}><IconClearance size={14} />Clearance{n ? <span class="badge">{n}</span> : null}</button>
+      onClick={() => { clearanceOn.value = !clearanceOn.value; }}><IconClearance size={14} /><span class="tname">Clearance</span>{n ? <span class="badge">{n}</span> : null}</button>
   </div>;
 }
