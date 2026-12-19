@@ -11,7 +11,8 @@
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
 - **Spread for Line and Circle arrays:** a popup asks From the original or Centre spread. Centre spread balances the copies on the original: an odd count keeps it in the middle, an even count moves it half a step to #2 of 4.
 - **Effectors turn on every axis:** Circle and Symmetry have a Rotation (X, Y, Z) for the ring axis or mirror plane.
-- **3D and ISO each keep their own last view**: switching between them no longer carries one's turn into the other.
+- **3D and ISO share the angle:** switching between them keeps the same angle and size; only the perspective changes.
+- **Fit all** (by the view cube) fits every visible surface, projector and seat, copies too, without turning the camera.
 - **Measure snaps to projectors**: the lens centre first, then the body corners and the middle of every edge and side.
 - **Mouse wheel over a field** changes only that value and never scrolls the panel; a wheel that starts elsewhere scrolls the panel.
 - **Zoom buttons** under the view cube: − / +, Zoom extents and Frame selection. The mouse wheel zooms again on a Mac (it panned before).

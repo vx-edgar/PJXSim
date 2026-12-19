@@ -38,13 +38,14 @@ The bar above the view holds the camera buttons on the left and the analysis mod
 
 ![The view cube](img/03-viewcube.jpg)
 
-The cube in the top right corner of the view turns with the camera, so it always shows which way you are looking. Click a face (Front, Back, Left, Right, Top, Bottom) to look straight at it from that side. **ISO** gives an isometric view: 3D with parallel lines, handy for drawings. **3D** goes back to the perspective view where you were, and **ISO** goes back to the isometric view where you left it: each keeps its own last view.
+The cube in the top right corner of the view turns with the camera, so it always shows which way you are looking. Click a face (Front, Back, Left, Right, Top, Bottom) to look straight at it from that side. **ISO** gives an isometric view: 3D with parallel lines, handy for drawings. Switching between **3D** and **ISO** keeps the same angle and size, only the perspective changes: turn the view in ISO, press 3D, and the perspective view looks from that same angle. From a flat view (Top, Front…) **3D** goes back to where you left the perspective view.
 
 The buttons under it:
 
 - **−** and **+** zoom out and in, like the mouse wheel.
 - **Zoom extents** (the arrows pointing out) fits every surface and model in the view.
 - **Frame selection** (the corners) zooms to what is selected, like **F**. It is greyed out when nothing is selected.
+- **Fit all** (the corners with blocks inside) fits everything visible: surfaces, projectors, seats and live copies. It keeps the current angle and only moves and zooms the camera.
 
 ## Axes and units
 
