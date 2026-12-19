@@ -5,24 +5,13 @@ import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { placeCamera, SURFACE_LAYER, BODY_LAYER, bodiesExcept } from './shadowmaps';
-import * as GPU from 'three/webgpu';
-import { Fn, uniform, positionWorld, normalWorldGeometry, normalize, dot, select, vec4 } from 'three/tsl';
-import { isNodeRenderer, readFloats, renderTarget, type AnyRenderer } from './gpu';
+import { isNodeRenderer, readFloats, renderTarget, kit, type AnyRenderer } from './gpu';
 
 const vertexShader = `varying vec3 vWorld; varying vec3 vNormal;
 void main(){ vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; vNormal = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
 // pass 0: world position, w = 1 on a counted surface, 0.5 on one that only blocks light; pass 1: normal turned to the lens
 function make(renderer: AnyRenderer, pass: 0 | 1, counted: boolean, lens: THREE.Vector3): THREE.Material {
-  if (isNodeRenderer(renderer)) {
-    const m = new GPU.NodeMaterial();
-    m.side = THREE.DoubleSide;
-    m.blending = THREE.NoBlending; // targets have no alpha to blend with
-    m.fragmentNode = pass === 0 ? vec4(positionWorld, counted ? 1 : 0.5) : Fn(() => {
-      const n = normalize(normalWorldGeometry).toVar();
-      return vec4(select(dot(n, uniform(lens).sub(positionWorld)).lessThan(0), n.negate(), n), 1);
-    })();
-    return m;
-  }
+  if (isNodeRenderer(renderer)) return kit.node!.nodeLitMaterial(pass, counted, lens);
   return new THREE.ShaderMaterial({
     side: THREE.DoubleSide, vertexShader,
     uniforms: { uLens: { value: lens } },

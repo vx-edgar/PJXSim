@@ -10,7 +10,7 @@ import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
-import type { AnyRenderer } from '../analysis/gpu';
+import { loadNodeKit, type AnyRenderer } from '../analysis/gpu';
 import { createScaleReference } from './scale-reference';
 
 export type FlatView = 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso';
@@ -26,7 +26,7 @@ export const FLAT_VIEWS: Record<FlatView, { dir: [number, number, number]; up: [
 // Settings → Graphics → Renderer: the classic WebGL one, or three.js WebGPU (falls back to WebGL 2 where WebGPU is missing).
 export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRenderer> {
   if (kind === 'webgpu') {
-    const { WebGPURenderer } = await import('three/webgpu');
+    const { WebGPURenderer } = await loadNodeKit();
     // pjx:forceWebGL (tests only): the same node renderer on its WebGL 2 backend, for machines with no WebGPU on screen
     const r = new WebGPURenderer({ antialias: true, powerPreference: 'high-performance', forceWebGL: localStorage.getItem('pjx:forceWebGL') === '1' });
     await r.init();

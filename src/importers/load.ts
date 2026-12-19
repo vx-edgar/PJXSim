@@ -1,10 +1,6 @@
 // Model and scene import: OBJ, GLB/glTF, DAE (Collada), FBX and SketchUp SKP (via openskp -> GLB).
 // The file is kept as base64 in project.assets so a saved project is self-contained.
 import * as THREE from 'three';
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { ColladaLoader } from 'three/examples/jsm/loaders/ColladaLoader.js';
-import { FBXLoader } from 'three/examples/jsm/loaders/FBXLoader.js';
 import type { Asset, SurfaceModel } from '../model/types';
 import { guessUnits } from './helper';
 
@@ -28,23 +24,25 @@ function fromBase64(b64: string) {
 }
 const buf = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 
+// Each loader is fetched the first time a file of its kind is read, so the app starts without them.
 async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D> {
   switch (format) {
-    case 'obj': return new OBJLoader().parse(new TextDecoder().decode(bytes));
-    case 'glb': case 'gltf': return (await new GLTFLoader().parseAsync(buf(bytes), '')).scene;
+    case 'obj': { const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js'); return new OBJLoader().parse(new TextDecoder().decode(bytes)); }
+    case 'glb': case 'gltf': { const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); return (await new GLTFLoader().parseAsync(buf(bytes), '')).scene; }
     case 'dae': {
+      const { ColladaLoader } = await import('three/examples/jsm/loaders/ColladaLoader.js');
       const r = new ColladaLoader().parse(new TextDecoder().decode(bytes), '');
       if (!r?.scene) throw new Error('This COLLADA file has no scene');
       return r.scene;
     }
-    case 'fbx': return new FBXLoader().parse(buf(bytes), '');
+    case 'fbx': { const { FBXLoader } = await import('three/examples/jsm/loaders/FBXLoader.js'); return new FBXLoader().parse(buf(bytes), ''); }
     case 'skp': {
       let glb: Uint8Array;
       try {
         const { SkpFile, toGLB } = await import('openskp'); // big parser: loaded only when needed
         glb = toGLB(SkpFile.fromBuffer(bytes).buildScene());
       } catch { throw new Error(SKP_HELP); }
-      return (await new GLTFLoader().parseAsync(buf(glb), '')).scene;
+      return parse('glb', glb);
     }
     default: throw new Error(`PJX Sim can't open .${format} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
   }

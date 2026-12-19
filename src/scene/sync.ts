@@ -15,8 +15,7 @@ import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
-import { createNodeAnalysisMaterial, updateNodeAnalysis } from '../analysis/node-shader';
-import { isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
+import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
@@ -34,7 +33,7 @@ export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; di
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
   const shadows = createShadowMaps(renderer);
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
-  const nodeAnalysis = isNodeRenderer(renderer) ? createNodeAnalysisMaterial(shadows.texture) : null;
+  const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
   const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
   const patterns = createPatternTextures(() => { onRedraw?.(); });
   let onRedraw: (() => void) | undefined;
@@ -364,7 +363,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       shadowsDirty = false;
     }
     const layers = patterns.update(p0, list);
-    if (nodeAnalysis) updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
     else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
   }
 

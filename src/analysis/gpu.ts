@@ -1,8 +1,11 @@
 // What differs between the two renderers (classic WebGLRenderer, or three.js WebGPURenderer chosen in Settings):
 // render targets, float support, small helper materials and reading pixels back (only async on WebGPU).
 import * as THREE from 'three';
-import * as GPU from 'three/webgpu';
-import { Fn, uniform, positionWorld, length, float, vec4 } from 'three/tsl';
+import type * as GPU from 'three/webgpu';
+
+// The WebGPU-only parts, loaded by createRenderer('webgpu') before any node renderer exists.
+export const kit: { node?: typeof import('./node-parts') } = {};
+export const loadNodeKit = async () => (kit.node ??= await import('./node-parts'));
 
 export type AnyRenderer = THREE.WebGLRenderer | GPU.WebGPURenderer;
 export const isNodeRenderer = (r: AnyRenderer): r is GPU.WebGPURenderer => (r as GPU.WebGPURenderer).isWebGPURenderer === true;
@@ -11,7 +14,7 @@ export const floatType = (r: AnyRenderer) => (isNodeRenderer(r) || r.extensions.
 
 export function renderTarget(r: AnyRenderer, size: number, opts: { depth?: number; format?: THREE.PixelFormat; type?: THREE.TextureDataType }) {
   const o = { type: opts.type ?? floatType(r), format: opts.format ?? THREE.RGBAFormat, depthBuffer: true };
-  if (isNodeRenderer(r)) return new GPU.RenderTarget(size, size, { ...o, depth: opts.depth ?? 1 });
+  if (isNodeRenderer(r)) return kit.node!.nodeTarget(size, { ...o, depth: opts.depth ?? 1 });
   return opts.depth ? new THREE.WebGLArrayRenderTarget(size, size, opts.depth, o) : new THREE.WebGLRenderTarget(size, size, o);
 }
 
@@ -41,13 +44,7 @@ export function distanceMaterial(r: AnyRenderer) {
 }
 function makeDistanceMaterial(r: AnyRenderer) {
   const lens = new THREE.Vector3();
-  if (isNodeRenderer(r)) {
-    const m = new GPU.NodeMaterial();
-    m.side = THREE.DoubleSide;
-    m.blending = THREE.NoBlending; // targets have no alpha to blend with
-    m.fragmentNode = Fn(() => vec4(float(1).div(length(positionWorld.sub(uniform(lens))).add(1)), 0, 0, 1))();
-    return { material: m as THREE.Material, lens };
-  }
+  if (isNodeRenderer(r)) return { material: kit.node!.nodeDistanceMaterial(lens), lens };
   const m = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: { uLens: { value: lens } },
