@@ -133,3 +133,12 @@ test('Panasonic 3D shapes have no holes (every edge is shared by two or more tri
     expect(open, key).toBe(0);
   }
 });
+
+test('Panasonic models carry the spec file\'s recommended clearance (metres, with the page it comes from)', () => {
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    const c = (m as { clearance?: { left: number; right: number; back: number; top: number; source: string } }).clearance;
+    expect(c, m.model).toBeTruthy();
+    for (const v of [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
+    expect(c!.source, m.model).toMatch(/^https:\/\/.+#page=\d+$/);
+  }
+});

@@ -447,6 +447,17 @@
    "mountY": 0.224,
    "mesh": "pana-rq50k"
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/191515#page=13",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 126,
    "size": "720 × 445 × 1070 mm ((not including protruding parts))",
@@ -1962,6 +1973,17 @@
    "mountX": 0.0,
    "mountY": 0.226,
    "mesh": "pana-rq35k"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/175188#page=21",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 69.8,
@@ -3479,6 +3501,17 @@
    "mountY": 0.226,
    "mesh": "pana-rq35k"
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/175191#page=21",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 68.6,
    "size": "598 × 353 × 780 mm (Width/Height/Depth (excluding protrusions))",
@@ -4351,6 +4384,17 @@
    "mountY": 0.224,
    "mesh": "pana-rq45k"
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.2,
+   "back": 0.8,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/180747#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 66.7,
    "size": "598 × 352 × 780 mm (Dimensions (excluding protrusions) Width 598 mm, Height 352 mm, Depth 780 mm)",
@@ -5222,6 +5266,17 @@
    "mountX": 0.0,
    "mountY": 0.224,
    "mesh": "pana-rq45k"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.2,
+   "back": 0.8,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/180746#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 66.5,
@@ -6734,6 +6789,17 @@
    "mountY": 0.11,
    "mesh": "pana-rq25k"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207323#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 35,
    "size": "550 × 220 × 570 mm (Width 550 mm (excluding protrusions); Height 269 mm (with the feet at shortest position) / 220 mm (excluding the feet and protrusions); Depth 570 mm (excluding protrusions))",
@@ -8244,6 +8310,17 @@
    "mountX": 0.0,
    "mountY": 0.11,
    "mesh": "pana-rq25k"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207784#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 35,
@@ -9756,6 +9833,17 @@
    "mountY": 0.11,
    "mesh": "pana-rq25k"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207780#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 35,
    "size": "550 × 220 × 570 mm (Width 550 mm (excluding protrusions); Height 269 mm (with the feet at shortest position) / 220 mm (excluding the feet and protrusions); Depth 570 mm (excluding protrusions))",
@@ -11266,6 +11354,17 @@
    "mountX": 0.0,
    "mountY": 0.11,
    "mesh": "pana-rq25k"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207785#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 35,
@@ -12778,6 +12877,17 @@
    "mountY": 0.11,
    "mesh": "pana-rq25k"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/212377#page=24",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 35,
    "size": "550 × 220 × 570 mm (Width 550 mm (excluding protrusions); Height 269 mm (with the feet at shortest position) / 220 mm (excluding the feet and protrusions); Depth 570 mm (excluding protrusions))",
@@ -13679,6 +13789,17 @@
    "mountY": 0.11,
    "mesh": "pana-htq20"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.2,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/181381#page=33",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 38.7,
    "size": "590 × 220 × 600 mm (Dimensions (excluding protrusions) Width 590 mm, Height 220 mm, Depth 600 mm)",
@@ -14132,6 +14253,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213172#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -14587,6 +14719,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213172#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -15040,6 +15183,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210775#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -15495,6 +15649,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210775#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -15948,6 +16113,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210773#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -16403,6 +16579,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210773#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -16856,6 +17043,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210772#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -17311,6 +17509,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210772#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -17764,6 +17973,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213176#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -18219,6 +18439,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213176#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -18672,6 +18903,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210777#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -19127,6 +19369,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210777#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -19580,6 +19833,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210778#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -20035,6 +20299,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210778#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -20488,6 +20763,17 @@
    "mountX": 0.0,
    "mountY": 0.121,
    "mesh": "pana-req15"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210779#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 28.7,
@@ -20943,6 +21229,17 @@
    "mountY": 0.121,
    "mesh": "pana-req15"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210779#page=26",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 27.0,
    "size": "498 × 196 × 538 mm (Width 498 mm (excluding protrusions); Height 212 mm (with the feet at shortest position), 196 mm (excluding feet); Depth 538 mm (excluding protrusions))",
@@ -21342,6 +21639,17 @@
    "mountX": 0.002,
    "mountY": 0.099,
    "mesh": "pana-rq7"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.4,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123#page=23",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 16.6,
@@ -21743,6 +22051,17 @@
    "mountY": 0.099,
    "mesh": "pana-rq7"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.4,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122#page=23",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 16.6,
    "size": "498 × 170 × 440 mm (Width 498 mm; Height 180 mm (with the feet at shortest position), 170 mm (excluding feet); Depth 440 mm (excluding protrusions))",
@@ -22143,6 +22462,17 @@
    "mountY": 0.099,
    "mesh": "pana-rq7"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.4,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125#page=23",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 16.6,
    "size": "498 × 170 × 440 mm (Width 498 mm; Height 180 mm (with the feet at shortest position), 170 mm (excluding feet); Depth 440 mm (excluding protrusions))",
@@ -22542,6 +22872,17 @@
    "mountX": 0.002,
    "mountY": 0.099,
    "mesh": "pana-rq7"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.4,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124#page=23",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 16.6,
@@ -22946,6 +23287,17 @@
     0.01
    ]
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 23.0,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
@@ -23346,6 +23698,17 @@
     0.01,
     0.01,
     0.01
+   ]
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
    ]
   },
   "info": {
@@ -23750,6 +24113,17 @@
     0.01
    ]
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 23.0,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
@@ -24150,6 +24524,17 @@
     0.01,
     0.01,
     0.01
+   ]
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
    ]
   },
   "info": {
@@ -24554,6 +24939,17 @@
     0.01
    ]
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 22.1,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
@@ -24954,6 +25350,17 @@
     0.01,
     0.01,
     0.01
+   ]
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
    ]
   },
   "info": {
@@ -25358,6 +25765,17 @@
     0.01
    ]
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 22.1,
    "size": "498 × 200 × 581 mm (498 x 200*7 x 581 mm (with supplied lens); *7 With legs at shortest position.)",
@@ -25760,6 +26178,17 @@
     0.01
    ]
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266#page=16",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 21.3,
    "size": "498 × 200 × 538 mm (498 x 200*7 x 538 mm; *7 With legs at shortest position.)",
@@ -25817,6 +26246,17 @@
    "mountX": 0.0,
    "mountY": 0.095,
    "mesh": "pana-frq60"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205483#page=8",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 16.4,
@@ -25877,6 +26317,17 @@
    "mountY": 0.095,
    "mesh": "pana-frq60"
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/202133#page=8",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 16.1,
    "size": "498 × 168 × 492 mm (498 x 168*5 x 492 mm; *5 With legs at shortest position. (FRQ text layer prints '1685' = 168 + footnote 5))",
@@ -25936,6 +26387,17 @@
    "mountY": 0.095,
    "mesh": "pana-frz60"
   },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198042#page=8",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 16.1,
    "size": "498 × 168 × 492 mm (498 x 168*7 x 492 mm; *7 With legs at shortest position.)",
@@ -25994,6 +26456,17 @@
    "mountX": 0.0,
    "mountY": 0.095,
    "mesh": "pana-frz60"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198043#page=8",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 16.0,
@@ -26055,6 +26528,17 @@
    "mountX": 0.0,
    "mountY": 0.095,
    "mesh": "pana-frz55"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198044#page=8",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 16.4,
@@ -26413,6 +26897,17 @@
    "mountX": 0.0,
    "mountY": 0.088,
    "mesh": "pana-mz20k"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.6,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207343#page=19",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 23.0,
@@ -26892,6 +27387,17 @@
    "mountY": 0.088,
    "mesh": "pana-mz20k"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.6,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207345#page=19",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 22.5,
    "size": "650 × 185 × 440 mm (Dimensions (without lens): Width 650 mm; Height 211 mm (with the feet at shortest position), 185 mm (excluding the feet and protrusions); Depth 440 mm (excluding protrusions))",
@@ -27370,6 +27876,17 @@
    "mountY": 0.088,
    "mesh": "pana-mz20k"
   },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.6,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207346#page=19",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
   "info": {
    "weightKg": 22.5,
    "size": "650 × 185 × 440 mm (Dimensions (without lens): Width 650 mm; Height 211 mm (with the feet at shortest position), 185 mm (excluding the feet and protrusions); Depth 440 mm (excluding protrusions))",
@@ -27847,6 +28364,17 @@
    "mountX": 0.0,
    "mountY": 0.088,
    "mesh": "pana-mz20k"
+  },
+  "clearance": {
+   "left": 0.3,
+   "right": 0.3,
+   "back": 0.6,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207347#page=19",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors. In a recess the side and back walls should be no more than 100 mm higher than the projector.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
   },
   "info": {
    "weightKg": 22.5,
