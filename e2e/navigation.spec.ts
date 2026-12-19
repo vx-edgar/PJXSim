@@ -66,7 +66,10 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   const w = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
-  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);
+  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);  await page.waitForTimeout(1000);
+  const m = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -4.000244); // a Mac mouse wheel sends fractional steps: still zoom (Edgar)
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(m) - 0.1);
 });
 
 test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {

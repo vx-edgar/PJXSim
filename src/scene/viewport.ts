@@ -54,13 +54,13 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let camera: THREE.Camera = persp;
 
   // Trackpad: two-finger scroll pans, pinch (sent as Ctrl+wheel) zooms. Registered before OrbitControls so it runs first.
-  // shortcut: guesses trackpad vs mouse wheel. A wheel is Y-only in whole steps, so it always zooms; a trackpad gesture is
-  // recognised by sideways or fractional movement and keeps panning until it stops. A perfectly straight swipe zooms.
+  // shortcut: guesses trackpad vs mouse wheel. A wheel moves only in Y (a Mac mouse in fractional steps), so it always zooms;
+  // a trackpad gesture is recognised by sideways movement and keeps panning until it stops. A perfectly straight swipe zooms.
   let trackpadUntil = 0;
   renderer.domElement.addEventListener('wheel', (e) => {
     if (e.ctrlKey || camera !== persp && camera !== ortho) return;
     const now = performance.now();
-    if (e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY))) trackpadUntil = now + 250;
+    if (e.deltaMode === 0 && e.deltaX !== 0) trackpadUntil = now + 250;
     else if (now > trackpadUntil) return;
     trackpadUntil = now + 250;
     e.preventDefault(); e.stopImmediatePropagation();
