@@ -4,16 +4,16 @@ Sheet: https://claude.ai/artifact/VsyuhWM35eJuGP8QEVPyPX
 Galing sa review laban sa Mapping Matter at VIOSO. Wala pang nagagawa rito. I-tick kapag tapos na at gumagana gaya ng nakasulat. Estimate lang ang brightness, hindi sukat sa site.
 
 ## Gawing smooth
-- [ ] 1. Compact na toolbar: sa 1366 px kita lahat ng tools (hindi na putol ang Organise), 3D view ang pinakamalaki.
-- [ ] 2. Isang row ng view controls: views, analysis modes, grid, beams at saved views sa iisang bar.
-- [ ] 3. Library bilang tab sa kaliwang panel: hindi na natatakpan ang view at beam labels.
-- [ ] 4. Pare-parehong laki ng text sa toolbar, panels at inspector.
-- [ ] 5. Hindi na tinatakpan ng tooltip ang button nito.
-- [ ] 6. Smooth ang drag kahit 16+ projectors sa Mac (magaan habang nagda-drag, buong detalye pagbitaw).
-- [ ] 7. Mas mabilis magbukas: PDF reader, SKP importer at WebGPU, ilo-load lang kapag kailangan.
+- [x] 1. Compact na toolbar: sa 1366 px kita lahat ng tools (hindi na putol ang Organise), 3D view ang pinakamalaki.
+- [x] 2. Isang row ng view controls: views, analysis modes, grid, beams at saved views sa iisang bar.
+- [x] 3. Library bilang tab sa kaliwang panel: hindi na natatakpan ang view at beam labels.
+- [x] 4. Pare-parehong laki ng text sa toolbar, panels at inspector.
+- [x] 5. Hindi na tinatakpan ng tooltip ang button nito.
+- [x] 6. Smooth ang drag kahit 16+ projectors sa Mac (magaan habang nagda-drag, buong detalye pagbitaw).
+- [x] 7. Mas mabilis magbukas: PDF reader, SKP importer at WebGPU, ilo-load lang kapag kailangan.
 
 ## Tanggalin
-- [ ] 8. "Example sprinkle" panel, wala na sa inspector bilang default.
+- [x] 8. "Example sprinkle" panel, wala na sa inspector bilang default.
 - [ ] 9. Natirang secret-sealing files (seal.cjs, pk.json, libsodium), wala na sa kahit anong branch (public ang repo).
 - [ ] 10. Lahat ng work branches, isinama sa main.
 
