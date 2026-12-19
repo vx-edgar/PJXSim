@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors } from './model/project';
@@ -267,7 +267,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       });
       select([n.id]);
     },
-    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
+    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x', spread?: Effector['spread']) {
       const p = store.project.value;
       const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
       if (!src.length) return toast('Select the elements or anchors to repeat first');
@@ -279,7 +279,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id;
+        if (spread) editSpread(d, e.id, (x) => { x.spread = spread; }); }); // a centre spread moves an even count's source to its slot
       select([e.id]);
     },
     // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.

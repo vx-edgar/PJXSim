@@ -164,7 +164,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function syncHandles() {
     const ids = store.selection.value, item = ids.length === 1 ? find(ids[0]) : null;
     const s = store.project.value.settings.snap;
-    const canRotate = item && ('pan' in item || 'rotation' in item || ('effect' in item && item.effect === 'line'));
+    const canRotate = item && ('pan' in item || 'rotation' in item || 'effect' in item);
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
     const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
     if (!want || isLocked(store.project.value, ids[0])) { if (handles.object) handles.detach(); return; }

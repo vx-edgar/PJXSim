@@ -87,6 +87,7 @@ export interface Instance { id: string; name: string; componentId: string; posit
 export interface Effector {
   id: string; name: string; effect: 'line' | 'circle' | 'mirror'; sourceIds: string[]; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number;
   position: Vec3; rotation?: Vec3; count: number; step: Vec3; angleDeg: number; axis: 'x' | 'y' | 'z';
+  spread?: 'start' | 'centre'; // line / circle: copies go on from the source (none), or balance on it (odd: source in the middle; even: it moves half a step to #n/2)
 }
 // A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
 // A measurement end tied to a surface: f is its place as a fraction of the surface's own box, so it follows moves, turns and resizes.

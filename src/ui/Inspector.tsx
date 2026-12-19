@@ -6,6 +6,7 @@ import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
+import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
@@ -17,7 +18,7 @@ import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
-import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
+import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles } from '../actions';
 
@@ -144,6 +145,7 @@ const EFFECT_LABEL = { line: 'Line array', circle: 'Circular array', mirror: 'Sy
 function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
+  const arc = (label: string, fn: (x: Effector) => void) => app.store.commit(label, (d) => editSpread(d, e.id, fn)); // keeps the arc on its middle line
   const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
@@ -152,14 +154,18 @@ function EffectorFields({ e }: { e: Effector }) {
   return <>
     <Group title="Effector">
       <label class="f"><span>Name</span><input class="field" value={e.name} onChange={(ev) => set('Rename', (x) => { x.name = ev.currentTarget.value; })} /></label>
-      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => set('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
+      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => arc('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
-      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => set('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
       {e.effect === 'circle' && <>
-        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
-        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => set('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
+        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
+        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
+      {e.effect !== 'mirror' && <div class="f"><span>Spread</span><div class="seg" role="radiogroup" aria-label="Spread">
+        {([['start', 'From the original'], ['centre', 'Centre spread']] as const).map(([k, v]) => { const on = (e.spread ?? 'start') === k; return <button key={k} role="radio" aria-checked={on} class={on ? 'on' : ''}
+          onClick={() => arc('Spread', (x) => { x.spread = k; })}>{v}</button>; })}
+      </div></div>}
       {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
       {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
         {(['x', 'y', 'z'] as const).map((k) => { const d = axisFromUp(k); return <button key={k} role="radio" aria-checked={e.axis === d} class={e.axis === d ? 'on' : ''}
@@ -172,16 +178,20 @@ function EffectorFields({ e }: { e: Effector }) {
       <Group title="Rotation">
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
-      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
+      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />
     </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <Group title="Rotation">
+      <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
+      <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
+    </Group>}
     {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
     {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <Group title="Repeat this effector">
       <div class="actions wrap">
-        <button class="btn" onClick={() => app.actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => app.actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
@@ -206,8 +216,8 @@ function SelectionActions({ ids }: { ids: string[] }) {
         {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
       </div>
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>

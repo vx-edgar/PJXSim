@@ -3,6 +3,7 @@ import { AimPop } from './AimPop';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
+import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
@@ -106,6 +107,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'defaults' && <DefaultsPage />}
       {o === 'report' && <ReportDialog />}
       {o === 'symmetry' && <SymmetryPicker />}
+      {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {o === 'guide' && <Guide />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx.json project</span></p></div>}

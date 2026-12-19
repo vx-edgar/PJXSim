@@ -9,6 +9,8 @@
 - **Smoother drags with many projectors:** while you drag one, only its own shadow is redrawn; the others' shadows catch up a moment after you stop.
 - **Opens faster:** the WebGPU renderer and the model importers load only when you use them.
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
+- **Spread for Line and Circle arrays:** a popup asks From the original or Centre spread. Centre spread balances the copies on the original: an odd count keeps it in the middle, an even count moves it half a step to #2 of 4.
+- **Effectors turn on every axis:** Circle and Symmetry have a Rotation (X, Y, Z) for the ring axis or mirror plane.
 - **Measure snaps to projectors**: the lens centre first, then the body corners and the middle of every edge and side.
 - **Mouse wheel over a field** changes only that value and never scrolls the panel; a wheel that starts elsewhere scrolls the panel.
 - **Zoom buttons** under the view cube: − / +, Zoom extents and Frame selection. The mouse wheel zooms again on a Mac (it panned before).

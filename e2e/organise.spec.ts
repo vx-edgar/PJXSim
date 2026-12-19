@@ -85,7 +85,7 @@ test('circular array stays live, then bakes into a group', async ({ page }) => {
   await freshPreset(page);
   const base = (await lit(page)).length;
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Circular array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Circular array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   expect((await lit(page)).length).toBe(base + 5);
   const countField = page.locator('.inspector').getByLabel(/Count/);
   await countField.fill('3'); await countField.press('Enter');
@@ -106,7 +106,7 @@ test('line array has position and rotation like an anchor: moving it carries the
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
   const x0 = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').position[0];
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   const group = (t: string) => page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: new RegExp(`^${t}$`) }) });
   const x = group('Position').locator('input').first();
   const ex0 = (await P(page)).effectors[0].position[0];
@@ -263,7 +263,7 @@ test('a selected group and a baked array show a selection box; baked items are c
   expect(p.nodes.find((n: any) => n.type === 'group')).toBeTruthy();
   // bake a line array: the result is an anchor, so a click on one baked copy picks that copy
   await row(page, 'Screen wall').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   await page.getByRole('button', { name: 'Bake into a group' }).click();
   const q = await P(page);
   const baked = q.nodes.find((n: any) => n.name.includes('baked'));
@@ -286,7 +286,7 @@ test('undo still works after the page is reloaded', async ({ page }) => {
 test('scene list: effectors are folders, rows reorder and go into folders, Shift selects a range', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   let p = await P(page);
   const eff = p.effectors[0];
   expect(p.projectors.find((x: any) => x.name === 'PJ 1').parentId).toBe(eff.id); // the source sits inside its effector
@@ -461,8 +461,10 @@ test('a circle array starts at 0, 0, 0 and turns about it until moved', async ({
   await freshPreset(page);
   await row(page, 'Screen wall').locator('.row-main').click();
   await toolBtn(page, 'Circle').click();
+  await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /Centre spread/ }).click(); // the spread popup comes first
   const e = await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors.at(-1));
   expect(e.effect).toBe('circle');
+  expect(e.spread).toBe('centre');
   expect(e.position).toEqual([0, 0, 0]);
 });
 
@@ -820,7 +822,7 @@ test('import a Mapping Matter projector table', async ({ page }) => {
 test('selecting an effector selects what is inside; copy and delete take it all', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click(); await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
   const n0 = (await P(page)).projectors.length;
   await row(page, 'Line array').locator('.row-main').click();
   await expect(row(page, 'PJ 1')).toHaveClass(/\bon\b/); // the source inside lights up too
