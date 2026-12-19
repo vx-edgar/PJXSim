@@ -73,7 +73,7 @@ function setHardware(g: THREE.Group, p: Projector) {
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
   solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
   lens.material = shadedMaterial(0x3a3a3a);
-  edges.geometry = new THREE.EdgesGeometry(hw.body, 25);
+  edges.geometry = new THREE.EdgesGeometry(hw.body, p.hardware.body.mesh ? 35 : 25); // maker's meshes: real creases only, not the gentle folds of a simplified panel
 }
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.

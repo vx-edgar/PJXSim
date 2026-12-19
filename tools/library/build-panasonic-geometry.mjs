@@ -48,6 +48,7 @@ const facts = fs.existsSync(outFacts) ? JSON.parse(fs.readFileSync(outFacts, 'ut
 facts.note = 'Measured from Panasonic STEP data by tools/library/build-panasonic-geometry.mjs. mm, body frame: case centre, x right seen from behind, y up, lens towards -z.';
 
 const lensKey = (n) => 'pana-lens-' + n.replace(/\(.*\)|!|_SRF/g, '').toLowerCase().replace(/_/g, '-');
+const fresh = new Set();
 for (const s of SERIES) {
   if (only && !only.includes(s.id)) continue;
   const [W, H, D] = s.size, t0 = Date.now();
@@ -74,7 +75,7 @@ for (const s of SERIES) {
   for (const [n] of rows) {
     const l = lens(file(s, n), b, D, { axis });
     const k = lensKey(n);
-    if (!meshes[k]) meshes[k] = l.mesh; // a lens's own shape is the same on every body
+    if (!fresh.has(k)) { meshes[k] = l.mesh; fresh.add(k); } // a lens's own shape is the same on every body: first series in this run wins
     // a bent head: its front face (the "ring" found at the tip) sits well off the mount axis, on the side it turns to
     const dx = l.ring.c[0] - axis[0], dy = l.ring.c[1] - axis[1], bent = Math.hypot(dx, dy) > 40;
     const dir = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0, 0] : [0, Math.sign(dy), 0];
@@ -82,7 +83,7 @@ for (const s of SERIES) {
       ...(bent && { bent: { dir, exit: exitFace(l.local, dir) } }) };
   }
   if (s.body.single) { // one file holds body and its standard lens: the lens is what lies ahead of the case front on the axis
-    const l = lens(null, b, D, { from: b.full, axis, radius: 140 });
+    const l = lens(null, b, D, { from: b.cut, axis, all: true }); // the parts cut from the body, rear in the bay included
     meshes[lensKey(s.body.single) + '-' + s.id] = l.mesh;
     f.lenses[s.body.single] = { mesh: lensKey(s.body.single) + '-' + s.id, protrusion: l.protrusion, ring: l.ring, extent: l.extent, tris: l.tris, note: 'standard lens in the body file' };
   }
