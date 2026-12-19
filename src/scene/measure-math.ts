@@ -36,3 +36,13 @@ export function closestOnAxis(origin: Vec3, dir: Vec3, a: Vec3, axis: 0 | 1 | 2)
   const out = [...a] as Vec3; out[axis] += s;
   return out;
 }
+
+// Snap points of a box: 8 corners, the middle of its 12 edges and of its 6 sides (local coordinates).
+export function boxSnapPoints(min: Vec3, max: Vec3): Vec3[] {
+  const v = (t: number[]) => [0, 1, 2].map((k) => min[k] + t[k] * (max[k] - min[k])) as Vec3, out: Vec3[] = [];
+  for (const x of [0, 0.5, 1]) for (const y of [0, 0.5, 1]) for (const z of [0, 0.5, 1]) {
+    const mids = [x, y, z].filter((t) => t === 0.5).length;
+    if (mids < 3) out.push(v([x, y, z])); // corners (0 mids), edge middles (1), side middles (2); not the box centre
+  }
+  return out;
+}

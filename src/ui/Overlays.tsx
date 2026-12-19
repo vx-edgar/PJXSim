@@ -84,7 +84,7 @@ export function Toasts() {
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
 
-const SNAP_NAME = { vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
+const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
 function MeasureOptions() {
   const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
   return <>

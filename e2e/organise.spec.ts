@@ -849,3 +849,53 @@ test('a measurement on a surface follows it when it moves or is resized', async 
   await page.evaluate(() => (window as any).__pjx.app.store.undo()); // one undo puts back the wall and the dimension
   await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len, 4);
 });
+
+test('measure snaps to projectors: lens centre first, then body corners and edge / side middles', async ({ page }) => {
+  await freshPreset(page);
+  await page.keyboard.press('t');
+  const toScreen = (w: number[]) => page.evaluate((w) => {
+    const { app } = (window as any).__pjx, r = app.vp.renderer.domElement.getBoundingClientRect();
+    const v = new app.vp.camera.position.constructor(...w).project(app.vp.camera);
+    return [((v.x + 1) / 2) * r.width + r.left, ((1 - v.y) / 2) * r.height + r.top];
+  }, w);
+  const pj = (await P(page)).projectors[0];
+  await page.evaluate((id) => (window as any).__pjx.app.vp.frame([id]), pj.id); // bring the projector into view
+  await page.waitForTimeout(300);
+  const [x, y] = await toScreen(pj.position);
+  await page.mouse.move(x + 3, y + 2);
+  await page.mouse.click(x + 3, y + 2);
+  const corner = await page.evaluate((id) => { // a body corner in world space
+    const { app } = (window as any).__pjx, box = app.vp.sync.objectFor(id).parent.userData.box;
+    box.geometry.computeBoundingBox(); return box.geometry.boundingBox.max.clone().applyMatrix4(box.matrixWorld).toArray();
+  }, pj.id);
+  const [cx, cy] = await toScreen(corner);
+  await page.mouse.move(cx + 2, cy - 2);
+  await page.mouse.click(cx + 2, cy - 2);
+  const m = (await P(page)).measurements[0];
+  expect(Math.hypot(...m.a.map((v: number, i: number) => v - pj.position[i]))).toBeLessThan(0.3); // starts on the lens (nodal point, lens middle or front)
+  expect(Math.hypot(...m.b.map((v: number, i: number) => v - corner[i]))).toBeLessThan(1e-4); // ends exactly on the body corner
+});
+
+test('the wheel over a number field changes only the value; a wheel that starts on the panel only scrolls it', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const pane = page.locator('.inspector');
+  const top = () => pane.evaluate((el) => { let e: Element | null = el; while (e && e.scrollHeight <= e.clientHeight) e = e.parentElement; return e?.scrollTop ?? 0; });
+  const lm = page.getByRole('spinbutton', { name: 'Lumens' });
+  await lm.scrollIntoViewIfNeeded();
+  const v0 = +(await lm.inputValue()), t0 = await top();
+  const b = (await lm.boundingBox())!;
+  await page.mouse.move(b.x + 20, b.y + b.height / 2); // not clicked: hovering is enough
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
+  await expect.poll(async () => +(await lm.inputValue())).toBe(v0 + 4);
+  expect(await top()).toBe(t0); // the panel stayed put
+  await page.waitForTimeout(500);
+  // a scroll that starts on the panel's text keeps scrolling the panel when a field comes under the mouse
+  await page.evaluate(() => { // one quick gesture: on a heading first, then over the Lumens field
+    const wheel = (el: Element) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true }));
+    wheel(document.querySelector('.inspector h4')!);
+    for (const el of document.querySelectorAll('.inspector input[type=number]')) if ((el as HTMLInputElement).labels?.[0]?.textContent?.startsWith('Lumens')) wheel(el);
+  });
+  await page.waitForTimeout(200);
+  expect(+(await lm.inputValue())).toBe(v0 + 4);
+});

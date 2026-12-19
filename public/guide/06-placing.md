@@ -57,7 +57,8 @@ Clicking only selects; things move only with the handles, so nothing shifts by a
 ## Exact values
 
 - While dragging a handle, a label by the cursor shows the distance or angle. Type a number and press **Enter** to move or turn by exactly that much, in the direction you dragged (like SketchUp).
-- In the inspector, type a value and press Enter, use the arrow keys, or drag a field's label sideways. Hold Shift for steps of 10, Ctrl/⌘ for steps of 0.1.
+- In the inspector, type a value and press Enter, use the arrow keys, turn the mouse wheel over the field, or drag a field's label sideways. Hold Shift for steps of 10, Ctrl/⌘ for steps of 0.1.
+- The wheel over a number field changes only that value; the panel stays still. To scroll the panel, start the wheel over a label or empty space: it keeps scrolling even when fields pass under the mouse.
 - **Position** and **Rotation** are in metres and degrees, Z up.
 
 ## Anchor point
@@ -79,6 +80,8 @@ Every item turns around its anchor point. Press **P** (or **Drag it** in the ins
 ## Measuring
 
 Press **T** (or **Measure** in the tool bar) and click two points. The measurement stays in the scene and in the report.
+
+The measure snaps to everything on the stage. Projectors come first: the **lens centre** (the beam start, the middle of the lens and the front of the lens), then the **body corners** and the **middle of every edge and side** of the case. The status line under the view names what it snapped to.
 
 ![A measurement on the wall](img/06-measure.jpg)
 

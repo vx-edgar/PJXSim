@@ -80,7 +80,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Rotate: { tip: 'Rotate with handles', key: 'R', desc: 'Drag a ring to turn around that axis. Snap steps by the snap angle when snap is on.' },
   'Anchor point': { tip: 'Move the anchor point', key: 'P', desc: 'Moves the point an item turns around, without moving the item. For projectors it is the lens nodal point.' },
   'Select only': { tip: 'Click to select, no handles', key: 'V', desc: 'Clicks select without showing move handles, so nothing moves by accident.' },
-  Measure: { tip: 'Measure a distance', key: 'T', desc: 'Click two points. Snaps to corners, edges and image edges. The measurement stays in the scene and in the report.' },
+  Measure: { tip: 'Measure a distance', key: 'T', desc: 'Click two points. Snaps to projector lenses and bodies first, then corners, edges and image edges. The measurement stays in the scene and in the report.' },
   'Handle axes': { tip: 'World or local handles' },
   World: { tip: 'Handles follow world X / Y / Z' }, Object: { tip: 'Handles follow the object\'s own axes' },
   Snap: { tip: 'Snap moves and turns', key: 'N', desc: 'Moves step by the snap distance and turns by the snap angle. Hold Shift to flip it for one drag.' },

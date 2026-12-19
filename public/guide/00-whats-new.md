@@ -9,6 +9,8 @@
 - **Smoother drags with many projectors:** while you drag one, only its own shadow is redrawn; the others' shadows catch up a moment after you stop.
 - **Opens faster:** the WebGPU renderer and the model importers load only when you use them.
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
+- **Measure snaps to projectors**: the lens centre first, then the body corners and the middle of every edge and side.
+- **Mouse wheel over a field** changes only that value and never scrolls the panel; a wheel that starts elsewhere scrolls the panel.
 - **Zoom buttons** under the view cube: − / +, Zoom extents and Frame selection. The mouse wheel zooms again on a Mac (it panned before).
 - **The user guide is a full manual now**: every feature explained step by step, with a picture of each screen it describes, plus two new chapters, **Questions and fixes** and **Glossary**.
 

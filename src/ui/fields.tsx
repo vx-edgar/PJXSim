@@ -9,6 +9,13 @@ import { app } from './app-parts';
 // Every value field steps by 1; Shift steps by 10, Ctrl or Cmd by 0.1 (arrow keys and label dragging).
 export const increment = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => (e.shiftKey ? 10 : e.ctrlKey || e.metaKey ? 0.1 : 1);
 
+// The wheel over a number field changes its value and never scrolls the panel (Edgar). A wheel that starts outside a field
+// scrolls the panel and keeps scrolling it, even as fields pass under the mouse, until the wheel rests for 300 ms.
+let panelScrollUntil = 0;
+addEventListener('wheel', (e) => {
+  if (!(e.target as Element).closest?.('input.field[type=number]') || performance.now() < panelScrollUntil) panelScrollUntil = performance.now() + 300;
+}, { capture: true, passive: true });
+
 // A length field (unit 'm') shows and takes the unit chosen in Defaults; the value stays metres.
 export function Num(props: Parameters<typeof NumRaw>[0]) {
   if (props.unit !== 'm') return <NumRaw {...props} />;
@@ -24,9 +31,9 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   const ref = useRef<HTMLInputElement>(null);
   const key = useRef(`num:${Math.random()}`).current;
   const latest = useRef(shown);
-  const wheel = useRef(0);
+  const wheel = useRef(0), wheelRest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   latest.current = shown;
-  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(shown); });
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el && !wheelRest.current) el.value = String(shown); }); // not mid-wheel: the field leads
   const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
   // At most one edit per frame however fast the wheel, keys or typing go: each edit redraws the scene and shadows, which on a
   // big model can take longer than a wheel tick. The first edit applies at once; ticks within that frame fold into one more.
@@ -64,11 +71,13 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
         onContextMenu={reset == null || disabled ? undefined : (e) => { e.preventDefault(); apply(clampV(reset)); done(); }}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}
-        // The wheel steps a focused field like the arrow keys (WebKit, the Mac desktop app's engine, has no wheel on number fields).
+        // The wheel steps the field under the mouse like the arrow keys, and only the field (see panelScrollUntil above).
         onWheel={(e) => {
-          if (document.activeElement !== e.currentTarget || !e.deltaY) return;
+          if (disabled || performance.now() < panelScrollUntil) return;
           e.preventDefault();
-          wheel.current += e.deltaMode ? Math.sign(e.deltaY) * 50 : e.deltaY; // trackpads send many small deltas: one step per 50 px
+          if (!e.deltaY) return;
+          wheel.current += e.deltaMode ? Math.sign(e.deltaY) * 50 : e.deltaY; // trackpads and Mac mice send many small deltas: one step per 50 px
+          clearTimeout(wheelRest.current); wheelRest.current = setTimeout(() => { wheelRest.current = undefined; done(); }, 400); // one undo step per wheel gesture
           if (Math.abs(wheel.current) < 50) return;
           stepBy(e.currentTarget, wheel.current < 0 ? 1 : -1, e); wheel.current = 0;
         }}

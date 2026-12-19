@@ -9,7 +9,7 @@ import type { Actions } from '../actions';
 import type { MeasureAnchor, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
-import { nearestVertex, nearestOnSegments, closestOnAxis } from './measure-math';
+import { nearestVertex, nearestOnSegments, closestOnAxis, boxSnapPoints } from './measure-math';
 import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
@@ -39,7 +39,7 @@ export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axi
 const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:measureSnap') ?? ''); } catch { return null; } })();
 export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
-export const measureSnapKind = signal<'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
+export const measureSnapKind = signal<'lens' | 'body' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
 const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
@@ -342,7 +342,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, depthTest: false, color: 0xffffff }));
   const band = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.1, gapSize: 0.06, depthTest: false }));
   for (const o of [marker, band]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; vp.scene.add(o); }
-  const SNAP_COLOUR = { vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
+  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
 
   const screenOf = (w: Vec3): [number, number] => {
     const r = dom.getBoundingClientRect(), s = new THREE.Vector3(...w).project(vp.camera);
@@ -372,6 +372,24 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const probe = vp.sync.probe(m.clone().addScaledVector(across, 0.01).addScaledVector(n, 0.05).toArray() as Vec3, n.clone().negate().toArray() as Vec3);
     return !probe || probe.distance > 0.1 || new THREE.Vector3(...probe.normal).dot(n) < 0.95;
   }
+  // Projectors first (Edgar): the lens centre and nodal point, then the body's corners and the middles of its edges and sides.
+  function projectorPoint(cursor: [number, number]): { p: Vec3; kind: 'lens' | 'body' } | null {
+    const lens: { screen: [number, number]; world: Vec3 }[] = [], body: typeof lens = [];
+    const at = (o: THREE.Object3D, v: THREE.Vector3) => { const w = v.applyMatrix4(o.matrixWorld).toArray() as Vec3; return { world: w, screen: screenOf(w) }; };
+    for (const prj of actions.activeProjectors()) {
+      const g = vp.sync.objectFor(prj.id)?.parent?.userData as { box?: THREE.Mesh; lens?: THREE.Mesh } | undefined;
+      lens.push({ world: prj.position, screen: screenOf(prj.position) });
+      for (const [m, list] of [[g?.lens, lens], [g?.box, body]] as const) {
+        if (!m?.visible) continue;
+        m.updateWorldMatrix(true, false);
+        const bb = (m.geometry.boundingBox ?? (m.geometry.computeBoundingBox(), m.geometry.boundingBox))!;
+        if (list === lens) { const c = bb.getCenter(new THREE.Vector3()); list.push(at(m, c.clone()), at(m, c.setZ(bb.min.z))); } // middle and front of the lens (it points along −Z)
+        else for (const q of boxSnapPoints(bb.min.toArray() as Vec3, bb.max.toArray() as Vec3)) list.push(at(m, new THREE.Vector3(...q)));
+      }
+    }
+    const l = nearestVertex(lens, cursor, 12); if (l) return { p: l, kind: 'lens' };
+    const b = nearestVertex(body, cursor, 12); return b ? { p: b, kind: 'body' } : null;
+  }
   function measurePoint(e: { clientX: number; clientY: number }): { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D } | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
     const a = measureStart.value;
@@ -379,6 +397,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       const r = ray(e).ray;
       return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, ({ x: 0, y: 1, z: 2 } as const)[o.axis]), kind: 'axis' };
     }
+    const pj = projectorPoint(cursor); if (pj) return pj;
     const h = surfaceHit(e);
     const mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
     if (h && pos && h.hit.face) {
