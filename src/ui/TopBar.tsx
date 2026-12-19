@@ -9,6 +9,7 @@ import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
+import { connectorOn, connectorState } from '../connector/bridge';
 
 const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere']];
 
@@ -22,6 +23,8 @@ export function TopBar() {
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <div class="spacer" />
+      {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { overlay.value = 'defaults'; }}>
+        <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
       <div class="group" role="group" aria-label="History">
         <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>
         <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value} onClick={store.redo}><IconRedo /></button>

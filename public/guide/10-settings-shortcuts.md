@@ -11,6 +11,7 @@
 - **Graphics**: the line under the title names the graphics chip in use. Choose the renderer: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer; **Restart the 3D view now** switches. **Fast view** draws one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer. On a Windows laptop with two graphics chips, choose High performance for PJX Sim in Windows Settings › System › Display › Graphics.
 - **Snapping**: whether new projects start with **Snap on**, and their **Move step** and **Rotate step**. **Use in this project** applies them to the open project now.
 - **Update** (desktop app): gets the latest build and restarts.
+- **Claude connector**: **Let Claude use PJX Sim** lets Claude Desktop or Claude Code on this computer operate the app, with the **Connector key**. Off by default. See Claude connector.
 
 **Done** closes the window.
 

@@ -10,7 +10,8 @@
     "test": "vitest run",
     "e2e": "playwright test --trace off",
     "desktop": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "connector:pack": "npx -y @anthropic-ai/mcpb pack connector PJX-Sim-connector.mcpb"
   },
   "dependencies": {
     "@preact/signals": "^2.12.0",
