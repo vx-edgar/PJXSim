@@ -222,21 +222,22 @@ test('layout: tool groups, resizable panes, floating library with surface sets',
   await page.mouse.move(s.x + s.width / 2, s.y + 200); await page.mouse.down();
   await page.mouse.move(s.x + 80, s.y + 200, { steps: 5 }); await page.mouse.up();
   expect((await left.boundingBox())!.width).toBeGreaterThan(w0 + 60);
-  // library floats over the view, collapses, closes and comes back from the tool strip
+  // the library is a tab of the left panel; the tool strip's Library button opens and closes it
   const lib = page.getByRole('region', { name: 'Library' });
-  await expect(lib).toBeVisible();
-  await page.getByRole('button', { name: 'Collapse library' }).click();
   await expect(lib).toBeHidden();
-  await page.getByRole('button', { name: 'Expand library' }).click();
+  await tools.getByRole('button', { name: 'Library' }).click();
+  await expect(lib).toBeVisible();
   await page.getByRole('tab', { name: 'Surfaces' }).click();
   await lib.getByRole('button', { name: /Dome/ }).last().click();
   const p = await page.evaluate(() => (window as any).__pjx.app.store.project.value);
   const anchor = p.nodes.find((n: any) => n.name === 'Dome');
   expect(p.surfaces.some((x: any) => x.parentId === anchor.id)).toBe(true);
-  await page.getByRole('button', { name: 'Close library' }).click();
-  await expect(lib).toBeHidden();
+  // it never covers the 3D view
+  const v = (await page.locator('.viewport').boundingBox())!, l = (await lib.boundingBox())!;
+  expect(l.x + l.width).toBeLessThanOrEqual(v.x);
   await tools.getByRole('button', { name: 'Library' }).click();
-  await expect(lib).toBeVisible();
+  await expect(lib).toBeHidden();
+  await expect(page.locator('.outliner')).toContainText('Screen wall');
 });
 
 test('coordinates read with Z up: height is Z, axis letters follow', async ({ page }) => {

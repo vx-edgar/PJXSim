@@ -3,7 +3,7 @@ import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { AppLogo } from './icons';
 import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
-import { libraryOpen } from './Library';
+import { leftTab, showTab } from './Outliner';
 import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
@@ -56,7 +56,7 @@ export function ActionBar() {
         </Menu>
         <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
         <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />
-        <B icon={<IconBook />} label="Library" title="Show or hide the floating library" on={libraryOpen.value} onClick={() => { libraryOpen.value = !libraryOpen.value; localStorage.setItem('pjx:libOpen', libraryOpen.value ? 'yes' : 'no'); }} />
+        <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={leftTab.value === 'library'} onClick={() => showTab(leftTab.value === 'library' ? 'scene' : 'library')} />
       </G>
       <G name="Organise">
         <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />

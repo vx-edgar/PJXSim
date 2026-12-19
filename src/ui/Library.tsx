@@ -8,7 +8,7 @@ import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
-import { IconPlus, IconChevron, SurfaceGlyph } from './icons';
+import { IconPlus, SurfaceGlyph } from './icons';
 import type { SurfaceKind } from '../model/types';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
 import { BodyFields, LensShapeFields, HardwarePreview, blankBody } from './HardwareEditor';
@@ -19,41 +19,6 @@ import { applyPdf } from '../library/from-pdf';
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
   ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
 const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls and a floor'], ['building', 'A block seen from outside']];
-
-// Floating, movable and collapsible; position and state are remembered in this browser.
-export const libraryOpen = signal(localStorage.getItem('pjx:libOpen') !== 'no');
-export function FloatingLibrary() {
-  const saved = JSON.parse(localStorage.getItem('pjx:libPos') ?? 'null') as { x: number; y: number; w: number; h: number } | null;
-  const [pos, setPos] = useState(saved ?? { x: 12, y: 12, w: 290, h: 420 });
-  const [folded, setFolded] = useState(localStorage.getItem('pjx:libFolded') === 'yes');
-  if (!libraryOpen.value) return null;
-  const keep = (v: typeof pos) => { setPos(v); localStorage.setItem('pjx:libPos', JSON.stringify(v)); };
-  const grab = (e: PointerEvent, mode: 'move' | 'size') => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest('button') && mode === 'move') return;
-    const sx = e.clientX, sy = e.clientY, start = pos, host = (e.currentTarget as HTMLElement).closest('.viewport-wrap')!.getBoundingClientRect();
-    const move = (m: PointerEvent) => {
-      const dx = m.clientX - sx, dy = m.clientY - sy;
-      keep(mode === 'move'
-        ? { ...start, x: Math.min(Math.max(0, start.x + dx), host.width - 80), y: Math.min(Math.max(0, start.y + dy), host.height - 32) }
-        : { ...start, w: Math.max(220, start.w + dx), h: Math.max(200, start.h + dy) });
-    };
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-    e.preventDefault();
-  };
-  const fold = () => { setFolded(!folded); localStorage.setItem('pjx:libFolded', folded ? 'no' : 'yes'); };
-  return (
-    <div class={folded ? 'float-panel folded' : 'float-panel'} style={{ left: `${pos.x}px`, top: `${pos.y}px`, width: `${pos.w}px`, height: folded ? undefined : `${pos.h}px` }}>
-      <div class="float-head" onPointerDown={(e) => grab(e, 'move')} title="Drag to move">
-        <b>Library</b>
-        <span class="spacer" />
-        <button class="btn icon ghost" aria-expanded={!folded} aria-label={folded ? 'Expand library' : 'Collapse library'} onClick={fold}><span style={{ display: 'inline-flex', transform: folded ? 'rotate(-90deg)' : '' }}><IconChevron size={14} /></span></button>
-        <button class="btn icon ghost" aria-label="Close library" title="Close (open it again from the toolbar)" onClick={() => { libraryOpen.value = false; localStorage.setItem('pjx:libOpen', 'no'); }}>×</button>
-      </div>
-      {!folded && <><Library /><div class="float-size" onPointerDown={(e) => grab(e, 'size')} title="Drag to resize" /></>}
-    </div>
-  );
-}
 
 function SurfaceList() {
   return <div class="scroll surface-lib">

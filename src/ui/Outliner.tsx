@@ -4,6 +4,8 @@
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
 import { useState } from 'preact/hooks';
 import { app } from './app-parts';
+import { signal } from '@preact/signals';
+import { Library } from './Library';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { sortedChildren, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
@@ -44,15 +46,19 @@ function extra(x: Posed) {
 const DRAG = 'application/x-pjx-ids';
 const dragIds = (id: string) => (app.store.selection.value.includes(id) ? app.store.selection.value : [id]);
 
+type LeftTab = 'scene' | 'layers' | 'library';
+// The left panel's tab; the tool strip's Library button switches to it. The app opens on Scene.
+export const leftTab = signal<LeftTab>('scene');
+['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
+export const showTab = (t: LeftTab) => { leftTab.value = t; };
+
 export function Outliner() {
-  const [tab, setTab] = useState<'scene' | 'layers'>('scene');
+  const tab = leftTab.value;
+  const T = ({ k, n }: { k: LeftTab; n: string }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => showTab(k)}>{n}</button>;
   return (
     <section class="panel outliner" aria-label="Scene">
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'scene'} class={tab === 'scene' ? 'on' : ''} onClick={() => setTab('scene')}>Scene</button>
-        <button role="tab" aria-selected={tab === 'layers'} class={tab === 'layers' ? 'on' : ''} onClick={() => setTab('layers')}>Layers</button>
-      </div>
-      {tab === 'scene' ? <SceneList /> : <LayerList />}
+      <div class="tabs" role="tablist"><T k="scene" n="Scene" /><T k="layers" n="Layers" /><T k="library" n="Library" /></div>
+      {tab === 'scene' ? <SceneList /> : tab === 'layers' ? <LayerList /> : <Library />}
     </section>
   );
 }

@@ -33,7 +33,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Add › Surface': { name: 'Surface', tip: 'Add a simple surface', desc: 'Adds a wall, floor, box, column, curved screen or dome in metres, in front of the view.' },
   'Add › Projector': { tip: 'Add a generic projector', desc: 'Adds a projector aimed at the view. Pick a real model and lens in the inspector or from the library.' },
   'Add › Seat': { tip: 'Add a viewer position', desc: 'A seat is a viewer\'s eye point. Use it to look from the audience and for the Sharpness analysis.' },
-  'Add › Library': { tip: 'Show or hide the projector library', desc: 'A floating panel with projector models and lenses from manufacturers\' data sheets, your own models, and ready-made surfaces.' },
+  'Add › Library': { tip: 'Show or hide the projector library', desc: 'Opens the Library tab of the left panel, with projector models and lenses from manufacturers\' data sheets, your own models, and ready-made surfaces.' },
   'Organise › Anchor': { tip: 'Anchor holding the selection', desc: 'An anchor is a handle that carries its members when moved; members stay clickable on their own.' },
   'Organise › Group': { tip: 'Group the selection', key: 'Ctrl/⌘ G', desc: 'Groups move as one; a click on any member picks the whole group.' },
   'Organise › Component': { tip: 'Make linked copies of the selection', desc: 'Turns the selection into a master. Instances placed from it follow every edit to the master.' },
@@ -88,6 +88,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- scene list and layers
   Scene: { tip: 'Everything in the project', desc: 'Surfaces, projectors, seats, measurements, groups and arrays. Click to select, Shift or Ctrl/⌘ to add, double-click to frame.' },
+  Library: { tip: 'Projector and surface library', desc: 'Projector models and lenses from manufacturers\' data sheets, your own models, and ready-made surfaces. Click one to add it.' },
   Layers: { tip: 'Display layers', desc: 'Layers hide or lock sets of items. Hidden items give no light and cast no shadow; locked items can\'t be clicked in the view.' },
   'Filter the scene list': { tip: 'Type to filter by name' },
   'Show only this type': { tip: 'Filter the list by kind' },

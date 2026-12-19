@@ -30,11 +30,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .splitter { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5; }
 .splitter.left { left: -4px; } .splitter.right { right: -4px; }
 .splitter:hover, .splitter:active { background: linear-gradient(90deg, transparent 3px, #6a6a6a 3px, #6a6a6a 4px, transparent 4px); }
-.float-panel { position: absolute; z-index: 6; max-height: calc(100% - 24px); display: flex; flex-direction: column; background: rgba(29, 29, 29, .97); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); min-height: 0; overflow: hidden; }
-.float-panel.folded { height: auto; }
-.float-head { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 12px; cursor: move; border-bottom: 1px solid var(--line); user-select: none; }
-.float-panel .library { flex: 1; min-height: 0; border-bottom: 0; }
-.float-size { position: absolute; right: 0; bottom: 0; width: 14px; height: 14px; cursor: nwse-resize; background: linear-gradient(135deg, transparent 50%, #5a5a5a 50%, #5a5a5a 60%, transparent 60%, transparent 72%, #5a5a5a 72%, #5a5a5a 82%, transparent 82%); }
+.outliner .library { flex: 1; min-height: 0; border-bottom: 0; }
 .surface-lib .model-add { width: 100%; }
 .surface-lib .model-name { display: inline-flex; align-items: center; gap: 8px; }
 .topbar { grid-area: top; position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel); }

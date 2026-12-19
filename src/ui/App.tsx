@@ -8,7 +8,7 @@ import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
-import { FloatingLibrary, ModelEditor } from './Library';
+import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { InfoPanel } from './InfoPanel';
@@ -86,7 +86,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><FloatingLibrary /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
         <ToolBar />
       </main>
       <aside class="right">
