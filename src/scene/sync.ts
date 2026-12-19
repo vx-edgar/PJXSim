@@ -49,7 +49,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
-  let shadowsDirty: true | string | false = true;
+  let shadowsDirty: true | string | false = true, settle: ReturnType<typeof setTimeout> | undefined;
   let lastSurfaces = '', lastProjectors = new Map<string, string>();
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
@@ -311,8 +311,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 4)); // a moved or turned case shadows the others' light: redraw them all
     const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
-    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1 || (moved && list.length > 1)) shadowsDirty = true;
-    else if (changed.length === 1 && shadowsDirty === false) shadowsDirty = changed[0].id;
+    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
+    else if (changed.length === 1) {
+      if (shadowsDirty === false) shadowsDirty = changed[0].id;
+      // its case also shadows the others' light: redraw theirs once it stops moving, not on every drag step
+      if (moved && list.length > 1) { clearTimeout(settle); settle = setTimeout(() => { shadowsDirty = true; onRedraw?.(); }, 200); }
+    }
     lastSurfaces = surfKey; lastProjectors = projKeys;
 
     updateSelection(true);
