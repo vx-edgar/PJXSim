@@ -17,7 +17,8 @@ import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
+import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance, FoldMirror } from '../model/types';
+import { DEFAULT_MIRROR, beamOnPlate, fitPlate } from '../model/fold';
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles } from '../actions';
@@ -419,6 +420,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
+    <MirrorFields p={p} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
     <NodalFields p={p} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
@@ -427,6 +429,30 @@ function ProjectorFields({ p }: { p: Projector }) {
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
     </div>
   </>;
+}
+
+// Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.
+function MirrorFields({ p }: { p: Projector }) {
+  const m = p.mirror, set = (label: string, patch: Partial<FoldMirror>) => edit<Projector>(p.id, label, (x) => { x.mirror = { ...(x.mirror ?? DEFAULT_MIRROR), ...patch }; });
+  const on = beamOnPlate(p), fit = () => { const f = fitPlate(p); if (f) set('Fit plate to beam', f); };
+  return <Group title="Fold mirror">
+    <label class="check"><input type="checkbox" checked={!!m?.on} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
+    {m?.on && <>
+      <div class="xyz">
+        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} value={m.distance} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
+        <Num label="Mirror tilt" unit="°" digits={1} step={1} value={deg(m.tilt)} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
+        <Num label="Mirror turn" unit="°" digits={1} step={1} value={deg(m.turn)} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
+      </div>
+      <div class="xyz">
+        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} value={m.width * 1000} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
+        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} value={m.height * 1000} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
+        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} value={m.reflect * 100} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
+      </div>
+      {on && !on.ok && <p class="warn small">The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
+      <div class="actions"><button class="btn" onClick={fit}>Fit plate to beam</button></div>
+      <p class="muted small">45° tilt folds the beam 90°. Brightness drops by the reflectivity (an estimate). Light lands only past the mirror and through the plate. The image comes off the mirror reversed: set the projector to rear / mirror mode on site.</p>
+    </>}
+  </Group>;
 }
 
 // Size as read with the chosen units, next to a scale reference toggle: wrong units show as a silly size.

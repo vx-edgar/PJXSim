@@ -19,7 +19,8 @@ import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
-import { dot } from '../core/vec';
+import { add, dot, scale, sub } from '../core/vec';
+import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
 import { atShiftEdge } from '../model/shift';
 
@@ -240,7 +241,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const N = 24, pts: { p: Vec3 | null; side: number }[] = [];
       for (let side = 0; side < 4; side++) for (let i = 0; i < N; i++) { // sides: 0 bottom, 1 right, 2 top, 3 left
         const t = i / N, [u, v] = [[t, 0], [1, t], [1 - t, 1], [0, 1 - t]][side];
-        pts.push({ p: probe(x.position, rayDirection(x, u, v))?.point ?? null, side });
+        pts.push({ p: probeFrom(x, rayDirection(x, u, v))?.point ?? null, side });
       }
       const segs: { a: Vec3; b: Vec3; side: number }[] = [];
       pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a.p && b.p && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1], a.p[2] - b.p[2]) < 2) segs.push({ a: a.p, b: b.p, side: a.side }); });
@@ -260,6 +261,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const hit = raycaster.intersectObjects(surfaceRoots(), true)[0];
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
+  // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
+  const probeFrom = (x: Projector, dir: Vec3) => {
+    if (!x.fold) return probe(x.position, dir);
+    const k = dot(sub(x.fold.c, x.position), x.fold.n) / dot(dir, x.fold.n), h = probe(add(x.position, scale(dir, k)), dir);
+    return h && { ...h, distance: h.distance + k };
+  };
 
   // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
   function syncProjectors(p: Project, r = resolveScene(p)) {
@@ -270,18 +277,19 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     for (const x of list) {
       let g = gizmos.get(x.id);
       if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
+      const fx = folded(x); // the light, after a fold mirror; the case stays where x is
       // Ray through the scene only when the projector or the surfaces changed: it is slow on big models.
-      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY]) + surfacesKey;
+      const key = JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY, x.mirror]) + surfacesKey;
       let reach = reachCache.get(x.id);
       if (reach?.key !== key) {
-        const dir = rayDirection(x), hit = probe(x.position, dir);
-        reach = { key, depth: hit ? hit.distance * dot(dir, basis(x).forward) : 6, hit };
+        const dir = rayDirection(fx), hit = probeFrom(fx, dir);
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit };
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency);
-      frames.set(x.id, { corners: cornersAt(x, reach.depth), depth: reach.depth });
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
+      frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
-      updateOutline(x, key, sel.has(x.id));
+      updateOutline(fx, key, sel.has(x.id));
     }
     for (const [id, m] of centreMarks) if (!pids.has(id)) { dispose(m); centreMarks.delete(id); }
     for (const [id, o] of outlines) if (!pids.has(id) || !sel.has(id)) { dispose(o.line); outlines.delete(id); }
