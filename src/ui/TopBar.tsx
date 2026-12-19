@@ -35,7 +35,7 @@ export function ActionBar() {
   const { actions } = app;
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   const B = ({ icon, label, title, on, onClick }: { icon: ComponentChildren; label: string; title?: string; on?: boolean; onClick: () => void }) =>
-    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-pressed={on} onClick={onClick}>{icon}<span>{label}</span></button>;
+    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-label={label} aria-pressed={on} onClick={onClick}>{icon}<span>{label}</span></button>;
   const G = ({ name, children }: { name: string; children: ComponentChildren }) =>
     <div class="act-group" role="group" aria-label={name}><span class="act-name">{name}</span><div class="act-row">{children}</div></div>;
   return (

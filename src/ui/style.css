@@ -85,7 +85,7 @@ select.field { padding-right: 4px; }
 .check input { accent-color: var(--lamp); }
 
 .seg { display: inline-flex; align-items: center; background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-m); padding: 2px; gap: 2px; }
-.seg > button { height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+.seg > button { white-space: nowrap; height: 24px; padding: 0 9px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
 .seg > button:hover { color: var(--text); background: var(--raise); }
 .seg > button.on { background: var(--raise); color: var(--text); box-shadow: inset 0 -2px 0 var(--lamp); }
 .seg .menu > .btn { height: 24px; border: 0; background: transparent; color: var(--muted); }
@@ -349,14 +349,32 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .cursor-tag { position: fixed; z-index: 35; pointer-events: none; padding: 3px 8px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; font-weight: 600; }
 .cursor-tag.type-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
 .cursor-tag.type-box input { width: 84px; }
-/* tool strip and bottom bar 1.25x (Edgar, round 8) */
-.actionbar, .toolbar { zoom: 1.25; }
-/* the view bar matches the bottom tool bar at 1.25×, sized directly: zoom would shift its fixed-position menus */
-.viewbar { font-size: 15.6px; gap: 10px; padding: 9px 12px; }
-.viewbar .seg { padding: 2.5px; gap: 2.5px; border-radius: 9px; flex-wrap: wrap; max-width: 100%; }
+/* tool strip, view bar and bottom bar 1.25x (Edgar, round 8) on wide screens (1700 px+, where the labelled tool strip fits); plain size on a laptop so the 3D view keeps its room */
+@media (min-width: 1700px) {
+  .actionbar, .toolbar { zoom: 1.25; }
+  /* the view bar matches the bottom tool bar at 1.25x, sized directly: zoom would shift its fixed-position menus */
+  .viewbar { font-size: 15.6px; gap: 10px; padding: 9px 12px; }
+  .viewbar .seg { padding: 2.5px; gap: 2.5px; border-radius: 9px; }
+  .viewbar .seg > button, .viewbar .seg .menu > .btn { height: 30px; padding: 0 11px; border-radius: 6px; font-size: inherit; }
+  .viewbar kbd { font-size: 13px; margin-left: 4px; }
+}
 .viewbar { min-width: 0; overflow: hidden; }
-.viewbar .seg > button, .viewbar .seg .menu > .btn { height: 30px; padding: 0 11px; border-radius: 6px; font-size: inherit; white-space: nowrap; }
-.viewbar kbd { font-size: 13px; margin-left: 4px; }
+.viewbar .seg { flex-wrap: wrap; max-width: 100%; }
+.viewbar .seg > button, .viewbar .seg .menu > .btn { white-space: nowrap; }
+/* File tools as icons on every screen: their names are in the tooltips; the strip then fits at 1.25x */
+.act-group[aria-label=File] .act > span { display: none; }
+@media (max-width: 1699px) {
+  .act-name { display: none; }
+  .actionbar { padding: 3px 4px; }
+  .act-group { padding: 0 6px; }
+  .viewbar, .toolbar { flex-wrap: nowrap; padding: 5px 8px; gap: 6px; }
+  .viewbar .seg { flex-wrap: nowrap; }
+  .viewbar .seg > button, .viewbar .seg .menu > .btn { padding: 0 7px; }
+  .viewbar kbd, .toolbar kbd, .toolbar .hint { display: none; }
+  .viewbar { overflow-x: auto; }
+  .viewbar .long, .viewbar .view-top, .viewbar .view-front, .viewbar .view-side { display: none; } /* Top / Front / Side: the view cube has them */
+}
+@media (min-width: 1700px) { .viewbar .short { display: none; } }
 
 /* action ring: round buttons around the cursor */
 .action-ring { position: fixed; z-index: 46; width: 1px; height: 1px; }
