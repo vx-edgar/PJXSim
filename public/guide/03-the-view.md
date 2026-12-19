@@ -2,29 +2,51 @@
 
 ## Mouse
 
-- **Left drag**: pan.
-- **Right drag**: orbit around the point you look at. A right click without dragging opens the action ring.
-- **Wheel**: zoom towards the mouse.
-- **Double-click** an item in the Scene list, or press **F**, to frame the selection.
+| Mouse | What it does |
+|---|---|
+| **Left drag** | Pan: slide the view. |
+| **Right drag** | Orbit around the point you look at. |
+| **Right click** (no drag) | Open the action ring (see *Moving, turning and measuring*). |
+| **Wheel** | Zoom towards the mouse. |
+| **Click** | Select an item. |
+| **Alt/⌥ click** on a surface | Aim the selected projector at that spot. |
+
+Double-click an item in the **Scene** list, or press **F**, to frame the selection: the view zooms to fit it.
 
 ## Keyboard flying
 
-Hold **W A S D** to fly forward, left, back and right; hold **Shift** to go faster. When you look from a seat, W A S D turn your head instead.
+Hold **W A S D** to fly forward, left, back and right through the scene; hold **Shift** to go faster. It is the quickest way to walk through a room or along a façade. When you look from a seat, W A S D turn your head instead of moving.
 
-## Views
+## The view bar
 
-The buttons above the view switch between **Perspective**, **Top**, **Front** and **Side**. The flat views have no perspective, so they read like a plan or an elevation.
+![View buttons and analysis modes](img/03-viewbar.jpg)
 
-- **Through lens**: see the scene exactly as one projector sees it.
-- **From seat**: put the camera at a seat's eye height You can also right-click a seat and pick **View from seat**. Click anywhere in the view to go back to the view you were in before.
-- **Saved views**: type a name and **Save current view** to keep the camera and analysis mode. The report can lay these out.
-- **Scale**: stand a person, box or car beside the selected model to check its size.
-- **Grid** (G) and **Beams** (B) show or hide the floor grid and the light cones. The selected projector always shows its beam.
+The bar above the view holds the camera buttons on the left and the analysis modes on the right (see *Analysis modes*).
+
+- **3D** (Perspective): the normal 3D view. Pan, orbit and zoom freely.
+- **Top**, **Front**, **Side**: flat views without perspective, so they read like a plan or an elevation. On a laptop screen these are on the view cube instead.
+- **Lens** (Through lens): pick a projector to see the scene exactly as it sees it, with its image frame. What its image covers and what blocks it are plain to see. Press **3D** to go back.
+- **Grid** (G): the 1 m floor grid on or off.
+- **Beams** (B): the light cones of every projector on or off. The selected projector always shows its beam.
+- **Scale**: stand a **Person**, **Box** or **Car** beside the selected model, so a model drawn in the wrong units shows at a glance.
+- **Views** (Saved views): type a name and press **Save current view** to keep the camera position and the analysis mode. Pick a saved view to go back to it; the bin deletes it. The report can lay out the views you save.
+- **Seat** (From seat): put the camera at a seat's eye height, as that person in the audience sees the show. Click anywhere in the view to go back to where you were.
+
+![Looking through a projector's lens](img/03-lens-view.jpg)
 
 ## View cube
 
-The cube in the corner shows which way you are looking. Click a face to look from that side, **ISO** for an isometric view, **3D** to go back to where you were in perspective.
+![The view cube](img/03-viewcube.jpg)
 
-## Axes
+The cube in the top right corner of the view turns with the camera, so it always shows which way you are looking. Click a face (Front, Back, Left, Right, Top, Bottom) to look straight at it from that side. **ISO** gives an isometric view: 3D with parallel lines, handy for drawings. **3D** goes back to the perspective view where you were.
 
-Z is up everywhere in PJX Sim: in fields, handles, the report and the CSV. X is left / right and Y is front / back. Lengths are in metres unless you choose another unit in **Settings**.
+## Axes and units
+
+Z is up everywhere in PJX Sim: in the fields, the handle colours, the report and the CSV. X is left / right and Y is front / back. The move handles are coloured red for X, green for Y and blue for Z.
+
+Lengths are in metres unless you pick another unit in **Settings** (mm, cm, m or inches). Angles are in degrees. Lens shift is in percent of the image width (horizontal) or height (vertical). Pixel size is in millimetres.
+
+## Labels in the view
+
+- The selected projector shows its image **width** and **height**, its **throw ratio** and the **distance** from the lens to the image centre (+). Under the + it shows its own brightness there (lux, an estimate) and its pixel size in mm. These labels stay the same size on screen as you zoom.
+- Measurements show their length or your text.

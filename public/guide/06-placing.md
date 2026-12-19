@@ -2,39 +2,88 @@
 
 ## Selecting
 
-Click an item in the view or in the Scene list. Shift-click selects a range in the list; Ctrl/⌘-click adds or removes. **Esc** clears the selection. Right-click in the view for quick actions.
+- **Click** an item in the view or in the **Scene** list to select it. Its settings appear in the inspector and it is tinted blue in the view.
+- In the Scene list, **Shift-click** selects a range and **Ctrl/⌘-click** adds or removes one item.
+- **Esc** clears the selection.
+- Clicking a member of a **group** selects the whole group; a member of an **anchor** stays selectable on its own (see *Groups, copies, layers and options*).
+- Locked items can't be clicked in the view, only in the Scene list.
+
+## The Scene list
+
+The **Scene** tab of the left panel lists everything in the project: surfaces and models, projectors (with their lumens), seats, measurements, groups, anchors and arrays.
+
+- Type in **Filter by name** to find an item. The two menus under it show only one kind (**Everything**, surfaces, projectors…) or only one folder.
+- The **arrow** on a group or array opens or closes it. Drag a row onto a group, anchor or array to put it inside.
+- The **dot** on a row puts the item on a display layer. The **eye** switches the item on or off (H). A **lock** shows on a locked item; click it to unlock.
+- **Double-click** a row to frame the item in the view.
+
+## The action ring
+
+Right-click in the view (without dragging) to open the action ring at the cursor: round buttons for the most common actions on what is under the mouse.
+
+![The action ring](img/06-ring.jpg)
+
+| Button | What it does |
+|---|---|
+| **Lock / Unlock** | Lock the item so it can't be clicked in the view, or unlock it |
+| **Frame** | Zoom the view to it |
+| **Duplicate** | Copy it in place (Ctrl/⌘ D) |
+| **Delete** | Delete it |
+| **View from projector** / **View from seat** | Look through that projector, or from that seat |
+| **Aim point…** | Aim the selected projector at this spot |
+| **Add projector** | Add a projector aimed at this spot (on empty space or a surface) |
+| **More…** | The full menu: lock all, unlock all, aim lock and more |
+
+The **+** next to a projector in the view opens the same ring for it.
 
 ## Tools
 
-The tool bar under the view has the tools, each with a key:
+The tool bar under the view holds the tools, each with a key.
+
+![The tool bar under the view](img/06-toolbar.jpg)
 
 | Tool | Key | What it does |
 |---|---|---|
-| Move | M | Arrows move along one axis, squares in a plane. |
-| Rotate | R | Rings turn around one axis. |
-| Anchor point | P | Moves the point the item turns around. |
-| Select only | V | Clicks select without handles. |
-| Measure | T | Click two points to measure. |
+| **Move** | M | Arrows move along one axis, squares move in a plane. |
+| **Rotate** | R | Rings turn around one axis. |
+| **Anchor point** | P | Moves the point the item turns around, without moving the item. |
+| **Select only** | V | Clicks select without showing handles. |
+| **Measure** | T | Click two points to measure. |
 
 Clicking only selects; things move only with the handles, so nothing shifts by accident.
 
-**World** handles follow the world axes, **Object** handles follow the item's own axes.
+**World** handles follow the world axes; **Object** handles follow the item's own axes, which is easier for a turned projector.
 
 ## Exact values
 
-While dragging a handle, type a number and press Enter to move or turn by exactly that much. In the inspector, type values, use the arrow keys, or drag a field's label sideways (Shift steps by 10, Ctrl/⌘ by 0.1).
+- While dragging a handle, a label by the cursor shows the distance or angle. Type a number and press **Enter** to move or turn by exactly that much, in the direction you dragged (like SketchUp).
+- In the inspector, type a value and press Enter, use the arrow keys, or drag a field's label sideways. Hold Shift for steps of 10, Ctrl/⌘ for steps of 0.1.
+- **Position** and **Rotation** are in metres and degrees, Z up.
+
+## Anchor point
+
+Every item turns around its anchor point. Press **P** (or **Drag it** in the inspector) and drag the handles to move the point without moving the item, or type it under **Anchor point**. **To centre** puts it in the middle of the item; **Reset** puts it back. A projector's anchor point is its lens nodal point.
 
 ## Snap
 
-**Snap** (N) makes moves step by the snap distance and turns by the snap angle. Hold Shift to flip snapping for one drag. Set the default steps in **Settings**.
+**Snap** (N) makes moves step by the snap distance and turns step by the snap angle. Type the steps in the two fields next to it. Hold **Shift** to flip snapping for one drag. Set the steps new projects start with in **Settings**.
 
 ## Duplicate, copy and paste
 
-- Hold **Alt** as you start dragging a move or rotate handle: a copy stays where it was and you carry on moving or turning.
-- Ctrl/⌘ D duplicates; the **Duplicate 1 m along** buttons copy 1 m along an axis, and Ctrl/⌘ D repeats the last one.
-- Ctrl/⌘ C, X and V copy, cut and paste.
-- **H** switches the selection on or off. Items switched off give no light and are left out of stats and the report.
+- Hold **Alt (⌥)** as you start dragging a move or rotate handle: a copy stays where it was and you carry on moving or turning the original.
+- **Ctrl/⌘ D** duplicates in place. The **Duplicate 1 m along** buttons in the inspector (+X, −X, +Y, −Y, +Z, −Z) copy 1 m along an axis, and Ctrl/⌘ D repeats the last one: press it again and again to make a row.
+- **Ctrl/⌘ C**, **X** and **V** copy, cut and paste.
+- **H** switches the selection on or off. Items switched off give no light, cast no shadow and are left out of stats and the report.
+- **Delete** or **Backspace** deletes the selection. Undo brings it back.
 
 ## Measuring
 
-Press **T** and click two points. The measure snaps to corners, object edges and projected image edges (switch them in the tool bar), and can be locked to an axis. Measurements stay in the scene, can carry a text and a note, and appear in the report. An end clicked on a surface or model stays on it: move or resize that object and the dimension updates. Typing a Start or End point frees that end.
+Press **T** (or **Measure** in the tool bar) and click two points. The measurement stays in the scene and in the report.
+
+![A measurement on the wall](img/06-measure.jpg)
+
+- While measuring, the tool bar shows what the measure snaps to: **Corners**, **Object edges** and **Image edges** (the edges of projected images). The **second point** can be **Free** or locked to an axis.
+- An end clicked on a surface or model stays on it: move, turn or resize that object and the dimension follows (in the same undo step). Typing a Start or End point frees that end.
+- Select a measurement to change it in the inspector: **Start** and **End** points, a **Text** (empty shows the distance), a **Note** on a second line, the **Text size** and the **Dimension colour** (**Use default** goes back to the colour set in Settings). A selected measurement draws thicker.
+
+![A measurement in the inspector](img/06-measure-inspector.jpg)
