@@ -326,8 +326,15 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const r = rightDown;
     if (e.button !== 2 || !r) return;
     rightDown = null;
-    if (Math.hypot(e.clientX - r.x, e.clientY - r.y) <= 4) openRing(e);
+    if (Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4) return;
+    if (e.ctrlKey) setOrbitPoint(e); else openRing(e);
   });
+  // Ctrl + right click: the view turns about the clicked point from now on (a surface, else the floor); the camera stays put (Edgar)
+  function setOrbitPoint(e: PointerEvent) {
+    const pt = surfaceHit(e)?.hit.point ?? ray(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+    if (!pt || typeof vp.view.value === 'object') return;
+    vp.orbit.target.copy(pt); vp.camera.lookAt(pt); vp.orbit.update(); vp.invalidate();
+  }
   function openRing(e: PointerEvent) {
     const id = pickId(e, true); // locked items too, so they can be unlocked here
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }

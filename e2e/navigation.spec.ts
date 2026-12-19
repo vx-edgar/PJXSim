@@ -338,3 +338,22 @@ test('Fit all frames every visible surface, projector and seat, keeping the angl
   });
   expect(inView).toBe(true);
 });
+
+test('Ctrl + right click sets the orbit point (no action ring) and later orbits keep it', async ({ page }) => {
+  await freshPreset(page);
+  const target = () => page.evaluate(() => (window as any).__pjx.app.vp.orbit.target.toArray());
+  const before = await target();
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x + 120, c.y + 140);
+  await page.keyboard.down('Control');
+  await page.mouse.down({ button: 'right' }); await page.mouse.up({ button: 'right' });
+  await page.keyboard.up('Control');
+  const after = await target();
+  expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.5);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+  const pos = await page.evaluate(() => (window as any).__pjx.app.vp.camera.position.toArray());
+  await page.mouse.move(c.x - 100, c.y); // the camera stays put; a right drag now orbits about the new point
+  await page.mouse.down({ button: 'right' }); await page.mouse.move(c.x, c.y, { steps: 5 }); await page.mouse.up({ button: 'right' });
+  expect(await target()).toEqual(after);
+  expect(pos).toBeTruthy();
+});

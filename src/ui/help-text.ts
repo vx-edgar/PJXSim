@@ -318,5 +318,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits, wheel zooms. Right-click for actions. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits, wheel zooms. Right-click for actions; Ctrl + right-click sets the point the view orbits around. Alt/⌥-click a surface to aim the selected projector there.' },
 };

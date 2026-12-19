@@ -7,6 +7,7 @@
 | **Left drag** | Pan: slide the view. |
 | **Right drag** | Orbit around the point you look at. |
 | **Right click** (no drag) | Open the action ring (see *Moving, turning and measuring*). |
+| **Ctrl + right click** | Set the orbit point: from then on, right drag turns the view around the spot you clicked (a surface, or the floor). The camera stays where it is. Without it, the orbit point stays as it was. |
 | **Wheel** | Zoom towards the mouse. On a trackpad, pinch to zoom; a two-finger swipe pans. |
 | **Click** | Select an item. |
 | **Alt/⌥ click** on a surface | Aim the selected projector at that spot. |
