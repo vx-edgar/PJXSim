@@ -79,6 +79,23 @@ A projector turns around its lens nodal point, where the beam starts. Its offset
 
 **Look through lens** jumps to the view from this projector.
 
+## Fold mirror
+
+A fold mirror is a flat mirror plate in front of the lens that bounces the beam: for a projector lying on the floor or hanging flat under a low ceiling, or to win throw distance in a short room. Turn on **Mirror in front of the lens** in the **Fold mirror** group of the inspector.
+
+![A projector looking up into a fold mirror that sends the image to the wall](img/05-mirror.jpg)
+
+- **Distance**: lens to the middle of the plate, along the lens axis.
+- **Mirror tilt**: the plate's angle to the lens axis. 45° folds the beam 90°.
+- **Mirror turn**: turns the plate about the lens axis to choose which way the beam goes: 0° towards the projector's feet, 90° and −90° to its sides, 180° towards its top.
+- **Plate width** and **Plate height** in mm, and **Reflectivity** (a front-surface mirror reflects about 95%, a glass mirror about 85%).
+
+![The Fold mirror fields, with the warning shown when the plate is too small](img/05-mirror-fields.jpg)
+
+The plate is drawn light blue in front of the lens. It turns **red** when part of the beam runs past its edge: that light is lost, and the image on the surface is cut where the plate ends. **Fit plate to beam** sets the plate to just catch the whole beam, rounded up to 10 mm.
+
+Everything after the mirror follows the bounced beam: the beam lines, the image outline, shadows, all analysis modes, the throw distance (lens → mirror → surface), the report and the CSV. Brightness drops by the reflectivity (a planning estimate). The image comes off the mirror reversed, so set the projector to its rear or mirror mode on site.
+
 ## Test patterns
 
 Each projector can show a test pattern. Patterns show in **Coverage** mode, cut by shadows, exactly where the light lands.

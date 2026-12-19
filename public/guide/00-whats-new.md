@@ -2,6 +2,7 @@
 
 ## 19 December 2026
 
+- **Fold mirror:** a mirror plate in front of the lens bounces the beam (Fold mirror in the projector inspector). Set its distance, tilt, turn, size and reflectivity; the plate turns red when the beam runs past it, and **Fit plate to beam** sizes it for you. Light, shadows, analysis, report and CSV all follow the bounced beam. See Projectors and lenses › Fold mirror.
 - **Panasonic projector library, true to size.** 48 Panasonic projectors (large-venue 3-chip DLP, 1-chip DLP and 3LCD laser models) and 640 projector and lens pairs, with bodies and lenses drawn from Panasonic's own 3D files: chamfers, feet, frames and the real lens outline. Each lens shows how far it sticks out of the case, where its beam starts, its shift range on that projector, its notes and limits, and a link to the spec sheet; anything unpublished is marked not verified. Periscope lenses come in four beam directions; mirror lenses throw back over the body. See The projector library.
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.
 - **Library is a tab** of the left panel (Scene · Layers · Library), so it never covers the view. **Library** in the tool strip opens and closes it.

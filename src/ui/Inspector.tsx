@@ -18,7 +18,7 @@ import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance, FoldMirror } from '../model/types';
-import { DEFAULT_MIRROR, beamOnPlate, fitPlate } from '../model/fold';
+import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles } from '../actions';
@@ -341,8 +341,9 @@ function ProjectorFields({ p }: { p: Projector }) {
   };
   const turn = (patch: Partial<Projector>) => { const y = structuredClone(p); turnAboutPivot(y, (x) => Object.assign(x, patch)); set('Aim', { ...patch, position: y.position }); };
   const model = findModel(p.ref.modelId);
-  const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
-  const img = hit ? imageSizeAt(p, hit.distance) : null;
+  const f = folded(p), fdir = rayDirection(f, 0.5, 0.5), start = beamStart(f, fdir), h0 = vp.probe(start.from, fdir);
+  const hit = h0 && { ...h0, distance: h0.distance + start.k }; // a folded beam's throw runs lens → mirror → surface
+  const img = hit ? imageSizeAt(f, hit.distance) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
   return <>
     <Group title="Projector">
@@ -386,7 +387,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
-      {hit && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
+      {hit && !f.fold && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
         if (!(d > 0)) return;
         const dir = rayDirection(p, 0.5, 0.5);
         set('Distance to +', { position: hit.point.map((c, i) => c - dir[i] * d) as Vec3 });

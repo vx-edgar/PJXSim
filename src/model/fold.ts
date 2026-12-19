@@ -9,12 +9,12 @@ import { add, dot, scale, sub } from '../core/vec';
 
 export const DEFAULT_MIRROR: FoldMirror = { on: true, distance: 0.3, tilt: Math.PI / 4, turn: 0, width: 0.4, height: 0.3, reflect: 0.95 };
 
-// The plate: centre on the lens axis, facing the lens, then tilted about the projector's right axis and turned about its up axis.
+// The plate: centre on the lens axis, facing the lens, tilted about the projector's right axis, then turned about the lens axis.
 export function plateOf(p: Projector): Plate | null {
   const m = p.mirror;
   if (!m?.on) return null;
   const b = basis(p), V = (v: Vec3) => new Vector3(...v);
-  const q = new Quaternion().setFromAxisAngle(V(b.up), m.turn).multiply(new Quaternion().setFromAxisAngle(V(b.right), m.tilt));
+  const q = new Quaternion().setFromAxisAngle(V(b.forward), m.turn).multiply(new Quaternion().setFromAxisAngle(V(b.right), m.tilt));
   const r = (v: Vec3, k: number) => V(v).applyQuaternion(q).multiplyScalar(k).toArray() as Vec3;
   return { c: add(p.position, scale(b.forward, m.distance)), n: r(b.forward, -1), u: r(b.right, m.width / 2), v: r(b.up, m.height / 2) };
 }
@@ -66,4 +66,10 @@ export function folded(p: Projector): Projector {
   const d = dot(sub(p.position, pl.c), pl.n);
   return { ...p, position: sub(p.position, scale(n.toArray() as Vec3, 2 * d / n.length())), tilt: e.x, pan: e.y, roll: e.z, shiftH: -p.shiftH,
     lumens: p.lumens * (p.mirror!.reflect ?? 1), fold: pl };
+}
+
+// Where a ray of a (folded) projector's light starts: at the mirror for a folded one, k = lens → mirror along dir.
+export function beamStart(f: Projector, dir: Vec3) {
+  const k = f.fold ? dot(sub(f.fold.c, f.position), f.fold.n) / dot(dir, f.fold.n) : 0;
+  return { from: add(f.position, scale(dir, k)), k };
 }
