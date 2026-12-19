@@ -1,9 +1,11 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
-import { allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { loadLibrary, allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
 import { parseSpecCsv } from '../src/library/csv';
 import { createProjector, applyModel, clampToLens } from '../src/model/projector';
 import type { ProjectorModel } from '../src/library/types';
+
+await loadLibrary();
 
 const zoom: ProjectorModel = { id: 'x-1', brand: 'Acme', model: 'A1', lumens: 9000, resX: 1920, resY: 1200, source: 'https://example.com',
   lenses: [{ id: 'l1', name: 'Std', throwMin: 1.3, throwMax: 1.7, shiftHMin: -10, shiftHMax: 10, shiftVMin: -50, shiftVMax: 50 },
@@ -96,6 +98,21 @@ test('suggests lenses that reach a custom throw and shift, same projector first'
 test('spec CSV reads corner cuts, and the RQ50K ET-D3QW200 shift is one-sided', () => {
   const { models } = parseSpecCsv('brand,model,lumens,resolution,lens,throw,shiftvmin,shiftvmax,shifthmin,shifthmax,shiftcuth,shiftcutv\nAcme,X1,10000,1920x1200,L1,1.5-2,-60,60,-29,29,10,20');
   expect(models[0].lenses[0]).toMatchObject({ shiftCutH: 10, shiftCutV: 20 });
-  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200')!;
+  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200 · beam up')!;
   expect([qw.shiftVMin, qw.shiftVMax, qw.shiftHMin, qw.shiftHMax]).toEqual([-8, 50, 0, 17]);
+});
+
+test('Panasonic library: each lens sits where the sheet says (3D protrusion within 7 mm of the printed L1) and its 3D shape exists', async () => {
+  const fs = await import('fs');
+  const meshes = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  let compared = 0;
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    expect(m.source).toMatch(/^https:\/\//);
+    if (m.body?.mesh) expect(meshes[m.body.mesh], m.model).toBeTruthy();
+    for (const l of m.lenses) {
+      if (l.shape?.mesh) expect(meshes[l.shape.mesh], `${m.model} ${l.name}`).toBeTruthy();
+      if (l.fit && l.info?.l1 != null) { compared++; expect(Math.abs(l.fit.protrusion - l.info.l1), `${m.model} ${l.name}`).toBeLessThanOrEqual(0.007); }
+    }
+  }
+  expect(compared).toBeGreaterThan(400);
 });

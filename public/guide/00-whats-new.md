@@ -2,6 +2,7 @@
 
 ## 19 December 2026
 
+- **Panasonic projector library, true to size.** 48 Panasonic projectors (large-venue 3-chip DLP, 1-chip DLP and 3LCD laser models) and 640 projector and lens pairs, with bodies and lenses drawn from Panasonic's own 3D files: chamfers, feet, frames and the real lens outline. Each lens shows how far it sticks out of the case, where its beam starts, its shift range on that projector, its notes and limits, and a link to the spec sheet; anything unpublished is marked not verified. Periscope lenses come in four beam directions; mirror lenses throw back over the body. See The projector library.
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.
 - **Library is a tab** of the left panel (Scene · Layers · Library), so it never covers the view. **Library** in the tool strip opens and closes it.
 - Tooltips never sit on their own button.

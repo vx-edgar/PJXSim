@@ -116,6 +116,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Brand: { tip: 'Filter by brand' },
   'library.model': { name: 'Projector model', tip: 'Add with its first lens', desc: 'Adds this projector in front of the view with its default lens. Click a lens below to add it with that lens.' },
   'library.lens': { name: 'Lens', tip: 'Add the projector with this lens', desc: 'The numbers are the throw ratio range: distance ÷ image width.' },
+  'library.lensFacts': { name: 'Specs and limits', tip: 'What the maker publishes about this lens on this projector', desc: 'Type, optics, zoom and focus, the lens shift this projector allows with it, how far the lens sticks out of the case, where the beam starts (worked out from the maker\'s throw-distance formula), size, weight and limits, with a link to the spec sheet. Anything the sheets don\'t state is marked as not verified.' },
   'library.surface': { name: 'Surface', tip: 'Add this surface in front of the view' },
   'library.set': { name: 'Surface set', tip: 'Add this ready-made set' },
   'library.edit': { name: 'Edit', tip: 'Edit this model' },

@@ -80,7 +80,8 @@ export function Wizard() {
               <select class="field" value={arr} onChange={(e) => setArrangement(e.currentTarget.value as 'row' | 'ring')}><option value="row">In a row</option><option value="ring">In a ring</option></select></label>}
           </div>
           <p class="muted small">Placement puts each projector at the distance its lens needs, at mid zoom, aimed at the surface. Fine-tune afterwards.</p>
-          {placed?.warnings.map((w) => <p key={w} class="warn">{w}</p>)}
+          {/* an empty warning line keeps its place, so Create project doesn't move away when a typed size adds a warning on blur */}
+          {placed?.warnings.length ? placed.warnings.map((w) => <p key={w} class="warn">{w}</p>) : <p class="warn" aria-hidden="true" style={{ visibility: 'hidden' }}>&nbsp;</p>}
         </>}
         <div class="dialog-foot">
           <button class="btn ghost" onClick={() => { overlay.value = 'start'; }}>Back</button>

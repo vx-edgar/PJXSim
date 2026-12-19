@@ -25,11 +25,14 @@ export interface BodyShape {
   mountX: number; mountY: number; // lens axis at the case front: sideways from the case centre (+ right, seen from behind), height above the case bottom
   frontCuts?: number[]; sideCuts?: number[]; topCuts?: number[]; round?: boolean; // corner chamfers [top-left, top-right, bottom-right, bottom-left]
   front?: Outline; side?: Outline; top?: Outline; // outlines traced from a drawing win over the cuts
+  mesh?: string; // library mesh made from the maker's 3D CAD (src/library/meshes.ts): wins over outlines and cuts
 }
 export interface LensShape {
   barrel: [number, number][]; // [diameter, length] steps from the front of the lens backwards
   block?: [number, number, number]; // square rear block: width, height, length
   head?: { kind: 'periscope' | 'mirror'; size: [number, number, number] }; // bent heads: width, height, depth at the lens front
+  mesh?: string; // library mesh from the maker's 3D CAD, origin on the lens axis at the lens front, lens towards -Z
+  meshRoll?: number; // degrees about the lens axis (a periscope head turned to another side)
 }
 // How a lens sits on a body (per body + lens pair).
 export interface LensFit {

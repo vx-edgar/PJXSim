@@ -3,7 +3,7 @@
 ## Adding projectors
 
 - **Projector** in the tool strip adds a generic projector aimed at the view.
-- The **Library** (a tab of the left panel, or **Library** in the tool strip) has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its first lens, or a lens to add it with that lens.
+- The **Library** (a tab of the left panel, or **Library** in the tool strip) has real models from manufacturers' public data sheets, Panasonic first. Click a model to add it with its standard lens, or a lens to add it with that lens (see The projector library).
 - **My projectors** in the library holds your own models; add them by hand or import a CSV of specs.
 
 ## From a projector table
