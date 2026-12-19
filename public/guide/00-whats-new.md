@@ -11,6 +11,7 @@
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
 - **Spread for Line and Circle arrays:** a popup asks From the original or Centre spread. Centre spread balances the copies on the original: an odd count keeps it in the middle, an even count moves it half a step to #2 of 4.
 - **Effectors turn on every axis:** Circle and Symmetry have a Rotation (X, Y, Z) for the ring axis or mirror plane.
+- **Smooth light edge on curved surfaces:** where a sphere, dome or column turns away from a lens, the light now fades out smoothly in every analysis mode instead of a stepped edge.
 - **Sphere surface:** a full ball, seen from outside, in Surface and the Library's Surfaces tab.
 - **Ctrl + right click sets the orbit point:** right drag then turns the view around that spot.
 - **3D and ISO share the angle:** switching between them keeps the same angle and size; only the perspective changes.

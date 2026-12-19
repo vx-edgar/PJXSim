@@ -16,7 +16,7 @@ export function Readout() {
   const h = hover.value;
   if (!h || contextMenu.value || transformLive.value) return null;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
-  const rows = app.actions.activeProjectors().map((x) => {
+  const rows = app.actions.litProjectors().map((x) => {
     const lux = luxAt(x, h.point, h.normal, s.efficiency);
     return lux > 0 ? { x, lux, pix: pixelSizeAt(x, h.point, h.normal) } : null;
   }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; pix: number | null }[];
@@ -28,7 +28,7 @@ export function Readout() {
           <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
       ))}
       {rows.length > 1 && <div class="readout-row total">Together<span>{(rows.reduce((a, r) => a + r.lux, 0) / (nits ? Math.PI : 1)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
-      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.activeProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
+      {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.litProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
       <div class="est">Brightness is an estimate</div>
     </div>
   );
