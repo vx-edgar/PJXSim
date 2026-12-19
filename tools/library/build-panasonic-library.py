@@ -25,6 +25,28 @@ def series(model):
         if m.startswith(pre): return s
     return None  # no 3D data published (PT-RZ990 series): a box of the sheet's size
 
+# Recommended space around the body, from the "Notes on projector placement" drawing in each spec file (page given in
+# `source`). Metres from the body faces; left / right as seen from behind; the lens side (front) is not given.
+# Sheet figures: (left, right, back, top) in mm, read from the drawings: the front view's left wall is the projector's right.
+CLEAR = [(('RQ50K', 'RQ35K', 'RZ34K', 'RZ990', 'RZ890', 'RZ790', 'RZ690', 'FRQ', 'FRZ'), (500, 500, 500, 100)),
+         (('RQ45K', 'RZ44K'), (500, 200, 800, 100)),
+         (('HTQ20', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K'), (300, 200, 500, 100)),
+         (('MZ',), (300, 300, 600, 100)), (('REQ', 'REZ'), (300, 300, 500, 100)), (('RQ7', 'RQ6', 'RZ7L', 'RZ6L'), (300, 300, 400, 100))]
+CLEAR_PAGE = {'175188': 21, '175191': 21, '180746': 24, '180747': 24, '181381': 33, '191515': 13, '197266': 16, '197267': 16, '197268': 16, '197269': 16,
+              '198042': 8, '198043': 8, '198044': 8, '202133': 8, '205483': 8, '207323': 24, '207343': 19, '207345': 19, '207346': 19, '207347': 19,
+              '207780': 24, '207784': 24, '207785': 24, '210772': 26, '210773': 26, '210775': 26, '210777': 26, '210778': 26, '210779': 26, '212377': 24,
+              '213172': 26, '213176': 26, '214122': 23, '214123': 23, '214124': 23, '214125': 23}
+def clearance(b):
+    m = b['model'].replace('PT-', ''); page = CLEAR_PAGE.get(b['specFileId'])
+    fig = next((f for pres, f in CLEAR if m.startswith(pres)), None)
+    if not fig or not page: return None
+    l, r, k, t = fig
+    walls = fig != (500, 500, 500, 100)  # these sheets also draw side and back walls no more than 100 mm above the projector
+    return {'left': l / 1000, 'right': r / 1000, 'back': k / 1000, 'top': t / 1000, 'source': f"{sheet_url(b['specFileId'])}#page={page}",
+            'note': 'For air intake and exhaust (spec file, "Notes on projector placement and operation"). Top: space to anything above, or between stacked projectors.'
+                    + (' In a recess the side and back walls should be no more than 100 mm higher than the projector.' if walls else ''),
+            'unverified': ['Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector\'s right).']}
+
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')
 def r3(v): return None if v is None else round(v, 4)
 ANGLE = {'right': 0, 'up': 90, 'left': 180, 'down': -90}  # seen from behind the projector
@@ -190,7 +212,7 @@ for b in BODIES:
     first = next((l for l in plain if l['throwMin'] < l['throwMax'] and l['throwMin'] <= 2 <= l['throwMax']), plain[0])
     lenses.remove(first); lenses.insert(0, first)
     models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'],
-                   'lenses': lenses, 'source': sheet_url(b['specFileId']), 'body': body,
+                   'lenses': lenses, 'source': sheet_url(b['specFileId']), 'body': body, **({'clearance': c} if (c := clearance(b)) else {}),
                    'info': {'weightKg': b.get('weightKg'), 'size': size_txt, 'note': b.get('chip'), 'geometry': geometry, **({'geometrySource': geo_src} if geo_src else {}), 'unverified': (b.get('unverified') or [])[:3]}})
 
 models.sort(key=lambda m: m['model'] != 'PT-RQ50K')  # the flagship first: the preset wizard's default projector
