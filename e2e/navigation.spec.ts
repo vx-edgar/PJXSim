@@ -300,3 +300,19 @@ test('zoom buttons by the view cube: − / + zoom, extents fits everything, fram
   await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
   await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
 });
+
+test('3D and ISO each keep their own last view; orbit momentum never carries over', async ({ page }) => {
+  await freshPreset(page);
+  const r = await page.evaluate(() => {
+    const vp = (window as any).__pjx.app.vp, o = vp.orbit as any, pos = () => vp.camera.position.toArray().map((x: number) => +x.toFixed(3));
+    vp.setView('persp'); vp.camera.position.set(-7, 10, 6); vp.camera.lookAt(vp.orbit.target); const a = pos();
+    o._sphericalDelta.theta = 0.8; // still spinning when ISO is pressed
+    vp.setView('iso'); vp.camera.position.set(2, 84, -57); vp.camera.lookAt(vp.orbit.target); const b = pos();
+    o._sphericalDelta.theta = -0.8;
+    vp.setView('persp'); vp.orbit.update(); const a2 = pos();
+    vp.setView('iso'); vp.orbit.update(); const b2 = pos();
+    return { a, b, a2, b2 };
+  });
+  expect(r.a2).toEqual(r.a);
+  expect(r.b2).toEqual(r.b);
+});

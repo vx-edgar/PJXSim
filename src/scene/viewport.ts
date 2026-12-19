@@ -97,8 +97,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // Seat view: which way the eye looks (null = at the scene centre); W A S D turn it.
   let seatDir: THREE.Vector3 | null = null;
   let beforeSeat: ViewKind = 'persp'; // a click in a seat view goes back here
+  // ISO keeps its own last view too, so 3D and ISO never pick up each other's (Edgar)
+  let lastIso: { pos: THREE.Vector3; target: THREE.Vector3; up: THREE.Vector3; zoom: number } | null = null;
   function setView(v: ViewKind) {
     const was = view.value;
+    const o = orbit as any; o._sphericalDelta.set(0, 0, 0); o._panOffset.set(0, 0, 0); o._scale = 1; // drop damping momentum: it would carry into the next camera
+    if (was === 'iso' && v !== 'iso') lastIso = { pos: ortho.position.clone(), target: orbit.target.clone(), up: ortho.up.clone(), zoom: ortho.zoom };
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) beforeSeat = was;
     if (was === 'persp' && v !== 'persp') lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) seatDir = null;
@@ -118,6 +122,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       orbit.target.copy(c);
       ortho.lookAt(c);
       ortho.zoom = 20 / (size * (v === 'iso' ? 0.9 : 0.6));
+      if (v === 'iso' && was !== 'iso' && lastIso) { ortho.position.copy(lastIso.pos); orbit.target.copy(lastIso.target); ortho.up.copy(lastIso.up); ortho.zoom = lastIso.zoom; ortho.lookAt(orbit.target); }
     } else { camera = fixed; orbit.enabled = false; }
     resize();
   }

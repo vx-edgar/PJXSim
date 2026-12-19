@@ -68,7 +68,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Front view': { tip: 'Look from the front' }, 'Back view': { tip: 'Look from the back' },
   'Right view': { tip: 'Look from the right' }, 'Left view': { tip: 'Look from the left' },
   'Top view': { tip: 'Look from above' }, 'Bottom view': { tip: 'Look from below' },
-  ISO: { name: 'Isometric', tip: 'Isometric view, no perspective', desc: 'A 3D view with parallel lines, handy for drawings.' },
+  ISO: { name: 'Isometric', tip: 'Isometric view, no perspective', desc: 'A 3D view with parallel lines, handy for drawings. It comes back where you left it; 3D keeps its own view.' },
   '3D': { name: 'Back to 3D', tip: 'Back to the perspective view' },
   'Zoom in': { tip: 'Zoom in (or scroll the wheel)', desc: 'Moves the camera closer to the point you look at. The mouse wheel zooms too, towards the mouse.' },
   'Zoom out': { tip: 'Zoom out (or scroll the wheel)', desc: 'Moves the camera away from the point you look at.' },
