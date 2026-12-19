@@ -45,10 +45,10 @@ async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: st
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
+  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend);
   const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
     ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
     : { min: 0, avg: 0, max: 0 };
@@ -76,7 +76,7 @@ export function StatsPanel() {
       <div class="meters">
         <Meter label="Lit" pct={s.coveredPct} />
         <Meter label="Blend" pct={s.blendPct} help="stats.blend" />
-        {s.blendPct > 0 && <p class="muted small" data-help="stats.blend">Lit by two or more projectors, so brighter there unless blended.</p>}
+        {s.blendPct > 0 && <p class="muted small" data-help="stats.blend">{p.settings.blend ? 'Lit by two or more projectors; Blend is on, so the overlap is as bright as the rest.' : 'Lit by two or more projectors, so brighter there. Turn on Blend to see it blended.'}</p>}
         <Meter label="In shadow" pct={s.shadowPct} tone="bad" />
       </div>
       <table class="mma">

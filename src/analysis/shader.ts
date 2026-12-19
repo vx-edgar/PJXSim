@@ -53,6 +53,7 @@ uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
 uniform int uHasContent;
+uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
 in vec3 vNormal;
@@ -85,6 +86,7 @@ void main() {
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
   float cover = 0.0;
+  float wSum = 0.0, luxW = 0.0; // blend: each image fades out towards its edges, weights shared where images overlap
 
   for (int i = 0; i < uCount; i++) {
     // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
@@ -109,6 +111,8 @@ void main() {
     // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
     float fade = smoothstep(0.06, 0.3, dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
+    float w = max(1e-6, min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y)));
+    wSum += w; // a shadowed image still has its blend ramp: the shadow shows as a dip
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
@@ -125,10 +129,12 @@ void main() {
     else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
-    lux += a.w * uEfficiency / area * cosT / cosA;
+    float l = a.w * uEfficiency / area * cosT / cosA;
+    lux += l; luxW += w * l;
     pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
   }
 
+  if (uBlend == 1 && wSum > 0.0) lux = luxW / wSum;
   vec3 col = base;
   float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
   if (uMode == 0) {
@@ -167,7 +173,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
-      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
+      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uContent: { value: null }, uHasContent: { value: 0 },
     },
   });
@@ -193,6 +199,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
   u.uSteps.value = s.steps ?? 8;
+  u.uBlend.value = s.blend ? 1 : 0;
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;
   u.uHasEye.value = eye ? 1 : 0;

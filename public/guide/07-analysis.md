@@ -34,6 +34,16 @@ A heatmap of light on the surface in **lux**, summed over overlapping projectors
 
 ![Brightness (estimate)](img/07-brightness.jpg)
 
+## Blend
+
+Where two images overlap, their light adds up: before blending, the overlap is a bright band (a hotspot), about twice as bright with two projectors. **Blend** in the bottom tool bar simulates an edge blend, the fade that the projectors or the media server apply on site: each image fades out towards its edges and the overlapping images share the light, so the overlap is as bright as the rest.
+
+![Brightness with Blend off: the overlap is a bright band](img/07-blend-off.jpg)
+
+![The same wall with Blend on: even brightness](img/07-blend-on.jpg)
+
+Blend changes **Brightness**, the hover readout (each projector's share and the total) and the surface stats. Coverage still hatches the blend zones and Overlap still counts the projectors. A shadow inside a blend shows as a dip, as it would on site, because the other image is already faded there. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
+
 ## Sharpness
 
 Compares the pixel size with what the eye can resolve from a seat: **green** means the pixels are too small to see, **amber** just visible, **red** visible pixels. (The limit is one arc-minute of the viewer's sight for green and two for amber.) Add a seat with **Seat** in the tool strip and tick **Use this seat for the sharpness view** in its inspector. With no seat, it judges from where you are looking now. Only lit areas are coloured.

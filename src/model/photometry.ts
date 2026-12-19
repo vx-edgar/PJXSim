@@ -47,3 +47,10 @@ export function acuityAt(p: Projector, point: Vec3, normal: Vec3, eye: Vec3): nu
   const mm = pixelSizeAt(p, point, normal);
   return mm === null ? null : (mm / 1000 / length(sub(eye, point))) * ARCMIN_PER_RAD;
 }
+
+// Simulated edge blend (Settings.blend): each image fades out towards its edges and overlapping images share the
+// light by these weights, so the total equals a single image (no hotspot). Same ramp as the analysis shader.
+export function blendWeight(p: Projector, point: Vec3): number {
+  const h = projectPoint(p, point, basis(p), frustumAtUnit(p));
+  return h ? Math.max(1e-6, Math.min(h.u, 1 - h.u, h.v, 1 - h.v)) : 0;
+}

@@ -54,7 +54,7 @@ Clicking only selects; things move only with the handles, so nothing shifts by a
 
 **World** handles follow the world axes; **Object** handles follow the item's own axes, which is easier for a turned projector.
 
-**Clearance** checks the free space round every projector against its spec sheet (see *Projectors and lenses › Clearance check*).
+**Blend** simulates edge blending in Brightness (see *Analysis modes › Blend*). **Clearance** checks the free space round every projector against its spec sheet (see *Projectors and lenses › Clearance check*).
 
 ## Exact values
 
