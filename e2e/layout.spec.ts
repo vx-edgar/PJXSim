@@ -70,8 +70,20 @@ test.describe('laptop layout (1366 × 700)', () => {
     }
   });
 
-  test('bottom tool bar is one row', async ({ page }) => {
+  test('bottom tool bar is one row and nothing in it is cut off', async ({ page }) => {
     await freshPreset(page);
-    expect((await page.locator('.toolbar').boundingBox())!.height).toBeLessThanOrEqual(44);
+    const bar = page.locator('.toolbar');
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(44);
+    expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
+
+  for (const width of [1280, 1100]) {
+    test(`smaller window (${width}): no bar hides a control`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      await freshPreset(page);
+      for (const sel of ['.actionbar', '.viewbar', '.toolbar']) {
+        expect(await page.locator(sel).evaluate((el) => el.scrollWidth <= el.clientWidth), sel).toBe(true);
+      }
+    });
+  }
 });

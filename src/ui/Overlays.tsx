@@ -107,8 +107,8 @@ export function ToolBar() {
   return (
     <div class="toolbar">
       <div class="seg" role="radiogroup" aria-label="Tool">
-        {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
-          onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} />{n}<kbd>{key}</kbd></button>)}
+        {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
+          onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /><span class="tname">{n}</span><kbd>{key}</kbd></button>)}
       </div>
       <div class="seg" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}

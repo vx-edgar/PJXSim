@@ -370,6 +370,11 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
   .viewbar { overflow-x: auto; }
   .viewbar .long, .viewbar .view-top, .viewbar .view-front, .viewbar .view-side { display: none; } /* Top / Front / Side: the view cube has them */
 }
+/* narrower still: tools as icons (names in the tooltips), and bars wrap rather than hide anything */
+@media (max-width: 1320px) { .act > span { display: none; } }
+.centre { container-type: inline-size; }
+@container (max-width: 860px) { .toolbar .tname { display: none; } }
+@container (max-width: 780px) { .viewbar, .viewbar .seg, .toolbar { flex-wrap: wrap; } }
 @media (min-width: 1700px) { .viewbar .short { display: none; } }
 
 /* action ring: round buttons around the cursor */
