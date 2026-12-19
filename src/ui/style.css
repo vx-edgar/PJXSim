@@ -444,3 +444,7 @@ body.home-window { overflow: hidden; }
 .clearance-panel li button.link { background: none; border: 0; color: inherit; text-align: left; padding: 3px 0; cursor: pointer; font: inherit; }
 .clearance-panel li button.link:hover { text-decoration: underline; }
 .toolbar button .badge { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff3030; color: #fff; font-size: 11px; }
+/* ---------- Claude connector status */
+.claude-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
+.claude-dot.connected { background: #6fcf97; } .claude-dot.bad-key, .claude-dot.no-key { background: var(--warn); }
+.claude-pill { display: inline-flex; align-items: center; gap: 6px; }

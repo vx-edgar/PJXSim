@@ -5,6 +5,16 @@ import { Group } from './fields';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { signal } from '@preact/signals';
 import { isDesktop } from '../actions';
+import { connectorOn, connectorState, connectorKey, connectorLast, parseKey } from '../connector/bridge';
+import { openGuideAt } from './Guide';
+
+export const CONNECTOR_TEXT = {
+  off: 'Off: Claude cannot see or change anything in PJX Sim.',
+  'no-key': isDesktop ? 'No connector key yet: install the PJX Sim connector in Claude, then start Claude once.' : 'Paste the connector key below.',
+  waiting: 'Waiting for Claude: start Claude Desktop (or Claude Code) with the PJX Sim connector.',
+  connected: 'Connected: Claude can use PJX Sim. Every change it makes is an undo step labelled “Claude: …”.',
+  'bad-key': 'Claude is running but the key does not match: paste the key from connector.json again.',
+} as const;
 
 // Settings → Update (desktop only): signed builds from the public PJXSim-releases repo, installed and relaunched.
 export const updateState = signal(''), version = signal('');
@@ -67,6 +77,15 @@ export function DefaultsPage() {
         {isDesktop && <Group title="Update">
           <p class="small"><button class="btn small" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}>Update</button> <span class="muted">{updateState.value || `Version ${version.value}. Gets the latest build, then restarts.`}</span></p>
         </Group>}
+        <Group title="Claude connector">
+          <label class="check"><input type="checkbox" checked={connectorOn.value} onChange={(e) => { connectorOn.value = e.currentTarget.checked; }} /> Let Claude use PJX Sim</label>
+          <p class="small" role="status"><span class={`claude-dot ${connectorState.value}`} /> {CONNECTOR_TEXT[connectorState.value]}{connectorState.value === 'connected' && connectorLast.value ? ` Last: ${connectorLast.value}.` : ''}</p>
+          <label class="f"><span>Connector key {isDesktop && <i>(read by itself; paste only to override)</i>}</span>
+            <input class="field" type="password" autocomplete="off" aria-label="Connector key" placeholder="From .pjxsim/connector.json in your home folder" value={connectorKey.value}
+              onChange={(e) => { const v = e.currentTarget.value.trim(); connectorKey.value = !v || parseKey(v) ? v : connectorKey.value; }} /></label>
+          {connectorKey.value && !parseKey(connectorKey.value) && <p class="warn small">That is not a connector key.</p>}
+          <p class="small muted">Only this computer can connect (127.0.0.1), and only with the key. <button class="btn small ghost" onClick={() => openGuideAt('14-claude-connector.md')}>How to set up</button></p>
+        </Group>
         <Group title="Snapping">
           <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>
           <div class="xyz">

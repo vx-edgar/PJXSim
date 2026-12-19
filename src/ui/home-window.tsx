@@ -7,6 +7,7 @@ import { StartScreen, runPick, type HomePick } from './StartScreen';
 import { Guide } from './Guide';
 
 const LABEL = 'home';
+let picked = false;
 
 // In the main window: open Home whenever the app asks for it (start-up, the Home button, Back from the wizard).
 export async function startHomeWindow() {
@@ -14,7 +15,6 @@ export async function startHomeWindow() {
     import('@tauri-apps/api/webviewWindow'), import('@tauri-apps/api/window'), import('@tauri-apps/api/event'),
   ]);
   const main = getCurrentWindow();
-  let picked = false;
   await listen<HomePick>('home:pick', async ({ payload }) => {
     picked = true;
     await main.show(); await main.setFocus();
@@ -37,6 +37,17 @@ export async function startHomeWindow() {
       home.once('tauri://destroyed', () => { if (!visible && !picked) void main.close(); }); // closed at start-up without a pick: quit
     });
   });
+}
+
+// Claude (the connector) started working while Home is up: show the main window and close Home, as a pick does.
+export async function showMainWindow() {
+  const [{ WebviewWindow }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/webviewWindow'), import('@tauri-apps/api/window')]);
+  const main = getCurrentWindow();
+  if (await main.isVisible()) return;
+  picked = true;
+  await main.show(); await main.setFocus();
+  await (await WebviewWindow.getByLabel(LABEL))?.close();
+  await new Promise((r) => setTimeout(r, 300)); // let the 3D view take its size
 }
 
 // In the Home window itself (index.html#home): just Home and the guide; a pick goes to the main window.

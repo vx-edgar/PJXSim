@@ -15,6 +15,8 @@ let loaded: Promise<Chapter[]> | null = null;
 const load = () => loaded ??= fetch('guide/index.json').then((r) => r.json()).then((list: { file: string; title: string }[]) =>
   Promise.all(list.map((c) => fetch(`guide/${c.file}`).then((r) => r.text()).then((text) => ({ ...c, text })))))
   .catch((e) => { loaded = null; throw e; });
+// Open the chapter in this file (chapter numbers move when chapters are added).
+export const openGuideAt = (file: string) => load().then((list) => openGuide(Math.max(0, list.findIndex((c) => c.file === file))), () => openGuide());
 
 export function Guide() {
   const [chapters, setChapters] = useState<Chapter[] | null>(null);

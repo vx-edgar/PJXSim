@@ -3,6 +3,8 @@ import { applyAimLocks } from './model/scene';
 import { render } from 'preact';
 import * as THREE from 'three';
 import { loadSprinkles } from './sprinkles/host';
+import { startConnector, connectorOn, connectorKey, connectorState } from './connector/bridge';
+import { HANDLERS } from './connector/handlers';
 import { effect } from '@preact/signals';
 import './ui/style.css';
 import { createStore } from './store/store';
@@ -49,9 +51,10 @@ async function boot() {
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel };
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel, connector: { HANDLERS, connectorOn, connectorKey, connectorState } };
   installHelp();
   render(<App viewportHost={host} />, document.getElementById('app')!);
+  startConnector(); // Settings → Claude connector (off by default)
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }
 boot();
