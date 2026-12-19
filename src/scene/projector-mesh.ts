@@ -89,5 +89,5 @@ export function shadedMaterial(color: THREE.ColorRepresentation) {
     x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
     matcap = new THREE.CanvasTexture(c); matcap.colorSpace = THREE.SRGBColorSpace;
   }
-  return new THREE.MeshMatcapMaterial({ color, matcap });
+  return new THREE.MeshMatcapMaterial({ color, matcap, side: THREE.DoubleSide }); // a face the simplifier turned over would otherwise show as a hole
 }

@@ -127,6 +127,7 @@ test('Panasonic 3D shapes have no holes (every edge is shared by two or more tri
     const spot = (i: number) => `${q[i * 3]},${q[i * 3 + 1]},${q[i * 3 + 2]}`;
     for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) {
       const a = spot(I[t + j]), c = spot(I[t + (j + 1) % 3]), k = a < c ? a + '|' + c : c + '|' + a;
+      if (a === c) continue; // a sliver the packing collapsed: no area, no hole
       uses.set(k, (uses.get(k) ?? 0) + 1);
     }
     let open = 0; for (const n of uses.values()) if (n === 1) open++;
