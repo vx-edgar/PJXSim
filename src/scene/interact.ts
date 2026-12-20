@@ -329,6 +329,30 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4) return;
     if (e.ctrlKey) setOrbitPoint(e); else openRing(e);
   });
+  // Right drag turns the view about whatever is under the cursor when the drag starts (a surface, else the floor),
+  // without moving the camera first (Edgar). OrbitControls only orbits its target, so the turn is done here.
+  let pivot: { p: THREE.Vector3; x: number; y: number } | null = null;
+  dom.addEventListener('pointerdown', (e) => {
+    if (e.button !== 2 || !vp.orbit.enabled || !vp.orbit.enableRotate) return;
+    const p = surfaceHit(e)?.hit.point ?? ray(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3()) ?? vp.orbit.target.clone();
+    pivot = { p: p.clone(), x: e.clientX, y: e.clientY };
+    dom.setPointerCapture(e.pointerId);
+  });
+  dom.addEventListener('pointermove', (e) => {
+    if (!pivot || !(e.buttons & 2)) return;
+    const cam = vp.camera, P = pivot.p, k = 0.006;
+    const yaw = -(e.clientX - pivot.x) * k, right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+    let pitch = (e.clientY - pivot.y) * k; // drag down: the camera rises over the scene, as before
+    const fwd = cam.getWorldDirection(new THREE.Vector3()), polar = Math.acos(THREE.MathUtils.clamp(-fwd.y, -1, 1)); // 0 = looking straight down
+    pitch = THREE.MathUtils.clamp(pitch, polar - Math.PI + 0.02, polar - 0.02); // never over the top
+    pivot.x = e.clientX; pivot.y = e.clientY;
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw).multiply(new THREE.Quaternion().setFromAxisAngle(right, -pitch));
+    const turn = (v: THREE.Vector3) => v.sub(P).applyQuaternion(q).add(P);
+    turn(cam.position); turn(vp.orbit.target); cam.quaternion.premultiply(q);
+    vp.orbit.update(); vp.invalidate();
+  });
+  dom.addEventListener('pointerup', (e) => { if (e.button === 2) pivot = null; });
+
   // Ctrl + right click: the view turns about the clicked point from now on (a surface, else the floor); the camera stays put (Edgar)
   function setOrbitPoint(e: PointerEvent) {
     const pt = surfaceHit(e)?.hit.point ?? ray(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());

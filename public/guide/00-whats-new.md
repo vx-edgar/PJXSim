@@ -2,6 +2,8 @@
 
 ## 20 December 2026
 
+- **Orbit around the cursor:** a right drag now turns the view around whatever is under the cursor when you start it, so the spot you look at stays put.
+- **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
 - **Throw distance from the lens front:** Distance to +, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
 
 ## 19 December 2026

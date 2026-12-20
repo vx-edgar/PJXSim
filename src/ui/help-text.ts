@@ -42,7 +42,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Copies › Symmetry': { tip: 'Mirror copy of the selection', desc: 'A live mirrored copy across the X, Y or Z plane. Projectors are placed mirrored, never flipped.' },
 
   // ---------- view bar
-  Perspective: { tip: '3D view', desc: 'Pan with the left mouse button, orbit with the right, zoom with the wheel. Fly with W A S D.' },
+  Perspective: { tip: '3D view', desc: 'Pan with the left mouse button, orbit with the right (around the point under the cursor), zoom with the wheel. Fly with W A S D.' },
   Top: { tip: 'Plan view from above', desc: 'Looks straight down, without perspective. Good for placing projectors on a plan.' },
   Front: { tip: 'Front elevation', desc: 'Looks along Y without perspective.' },
   Side: { tip: 'Side elevation', desc: 'Looks along X without perspective.' },
@@ -335,5 +335,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits, wheel zooms. Right-click for actions; Ctrl + right-click sets the point the view orbits around. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions; Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
 };

@@ -282,8 +282,27 @@ test('left drag pans, right drag orbits without opening the action ring', async 
   expect(pan.targetMoved).toBeGreaterThan(0.05); // panning carries the target along
   expect(pan.turned).toBeLessThan(0.01);
   const orbit = await drag('right');
-  expect(orbit.targetMoved).toBeLessThan(0.01);
   expect(orbit.turned).toBeGreaterThan(0.05);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+});
+
+test('right drag turns the view about the point under the cursor: that point stays where it was on screen', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  const at = { x: c.x - 120, y: c.y + 20 }; // on the wall, off the view centre
+  const screenOf = (p: number[]) => page.evaluate((p) => { const vp = (window as any).__pjx.app.vp, r = vp.renderer.domElement.getBoundingClientRect();
+    const v = vp.camera.position.clone().set(p[0], p[1], p[2]).project(vp.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, p);
+  // the wall point under the cursor
+  const P = await page.evaluate(([x, y]) => { const { app, THREE } = (window as any).__pjx, vp = app.vp, r = vp.renderer.domElement.getBoundingClientRect();
+    const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), vp.camera);
+    return vp.probe(rc.ray.origin.toArray(), rc.ray.direction.toArray()).point; }, [at.x, at.y]);
+  await page.mouse.move(at.x, at.y);
+  const dirBefore = await page.evaluate(() => (window as any).__pjx.app.vp.camera.getWorldDirection(new ((window as any).__pjx.app.vp.camera.position.constructor)()).toArray());
+  await page.mouse.down({ button: 'right' }); await page.mouse.move(at.x + 80, at.y - 30, { steps: 8 }); await page.mouse.up({ button: 'right' });
+  const dirAfter = await page.evaluate(() => (window as any).__pjx.app.vp.camera.getWorldDirection(new ((window as any).__pjx.app.vp.camera.position.constructor)()).toArray());
+  expect(Math.hypot(...dirAfter.map((v: number, i: number) => v - dirBefore[i]))).toBeGreaterThan(0.05); // the view turned
+  const s = await screenOf(P);
+  expect(Math.hypot(s[0] - at.x, s[1] - at.y)).toBeLessThan(6); // about the point under the cursor
   await expect(page.locator('.action-ring')).toHaveCount(0);
 });
 
@@ -339,7 +358,7 @@ test('Fit all frames every visible surface, projector and seat, keeping the angl
   expect(inView).toBe(true);
 });
 
-test('Ctrl + right click sets the orbit point (no action ring) and later orbits keep it', async ({ page }) => {
+test('Ctrl + right click sets the orbit point (no action ring)', async ({ page }) => {
   await freshPreset(page);
   const target = () => page.evaluate(() => (window as any).__pjx.app.vp.orbit.target.toArray());
   const before = await target();
@@ -351,9 +370,4 @@ test('Ctrl + right click sets the orbit point (no action ring) and later orbits 
   const after = await target();
   expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.5);
   await expect(page.locator('.action-ring')).toHaveCount(0);
-  const pos = await page.evaluate(() => (window as any).__pjx.app.vp.camera.position.toArray());
-  await page.mouse.move(c.x - 100, c.y); // the camera stays put; a right drag now orbits about the new point
-  await page.mouse.down({ button: 'right' }); await page.mouse.move(c.x, c.y, { steps: 5 }); await page.mouse.up({ button: 'right' });
-  expect(await target()).toEqual(after);
-  expect(pos).toBeTruthy();
 });
