@@ -60,6 +60,7 @@ Edgar handed over the how; picked 1.
 - Standard tables, snapping and piece lists: `src/model/structures.ts` (no three.js, unit-tested).
 - Geometry from those: `src/scene/structures.ts`, called from `buildSurfaceGeometry` (`src/scene/primitives.ts`).
 - Projectors hang on a structure with the existing groups / anchors (`project.nodes`).
+- Effectors (line, circle, mirror) copy structures like any surface (`resolveScene()` already copies surfaces), so a row of towers or a ring of truss with its projectors is one effector. Each copy keeps the source's fields; mirrored copies stay valid (structures are symmetric).
 - Help text for every new field (`src/ui/help-text.ts`) and a user-guide chapter with a picture.
 
 ## Builder's calls (Claude's, for Edgar to check)
