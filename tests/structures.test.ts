@@ -1,6 +1,7 @@
 import { test, expect } from 'vitest';
-import { trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, ledgerLevels, pieceList, snapNote, LAYHER, isStructure } from '../src/model/structures';
-import { createSurface } from '../src/model/project';
+import { trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, ledgerLevels, pieceList, snapNote, LAYHER, isStructure, snapOuter, structureReport, snapBays } from '../src/model/structures';
+import { createSurface, emptyProject } from '../src/model/project';
+import { structuresCsv } from '../src/report/csv';
 
 const sum = (a: number[]) => Math.round(a.reduce((s, x) => s + x, 0) * 100) / 100;
 
@@ -67,13 +68,51 @@ test('piece lists', () => {
   expect(pieceList(createSurface('truss-line', { params: { length: 7.5 } }))).toEqual([
     { name: 'Truss 4.0 m', count: 1 }, { name: 'Truss 3.0 m', count: 1 }, { name: 'Truss 0.5 m', count: 1 }]);
   const gp = pieceList(createSurface('goal-post'));
-  expect(gp).toContainEqual({ name: 'Corner 2-way 90°', count: 2 });
+  expect(gp).toContainEqual({ name: 'Corner block 2-way', count: 2 });
   expect(gp).toContainEqual({ name: 'Base plate square 0.8 m', count: 2 });
   expect(isStructure('wall')).toBe(false);
   expect(isStructure('goal-post')).toBe(true);
 });
 
+test('corner block: one block plus a truss arm in each used direction', () => {
+  const c = createSurface('truss-corner', { params: { right: 3, front: 2.5, left: 0, back: 0 } });
+  expect(pieceList(c)).toEqual([{ name: 'Corner block 2-way', count: 1 }, { name: 'Truss 3.0 m', count: 1 }, { name: 'Truss 2.5 m', count: 1 }]);
+  const x = createSurface('truss-corner', { params: { right: 2, front: 2, left: 2, back: 2 } });
+  expect(pieceList(x)[0]).toEqual({ name: 'Corner block 4-way', count: 1 });
+  expect(pieceList(x)).toContainEqual({ name: 'Truss 2.0 m', count: 4 });
+  expect(isStructure('truss-corner')).toBe(true);
+});
+
 test('snap note says what a typed value became', () => {
   expect(snapNote(7.3, 7.25, [4, 3, 0.25])).toBe('7.3 m → 7.25 m (4 + 3 + 0.25)');
   expect(snapNote(6, 6)).toBeNull();
+});
+
+test('square truss: outside size = 2 corner blocks + a stocked run, nearest buildable', () => {
+  expect(snapOuter(6)).toBe(6.08);
+  expect(snapOuter(3.1)).toBe(3.08);
+  expect(snapOuter(0.1)).toBe(0.83); // shortest: 0.25 m run
+  const s = createSurface('truss-square', { params: { width: 6.08, depth: 3.08 } });
+  expect(pieceList(s)).toEqual([{ name: 'Corner block 2-way', count: 4 }, { name: 'Truss 4.0 m', count: 2 }, { name: 'Truss 1.5 m', count: 2 }, { name: 'Truss 2.5 m', count: 2 }]);
+});
+
+test('structure report: totals over structures, projection surfaces left out; CSV', () => {
+  const a = createSurface('goal-post', { name: 'GP', params: { span: 8, height: 4, plate: 0, plateSize: 0.8 } });
+  const b = createSurface('truss-line', { name: 'L', params: { length: 4 } });
+  const r = structureReport([a, b, createSurface('wall')]);
+  expect(r.rows.map((x) => x.name)).toEqual(['GP', 'L']);
+  expect(r.totals.find((x) => x.name === 'Truss 4.0 m')!.count).toBe(5); // 2 uprights + 4 m of beam (2 pieces) + line
+  const p = emptyProject(); p.surfaces = [a, b];
+  const csv = structuresCsv(p, p.activeLayerId);
+  expect(csv).toContain('Truss 4.0 m,5');
+  expect(csv).toContain('GP,Corner block 2-way,2');
+});
+
+test('Layher wall: bays side by side, typed width snaps to whole bays', () => {
+  expect(snapBays(7, 2.07)).toBe(3);
+  expect(snapBays(0.5, 2.07)).toBe(1);
+  const s = createSurface('scaffold-tower', { params: { width: 2.07, depth: 1.09, height: 3, deck: 0.32, bays: 3 }, levels: [2] });
+  const pcs = Object.fromEntries(pieceList(s).map((x) => [x.name, x.count]));
+  expect(pcs['Base jack']).toBe(8);
+  expect(pcs['Deck 2.07 m × 0.32 m']).toBe(9); // 3 bays × 3 decks
 });

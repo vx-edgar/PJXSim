@@ -14,6 +14,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 - **Projector schedule**: every projector with its model, lens, position, aim, zoom, shift and lumens.
 - **Projectors and lenses list**: how many of each projector and lens, for hire.
 - **Through each lens**: a view from every projector.
+- **Structures**: the truss and scaffold pull list: total pieces over all visible structures, and what each one is built from.
 
 ## Presentation report
 
@@ -33,5 +34,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 ## CSV
 
 **Download CSV** saves one row per switched-on projector of the active design option, array copies included, with every parameter: option, name, brand, model, lens, lumens, resolution, position (x, y, z in metres, Z up), pan, tilt and roll in degrees, throw ratio, lens shift in %, the lens's throw and shift limits, throw distance, image width and height, pixel size and lux at the image centre (an estimate), the group it sits in, its test pattern and colour. Below the projectors comes a list of how many of each projector and lens. Open it in any spreadsheet, or use it as a hire list.
+
+**Structures CSV** saves the truss and scaffold pieces: totals first, then per structure.
 
 Every brightness figure in the report and the CSV is marked as an estimate.

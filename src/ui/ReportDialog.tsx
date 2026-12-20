@@ -5,7 +5,7 @@ import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
 import { resolveDesign, PRES_PAGES, TEXT_FIELDS, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
-import { equipmentCsv } from '../report/csv';
+import { equipmentCsv, structuresCsv } from '../report/csv';
 import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
 import { download, toast } from '../actions';
@@ -23,6 +23,10 @@ export function ReportDialog() {
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
+  const PAGE_TICKS = ['photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures'] as const;
+  const allNone = (on: (v: boolean) => void) => <span class="all-none">
+    <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
+    <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
   const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
   const pres = d.layout === 'presentation';
@@ -41,16 +45,17 @@ export function ReportDialog() {
             <label key={v.id} class="check"><input type="checkbox" checked={ids.includes(v.id)}
               onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
           )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
-          <h4>Pages</h4>
+          <h4>Pages {allNone((v) => setO({ ...o, ...Object.fromEntries(PAGE_TICKS.map((k) => [k, v])) }))}</h4>
           {tick('photometric', 'Photometric pages: brightness and pixel size with stepped scales')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
           {tick('lenses', 'Projectors and lenses list')}
           {tick('lensViews', 'Through each lens')}
+          {tick('structures', 'Structures: truss and scaffold pieces')}
         </>}
         {pres && <div class="report-pres">
           <div>
-            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span></h4>
+            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
             <ol class="page-list">{d.pages.map((pg, i) => (
               <li key={pg.id}>
                 <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => save('Report pages', (x) => { x.pages[i].on = e.currentTarget.checked; }, `on${pg.id}`)} /> {PRES_PAGES.find((x) => x[0] === pg.id)?.[1]}</label>
@@ -74,6 +79,7 @@ export function ReportDialog() {
           {pres && <button class="btn" title="New projects start with these pages and the house text (study type, prepared by, objectives, scope, requirements, disclaimer)"
             onClick={() => { saveDefaultDesign(d); toast('Saved as your default for new projects'); }}>Save as my default</button>}
           <button class="btn" onClick={() => download(`${p.name}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
+          <button class="btn" onClick={() => download(`${p.name}-structures.csv`, structuresCsv(p, p.activeLayerId), 'text/csv')}>Structures CSV</button>
           <button class="btn primary" onClick={() => { openReport(o, d.layout); close(); }}>Open report</button>
         </div>
       </div>

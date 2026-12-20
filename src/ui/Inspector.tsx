@@ -25,7 +25,7 @@ import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../mod
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles, toast } from '../actions';
-import { isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
+import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
 function NodalFields({ p }: { p: Projector }) {
@@ -534,6 +534,7 @@ function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; on
 }
 
 // A typed value that only keeps a standard: on Enter / leaving the field it snaps, and a toast says what it became.
+const cm2 = (v: number) => Math.round(v * 100) / 100;
 function StdText({ label, value, onText }: { label: string; value: string; onText: (t: string) => void }) {
   const ref = useRef<HTMLInputElement>(null), latest = useRef(value);
   latest.current = value;
@@ -565,10 +566,30 @@ function StructureFields({ s }: { s: Surface }) {
     }}><option value="0">Square</option><option value="1">Round</option></select></label>
     <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
   </>;
-  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle') &&
+  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle' || s.kind === 'truss-corner' || s.kind === 'truss-square') &&
     <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => set('Hang height', (x) => { x.position[1] = Math.max(0, v); })} />;
   return <Group title="Structure">
     {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
+    {s.kind === 'truss-corner' && <>
+      <div class="xyz wrap-params">{CORNER_ARMS.map((k) => { const label = k[0].toUpperCase() + k.slice(1); return <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!Number.isFinite(v)) return toast(`${label}: type a length in metres, 0 for none`);
+        const n = snapArm(v), note = snapNote(v, n, n ? trussPieces(n) : undefined);
+        if (note) toast(`${label}: ${note}`);
+        set(`${label} arm`, (x) => { x.params[k] = n; });
+      }} />; })}</div>
+      <p class="muted small">Truss length out of each side of the block; 0 = none.</p>
+      {hang}</>}
+    {s.kind === 'truss-square' && <>
+      <div class="xyz">{([['width', 'Width'], ['depth', 'Depth']] as const).map(([k, label]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!(v > 0)) return toast(`${label}: type a size in metres`);
+        const n = snapOuter(v), note = snapNote(v, n, trussPieces(n - 2 * TRUSS.size));
+        if (note) toast(`${label}: ${note} + 2 corner blocks`);
+        set(label, (x) => { x.params[k] = n; });
+      }} />)}</div>
+      <p class="muted small">Outside size, corner blocks included ({TRUSS.size} m each): 2 blocks + a stocked truss run per side.</p>
+      {hang}</>}
     {s.kind === 'truss-circle' && <>
       <StdText label="Diameter" value={String(p.diameter)} onText={(t) => {
         const d = snapDiameter(t, p.diameter);
@@ -582,11 +603,15 @@ function StructureFields({ s }: { s: Surface }) {
     {s.kind === 'truss-tower' && <>{length('height', 'Height')}{plate}
       <p class="muted small">Top of the truss {fmtLen(PLATE_THICK + p.height)} above the floor.</p></>}
     {s.kind === 'goal-post' && <>{length('span', 'Span')}{length('height', 'Upright')}{plate}
-      <p class="muted small">Upright truss under each 2-way corner; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
+      <p class="muted small">Upright truss under each 2-way corner block; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
     {s.kind === 'scaffold-tower' && <>
       <div class="xyz">
-        <StdSelect label="W" value={p.width} options={LAYHER.bays} onPick={(v) => set('Tower width', (x) => { x.params.width = v; })} />
-        <StdSelect label="D" value={p.depth} options={LAYHER.bays} onPick={(v) => set('Tower depth', (x) => { x.params.depth = v; })} />
+        {([['width', 'W', 'Tower width'], ['depth', 'D', 'Tower depth']] as const).map(([k, label, undo]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+          const v = parseFloat(t.replace(',', '.'));
+          if (!(v > 0)) return toast(`${label}: type a size in metres`);
+          const n = snapToList(v, LAYHER.bays), note = snapNote(v, n); if (note) toast(`${label}: ${note} (Layher bays ${LAYHER.bays.join(', ')} m)`);
+          set(undo, (x) => { x.params[k] = n; });
+        }} />)}
         <StdText label="H" value={String(p.height)} onText={(t) => {
           const v = parseFloat(t.replace(',', '.'));
           if (!(v > 0)) return toast('H: type a height in metres');
@@ -596,6 +621,12 @@ function StructureFields({ s }: { s: Surface }) {
           set('Tower height', (x) => { x.params.height = h; x.levels = kept.levels; });
         }} />
       </div>
+      <StdText label="Wall width" value={String(cm2(wallBays(p) * p.width))} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!(v > 0)) return toast('Wall width: type a width in metres');
+        const n = snapBays(v, p.width), note = snapNote(v, n * p.width); if (note) toast(`Wall width: ${note} (${n} × ${p.width} m bays)`);
+        set('Wall width', (x) => { x.params.bays = n; });
+      }} />
       <StdText label="Platform levels" value={(s.levels ?? []).join(', ')} onText={(t) => {
         const r = parseLevels(t, p.height);
         if (r.unreadable) return toast('Platform levels: type heights in metres, e.g. 2, 4');
@@ -603,7 +634,7 @@ function StructureFields({ s }: { s: Surface }) {
         set('Platform levels', (x) => { x.levels = r.levels; });
       }} />
       <StdSelect label="Deck width" value={p.deck} options={LAYHER.decks} onPick={(v) => set('Deck width', (x) => { x.params.deck = v; })} />
-      <p class="muted small">H and platform levels count from the top of the base jacks ({LAYHER.jack} m above the floor).</p>
+      <p class="muted small">W is one bay; Wall width repeats bays side by side ({wallBays(p)} now). H and platform levels count from the top of the base jacks ({LAYHER.jack} m above the floor).</p>
     </>}
     <p class="muted small">Sizes in metres, catalogue standards only.</p>
     <div class="f"><span>Pieces</span></div>

@@ -101,7 +101,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     if (!ids.size) return toast('Select something to delete');
     if (withGroupContents) {
       const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
-      const inside = new Set([...p.nodes.filter((n) => n.type === 'group'), ...p.effectors].filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's or effector's contents go too
+      const inside = new Set([...p.nodes, ...p.effectors].filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's, anchor's (a preset room) or effector's contents go too
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
@@ -129,7 +129,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     addSurface(kind: SurfaceKind) {
       const s = createSurface(kind);
       s.position = [0, 0, 0]; // new elements always start at the origin
-      if (kind === 'truss-line' || kind === 'truss-circle') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
+      if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
     },

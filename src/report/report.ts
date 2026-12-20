@@ -1,7 +1,7 @@
 // Projection report: A4 landscape pages in a new tab, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
-import { isStructure } from '../model/structures';
+import { isStructure, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
@@ -23,8 +23,8 @@ export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', o
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; }
-export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true });
+export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; structures?: boolean; }
+export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, structures: true });
 
 type Shot = { title: string; sub: string; img: string; mode: AnalysisMode };
 
@@ -143,6 +143,14 @@ ${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; re
 ${[...q.values()].map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
   }
 
+  // 6b structures: rental pull list (totals) and what each structure is built from
+  // shortcut: one page, so a very long list (30+ structures) runs off it; split into pages if Edgar's jobs get that big.
+  const st = structureReport(resolveScene(p).surfaces.filter((x) => x.visible));
+  if (opts.structures !== false && st.rows.length) pages.push(`<section class="page"><h2>Structures</h2><div class="cols2"><div><h3>Totals</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
+${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
+${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
+<p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
+
   // 7 through-lens views, six to a page
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);
 
@@ -162,6 +170,7 @@ td.n, th.n { text-align: right; } .b { font-weight: 600; } td:first-child { whit
 table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margin: 1mm 0; }
 .summary { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .summary .hero img { height: 100mm; }
 .kpis { display: flex; flex-wrap: wrap; gap: 3mm 6mm; margin: 0 0 3mm; } .kpis div b { display: block; font-size: 13pt; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
 .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 68mm; }
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
 figure { margin: 0; } figcaption { margin-top: 1mm; }

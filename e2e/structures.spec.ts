@@ -17,7 +17,7 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   await toolBtn(page, 'Library').click();
   await page.getByRole('tab', { name: 'Surfaces' }).click();
   const lib = page.getByRole('region', { name: 'Library' });
-  for (const n of ['Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
+  for (const n of ['Square truss', 'Corner block', 'Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
     await lib.getByRole('button', { name: new RegExp(n) }).click();
     expect((await last(page)).name).toContain(n);
   }
@@ -36,10 +36,27 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   expect((await last(page)).params.height).toBe(3);
   await field(page, 'H').fill('3.3'); await field(page, 'H').press('Enter');
   await expect.poll(async () => (await last(page)).params.height).toBe(3.5);
-  await field(page, 'W').selectOption('2.57');
+  await field(page, 'W').fill('2.4'); await field(page, 'W').press('Enter');
+  await expect.poll(async () => (await last(page)).params.width).toBe(2.57); // nearest Layher bay
+  await expect(field(page, 'W')).toHaveValue('2.57');
   expect((await last(page)).params.width).toBe(2.57);
   await expect(page.locator('.inspector .pieces')).toContainText('Base jack');
+  await field(page, 'Wall width').fill('7'); await field(page, 'Wall width').press('Enter');
+  await expect.poll(async () => (await last(page)).params.bays).toBe(3); // 3 × 2.57 m = 7.71 m nearest to 7
+  await expect(field(page, 'Wall width')).toHaveValue('7.71');
+  await expect(page.locator('.inspector .pieces')).toContainText('8 × Base jack');
   await shot(page, 'layher-tower');
+
+  // square truss: outside W / D snap to 2 corner blocks + a stocked run
+  const sq = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-square');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), sq.id);
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Width').fill('6'); await field(page, 'Width').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === sq.id).params.width).toBe(6.08);
+  await field(page, 'Depth').fill('3,1'); await field(page, 'Depth').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === sq.id).params.depth).toBe(3.08);
+  await expect(page.locator('.inspector .pieces')).toContainText('4 × Corner block 2-way');
+  await shot(page, 'square-truss');
 
   // circle: typed diameter snaps, parts follow the size
   const circle = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-circle');
@@ -69,6 +86,18 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   // structures are not lit area: the numbers leave them out
   expect(await page.evaluate((id) => (window as any).__pjx.computeStats([id]), gp.id)).toBeNull();
 
+  // corner block: an arm per side, 0 = none, lengths from stocked pieces
+  const corner = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-corner');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), corner.id);
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Left').fill('1.3'); await field(page, 'Left').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === corner.id).params.left).toBe(1.25);
+  await field(page, 'Back').fill('2'); await field(page, 'Back').press('Enter');
+  await expect(page.locator('.inspector .pieces')).toContainText('Corner block 4-way');
+  await field(page, 'Back').fill('0'); await field(page, 'Back').press('Enter');
+  await expect(page.locator('.inspector .pieces')).toContainText('Corner block 3-way');
+  await shot(page, 'corner-block');
+
   // wireframe toggle
   await page.getByRole('button', { name: 'Wireframe' }).click();
   await expect(page.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'true');
@@ -79,7 +108,7 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   const tower = (await P(page)).surfaces.find((s: any) => s.kind === 'scaffold-tower');
   await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('line'); }, tower.id);
   const meshes = () => page.evaluate(() => { let n = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData.structure && o.parent?.visible !== false) n++; }); return n; });
-  await expect.poll(meshes).toBe(5 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
+  await expect.poll(meshes).toBe(7 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
   await shot(page, 'line-array');
 
   // big meshes get a raycast tree, like imported models (keeps dragging projectors light)
@@ -87,6 +116,33 @@ test('structures: add each template, fields keep only standards, wireframe, effe
 
   // a symmetry copy of a goal post is a true mirror image and is drawn
   await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('mirror'); }, gp.id);
-  await expect.poll(meshes).toBe(5 - 1 + 4 + 1);
+  await expect.poll(meshes).toBe(7 - 1 + 4 + 1);
   await shot(page, 'mirror');
+});
+
+test('structures report: a Structures page with totals and per structure', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const a = (window as any).__pjx.app.actions; a.addSurface('goal-post'); a.addSurface('truss-square'); a.addSurface('scaffold-tower'); });
+  await toolBtn(page, 'Report').click();
+  await expect(page.getByRole('checkbox', { name: /Structures: truss and scaffold pieces/ })).toBeChecked();
+  expect((await missingHelp(page)).filter((n: string) => /Structure/.test(n))).toEqual([]); // the layout radios have no entry yet (not structures)
+  await expect(page.getByRole('button', { name: 'Structures CSV' })).toBeVisible();
+  await page.getByRole('button', { name: 'None', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).not.toBeChecked();
+  await page.screenshot({ path: 'test-results/structures/pages-none.jpg', quality: 85 });
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).toBeChecked();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  await page.getByRole('button', { name: 'None', exact: true }).click();
+  expect((await P(page)).report.pages.every((x: any) => !x.on)).toBe(true);
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  expect((await P(page)).report.pages.every((x: any) => x.on)).toBe(true);
+  await page.getByRole('radio', { name: /Technical/ }).click();
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  await tab.waitForLoadState();
+  const sec = tab.locator('section', { has: tab.getByRole('heading', { name: 'Structures' }) });
+  await expect(sec).toContainText('Corner block 2-way');
+  await expect(sec.locator('table').first()).toContainText('6'); // 2 goal post + 4 square truss corner blocks
+  await sec.scrollIntoViewIfNeeded();
+  await sec.screenshot({ path: 'test-results/structures/report.jpg', quality: 85 });
 });
