@@ -30,6 +30,10 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   await field(page, 'Platform levels').press('Enter');
   await expect.poll(async () => (await last(page)).levels).toEqual([2]);
   await expect(field(page, 'Platform levels')).toHaveValue('2'); // the field shows what was kept
+  await field(page, 'Platform levels').fill('abc'); await field(page, 'Platform levels').press('Enter');
+  expect((await last(page)).levels).toEqual([2]); // nonsense keeps the platforms
+  await field(page, 'H').fill('-3'); await field(page, 'H').press('Enter');
+  expect((await last(page)).params.height).toBe(3);
   await field(page, 'H').fill('3.3'); await field(page, 'H').press('Enter');
   await expect.poll(async () => (await last(page)).params.height).toBe(3.5);
   await field(page, 'W').selectOption('2.57');
@@ -77,4 +81,12 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   const meshes = () => page.evaluate(() => { let n = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData.structure && o.parent?.visible !== false) n++; }); return n; });
   await expect.poll(meshes).toBe(5 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
   await shot(page, 'line-array');
+
+  // big meshes get a raycast tree, like imported models (keeps dragging projectors light)
+  expect(await page.evaluate((id) => { let ok = false; (window as any).__pjx.app.vp.sync.objectFor(id).traverse((o: any) => { if (o.isMesh && o.geometry.boundsTree) ok = true; }); return ok; }, circle.id)).toBe(true);
+
+  // a symmetry copy of a goal post is a true mirror image and is drawn
+  await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('mirror'); }, gp.id);
+  await expect.poll(meshes).toBe(5 - 1 + 4 + 1);
+  await shot(page, 'mirror');
 });

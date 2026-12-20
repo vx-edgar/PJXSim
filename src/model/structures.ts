@@ -43,15 +43,19 @@ export function snapDiameter(text: string, prev: number): number {
 export const circleParts = (d: number, wanted?: number) => { const c = CIRCLES[d] ?? [8]; return wanted !== undefined && c.includes(wanted) ? wanted : c[0]; };
 
 // "2, 4" → platforms on rosettes (0.5 m), at least 0.5 m up, with room for a 1 m guardrail below the top.
-export function parseLevels(text: string, height: number): { levels: number[]; dropped: number[] } {
+// unreadable: text typed but no number in it, so the caller keeps the old levels.
+export function parseLevels(text: string, height: number): { levels: number[]; dropped: number[]; unreadable?: true } {
   const levels = new Set<number>(), dropped: number[] = [];
+  let read = 0;
   for (const t of text.split(/[\s,;]+/)) {
     const v = parseFloat(t);
     if (!Number.isFinite(v)) continue;
+    read++;
     const l = Math.round(v / LAYHER.rosette) * LAYHER.rosette;
     if (l >= 0.5 && l <= height - LAYHER.guard) levels.add(l); else dropped.push(v);
   }
-  return { levels: [...levels].sort((a, b) => a - b), dropped };
+  const out = { levels: [...levels].sort((a, b) => a - b), dropped };
+  return !read && text.trim() ? { ...out, unreadable: true } : out;
 }
 
 // Heights of the ledger rings: just above the base, each platform and its two guardrails, the top, and no gap over 2 m.

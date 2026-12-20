@@ -552,13 +552,16 @@ function StructureFields({ s }: { s: Surface }) {
         <StdSelect label="D" value={p.depth} options={LAYHER.bays} onPick={(v) => set('Tower depth', (x) => { x.params.depth = v; })} />
         <StdText label="H" value={String(p.height)} onText={(t) => {
           const v = parseFloat(t.replace(',', '.'));
-          if (!Number.isFinite(v)) return toast('H: type a height in metres');
+          if (!(v > 0)) return toast('H: type a height in metres');
           const h = snapHeight(v), note = snapNote(v, h); if (note) toast(`H: ${note} (0.5 m steps)`);
-          set('Tower height', (x) => { x.params.height = h; x.levels = parseLevels((x.levels ?? []).join(','), h).levels; });
+          const kept = parseLevels((s.levels ?? []).join(' '), h);
+          if (kept.dropped.length) toast(`Platform levels: ${kept.dropped.join(', ')} left out, no room for the guardrail under ${h} m.`);
+          set('Tower height', (x) => { x.params.height = h; x.levels = kept.levels; });
         }} />
       </div>
       <StdText label="Platform levels" value={(s.levels ?? []).join(', ')} onText={(t) => {
         const r = parseLevels(t, p.height);
+        if (r.unreadable) return toast('Platform levels: type heights in metres, e.g. 2, 4');
         if (r.dropped.length) toast(`Platform levels: ${r.dropped.join(', ')} left out. Levels sit on 0.5 m steps, from 0.5 m to ${p.height - LAYHER.guard} m (1 m guardrail above).`);
         set('Platform levels', (x) => { x.levels = r.levels; });
       }} />

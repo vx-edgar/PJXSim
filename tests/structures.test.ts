@@ -48,6 +48,8 @@ test('platform levels: on rosettes, with room for the guardrail', () => {
   expect(parseLevels('2.2; 2', 6)).toEqual({ levels: [2], dropped: [] });
   expect(parseLevels('0, 5.5', 6)).toEqual({ levels: [], dropped: [0, 5.5] });
   expect(parseLevels('', 6)).toEqual({ levels: [], dropped: [] });
+  expect(parseLevels('abc', 6).unreadable).toBe(true); // nothing usable: the field keeps its old levels
+  expect(parseLevels('', 6).unreadable).toBeFalsy(); // blank on purpose: no platforms
 });
 
 test('ledger rings: base, each platform with its guardrails, at least every 2 m', () => {

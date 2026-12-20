@@ -157,6 +157,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       } else if (isStructure(s.kind)) { // plain grey, not coloured by the analysis; still blocks light and can be clicked
         const m = new THREE.Mesh(buildSurfaceGeometry(s), structureMaterial());
         m.layers.set(SURFACE_LAYER); m.userData.structure = true;
+        if (m.geometry.getAttribute('position').count > 3000) m.geometry.computeBoundsTree(); // fast rays (outlines, picking), like models
         e.root.add(m);
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
