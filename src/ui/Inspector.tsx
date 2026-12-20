@@ -1,5 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
-import { throwDistance, tipOffset } from '../model/hardware';
+import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
 import { dot, normalize } from '../core/vec';
 import { measureColor } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
@@ -36,7 +36,7 @@ function NodalFields({ p }: { p: Projector }) {
     <Vec label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)} />
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
-      <button class="btn" onClick={() => move('Reset anchor point', [0, 0, 0])}>Reset</button>
+      <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
     </div>
   </>;
 }

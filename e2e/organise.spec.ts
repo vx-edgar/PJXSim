@@ -681,6 +681,18 @@ test('projector: type the throw distance, it slides along its centre line; the w
   await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
 });
 
+test('projector anchor Reset goes back to the lens nodal point from the model data, not the case origin', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const body = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].body?.map((c: number) => +c.toFixed(4)));
+  const b0 = await body();
+  expect(b0).toBeTruthy(); // preset projectors carry library hardware
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('nudge', (d: any) => { const p = d.projectors[0]; p.position[1] += 0.3; p.body[1] -= 0.3; }));
+  expect(await body()).not.toEqual(b0);
+  await page.getByTitle('Back to the lens nodal point from the projector data').click();
+  await expect.poll(body).toEqual(b0);
+});
+
 test('surface content (video, image) shows only under a Surface content projector; a projector can also play a video', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
