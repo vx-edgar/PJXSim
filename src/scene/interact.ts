@@ -15,6 +15,7 @@ import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
 import { collectClip, pasteClip } from '../model/clipboard';
+import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
@@ -142,7 +143,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const rot: Vec3 = [proxy.rotation.x, proxy.rotation.y, proxy.rotation.z];
     const q = turning ? proxy.quaternion : new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().extractRotation(matrixOf(item)));
     const origin = originForPivot(item, pos, q);
-    if ('type' in item || 'effect' in item || 'componentId' in item || 'a' in item) { // nodes, effectors and instances carry what hangs from them
+    if ('type' in item || 'effect' in item || 'componentId' in item || 'a' in item || ('kind' in item && isStructure(item.kind))) { // nodes, effectors, instances and structures carry what hangs from them
       store.commit(turning ? 'Rotate' : 'Move', (d) => moveNode(d, id, origin, turning ? rot : undefined), { merge });
       return;
     }

@@ -2,6 +2,7 @@
 
 ## 20 December 2026
 
+- **Hang projectors from structures**: a projector or another structure can be a child of a truss or scaffold (Child of, or drag onto it in the scene list) and moves with it.
 - **Deleting a ready-made set or an anchor deletes what is inside it**, like a group (a preset room's walls and floor go with it). Ungroup keeps the items.
 - **Square truss**: a hung rectangle with a corner block on each corner. Type the outside **Width** and **Depth**; they snap to the nearest size you can build, corner blocks included.
 - **Structures report**: the report has a Structures page (pull list of every truss and scaffold piece, and per structure), and **Structures CSV** saves the same list.

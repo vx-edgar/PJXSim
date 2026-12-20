@@ -22,6 +22,8 @@ Under **Geometry** every surface and model has sizes in metres and a **Scale** i
 
 The Library's Surfaces tab has five **Structures** at rental-stock sizes. Use them to show where projectors really sit.
 
+Projectors and other structures can hang from a structure: set **Child of** to the truss (or drag them onto it in the scene list). Moving or turning the structure takes them along; deleting it keeps them where they are.
+
 - **Truss line**: horizontal 30 cm square truss (Prolyte H30V, Global Truss F34, Eurotruss FD34 class). Type a **Length**: it snaps to 0.25 m steps and is built from the fewest stocked pieces (4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25 m). **Hang height** is the underside of the truss above the floor.
 - **Corner block**: a 30 cm box corner (dado) with a truss arm out of each side you give a length: **Right**, **Left**, **Front**, **Back** (0 = none). Two arms make a right-angle corner, three a T, four a cross. Arms use the same stocked lengths.
 - **Truss circle**: type the outer **Diameter**. Only 2, 3, 4, 5, 6, 7, 8 and 10 m are kept; any other value snaps to the nearest. **Parts** shows the split (2 m: 2 × 180°; 3 and 4 m: 4 × 90°; 5 to 8 m: 8 × 45°; 10 m: 12 × 30°). 3 m also comes as 8 parts and 6 m as 12.
