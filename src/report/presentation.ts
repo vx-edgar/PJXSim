@@ -117,7 +117,7 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
         `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
         `${all.blendPct.toFixed(0)}% of the lit area is in a blend zone, where the light adds up until edge blending evens it out.`] : [];
       bl.push(...groups.map((g) => `${gName(g)}: ${n1(centreLux[prj.indexOf(g[0])] * g.length, 0)} ${bu} at the image centre.`));
-      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain and ambient light are not included.`);
+      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain is not included. ${s.ambient ? `Brightness maps include ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, `<div class="two wide">${img(shot(front, 'brightness'), 'mid')}<div><h4>Key observations</h4>${bullets(bl)}<p class="muted small">Simulated values only. Not on-site measurements.</p></div></div>`);
     } else if (id === 'pixels') {
       const top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));

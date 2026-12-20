@@ -30,6 +30,22 @@ export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1): 
 // Luminance of a matte (gain 1) surface.
 export const nitsFromLux = (lux: number) => lux / Math.PI;
 
+// Typical ambient light on a projection surface, lux: planning values, not site measurements. Indoor values are the
+// maintained illuminances of EN 12464-1 (via engineeringtoolbox.com/light-level-rooms-d_708.html); street: EN 13201
+// pedestrian classes (P1 15 lx average); dark venues and night sites: typical, no standard sets them.
+export const AMBIENT_PRESETS: { id: string; name: string; lux: number }[] = [
+  { id: 'blackout', name: 'Blackout', lux: 0 },
+  { id: 'night', name: 'Outdoor night', lux: 1 },
+  { id: 'show', name: 'Show (house dark)', lux: 5 },
+  { id: 'street', name: 'Street at night', lux: 15 },
+  { id: 'theatre', name: 'Theatre (house lights)', lux: 150 },
+  { id: 'office', name: 'Office', lux: 500 },
+  { id: 'auditorium', name: 'Auditorium', lux: 500 },
+  { id: 'retail', name: 'Retail / mall', lux: 750 },
+];
+// How the image stands out from the ambient light: (projected + ambient) / ambient; Infinity in the dark.
+export const contrastRatio = (lux: number, ambient: number) => (ambient > 0 ? (lux + ambient) / ambient : Infinity);
+
 // Square root of one projector pixel's footprint on the surface, in mm.
 export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3): number | null {
   const g = geometry(p, point, normal);

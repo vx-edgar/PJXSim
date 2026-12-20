@@ -45,6 +45,7 @@ uniform int uPixelUnit;      // 0 mm, 1 px/m
 uniform int uBrightUnit;     // 0 lux, 1 nits
 uniform vec2 uRange;
 uniform float uEfficiency;
+uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), added to brightness
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
 uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
@@ -156,7 +157,7 @@ void main() {
       col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
     } else if (shadowed) col = base * 0.5;
   } else if (count > 0) {
-    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? lux / 3.14159265 : lux);
+    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? (lux + uAmbient) / 3.14159265 : lux + uAmbient);
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
@@ -175,7 +176,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uContent: { value: null }, uHasContent: { value: 0 },
@@ -202,6 +203,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
+  u.uAmbient.value = s.ambient ?? 0;
   u.uSteps.value = s.steps ?? 8;
   u.uBlend.value = s.blend ? 1 : 0;
   u.uShadow.value = shadow;

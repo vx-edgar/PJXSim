@@ -171,7 +171,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'To centre': { tip: 'Anchor point to the middle of the item' },
 
   // ---------- inspector: nothing selected
-  'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Surface gain and ambient light are not included.' },
+  'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Surface gain is not included; ambient light is set in the Brightness legend.' },
 
   // ---------- inspector: projector
   'Projector › Model': { tip: 'Projector model from the library', desc: 'Sets lumens, resolution and the available lenses. If the old zoom or shift doesn\'t fit the new lens, it moves to the nearest limit.' },
@@ -192,6 +192,11 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Look through lens': { tip: 'See what this projector sees' },
   'Test pattern': { tip: 'What the projector shows' },
   'inspector.foldAll': { name: 'Collapse all sections', tip: 'Fold all sections shut, or open them all', desc: 'Folds every section of the inspector shut, so only the section titles show; click a title to open just that one. When all are shut, the same button opens them all again.' },
+  'legend.ambient': { name: 'Ambient light', tip: 'Light already on the surfaces', desc: 'The light that falls on the surfaces anyway (room lights, street lights, daylight). It is added to the brightness map, stats and readout, as a light meter on site would read it, and sets the contrast: (projector + ambient) ÷ ambient. Presets are typical planning values: Blackout 0 lx, Outdoor night 1 lx, Show with the house dark 5 lx, Street at night 15 lx (EN 13201 pedestrian class P1), Theatre with house lights 150 lx, Office 500 lx, Auditorium 500 lx, Retail / mall 750 lx (EN 12464-1). Measure the real site if you can.' },
+  'legend.ambientLux': { name: 'Ambient lux', tip: 'Your own ambient light level, in lux', desc: 'Type the ambient light on the surfaces in lux, for example a light meter reading from the site. 0 = a dark room.' },
+  'Ambient presets': { tip: 'Typical ambient light for a kind of venue' },
+  'stats.contrast': { name: 'Contrast', tip: 'Image against the ambient light', desc: '(projector lux + ambient lux) ÷ ambient lux, on the lit part of the surfaces. As a rough guide, 5:1 reads, 10:1 or more looks rich; below 3:1 the image looks washed out. A planning estimate.' },
+  'projector.findModel': { name: 'Find model', tip: 'Search the projector models', desc: 'Type part of a brand, model name or lumens (for example MZ882, RQ50 or 10000) to shorten the Model list below. The model in use always stays in the list.' },
   'projector.pattern': { name: 'Test pattern', tip: 'What the projector shows', desc: 'None, Grid, Checkerboard, Colour bars, Full white, the animated Scan grid and Radar, your own Image or Video, or Surface content (each lit surface\'s own content). Patterns show in Coverage mode, so choosing one switches to it.' },
   None: { tip: 'No test pattern' }, 'Test pattern › Grid': { name: 'Grid', tip: 'Grid lines with optional circle and cross' },
   Checkerboard: { tip: 'Checkerboard pattern' }, 'Colour bars': { tip: 'Colour bars' }, 'Full white': { tip: 'Full white image' },

@@ -337,6 +337,7 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
+  const [modelQ, setModelQ] = useState(''); // filters the Model list
   const set = (label: string, patch: Partial<Projector>, merge?: string) => {
     const { projector, clamped } = clampToLens({ ...p, ...patch });
     setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
@@ -351,6 +352,8 @@ function ProjectorFields({ p }: { p: Projector }) {
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
+      <label class="f"><span>Find model</span>
+        <input class="field" type="search" placeholder="Search models, e.g. MZ882 or 10000 lm" data-help="projector.findModel" value={modelQ} onInput={(e) => setModelQ(e.currentTarget.value)} /></label>
       <label class="f"><span>Model</span>
         <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
           const m = findModel(e.currentTarget.value);
@@ -360,7 +363,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
         }}>
           {!model && <option value="">{p.brand} {p.model}</option>}
-          {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
+          {allModels().filter((m) => m.id === p.ref.modelId || modelMatch(m, modelQ)).map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
       <label class="f"><span>Lens</span>
         <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
@@ -636,7 +639,7 @@ function ProjectSettings() {
     <Group title="Project">
       <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
-      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain and ambient light are not included.</p>
+      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain is not included; ambient light is set in the Brightness legend.</p>
       <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (M move, R rotate); press Delete to remove it. Fly with W A S D.</p>
     </Group>
   );
@@ -650,6 +653,12 @@ function FoldAll() {
     onClick={() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.inspector details.group-block')) d.open = folded; setFolded(!folded); }}>
     <IconChevron size={14} /></button>;
 }
+
+// Every word of the search must appear in the model's brand, name or lumens ("pt-mz882", "panasonic 10000").
+const modelMatch = (m: { brand: string; model: string; lumens?: number }, q: string) => {
+  const hay = `${m.brand} ${m.model} ${m.lumens ?? ''} lm`.toLowerCase().replace(/[-\s]/g, '');
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w.replace(/-/g, '')));
+};
 
 export function Inspector() {
   const { store, actions } = app;

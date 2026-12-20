@@ -147,7 +147,7 @@ ${[...q.values()].map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.
 
   const total = pages.length;
   const head = (i: number) => `<header><h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
-  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain and ambient light are not included. Made with PJX Sim.</footer>`;
+  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Brightness maps include ${s.ambient} lx of ambient light; the lux per projector is its own light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }

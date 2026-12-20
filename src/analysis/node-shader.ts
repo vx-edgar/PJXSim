@@ -16,7 +16,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   data.needsUpdate = true;
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
-    range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
+    range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'),
   };
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
@@ -107,7 +107,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
         col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     }).ElseIf(count.greaterThan(0), () => {
-      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(1), lux.div(3.14159265), lux));
+      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(1), lux.add(u.ambient).div(3.14159265), lux.add(u.ambient)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
@@ -135,6 +135,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
   u.efficiency.value = s.efficiency;
+  u.ambient.value = s.ambient ?? 0;
   u.steps.value = s.steps ?? 8;
   u.blend.value = s.blend ? 1 : 0;
   a.shadowTex.value = shadow;
