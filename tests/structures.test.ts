@@ -1,0 +1,77 @@
+import { test, expect } from 'vitest';
+import { trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, ledgerLevels, pieceList, snapNote, LAYHER, isStructure } from '../src/model/structures';
+import { createSurface } from '../src/model/project';
+
+const sum = (a: number[]) => Math.round(a.reduce((s, x) => s + x, 0) * 100) / 100;
+
+test('truss lengths are built from the fewest standard pieces, longest first', () => {
+  expect(trussPieces(7.5)).toEqual([4, 3, 0.5]);
+  expect(trussPieces(0.25)).toEqual([0.25]);
+  expect(sum(trussPieces(60))).toBe(60);
+  expect(trussPieces(60).every((p) => p === 4)).toBe(true);
+});
+
+test('lengths snap to 0.25 m steps, never below the minimum', () => {
+  expect(snapLength(7.3)).toBe(7.25);
+  expect(snapLength(7.4)).toBe(7.5);
+  expect(snapLength(0.1)).toBe(0.5);
+  expect(snapLength(NaN)).toBe(0.5);
+});
+
+test('circle diameters: typed text snaps to a stocked size, nonsense keeps the old one', () => {
+  expect(snapDiameter('6', 4)).toBe(6);
+  expect(snapDiameter('5.4 m', 4)).toBe(5);
+  expect(snapDiameter('9', 4)).toBe(10);
+  expect(snapDiameter('abc', 6)).toBe(6);
+  expect(snapDiameter('', 6)).toBe(6);
+  expect(snapDiameter('-3', 6)).toBe(6);
+  expect(snapDiameter('25', 6)).toBe(10);
+});
+
+test('circle parts: only splits a size comes in', () => {
+  expect(circleParts(6, 12)).toBe(12);
+  expect(circleParts(6)).toBe(8);
+  expect(circleParts(5, 12)).toBe(8);
+  expect(circleParts(2)).toBe(2);
+  expect(circleParts(10)).toBe(12);
+});
+
+test('Layher sizes snap to bays, 0.5 m heights', () => {
+  expect(snapToList(2.2, LAYHER.bays)).toBe(2.07);
+  expect(snapToList(0.1, LAYHER.bays)).toBe(0.73);
+  expect(snapHeight(3.3)).toBe(3.5);
+  expect(snapHeight(0.2)).toBe(1);
+});
+
+test('platform levels: on rosettes, with room for the guardrail', () => {
+  expect(parseLevels('2, 4, 9, x', 6)).toEqual({ levels: [2, 4], dropped: [9] });
+  expect(parseLevels('2.2; 2', 6)).toEqual({ levels: [2], dropped: [] });
+  expect(parseLevels('0, 5.5', 6)).toEqual({ levels: [], dropped: [0, 5.5] });
+  expect(parseLevels('', 6)).toEqual({ levels: [], dropped: [] });
+});
+
+test('ledger rings: base, each platform with its guardrails, at least every 2 m', () => {
+  expect(ledgerLevels(3, [2])).toEqual([0.5, 2, 2.5, 3]);
+  expect(ledgerLevels(6, [])).toEqual([0.5, 2.5, 4.5, 6]);
+});
+
+test('piece lists', () => {
+  const sc = createSurface('scaffold-tower');
+  const list = pieceList(sc);
+  expect(list).toContainEqual({ name: 'Layher standard 3.0 m', count: 4 });
+  expect(list).toContainEqual({ name: 'Base jack', count: 4 });
+  expect(list).toContainEqual({ name: 'Deck 2.07 m × 0.61 m', count: 3 });
+  expect(pieceList(createSurface('truss-circle', { params: { diameter: 10, parts: 12 } }))).toEqual([{ name: 'Circle part 30° (Ø 10 m)', count: 12 }]);
+  expect(pieceList(createSurface('truss-line', { params: { length: 7.5 } }))).toEqual([
+    { name: 'Truss 4.0 m', count: 1 }, { name: 'Truss 3.0 m', count: 1 }, { name: 'Truss 0.5 m', count: 1 }]);
+  const gp = pieceList(createSurface('goal-post'));
+  expect(gp).toContainEqual({ name: 'Corner 2-way 90°', count: 2 });
+  expect(gp).toContainEqual({ name: 'Base plate square 0.8 m', count: 2 });
+  expect(isStructure('wall')).toBe(false);
+  expect(isStructure('goal-post')).toBe(true);
+});
+
+test('snap note says what a typed value became', () => {
+  expect(snapNote(7.3, 7.25, [4, 3, 0.25])).toBe('7.3 m → 7.25 m (4 + 3 + 0.25)');
+  expect(snapNote(6, 6)).toBeNull();
+});
