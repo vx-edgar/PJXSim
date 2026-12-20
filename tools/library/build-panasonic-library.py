@@ -186,6 +186,9 @@ for b in BODIES:
                 if bl.get('fit'): v['fit'] = {'protrusion': bl['fit']['protrusion'], 'nodal': r3(nodal)}
                 elif g: v['fit'] = {'protrusion': g['lenses']['Built-in lens']['protrusion'] / 1000, 'nodal': r3(nodal)}
                 elif bl.get('l1') is not None: v['fit'] = {'protrusion': bl['l1'], 'nodal': r3(nodal)}
+                if not g and bl.get('l1') is not None:  # box body: show where the lens is with a plain barrel
+                    v['shape'] = {'barrel': [[0.06, max(bl['l1'], 0.005)]]}
+                    v['info'].setdefault('notes', []).append('No 3D file: the body is a box of the sheet\'s size and the lens a plain 60 mm barrel at the drawing\'s lens position.')
                 v['id'] = slug(name); lenses.append(v); continue
             if d:
                 v['name'] = f'{name} · beam {d}'

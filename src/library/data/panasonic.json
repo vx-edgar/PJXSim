@@ -31250,7 +31250,8 @@
       0.0135
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502"
     },
@@ -31258,6 +31259,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0229
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31324,7 +31333,8 @@
       0.0135
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501"
     },
@@ -31332,6 +31342,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0229
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31398,7 +31416,8 @@
       0.0135
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500"
     },
@@ -31406,6 +31425,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0229
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31472,7 +31499,8 @@
       0.0135
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499"
     },
@@ -31480,6 +31508,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0229
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31546,7 +31582,8 @@
       0.0401
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505"
     },
@@ -31554,6 +31591,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0266
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31620,7 +31665,8 @@
       0.0401
      ],
      "notes": [
-      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504"
     },
@@ -31628,6 +31674,14 @@
     "fit": {
      "protrusion": 0.002,
      "nodal": 0.0266
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.005
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31694,7 +31748,8 @@
       0.0292
      ],
      "notes": [
-      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in"
+      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296"
     },
@@ -31702,6 +31757,14 @@
     "fit": {
      "protrusion": 0.014,
      "nodal": 0.0289
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.014
+      ]
+     ]
     },
     "id": "built-in-lens"
    }
@@ -31768,7 +31831,8 @@
       0.0259
      ],
      "notes": [
-      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)"
+      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)",
+      "No 3D file: the body is a box of the sheet's size and the lens a plain 60 mm barrel at the drawing's lens position."
      ],
      "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293"
     },
@@ -31776,6 +31840,14 @@
     "fit": {
      "protrusion": 0.014,
      "nodal": 0.0277
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.06,
+       0.014
+      ]
+     ]
     },
     "id": "built-in-lens"
    }

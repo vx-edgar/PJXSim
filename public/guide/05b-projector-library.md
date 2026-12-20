@@ -1,6 +1,6 @@
 # The projector library
 
-The **Library** tab of the left panel lists real projectors and their lenses. Every figure comes from the maker's public spec sheets and 3D files, with a link to each source. Panasonic comes first (48 projectors, 640 projector and lens pairs); more brands follow.
+The **Library** tab of the left panel lists real projectors and their lenses. Every figure comes from the maker's public spec sheets and 3D files, with a link to each source. Panasonic comes first (83 projectors, 711 projector and lens pairs, from the large-venue models to the portable ones and the PT-CMZ50 ultra short throw); more brands follow. Projectors with a built-in lens have no lens choice. The few with no published 3D file (PT-LB426 and PT-LW376 series, PT-VW360, PT-VX430) are drawn as a box of the sheet's size, with a plain barrel where the drawing puts the lens.
 
 ## Adding a projector from the library
 
