@@ -117,6 +117,7 @@ export interface Settings {
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
   autoRange?: boolean; // none = on: the legend range follows the lit surfaces
   blend?: boolean; // simulate edge blending: overlapping images fade into each other (no hotspot)
+  ambient?: number; // ambient light already on the surfaces, lux (none = 0): added to brightness, sets the contrast
 }
 // A named camera preset saved from the stage, with the analysis it shows (used by the report).
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }

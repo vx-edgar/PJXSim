@@ -3,7 +3,7 @@ import { app } from './app-parts';
 import { useEffect, useState } from 'preact/hooks';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
-import { nitsFromLux } from '../model/photometry';
+import { nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
@@ -97,12 +97,30 @@ export function Legend() {
         <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
       </div>
+      {!pix && <Ambient s={s} commit={commit} />}
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );
 }
 
+// Ambient light on the surfaces: presets from lighting standards, or a value of your own (lux).
+function Ambient({ s, commit }: { s: { ambient?: number }; commit: (label: string, fn: (d: { ambient?: number }) => void) => void }) {
+  const a = s.ambient ?? 0, preset = AMBIENT_PRESETS.find((x) => x.lux === a);
+  return <div class="ambient" role="group" aria-label="Ambient light" data-help="legend.ambient">
+    <div class="scale-head"><b>Ambient light</b><label class="ambient-lux">
+      <input class="field tiny" type="number" min={0} step={1} aria-label="Ambient lux" data-help="legend.ambientLux" value={a}
+        onChange={(e) => { const v = Math.max(0, +e.currentTarget.value || 0); commit('Ambient light', (d) => { d.ambient = v; }); }} /> lx</label>
+      {!preset && a > 0 && <span class="muted small">custom</span>}</div>
+    <div class="seg small wrap" role="radiogroup" aria-label="Ambient presets">
+      {AMBIENT_PRESETS.map((x) => <button key={x.id} role="radio" aria-checked={preset?.id === x.id} class={preset?.id === x.id ? 'on' : ''} title={`${x.lux} lx`}
+        onClick={() => commit('Ambient light', (d) => { d.ambient = x.lux; })}>{x.name}</button>)}
+    </div>
+    {a > 0 && <p class="muted small">Brightness includes {a} lx of ambient light. Contrast = (projector + ambient) ÷ ambient; hover the surface to read it.</p>}
+  </div>;
+}
+
 // a lit sample in the legend's unit
-export function valueOf(s: { pixelUnit: string; brightnessUnit: string }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
-  return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux;
+export function valueOf(s: { pixelUnit: string; brightnessUnit: string; ambient?: number }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
+  const lux = x.lux + (s.ambient ?? 0); // brightness includes the ambient light, as a meter on site would read it
+  return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(lux) : lux;
 }

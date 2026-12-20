@@ -34,6 +34,25 @@ A heatmap of light on the surface in **lux**, summed over overlapping projectors
 
 ![Brightness (estimate)](img/07-brightness.jpg)
 
+### Ambient light
+
+The light already on the surfaces (room lights, street lights) washes the image out. Set it under **Ambient light** at the bottom of the Brightness legend: pick a venue, or type your own value in lux (a light meter reading from the site is best).
+
+| Preset | Lux | Based on |
+|---|---|---|
+| **Blackout** | 0 | a fully dark room |
+| **Outdoor night** | 1 | a dark site, no street lights (typical) |
+| **Show (house dark)** | 5 | an auditorium during the show, exit and aisle lights only (typical) |
+| **Street at night** | 15 | EN 13201 pedestrian class P1 |
+| **Theatre (house lights)** | 150 | EN 12464-1 |
+| **Office** | 500 | EN 12464-1 |
+| **Auditorium** | 500 | EN 12464-1 |
+| **Retail / mall** | 750 | EN 12464-1 (supermarkets) |
+
+The ambient light is added to the brightness map, the legend, the surface stats and the hover readout, as a light meter on site would read it. The readout and stats also show the **contrast**: (projector + ambient) ÷ ambient. As a rough guide, 5:1 reads, 10:1 or more looks rich, and below 3:1 the image looks washed out.
+
+![Office lighting (500 lx): the readout shows the ambient light and the contrast](img/07-ambient.jpg)
+
 ## Blend
 
 Where two images overlap, their light adds up: before blending, the overlap is a bright band (a hotspot), about twice as bright with two projectors. **Blend** in the bottom tool bar simulates an edge blend, the fade that the projectors or the media server apply on site: each image fades out towards its edges and the overlapping images share the light, so the overlap is as bright as the rest.
@@ -81,4 +100,4 @@ A **seat** is a viewer's eye point. Add one with **Seat** in the tool strip, the
 
 ## About the estimates
 
-Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle at which the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected; 0.85 is a typical planning value. Surface gain, ambient light and lamp ageing are not included. Treat every lux and nits figure as a **planning estimate**, not a site measurement.
+Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle at which the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected; 0.85 is a typical planning value. Surface gain and lamp ageing are not included; ambient light is only what you set under Ambient light. Treat every lux and nits figure as a **planning estimate**, not a site measurement.

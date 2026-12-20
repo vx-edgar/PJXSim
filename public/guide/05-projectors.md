@@ -37,7 +37,7 @@ Select a projector to see its settings. The sections from top to bottom are **Pr
 
 ## Model and lens
 
-In the inspector, **Model** sets lumens, resolution and the available lenses. Type in **Search models** above it (a model name, a brand or a lens, such as MZ882 or ELW21) to shorten the list. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
+In the inspector, **Model** sets lumens, resolution and the available lenses. **Lens** lists each lens with its throw range. If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you.
 
 
 **Custom lens** removes all limits so you can plan what a lens *would need*. The inspector then lists library lenses that can do that zoom and shift.

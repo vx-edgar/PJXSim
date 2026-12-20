@@ -3,7 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
@@ -67,9 +67,11 @@ export function StatsPanel() {
     return () => { live = false; clearTimeout(t); };
   }, [p, sel]);
   const nits = p.settings.brightnessUnit === 'nits';
-  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
+  const A = p.settings.ambient ?? 0;
+  const b = (v: number) => (nits ? nitsFromLux(v + A) : v + A).toFixed(0); // with the ambient light, as the map shows it
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
   const { stats: s, scope } = res;
+  const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
     <section class="panel stats" aria-label="Surface stats">
       <h3>Surface stats <span class="muted small">{scope}</span></h3>
@@ -83,6 +85,7 @@ export function StatsPanel() {
         <thead><tr><th /><th>min</th><th>avg</th><th>max</th></tr></thead>
         <tbody>
           <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{b(s.lux.min)}</td><td>{b(s.lux.avg)}</td><td>{b(s.lux.max)}</td></tr>
+          {A > 0 && <tr data-help="stats.contrast"><th>Contrast</th><td>{c(s.lux.min)}</td><td>{c(s.lux.avg)}</td><td>{c(s.lux.max)}</td></tr>}
           <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
         </tbody>
       </table>
