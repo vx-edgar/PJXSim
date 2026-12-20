@@ -73,7 +73,7 @@ export function ActionBar() {
       <G name="Organise">
         <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
         <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
-        <B icon={<IconComponent />} label="Component" title="Make the selection a component with linked instances" onClick={() => actions.makeComponent()} />
+        <B icon={<IconComponent />} label="Component" title="Make the selection a component: copies of it all change together" onClick={() => actions.makeComponent()} />
       </G>
       <G name="Copies">
         <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />

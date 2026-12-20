@@ -468,3 +468,9 @@ body.home-window { overflow: hidden; }
 .legend .histogram .hist-plot { height: 46px; border-bottom: 1px solid var(--line); }
 .legend .histogram .ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
 .all-none { margin-left: 8px; display: inline-flex; gap: 4px; vertical-align: middle; }
+/* an open component (edit in place): a bar at the top of the view, blue like its box */
+.comp-banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 12px; background: rgba(29, 29, 29, .94); border: 1px solid #3fb7ff; border-radius: var(--r-m); z-index: 4; white-space: nowrap; }
+.comp-lib .comp-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; cursor: default; }
+.comp-lib .comp-row .actions { margin: 0; }
+.library .tabs { flex-wrap: wrap; } .library .tabs button { padding: 6px 6px; }
+.inspector .btn[aria-pressed=true] { border-color: var(--lamp); color: var(--text); background: var(--raise, rgba(255,255,255,.06)); }

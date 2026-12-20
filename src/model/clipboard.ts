@@ -5,17 +5,24 @@ import { newId } from '../core/ids';
 
 // What copy / cut / duplicate carry: elements, nodes with everything under them, effectors whose sources come along.
 export interface Clip { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; assets: Project['assets']; }
-export function collectClip(p: Project, ids: string[]): Clip {
+// Copying a component copy gives another linked copy, like SketchUp. Cut (cut = true) moves the component itself
+// when no copy of it stays behind, so nothing is lost.
+export function collectClip(p: Project, ids: string[], cut = false): Clip {
   const take = new Set(ids);
   for (const id of ids) for (const d of descendants(p, id)) take.add(d.id);
   const c: Clip = { surfaces: [], projectors: [], seats: [], nodes: [], effectors: [], instances: [], assets: {} };
+  const linked = p.nodes.filter((n) => n.component && take.has(n.id) && (!cut || p.instances.some((i) => i.componentId === n.id && !take.has(i.id))));
+  for (const n of linked) {
+    for (const x of [n, ...descendants(p, n.id)]) take.delete(x.id);
+    c.instances.push({ id: n.id, name: n.name, componentId: n.id, position: [...n.position], rotation: [...n.rotation], visible: n.visible, pivot: n.pivot,
+      ...(n.scale && { scale: [...n.scale] as Vec3 }), ...(n.parentId && { parentId: n.parentId }) }); // id only names it in the clip; paste gives a new one
+  }
   c.surfaces = structuredClone(p.surfaces.filter((x) => take.has(x.id)));
   c.projectors = structuredClone(p.projectors.filter((x) => take.has(x.id)));
   c.seats = structuredClone(p.seats.filter((x) => take.has(x.id)));
   c.nodes = structuredClone(p.nodes.filter((x) => take.has(x.id)));
   c.effectors = structuredClone(p.effectors.filter((x) => take.has(x.id) && x.sourceIds.every((s) => take.has(s))));
-  c.instances = structuredClone(p.instances.filter((x) => take.has(x.id))); // pasted instances stay linked to the same master
-  c.nodes.forEach((n) => { if (n.component) delete n.component; }); // a pasted master is a plain group: one master per component
+  c.instances.push(...structuredClone(p.instances.filter((x) => take.has(x.id)))); // pasted copies stay linked to the same component
   for (const s of c.surfaces) if (s.model) c.assets[s.model.assetId] = p.assets[s.model.assetId];
   return c;
 }

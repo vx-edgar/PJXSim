@@ -17,7 +17,7 @@ import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { ClearancePanel, startClearance } from './Clearance';
-import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
+import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
@@ -88,7 +88,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><ComponentBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop />
         <ToolBar />
       </main>
       <aside class="right">

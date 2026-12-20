@@ -6,7 +6,7 @@ PJX Sim has several ways to keep a big project tidy and to repeat things without
 |---|---|---|
 | **Group** | Items move as one; a click picks the whole group | A truss with its projectors, an imported model |
 | **Anchor** | A handle that carries its members, each still clickable | A projector position you move often |
-| **Component** | Linked copies that follow a master | The same rig repeated around a venue |
+| **Component** | Linked copies: edit any one and they all change | The same rig repeated around a venue |
 | **Line / Circle / Symmetry** | Live copies in a row, round a centre, or mirrored | Rows of projectors, a ring round a dome, a symmetric show |
 | **Display layers** | Hide or lock sets of items | Show only the rigging, freeze the venue |
 | **Design options** | Alternative projector layouts in one project | Compare plan A and plan B |
@@ -24,12 +24,20 @@ PJX Sim has several ways to keep a big project tidy and to repeat things without
 
 ## Components
 
-**Component** in the tool strip (or **Make component** in the inspector) turns the selection into a master. Then:
+**Component** in the tool strip (or **Make component** in the inspector) turns the selection into a component. Every copy of a component is equal: there is no master copy, and editing any copy changes them all.
 
-- **Place an instance** adds another linked copy. Move and turn each instance freely; everything else follows the master.
-- **Select all instances** and **Select master** find the others.
-- **Make master** turns any instance into the master.
-- **Unlink from master** makes the selected instances independent copies again.
+- **Place a copy** adds another copy 2 m along X. Copy and paste, Duplicate and Alt-drag also make linked copies.
+- **Edit component**, or **double-click** a copy in the view, opens it. A blue box shows what is open and a bar at the top says how many copies change. Its parts are now clickable: move, resize or change them and every copy follows as you work. Press **Esc**, click outside it, or press **Close component** to finish.
+- **Move and turn** each copy freely, like any item.
+- **Scale this copy** sets the copy's own size in %, and **Flip X / Y / Z** mirrors it. Only that copy changes. Projectors inside move with the copy but keep their size, and are aimed mirrored, never flipped. **Reset scale** brings back 100 % with no flips.
+- **Make unique** splits the copy off as a component of its own. It looks the same, but editing it no longer changes the others.
+- **Explode** turns the copy into loose items where it stood (Ungroup does the same). The other copies stay.
+- **Select all copies** picks every copy of the component.
+- Deleting a copy leaves the others, whichever copy it is.
+
+The **Components** tab of the Library lists every component in the project with its number of copies. From there, **Place a copy**, **Select copies**, or select some copies of another component and press **Replace selected** to swap them for this one (they keep their place, turn and scale).
+
+![Editing a component in place: every copy changes](img/08-component.jpg)
 
 ## Live copies (effectors)
 

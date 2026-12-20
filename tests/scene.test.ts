@@ -293,3 +293,81 @@ test('an even arc sits on the line the source stood on: the source moves to #2 o
   editSpread(p, 'eff', (e) => { e.count = 5; }); // back to odd: the source is home again
   close(prj.position, [5, 2, 0]);
 });
+
+// ---- components work like SketchUp: every copy is equal, each with its own scale and flips ----
+test('a scaled and flipped copy scales and mirrors its surfaces, and aims its projectors mirrored', async () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c', position: [1, 0, 0] }));
+  p.projectors.push(createProjector({ id: 'pj', parentId: 'c', position: [0, 2, 0], shiftH: 10 }));
+  p.instances.push({ id: 'i', name: 'B', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true, scale: [-2, 1, 1] });
+  const r = resolveScene({ ...p });
+  const s = r.surfaces.find((x) => x.id === 'i~0~s')!, pj = r.projectors.find((x) => x.id === 'i~0~pj')!;
+  close(s.position, [8, 0, 0]); // 1 m right of the origin, doubled and mirrored
+  expect(s.scale).toEqual([2, 1, 1]);
+  expect(s.flip).toEqual([-1, 1, 1]);
+  close(pj.position, [10, 2, 0]);
+  expect(pj.shiftH).toBe(-10);
+});
+
+test('edit in place (make master) on a scaled copy leaves every copy where it was', async () => {
+  const { makeMaster, setCopyScale } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0.5, 0], visible: true, scale: [2, 2, 2] },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true, scale: [1, -1, 1] });
+  const look = () => resolveScene({ ...p }).surfaces.map((x) => [...x.position, ...(x.scale ?? [1, 1, 1]), ...(x.flip ?? [1, 1, 1])]).sort((x, y) => x[0] - y[0]);
+  const before = look();
+  makeMaster(p, 'a');
+  look().forEach((v, i) => close(v, before[i]));
+  expect(p.nodes[0].scale).toEqual([2, 2, 2]);
+  expect(p.nodes[0].name).toBe('A'); // each copy keeps its name where it stands; the component keeps its own
+  expect(p.instances[0].name).toBe('Anchor');
+  expect(p.nodes[0].componentName).toBe('Anchor');
+  setCopyScale(p, 'c', [1, 1, 1]); // scaling the copy that holds the parts leaves the others alone
+  const after = look();
+  close(after.find((v) => v[0] > 15)!, before.find((v) => v[0] > 15)!);
+});
+
+test('make unique splits a copy off as its own component; explode leaves loose items and keeps the other copies', async () => {
+  const { makeUnique, explodeCopy, copiesOf } = await import('../src/model/scene');
+  let n = 0; const id = (k: string) => `${k}${++n}`;
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true });
+  const u = makeUnique(p, 'c', id)!; // the copy that holds the parts: another copy takes over, nothing moves
+  expect(p.nodes.find((x) => x.id === u)!.component).toBe(true);
+  expect(copiesOf(p, 'c')).toHaveLength(2);
+  expect(resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((x, y) => x - y)).toEqual([1, 11, 21]);
+  const loose = explodeCopy(p, 'b', id);
+  expect(loose).toHaveLength(1);
+  expect(p.surfaces.find((x) => x.id === loose[0])!.parentId).toBeUndefined();
+  expect(copiesOf(p, 'c')).toHaveLength(1);
+});
+
+test('copying a component copy gives another linked copy; cutting the last one keeps the parts', async () => {
+  const { collectClip, pasteClip } = await import('../src/model/clipboard');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c' }));
+  const clip = collectClip(p, ['c']);
+  expect(clip.nodes).toHaveLength(0);
+  expect(clip.instances[0].componentId).toBe('c');
+  pasteClip(p, clip, [1, 0, 0]);
+  expect(p.instances).toHaveLength(1);
+  const cut = collectClip({ ...p, instances: [] }, ['c'], true);
+  expect(cut.nodes[0].component).toBe(true);
+  expect(cut.surfaces).toHaveLength(1);
+});
+
+test('a component picks as one; inside an open component its parts pick', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'anchor', component: true }), node({ id: 'g', type: 'group', parentId: 'c' }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'g' }), createSurface('box', { id: 't', parentId: 'c' }));
+  expect(pickTarget(p, 's')).toBe('c');
+  expect(pickTarget(p, 's', 'c')).toBe('g');
+  expect(pickTarget(p, 't', 'c')).toBe('t');
+});

@@ -183,7 +183,7 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
   const ins = page.locator('.inspector');
   await row(page, 'Screen wall').locator('.row-main').click();
   await ins.getByRole('button', { name: 'Make component' }).click();
-  await ins.getByRole('button', { name: 'Place an instance' }).click();
+  await ins.getByRole('button', { name: 'Place a copy' }).click();
   const p = await P(page), wall = p.surfaces.find((x: any) => x.name === 'Screen wall');
   const comp = p.nodes.find((x: any) => x.component);
   expect(wall.parentId).toBe(comp.id);
@@ -209,28 +209,45 @@ test('snap defaults apply to new projects', async ({ page }) => {
   expect((await P(page)).settings.snap.move).toBe(0.25);
 });
 
-test('component, instances, make master, unlink several', async ({ page }) => {
+test('components work like SketchUp: equal copies, edit in place, scale and flip, make unique, explode, components list', async ({ page }) => {
   await freshPreset(page);
+  const ins = page.locator('.inspector');
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Make component' }).click();
-  await expect(page.locator('.outliner')).toContainText('master');
-  await page.locator('.inspector').getByRole('button', { name: 'Place an instance' }).click();
-  await row(page, 'Component 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Place an instance' }).click();
+  await ins.getByRole('button', { name: 'Make component' }).click();
+  await expect(page.locator('.outliner')).not.toContainText('master'); // no master: every copy is equal
+  await ins.getByRole('button', { name: 'Place a copy' }).click();
+  await ins.getByRole('button', { name: 'Place a copy' }).click(); // from the new copy: copy 3
+  await expect(ins).toContainText('One of 3 copies');
   const base = (await lit(page)).length;
-  // edit the master: both instances follow
+  // edit in place from a copy that is not the one holding the parts: every copy changes
+  await row(page, 'Component 1 2').locator('.row-main').click();
+  await ins.getByRole('button', { name: 'Edit component' }).click();
+  await expect(page.locator('.comp-banner')).toContainText('all 3 copies change');
+  expect((await lit(page)).length).toBe(base); // nothing moved or vanished
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.projectors.find((x: any) => x.name === 'PJ 1').lumens = 7777; }); });
-  const copies = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((x: any) => x.id.includes('~')).map((x: any) => x.lumens));
-  expect(copies).toEqual([7777, 7777]);
-  // make the first instance the master
-  await row(page, 'Component 1 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Make master' }).click();
-  expect((await lit(page)).length).toBe(base);
-  // unlink both instances at once
-  await row(page, 'Component 1 1').locator('.row-main').click();
-  await row(page, 'Component 1 2').locator('.row-main').click({ modifiers: ['Shift'] });
-  await page.locator('.inspector').getByRole('button', { name: 'Unlink from master' }).click();
-  const p = await P(page);
+  const lumens = await page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().filter((x: any) => x.name.startsWith('PJ 1')).map((x: any) => x.lumens));
+  expect(lumens).toEqual([7777, 7777, 7777]);
+  await page.keyboard.press('Escape'); // Esc closes the open component
+  await expect(page.locator('.comp-banner')).toHaveCount(0);
+  // flip one copy: only it mirrors
+  await row(page, 'Component 1 3').locator('.row-main').click();
+  await ins.getByRole('button', { name: 'Flip X' }).click();
+  expect((await P(page)).instances.find((x: any) => x.name === 'Component 1 3').scale).toEqual([-1, 1, 1]);
+  await ins.getByRole('button', { name: 'Reset scale' }).click();
+  expect((await P(page)).instances.find((x: any) => x.name === 'Component 1 3').scale).toBeUndefined();
+  // the Components tab lists it with its copy count
+  await toolBtn(page, 'Library').click();
+  await page.getByRole('tab', { name: 'Components' }).click();
+  await expect(page.locator('.comp-lib')).toContainText('3 copies');
+  await toolBtn(page, 'Library').click();
+  // make unique, then explode another
+  await ins.getByRole('button', { name: 'Make unique' }).click();
+  let p = await P(page);
+  expect(p.nodes.filter((x: any) => x.component)).toHaveLength(2);
+  expect(p.instances).toHaveLength(1);
+  await row(page, 'Component 1 2').locator('.row-main').click();
+  await ins.getByRole('button', { name: 'Explode' }).click();
+  p = await P(page);
   expect(p.instances).toHaveLength(0);
   expect((await lit(page)).length).toBe(base);
   expect(p.projectors.filter((x: any) => x.lumens === 7777)).toHaveLength(3);

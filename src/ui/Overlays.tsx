@@ -7,6 +7,7 @@ import { app } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { toasts } from '../actions';
+import { componentName } from '../model/scene';
 import { toUp, axisFromUp } from '../core/axes';
 import { readoutLines } from '../sprinkles/host';
 import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio } from '../model/photometry';
@@ -164,5 +165,16 @@ export function TypeBox() {
         e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
       onBlur={() => { typeBox.value = null; }} />
     <span class="muted">{rotate ? '°' : lenLabel()}</span>
+  </div>;
+}
+
+// Shown while a component is open for editing (double-click a copy): what is open, and how to close it.
+export function ComponentBanner() {
+  const p = app.store.project.value, id = app.store.open.value, c = id && p.nodes.find((n) => n.id === id);
+  if (!c) return null;
+  const n = 1 + p.instances.filter((i) => i.componentId === c.id).length;
+  return <div class="comp-banner" role="status">
+    <span>Editing <b>{componentName(c)}</b>{n > 1 ? `: all ${n} copies change` : ''}</span>
+    <button class="btn small primary" onClick={() => { app.actions.closeComponent(); app.refreshHandles(); }}>Close component <kbd>Esc</kbd></button>
   </div>;
 }

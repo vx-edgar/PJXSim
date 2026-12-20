@@ -16,7 +16,7 @@ import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
 import { collectClip, pasteClip } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, pickTarget, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
+import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 import { toggleBeams } from '../store/defaults';
@@ -62,7 +62,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
     ray(e).layers.enableAll();
     const id = vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
-    const t = id && pickTarget(store.project.value, id); // grouped elements pick their group
+    const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
@@ -282,7 +282,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
     if (aimHover) { aimDrag = { id: aimHover, x: e.clientX, y: e.clientY, moved: false }; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
-    const id = pickId(e);
+    let id = pickId(e);
+    const open = store.open.value;
+    if (open && id && !isInside(store.project.value, id, open)) { actions.closeComponent(); id = pickId(e); } // a click outside the open component closes it
     down = { x: e.clientX, y: e.clientY, id };
     if (!id) return;
     // Ctrl / Cmd click adds or removes one item; Shift (or Ctrl+Shift) click adds
@@ -317,11 +319,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (tool.value === 'measure' && !handles.axis) return measureClick(e);
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
-    if (d && !d.id && !moved && !handles.axis) { actions.select([]); reHandles(); }
+    if (d && !d.id && !moved && !handles.axis) { if (store.open.value) actions.closeComponent(); actions.select([]); reHandles(); }
   });
   dom.addEventListener('pointerleave', () => { hover.value = null; });
 
   // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
+  // double-click a component copy to edit it in place: every copy changes with it (like SketchUp)
+  dom.addEventListener('dblclick', (e) => {
+    if (tool.value === 'measure' || e.altKey) return;
+    const id = pickId(e);
+    if (id && componentOf(store.project.value, id) && id !== store.open.value) { actions.openComponent(id); reHandles(); }
+  });
   dom.addEventListener('contextmenu', (e) => e.preventDefault());
   dom.addEventListener('pointerup', (e) => {
     const r = rightDown;
@@ -514,6 +522,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? actions.ungroup() : actions.addNode('group'); return; }
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
+    else if (k === 'escape' && store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
     else if (k === 'm') { tool.value = 'move'; reHandles(); }
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }

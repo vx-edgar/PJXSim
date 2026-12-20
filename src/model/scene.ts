@@ -64,7 +64,13 @@ export const ancestors = (p: Project, x: { parentId?: string }) => {
   return out;
 };
 // What a click on this element should select: its outermost group, else itself.
-export const pickTarget = (p: Project, id: string) => ancestors(p, findPosed(p, id) ?? {}).filter((n) => isNode(n) && n.type === 'group').at(-1)?.id ?? id;
+// A component picks as one, like a group. Inside the component being edited (`open`), clicks pick its parts instead.
+export const pickTarget = (p: Project, id: string, open?: string | null) => {
+  const up = ancestors(p, findPosed(p, id) ?? {}), cut = open ? up.findIndex((n) => n.id === open) : -1;
+  return (cut >= 0 ? up.slice(0, cut) : up).filter((n) => isNode(n) && (n.type === 'group' || n.component)).at(-1)?.id ?? id;
+};
+// Is this item inside the component node `compId` (or the node itself)?
+export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);
 
 // Moves / turns a node (or effector) to a new pose and carries everything hanging from it. Mutates the draft.
@@ -203,16 +209,53 @@ export function resolveScene(p: Project): ResolvedScene {
 }
 
 // ---- components and instances ----
-// The component's members (its effector copies too), each moved from the component's pose to the instance's.
+// Every copy of a component is equal, like SketchUp. The component node is simply the copy that holds the real members;
+// each instance is another copy. Every copy has its own pose and scale (a negative scale axis is a flip).
+export const copyScale = (x: SceneNode | Instance): Vec3 => x.scale ?? [1, 1, 1];
+export const copyMatrix = (x: SceneNode | Instance) => matrixOf(x).multiply(new Matrix4().makeScale(...copyScale(x)));
+export const componentOf = (p: Project, id: string): SceneNode | undefined => {
+  const i = p.instances.find((x) => x.id === id);
+  return p.nodes.find((n) => n.component && n.id === (i ? i.componentId : id));
+};
+// All copies of a component: the node that holds it, then its instances.
+export const copiesOf = (p: Project, compId: string): (SceneNode | Instance)[] =>
+  [...p.nodes.filter((n) => n.id === compId && n.component), ...p.instances.filter((i) => i.componentId === compId)];
+
+// Places a member by a matrix that may scale or mirror it (a copy's delta). Surfaces take the scale on their own axes and a
+// mirror as a local X flip; projectors and seats only move and turn (a projector is aimed mirrored, its image is never flipped).
+// shortcut: a non-uniform scale on a member turned against the copy's axes would skew it; the skew is dropped. Fine for the usual case.
+export function placeScaled(y: Element, m: Matrix4) {
+  const pos = new Vector3(), q = new Quaternion(), s = new Vector3();
+  m.decompose(pos, q, s); // a mirror comes out as a negative X scale
+  setPose(y, new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
+  const mirror = s.x < 0, k = [Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
+  if (isSurface(y)) {
+    if (k.some((v) => Math.abs(v - 1) > 1e-9)) { const c = y.scale ?? [1, 1, 1]; y.scale = [c[0] * k[0], c[1] * k[1], c[2] * k[2]]; }
+    if (mirror) { const f = y.flip ?? [1, 1, 1]; y.flip = [-f[0], f[1], f[2]]; if (y.flip.every((v) => v === 1)) delete y.flip; }
+  } else if (isProjector(y) && mirror) {
+    y.shiftH = -y.shiftH;
+    if (y.body) y.body = [-y.body[0], y.body[1], y.body[2]];
+  }
+}
+// Carries everything inside a node by a matrix that may scale. Mutates the draft.
+function carryScaled(p: Project, id: string, delta: Matrix4) {
+  for (const d of descendants(p, id)) {
+    const m = delta.clone().multiply(matrixOf(d));
+    if (isSurface(d) || isProjector(d) || 'eyeHeight' in d) placeScaled(d as Element, m);
+    else setPose(d, m); // shortcut: nested effectors and instances move and turn but keep their own step / scale
+  }
+}
+
+// The component's members (its effector copies too), each carried from the component's copy to this instance.
 export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] = []): Element[] {
   const comp = p.nodes.find((n) => n.id === inst.componentId && n.component);
   if (!comp) return [];
-  const delta = matrixOf(inst).multiply(matrixOf(comp).invert());
+  const delta = copyMatrix(inst).multiply(copyMatrix(comp).invert());
   const inside = (x: Element) => ancestors(p, x).includes(comp);
   return [...p.surfaces, ...p.projectors, ...p.seats, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
     .map((x) => {
       const y = structuredClone(x);
-      setPose(y, delta.clone().multiply(matrixOf(x)));
+      placeScaled(y, delta.clone().multiply(matrixOf(x)));
       y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
       delete y.parentId;
       return y;
@@ -234,14 +277,67 @@ export function detachInstance(p: Project, id: string, newId: (prefix: string) =
   return group.id;
 }
 
-// Make an instance the master: the component (with its members) moves to where the instance stood and the
-// instance takes the master's old place. Every other instance stays where it is.
+// Swap which copy holds the real members: the component node (with its members) moves, turns and scales to where the
+// instance stood, and the instance takes the node's old place. Nothing visible changes; editing "inside" a copy uses this.
 export function makeMaster(p: Project, instId: string) {
   const inst = p.instances.find((x) => x.id === instId), comp = inst && p.nodes.find((n) => n.id === inst.componentId);
   if (!inst || !comp) return;
-  const old = { position: [...comp.position] as Vec3, rotation: [...comp.rotation] as Vec3 };
-  moveNode(p, comp.id, inst.position, inst.rotation);
-  inst.position = old.position; inst.rotation = old.rotation;
+  carryScaled(p, comp.id, copyMatrix(inst).multiply(copyMatrix(comp).invert()));
+  comp.componentName ??= comp.name; // the component keeps its name; each copy keeps its own name, place and settings
+  const A = comp as unknown as Record<string, unknown>, B = inst as unknown as Record<string, unknown>;
+  for (const k of ['position', 'rotation', 'scale', 'name', 'pivot', 'parentId', 'visible', 'locked', 'viewLayerId', 'order']) {
+    const a = A[k], b = B[k];
+    if (b === undefined) delete A[k]; else A[k] = b;
+    if (a === undefined) delete B[k]; else B[k] = a;
+  }
+}
+// The component's own name (its copies have names of their own).
+export const componentName = (c: SceneNode) => c.componentName ?? c.name;
+
+// Scale (or flip, with a negative axis) one copy about its origin; the other copies keep theirs. Mutates the draft.
+export function setCopyScale(p: Project, id: string, scale: Vec3) {
+  const i = p.instances.find((x) => x.id === id);
+  if (i) { if (scale.every((v) => v === 1)) delete i.scale; else i.scale = [...scale]; return; }
+  const c = p.nodes.find((n) => n.id === id && n.component);
+  if (!c) return;
+  const before = copyMatrix(c);
+  if (scale.every((v) => v === 1)) delete c.scale; else c.scale = [...scale];
+  carryScaled(p, c.id, copyMatrix(c).multiply(before.invert())); // this copy holds the real parts: they scale with it
+}
+
+// Any copy, the component node included, as an instance that stands where it was (the node hands its role to another copy).
+// Returns that instance's id, or null when the copy is the only one (it has no instance to become).
+function asInstance(p: Project, id: string): string | null {
+  if (p.instances.some((x) => x.id === id)) return id;
+  const other = p.instances.find((x) => x.componentId === id);
+  if (!other) return null;
+  makeMaster(p, other.id); // now `other` stands where the node was
+  return other.id;
+}
+
+// Make Unique: this copy becomes a separate component of its own (it keeps its look; later edits no longer reach the others).
+export function makeUnique(p: Project, id: string, newId: (prefix: string) => string): string | null {
+  const ins = asInstance(p, id);
+  if (!ins) return id; // the only copy is already unique
+  const src = componentOf(p, ins)!, base = componentName(src).replace(/ #\d+$/, '');
+  let k = 1;
+  while (p.nodes.some((x) => x.component && componentName(x) === `${base} #${k}`)) k++;
+  const g = detachInstance(p, ins, newId);
+  const n = g && p.nodes.find((x) => x.id === g);
+  if (n) { n.component = true; n.componentName = `${base} #${k}`; } // like SketchUp: "Booth #1"
+  return g;
+}
+
+// Explode: this copy turns into loose items where it stood (they join the copy's own folder). Returns their ids.
+export function explodeCopy(p: Project, id: string, newId: (prefix: string) => string): string[] {
+  const ins = asInstance(p, id);
+  const g = ins ? detachInstance(p, ins, newId) : p.nodes.find((n) => n.id === id && n.component)?.id;
+  const n = g && p.nodes.find((x) => x.id === g);
+  if (!n) return [];
+  const kids = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements].filter((x) => x.parentId === n.id);
+  for (const k of kids) k.parentId = n.parentId;
+  p.nodes = p.nodes.filter((x) => x !== n);
+  return kids.map((k) => k.id);
 }
 
 // ---- anchor point (pivot) ----

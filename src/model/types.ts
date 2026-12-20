@@ -91,9 +91,10 @@ export interface Seat { id: string; name: string; position: Vec3; eyeHeight: num
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
 export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3;
-  component?: boolean; } // component: the master that instances copy
-// A linked copy of a component placed elsewhere: the component's members, moved from the component's pose to this one.
-export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; layerId?: string; }
+  component?: boolean; componentName?: string; scale?: Vec3; } // component: the copy that holds the component's real members; scale: that copy's own scale (component only)
+// Another copy of a component, placed elsewhere: the component's members moved from the component's pose (and scale) to this one.
+// Every copy is equal for the person (like SketchUp): any copy can be edited, scaled or flipped (a negative scale axis is a flip).
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; layerId?: string; scale?: Vec3; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
 // An effector is a folder: its sources are its children, so moving it carries them. A line array also turns its row

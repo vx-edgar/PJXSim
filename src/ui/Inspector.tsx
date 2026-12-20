@@ -22,7 +22,7 @@ import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/
 import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance, FoldMirror } from '../model/types';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
+import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles, toast } from '../actions';
 import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
@@ -61,28 +61,45 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
   </>;
 }
 
-function InstanceFields({ i }: { i: Instance }) {
+// A component copy: the component node and its instances look and work the same, like SketchUp (no master).
+function CopyFields({ x }: { x: SceneNode | Instance }) {
   const p = app.store.project.value, { actions } = app;
-  const comp = p.nodes.find((n) => n.id === i.componentId);
-  const set = (label: string, fn: (x: Instance) => void) => edit<Instance>(i.id, label, fn);
-  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, i.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Instance).rotation = rotation; }) : position; moveNode(d, i.id, o, rotation); });
+  const comp = componentOf(p, x.id), n = comp ? copiesOf(p, comp.id).length : 0;
+  const set = (label: string, fn: (y: SceneNode | Instance) => void) => edit<SceneNode | Instance>(x.id, label, fn);
+  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const y = findPosed(d, x.id)!; const o = rotation ? turnAboutPivot(structuredClone(y), (z) => { (z as Instance).rotation = rotation; }) : position; moveNode(d, x.id, o, rotation); });
+  const k = copyScale(x);
+  const scaleTo = (label: string, v: Vec3) => app.store.commit(label, (d) => setCopyScale(d, x.id, v));
+  const scaleAxis = (a: number, pct: number) => { const v = [...k] as Vec3; v[a] = Math.sign(k[a]) * Math.max(1e-4, Math.abs(pct) / 100); scaleTo('Scale copy', v); };
+  const flip = (a: number) => { const v = [...k] as Vec3; v[a] = -v[a]; scaleTo('Flip copy', v); };
   return <>
-    <Group title="Instance">
-      <label class="f"><span>Name</span><input class="field" value={i.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
-      <p class="muted small">Linked copy of <b>{comp?.name ?? 'a missing component'}</b>. Edit the master and every instance follows.</p>
-      <label class="check"><input type="checkbox" checked={i.visible} onChange={() => actions.toggleEnabled([i.id])} /> On</label>
+    <Group title="Component">
+      <label class="f"><span>Component name</span><input class="field" value={comp ? componentName(comp) : ''} onChange={(e) => { const v = e.currentTarget.value; comp && edit<SceneNode>(comp.id, 'Rename component', (c) => { c.componentName = v; }); }} /></label>
+      <label class="f"><span>Copy name</span><input class="field" value={x.name} onChange={(e) => set('Rename', (y) => { y.name = e.currentTarget.value; })} /></label>
+      <p class="muted small">{n === 1 ? 'The only copy of ' : `One of ${n} copies of `}<b>{comp ? componentName(comp) : 'a missing component'}</b>. Double-click it in the view, or press Edit component, to change every copy at once.</p>
+      <label class="check"><input type="checkbox" checked={x.visible} onChange={() => actions.toggleEnabled([x.id])} /> On</label>
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.makeMaster(i.id)}>Make master</button>
-        <button class="btn" onClick={() => comp && actions.select([comp.id])}>Select master</button>
-        <button class="btn" onClick={() => actions.unlinkInstances([i.id])}>Unlink from master</button>
+        <button class="btn primary" onClick={() => { actions.openComponent(x.id); app.refreshHandles(); }}>Edit component</button>
+        <button class="btn" onClick={() => { actions.addInstance(x.id); app.refreshHandles(); }}>Place a copy</button>
+        <button class="btn" onClick={() => comp && actions.select(copiesOf(p, comp.id).map((y) => y.id))}>Select all copies</button>
+        <button class="btn" disabled={n < 2} onClick={() => actions.makeUnique([x.id])}>Make unique</button>
+        <button class="btn" onClick={() => actions.explode([x.id])}>Explode</button>
       </div>
     </Group>
-    <Vec label="Position" v={i.position} onCommit={(v) => move(v)} />
+    <Vec label="Position" v={x.position} onCommit={(v) => move(v)} />
     <Group title="Rotation">
-      <RotFields r={i.rotation} onCommit={(r) => move(i.position, r)} />
+      <RotFields r={x.rotation} onCommit={(r) => move(x.position, r)} />
     </Group>
-    <PivotFields id={i.id} pivot={i.pivot} />
-    <Placement ids={[i.id]} layerId={i.layerId} parentId={i.parentId} />
+    <Group title="Scale this copy">
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((l, i) => { const a = UP_AXIS[i]; return <Num key={l} label={`Scale ${l}`} unit="%" digits={1} step={1} min={0.01}
+        value={Math.abs(k[a]) * 100} onCommit={(v) => scaleAxis(a, v)} />; })}</div>
+      <div class="actions wrap">
+        {(['X', 'Y', 'Z'] as const).map((l, i) => <button key={l} class="btn small" aria-pressed={k[UP_AXIS[i]] < 0} onClick={() => flip(UP_AXIS[i])}>Flip {l}</button>)}
+        <button class="btn small" disabled={k.every((v) => v === 1)} onClick={() => scaleTo('Reset scale', [1, 1, 1])}>Reset scale</button>
+      </div>
+      <p class="muted small">Only this copy changes. Projectors inside move with it but keep their size, and are aimed mirrored, never flipped.</p>
+    </Group>
+    <PivotFields id={x.id} pivot={x.pivot} />
+    <Placement ids={[x.id]} layerId={'layerId' in x ? x.layerId : undefined} parentId={x.parentId} layers={'componentId' in x} />
   </>;
 }
 
@@ -138,11 +155,8 @@ function NodeFields({ n }: { n: SceneNode }) {
     <PivotFields id={n.id} pivot={n.pivot} />
     <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
     <Group title="Component">
-      {n.component ? <>
-        <p class="muted small">This is a master. {app.store.project.value.instances.filter((x) => x.componentId === n.id).length} instance(s) follow it.</p>
-        <div class="actions wrap"><button class="btn primary" onClick={() => app.actions.addInstance(n.id)}>Place an instance</button>
-          <button class="btn" onClick={() => app.actions.select(app.store.project.value.instances.filter((x) => x.componentId === n.id).map((x) => x.id))}>Select all instances</button></div>
-      </> : <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>}
+      <p class="muted small">Make it a component to place copies that all change together.</p>
+      <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>
     </Group>
     <div class="actions"><button class="btn" onClick={() => app.actions.ungroup()}>{n.type === 'group' ? 'Ungroup' : 'Remove anchor, keep items'} <kbd>⇧⌘G</kbd></button></div>
   </>;
@@ -220,7 +234,9 @@ function SelectionActions({ ids }: { ids: string[] }) {
         <button class="btn" onClick={() => actions.addNode('anchor')}>New anchor</button>
         <button class="btn" onClick={() => actions.toggleEnabled(ids)}>Switch on / off <kbd>H</kbd></button>
         <button class="btn" onClick={() => actions.makeComponent()}>Make component</button>
-        {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
+        {ids.some((id) => componentOf(app.store.project.value, id)) && <>
+          <button class="btn" onClick={() => actions.makeUnique(ids)}>Make unique</button>
+          <button class="btn" onClick={() => actions.explode(ids)}>Explode</button></>}
       </div>
       <div class="actions wrap">
         <button class="btn" onClick={() => openSpread('line')}>Line array</button>
@@ -803,9 +819,9 @@ export function Inspector() {
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}
-        {item && 'type' in item && !('params' in item) && <NodeFields key={item.id} n={item as SceneNode} />}
+        {item && 'type' in item && !('params' in item) && !(item as SceneNode).component && <NodeFields key={item.id} n={item as SceneNode} />}
+        {item && (('type' in item && (item as SceneNode).component) || 'componentId' in item) && <CopyFields key={item.id} x={item as SceneNode | Instance} />}
         {item && 'effect' in item && <EffectorFields key={item.id} e={item as Effector} />}
-        {item && 'componentId' in item && <InstanceFields key={item.id} i={item as Instance} />}
         {ids.length > 1 && <MultiFields ids={ids} />}
         {item && ('params' in item || 'pan' in item || 'eyeHeight' in item) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}

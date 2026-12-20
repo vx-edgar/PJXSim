@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance, IconLayers } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
@@ -22,16 +22,16 @@ const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x
 
 export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'seat' | 'measure' | 'folder' | 'effector' | 'instance';
 const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['seat', 'Seats'],
-  ['measure', 'Measurements'], ['folder', 'Anchors and groups'], ['effector', 'Effectors'], ['instance', 'Instances']];
+  ['measure', 'Measurements'], ['folder', 'Anchors and groups'], ['effector', 'Effectors'], ['instance', 'Components']];
 const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : 'surface') : 'eyeHeight' in x ? 'seat'
-  : 'a' in x ? 'measure' : 'componentId' in x ? 'instance' : 'effect' in x ? 'effector' : 'folder');
+  : 'a' in x ? 'measure' : 'componentId' in x || ('type' in x && x.component) ? 'instance' : 'effect' in x ? 'effector' : 'folder');
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
   if ('params' in x) return <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
   if ('a' in x) return <IconRuler />;
-  if ('componentId' in x) return <IconInstance size={14} />;
+  if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master
   if ('effect' in x) return <IconRepeat size={14} />;
   if (x.component) return <IconComponent size={14} />;
   if (x.type === 'group') return <IconGroup size={14} />;
@@ -41,7 +41,6 @@ function icon(x: Posed, p: Project) {
 function extra(x: Posed) {
   if ('pan' in x) return <span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>;
   if ('effect' in x) return <span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>;
-  if ('type' in x && 'component' in x && x.component) return <span class="muted small lm">master</span>;
   return null;
 }
 

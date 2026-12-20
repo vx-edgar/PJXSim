@@ -8,7 +8,8 @@ import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
-import { IconPlus, SurfaceGlyph } from './icons';
+import { IconPlus, SurfaceGlyph, IconComponent } from './icons';
+import { componentOf, componentName, copiesOf } from '../model/scene';
 import type { SurfaceKind } from '../model/types';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
 import { BodyFields, LensShapeFields, HardwarePreview, blankBody } from './HardwareEditor';
@@ -38,6 +39,24 @@ function SurfaceList() {
   </div>;
 }
 
+// Components in this project (like SketchUp's "In Model"): each with its copy count. Place a copy, select every copy,
+// or swap the selected copies for this component (Replace selected).
+function ComponentList() {
+  const p = app.store.project.value, { actions } = app, sel = app.store.selection.value;
+  const comps = p.nodes.filter((n) => n.component);
+  const canReplace = (id: string) => sel.some((x) => { const c = componentOf(p, x); return c && c.id !== id; });
+  return <div class="scroll surface-lib comp-lib">
+    {comps.length === 0 && <p class="muted small">No components yet. Select items and press Component in the tool strip; every copy you place then changes together.</p>}
+    {comps.map((c) => { const n = copiesOf(p, c.id).length; return <div key={c.id} class="model-add comp-row" data-help="library.component">
+      <span class="model-name"><IconComponent size={14} /> <b>{componentName(c)}</b><span class="muted small lm">{n} {n === 1 ? 'copy' : 'copies'}</span></span>
+      <span class="actions wrap">
+        <button class="btn small" onClick={() => { actions.addInstance(c.id); app.refreshHandles(); }}>Place a copy</button>
+        <button class="btn small" onClick={() => { actions.select(copiesOf(p, c.id).map((x) => x.id)); app.refreshHandles(); }}>Select copies</button>
+        <button class="btn small" disabled={!canReplace(c.id)} onClick={() => { actions.replaceWith(c.id); app.refreshHandles(); }}>Replace selected</button>
+      </span></div>; })}
+  </div>;
+}
+
 export const libVersion = signal(0); // bump after the custom list changes
 export const editing = signal<ProjectorModel | null>(null);
 const bump = () => { libVersion.value++; };
@@ -45,10 +64,10 @@ const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` 
 
 export function Library() {
   libVersion.value; // re-render on custom list changes
-  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces'>('all');
+  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces' | 'components'>('all');
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
-  const list = tab === 'surfaces' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
+  const list = tab === 'surfaces' || tab === 'components' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
   const add = (m: ProjectorModel, lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
 
   return (
@@ -57,8 +76,9 @@ export function Library() {
         <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Projectors</button>
         <button role="tab" aria-selected={tab === 'mine'} class={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My projectors</button>
         <button role="tab" aria-selected={tab === 'surfaces'} class={tab === 'surfaces' ? 'on' : ''} onClick={() => setTab('surfaces')}>Surfaces</button>
+        <button role="tab" aria-selected={tab === 'components'} class={tab === 'components' ? 'on' : ''} onClick={() => setTab('components')}>Components</button>
       </div>
-      {tab === 'surfaces' ? <SurfaceList /> : <>
+      {tab === 'components' ? <ComponentList /> : tab === 'surfaces' ? <SurfaceList /> : <>
       <div class="lib-filters">
         <input class="field" type="search" placeholder="Search" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
         {tab === 'all' && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>

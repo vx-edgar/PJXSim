@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors, litProjectors } from './model/project';
@@ -106,13 +106,21 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+      // every copy of a component is equal: deleting the copy that holds it hands its role to a copy that stays
+      if (withGroupContents) for (const c of d.nodes.filter((n) => n.component && ids.has(n.id))) {
+        const other = d.instances.find((i) => i.componentId === c.id && !ids.has(i.id));
+        if (!other) continue;
+        makeMaster(d, other.id);
+        for (const x of [c, ...descendants(d, c.id)]) ids.delete(x.id);
+        ids.add(other.id);
+      }
       // removed nodes and structures hand their members to their own parent; effectors lose deleted sources
       for (const n of [...d.nodes, ...d.effectors, ...d.surfaces.filter((s) => isStructure(s.kind))].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
       d.seats = d.seats.filter((x) => !ids.has(x.id));
       d.measurements = d.measurements.filter((x) => !ids.has(x.id));
-      // a deleted master takes its instances with it (undo brings both back)
+      // a component deleted with every copy (or by Ungroup) takes its remaining copies with it (undo brings them back)
       const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
@@ -159,6 +167,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     deleteSelection() { deleteIds(sel(), true); },
     ungroup() {
       const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
+      if (sel().some((id) => componentOf(p, id))) return actions.explode(); // a component copy explodes into loose items
       if (!groups.length) return toast('Select a group or anchor to ungroup');
       const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
       deleteIds(groups.map((g) => g.id), false);
@@ -180,7 +189,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel());
+      clipboard = collectClip(store.project.value, sel(), true);
       actions.deleteSelection();
     },
     paste() {
@@ -287,7 +296,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         if (spread) editSpread(d, e.id, (x) => { x.spread = spread; }); }); // a centre spread moves an even count's source to its slot
       select([e.id]);
     },
-    // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
+    // Component: the selected group or anchor becomes a component (keeping its kind), or the selection is grouped into a new one.
     makeComponent() {
       const p = store.project.value, s = sel();
       const node = s.length === 1 ? p.nodes.find((n) => n.id === s[0]) : undefined;
@@ -297,21 +306,75 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
       select([id]);
     },
-    addInstance(componentId: string) {
-      const p = store.project.value, c = p.nodes.find((n) => n.id === componentId);
-      if (!c) return;
-      const n = p.instances.filter((x) => x.componentId === componentId).length + 1;
-      const inst: Instance = { id: newId('ins'), name: `${c.name} ${n}`, componentId, position: [c.position[0] + 2 * n, c.position[1], c.position[2]], rotation: [...c.rotation], visible: true, pivot: c.pivot };
-      commit('Place instance', (d) => { d.instances.push(inst); });
+    // Another copy of the component, 2 m along X from the copy given (or the selected one); it keeps that copy's scale and flips.
+    addInstance(copyId?: string) {
+      const p = store.project.value, id = copyId ?? sel()[0], c = id ? componentOf(p, id) : undefined;
+      if (!c) return toast('Select a component to place a copy of it');
+      const from = copiesOf(p, c.id).find((x) => x.id === id) ?? c;
+      const inst: Instance = { id: newId('ins'), name: `${componentName(c)} ${copiesOf(p, c.id).length + 1}`, componentId: c.id, position: [from.position[0] + 2, from.position[1], from.position[2]],
+        rotation: [...from.rotation], visible: true, pivot: from.pivot, ...(from.scale && { scale: [...from.scale] as Vec3 }), ...(from.parentId && { parentId: from.parentId }) };
+      commit('Place a copy', (d) => { d.instances.push(inst); });
       select([inst.id]);
     },
-    // Unlink from the master: each selected instance becomes a plain group of real elements.
-    unlinkInstances(ids = sel()) {
-      const p = store.project.value, which = ids.filter((id) => p.instances.some((x) => x.id === id));
-      if (!which.length) return toast('Select one or more instances to unlink');
+    // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
+    // the copy becomes the one that holds the real parts, so they are edited right where the person sees them.
+    openComponent(copyId = sel()[0]) {
+      const p = store.project.value, c = copyId ? componentOf(p, copyId) : undefined;
+      if (!c) return;
+      if (copyId !== c.id) commit('Edit component', (d) => makeMaster(d, copyId));
+      store.open.value = c.id;
+      select([]);
+    },
+    closeComponent() {
+      const id = store.open.value;
+      if (!id) return;
+      store.open.value = null;
+      if (store.project.value.nodes.some((n) => n.id === id)) select([id]);
+    },
+    // Make Unique: each selected copy becomes a component of its own; editing it no longer changes the others.
+    makeUnique(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => componentOf(p, id));
+      if (!which.length) return toast('Select one or more component copies');
       const out: string[] = [];
-      commit(which.length === 1 ? 'Unlink instance' : `Unlink ${which.length} instances`, (d) => { for (const id of which) { const g = detachInstance(d, id, newId); if (g) out.push(g); } });
+      commit(which.length === 1 ? 'Make unique' : `Make ${which.length} unique`, (d) => { for (const id of which) { const g = makeUnique(d, id, newId); if (g) out.push(g); } });
       select(out);
+    },
+    // Explode: each selected copy turns into loose items where it stood (the other copies stay).
+    explode(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => componentOf(p, id));
+      if (!which.length) return toast('Select one or more component copies');
+      const out: string[] = [];
+      commit(which.length === 1 ? 'Explode' : `Explode ${which.length} copies`, (d) => { for (const id of which) out.push(...explodeCopy(d, id, newId)); });
+      select(out);
+    },
+    unlinkInstances(ids = sel()) { actions.explode(ids); }, // older name, kept for sprinkles and the Claude connector
+    // Replace selected: the selected copies become copies of another component, keeping their place, turn and scale.
+    replaceWith(compId: string, ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => { const c = componentOf(p, id); return c && c.id !== compId; });
+      if (!which.length) return toast('Select copies of another component to replace');
+      let fresh: string[] = [];
+      commit(which.length === 1 ? 'Replace copy' : `Replace ${which.length} copies`, (d) => {
+        fresh = which.map((id) => {
+          const own = d.nodes.find((n) => n.id === id && n.component);
+          if (own) { // the copy that holds a component: keep the parts in a remaining copy, or drop them with it
+            const next = d.instances.find((i) => i.componentId === own.id);
+            if (next) { makeMaster(d, next.id); id = next.id; }
+            else {
+              const gone = new Set([own.id, ...descendants(d, own.id).map((x) => x.id)]);
+              const inst: Instance = { id: newId('ins'), name: own.name, componentId: compId, position: own.position, rotation: own.rotation, visible: true, ...(own.scale && { scale: own.scale }), ...(own.parentId && { parentId: own.parentId }) };
+              d.surfaces = d.surfaces.filter((x) => !gone.has(x.id)); d.projectors = d.projectors.filter((x) => !gone.has(x.id)); d.seats = d.seats.filter((x) => !gone.has(x.id));
+              d.measurements = d.measurements.filter((x) => !gone.has(x.id)); d.effectors = d.effectors.filter((x) => !gone.has(x.id)); d.instances = d.instances.filter((x) => !gone.has(x.id));
+              d.nodes = d.nodes.filter((x) => !gone.has(x.id));
+              d.instances.push(inst);
+              return inst.id;
+            }
+          }
+          const i = d.instances.find((x) => x.id === id)!;
+          i.componentId = compId;
+          return i.id;
+        });
+      });
+      select(fresh);
     },
     makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
     // Camera presets for the report: the current view and analysis, by name.

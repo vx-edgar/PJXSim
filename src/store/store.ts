@@ -19,6 +19,7 @@ export function clone<T>(v: T): T {
 export interface Store {
   project: ReadonlySignal<Project>;
   selection: Signal<string[]>;
+  open: Signal<string | null>; // the component being edited in place (its copies all change), like double-clicking into one in SketchUp
   commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string; amend?: boolean }): void; // amend: fold into the last step (follow-up the app makes itself)
   undo(): void; redo(): void;
   endMerge(): void; // a drag or slide ended: the next commit is its own undo step
@@ -33,6 +34,7 @@ export interface Store {
 export function createStore(initial: Project, normalise: (draft: Project) => void = () => {}): Store {
   const project = signal(initial);
   const selection = signal<string[]>([]);
+  const open = signal<string | null>(null);
   const past = signal<Project[]>([]);
   const future = signal<Project[]>([]);
   const listeners = new Set<(p: Project, label: string) => void>();
@@ -42,11 +44,12 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
     project.value = p;
     const ids = new Set([...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].map((x) => x.id));
     if (selection.value.some((id) => !ids.has(id))) selection.value = selection.value.filter((id) => ids.has(id));
+    if (open.value && !p.nodes.some((n) => n.id === open.value && n.component)) open.value = null;
     for (const fn of listeners) fn(p, label);
   };
 
   return {
-    project, selection,
+    project, selection, open,
     canUndo: computed(() => past.value.length > 0),
     canRedo: computed(() => future.value.length > 0),
     commit(label, recipe, opts) {
@@ -77,7 +80,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       set(next, 'redo');
     },
     load(p, h) {
-      past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = [];
+      past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = []; open.value = null;
       set(p, 'load');
     },
     history: () => ({ past: past.value, future: future.value }),

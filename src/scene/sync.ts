@@ -398,6 +398,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     selectionBoxes.clear();
     const p = store.project.value;
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
+    const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
+    if (open) {
+      const box = new THREE.Box3();
+      descendants(p, open).map((d) => objectFor(d.id)).forEach((o) => { if (o && !(o instanceof THREE.AxesHelper)) box.expandByObject(o); });
+      if (!box.isEmpty()) { const h = new THREE.Box3Helper(box.expandByScalar(0.08), 0x3fb7ff); h.layers.set(HELPER_LAYER); selectionBoxes.add(h); }
+    }
     for (const id of store.selection.value) {
       if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
