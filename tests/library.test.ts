@@ -169,8 +169,10 @@ test('Panasonic bodies have no holes you can see into (not counting the lens ope
 test('Panasonic models carry the spec file\'s recommended clearance (metres, with the page it comes from)', () => {
   for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
     const c = (m as { clearance?: { left: number; right: number; back: number; top: number; source: string } }).clearance;
+    if (/^PT-(LB|LW|VW|VX)/.test(m.model)) { expect(c, m.model).toBeUndefined(); continue; } // these sheets draw no placement figure
     expect(c, m.model).toBeTruthy();
-    for (const v of [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
+    // the PT-CMZ50 (ultra short throw, the screen side is its front) gives only its intake and exhaust sides
+    for (const v of m.model === 'PT-CMZ50' ? [c!.left, c!.right] : [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
     expect(c!.source, m.model).toMatch(/^https:\/\/.+#page=\d+$/);
   }
 });

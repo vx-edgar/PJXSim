@@ -14,16 +14,19 @@ LENSES = {l['lens']: l for l in sheets('lenses.json')}
 GEO = json.load(open(os.path.join(D, 'panasonic-geometry.json')))['bodies']
 
 # spec files that Panasonic serves from its media server; the rest from its partner file server
-PIM = {'180747', '180746', '175188', '175191', '181381', '173259', '181375', '188205', '92681', '174109', '92641', '172882', '189484'}
+PIM = {'180747', '180746', '175188', '175191', '181381', '173259', '181375', '188205', '92681', '174109', '92641', '172882', '189484', '181059', '181060', '181058',
+       '182568', '182566', '182569', '172455', '172437', '172435', '175316'}
 def sheet_url(i): return f'https://pim-api.connect.panasonic.com/mediaStream/{i}' if i in PIM else f'https://bizpartner.panasonic.net/public/ppr/file_view/{i}'
 
 def series(model):
     m = model.replace('PT-', '')
     for pre, s in [('RQ50K', 'rq50k'), ('RQ45K', 'rq45k'), ('RZ44K', 'rq45k'), ('RQ35K', 'rq35k'), ('RZ34K', 'rq35k'), ('RQ25K', 'rq25k'), ('RZ24K', 'rq25k'),
                    ('RQ18K', 'rq25k'), ('RZ17K', 'rq25k'), ('RZ14K', 'rq25k'), ('HTQ20', 'htq20'), ('REQ', 'req15'), ('REZ', 'req15'), ('RQ7', 'rq7'), ('RQ6', 'rq7'),
-                   ('RZ7L', 'rq7'), ('RZ6L', 'rq7'), ('MZ', 'mz20k'), ('FRQ', 'frq60'), ('FRZ55', 'frz55'), ('FRZ', 'frz60')]:
+                   ('RZ7L', 'rq7'), ('RZ6L', 'rq7'), ('MZ882', 'mz882'), ('MZ782', 'mz882'), ('MZ682', 'mz882'), ('MZ', 'mz20k'), ('FRQ', 'frq60'), ('FRZ55', 'frz55'), ('FRZ', 'frz60'),
+                   ('VMQ', 'vmz82'), ('VMZ82', 'vmz82'), ('VMZ72', 'vmz82'), ('VMZ62', 'vmz82'), ('VMZ5ES', 'vmz5es'), ('VMZ', 'vmz61'), ('VMW', 'vmz61'),
+                   ('LMZ', 'lmz460'), ('LMW', 'lmz460'), ('LMX', 'lmz460'), ('CMZ50', 'cmz50')]:
         if m.startswith(pre): return s
-    return None  # no 3D data published (PT-RZ990 series): a box of the sheet's size
+    return None  # no 3D data published (PT-RZ990 series, PT-LB / LW / VW360 / VX430): a box of the sheet's size
 
 # Recommended space around the body, from the "Notes on projector placement" drawing in each spec file (page given in
 # `source`). Metres from the body faces; left / right as seen from behind; the lens side (front) is not given.
@@ -31,17 +34,25 @@ def series(model):
 CLEAR = [(('RQ50K', 'RQ35K', 'RZ34K', 'RZ990', 'RZ890', 'RZ790', 'RZ690', 'FRQ', 'FRZ'), (500, 500, 500, 100)),
          (('RQ45K', 'RZ44K'), (500, 200, 800, 100)),
          (('HTQ20', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K'), (300, 200, 500, 100)),
-         (('MZ',), (300, 300, 600, 100)), (('REQ', 'REZ'), (300, 300, 500, 100)), (('RQ7', 'RQ6', 'RZ7L', 'RZ6L'), (300, 300, 400, 100))]
+         (('MZ882', 'MZ782', 'MZ682'), (500, 500, 1000, 100)), (('MZ',), (300, 300, 600, 100)), (('REQ', 'REZ'), (300, 300, 500, 100)), (('RQ7', 'RQ6', 'RZ7L', 'RZ6L'), (300, 300, 400, 100)),
+         (('VMQ', 'VMZ', 'VMW', 'LMZ', 'LMW', 'LMX'), (1000, 500, 500, 200)), (('CMZ50',), (500, 1000, 0, 0))]
 CLEAR_PAGE = {'175188': 21, '175191': 21, '180746': 24, '180747': 24, '181381': 33, '191515': 13, '197266': 16, '197267': 16, '197268': 16, '197269': 16,
               '198042': 8, '198043': 8, '198044': 8, '202133': 8, '205483': 8, '207323': 24, '207343': 19, '207345': 19, '207346': 19, '207347': 19,
               '207780': 24, '207784': 24, '207785': 24, '210772': 26, '210773': 26, '210775': 26, '210777': 26, '210778': 26, '210779': 26, '212377': 24,
-              '213172': 26, '213176': 26, '214122': 23, '214123': 23, '214124': 23, '214125': 23}
+              '213172': 26, '213176': 26, '214122': 23, '214123': 23, '214124': 23, '214125': 23,
+              '213571': 20, '213572': 20, '213573': 20, '181059': 20, '181060': 20, '181058': 20,
+              '182568': 14, '182566': 14, '182569': 14, '172455': 14, '172437': 14, '172435': 14, '175316': 13, '210710': 14,
+              **{str(i): 12 for i in range(205195, 205202)}, **{str(i): 12 for i in range(207050, 207056)}}
 def clearance(b):
     m = b['model'].replace('PT-', ''); page = CLEAR_PAGE.get(b['specFileId'])
     fig = next((f for pres, f in CLEAR if m.startswith(pres)), None)
     if not fig or not page: return None
     l, r, k, t = fig
-    walls = fig != (500, 500, 500, 100)  # these sheets also draw side and back walls no more than 100 mm above the projector
+    walls = fig[3] == 100 and fig not in ((500, 500, 500, 100), (500, 500, 1000, 100))  # these sheets also draw side and back walls no more than 100 mm above the projector
+    if m.startswith('CMZ50'):  # ultra short throw: the screen side is the front; the sheet gives intake and exhaust sides and 1200 mm between projectors
+        return {'left': l / 1000, 'right': r / 1000, 'back': 0, 'top': 0, 'source': f"{sheet_url(b['specFileId'])}#page={page}",
+                'note': 'For air intake (500 mm) and exhaust (1000 mm) (spec file, "Cautions when setting the projectors"). Two projectors side by side: at least 1200 mm apart, or a partition.',
+                'unverified': ['Which side is intake and which is exhaust is read from the drawing; the sheet gives no figure for the back or the top.']}
     return {'left': l / 1000, 'right': r / 1000, 'back': k / 1000, 'top': t / 1000, 'source': f"{sheet_url(b['specFileId'])}#page={page}",
             'note': 'For air intake and exhaust (spec file, "Notes on projector placement and operation"). Top: space to anything above, or between stacked projectors.'
                     + (' In a recess the side and back walls should be no more than 100 mm higher than the projector.' if walls else ''),
@@ -133,8 +144,10 @@ for b in BODIES:
         geometry = "3D shape simplified from Panasonic's STEP CAD file"; geo_src = g['zip']
     else:
         hh = (b['dims'].get('h') or b['dims'].get('hWithFeet') or 200) / 1000
+        box = b.get('box') or {}  # lens axis read from the sheet's drawing, when it is off centre
         body = {'width': W / 1000, 'height': hh, 'depth': 0.538 if re.match(r'PT-RZ[6-9]90', b['model']) else Dd / 1000,  # the case without the supplied lens (sheet: L model depth)
-                'mountX': 0, 'mountY': hh / 2, 'frontCuts': [0.01] * 4, 'sideCuts': [0.01] * 4, 'topCuts': [0.01] * 4}
+                'mountX': box.get('mountX', 0), 'mountY': box.get('mountY', hh / 2), 'frontCuts': [0.01] * 4, 'sideCuts': [0.01] * 4, 'topCuts': [0.01] * 4}
+        if b['dims'].get('h') and b['dims'].get('hWithFeet'): body['feet'] = round((b['dims']['hWithFeet'] - b['dims']['h']) / 1000, 4)
         geometry = 'No 3D data published: a box of the sheet\'s case size'; geo_src = None
     lenses = []
     for bl in b['lenses']:
@@ -152,8 +165,10 @@ for b in BODIES:
         spec = {'name': name, 'throwMin': tmin, 'throwMax': tmax, 'shiftVMin': sv[0], 'shiftVMax': sv[1], 'shiftHMin': sh[0], 'shiftHMax': sh[1], **cut_of(bl.get('shiftCut'))}
         if tmin == tmax: spec['fixed'] = True
         info = lens_info(name, bl, b)
+        if bl.get('fit'):  # the sheet's own beam start (mirror inside the body)
+            info['nodal'] = [bl['fit']['nodal']] * 2; info.setdefault('notes', []).insert(0, bl['fit']['note'])
         nod = info.get('nodal')
-        if nod and not all(-0.03 <= n <= lens_len(info) for n in nod):  # a curve-fit intercept outside the glass is no beam start
+        if nod and not bl.get('fit') and not all(-0.03 <= n <= lens_len(info) for n in nod):  # a curve-fit intercept outside the glass is no beam start
             info.setdefault('unverified', []).insert(0, f"The throw formula's offset puts the beam start {', '.join(mm_txt(n) for n in nod)} from the lens front, outside the lens, so it is not used: beam start taken at the lens front.")
             info['nodal'] = nod = None
         nodal = sum(nod) / 2 if nod else 0  # shortcut: one beam start for the whole zoom (wide and tele differ by a few cm), mean of the two
@@ -168,7 +183,9 @@ for b in BODIES:
             v = dict(spec); v['info'] = json.loads(json.dumps(info))
             if name == 'Built-in lens':
                 v['builtIn'] = True
-                if g: v['fit'] = {'protrusion': g['lenses']['Built-in lens']['protrusion'] / 1000, 'nodal': r3(nodal)}
+                if bl.get('fit'): v['fit'] = {'protrusion': bl['fit']['protrusion'], 'nodal': r3(nodal)}
+                elif g: v['fit'] = {'protrusion': g['lenses']['Built-in lens']['protrusion'] / 1000, 'nodal': r3(nodal)}
+                elif bl.get('l1') is not None: v['fit'] = {'protrusion': bl['l1'], 'nodal': r3(nodal)}
                 v['id'] = slug(name); lenses.append(v); continue
             if d:
                 v['name'] = f'{name} · beam {d}'

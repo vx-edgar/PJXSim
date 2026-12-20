@@ -7,8 +7,9 @@ import { MeshoptSimplifier as S } from 'meshoptimizer';
 await S.ready;
 
 // .bin from step2bin.py: a JSON header line, then float32 positions + uint32 indices per group. Turned into the body
-// orientation on the way in: the CAD has the lens towards +Z, so x' = -x, z' = -z.
-export function read(file) {
+// orientation on the way in: the CAD has the lens towards +Z, so x' = -x, z' = -z. `turn` keeps the CAD's own x, z
+// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50).
+export function read(file, turn = false) {
   const buf = fs.readFileSync(file), nl = buf.indexOf(10), hdr = JSON.parse(buf.subarray(0, nl).toString());
   let o = nl + 1; const P = [], I = [], G = []; // G: the file's part (STEP solid) of each triangle
   for (const [g, [nv, nt]] of hdr.groups.entries()) {
@@ -16,7 +17,8 @@ export function read(file) {
     const p = new Float32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nv * 12)); o += nv * 12;
     const ix = new Uint32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nt * 12)); o += nt * 12;
     const base = P.length / 3;
-    for (let i = 0; i < p.length; i += 3) P.push(-p[i], p[i + 1], -p[i + 2]);
+    const f = turn ? 1 : -1;
+    for (let i = 0; i < p.length; i += 3) P.push(f * p[i], p[i + 1], f * p[i + 2]);
     for (const i of ix) I.push(i + base);
   }
   return { P: Float32Array.from(P), I: Uint32Array.from(I), G: Uint32Array.from(G) };
@@ -179,7 +181,7 @@ export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
       const xs = comp.map((p) => p % W), ys = comp.map((p) => Math.floor(p / W));
       if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * px > maxSlot) continue;
       ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
-      if (top - d > 6) continue; // not a panel (slats) round it
+      // a ring that is not one flat panel: a socket or a lever window with walls; still closed, at the foot of its walls
       const back = Math.max(...comp.map((p) => Z[p])); if (back > top) continue;
       const inC = new Set(comp), lid = sgn * Math.min(top, Math.max(d - 0.3, back + 0.3)); // in front of what shows through
       for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
@@ -208,7 +210,7 @@ const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < 
 // case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
 export function body(src, [W, H, D], opt = {}) {
   let m, verts;
-  if (src.file) { m = read(src.file); verts = vertSet(m); }
+  if (src.file) { m = read(src.file, opt.turn); verts = vertSet(m); }
   else if (src.pair) { const a = read(src.pair[0]), b = read(src.pair[1]); verts = vertSet(b); m = split(a, verts, true); verts = vertSet(m); }
   else throw new Error('body source');
   const b = bbox(m), px = casePair(m, 0, W), py = casePair(m, 1, H), pz = casePair(m, 2, D);
@@ -232,7 +234,7 @@ export function body(src, [W, H, D], opt = {}) {
   if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
   // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
   if (src.cad) {
-    const a = read(src.cad[0]); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
+    const a = read(src.cad[0], opt.turn); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
     if (opt.cutAhead) keep = cutAhead(keep).keep;
   }
   const s = moved(direct(keep), c), bb = bbox(s);
@@ -252,6 +254,8 @@ export function lens(file, bodyInfo, D, opt = {}) {
     const xy = [0, 1, 2].map((j) => Math.hypot(s.P[s.I[t + j] * 3] - (opt.axis?.[0] ?? 0), s.P[s.I[t + j] * 3 + 1] - (opt.axis?.[1] ?? 0)));
     if ((opt.all || Math.min(...zs) < front + 2) && (!opt.radius || Math.max(...xy) < opt.radius)) out.push(s.I[t], s.I[t + 1], s.I[t + 2]);
   }
+  // a lens set back in the bay (negative L1, e.g. ET-ELW21): nothing ahead of the case, take its parts round the axis
+  if (!out.length && !opt.all) return lens(file, bodyInfo, D, { ...opt, from: own, all: true, radius: opt.radius ?? 150 });
   const vis = keepLens({ P: s.P, I: Uint32Array.from(out) }, opt.axis ?? null, front);
   let tip = 1e9; for (const v of vis.I) tip = Math.min(tip, s.P[v * 3 + 2]);
   const fr = [1e9, 1e9, -1e9, -1e9];

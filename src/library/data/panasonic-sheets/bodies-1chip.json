@@ -12652,5 +12652,3578 @@
    "Spec file is for an LCD projector although it was assigned to the 1-chip group",
    "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
   ]
+ },
+ {
+  "model": "PT-MZ882",
+  "printedModel": "PT-MZ882",
+  "specFileId": "213571",
+  "asOf": "September 2026",
+  "lumens": 8200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens)"
+  },
+  "weightKg": 18.6,
+  "weightNote": "Approx. 18.6 kg (including standard zoom lens)",
+  "builtInLens": null,
+  "standardLens": "Powered zoom (throw ratio 1.61-2.76:1), powered focus F 1.7-2.3, f 26.8-45.5 mm; equivalent to ET-ELS20",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-MZ782",
+  "printedModel": "PT-MZ782",
+  "specFileId": "213572",
+  "asOf": "September 2026",
+  "lumens": 7500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens)"
+  },
+  "weightKg": 18.6,
+  "weightNote": "Approx. 18.6 kg (including standard zoom lens)",
+  "builtInLens": null,
+  "standardLens": "Powered zoom (throw ratio 1.61-2.76:1), powered focus F 1.7-2.3, f 26.8-45.5 mm; equivalent to ET-ELS20",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-MZ682",
+  "printedModel": "PT-MZ682",
+  "specFileId": "213573",
+  "asOf": "September 2026",
+  "lumens": 6500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens)"
+  },
+  "weightKg": 17.6,
+  "weightNote": "Approx. 17.6 kg (including standard zoom lens)",
+  "builtInLens": null,
+  "standardLens": "Powered zoom (throw ratio 1.61-2.76:1), powered focus F 1.7-2.3, f 26.8-45.5 mm; equivalent to ET-ELS20",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-MZ882L",
+  "printedModel": "PT-MZ882L",
+  "specFileId": "181059",
+  "asOf": "September 2026",
+  "lumens": 8200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions)"
+  },
+  "weightKg": 17.8,
+  "weightNote": "Approx. 17.8 kg (excluding the optional lens)",
+  "builtInLens": null,
+  "standardLens": "Optional (no lens included with this model)",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-MZ782L",
+  "printedModel": "PT-MZ782L",
+  "specFileId": "181060",
+  "asOf": "September 2026",
+  "lumens": 7500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions)"
+  },
+  "weightKg": 17.8,
+  "weightNote": "Approx. 17.8 kg (excluding the optional lens)",
+  "builtInLens": null,
+  "standardLens": "Optional (no lens included with this model)",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-MZ682L",
+  "printedModel": "PT-MZ682L",
+  "specFileId": "181058",
+  "asOf": "September 2026",
+  "lumens": 6500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+  "dims": {
+   "w": 561,
+   "h": 190,
+   "hWithFeet": 224,
+   "d": 437,
+   "note": "Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions)"
+  },
+  "weightKg": 16.8,
+  "weightNote": "Approx. 16.8 kg (excluding the optional lens)",
+  "builtInLens": null,
+  "standardLens": "Optional (no lens included with this model)",
+  "lenses": [
+   {
+    "lens": "ET-ELS20",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.389961,
+      -0.054882
+     ],
+     "tele": [
+      2.363976,
+      -0.048228
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)"
+    ]
+   },
+   {
+    "lens": "ET-ELW22",
+    "l1": 0.037,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.690394,
+      -0.04846
+     ],
+     "tele": [
+      0.855787,
+      -0.045477
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -60,
+     60
+    ],
+    "shiftH": [
+     -30,
+     30
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)"
+    ]
+   },
+   {
+    "lens": "ET-ELU20",
+    "l1": 0.275,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.286831,
+      -0.029388
+     ],
+     "tele": [
+      0.308835,
+      -0.034616
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -50,
+     50
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+     "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])"
+    ]
+   },
+   {
+    "lens": "ET-ELW20",
+    "l1": 0.022,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.055748,
+      -0.055497
+     ],
+     "tele": [
+      1.437441,
+      -0.0534
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT22",
+    "l1": 0.023,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      2.36622,
+      -0.114022
+     ],
+     "tele": [
+      3.858307,
+      -0.112874
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": []
+   },
+   {
+    "lens": "ET-ELT23",
+    "l1": 0.019,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      3.866693,
+      -0.212284
+     ],
+     "tele": [
+      6.141575,
+      -0.210772
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     -67,
+     67
+    ],
+    "shiftH": [
+     -35,
+     35
+    ],
+    "shiftCut": "Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)",
+    "exitPupil": null,
+    "notes": [
+     "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23"
+    ]
+   },
+   {
+    "lens": "ET-ELW21",
+    "l1": -0.008,
+    "l2": null,
+    "l3": null,
+    "l1Note": "L1: Lens protrusion dimension (distance from the front surface of the projector to the front end of the projection lens) (approximate value)",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.676299,
+      -0.057678
+     ]
+    },
+    "formulaFrom": "lens front",
+    "shiftV": [
+     0,
+     0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+     "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+    ]
+   }
+  ],
+  "notes": [
+   "Dimensions drawing (mm): W 561 [22 3/32]; body H 190 [7 15/32] excl. feet, feet 34 [1 11/32], 224 with feet at shortest; lens axis 281 [11 1/16] from side, 103 [4 1/16] below the top; depth 437 [17 7/32] + 2 [3/32] lens protrusion (standard lens); foot spacing 470 [18 1/2] wide, 326 [12 27/32] deep",
+   "Lens shift (from the origin point of the lens mounter): Vertical ±67%, Horizontal ±35%; ±60% / ±30% with ET-ELW22; ±50% / ±24% with ET-ELU20"
+  ],
+  "unverified": [
+   "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+   "Corner cut size of the octagonal lens-shift range is not dimensioned"
+  ]
+ },
+ {
+  "model": "PT-VMQ85",
+  "printedModel": "PT-VMQ85",
+  "specFileId": "182568",
+  "asOf": "December 2026",
+  "lumens": 8000,
+  "lumensCenter": null,
+  "resX": 3840,
+  "resY": 2400,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 7.4,
+  "weightNote": "Approx. 7.4 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+   "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+  ]
+ },
+ {
+  "model": "PT-VMQ75",
+  "printedModel": "PT-VMQ75",
+  "specFileId": "182566",
+  "asOf": "December 2026",
+  "lumens": 7300,
+  "lumensCenter": null,
+  "resX": 3840,
+  "resY": 2400,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 7.0,
+  "weightNote": "Approx. 7.0 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+   "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+  ]
+ },
+ {
+  "model": "PT-VMQ65",
+  "printedModel": "PT-VMQ65",
+  "specFileId": "182569",
+  "asOf": "December 2026",
+  "lumens": 6500,
+  "lumensCenter": null,
+  "resX": 3840,
+  "resY": 2400,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 6.9,
+  "weightNote": "Approx. 6.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+   "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+  ]
+ },
+ {
+  "model": "PT-VMZ82",
+  "printedModel": "PT-VMZ82",
+  "specFileId": "172455",
+  "asOf": "March 2025",
+  "lumens": 8000,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 7.4,
+  "weightNote": "Approx. 7.4 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ72",
+  "printedModel": "PT-VMZ72",
+  "specFileId": "172437",
+  "asOf": "March 2025",
+  "lumens": 7300,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 7.0,
+  "weightNote": "Approx. 7.0 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ62",
+  "printedModel": "PT-VMZ62",
+  "specFileId": "172435",
+  "asOf": "March 2025",
+  "lumens": 6500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 6.9,
+  "weightNote": "Approx. 6.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ71",
+  "printedModel": "PT-VMZ71",
+  "specFileId": "205195",
+  "asOf": "April 2023",
+  "lumens": 7000,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 7.0,
+  "weightNote": "Approx. 7.0 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ61",
+  "printedModel": "PT-VMZ61",
+  "specFileId": "205196",
+  "asOf": "April 2023",
+  "lumens": 6200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.9,
+  "weightNote": "Approx. 6.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ51",
+  "printedModel": "PT-VMZ51",
+  "specFileId": "205197",
+  "asOf": "April 2023",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.5,
+  "weightNote": "Approx. 6.5 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ51S",
+  "printedModel": "PT-VMZ51S",
+  "specFileId": "205198",
+  "asOf": "April 2023",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.5,
+  "weightNote": "Approx. 6.5 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
+  ]
+ },
+ {
+  "model": "PT-VMZ41",
+  "printedModel": "PT-VMZ41",
+  "specFileId": "205199",
+  "asOf": "April 2023",
+  "lumens": 4500,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.5,
+  "weightNote": "Approx. 6.5 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
+  ]
+ },
+ {
+  "model": "PT-VMW61",
+  "printedModel": "PT-VMW61",
+  "specFileId": "205200",
+  "asOf": "April 2023",
+  "lumens": 6200,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.9,
+  "weightNote": "Approx. 6.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMW51",
+  "printedModel": "PT-VMW51",
+  "specFileId": "205201",
+  "asOf": "April 2023",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": null,
+   "hWithFeet": 133,
+   "d": 348,
+   "note": "399 x 133 x 348 mm"
+  },
+  "weightKg": 6.5,
+  "weightNote": "Approx. 6.5 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-VMZ5ES",
+  "printedModel": "PT-VMZ5ES",
+  "specFileId": "175316",
+  "asOf": "July 2025",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 6.1,
+  "weightNote": "Approx. 6.1 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.36,
+   "throwMax": 1.64
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.1614,
+      -0.0265
+     ],
+     "tele": [
+      1.4011,
+      -0.0264
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     62.0,
+     100
+    ],
+    "shiftH": [
+     -15,
+     15
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom",
+     "Lens shift Vertical +38%, Horizontal ±15% from the standard projection position (image bottom 0.485 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMZ460",
+  "printedModel": "PT-LMZ460",
+  "specFileId": "207055",
+  "asOf": "October 2024",
+  "lumens": 4600,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.36,
+   "throwMax": 1.64
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.1614,
+      -0.0265
+     ],
+     "tele": [
+      1.4011,
+      -0.0264
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     61.5,
+     61.5
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMZ420",
+  "printedModel": "PT-LMZ420",
+  "specFileId": "207054",
+  "asOf": "October 2024",
+  "lumens": 4200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.36,
+   "throwMax": 1.64
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.1614,
+      -0.0265
+     ],
+     "tele": [
+      1.4011,
+      -0.0264
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     61.5,
+     61.5
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMW460",
+  "printedModel": "PT-LMW460",
+  "specFileId": "207051",
+  "asOf": "October 2024",
+  "lumens": 4600,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.36,
+   "throwMax": 1.64
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.1614,
+      -0.0265
+     ],
+     "tele": [
+      1.4011,
+      -0.0264
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     61.5,
+     61.5
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMW420",
+  "printedModel": "PT-LMW420",
+  "specFileId": "207050",
+  "asOf": "October 2024",
+  "lumens": 4200,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.36,
+   "throwMax": 1.64
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.1614,
+      -0.0265
+     ],
+     "tele": [
+      1.4011,
+      -0.0264
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     61.5,
+     61.5
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMX460",
+  "printedModel": "PT-LMX460",
+  "specFileId": "207053",
+  "asOf": "October 2024",
+  "lumens": 4600,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.47,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.47,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1848,
+      -0.0265
+     ],
+     "tele": [
+      1.4285,
+      -0.0265
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     65.4,
+     65.4
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.703 m above the lens centre at 300 in (4:3)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.22:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LMX420",
+  "printedModel": "PT-LMX420",
+  "specFileId": "207052",
+  "asOf": "October 2024",
+  "lumens": 4200,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 105,
+   "d": 309,
+   "note": "349 x 105 x 309 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.2,
+  "weightNote": "Approx. 4.2 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.47,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.47,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1848,
+      -0.0265
+     ],
+     "tele": [
+      1.4285,
+      -0.0265
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     65.4,
+     65.4
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.703 m above the lens centre at 300 in (4:3)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.22:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": []
+ },
+ {
+  "model": "PT-LB426",
+  "printedModel": "PT-LB426",
+  "specFileId": "193502",
+  "asOf": "April 2020",
+  "lumens": 4100,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.9,
+  "weightNote": "Approx. 2.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1994,
+      -0.0324
+     ],
+     "tele": [
+      1.436,
+      -0.0135
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     64.3,
+     64.3
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-LB386",
+  "printedModel": "PT-LB386",
+  "specFileId": "193501",
+  "asOf": "April 2020",
+  "lumens": 3800,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.9,
+  "weightNote": "Approx. 2.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1994,
+      -0.0324
+     ],
+     "tele": [
+      1.436,
+      -0.0135
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     64.3,
+     64.3
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-LB356",
+  "printedModel": "PT-LB356",
+  "specFileId": "193500",
+  "asOf": "April 2020",
+  "lumens": 3300,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.9,
+  "weightNote": "Approx. 2.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1994,
+      -0.0324
+     ],
+     "tele": [
+      1.436,
+      -0.0135
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     64.3,
+     64.3
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-LB306",
+  "printedModel": "PT-LB306",
+  "specFileId": "193499",
+  "asOf": "December 2020",
+  "lumens": 3100,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.8,
+  "weightNote": "Approx. 2.8 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      1.1994,
+      -0.0324
+     ],
+     "tele": [
+      1.436,
+      -0.0135
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     64.3,
+     64.3
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-LW376",
+  "printedModel": "PT-LW376",
+  "specFileId": "193505",
+  "asOf": "April 2020",
+  "lumens": 3600,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.9,
+  "weightNote": "Approx. 2.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.262,
+      -0.0131
+     ],
+     "tele": [
+      1.5292,
+      -0.0401
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     56.7,
+     56.7
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-LW336",
+  "printedModel": "PT-LW336",
+  "specFileId": "193504",
+  "asOf": "April 2020",
+  "lumens": 3100,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 87,
+   "hWithFeet": 96,
+   "d": 250,
+   "note": "Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet)"
+  },
+  "weightKg": 2.9,
+  "weightNote": "Approx. 2.9 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.48,
+   "throwMax": 1.78
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.002,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 252 mm overall depth against a 250 mm case",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.262,
+      -0.0131
+     ],
+     "tele": [
+      1.5292,
+      -0.0401
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     56.7,
+     56.7
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  }
+ },
+ {
+  "model": "PT-VW360",
+  "printedModel": "PT-VW360",
+  "specFileId": "172296",
+  "asOf": "April 2018",
+  "lumens": 4000,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 352,
+   "h": 90,
+   "hWithFeet": 98,
+   "d": 265,
+   "note": "352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet)"
+  },
+  "weightKg": 3.3,
+  "weightNote": "Approx. 3.3 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.2,
+   "throwMax": 1.9
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.014,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 265 mm case",
+    "throwMin": 1.2,
+    "throwMax": 1.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.0036,
+      -0.0285
+     ],
+     "tele": [
+      1.627,
+      -0.0292
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     52.0,
+     52.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Lamp projector (not laser): brightness falls as the lamp ages",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
+  ],
+  "box": {
+   "mountX": 0.113,
+   "mountY": 0.047,
+   "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+  }
+ },
+ {
+  "model": "PT-VX430",
+  "printedModel": "PT-VX430",
+  "specFileId": "172293",
+  "asOf": "April 2018",
+  "lumens": 4500,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 352,
+   "h": 90,
+   "hWithFeet": 98,
+   "d": 265,
+   "note": "352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet)"
+  },
+  "weightKg": 3.3,
+  "weightNote": "Approx. 3.3 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.2,
+   "throwMax": 1.9
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.014,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: 279 mm overall depth against a 265 mm case",
+    "throwMin": 1.2,
+    "throwMax": 1.9,
+    "formula": {
+     "aspect": "4:3",
+     "wide": [
+      0.9464,
+      -0.0294
+     ],
+     "tele": [
+      1.5321,
+      -0.0259
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     60.0,
+     60.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+   "Lamp projector (not laser): brightness falls as the lamp ages",
+   "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
+  ],
+  "box": {
+   "mountX": 0.113,
+   "mountY": 0.047,
+   "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+  }
+ },
+ {
+  "model": "PT-CMZ50",
+  "printedModel": "PT-CMZ50",
+  "specFileId": "210710",
+  "asOf": "September 2023",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser, ultra short throw (mirror)",
+  "dims": {
+   "w": 495,
+   "h": 160,
+   "hWithFeet": 176,
+   "d": 421,
+   "note": "495 x 160 x 421 mm (excluding feet and protrusions), 176 mm high with feet at shortest"
+  },
+  "weightKg": 9.5,
+  "weightNote": "Approx. 9.5 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 0.21,
+   "throwMax": 0.21
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Mirror inside the body: no lens protrudes",
+    "throwMin": 0.21,
+    "throwMax": 0.21,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.1782,
+      0.0485
+     ]
+    },
+    "formulaFrom": "mirror reflection surface (inside the body)",
+    "shiftV": [
+     67.6,
+     67.6
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Ultra short throw: fixed lens and mirror, powered focus, F 1.7, f 2.81 mm. The back of the projector faces the screen.",
+     "Printed throw ratio 0.235:1 is measured from the mirror surface; 0.21:1 here is from the beam start (the formula's slope), which gives the right image size.",
+     "Image bottom edge 0.0933 x SD - 0.0562 m above the projector top (sheet formula)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (0.235-0.288:1 printed)"
+    ],
+    "fit": {
+     "protrusion": 0,
+     "nodal": 0.352,
+     "note": "Screen-facing side is the front. Beam start 0.352 m behind it (mirror 400.5 mm behind the screen-facing side: L1 = L - 400.5 mm; the throw formula puts the beam start 48.5 mm in front of the mirror) and 56.2 mm below the top (H = 0.0933 SD - 56.2 mm)."
+    }
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "Beam start placed from the sheet's formulas (distance and image height), not measured: the mirror is inside the body",
+   "Which long side is intake and which is exhaust is read from the drawing",
+   "Beam start across the width taken at the body centre line (the sheet gives no side offset)."
+  ]
  }
 ]

@@ -2974,6 +2974,515 @@
     "y": 95,
     "note": "centre of the built-in lens front"
    }
+  },
+  "mz882": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "size": [
+    561,
+    190,
+    437
+   ],
+   "found": [
+    561,
+    190,
+    434
+   ],
+   "centre": [
+    1,
+    8,
+    21
+   ],
+   "bbox": [
+    [
+     -281,
+     -129,
+     -220
+    ],
+    [
+     280,
+     96,
+     217
+    ]
+   ],
+   "feet": 34,
+   "mesh": "pana-mz882",
+   "tris": 21835,
+   "lenses": {
+    "ELS20": {
+     "mesh": "pana-lens-els20",
+     "protrusion": 4,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 94
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       46,
+       47,
+       60
+      ]
+     ],
+     "tris": 250
+    },
+    "ELU20": {
+     "mesh": "pana-lens-elu20",
+     "protrusion": 278,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 176
+     },
+     "extent": [
+      [
+       -88,
+       -88,
+       0
+      ],
+      [
+       87,
+       88,
+       310
+      ]
+     ],
+     "tris": 5582
+    },
+    "ELW20": {
+     "mesh": "pana-lens-elw20",
+     "protrusion": 23,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 115
+     },
+     "extent": [
+      [
+       -58,
+       -57,
+       0
+      ],
+      [
+       57,
+       58,
+       80
+      ]
+     ],
+     "tris": 471
+    },
+    "ELW21": {
+     "mesh": "pana-lens-elw21",
+     "protrusion": -6,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 102
+     },
+     "extent": [
+      [
+       -88,
+       -105,
+       0
+      ],
+      [
+       122,
+       104,
+       417
+      ]
+     ],
+     "tris": 1392
+    },
+    "ELW22": {
+     "mesh": "pana-lens-elw22",
+     "protrusion": 39,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 133
+     },
+     "extent": [
+      [
+       -67,
+       -66,
+       0
+      ],
+      [
+       66,
+       66,
+       46
+      ]
+     ],
+     "tris": 1087
+    },
+    "ELT22": {
+     "mesh": "pana-lens-elt22",
+     "protrusion": 25,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 89
+     },
+     "extent": [
+      [
+       -45,
+       -44,
+       0
+      ],
+      [
+       44,
+       44,
+       78
+      ]
+     ],
+     "tris": 554
+    },
+    "ELT23": {
+     "mesh": "pana-lens-elt23",
+     "protrusion": 20,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 88
+     },
+     "extent": [
+      [
+       -45,
+       -44,
+       0
+      ],
+      [
+       44,
+       44,
+       73
+      ]
+     ],
+     "tris": 446
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 87
+   }
+  },
+  "vmz82": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "size": [
+    399,
+    115,
+    348
+   ],
+   "found": [
+    399,
+    115,
+    345
+   ],
+   "centre": [
+    -95,
+    -6,
+    29
+   ],
+   "bbox": [
+    [
+     -199,
+     -77,
+     -175
+    ],
+    [
+     200,
+     58,
+     173
+    ]
+   ],
+   "feet": 19,
+   "mesh": "pana-vmz82",
+   "tris": 24761,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -1,
+     "ring": {
+      "c": [
+       96,
+       6
+      ],
+      "d": 66
+     },
+     "extent": [
+      [
+       -33,
+       -33,
+       0
+      ],
+      [
+       33,
+       33,
+       9
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 64,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "vmz5es": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184296",
+   "size": [
+    399,
+    115,
+    348
+   ],
+   "found": [
+    399,
+    115,
+    346
+   ],
+   "centre": [
+    -95,
+    -6,
+    28
+   ],
+   "bbox": [
+    [
+     -199,
+     -76,
+     -175
+    ],
+    [
+     200,
+     58,
+     173
+    ]
+   ],
+   "feet": 18,
+   "mesh": "pana-vmz5es",
+   "tris": 29961,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -12,
+     "ring": {
+      "c": [
+       95,
+       6
+      ],
+      "d": 80
+     },
+     "extent": [
+      [
+       -40,
+       -39,
+       0
+      ],
+      [
+       40,
+       39,
+       335
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 64,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "vmz61": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "size": [
+    399,
+    133,
+    348
+   ],
+   "found": [
+    395,
+    130,
+    342
+   ],
+   "centre": [
+    -93,
+    -16,
+    30
+   ],
+   "bbox": [
+    [
+     -201,
+     -66,
+     -177
+    ],
+    [
+     198,
+     67,
+     171
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-vmz61",
+   "tris": 86366,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 2,
+     "ring": {
+      "c": [
+       93,
+       16
+      ],
+      "d": 73
+     },
+     "extent": [
+      [
+       -39,
+       -33,
+       0
+      ],
+      [
+       34,
+       33,
+       22
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 82,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "lmz460": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "size": [
+    349,
+    105,
+    309
+   ],
+   "found": [
+    345,
+    105,
+    309
+   ],
+   "centre": [
+    -55,
+    -7,
+    20
+   ],
+   "bbox": [
+    [
+     -176,
+     -52,
+     -154
+    ],
+    [
+     173,
+     53,
+     155
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-lmz460",
+   "tris": 20254,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 0,
+     "ring": {
+      "c": [
+       46,
+       10
+      ],
+      "d": 66
+     },
+     "extent": [
+      [
+       -35,
+       -33,
+       0
+      ],
+      [
+       12,
+       32,
+       4
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 57.5,
+    "y": 63,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "cmz50": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184295",
+   "size": [
+    495,
+    160,
+    421
+   ],
+   "found": [
+    495,
+    160,
+    421
+   ],
+   "centre": [
+    48,
+    -29,
+    83
+   ],
+   "bbox": [
+    [
+     -247,
+     -96,
+     -210
+    ],
+    [
+     248,
+     80,
+     211
+    ]
+   ],
+   "feet": 16,
+   "mesh": "pana-cmz50",
+   "tris": 9817,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 0,
+     "exit": [
+      0,
+      23.799999999999997,
+      141.5
+     ],
+     "note": "mirror exit from the sheet (H and L formulas)"
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 104,
+    "note": "beam exit height from the sheet"
+   }
   }
  }
 }
