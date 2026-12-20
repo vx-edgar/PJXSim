@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
@@ -73,11 +73,12 @@ function LayerList() {
   const pick = (id?: string) => { actions.select(on(id).map((x) => x.id)); refreshHandles(); };
   return <>
     <ul class="scroll layers" aria-label="Layers">
-      <li class="row layer-row"><span class="dot" style="background: var(--muted)" /><span class="row-name">Default</span>
+      <li class="row layer-row"><span class="layer-icon" style="color: var(--muted)"><IconLayers /></span><span class="row-name">Default</span>
         <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
       {(p.viewLayers ?? []).map((l) => (
         <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'}`}>
-          <input type="color" class="dot" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} />
+          <label class="layer-icon" style={{ color: l.color }} title="Layer colour"><IconLayers />
+            <input type="color" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} /></label>
           <input class="field row-name" aria-label="Layer name" value={l.name} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
           <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
           <button class="btn icon ghost" data-help="layers.lock" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
