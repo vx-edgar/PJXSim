@@ -4,7 +4,7 @@ import { dot, normalize } from '../core/vec';
 import { measureColor } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
@@ -24,7 +24,8 @@ import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, U
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
-import { pickFiles } from '../actions';
+import { pickFiles, toast } from '../actions';
+import { isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
 function NodalFields({ p }: { p: Projector }) {
@@ -532,6 +533,85 @@ function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; on
   </div>;
 }
 
+// A typed value that only keeps a standard: on Enter / leaving the field it snaps, and a toast says what it became.
+function StdText({ label, value, onText }: { label: string; value: string; onText: (t: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null), latest = useRef(value);
+  latest.current = value;
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = value; });
+  // after the edit, show what was kept (the store may have snapped it, or kept the old value)
+  const change = (el: HTMLInputElement) => { onText(el.value); requestAnimationFrame(() => { if (document.activeElement !== el) el.value = latest.current; }); };
+  return <label class="f"><span>{label}</span>
+    <input class="field" ref={ref} defaultValue={value} aria-label={label} onChange={(e) => change(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label>;
+}
+function StdSelect({ label, value, options, onPick }: { label: string; value: number; options: number[]; onPick: (v: number) => void }) {
+  return <label class="f"><span>{label}</span><select class="field" value={String(value)} onChange={(e) => onPick(Number(e.currentTarget.value))}>
+    {options.map((o) => <option key={o} value={String(o)}>{o}</option>)}</select></label>;
+}
+
+// Truss and Layher structures: every field takes only catalogue sizes (src/model/structures.ts). Sizes in metres.
+function StructureFields({ s }: { s: Surface }) {
+  const p = s.params, set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const length = (key: string, label: string) => <StdText label={label} value={String(p[key])} onText={(t) => {
+    const v = parseFloat(t.replace(',', '.'));
+    if (!Number.isFinite(v)) return toast(`${label}: type a length in metres`);
+    const n = snapLength(v), note = snapNote(v, n, trussPieces(n));
+    if (note) toast(`${label}: ${note}`);
+    set(label, (x) => { x.params[key] = n; });
+  }} />;
+  const plate = <>
+    <label class="f"><span>Base plate</span><select class="field" value={String(p.plate)} onChange={(e) => {
+      const round = e.currentTarget.value === '1';
+      set('Base plate', (x) => { x.params.plate = round ? 1 : 0; x.params.plateSize = snapToList(x.params.plateSize, round ? PLATES.round : PLATES.square); });
+    }}><option value="0">Square</option><option value="1">Round</option></select></label>
+    <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
+  </>;
+  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle') &&
+    <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => set('Hang height', (x) => { x.position[1] = Math.max(0, v); })} />;
+  return <Group title="Structure">
+    {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
+    {s.kind === 'truss-circle' && <>
+      <StdText label="Diameter" value={String(p.diameter)} onText={(t) => {
+        const d = snapDiameter(t, p.diameter);
+        if (String(d) !== t.trim()) toast(`Diameter: stocked sizes are ${DIAMETERS.join(', ')} m. Set to ${d} m.`);
+        set('Diameter', (x) => { x.params.diameter = d; x.params.parts = circleParts(d, x.params.parts); });
+      }} />
+      {CIRCLES[p.diameter]?.length > 1
+        ? <StdSelect label="Parts" value={p.parts} options={CIRCLES[p.diameter]} onPick={(v) => set('Parts', (x) => { x.params.parts = v; })} />
+        : <div class="f"><span>Parts</span><strong>{circleParts(p.diameter, p.parts)}</strong></div>}
+      {hang}</>}
+    {s.kind === 'truss-tower' && <>{length('height', 'Height')}{plate}
+      <p class="muted small">Top of the truss {fmtLen(PLATE_THICK + p.height)} above the floor.</p></>}
+    {s.kind === 'goal-post' && <>{length('span', 'Span')}{length('height', 'Upright')}{plate}
+      <p class="muted small">Upright truss under each 2-way corner; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
+    {s.kind === 'scaffold-tower' && <>
+      <div class="xyz">
+        <StdSelect label="W" value={p.width} options={LAYHER.bays} onPick={(v) => set('Tower width', (x) => { x.params.width = v; })} />
+        <StdSelect label="D" value={p.depth} options={LAYHER.bays} onPick={(v) => set('Tower depth', (x) => { x.params.depth = v; })} />
+        <StdText label="H" value={String(p.height)} onText={(t) => {
+          const v = parseFloat(t.replace(',', '.'));
+          if (!(v > 0)) return toast('H: type a height in metres');
+          const h = snapHeight(v), note = snapNote(v, h); if (note) toast(`H: ${note} (0.5 m steps)`);
+          const kept = parseLevels((s.levels ?? []).join(' '), h);
+          if (kept.dropped.length) toast(`Platform levels: ${kept.dropped.join(', ')} left out, no room for the guardrail under ${h} m.`);
+          set('Tower height', (x) => { x.params.height = h; x.levels = kept.levels; });
+        }} />
+      </div>
+      <StdText label="Platform levels" value={(s.levels ?? []).join(', ')} onText={(t) => {
+        const r = parseLevels(t, p.height);
+        if (r.unreadable) return toast('Platform levels: type heights in metres, e.g. 2, 4');
+        if (r.dropped.length) toast(`Platform levels: ${r.dropped.join(', ')} left out. Levels sit on 0.5 m steps, from 0.5 m to ${p.height - LAYHER.guard} m (1 m guardrail above).`);
+        set('Platform levels', (x) => { x.levels = r.levels; });
+      }} />
+      <StdSelect label="Deck width" value={p.deck} options={LAYHER.decks} onPick={(v) => set('Deck width', (x) => { x.params.deck = v; })} />
+      <p class="muted small">H and platform levels count from the top of the base jacks ({LAYHER.jack} m above the floor).</p>
+    </>}
+    <p class="muted small">Sizes in metres, catalogue standards only.</p>
+    <div class="f"><span>Pieces</span></div>
+    <ul class="pieces muted small">{pieceList(s).map((x) => <li key={x.name}>{x.count} × {x.name}</li>)}</ul>
+    <p class="muted small">Catalogue sizes for planning. No load check: the rigger signs the structure off.</p>
+  </Group>;
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
@@ -556,7 +636,7 @@ function SurfaceFields({ s }: { s: Surface }) {
         <ModelSize s={s} box={box} />
       </>}
     </Group>
-    <GeometryFields s={s} />
+    {isStructure(s.kind) ? <StructureFields s={s} /> : <><GeometryFields s={s} />
     <Group title="Content">
       <p class="muted small">Your projection content, placed on this surface. It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
       <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
@@ -578,7 +658,7 @@ function SurfaceFields({ s }: { s: Surface }) {
           const k = e.currentTarget.value as TestPattern | '';
           set('Surface test pattern', (x) => { if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; });
         }}>{SURFACE_PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
-    </Group>
+    </Group></>}
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />

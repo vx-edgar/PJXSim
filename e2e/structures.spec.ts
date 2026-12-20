@@ -1,0 +1,92 @@
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, toolBtn } from './helpers';
+
+const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
+const last = async (page: Page) => (await P(page)).surfaces.at(-1);
+const field = (page: Page, label: string) => page.locator('.inspector label.f', { hasText: new RegExp(`^${label}`) }).locator('input, select').first();
+const missingHelp = (page: Page) => page.evaluate(() => {
+  const sel = '[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio]';
+  const { controlName, helpFor } = (window as any).__pjx;
+  return [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length && !helpFor(e)?.known)
+    .map((e) => { const n = controlName(e); return (n.group ? `${n.group} › ` : '') + n.name; });
+});
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/structures/${name}.jpg`, quality: 85 });
+
+test('structures: add each template, fields keep only standards, wireframe, effector copies', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Library').click();
+  await page.getByRole('tab', { name: 'Surfaces' }).click();
+  const lib = page.getByRole('region', { name: 'Library' });
+  for (const n of ['Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
+    await lib.getByRole('button', { name: new RegExp(n) }).click();
+    expect((await last(page)).name).toContain(n);
+  }
+  await shot(page, 'all-templates');
+
+  // Layher tower (selected): no scale fields; levels keep only valid heights
+  await expect(page.locator('.inspector')).not.toContainText('Scale X');
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Platform levels').fill('2, 9');
+  await field(page, 'Platform levels').press('Enter');
+  await expect.poll(async () => (await last(page)).levels).toEqual([2]);
+  await expect(field(page, 'Platform levels')).toHaveValue('2'); // the field shows what was kept
+  await field(page, 'Platform levels').fill('abc'); await field(page, 'Platform levels').press('Enter');
+  expect((await last(page)).levels).toEqual([2]); // nonsense keeps the platforms
+  await field(page, 'H').fill('-3'); await field(page, 'H').press('Enter');
+  expect((await last(page)).params.height).toBe(3);
+  await field(page, 'H').fill('3.3'); await field(page, 'H').press('Enter');
+  await expect.poll(async () => (await last(page)).params.height).toBe(3.5);
+  await field(page, 'W').selectOption('2.57');
+  expect((await last(page)).params.width).toBe(2.57);
+  await expect(page.locator('.inspector .pieces')).toContainText('Base jack');
+  await shot(page, 'layher-tower');
+
+  // circle: typed diameter snaps, parts follow the size
+  const circle = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-circle');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), circle.id);
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Diameter').fill('9'); await field(page, 'Diameter').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === circle.id).params.diameter).toBe(10);
+  expect((await P(page)).surfaces.find((s: any) => s.id === circle.id).params.parts).toBe(12);
+  await field(page, 'Diameter').fill('abc'); await field(page, 'Diameter').press('Enter');
+  expect((await P(page)).surfaces.find((s: any) => s.id === circle.id).params.diameter).toBe(10);
+
+  // line: typed length snaps to stocked pieces
+  const line = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-line');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), line.id);
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Length').fill('7.4'); await field(page, 'Length').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === line.id).params.length).toBe(7.5);
+  await expect(page.locator('.inspector .pieces')).toContainText('Truss 4.0 m');
+
+  const gp = (await P(page)).surfaces.find((s: any) => s.kind === 'goal-post');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), gp.id);
+  await field(page, 'Base plate').selectOption('1');
+  expect((await P(page)).surfaces.find((s: any) => s.id === gp.id).params.plateSize).toBe(0.71);
+  expect(await missingHelp(page)).toEqual([]);
+  await shot(page, 'goal-post');
+
+  // structures are not lit area: the numbers leave them out
+  expect(await page.evaluate((id) => (window as any).__pjx.computeStats([id]), gp.id)).toBeNull();
+
+  // wireframe toggle
+  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await expect(page.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'true');
+  await shot(page, 'wireframe');
+  await page.getByRole('button', { name: 'Wireframe' }).click();
+
+  // a line array effector copies a tower like any surface
+  const tower = (await P(page)).surfaces.find((s: any) => s.kind === 'scaffold-tower');
+  await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('line'); }, tower.id);
+  const meshes = () => page.evaluate(() => { let n = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData.structure && o.parent?.visible !== false) n++; }); return n; });
+  await expect.poll(meshes).toBe(5 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
+  await shot(page, 'line-array');
+
+  // big meshes get a raycast tree, like imported models (keeps dragging projectors light)
+  expect(await page.evaluate((id) => { let ok = false; (window as any).__pjx.app.vp.sync.objectFor(id).traverse((o: any) => { if (o.isMesh && o.geometry.boundsTree) ok = true; }); return ok; }, circle.id)).toBe(true);
+
+  // a symmetry copy of a goal post is a true mirror image and is drawn
+  await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('mirror'); }, gp.id);
+  await expect.poll(meshes).toBe(5 - 1 + 4 + 1);
+  await shot(page, 'mirror');
+});

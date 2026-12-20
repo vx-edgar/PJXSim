@@ -1,0 +1,97 @@
+// One merged, low-poly mesh per structure (Edgar: "make sure that it is lite"): open 6-sided tubes and plain boxes,
+// written straight into arrays (no object per tube). Local frame, Y up, standing on y = 0 unless it hangs.
+import * as THREE from 'three';
+import type { Surface } from '../model/types';
+import { TRUSS, PLATE_THICK, LAYHER, ledgerLevels } from '../model/structures';
+
+type V = THREE.Vector3;
+const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+const SIDES = 6, CHORD_R = TRUSS.chord / 2, DIAG_R = 0.009, HALF = TRUSS.size / 2 - CHORD_R;
+
+class Builder {
+  pos: number[] = []; nor: number[] = []; idx: number[] = [];
+  private vert(p: V, n: V) { this.pos.push(p.x, p.y, p.z); this.nor.push(n.x, n.y, n.z); return this.pos.length / 3 - 1; }
+  tube(a: V, b: V, r: number) {
+    const d = b.clone().sub(a); if (d.lengthSq() < 1e-10) return;
+    d.normalize();
+    const u = Math.abs(d.y) < 0.9 ? v3(0, 1, 0).cross(d).normalize() : v3(1, 0, 0).cross(d).normalize(), w = d.clone().cross(u);
+    const base = this.pos.length / 3;
+    for (let i = 0; i < SIDES; i++) {
+      const t = (i / SIDES) * Math.PI * 2, n = u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w, Math.sin(t));
+      this.vert(a.clone().addScaledVector(n, r), n); this.vert(b.clone().addScaledVector(n, r), n);
+    }
+    for (let i = 0; i < SIDES; i++) { const j = (i + 1) % SIDES, a0 = base + 2 * i, b0 = a0 + 1, a1 = base + 2 * j, b1 = a1 + 1; this.idx.push(a0, a1, b0, b0, a1, b1); }
+  }
+  box(c: V, sx: number, sy: number, sz: number) {
+    const h = [sx / 2, sy / 2, sz / 2];
+    for (let ax = 0; ax < 3; ax++) for (const sgn of [1, -1]) {
+      const n = [0, 0, 0]; n[ax] = sgn;
+      const a1 = (ax + 1) % 3, a2 = (ax + 2) % 3, base = this.pos.length / 3, nv = v3(n[0], n[1], n[2]);
+      for (const [s1, s2] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const p = [0, 0, 0]; p[ax] = sgn * h[ax]; p[a1] = s1 * h[a1]; p[a2] = s2 * h[a2]; this.vert(v3(c.x + p[0], c.y + p[1], c.z + p[2]), nv); }
+      if (sgn > 0) this.idx.push(base, base + 1, base + 2, base, base + 2, base + 3); else this.idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
+    }
+  }
+  disc(c: V, r: number, h: number, sides = 24) { // a flat round plate: top and rim
+    const top = this.vert(v3(c.x, c.y + h, c.z), v3(0, 1, 0)), base = this.pos.length / 3;
+    for (let i = 0; i < sides; i++) { const t = (i / sides) * Math.PI * 2; this.vert(v3(c.x + r * Math.cos(t), c.y + h, c.z + r * Math.sin(t)), v3(0, 1, 0)); }
+    for (let i = 0; i < sides; i++) this.idx.push(top, base + ((i + 1) % sides), base + i);
+    this.tube(v3(c.x, c.y, c.z), v3(c.x, c.y + h, c.z), r);
+  }
+  // A square truss along centre points P[k], each with a frame (u, w) across it: 4 chords, one zig-zag per face.
+  truss(P: V[], U: V[], W: V[]) {
+    const corner = (k: number, j: number) => { const [su, sw] = [[1, 1], [1, -1], [-1, -1], [-1, 1]][j]; return P[k].clone().addScaledVector(U[k], su * HALF).addScaledVector(W[k], sw * HALF); };
+    for (let k = 0; k + 1 < P.length; k++) for (let j = 0; j < 4; j++) {
+      this.tube(corner(k, j), corner(k + 1, j), CHORD_R);
+      const j2 = (j + 1) % 4;
+      if (k % 2 === 0) this.tube(corner(k, j), corner(k + 1, j2), DIAG_R); else this.tube(corner(k, j2), corner(k + 1, j), DIAG_R);
+    }
+  }
+  straightTruss(a: V, b: V, up: V) {
+    const d = b.clone().sub(a), n = Math.max(1, Math.round(d.length() / TRUSS.size)), w = d.clone().normalize().cross(up).normalize();
+    const P = Array.from({ length: n + 1 }, (_, k) => a.clone().addScaledVector(d, k / n));
+    this.truss(P, P.map(() => up), P.map(() => w));
+  }
+  plate(c: V, p: Record<string, number>) { if (p.plate === 1) this.disc(c, p.plateSize / 2, PLATE_THICK); else this.box(v3(c.x, c.y + PLATE_THICK / 2, c.z), p.plateSize, PLATE_THICK, p.plateSize); }
+  geometry() {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setIndex(this.idx);
+    return g;
+  }
+}
+
+export function buildStructure(s: Surface): THREE.BufferGeometry {
+  const b = new Builder(), p = s.params, H = TRUSS.size / 2, X = v3(1, 0, 0), Y = v3(0, 1, 0);
+  switch (s.kind) {
+    case 'truss-line': b.straightTruss(v3(-p.length / 2, H, 0), v3(p.length / 2, H, 0), Y); break;
+    case 'truss-circle': {
+      const R = p.diameter / 2 - H, n = 64; // 8 steps per 45°, whatever the split (parts only change the piece list)
+      const P: V[] = [], W: V[] = [];
+      for (let k = 0; k <= n; k++) { const t = (k / n) * Math.PI * 2; P.push(v3(R * Math.cos(t), H, R * Math.sin(t))); W.push(v3(Math.cos(t), 0, Math.sin(t))); }
+      b.truss(P, P.map(() => Y), W);
+      break;
+    }
+    case 'truss-tower': b.plate(v3(0, 0, 0), p); b.straightTruss(v3(0, PLATE_THICK, 0), v3(0, PLATE_THICK + p.height, 0), X); break;
+    case 'goal-post': {
+      const x = p.span / 2 + H, top = PLATE_THICK + p.height + TRUSS.size;
+      for (const sx of [-x, x]) { b.plate(v3(sx, 0, 0), p); b.straightTruss(v3(sx, PLATE_THICK, 0), v3(sx, top, 0), X); } // upright + its corner block
+      b.straightTruss(v3(-p.span / 2, top - H, 0), v3(p.span / 2, top - H, 0), Y);
+      break;
+    }
+    case 'scaffold-tower': {
+      const w = p.width / 2, d = p.depth / 2, j = LAYHER.jack, h = p.height, r = LAYHER.tube / 2, levels = s.levels ?? [];
+      const corners = [v3(-w, 0, -d), v3(w, 0, -d), v3(w, 0, d), v3(-w, 0, d)];
+      for (const c of corners) { b.box(v3(c.x, 0.003, c.z), 0.15, 0.006, 0.15); b.tube(v3(c.x, 0, c.z), v3(c.x, j, c.z), 0.019); b.tube(v3(c.x, j, c.z), v3(c.x, j + h, c.z), r); }
+      for (const l of ledgerLevels(h, levels)) for (let i = 0; i < 4; i++) { const a = corners[i], e = corners[(i + 1) % 4]; b.tube(v3(a.x, j + l, a.z), v3(e.x, j + l, e.z), r); }
+      for (let y0 = 0.5, k = 0; y0 < h - 1e-9; y0 += 2, k++) {
+        const y1 = Math.min(y0 + 2, h);
+        for (let i = 0; i < 4; i++) { const a = corners[i], e = corners[(i + 1) % 4], up = (i + k) % 2 === 0; b.tube(v3(a.x, j + (up ? y0 : y1), a.z), v3(e.x, j + (up ? y1 : y0), e.z), r); }
+      }
+      const n = Math.floor(p.depth / p.deck + 1e-9), t = 0.04;
+      for (const l of levels) for (let i = 0; i < n; i++) b.box(v3(0, j + l - t / 2, -d + p.deck * (i + 0.5) + (p.depth - n * p.deck) / 2), p.width, t, p.deck * 0.98);
+      break;
+    }
+  }
+  return b.geometry();
+}

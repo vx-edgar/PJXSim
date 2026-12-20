@@ -5,6 +5,7 @@ import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { isStructure } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
 
@@ -40,8 +41,9 @@ export function computeStats(ids?: string[]) {
 async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
-  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
-  const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
+  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible && !isStructure(s.kind)); // truss and scaffold are not lit area
+  const targets = new Set(surfaces.map((s) => s.id));
+  const chosen = (ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id)).filter((id) => targets.has(id));
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);

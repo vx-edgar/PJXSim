@@ -13,15 +13,21 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   dome: { radius: 5 },
   sphere: { radius: 1 },
   model: {},
+  'truss-line': { length: 6 },
+  'truss-circle': { diameter: 6, parts: 8 },
+  'truss-tower': { height: 4, plate: 0, plateSize: 0.8 },
+  'goal-post': { span: 8, height: 4, plate: 0, plateSize: 0.8 },
+  'scaffold-tower': { width: 2.07, depth: 2.07, height: 3, deck: 0.61 },
 };
 
-const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model' };
+const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model',
+  'truss-line': 'Truss line', 'truss-circle': 'Truss circle', 'truss-tower': 'Truss tower', 'goal-post': 'Goal post', 'scaffold-tower': 'Layher tower' };
 let count = 0;
 
 export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}): Surface {
   count++;
   return { id: newId('srf'), name: `${LABEL[kind]} ${count}`, kind, visible: true, position: [0, 0, 0], rotation: [0, 0, 0],
-    ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
+    ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
 }
 
 export const createLayer = (name: string): Layer => ({ id: newId('lay'), name });

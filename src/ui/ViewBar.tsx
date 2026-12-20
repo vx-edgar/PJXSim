@@ -1,6 +1,7 @@
 // Views and analysis modes, over the top of the 3D view.
 import { app } from './app-parts';
 import { defaults, toggleBeams } from '../store/defaults';
+import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import type { AnalysisMode } from '../model/types';
 import { SCALE_REFS } from '../scene/scale-reference';
@@ -31,6 +32,7 @@ export function ViewBar() {
         </Menu>
         <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
         <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>
+        <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>
         <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
           {(close) => <>
             {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}

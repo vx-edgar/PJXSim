@@ -2,6 +2,8 @@
 // Origin: walls / curved / column / box / dome / sphere sit on their base centre (y = 0 at the bottom); floor at y = 0.
 import * as THREE from 'three';
 import type { Surface } from '../model/types';
+import { isStructure } from '../model/structures';
+import { buildStructure } from './structures';
 
 export function buildSurfaceGeometry(s: Surface): THREE.BufferGeometry {
   const p = s.params;
@@ -19,7 +21,7 @@ export function buildSurfaceGeometry(s: Surface): THREE.BufferGeometry {
     case 'dome':
       return flipInward(new THREE.SphereGeometry(p.radius, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2));
     case 'sphere': return new THREE.SphereGeometry(p.radius, 64, 32).translate(0, p.radius, 0); // a ball seen from outside, resting on its base
-    default: return new THREE.BufferGeometry();
+    default: return isStructure(s.kind) ? buildStructure(s) : new THREE.BufferGeometry();
   }
 }
 

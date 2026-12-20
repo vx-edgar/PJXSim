@@ -38,6 +38,20 @@ A model is stored inside the project once, even when you use it several times, a
 - SketchUp files: if an SKP won't load, export a DAE or GLB from SketchUp instead.
 - If the model lies on its side, change **Up axis in the file** in the inspector.
 
+## Structures: truss and scaffold
+
+The Library's Surfaces tab has five **Structures** at rental-stock sizes. Use them to show where projectors really sit.
+
+- **Truss line**: horizontal 30 cm square truss (Prolyte H30V, Global Truss F34, Eurotruss FD34 class). Type a **Length**: it snaps to 0.25 m steps and is built from the fewest stocked pieces (4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25 m). **Hang height** is the underside of the truss above the floor.
+- **Truss circle**: type the outer **Diameter**. Only 2, 3, 4, 5, 6, 7, 8 and 10 m are kept; any other value snaps to the nearest. **Parts** shows the split (2 m: 2 × 180°; 3 and 4 m: 4 × 90°; 5 to 8 m: 8 × 45°; 10 m: 12 × 30°). 3 m also comes as 8 parts and 6 m as 12.
+- **Truss tower**: an upright on a **Square** (0.6, 0.8, 1.0 m) or **Round** (0.71 m) base plate.
+- **Goal post**: two uprights on base plates, 2-way corners and a beam. **Span** is the beam and **Upright** each leg, both built from stocked pieces.
+- **Layher tower**: a Layher Allround scaffold tower. **W** and **D** are the ledger sizes (0.73 to 3.07 m), **H** goes in 0.5 m steps (one rosette every 0.5 m), and **Platform levels** takes a list such as `2, 4`. Each level sits on a 0.5 m step and leaves 1 m above it for the guardrail. Heights count from the top of the base jacks, 0.2 m above the floor. **Deck width** is 0.32 or 0.61 m.
+
+A typed value that isn't stocked never stays: the field snaps and a note says what it became. **Pieces** lists what the structure is built from. These are catalogue sizes for planning, with no weights or load check: a rigger signs the structure off.
+
+Structures are drawn plain grey, not coloured by the analysis, and they don't count as lit area in the numbers. They do block light, so their shadows show in the beams. **Wire** in the view bar draws them as wireframe. Move and turn them about any anchor point (P), group a projector with one to hang it there, and repeat them with Line, Circle or Symmetry like any surface.
+
 ## A surface in the inspector
 
 Select a surface or a model to see it in the inspector.

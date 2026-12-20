@@ -1,0 +1,101 @@
+// Mounting structures at rental-stock sizes: 30 cm square truss and Layher Allround scaffold towers.
+// Plain maths, no three.js. Fields only ever store a standard; these helpers snap typed values to one.
+// Sources: docs/superpowers/specs/2026-12-20-truss-scaffold-design.md (Prolyte H30V / Global Truss F34 sheets, Layher Allround catalogue 04.2023).
+import type { Surface, SurfaceKind } from './types';
+
+export const STRUCTURE_KINDS = ['truss-line', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'] as const;
+export type StructureKind = (typeof STRUCTURE_KINDS)[number];
+export const isStructure = (kind: SurfaceKind): kind is StructureKind => (STRUCTURE_KINDS as readonly string[]).includes(kind);
+
+export const TRUSS = { size: 0.29, chord: 0.048 }; // outer size, chord tube diameter (m)
+// shortcut: 0.29 / 0.71 m pieces left out so lengths sit on a 0.25 m grid; add them if Edgar wants odd lengths.
+export const TRUSS_PIECES = [4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25];
+export const CIRCLES: Record<number, number[]> = { 2: [2], 3: [4, 8], 4: [4], 5: [8], 6: [8, 12], 7: [8], 8: [8], 10: [12] }; // outer Ø → parts
+export const DIAMETERS = Object.keys(CIRCLES).map(Number);
+export const PLATES = { square: [0.6, 0.8, 1.0], round: [0.71] }; // params.plate: 0 = square, 1 = round
+export const PLATE_THICK = 0.01;
+export const LAYHER = { bays: [0.73, 1.09, 1.4, 1.57, 2.07, 2.57, 3.07], decks: [0.32, 0.61], tube: 0.0483, rosette: 0.5, standards: [4, 3, 2.5, 2, 1.5, 1, 0.5], jack: 0.2, guard: 1.0 };
+
+const cm = (v: number) => Math.round(v * 100) / 100;
+const fmtLen = (v: number) => (Number.isInteger(v) ? v.toFixed(1) : `${cm(v)}`);
+
+// Fewest pieces that add up to len (on the 0.25 m grid), longest first.
+export function trussPieces(len: number): number[] {
+  const n = Math.max(0, Math.round(len / 0.25)), units = TRUSS_PIECES.map((p) => Math.round(p / 0.25));
+  const best = new Array<number>(n + 1).fill(Infinity), last = new Array<number>(n + 1).fill(0);
+  best[0] = 0;
+  for (let i = 1; i <= n; i++) for (const u of units) if (u <= i && best[i - u] + 1 < best[i]) { best[i] = best[i - u] + 1; last[i] = u; }
+  const out: number[] = [];
+  for (let i = n; i > 0; i -= last[i]) out.push(last[i] * 0.25);
+  return out.sort((a, b) => b - a);
+}
+
+export const snapLength = (v: number, min = 0.5) => (Number.isFinite(v) ? Math.max(min, Math.round(v / 0.25) * 0.25) : min);
+export const snapToList = (v: number, list: number[]) => list.reduce((b, x) => (Math.abs(x - v) < Math.abs(b - v) ? x : b), list[0]);
+export const snapHeight = (v: number) => (Number.isFinite(v) ? Math.max(1, Math.round(v / LAYHER.rosette) * LAYHER.rosette) : 1);
+
+// A typed diameter ("5.4 m"): nearest stocked circle; nothing usable keeps prev. Ties go to the bigger circle.
+export function snapDiameter(text: string, prev: number): number {
+  const v = parseFloat(text.replace(',', '.'));
+  if (!(v > 0)) return prev;
+  return DIAMETERS.reduce((b, x) => (Math.abs(x - v) <= Math.abs(b - v) ? x : b), DIAMETERS[0]);
+}
+export const circleParts = (d: number, wanted?: number) => { const c = CIRCLES[d] ?? [8]; return wanted !== undefined && c.includes(wanted) ? wanted : c[0]; };
+
+// "2, 4" → platforms on rosettes (0.5 m), at least 0.5 m up, with room for a 1 m guardrail below the top.
+// unreadable: text typed but no number in it, so the caller keeps the old levels.
+export function parseLevels(text: string, height: number): { levels: number[]; dropped: number[]; unreadable?: true } {
+  const levels = new Set<number>(), dropped: number[] = [];
+  let read = 0;
+  for (const t of text.split(/[\s,;]+/)) {
+    const v = parseFloat(t);
+    if (!Number.isFinite(v)) continue;
+    read++;
+    const l = Math.round(v / LAYHER.rosette) * LAYHER.rosette;
+    if (l >= 0.5 && l <= height - LAYHER.guard) levels.add(l); else dropped.push(v);
+  }
+  const out = { levels: [...levels].sort((a, b) => a - b), dropped };
+  return !read && text.trim() ? { ...out, unreadable: true } : out;
+}
+
+// Heights of the ledger rings: just above the base, each platform and its two guardrails, the top, and no gap over 2 m.
+export function ledgerLevels(h: number, levels: number[]): number[] {
+  const set = new Set<number>([0.5, h]);
+  for (const l of levels) for (const d of [0, 0.5, 1]) if (l + d <= h) set.add(l + d);
+  const sorted = [...set].sort((a, b) => a - b), out: number[] = [];
+  for (const v of sorted) { while (out.length && v - out[out.length - 1] > 2 + 1e-9) out.push(out[out.length - 1] + 2); out.push(v); }
+  return out;
+}
+
+const plateName = (p: Record<string, number>) => (p.plate === 1 ? `Base plate round Ø ${fmtLen(p.plateSize)} m` : `Base plate square ${fmtLen(p.plateSize)} m`);
+
+// What the structure is built from, for the Inspector.
+export function pieceList(s: Surface): { name: string; count: number }[] {
+  const p = s.params, out = new Map<string, number>();
+  const add = (name: string, n = 1) => out.set(name, (out.get(name) ?? 0) + n);
+  const truss = (len: number, times = 1) => { for (const x of trussPieces(len)) add(`Truss ${fmtLen(x)} m`, times); };
+  switch (s.kind) {
+    case 'truss-line': truss(p.length); break;
+    case 'truss-circle': { const n = circleParts(p.diameter, p.parts); add(`Circle part ${360 / n}° (Ø ${p.diameter} m)`, n); break; }
+    case 'truss-tower': truss(p.height); add(plateName(p)); break;
+    case 'goal-post': truss(p.height, 2); truss(p.span); add('Corner 2-way 90°', 2); add(plateName(p), 2); break;
+    case 'scaffold-tower': {
+      const h = p.height, rings = ledgerLevels(h, s.levels ?? []);
+      let left = h;
+      for (const st of LAYHER.standards) while (left >= st - 1e-9) { add(`Layher standard ${fmtLen(st)} m`, 4); left = cm(left - st); }
+      add('Base jack', 4);
+      add(`Ledger ${p.width} m`, 2 * rings.length); add(`Ledger ${p.depth} m`, 2 * rings.length);
+      const bays = Math.ceil((h - 0.5) / 2);
+      add(`Diagonal brace ${p.width} m`, 2 * bays); add(`Diagonal brace ${p.depth} m`, 2 * bays);
+      const decks = Math.floor(p.depth / p.deck + 1e-9) * (s.levels ?? []).length;
+      if (decks) add(`Deck ${p.width} m × ${p.deck} m`, decks);
+      break;
+    }
+  }
+  return [...out].map(([name, count]) => ({ name, count }));
+}
+
+export function snapNote(before: number, after: number, pieces?: number[]): string | null {
+  if (Math.abs(before - after) < 1e-9) return null;
+  return `${cm(before)} m → ${cm(after)} m${pieces?.length ? ` (${pieces.join(' + ')})` : ''}`;
+}

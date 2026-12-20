@@ -12,6 +12,7 @@
 - **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
 - **Throw distance from the lens front:** the throw distance, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
 - **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
+- **Structures** in the Library's Surfaces tab: Truss line, Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.
 
 ## 19 December 2026
 
