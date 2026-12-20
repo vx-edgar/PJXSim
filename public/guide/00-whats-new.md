@@ -1,5 +1,9 @@
 # What's new
 
+## 20 December 2026
+
+- **Structures** in the Library's Surfaces tab: Truss line, Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.
+
 ## 19 December 2026
 
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.

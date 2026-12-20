@@ -18,12 +18,17 @@ import { applyPdf } from '../library/from-pdf';
 
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
   ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside']];
+const STRUCTURES: [SurfaceKind, string, string][] = [['truss-line', 'Truss line', 'Horizontal hang, 30 cm square truss'], ['truss-circle', 'Truss circle', 'Round hang, 2 to 10 m'],
+  ['truss-tower', 'Truss tower', 'Upright on a base plate'], ['goal-post', 'Goal post', 'Two towers and a beam'], ['scaffold-tower', 'Layher tower', 'Scaffold tower with platform']];
 const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls and a floor'], ['building', 'A block seen from outside']];
 
 function SurfaceList() {
   return <div class="scroll surface-lib">
     <h4>Shapes</h4>
     {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.surface" onClick={() => app.actions.addSurface(k)}>
+      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
+    <h4>Structures</h4>
+    {STRUCTURES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.structure" onClick={() => app.actions.addSurface(k)}>
       <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
     <h4>Ready-made sets</h4>
     {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>

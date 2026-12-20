@@ -2,7 +2,9 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor } from '../core/view-prefs';
+import { showBeams, measureColor, structureWire } from '../core/view-prefs';
+import { isStructure } from '../model/structures';
+import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { Project, Projector, Surface, Vec3 } from '../model/types';
@@ -120,7 +122,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function syncSurface(project: Project, s: Surface) {
-    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}`)
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}:${s.levels ?? ''}`)
       + `|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
@@ -152,6 +154,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
         loading.add(job);
+      } else if (isStructure(s.kind)) { // plain grey, not coloured by the analysis; still blocks light and can be clicked
+        const m = new THREE.Mesh(buildSurfaceGeometry(s), structureMaterial());
+        m.layers.set(SURFACE_LAYER); m.userData.structure = true;
+        e.root.add(m);
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
         useAnalysis(e.root, s);
@@ -162,6 +168,15 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
+  }
+
+  let structMat: THREE.MeshMatcapMaterial | null = null;
+  function structureMaterial() {
+    if (!structMat) {
+      const m = structMat = shadedMaterial(0x8e949b);
+      effect(() => { m.wireframe = structureWire.value; m.needsUpdate = true; onRedraw?.(); });
+    }
+    return structMat;
   }
 
   function dispose(o: THREE.Object3D) {
