@@ -41,6 +41,24 @@ To move a project to another computer, or to keep a copy, press **Save** (Ctrl/â
 
 Videos are not stored in the file, only linked (see *Content on a surface*).
 
+## Exporting to other 3D apps
+
+**Export** in the tool strip saves what the view shows as a 3D file for other software: surfaces and imported models, each projector's body and lens, and, if you tick **Include projector beams**, each beam as a see-through pyramid from the lens to the image corners. Hidden items and other design options are left out. Every item keeps its name.
+
+| Format | Opens in | Notes |
+|---|---|---|
+| SketchUp (.skp) | SketchUp 2021 and later | One group per item, tags Surfaces / Projectors / Beams, flat areas as single faces |
+| AutoCAD DXF (.dxf) | AutoCAD, Vectorworks, Rhino, BricsCAD | Millimetres, Z up, one layer per item |
+| FBX (.fbx) | 3ds Max, Maya, Cinema 4D, Blender, Unreal, Unity | One named mesh and colour per item, 1 unit = 1 m |
+| OBJ (.obj) | Almost any 3D app | Geometry only, no colours |
+| COLLADA (.dae) | SketchUp, Vectorworks, Blender 4 | Metres, Z up, with colours |
+| STL (.stl) | CAD and 3D printing | Geometry only, Z up |
+| glTF binary (.glb) | Web viewers, Blender, Unreal, Unity | Named nodes with colours |
+
+**DWG:** AutoCAD's own DWG format is closed and can only be written by Autodesk-licensed software. Export DXF, open it in AutoCAD and use Save As â†’ DWG.
+
+Analysis colours (coverage, brightness, pixel size) and content images are not exported: the files hold the geometry and plain colours.
+
 ## Versions
 
 **Versions** in the tool strip lists automatic snapshots of the project, with the time and the last change before each one. The browser keeps the last 20 saves. **Restore** goes back to one; the state you leave is kept as a version first, so nothing is lost, and restoring is a normal edit that you can undo.

@@ -375,7 +375,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .viewbar .seg { flex-wrap: wrap; max-width: 100%; }
 .viewbar .seg > button, .viewbar .seg .menu > .btn { white-space: nowrap; }
 /* File tools as icons on every screen: their names are in the tooltips; the strip then fits at 1.25x */
-.act-group[aria-label=File] .act > span { display: none; }
+.act-group[aria-label=File] .act > span, .act-group[aria-label=File] .menu > .btn > span { display: none; }
 @media (max-width: 1699px) {
   .act-name { display: none; }
   .actionbar { padding: 3px 4px; }

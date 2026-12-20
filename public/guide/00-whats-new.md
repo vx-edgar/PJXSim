@@ -11,6 +11,7 @@
 - **Orbit around the cursor:** a right drag now turns the view around whatever is under the cursor when you start it, so the spot you look at stays put.
 - **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
 - **Throw distance from the lens front:** the throw distance, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
+- **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
 
 ## 19 December 2026
 
