@@ -463,3 +463,4 @@ body.home-window { overflow: hidden; }
 .combo-list li.hi { background: rgba(255,255,255,.08); }
 .combo-list li.cur { color: #ff4040; }
 .measure-cross { position: fixed; left: -28px; top: -28px; width: 56px; height: 56px; pointer-events: none; z-index: 40; display: none; }
+.measure-cross.snap [stroke="#fff"] { stroke: #39ff14; }

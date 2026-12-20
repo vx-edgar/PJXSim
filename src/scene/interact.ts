@@ -468,6 +468,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     measureSnapKind.value = m?.kind ?? null;
     marker.visible = false;
     const on = !!e && tool.value === 'measure', [cx, cy] = m && m.kind !== 'surface' ? screenOf(m.p) : [e?.clientX ?? 0, e?.clientY ?? 0];
+    cross.classList.toggle('snap', !!m && m.kind !== 'surface'); // bright green while snapped (Edgar)
     cross.style.display = on ? 'block' : 'none'; cross.style.transform = `translate(${cx}px, ${cy}px)`;
     dom.style.cursor = tool.value === 'measure' ? 'none' : '';
     if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }

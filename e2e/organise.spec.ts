@@ -874,6 +874,7 @@ test('measure: crosshair cursor, snaps to the image centre + and to a surface bo
   let [x, y] = await sc(plus); await page.mouse.move(x + 5, y + 4);
   await expect(page.locator('.hint')).toContainText('Image centre (+)');
   await expect(page.locator('.measure-cross')).toBeVisible();
+  await expect(page.locator('.measure-cross')).toHaveClass(/snap/);
   const corner = await page.evaluate(() => { const { app } = (window as any).__pjx, r = app.vp.sync.surfaceRoots()[0], B = new (app.vp.camera.position.constructor)();
     const bb = { max: [-Infinity, -Infinity, -Infinity] }; r.updateWorldMatrix(true, true);
     r.traverse((o: any) => { if (o.geometry) { o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); for (let k = 0; k < 3; k++) bb.max[k] = Math.max(bb.max[k], g.max.getComponent(k)); } });
