@@ -31,10 +31,18 @@ const SERIES = [
     lenses: ['DLE020', 'DLE035', 'DLE055', 'DLE060', 'DLE085', 'DLE105', 'DLE150', 'DLE170', 'DLE250', 'DLE350', 'DLE450'] },
   { id: 'mz20k', zip: 184308, size: [650, 185, 440], dir: 'PT-MZ20K(MZ16K) series Step data', pre: 'MZ20K(MZ16K) series_', suf: '_FACE', body: { file: 'FACE' },
     lenses: ['EMS600', 'EMT700', 'EMT800', 'EMU100_SRF!', 'EMW200', 'EMW300', 'EMW400', 'EMW500'] },
+  { id: 'mz882', zip: 184307, size: [561, 190, 437], dir: 'PT-MZ882(MZ880) series Step data', pre: 'MZ882(MZ880) series_', suf: '_FACE', body: { pair: ['ELW20', 'ELT23'] },
+    lenses: ['ELS20', 'ELU20', 'ELW20', 'ELW21', 'ELW22', 'ELT22', 'ELT23'] }, // the standard lens file is "ET-ELS20(standard lens)": tessellated as ELS20
   { id: 'htq20', zip: 188201, size: [590, 220, 600], dir: '', pre: 'HTQ20_D3LES250_STANDARD_LENS', suf: '', body: { file: '_SRF', bare: true, single: 'D3LES250' }, lenses: [] },
   { id: 'frq60', builtIn: true, zip: 184294, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRQ60 series Step data', pre: 'FRQ60 series', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
   { id: 'frz60', builtIn: true, zip: 184310, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRZ60 series Step data', pre: 'FRZ50 series', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
   { id: 'frz55', builtIn: true, zip: 184293, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRZ55 Step data', pre: 'FRZ55', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
+  // portable (built-in zoom lens); the CMZ50's lens is a mirror inside the body (its "front" here is the side that faces the screen)
+  { id: 'vmz82', builtIn: true, zip: 184297, size: [399, 115, 348], dir: 'PT-VMZ82 series Step data', pre: 'VMZ82 serie', suf: '', lensAt: [95.5, 51], body: { file: '_SRE', bare: true }, lenses: [] },
+  { id: 'vmz5es', builtIn: true, zip: 184296, size: [399, 115, 348], dir: 'PT-VMZ5ES Step data', pre: 'VMZ5ES', suf: '', lensAt: [95.5, 51], body: { file: '_SRF', bare: true }, lenses: [] },
+  { id: 'vmz61', builtIn: true, zip: 184298, size: [399, 133, 348], bottom: 'feet', dir: 'PT-VMZ61 series Step data', pre: 'VMZ61 series', suf: '', lensAt: [95.5, 51], body: { file: '_FACE', bare: true }, lenses: [] },
+  { id: 'lmz460', builtIn: true, zip: 184309, size: [349, 105, 309], bottom: 'feet', dir: 'PT-LMZ460 series Step data', pre: 'LMZ460 series', suf: '', lensAt: [57.5, 42], body: { file: '_FACE', bare: true }, lenses: [] },
+  { id: 'cmz50', builtIn: true, zip: 184295, size: [495, 160, 421], dir: 'PT-CMZ50 Step data', pre: 'CMZ50', suf: '', turn: true, mirrorAt: [0, 56.2, 352], body: { file: '_SRF', bare: true }, lenses: [] },
 ];
 const only = process.argv[2]?.split(',');
 const file = (s, n, root) => {
@@ -56,7 +64,7 @@ for (const s of SERIES) {
   const src = s.body.pair ? { pair: s.body.pair.map((n) => file(s, n)), cad: s.body.pair.map((n) => file(s, n, CAD)) } : { file: bodyFile(s), cad: [bodyFile(s, CAD)] };
   if (!src.cad.every((f) => fs.existsSync(f))) throw new Error(`no vent-filled CAD for ${s.id}: ${src.cad}`);
   // sizes measured "with legs at shortest position": the case bottom is found from the flat underside, feet below
-  const bopt = s.bottom ? { bottom: 0 } : {};
+  const bopt = { ...(s.bottom && { bottom: 0 }), ...(s.turn && { turn: true }) };
   let b = body(src, s.size, bopt);
   if (s.body.single) { // the standard lens is in the body file: find its axis, then leave it out of the body
     const r = lens(null, b, D, { from: b.full, radius: 140 }).ring;
@@ -90,13 +98,22 @@ for (const s of SERIES) {
     f.lenses[s.body.single] = { mesh: lensKey(s.body.single) + '-' + s.id, protrusion: l.protrusion, ring: l.ring, extent: l.extent, tris: l.tris, note: 'standard lens in the body file' };
   }
   if (s.builtIn) { // a fixed lens that is part of the body: measure where it is (the body mesh keeps it)
-    const l = lens(null, b, D, { from: b.full });
-    f.lenses['Built-in lens'] = { builtIn: true, protrusion: l.protrusion, ring: l.ring, extent: l.extent };
-    f.mount = { x: l.ring.c[0], y: Math.round(l.ring.c[1] + H / 2), note: 'centre of the built-in lens front' };
+    if (s.mirrorAt) { // the beam leaves a mirror window on top: x, mm below the top, mm behind the screen-side face
+      const [x, down, back] = s.mirrorAt;
+      f.lenses['Built-in lens'] = { builtIn: true, protrusion: 0, exit: [x, H / 2 - down, -D / 2 + back], note: 'mirror exit from the sheet (H and L formulas)' };
+      f.mount = { x, y: Math.round(H - down), note: 'beam exit height from the sheet' };
+    } else {
+      // lensAt: lens centre from the sheet's front view (mm from the case centre line, mm below the top): the ring is searched only there
+      const axis = s.lensAt && [s.lensAt[0], H / 2 - s.lensAt[1]];
+      const l = lens(null, b, D, { from: b.full, ...(axis && { axis, radius: 40 }) });
+      f.lenses['Built-in lens'] = { builtIn: true, protrusion: l.protrusion, ring: l.ring, extent: l.extent };
+      f.mount = axis ? { x: axis[0], y: Math.round(H - s.lensAt[1]), note: 'lens centre from the sheet\'s dimension drawing' }
+        : { x: l.ring.c[0], y: Math.round(l.ring.c[1] + H / 2), note: 'centre of the built-in lens front' };
+    }
   }
   facts.bodies[s.id] = f;
   console.log(s.id, JSON.stringify({ found: b.found, feet: b.feet, mount: f.mount, ms: Date.now() - t0 }));
-  for (const [n, l] of Object.entries(f.lenses)) console.log('  ', n, l.missing ? 'MISSING' : `L1 ${l.protrusion} ring ${l.ring.d}@${l.ring.c}${l.bent ? ` BENT ${l.bent.dir} exit ${l.bent.exit}` : ''}`);
+  for (const [n, l] of Object.entries(f.lenses)) console.log('  ', n, l.missing ? 'MISSING' : `L1 ${l.protrusion} ring ${l.ring?.d}@${l.ring?.c ?? l.exit}${l.bent ? ` BENT ${l.bent.dir} exit ${l.bent.exit}` : ''}`);
 }
 fs.mkdirSync(path.dirname(outMeshes), { recursive: true });
 fs.writeFileSync(outMeshes, JSON.stringify({ source: 'From Panasonic STEP data, vent holes filled (see src/library/data/panasonic-geometry.json)', meshes }));

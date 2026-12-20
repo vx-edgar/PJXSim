@@ -28387,5 +28387,3508 @@
     "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
    ]
   }
+ },
+ {
+  "id": "panasonic-pt-mz882",
+  "brand": "Panasonic",
+  "model": "PT-MZ882",
+  "lumens": 8200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 18.6,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-mz782",
+  "brand": "Panasonic",
+  "model": "PT-MZ782",
+  "lumens": 7500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 18.6,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-mz682",
+  "brand": "Panasonic",
+  "model": "PT-MZ682",
+  "lumens": 6500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 17.6,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 439 mm (including standard zoom lens))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-mz882l",
+  "brand": "Panasonic",
+  "model": "PT-MZ882L",
+  "lumens": 8200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/181059",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/181059#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 17.8,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-mz782l",
+  "brand": "Panasonic",
+  "model": "PT-MZ782L",
+  "lumens": 7500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/181060",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/181060#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 17.8,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-mz682l",
+  "brand": "Panasonic",
+  "model": "PT-MZ682L",
+  "lumens": 6500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "ET-ELS20",
+    "throwMin": 1.61,
+    "throwMax": 2.76,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0549,
+      0.0482
+     ],
+     "notes": [
+      "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.004,
+     "nodal": 0.0515
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-els20"
+    },
+    "id": "et-els20"
+   },
+   {
+    "name": "ET-ELW22",
+    "throwMin": 0.786,
+    "throwMax": 0.983,
+    "shiftVMin": -60,
+    "shiftVMax": 60,
+    "shiftHMin": -30,
+    "shiftHMax": 30,
+    "info": {
+     "l1": 0.037,
+     "nodal": [
+      0.0485,
+      0.0455
+     ],
+     "notes": [
+      "Screen size 1.52-10.16 m [60-400 in] (with ET-ELW22)",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.3 H (left and right), 0.6 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.039,
+     "nodal": 0.047
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw22"
+    },
+    "id": "et-elw22"
+   },
+   {
+    "name": "ET-ELU20",
+    "throwMin": 0.33,
+    "throwMax": 0.353,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "info": {
+     "l1": 0.275,
+     "nodal": [
+      0.0294,
+      0.0346
+     ],
+     "notes": [
+      "Screen size 2.54-10.16 m [100-400 in] (with ET-ELU20)",
+      "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.278,
+     "nodal": 0.032
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elu20"
+    },
+    "id": "et-elu20"
+   },
+   {
+    "name": "ET-ELW20",
+    "throwMin": 1.21,
+    "throwMax": 1.66,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.022,
+     "nodal": [
+      0.0555,
+      0.0534
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.023,
+     "nodal": 0.0544
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw20"
+    },
+    "id": "et-elw20"
+   },
+   {
+    "name": "ET-ELT22",
+    "throwMin": 2.72,
+    "throwMax": 4.48,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.023,
+     "nodal": [
+      0.114,
+      0.1129
+     ],
+     "notes": [
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.025,
+     "nodal": 0.1134
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt22"
+    },
+    "id": "et-elt22"
+   },
+   {
+    "name": "ET-ELT23",
+    "throwMin": 4.44,
+    "throwMax": 7.12,
+    "shiftVMin": -67,
+    "shiftVMax": 67,
+    "shiftHMin": -35,
+    "shiftHMax": 35,
+    "info": {
+     "l1": 0.019,
+     "nodal": [
+      0.2123,
+      0.2108
+     ],
+     "notes": [
+      "Risk Group 3 (IEC 62471-5:2015) with ET-ELT23",
+      "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": 0.02,
+     "nodal": 0.2115
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elt23"
+    },
+    "id": "et-elt23"
+   },
+   {
+    "name": "ET-ELW21",
+    "throwMin": 0.764,
+    "throwMax": 0.764,
+    "shiftVMin": 0,
+    "shiftVMax": 0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "l1": -0.008,
+     "nodal": [
+      0.0577,
+      0.0577
+     ],
+     "notes": [
+      "Fixed-focus lens: lens shift cannot be used (NOTE: Lens shift function cannot be operated when used with the ET-ELW21)",
+      "Lens sits 8 mm behind the projector front (L1 = -0.008 m)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+    },
+    "fit": {
+     "protrusion": -0.006,
+     "nodal": 0.0577
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-elw21"
+    },
+    "id": "et-elw21"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/181058",
+  "body": {
+   "width": 0.561,
+   "height": 0.19,
+   "depth": 0.437,
+   "feet": 0.034,
+   "mountX": 0.0,
+   "mountY": 0.087,
+   "mesh": "pana-mz882"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 0.5,
+   "back": 1.0,
+   "top": 0.1,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/181058#page=20",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 16.8,
+   "size": "561 × 190 × 437 mm (Width 561 mm; Height 224 mm (with the feet at shortest position); Depth 437 mm (excluding protrusions))",
+   "note": "3LCD (Transparent LCD panel x 3, R/G/B, 0.76 in, 16:10) - laser, not DLP",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "unverified": [
+    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
+    "Corner cut size of the octagonal lens-shift range is not dimensioned"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmq85",
+  "brand": "Panasonic",
+  "model": "PT-VMQ85",
+  "lumens": 8000,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/182568"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/182568",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/182568#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 7.4,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": [
+    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmq75",
+  "brand": "Panasonic",
+  "model": "PT-VMQ75",
+  "lumens": 7300,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/182566"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/182566",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/182566#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 7.0,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": [
+    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmq65",
+  "brand": "Panasonic",
+  "model": "PT-VMQ65",
+  "lumens": 6500,
+  "resX": 3840,
+  "resY": 2400,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/182569"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/182569",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/182569#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.9,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser, 1920 x 1200 panel with 2-axis pixel shifting",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": [
+    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
+    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz82",
+  "brand": "Panasonic",
+  "model": "PT-VMZ82",
+  "lumens": 8000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/172455"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/172455",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/172455#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 7.4,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz72",
+  "brand": "Panasonic",
+  "model": "PT-VMZ72",
+  "lumens": 7300,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/172437"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/172437",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/172437#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 7.0,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz62",
+  "brand": "Panasonic",
+  "model": "PT-VMZ62",
+  "lumens": 6500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/172435"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.001,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/172435",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.019,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz82"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/172435#page=14",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.9,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz71",
+  "brand": "Panasonic",
+  "model": "PT-VMZ71",
+  "lumens": 7000,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205195"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205195",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205195#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 7.0,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz61",
+  "brand": "Panasonic",
+  "model": "PT-VMZ61",
+  "lumens": 6200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205196"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205196",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205196#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.9,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz51",
+  "brand": "Panasonic",
+  "model": "PT-VMZ51",
+  "lumens": 5200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205197"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205197",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205197#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.5,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz51s",
+  "brand": "Panasonic",
+  "model": "PT-VMZ51S",
+  "lumens": 5200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205198"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205198",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205198#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.5,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": [
+    "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz41",
+  "brand": "Panasonic",
+  "model": "PT-VMZ41",
+  "lumens": 4500,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205199"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205199",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205199#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.5,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": [
+    "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vmw61",
+  "brand": "Panasonic",
+  "model": "PT-VMW61",
+  "lumens": 6200,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205200"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205200",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205200#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.9,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmw51",
+  "brand": "Panasonic",
+  "model": "PT-VMW51",
+  "lumens": 5200,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "shiftVMin": 55.5,
+    "shiftVMax": 100,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "info": {
+     "nodal": [
+      0.0294,
+      0.0319
+     ],
+     "notes": [
+      "1.6x manual zoom",
+      "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205201"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0306
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205201",
+  "body": {
+   "width": 0.399,
+   "height": 0.133,
+   "depth": 0.348,
+   "feet": 0.0,
+   "mountX": 0.0955,
+   "mountY": 0.082,
+   "mesh": "pana-vmz61"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205201#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.5,
+   "size": "399 × 133 × 348 mm (399 x 133 x 348 mm)",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-vmz5es",
+  "brand": "Panasonic",
+  "model": "PT-VMZ5ES",
+  "lumens": 5200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "shiftVMin": 62.0,
+    "shiftVMax": 100,
+    "shiftHMin": -15,
+    "shiftHMax": 15,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0264
+     ],
+     "notes": [
+      "1.2x manual zoom",
+      "Lens shift Vertical +38%, Horizontal ±15% from the standard projection position (image bottom 0.485 m above the lens centre at 300 in)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/175316"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": -0.012,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://pim-api.connect.panasonic.com/mediaStream/175316",
+  "body": {
+   "width": 0.399,
+   "height": 0.115,
+   "depth": 0.348,
+   "feet": 0.018,
+   "mountX": 0.0955,
+   "mountY": 0.064,
+   "mesh": "pana-vmz5es"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://pim-api.connect.panasonic.com/mediaStream/175316#page=13",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 6.1,
+   "size": "399 × 115 × 348 mm (399 x 115 x 348 mm (excluding feet and protrusions))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184296",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmz460",
+  "brand": "Panasonic",
+  "model": "PT-LMZ460",
+  "lumens": 4600,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "shiftVMin": 61.5,
+    "shiftVMax": 61.5,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0264
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207055"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207055",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207055#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmz420",
+  "brand": "Panasonic",
+  "model": "PT-LMZ420",
+  "lumens": 4200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "shiftVMin": 61.5,
+    "shiftVMax": 61.5,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0264
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207054"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207054",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207054#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmw460",
+  "brand": "Panasonic",
+  "model": "PT-LMW460",
+  "lumens": 4600,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "shiftVMin": 61.5,
+    "shiftVMax": 61.5,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0264
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207051"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207051",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207051#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmw420",
+  "brand": "Panasonic",
+  "model": "PT-LMW420",
+  "lumens": 4200,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.36,
+    "throwMax": 1.64,
+    "shiftVMin": 61.5,
+    "shiftVMax": 61.5,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0264
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.464 m above the lens centre at 300 in",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.05:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207050"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207050",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207050#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmx460",
+  "brand": "Panasonic",
+  "model": "PT-LMX460",
+  "lumens": 4600,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.47,
+    "throwMax": 1.77,
+    "shiftVMin": 65.4,
+    "shiftVMax": 65.4,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0265
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.703 m above the lens centre at 300 in (4:3)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.22:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207053"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207053",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207053#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lmx420",
+  "brand": "Panasonic",
+  "model": "PT-LMX420",
+  "lumens": 4200,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.47,
+    "throwMax": 1.77,
+    "shiftVMin": 65.4,
+    "shiftVMax": 65.4,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "nodal": [
+      0.0265,
+      0.0265
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.703 m above the lens centre at 300 in (4:3)",
+      "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.22:1)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207052"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.0,
+     "nodal": 0.0265
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207052",
+  "body": {
+   "width": 0.349,
+   "height": 0.105,
+   "depth": 0.309,
+   "feet": 0.0,
+   "mountX": 0.0575,
+   "mountY": 0.063,
+   "mesh": "pana-lmz460"
+  },
+  "clearance": {
+   "left": 1.0,
+   "right": 0.5,
+   "back": 0.5,
+   "top": 0.2,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207052#page=12",
+   "note": "For air intake and exhaust (spec file, \"Notes on projector placement and operation\"). Top: space to anything above, or between stacked projectors.",
+   "unverified": [
+    "Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector's right)."
+   ]
+  },
+  "info": {
+   "weightKg": 4.2,
+   "size": "349 × 105 × 309 mm (349 x 105 x 309 mm (with feet at shortest position))",
+   "note": "3LCD (transparent LCD panel x 3), laser",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "unverified": []
+  }
+ },
+ {
+  "id": "panasonic-pt-lb426",
+  "brand": "Panasonic",
+  "model": "PT-LB426",
+  "lumens": 4100,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 64.3,
+    "shiftVMax": 64.3,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0324,
+      0.0135
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0229
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.9,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-lb386",
+  "brand": "Panasonic",
+  "model": "PT-LB386",
+  "lumens": 3800,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 64.3,
+    "shiftVMax": 64.3,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0324,
+      0.0135
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0229
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.9,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-lb356",
+  "brand": "Panasonic",
+  "model": "PT-LB356",
+  "lumens": 3300,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 64.3,
+    "shiftVMax": 64.3,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0324,
+      0.0135
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0229
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.9,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-lb306",
+  "brand": "Panasonic",
+  "model": "PT-LB306",
+  "lumens": 3100,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 64.3,
+    "shiftVMax": 64.3,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0324,
+      0.0135
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.653 m above the lens centre at 300 in (4:3)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0229
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.8,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-lw376",
+  "brand": "Panasonic",
+  "model": "PT-LW376",
+  "lumens": 3600,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 56.7,
+    "shiftVMax": 56.7,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0131,
+      0.0401
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0266
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.9,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-lw336",
+  "brand": "Panasonic",
+  "model": "PT-LW336",
+  "lumens": 3100,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.48,
+    "throwMax": 1.78,
+    "shiftVMin": 56.7,
+    "shiftVMax": 56.7,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.002,
+     "nodal": [
+      0.0131,
+      0.0401
+     ],
+     "notes": [
+      "1.2x manual zoom, no lens shift: image bottom 0.272 m above the lens centre at 300 in"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.002,
+     "nodal": 0.0266
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504",
+  "body": {
+   "width": 0.335,
+   "height": 0.087,
+   "depth": 0.25,
+   "mountX": 0.0985,
+   "mountY": 0.052,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.009
+  },
+  "info": {
+   "weightKg": 2.9,
+   "size": "335 × 87 × 250 mm (Width 335 mm, Height 96 mm, Depth 252 mm (drawing: case 250 mm deep, 87 mm high above 9 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate",
+    "Lamp projector (not laser): brightness falls as the lamp ages"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vw360",
+  "brand": "Panasonic",
+  "model": "PT-VW360",
+  "lumens": 4000,
+  "resX": 1280,
+  "resY": 800,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.2,
+    "throwMax": 1.9,
+    "shiftVMin": 52.0,
+    "shiftVMax": 52.0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.014,
+     "nodal": [
+      0.0285,
+      0.0292
+     ],
+     "notes": [
+      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.081 m above the lens centre at 300 in"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.014,
+     "nodal": 0.0289
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296",
+  "body": {
+   "width": 0.352,
+   "height": 0.09,
+   "depth": 0.265,
+   "mountX": 0.113,
+   "mountY": 0.047,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.008
+  },
+  "info": {
+   "weightKg": 3.3,
+   "size": "352 × 90 × 265 mm (352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Lamp projector (not laser): brightness falls as the lamp ages",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-vx430",
+  "brand": "Panasonic",
+  "model": "PT-VX430",
+  "lumens": 4500,
+  "resX": 1024,
+  "resY": 768,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 1.2,
+    "throwMax": 1.9,
+    "shiftVMin": 60.0,
+    "shiftVMax": 60.0,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "info": {
+     "l1": 0.014,
+     "nodal": [
+      0.0294,
+      0.0259
+     ],
+     "notes": [
+      "1.6x manual zoom (F 1.6-1.9, f 15.31-24.64 mm), no lens shift: image bottom 0.457 m above the lens centre at 300 in (4:3)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0.014,
+     "nodal": 0.0277
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293",
+  "body": {
+   "width": 0.352,
+   "height": 0.09,
+   "depth": 0.265,
+   "mountX": 0.113,
+   "mountY": 0.047,
+   "frontCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "sideCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "topCuts": [
+    0.01,
+    0.01,
+    0.01,
+    0.01
+   ],
+   "feet": 0.008
+  },
+  "info": {
+   "weightKg": 3.3,
+   "size": "352 × 90 × 265 mm (352 x 98 x 279 mm (drawing: case 265 mm deep plus the lens, 90 mm high above 8 mm feet))",
+   "note": "3LCD (transparent LCD panel x 3), lamp",
+   "geometry": "No 3D data published: a box of the sheet's case size",
+   "unverified": [
+    "No 3D data published: a box of the sheet's case size, lens position from the dimensions drawing",
+    "Lamp projector (not laser): brightness falls as the lamp ages",
+    "Formula fitted by us to the printed distance table (rounded to 0.1 m): the beam start is approximate"
+   ]
+  }
+ },
+ {
+  "id": "panasonic-pt-cmz50",
+  "brand": "Panasonic",
+  "model": "PT-CMZ50",
+  "lumens": 5200,
+  "resX": 1920,
+  "resY": 1200,
+  "lenses": [
+   {
+    "name": "Built-in lens",
+    "throwMin": 0.21,
+    "throwMax": 0.21,
+    "shiftVMin": 67.6,
+    "shiftVMax": 67.6,
+    "shiftHMin": 0,
+    "shiftHMax": 0,
+    "fixed": true,
+    "info": {
+     "nodal": [
+      0.352,
+      0.352
+     ],
+     "notes": [
+      "Screen-facing side is the front. Beam start 0.352 m behind it (mirror 400.5 mm behind the screen-facing side: L1 = L - 400.5 mm; the throw formula puts the beam start 48.5 mm in front of the mirror) and 56.2 mm below the top (H = 0.0933 SD - 56.2 mm).",
+      "Ultra short throw: fixed lens and mirror, powered focus, F 1.7, f 2.81 mm. The back of the projector faces the screen.",
+      "Printed throw ratio 0.235:1 is measured from the mirror surface; 0.21:1 here is from the beam start (the formula's slope), which gives the right image size.",
+      "Image bottom edge 0.0933 x SD - 0.0562 m above the projector top (sheet formula)"
+     ],
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210710"
+    },
+    "builtIn": true,
+    "fit": {
+     "protrusion": 0,
+     "nodal": 0.352
+    },
+    "id": "built-in-lens"
+   }
+  ],
+  "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210710",
+  "body": {
+   "width": 0.495,
+   "height": 0.16,
+   "depth": 0.421,
+   "feet": 0.016,
+   "mountX": 0.0,
+   "mountY": 0.104,
+   "mesh": "pana-cmz50"
+  },
+  "clearance": {
+   "left": 0.5,
+   "right": 1.0,
+   "back": 0,
+   "top": 0,
+   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210710#page=14",
+   "note": "For air intake (500 mm) and exhaust (1000 mm) (spec file, \"Cautions when setting the projectors\"). Two projectors side by side: at least 1200 mm apart, or a partition.",
+   "unverified": [
+    "Which side is intake and which is exhaust is read from the drawing; the sheet gives no figure for the back or the top."
+   ]
+  },
+  "info": {
+   "weightKg": 9.5,
+   "size": "495 × 160 × 421 mm (495 x 160 x 421 mm (excluding feet and protrusions), 176 mm high with feet at shortest)",
+   "note": "3LCD (transparent LCD panel x 3), laser, ultra short throw (mirror)",
+   "geometry": "3D shape simplified from Panasonic's STEP CAD file",
+   "geometrySource": "https://pim-api.connect.panasonic.com/mediaStream/184295",
+   "unverified": [
+    "Beam start placed from the sheet's formulas (distance and image height), not measured: the mirror is inside the body",
+    "Which long side is intake and which is exhaust is read from the drawing",
+    "Beam start across the width taken at the body centre line (the sheet gives no side offset)."
+   ]
+  }
  }
 ]
