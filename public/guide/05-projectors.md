@@ -120,8 +120,9 @@ Each projector can show a test pattern. Patterns show in **Coverage** mode, cut 
 | **Checkerboard** | A checkerboard with the same cell settings |
 | **Colour bars** | Standard colour bars |
 | **Full white** | A white image, to judge overlap brightness by eye |
-| **Scan grid** | Animated: grid with the cells along the diagonal numbered (1 at the top left, the last at the bottom right), circle and centre cross, with a bright bar sweeping across, one sweeping down and a diagonal line sweeping from the top-left corner to the bottom-right, plus name, resolution, timecode and frame count. Good for blend seams and sync |
-| **Radar** | Animated: range rings and bearing lines round the image centre and a sweep arm turning every 4 seconds. Good for the centre, edges and curved surfaces |
+| **Scan grid** | Animated: grid with the cells along the diagonal numbered (1 at the top left, the last at the bottom right), circle and centre cross, with two bright bars whose crossing + moves from the top-left corner to the bottom-right, plus name, resolution, timecode and frame count. Good for blend seams and sync |
+| **Diagonal scan** | Animated: a faint grid with one bright line sweeping from the top-left corner to the bottom-right every 4 seconds. Good for blend seams and checking that images line up |
+| **Radar** | Animated: range rings and bearing lines round the image centre and a sweep arm turning every 4 seconds with a fading tail behind it. Good for the centre, edges and curved surfaces |
 | **Image** | An image of your own |
 | **Video** | A video file, linked rather than stored |
 | **Surface content** | Each lit surface's own image or video (see *Surfaces and models*); black elsewhere |

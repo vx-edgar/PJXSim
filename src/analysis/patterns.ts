@@ -47,6 +47,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
     ctx.fillStyle = o.line;
     for (let i = 0; i < o.cellsX; i++) for (let j = 0; j < cellsY; j++) if ((i + j) % 2 === 0) ctx.fillRect((i * w) / o.cellsX, (j * h) / cellsY, w / o.cellsX + 0.5, h / cellsY + 0.5);
   } else if (p.pattern === 'scan') scan(ctx, w, h, p, performance.now() / 1000, sub);
+  else if (p.pattern === 'diagonal') diagonal(ctx, w, h, p, performance.now() / 1000);
   else if (p.pattern === 'radar') radar(ctx, w, h, p, performance.now() / 1000);
   else if (p.pattern === 'video') {
     const v = o.video && videoFor(o.video, onImage);
@@ -69,7 +70,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
 }
 
 // Animated patterns (and video) are redrawn every frame.
-export const ANIMATED = new Set(['video', 'scan', 'radar']);
+export const ANIMATED = new Set(['video', 'scan', 'diagonal', 'radar']);
 const rgba = (hex: string, a: number) => { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; };
 const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };
 function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
@@ -98,14 +99,10 @@ function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector,
   ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.45, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.moveTo(w, 0); ctx.lineTo(0, h); ctx.stroke(); ctx.globalAlpha = 1;
   ctx.beginPath(); ctx.moveTo(w / 2 - 30 * k, h / 2); ctx.lineTo(w / 2 + 30 * k, h / 2); ctx.moveTo(w / 2, h / 2 - 30 * k); ctx.lineTo(w / 2, h / 2 + 30 * k); ctx.stroke();
-  const x = ((t / 3) % 1) * w, y = ((t / 2.25) % 1) * h;
+  // the moving + (where the two bars cross) runs corner to corner, top left to bottom right, not by the grid (Edgar)
+  const f = (t / 3) % 1, x = f * w, y = f * h;
   for (let i = 0; i < 24; i++) { ctx.fillStyle = rgba(p.color, 0.5 * (1 - i / 24)); ctx.fillRect(x - (i + 1) * 6 * k, 0, 6 * k, h); ctx.fillRect(0, y - (i + 1) * 4 * k, w, 4 * k); }
   ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3 * k, 0, 6 * k, h); ctx.fillRect(0, y - 2 * k, w, 4 * k);
-  // a diagonal line sweeping from the top-left corner to the bottom-right one (4 s), square to that diagonal, with a fading tail
-  const L = Math.hypot(w, h), dx = w / L, dy = h / L, at = ((t / 4) % 1) * L;
-  const diag = (s: number) => { ctx.beginPath(); ctx.moveTo(dx * s - dy * L, dy * s + dx * L); ctx.lineTo(dx * s + dy * L, dy * s - dx * L); ctx.stroke(); };
-  for (let i = 1; i <= 16; i++) { ctx.strokeStyle = rgba(p.color, 0.45 * (1 - i / 16)); ctx.lineWidth = 6 * k; diag(at - i * 6 * k); }
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * k; diag(at);
   ctx.strokeStyle = p.color; ctx.lineWidth = 6 * k; const m = 68 * k, e = 3 * k;
   for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [w, 0, -1, 1], [w, h, -1, -1], [0, h, 1, -1]]) { ctx.beginPath(); ctx.moveTo(cx + sx * m, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * m); ctx.stroke(); }
   tag(ctx, p.name, w / 2, h / 2 - 64 * k, 26 * k, 'center');
@@ -114,13 +111,31 @@ function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector,
   tag(ctx, `frame ${Math.floor(t * 30)}`, w - 24 * k, h - 28 * k, 16 * k, 'right');
 }
 
+// Diagonal scan: a faint grid with one line sweeping from the top-left corner to the bottom-right (4 s), with a fading tail.
+function diagonal(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
+  const k = h / 540, n = 16, cw = w / n, ny = Math.max(1, Math.round(h / cw)), ch = h / ny;
+  ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.5 * k; ctx.beginPath();
+  for (let i = 0; i <= n; i++) { ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, h); }
+  for (let j = 0; j <= ny; j++) { ctx.moveTo(0, j * ch); ctx.lineTo(w, j * ch); }
+  ctx.stroke();
+  // the line runs at the image's own diagonal angle (bottom-left to top-right corner) and slides from the top-left
+  // corner (f = 0) to the bottom-right one (f = 1) (Edgar)
+  const L = Math.hypot(w, h), ux = w / L, uy = -h / L, at = (t / 4) % 1, step = 6 * k / L;
+  const line = (f: number) => { const x = f * w, y = f * h; ctx.beginPath(); ctx.moveTo(x - ux * L, y - uy * L); ctx.lineTo(x + ux * L, y + uy * L); ctx.stroke(); };
+  for (let i = 1; i <= 16; i++) { ctx.strokeStyle = rgba(p.color, 0.45 * (1 - i / 16)); ctx.lineWidth = 6 * k; line(at - i * step); }
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * k; line(at);
+  tag(ctx, p.name, 24 * k, 30 * k, 18 * k);
+  tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
+}
+
 // Radar: range rings and bearing lines round the centre; the arm turns once every 4 s.
 function radar(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
   const k = h / 540, cx = w / 2, cy = h / 2, R = Math.hypot(w, h) / 2, sweep = (t / 4) * Math.PI * 2;
-  for (let i = 0; i < 60; i++) {
-    ctx.fillStyle = rgba(p.color, 0.55 * (1 - i / 60) ** 2);
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, sweep - (i + 1) * 0.03, sweep - i * 0.03); ctx.closePath(); ctx.fill();
-  }
+  // faded tail behind the arm: one smooth conic gradient, brightest at the arm, gone after 120 degrees (Edgar)
+  const trail = Math.PI * 2 / 3, g = ctx.createConicGradient(sweep - trail, cx, cy), e = trail / (Math.PI * 2);
+  for (let i = 0; i <= 8; i++) g.addColorStop(e * i / 8, rgba(p.color, 0.8 * (i / 8) ** 2));
+  g.addColorStop(Math.min(1, e + 0.001), rgba(p.color, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, sweep - trail, sweep); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = rgba(p.color, 0.9); ctx.lineWidth = 1.5 * k;
   for (let r = 1; r <= 6; r++) { ctx.beginPath(); ctx.arc(cx, cy, r * h / 12 * 1.1, 0, Math.PI * 2); ctx.stroke(); }
   ctx.globalAlpha = 0.55;

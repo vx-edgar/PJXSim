@@ -86,8 +86,8 @@ function InstanceFields({ i }: { i: Instance }) {
 }
 
 // A surface can show these as its content, drawn at its own size.
-const SURFACE_PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['radar', 'Radar']];
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['radar', 'Radar'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
+const SURFACE_PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['diagonal', 'Diagonal scan'], ['radar', 'Radar']];
+export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['diagonal', 'Diagonal scan'], ['radar', 'Radar'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
