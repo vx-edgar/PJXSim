@@ -291,6 +291,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Projector schedule with every parameter': { name: 'Projector schedule', tip: 'Every projector and lens setting' },
   'Projectors and lenses list': { tip: 'Bill of projectors and lenses' }, 'Through each lens': { tip: 'A view through every lens' },
   'Structures: truss and scaffold pieces': { tip: 'Pull list of every truss and scaffold piece', desc: 'A Structures page: total pieces over all visible structures (corner blocks, truss lengths, circle parts, base plates, Layher parts), and what each structure is built from.' },
+  'report.all': { name: 'All pages', tip: 'Tick every page' }, 'report.none': { name: 'No pages', tip: 'Untick every page' },
   'Structures CSV': { tip: 'Truss and scaffold pieces as CSV', desc: 'Totals per piece for all visible structures, then the pieces of each structure, for the rental order.' },
   Lock: { tip: 'Lock: not clickable in the view' }, Duplicate: { tip: 'Duplicate in place', key: 'Ctrl/⌘ D' },
   'More…': { tip: 'More actions' }, 'Add projector': { tip: 'Add a projector aimed here' }, 'Aim point…': { tip: 'Aim the selected projector here' },

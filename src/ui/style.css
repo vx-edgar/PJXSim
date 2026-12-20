@@ -431,3 +431,4 @@ body.home-window { overflow: hidden; }
 
 .pdf-read { display: flex; gap: 10px; align-items: center; margin: 0 0 10px; }
 .pdf-read .btn { flex: none; white-space: nowrap; }
+.all-none { margin-left: 8px; display: inline-flex; gap: 4px; vertical-align: middle; }

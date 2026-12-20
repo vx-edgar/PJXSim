@@ -23,6 +23,10 @@ export function ReportDialog() {
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
+  const PAGE_TICKS = ['photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures'] as const;
+  const allNone = (on: (v: boolean) => void) => <span class="all-none">
+    <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
+    <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
   const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
   const pres = d.layout === 'presentation';
@@ -41,7 +45,7 @@ export function ReportDialog() {
             <label key={v.id} class="check"><input type="checkbox" checked={ids.includes(v.id)}
               onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
           )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
-          <h4>Pages</h4>
+          <h4>Pages {allNone((v) => setO({ ...o, ...Object.fromEntries(PAGE_TICKS.map((k) => [k, v])) }))}</h4>
           {tick('photometric', 'Photometric pages: brightness and pixel size with stepped scales')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
@@ -51,7 +55,7 @@ export function ReportDialog() {
         </>}
         {pres && <div class="report-pres">
           <div>
-            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span></h4>
+            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
             <ol class="page-list">{d.pages.map((pg, i) => (
               <li key={pg.id}>
                 <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => save('Report pages', (x) => { x.pages[i].on = e.currentTarget.checked; }, `on${pg.id}`)} /> {PRES_PAGES.find((x) => x[0] === pg.id)?.[1]}</label>

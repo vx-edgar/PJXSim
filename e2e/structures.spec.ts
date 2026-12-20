@@ -127,6 +127,17 @@ test('structures report: a Structures page with totals and per structure', async
   await expect(page.getByRole('checkbox', { name: /Structures: truss and scaffold pieces/ })).toBeChecked();
   expect((await missingHelp(page)).filter((n: string) => /Structure/.test(n))).toEqual([]); // the layout radios have no entry yet (not structures)
   await expect(page.getByRole('button', { name: 'Structures CSV' })).toBeVisible();
+  await page.getByRole('button', { name: 'None', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).not.toBeChecked();
+  await page.screenshot({ path: 'test-results/structures/pages-none.jpg', quality: 85 });
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).toBeChecked();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  await page.getByRole('button', { name: 'None', exact: true }).click();
+  expect((await P(page)).report.pages.every((x: any) => !x.on)).toBe(true);
+  await page.getByRole('button', { name: 'All', exact: true }).click();
+  expect((await P(page)).report.pages.every((x: any) => x.on)).toBe(true);
+  await page.getByRole('radio', { name: /Technical/ }).click();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await tab.waitForLoadState();
   const sec = tab.locator('section', { has: tab.getByRole('heading', { name: 'Structures' }) });
