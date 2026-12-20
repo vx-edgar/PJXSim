@@ -84,6 +84,8 @@ function InstanceFields({ i }: { i: Instance }) {
   </>;
 }
 
+// A surface can show these as its content, drawn at its own size.
+const SURFACE_PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['radar', 'Radar']];
 export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['radar', 'Radar'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
@@ -563,20 +565,25 @@ function SurfaceFields({ s }: { s: Surface }) {
     <GeometryFields s={s} />
     <Group title="Content">
       <p class="muted small">Your projection content, placed on this surface. It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
-      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
+      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
       <div class="actions wrap">
         <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
           if (!f) return;
           const r = new FileReader();
           r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
             d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
-            const x = d.surfaces.find((y) => y.id === s.id); if (x) { x.image = id; delete x.video; }
+            const x = d.surfaces.find((y) => y.id === s.id); if (x) { x.image = id; delete x.video; delete x.pattern; }
           }); };
           r.readAsDataURL(f);
         })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
         {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
           <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
       </div>
+      <label class="f" data-help="surface.pattern"><span>Test pattern</span>
+        <select class="field" value={s.video || s.image ? '' : s.pattern ?? ''} onChange={(e) => {
+          const k = e.currentTarget.value as TestPattern | '';
+          set('Surface test pattern', (x) => { if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; });
+        }}>{SURFACE_PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
     </Group>
     <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">

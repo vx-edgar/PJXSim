@@ -28,7 +28,8 @@ function imageFor(project: Project, id: string | null | undefined, onLoad: () =>
 const dark = (hex: string) => { const c = new THREE.Color(hex).multiplyScalar(0.28); return `#${c.getHexString()}`; };
 
 // Draws one projector's pattern on a canvas of the projector's aspect. k = canvas pixels per projector pixel.
-export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, project: Project, onImage: () => void) {
+// sub: the line under the name in Scan grid (default: the projector's resolution).
+export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, project: Project, onImage: () => void, sub?: string) {
   const o = patternOptions(p), k = w / p.resX;
   const px = (n: number) => Math.max(1, n * k);
   ctx.save();
@@ -45,7 +46,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   } else if (p.pattern === 'checker') {
     ctx.fillStyle = o.line;
     for (let i = 0; i < o.cellsX; i++) for (let j = 0; j < cellsY; j++) if ((i + j) % 2 === 0) ctx.fillRect((i * w) / o.cellsX, (j * h) / cellsY, w / o.cellsX + 0.5, h / cellsY + 0.5);
-  } else if (p.pattern === 'scan') scan(ctx, w, h, p, performance.now() / 1000);
+  } else if (p.pattern === 'scan') scan(ctx, w, h, p, performance.now() / 1000, sub);
   else if (p.pattern === 'radar') radar(ctx, w, h, p, performance.now() / 1000);
   else if (p.pattern === 'video') {
     const v = o.video && videoFor(o.video, onImage);
@@ -68,7 +69,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
 }
 
 // Animated patterns (and video) are redrawn every frame.
-const ANIMATED = new Set(['video', 'scan', 'radar']);
+export const ANIMATED = new Set(['video', 'scan', 'radar']);
 const rgba = (hex: string, a: number) => { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; };
 const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };
 function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
@@ -79,15 +80,20 @@ function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, 
 }
 
 // Scan grid: grid, circle, diagonals and centre cross; a bright bar sweeps across (3 s) and another down (2.25 s).
-function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
+function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number, sub = `${p.resX} × ${p.resY}`) {
   const k = h / 540, n = 16, cw = w / n, ny = Math.max(1, Math.round(h / cw)), ch = h / ny;
   ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5 * k; ctx.beginPath();
   for (let i = 0; i <= n; i++) { ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, h); }
   for (let j = 0; j <= ny; j++) { ctx.moveTo(0, j * ch); ctx.lineTo(w, j * ch); }
   ctx.stroke();
-  // cell numbers: 1 at the top left, row by row, the last at the bottom right (Edgar)
-  ctx.font = `500 ${Math.min(cw, ch) * 0.22}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  for (let j = 0; j < ny; j++) for (let i = 0; i < n; i++) ctx.fillText(String(j * n + i + 1), i * cw + cw * 0.1, j * ch + ch * 0.1);
+  // numbers on the cells the top-left to bottom-right diagonal runs through: 1 at the top left (Edgar)
+  ctx.font = `600 ${Math.min(cw, ch) * 0.3}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  const seen = new Set<number>();
+  for (let q = 0; q < 4 * (n + ny); q++) {
+    const f = (q + 0.5) / (4 * (n + ny)), i = Math.floor(f * n), j = Math.floor(f * ny);
+    if (seen.has(j * n + i)) continue;
+    seen.add(j * n + i); ctx.fillText(String(seen.size), (i + 0.5) * cw, (j + 0.5) * ch);
+  }
   ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * k;
   ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.45, 0, Math.PI * 2); ctx.stroke();
   ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.moveTo(w, 0); ctx.lineTo(0, h); ctx.stroke(); ctx.globalAlpha = 1;
@@ -98,7 +104,7 @@ function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector,
   ctx.strokeStyle = p.color; ctx.lineWidth = 6 * k; const m = 68 * k, e = 3 * k;
   for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [w, 0, -1, 1], [w, h, -1, -1], [0, h, 1, -1]]) { ctx.beginPath(); ctx.moveTo(cx + sx * m, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * m); ctx.stroke(); }
   tag(ctx, p.name, w / 2, h / 2 - 64 * k, 26 * k, 'center');
-  tag(ctx, `${p.resX} × ${p.resY}`, w / 2, h / 2 + 64 * k, 16 * k, 'center');
+  tag(ctx, sub, w / 2, h / 2 + 64 * k, 16 * k, 'center');
   tag(ctx, timecode(t), 24 * k, h - 28 * k, 16 * k);
   tag(ctx, `frame ${Math.floor(t * 30)}`, w - 24 * k, h - 28 * k, 16 * k, 'right');
 }
@@ -123,6 +129,14 @@ function radar(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector
   ctx.beginPath(); ctx.arc(cx, cy, 6 * k, 0, Math.PI * 2); ctx.fill();
   tag(ctx, p.name, 24 * k, 30 * k, 18 * k);
   tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
+}
+
+// A surface's own test pattern, drawn at its size (w × h metres) on a canvas of the same aspect.
+export function drawSurfacePattern(canvas: HTMLCanvasElement, s: { name: string; pattern?: string }, wM: number, hM: number, project: Project) {
+  const aspect = Math.min(8, Math.max(1 / 8, wM / (hM || 1)));
+  canvas.width = aspect >= 1 ? 1024 : Math.round(1024 * aspect); canvas.height = aspect >= 1 ? Math.round(1024 / aspect) : 1024;
+  const p = { name: s.name, color: '#9aa4b2', pattern: s.pattern, resX: canvas.width, resY: canvas.height } as Projector;
+  drawPattern(canvas.getContext('2d')!, canvas.width, canvas.height, p, project, () => {}, `${wM.toFixed(2)} × ${hM.toFixed(2)} m`);
 }
 
 // Logo, ID and border: drawn over any pattern, and alone (on transparent) for Surface content.

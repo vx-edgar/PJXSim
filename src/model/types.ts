@@ -83,6 +83,7 @@ export interface Surface {
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
   video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
+  pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).

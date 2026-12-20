@@ -16,7 +16,7 @@ import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeat
 import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
-import { createPatternTextures } from '../analysis/patterns';
+import { createPatternTextures, drawSurfacePattern, ANIMATED } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { add, dot, scale, sub } from '../core/vec';
@@ -86,10 +86,20 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
   // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
   const contentMaterials = new Map<string, THREE.Material>();
-  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : '';
-  function contentMaterial(s: Surface) {
-    const k = contentKey(s);
+  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}` : '';
+  const patternContent = new Map<string, { s: Surface; size: [number, number]; canvas: HTMLCanvasElement; t: THREE.CanvasTexture }>(); // animated ones redraw each frame
+  function contentMaterial(s: Surface, size: [number, number]) {
+    const k = contentKey(s) + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
     let m = contentMaterials.get(k);
+    if (!m && s.pattern && !s.video && !s.image) {
+      for (const [old, c] of patternContent) if (c.s.id === s.id) { patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); } // its earlier pattern or size
+      const canvas = document.createElement('canvas');
+      drawSurfacePattern(canvas, s, size[0], size[1], store.project.value);
+      const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace;
+      patternContent.set(k, { s, size, canvas, t });
+      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      contentMaterials.set(k, m);
+    }
     if (!m) {
       const a = s.image ? store.project.value.assets[s.image] : undefined;
       const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
@@ -125,6 +135,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function useAnalysis(o: THREE.Object3D, s?: Surface) {
+    // the surface's two largest sides (metres): a test pattern is drawn at that size so its cells stay square
+    // shortcut: read before the surface's own scale is applied, so a scaled surface keeps its unscaled aspect; fold s.scale in if that matters
+    if (!o.parent) o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).toArray().sort((x, y) => y - x), size: [number, number] = [b[0] || 1, b[1] || b[0] || 1];
     o.traverse((c) => {
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
@@ -134,7 +148,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.geometry = contentUv(m.geometry, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = contentKey(s) ? contentMaterial(s!) : material;
+      m.material = contentKey(s) ? contentMaterial(s!, size) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -405,6 +419,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       shadowsDirty = false;
     }
     const layers = patterns.update(p0, list);
+    for (const c of patternContent.values()) if (ANIMATED.has(c.s.pattern!)) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
     if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
     else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
   }
