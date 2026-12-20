@@ -11,7 +11,7 @@ import { symmetryTarget } from './SymmetryPicker';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame, IconChevron } from './icons';
-import { allModels, findModel, suggestLenses } from '../library/library';
+import { allModels, findModel, searchModels, suggestLenses } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
@@ -337,6 +337,7 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
+  const [q, setQ] = useState('');
   const set = (label: string, patch: Partial<Projector>, merge?: string) => {
     const { projector, clamped } = clampToLens({ ...p, ...patch });
     setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
@@ -351,6 +352,7 @@ function ProjectorFields({ p }: { p: Projector }) {
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
+      <input class="field" type="search" data-help="projector.modelSearch" aria-label="Search models" placeholder="Search models (e.g. MZ882, VMZ, ELW21)" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
       <label class="f"><span>Model</span>
         <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
           const m = findModel(e.currentTarget.value);
@@ -360,7 +362,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
         }}>
           {!model && <option value="">{p.brand} {p.model}</option>}
-          {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
+          {(q ? [...new Set([...(model ? [model] : []), ...searchModels(q)])] : allModels()).map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
         </select></label>
       <label class="f"><span>Lens</span>
         <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {

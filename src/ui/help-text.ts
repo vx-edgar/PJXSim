@@ -174,6 +174,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Surface gain and ambient light are not included.' },
 
   // ---------- inspector: projector
+  'projector.modelSearch': { name: 'Search models', tip: 'Search the projector models', desc: 'Type part of a model name, a brand or a lens (for example MZ882, VMZ or ELW21) to shorten the Model list below. The projector\'s own model always stays in the list. Clear the field to see every model again.' },
   'Projector › Model': { tip: 'Projector model from the library', desc: 'Sets lumens, resolution and the available lenses. If the old zoom or shift doesn\'t fit the new lens, it moves to the nearest limit.' },
   'Projector › Lens': { tip: 'Lens, with its throw range', desc: '"Custom lens" removes the limits so you can plan what a lens would need; the library then lists lenses that can do it.' },
   'Throw ratio': { tip: 'Distance ÷ image width', desc: 'Zoom. A lower number gives a wider image at the same distance. Limited to the lens range.' },
