@@ -2,7 +2,7 @@
 
 ## 20 December 2026
 
-- **Structures** in the Library's Surfaces tab: Truss line, Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.
+- **Structures** in the Library's Surfaces tab: Truss line, Corner block (right-angle corner, T or cross), Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.
 
 ## 19 December 2026
 

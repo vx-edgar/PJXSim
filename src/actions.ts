@@ -127,7 +127,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     addSurface(kind: SurfaceKind) {
       const s = createSurface(kind);
       s.position = [0, 0, 0]; // new elements always start at the origin
-      if (kind === 'truss-line' || kind === 'truss-circle') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
+      if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
     },

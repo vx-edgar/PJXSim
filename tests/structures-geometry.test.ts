@@ -31,6 +31,13 @@ test('sizes match the fields', () => {
   near(gp.y, 0.01 + 4 + 0.29, 0.02);
 });
 
+test('corner block: arms reach out from the block faces', () => {
+  const g = buildStructure(createSurface('truss-corner', { params: { right: 2, left: 1, front: 0, back: 0 } }));
+  g.computeBoundingBox();
+  near(g.boundingBox!.max.x, 0.145 + 2, 0.02); near(g.boundingBox!.min.x, -0.145 - 1, 0.02);
+  near(g.boundingBox!.max.z, 0.145, 0.02); near(g.boundingBox!.min.y, 0, 0.02);
+});
+
 test('big structures stay light', () => {
   for (const s of [createSurface('scaffold-tower', { params: { height: 20 }, levels: [2, 6, 10, 14, 18] }), createSurface('truss-line', { params: { length: 60 } }), createSurface('truss-circle', { params: { diameter: 10, parts: 12 } })]) {
     const t = performance.now(), g = buildStructure(s);

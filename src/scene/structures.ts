@@ -2,7 +2,7 @@
 // written straight into arrays (no object per tube). Local frame, Y up, standing on y = 0 unless it hangs.
 import * as THREE from 'three';
 import type { Surface } from '../model/types';
-import { TRUSS, PLATE_THICK, LAYHER, ledgerLevels } from '../model/structures';
+import { TRUSS, PLATE_THICK, LAYHER, ledgerLevels, CORNER_ARMS } from '../model/structures';
 
 type V = THREE.Vector3;
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -65,6 +65,13 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
   const b = new Builder(), p = s.params, H = TRUSS.size / 2, X = v3(1, 0, 0), Y = v3(0, 1, 0);
   switch (s.kind) {
     case 'truss-line': b.straightTruss(v3(-p.length / 2, H, 0), v3(p.length / 2, H, 0), Y); break;
+    case 'truss-corner': { // a 0.29 m box (its 12 edges) with an arm out of each used face
+      const e = HALF, c = (x: number, y: number, z: number) => v3(x * e, H + y * e, z * e);
+      for (const [i, j] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { b.tube(c(i, -1, j), c(i, 1, j), CHORD_R); b.tube(c(-1, i, j), c(1, i, j), CHORD_R); b.tube(c(i, j, -1), c(i, j, 1), CHORD_R); }
+      const dir = { right: v3(1, 0, 0), left: v3(-1, 0, 0), front: v3(0, 0, 1), back: v3(0, 0, -1) };
+      for (const k of CORNER_ARMS) if (p[k] > 0) { const d = dir[k]; b.straightTruss(v3(0, H, 0).addScaledVector(d, H), v3(0, H, 0).addScaledVector(d, H + p[k]), Y); }
+      break;
+    }
     case 'truss-circle': {
       const R = p.diameter / 2 - H, n = 64; // 8 steps per 45°, whatever the split (parts only change the piece list)
       const P: V[] = [], W: V[] = [];

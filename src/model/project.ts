@@ -12,6 +12,7 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   dome: { radius: 5 },
   model: {},
   'truss-line': { length: 6 },
+  'truss-corner': { right: 2, front: 2, left: 0, back: 0 },
   'truss-circle': { diameter: 6, parts: 8 },
   'truss-tower': { height: 4, plate: 0, plateSize: 0.8 },
   'goal-post': { span: 8, height: 4, plate: 0, plateSize: 0.8 },
@@ -19,7 +20,7 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
 };
 
 const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', model: 'Model',
-  'truss-line': 'Truss line', 'truss-circle': 'Truss circle', 'truss-tower': 'Truss tower', 'goal-post': 'Goal post', 'scaffold-tower': 'Layher tower' };
+  'truss-line': 'Truss line', 'truss-corner': 'Corner block', 'truss-circle': 'Truss circle', 'truss-tower': 'Truss tower', 'goal-post': 'Goal post', 'scaffold-tower': 'Layher tower' };
 let count = 0;
 
 export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}): Surface {

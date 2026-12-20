@@ -20,7 +20,7 @@ import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, U
 import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
 import { tool } from '../scene/interact';
 import { pickFiles, toast } from '../actions';
-import { isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
+import { CORNER_ARMS, snapArm, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
 function NodalFields({ p }: { p: Projector }) {
@@ -528,10 +528,20 @@ function StructureFields({ s }: { s: Surface }) {
     }}><option value="0">Square</option><option value="1">Round</option></select></label>
     <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
   </>;
-  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle') &&
+  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle' || s.kind === 'truss-corner') &&
     <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => set('Hang height', (x) => { x.position[1] = Math.max(0, v); })} />;
   return <Group title="Structure">
     {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
+    {s.kind === 'truss-corner' && <>
+      <div class="xyz wrap-params">{CORNER_ARMS.map((k) => { const label = k[0].toUpperCase() + k.slice(1); return <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!Number.isFinite(v)) return toast(`${label}: type a length in metres, 0 for none`);
+        const n = snapArm(v), note = snapNote(v, n, n ? trussPieces(n) : undefined);
+        if (note) toast(`${label}: ${note}`);
+        set(`${label} arm`, (x) => { x.params[k] = n; });
+      }} />; })}</div>
+      <p class="muted small">Truss length out of each side of the block; 0 = none.</p>
+      {hang}</>}
     {s.kind === 'truss-circle' && <>
       <StdText label="Diameter" value={String(p.diameter)} onText={(t) => {
         const d = snapDiameter(t, p.diameter);

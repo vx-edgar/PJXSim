@@ -73,6 +73,15 @@ test('piece lists', () => {
   expect(isStructure('goal-post')).toBe(true);
 });
 
+test('corner block: one block plus a truss arm in each used direction', () => {
+  const c = createSurface('truss-corner', { params: { right: 3, front: 2.5, left: 0, back: 0 } });
+  expect(pieceList(c)).toEqual([{ name: 'Corner block 2-way', count: 1 }, { name: 'Truss 3.0 m', count: 1 }, { name: 'Truss 2.5 m', count: 1 }]);
+  const x = createSurface('truss-corner', { params: { right: 2, front: 2, left: 2, back: 2 } });
+  expect(pieceList(x)[0]).toEqual({ name: 'Corner block 4-way', count: 1 });
+  expect(pieceList(x)).toContainEqual({ name: 'Truss 2.0 m', count: 4 });
+  expect(isStructure('truss-corner')).toBe(true);
+});
+
 test('snap note says what a typed value became', () => {
   expect(snapNote(7.3, 7.25, [4, 3, 0.25])).toBe('7.3 m → 7.25 m (4 + 3 + 0.25)');
   expect(snapNote(6, 6)).toBeNull();

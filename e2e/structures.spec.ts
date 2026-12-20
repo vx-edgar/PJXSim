@@ -17,7 +17,7 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   await toolBtn(page, 'Library').click();
   await page.getByRole('tab', { name: 'Surfaces' }).click();
   const lib = page.getByRole('region', { name: 'Library' });
-  for (const n of ['Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
+  for (const n of ['Corner block', 'Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
     await lib.getByRole('button', { name: new RegExp(n) }).click();
     expect((await last(page)).name).toContain(n);
   }
@@ -69,6 +69,18 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   // structures are not lit area: the numbers leave them out
   expect(await page.evaluate((id) => (window as any).__pjx.computeStats([id]), gp.id)).toBeNull();
 
+  // corner block: an arm per side, 0 = none, lengths from stocked pieces
+  const corner = (await P(page)).surfaces.find((s: any) => s.kind === 'truss-corner');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), corner.id);
+  expect(await missingHelp(page)).toEqual([]);
+  await field(page, 'Left').fill('1.3'); await field(page, 'Left').press('Enter');
+  await expect.poll(async () => (await P(page)).surfaces.find((s: any) => s.id === corner.id).params.left).toBe(1.25);
+  await field(page, 'Back').fill('2'); await field(page, 'Back').press('Enter');
+  await expect(page.locator('.inspector .pieces')).toContainText('Corner block 4-way');
+  await field(page, 'Back').fill('0'); await field(page, 'Back').press('Enter');
+  await expect(page.locator('.inspector .pieces')).toContainText('Corner block 3-way');
+  await shot(page, 'corner-block');
+
   // wireframe toggle
   await page.getByRole('button', { name: 'Wireframe' }).click();
   await expect(page.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'true');
@@ -79,7 +91,7 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   const tower = (await P(page)).surfaces.find((s: any) => s.kind === 'scaffold-tower');
   await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('line'); }, tower.id);
   const meshes = () => page.evaluate(() => { let n = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData.structure && o.parent?.visible !== false) n++; }); return n; });
-  await expect.poll(meshes).toBe(5 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
+  await expect.poll(meshes).toBe(6 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
   await shot(page, 'line-array');
 
   // big meshes get a raycast tree, like imported models (keeps dragging projectors light)
@@ -87,6 +99,6 @@ test('structures: add each template, fields keep only standards, wireframe, effe
 
   // a symmetry copy of a goal post is a true mirror image and is drawn
   await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('mirror'); }, gp.id);
-  await expect.poll(meshes).toBe(5 - 1 + 4 + 1);
+  await expect.poll(meshes).toBe(6 - 1 + 4 + 1);
   await shot(page, 'mirror');
 });

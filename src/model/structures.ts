@@ -3,7 +3,7 @@
 // Sources: docs/superpowers/specs/2026-12-20-truss-scaffold-design.md (Prolyte H30V / Global Truss F34 sheets, Layher Allround catalogue 04.2023).
 import type { Surface, SurfaceKind } from './types';
 
-export const STRUCTURE_KINDS = ['truss-line', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'] as const;
+export const STRUCTURE_KINDS = ['truss-line', 'truss-corner', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'] as const;
 export type StructureKind = (typeof STRUCTURE_KINDS)[number];
 export const isStructure = (kind: SurfaceKind): kind is StructureKind => (STRUCTURE_KINDS as readonly string[]).includes(kind);
 
@@ -30,6 +30,9 @@ export function trussPieces(len: number): number[] {
   return out.sort((a, b) => b - a);
 }
 
+// Corner block (box corner) arms: data +X right, -X left, +Z front, -Z back; 0 = no truss that way.
+export const CORNER_ARMS = ['right', 'left', 'front', 'back'] as const;
+export const snapArm = (v: number) => (v > 0 ? snapLength(v) : 0);
 export const snapLength = (v: number, min = 0.5) => (Number.isFinite(v) ? Math.max(min, Math.round(v / 0.25) * 0.25) : min);
 export const snapToList = (v: number, list: number[]) => list.reduce((b, x) => (Math.abs(x - v) < Math.abs(b - v) ? x : b), list[0]);
 export const snapHeight = (v: number) => (Number.isFinite(v) ? Math.max(1, Math.round(v / LAYHER.rosette) * LAYHER.rosette) : 1);
@@ -76,6 +79,7 @@ export function pieceList(s: Surface): { name: string; count: number }[] {
   const truss = (len: number, times = 1) => { for (const x of trussPieces(len)) add(`Truss ${fmtLen(x)} m`, times); };
   switch (s.kind) {
     case 'truss-line': truss(p.length); break;
+    case 'truss-corner': { const arms = CORNER_ARMS.filter((k) => p[k] > 0); add(`Corner block ${arms.length}-way`); for (const k of arms) truss(p[k]); break; }
     case 'truss-circle': { const n = circleParts(p.diameter, p.parts); add(`Circle part ${360 / n}° (Ø ${p.diameter} m)`, n); break; }
     case 'truss-tower': truss(p.height); add(plateName(p)); break;
     case 'goal-post': truss(p.height, 2); truss(p.span); add('Corner 2-way 90°', 2); add(plateName(p), 2); break;

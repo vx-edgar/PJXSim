@@ -54,7 +54,7 @@ export interface Projector {
   limits: LensLimits; ref: LensRef;
 }
 export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'floor' | 'model'
-  | 'truss-line' | 'truss-circle' | 'truss-tower' | 'goal-post' | 'scaffold-tower'; // structures: src/model/structures.ts
+  | 'truss-line' | 'truss-corner' | 'truss-circle' | 'truss-tower' | 'goal-post' | 'scaffold-tower'; // structures: src/model/structures.ts
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 // The file itself lives once in project.assets (base64); several part-surfaces can point at it.
 export interface Asset { format: string; fileName: string; data: string; }
