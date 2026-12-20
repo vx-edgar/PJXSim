@@ -87,7 +87,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Snap: { tip: 'Snap moves and turns', key: 'N', desc: 'Moves step by the snap distance and turns by the snap angle. Hold Shift to flip it for one drag.' },
   'Snap distance': { tip: 'Move step when snapping' },
   'Snap angle in degrees': { name: 'Snap angle', tip: 'Turn step when snapping, in degrees' },
-  Corners: { tip: 'Measure snaps to corners' }, 'Object edges': { tip: 'Measure snaps to edges' }, 'Image edges': { tip: 'Measure snaps to projected image edges' },
+  Corners: { tip: 'Measure snaps to corners and bounding boxes', desc: 'Snaps to mesh corners and to the corners, edge middles and side middles of each model\'s and surface\'s bounding box.' }, 'Object edges': { tip: 'Measure snaps to edges' }, 'Image edges': { tip: 'Measure snaps to projected image edges' },
   Free: { tip: 'Second point anywhere' },
   'Second point direction': { tip: 'Lock the measure to an axis' },
 

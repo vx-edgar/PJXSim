@@ -83,7 +83,7 @@ Every item turns around its anchor point. Press **P** (or **Drag it** in the ins
 
 Press **T** (or **Measure** in the tool bar) and click two points. The measurement stays in the scene and in the report.
 
-The measure snaps to everything on the stage. Projectors come first: the **lens centre** (the beam start, the middle of the lens and the front of the lens), then the **body corners** and the **middle of every edge and side** of the case. The status line under the view names what it snapped to.
+The measure snaps to everything on the stage. Projectors come first: the **lens centre** (the beam start, the middle of the lens and the front of the lens), then the **body corners** and the **middle of every edge and side** of the case. Then the **+** where each projected image centre lands, and the **corners, edge middles and side middles of every model's and surface's bounding box** (with Corners on). The cursor is a small crosshair with a pick box, and it jumps onto the point it snaps to. The status line under the view names what it snapped to.
 
 ![A measurement on the wall](img/06-measure.jpg)
 

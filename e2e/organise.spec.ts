@@ -865,6 +865,23 @@ test('a measurement on a surface follows it when it moves or is resized', async 
   await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len, 4);
 });
 
+test('measure: crosshair cursor, snaps to the image centre + and to a surface bounding box corner', async ({ page }) => {
+  await freshPreset(page);
+  await page.keyboard.press('t');
+  const sc = (w: number[]) => page.evaluate((w) => { const { app } = (window as any).__pjx, cam = app.vp.camera; const v = new cam.position.constructor(...w).project(cam); const r = app.vp.renderer.domElement.getBoundingClientRect();
+    return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, w);
+  const plus = await page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.centreOf(app.store.project.value.projectors[0].id).point; });
+  let [x, y] = await sc(plus); await page.mouse.move(x + 5, y + 4);
+  await expect(page.locator('.hint')).toContainText('Image centre (+)');
+  await expect(page.locator('.measure-cross')).toBeVisible();
+  const corner = await page.evaluate(() => { const { app } = (window as any).__pjx, r = app.vp.sync.surfaceRoots()[0], B = new (app.vp.camera.position.constructor)();
+    const bb = { max: [-Infinity, -Infinity, -Infinity] }; r.updateWorldMatrix(true, true);
+    r.traverse((o: any) => { if (o.geometry) { o.geometry.computeBoundingBox(); const g = o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld); for (let k = 0; k < 3; k++) bb.max[k] = Math.max(bb.max[k], g.max.getComponent(k)); } });
+    return bb.max; });
+  [x, y] = await sc(corner); await page.mouse.move(x + 6, y + 5);
+  await expect(page.locator('.hint')).toContainText(/Bounding box|Corner/);
+});
+
 test('measure snaps to projectors: lens centre first, then body corners and edge / side middles', async ({ page }) => {
   await freshPreset(page);
   await page.keyboard.press('t');

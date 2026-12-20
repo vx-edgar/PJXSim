@@ -39,7 +39,7 @@ export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axi
 const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:measureSnap') ?? ''); } catch { return null; } })();
 export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
-export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
+export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
 const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
@@ -373,7 +373,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, depthTest: false, color: 0xffffff }));
   const band = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.1, gapSize: 0.06, depthTest: false }));
   for (const o of [marker, band]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; vp.scene.add(o); }
-  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
+  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, box: 0x4fd1ff, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
 
   const screenOf = (w: Vec3): [number, number] => {
     const r = dom.getBoundingClientRect(), s = new THREE.Vector3(...w).project(vp.camera);
@@ -394,6 +394,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length]; if (a && b && Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 2) boundsSegs.push([a, b]); });
     }
     return boundsSegs;
+  }
+  let boxFor: object | null = null, boxPts: Vec3[] = [];
+  function modelBoxPoints(): Vec3[] {
+    if (boxFor === store.project.value) return boxPts;
+    boxFor = store.project.value;
+    return boxPts = vp.sync.surfaceRoots().flatMap((r) => { const bb = new THREE.Box3().setFromObject(r); return bb.isEmpty() ? [] : boxSnapPoints(bb.min.toArray() as Vec3, bb.max.toArray() as Vec3); });
   }
   // an object edge: a face edge where the surface folds or ends (not a flat triangle seam)
   function isRealEdge(hit: THREE.Intersection, a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3) {
@@ -444,16 +450,26 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
         const q = nearestOnSegments(segs, cursor, 10); if (q) return { p: q, kind: 'edge', o: mesh };
       }
     }
+    // corners and edge / side middles of each model's bounding box (Edgar), with the Corners switch
+    if (o.vertex) { const q = nearestVertex(modelBoxPoints().map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12); if (q) return { p: q, kind: 'box' }; }
     if (o.bounds) {
       const q = nearestOnSegments(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
       if (q) return { p: q, kind: 'bounds' };
     }
     return h ? { p: h.point, kind: 'surface', o: mesh } : null;
   }
+  // AutoCAD-like crosshair, small (Edgar chose option A): it jumps onto the snapped point; no dot or circle on top.
+  const cross = document.createElement('div');
+  cross.className = 'measure-cross';
+  cross.innerHTML = '<svg width="56" height="56" viewBox="-28 -28 56 56"><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="#fff" stroke-width="1"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#fff" stroke-width="1"/></svg>';
+  document.body.append(cross);
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
     const m = e && tool.value === 'measure' ? measurePoint(e) : null;
     measureSnapKind.value = m?.kind ?? null;
-    marker.visible = !!m;
+    marker.visible = false;
+    const on = !!e && tool.value === 'measure', [cx, cy] = m && m.kind !== 'surface' ? screenOf(m.p) : [e?.clientX ?? 0, e?.clientY ?? 0];
+    cross.style.display = on ? 'block' : 'none'; cross.style.transform = `translate(${cx}px, ${cy}px)`;
+    dom.style.cursor = tool.value === 'measure' ? 'none' : '';
     if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }
     const a = measureStart.value;
     band.visible = !!(m && a);
