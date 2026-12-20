@@ -1,5 +1,9 @@
 # What's new
 
+## 20 December 2026
+
+- **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
+
 ## 19 December 2026
 
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.

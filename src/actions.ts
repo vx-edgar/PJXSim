@@ -15,6 +15,8 @@ import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
+import { collectMeshes } from './export/collect';
+import { export3d, type Format3D } from './export/formats';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
@@ -35,15 +37,15 @@ let clipboard: Clip | null = null;
 // Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
 export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
 
-export async function download(name: string, text: string, type = 'application/json') {
+export async function download(name: string, text: string | Uint8Array, type = 'application/json') {
   if (isDesktop) {
-    const [{ save }, { writeTextFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
     const ext = name.slice(name.lastIndexOf('.') + 1);
     const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) await writeTextFile(path, text).catch((e) => toast(`Could not save: ${e}`));
+    if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
     return;
   }
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -415,6 +417,18 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     saveProjectFile() {
       const p = store.project.value;
       download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx.json`, serializeProject(p));
+    },
+    // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
+    async export3d(format: Format3D, beams: boolean) {
+      const busy = toast(`Writing ${format.toUpperCase()}…`, 0);
+      try {
+        await vp.sync.whenLoaded();
+        const p = store.project.value, meshes = collectMeshes(vp.sync, p, { beams });
+        if (!meshes.length) return toast('Nothing to export: the view is empty');
+        const { data, type } = await export3d(format, meshes);
+        await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.${format}`, data, type);
+      } catch (err) { toast(`Could not export ${format.toUpperCase()}: ${(err as Error).message}`, 8000); }
+      finally { busy(); }
     },
     setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
