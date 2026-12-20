@@ -58,7 +58,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 ## Zoom and shift
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
-- The selected projector's beam shows its image width, height, throw ratio and distance to the "+" (image centre), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
+- The selected projector's beam shows its image width, height, throw ratio and throw distance (square to the surface), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
 - **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height. The image slides without keystone: it stays rectangular and the same size.
 - The **shift pad** above them draws the shift this lens allows on this projector, from its data sheet, with a dot for the current shift. Drag the dot or use the arrow keys (Shift for 5 % steps). Right-click the pad, a shift slider or a shift field to centre the shift again (0 %). Some lenses only shift one way (the ET-D3QW200 on a PT-RQ50K: vertical −8 % to +50 %, horizontal 0 to +17 %), and some lose part of their vertical shift when shifted sideways: the pad then has cut corners. At the edge the dot and the image outline turn orange. Under the pad you see the shift in metres on the surface.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
@@ -67,7 +67,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 
 **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens axis) turn the projector, in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot. You can also right-click a spot and pick **Aim point…** in the action ring.
 
-The **+** on the surface marks the image centre, drawn in a vivid version of the projector colour with a dark edge. Under **Image centre**, **Distance to +** shows the distance from the front of the lens (the mirror surface on a mirror lens), as the makers' sheets measure throw distance L. The beam itself starts at the lens nodal point, a little behind the front, which is why the image size follows the nodal point; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
+The **+** on the surface marks the image centre, drawn in a vivid version of the projector colour with a dark edge. Under **Image centre**, **Throw distance** shows the distance from the front of the lens (the mirror surface on a mirror lens) to the surface, measured square to the surface, as the makers' sheets measure throw distance L. Lens shift moves the + but not the throw distance; the dashed line from the lens shows it. The beam itself starts at the lens nodal point, a little behind the front, which is why the image size follows the nodal point; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
 
 ## Anchor point
 

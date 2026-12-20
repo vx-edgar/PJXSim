@@ -183,7 +183,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Lens › Throw': { name: 'Throw ratio', tip: 'Type an exact throw ratio' },
   'Lens › H shift': { name: 'Horizontal shift', tip: 'Type an exact horizontal shift, %' },
   'Lens › V shift': { name: 'Vertical shift', tip: 'Type an exact vertical shift, %' },
-  'Distance to +': { tip: 'Lens front to image centre distance', desc: 'Measured from the front of the lens (the mirror surface on a mirror lens), as the makers\' sheets measure throw distance L; the beam itself starts at the lens nodal point, a little behind it. Type a distance and the projector slides along its centre line: same aim, the + on the surface stays put.' },
+  'Throw distance': { tip: 'Lens front to the screen, square to it', desc: 'Measured square (perpendicular) to the surface at the image centre, from the front of the lens (the mirror surface on a mirror lens), as the makers\' sheets measure throw distance L. Lens shift moves the + but not this distance; the dashed line shows it. The beam itself starts at the lens nodal point, a little behind the front. Type a distance and the projector slides along its centre line: same aim, the + on the surface stays put.' },
   Pan: { tip: 'Turn left / right, degrees' }, Tilt: { tip: 'Tilt up / down, degrees' }, Roll: { tip: 'Roll around the lens axis, degrees' },
   'Lock aim to this point': { tip: 'Keep aiming at the +', desc: 'The projector keeps pointing at this spot while you move it anywhere.' },
   'Unlock aim': { tip: 'Stop keeping the aim point' },

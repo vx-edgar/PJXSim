@@ -5,7 +5,7 @@
 // the lens points along -Z. Beam frame: origin at the beam start (the lens nodal point), beam along -Z,
 // which is the projector's own frame in the scene (position, pan, tilt, roll).
 import type { Vec3, Hardware, BodyShape, LensShape, LensFit, Outline } from './types';
-import { toRad } from '../core/vec';
+import { toRad, add, dot, normalize, scale, sub } from '../core/vec';
 
 // A rectangle w × h centred on 0 with its corners cut: cuts = [top-left, top-right, bottom-right, bottom-left].
 // The outline runs counter-clockwise. Corners are chamfered, or rounded when `round` is set.
@@ -82,6 +82,15 @@ export const NO_FIT: LensFit = { protrusion: 0, nodal: 0 };
 // Throw distances are shown from the lens front (mirror surface on mirror lenses), as the makers' sheets measure L;
 // the beam itself starts at the nodal point, this far behind it.
 export const tipOffset = (p: { hardware?: Hardware }) => p.hardware?.fit?.nodal ?? 0;
+
+// Throw distance as the sheets give it: square to the screen at the image centre, from the lens front.
+// Lens shift moves the + but not this (Edgar). lens: where the beam starts (the virtual lens of a folded beam).
+// foot: where the square line meets the screen plane.
+export function throwDistance(p: { hardware?: Hardware }, lens: Vec3, hit: { point: Vec3; normal?: Vec3; distance: number }) {
+  if (!hit.normal) return { distance: hit.distance - tipOffset(p), foot: hit.point };
+  const n = normalize(hit.normal), d = dot(sub(hit.point, lens), n);
+  return { distance: Math.abs(d) - tipOffset(p), foot: add(lens, scale(n, d)) };
+}
 
 // Overall length of a lens from its rear block to its front.
 export const lensLength = (l: LensShape) => (l.block?.[2] ?? 0) + l.barrel.reduce((s, [, len]) => s + len, 0);

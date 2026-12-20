@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { cutRect, beamStart, caseOffset, beamDirection, bodyToBeam, toBeam, lensLength, tipOffset } from '../src/model/hardware';
+import { cutRect, beamStart, caseOffset, beamDirection, bodyToBeam, toBeam, lensLength, tipOffset, throwDistance } from '../src/model/hardware';
 import { near } from './helpers';
 import type { BodyShape } from '../src/model/types';
 
@@ -61,4 +61,12 @@ test('picking a model with a body copies the hardware and puts the case behind t
 test('throw distance is from the lens front: the nodal point sits fit.nodal behind it; none without a real lens', () => {
     expect(tipOffset({ hardware: { body: { width: 1, height: 1, depth: 1, mountX: 0, mountY: 0.5 }, fit: { protrusion: 0.1, nodal: 0.058 } } })).toBe(0.058);
     expect(tipOffset({})).toBe(0);
+});
+
+test('throw distance runs square to the screen: lens shift moves the + but not the distance', () => {
+    // screen plane z = -5 facing +z; lens at 0,0,0; the + lands 2 m up (shifted image)
+    const t = throwDistance({}, [0, 0, 0], { point: [0, 2, -5], normal: [0, 0, 1], distance: Math.hypot(2, 5) });
+    expect(t.distance).toBeCloseTo(5, 9);
+    expect(t.foot).toEqual([0, 0, -5]);
+    expect(throwDistance({ hardware: { body: { width: 1, height: 1, depth: 1, mountX: 0, mountY: 0.5 }, fit: { protrusion: 0.1, nodal: 0.1 } } }, [0, 0, 0], { point: [0, 2, -5], normal: [0, 0, 1], distance: 5.4 }).distance).toBeCloseTo(4.9, 9);
 });

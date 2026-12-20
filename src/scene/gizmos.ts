@@ -1,6 +1,6 @@
 // Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
-import { tipOffset } from '../model/hardware';
+import { throwDistance } from '../model/hardware';
 import * as THREE from 'three';
 import type { Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
 import { beamOnPlate, onPlate } from '../model/fold';
@@ -41,7 +41,7 @@ export function createProjectorGizmo(p: Projector) {
 }
 
 // f: the folded projector when p has a fold mirror (model/fold.ts): the beam runs lens → plate → surfaces.
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p) {
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p) {
   const { body, lines, box, centre } = g.userData;
   setHardware(g, p);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
@@ -50,7 +50,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   // grey whatever the projector colour (Edgar): faint, more prominent when selected; orange: a library lens at its zoom limit
   lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#d6d6d6' : '#8a8a8a');
   lines.material.opacity = selected ? 0.95 : 0.35;
-  const c = cornersAt(f, throwDistance), pts: number[] = [];
+  const c = cornersAt(f, depth), pts: number[] = [];
   const pl = f.fold, on = pl ? beamOnPlate(p, pl) : null;
   const at = (h: { s: number; t: number } | null) => (h ? add(pl!.c, add(scale(pl!.u, h.s), scale(pl!.v, h.t))) : pl!.c);
   if (pl && on) { // lens → plate, plate → image, the image's edge, the plate's edge
@@ -65,8 +65,10 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   plateMesh(g, pl, !!on?.ok);
   centre.visible = selected && !!hit;
   if (centre.visible) {
+    // square to the screen (Edgar); shortcut: a folded beam still draws lens → mirror → +, its number is still square
     const mid = pl ? [at(onPlate(pl, p.position, add(p.position, basis(p).forward)))] : [];
-    centre.geometry.setFromPoints([p.position, ...mid, hit!.point].map((v) => new THREE.Vector3(...v))); centre.computeLineDistances();
+    const end = pl ? hit!.point : throwDistance(p, p.position, hit!).foot;
+    centre.geometry.setFromPoints([p.position, ...mid, end].map((v) => new THREE.Vector3(...v))); centre.computeLineDistances();
   }
   beamTags(g, f, c, selected, hit, efficiency, p.position);
 }
@@ -132,7 +134,8 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const dist = hit ? fmtLen(hit.distance - tipOffset(p)) : ''; // from the lens front, as the sheets
+  const sq = hit ? throwDistance(p, p.position, hit) : null; // p is the folded projector: its position is the virtual lens
+  const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
   const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}` : '';
@@ -147,7 +150,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
-  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...hit.point), 0.5));
+  if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
   if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
 
