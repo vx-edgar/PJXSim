@@ -1,13 +1,15 @@
 // The scene as standard 3D files: SketchUp, DXF (AutoCAD), FBX, OBJ, COLLADA, STL, glTF.
 // Pure: takes world-space meshes (metres, Y up, as three.js has them) and returns file bytes. No DOM or scene access.
 // Most formats go through openskp's writers (they take its baked-scene shape); FBX has its own writer in fbx.ts.
-import type { SkpScene } from 'openskp';
+import type { SkpScene, VffBuilder, VffGroupBuilder } from 'openskp';
 import * as THREE from 'three';
 import { writeFbx } from './fbx';
 
+export interface ExportGroup { id: string; name: string; layer?: string } // a group, anchor, array or projector; layer: its own display layer
 export interface ExportMesh {
   name: string;
-  layer: string; // 'Surfaces', 'Projectors', 'Beams': a SketchUp tag, a DXF layer prefix
+  layer: string; // the display layer it shows on (its own or its group's), 'Default' when none
+  groups?: ExportGroup[]; // the groups it sits in, outermost first
   color: [number, number, number]; // sRGB 0..1
   opacity?: number;
   positions: Float32Array; // world metres, Y up
@@ -51,9 +53,26 @@ export function uniqueNames(names: string[]) {
   });
 }
 
-// The meshes in openskp's baked-scene shape, which its writers take.
-export function toSkpScene(meshes: ExportMesh[]): SkpScene {
-  const names = uniqueNames(meshes.map((m) => m.name));
+// The groups as a tree: each node holds its subgroups and the meshes (by index) directly in it.
+export interface GroupNode { name: string; layer?: string; groups: GroupNode[]; items: number[] }
+export function groupTree(meshes: ExportMesh[]): GroupNode {
+  const root: GroupNode = { name: '', groups: [], items: [] }, byPath = new Map<string, GroupNode>();
+  meshes.forEach((m, i) => {
+    let at = root, path = '';
+    for (const g of m.groups ?? []) {
+      path += `/${g.id}`;
+      let next = byPath.get(path);
+      if (!next) { next = { name: g.name, layer: g.layer, groups: [], items: [] }; byPath.set(path, next); at.groups.push(next); }
+      at = next;
+    }
+    at.items.push(i);
+  });
+  return root;
+}
+
+// The meshes in openskp's baked-scene shape, which its writers take. byLayer: name each mesh after its layer (DXF layers).
+export function toSkpScene(meshes: ExportMesh[], byLayer = false): SkpScene {
+  const names = byLayer ? meshes.map((m) => m.layer) : uniqueNames(meshes.map((m) => [...(m.groups ?? []).map((g) => g.name), m.name].join(' - ')));
   const node = (name: string, layer: string) => ({ name, definitionName: name, layer, positionMm: [0, 0, 0] as [number, number, number], properties: {}, attributeDictionaries: {}, path: name });
   const prims = meshes.map((m, i) => ({ positions: m.positions, normals: normals(m), uvs: new Float32Array(m.positions.length / 3 * 2), indices: m.indices, materialIndex: i, geomName: names[i] }));
   return {
@@ -134,29 +153,36 @@ function dropStraight(l: number[][]) {
   return keep.length >= 3 ? keep : l;
 }
 
-// SketchUp: inches, Z up. One group per item, a tag per kind, a material per colour.
+// SketchUp: inches, Z up. Groups nest as in the scene, each item is a group of its own, display layers become tags
+// (Default stays untagged), a material per colour.
 async function toSkp(meshes: ExportMesh[]) {
   const { createVff } = await import('openskp');
   const b = createVff(), names = uniqueNames(meshes.map((m) => m.name));
   const tags = new Map<string, number>(), mats = new Map<string, number>();
+  const tag = (l?: string) => { if (!l || l === 'Default') return undefined; if (!tags.has(l)) tags.set(l, b.addLayer(l)); return tags.get(l); };
   const up = (q: number[]): [number, number, number] => [q[0] * M_TO_IN, -q[2] * M_TO_IN, q[1] * M_TO_IN];
-  meshes.forEach((m, i) => {
-    if (!tags.has(m.layer)) tags.set(m.layer, b.addLayer(m.layer));
-    const rgb = m.color.map((c) => Math.round(c * 255)), mk = `${rgb}|${m.opacity ?? 1}`;
+  type Holder = VffBuilder | VffGroupBuilder;
+  const item = (at: Holder, i: number) => {
+    const m = meshes[i], rgb = m.color.map((c) => Math.round(c * 255)), mk = `${rgb}|${m.opacity ?? 1}`;
     if (!mats.has(mk)) mats.set(mk, b.addMaterial(`Colour ${mats.size + 1}`, rgb, m.opacity ?? 1));
-    const material = mats.get(mk)!, layer = tags.get(m.layer)!;
-    b.addGroup(names[i], (g) => {
+    const material = mats.get(mk)!;
+    at.addGroup(names[i], (g) => {
       for (const f of planarFaces(m)) {
-        const o = { material, backMaterial: material, layer, softEdges: f.smooth, smoothEdges: f.smooth };
+        const o = { material, backMaterial: material, softEdges: f.smooth, smoothEdges: f.smooth };
         try { g.addFace(f.outer.map(up), { ...o, holes: f.holes.map((h) => h.map(up)) }); }
         catch { try { g.addFace(f.outer.map(up), { ...o, autoTriangulate: true }); } catch { /* a sliver SketchUp can't hold: skip it */ } }
       }
-    }, { layer });
-  });
+    }, { layer: tag(m.layer) });
+  };
+  const fill = (at: Holder, t: GroupNode) => {
+    for (const g of t.groups) at.addGroup(g.name || 'Group', (sub) => fill(sub, g), { layer: tag(g.layer) });
+    for (const i of t.items) item(at, i);
+  };
+  fill(b, groupTree(meshes));
   return b.toBytes();
 }
 
-// DXF in millimetres (the usual metric drawing unit), each item on its own layer.
+// DXF in millimetres (the usual metric drawing unit), on the display layers. DXF has no groups.
 function patchDxfUnits(dxf: string) {
   return dxf.replace(/(\$INSUNITS\r?\n\s*70\r?\n)\s*\d+/, '$1     4').replace(/(\$MEASUREMENT\r?\n\s*70\r?\n)\s*\d+/, '$1     1');
 }
@@ -168,30 +194,60 @@ const zUp = (meshes: ExportMesh[]) => meshes.map((m) => {
   return { ...m, positions: p };
 });
 
-// glTF through three.js's own writer, so each item stays a named node with its colour (openskp's merges them).
+// glTF through three.js's own writer: named nodes nested like the scene's groups, each with its colour; the layer
+// goes in the node's extras (glTF has no layers).
 async function toGlb(meshes: ExportMesh[]) {
   const { GLTFExporter } = await import('three/examples/jsm/exporters/GLTFExporter.js');
-  const root = new THREE.Scene(), names = uniqueNames(meshes.map((m) => m.name));
+  const root = new THREE.Scene(), names = uniqueNames(meshes.map((m) => m.name)), holders = new Map<GroupNode, THREE.Object3D>();
+  const build = (t: GroupNode, o: THREE.Object3D) => { holders.set(t, o); for (const g of t.groups) { const x = new THREE.Group(); x.name = g.name; if (g.layer) x.userData.layer = g.layer; o.add(x); build(g, x); } };
+  const tree = groupTree(meshes), where = new Map<number, THREE.Object3D>();
+  build(tree, root);
+  for (const [t, o] of holders) for (const i of t.items) where.set(i, o);
   meshes.forEach((m, i) => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(m.positions, 3)); g.setIndex(new THREE.BufferAttribute(m.indices, 1)); g.computeVertexNormals();
     const op = m.opacity ?? 1, mat = new THREE.MeshStandardMaterial({ color: new THREE.Color().setRGB(...m.color, THREE.SRGBColorSpace), roughness: 1, side: THREE.DoubleSide, transparent: op < 1, opacity: op });
     mat.name = names[i];
     const mesh = new THREE.Mesh(g, mat); mesh.name = names[i]; mesh.userData.layer = m.layer;
-    root.add(mesh);
+    where.get(i)!.add(mesh);
   });
   return new Uint8Array(await new GLTFExporter().parseAsync(root, { binary: true }) as ArrayBuffer);
 }
 
+// COLLADA with nested nodes for the groups; display layers in each node's layer attribute (SketchUp reads them as tags).
+const xml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ncname = (t: string) => t.replace(/[^\w.-]+/g, '_').replace(/^(?=[\d.-])/, '_');
+export function toDae(meshes: ExportMesh[]) {
+  const z = zUp(meshes), names = uniqueNames(meshes.map((m) => m.name)), f = (x: number) => +x.toFixed(6);
+  const fx: string[] = [], mats: string[] = [], geos: string[] = [];
+  z.forEach((m, i) => {
+    const a = m.opacity ?? 1;
+    fx.push(`<effect id="fx${i}"><profile_COMMON><technique sid="common"><lambert><diffuse><color>${m.color.map(f).join(' ')} ${a}</color></diffuse><transparency><float>${a}</float></transparency></lambert></technique></profile_COMMON></effect>`);
+    mats.push(`<material id="mat${i}" name="${xml(names[i])}"><instance_effect url="#fx${i}"/></material>`);
+    const n = m.positions.length / 3;
+    geos.push(`<geometry id="geo${i}" name="${xml(names[i])}"><mesh><source id="geo${i}-p"><float_array id="geo${i}-a" count="${n * 3}">${Array.from(m.positions, f).join(' ')}</float_array>`
+      + `<technique_common><accessor source="#geo${i}-a" count="${n}" stride="3"><param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/></accessor></technique_common></source>`
+      + `<vertices id="geo${i}-v"><input semantic="POSITION" source="#geo${i}-p"/></vertices><triangles material="m" count="${m.indices.length / 3}"><input semantic="VERTEX" source="#geo${i}-v" offset="0"/><p>${m.indices.join(' ')}</p></triangles></mesh></geometry>`);
+  });
+  let id = 0;
+  const layerAttr = (l?: string) => (l && l !== 'Default' ? ` layer="${xml(ncname(l))}"` : '');
+  const node = (t: GroupNode): string => t.groups.map((g) => `<node id="n${id++}" name="${xml(g.name)}"${layerAttr(g.layer)}>${node(g)}</node>`).join('')
+    + t.items.map((i) => `<node id="n${id++}" name="${xml(names[i])}"${layerAttr(meshes[i].layer)}><instance_geometry url="#geo${i}"><bind_material><technique_common><instance_material symbol="m" target="#mat${i}"/></technique_common></bind_material></instance_geometry></node>`).join('');
+  const now = new Date().toISOString();
+  return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>PJX Sim</authoring_tool></contributor><created>${now}</created><modified>${now}</modified><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset>`
+    + `<library_effects>${fx.join('')}</library_effects><library_materials>${mats.join('')}</library_materials><library_geometries>${geos.join('')}</library_geometries>`
+    + `<library_visual_scenes><visual_scene id="scene" name="PJX Sim">${node(groupTree(meshes))}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#scene"/></scene></COLLADA>\n`;
+}
+
 export async function export3d(format: Format3D, meshes: ExportMesh[]): Promise<{ data: Uint8Array | string; type: string }> {
   if (format === 'skp') return { data: await toSkp(meshes), type: 'application/vnd.sketchup.skp' };
-  if (format === 'fbx') return { data: writeFbx(meshes, uniqueNames(meshes.map((m) => m.name))), type: 'application/octet-stream' };
+  if (format === 'fbx') return { data: writeFbx(meshes, uniqueNames(meshes.map((m) => m.name)), groupTree(meshes)), type: 'application/octet-stream' };
+  if (format === 'dae') return { data: toDae(meshes), type: 'model/vnd.collada+xml' };
   if (format === 'glb') return { data: await toGlb(meshes), type: 'model/gltf-binary' };
-  const o = await import('openskp'), scene = toSkpScene(meshes), cad = () => toSkpScene(zUp(meshes)); // DAE turns Z up itself
+  const o = await import('openskp'), scene = toSkpScene(meshes), cad = () => toSkpScene(zUp(meshes));
   switch (format) {
-    case 'dxf': return { data: patchDxfUnits(o.toDXF(cad(), 1000)), type: 'application/dxf' };
+    case 'dxf': return { data: patchDxfUnits(o.toDXF(toSkpScene(zUp(meshes), true), 1000)), type: 'application/dxf' };
     case 'obj': return { data: o.toOBJ(scene), type: 'text/plain' };
-    case 'dae': return { data: o.toDAE(scene, { name: 'PJX Sim' }).xml, type: 'model/vnd.collada+xml' };
     case 'stl': return { data: o.toSTLBinary(cad()) as Uint8Array, type: 'model/stl' };
   }
 }

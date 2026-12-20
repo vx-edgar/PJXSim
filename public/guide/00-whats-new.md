@@ -2,7 +2,7 @@
 
 ## 20 December 2026
 
-- **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
+- **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. Your groups and display layers come along where the format can hold them (SketchUp, FBX, COLLADA, glTF; DXF gets the layers). For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
 
 ## 19 December 2026
 

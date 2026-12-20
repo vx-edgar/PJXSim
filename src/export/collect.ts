@@ -1,10 +1,10 @@
 // What the view shows, as world-space meshes for the 3D file export: surfaces and models, projector bodies and,
-// if asked, each beam as an open pyramid from the lens to its image corners.
+// if asked, each beam as an open pyramid from the lens to its image corners; each with its groups and display layer.
 import * as THREE from 'three';
 import type { Project } from '../model/types';
 import type { Sync } from '../scene/sync';
-import { resolveScene } from '../model/scene';
-import type { ExportMesh } from './formats';
+import { ancestors, resolveScene } from '../model/scene';
+import type { ExportGroup, ExportMesh } from './formats';
 
 const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent));
 const rgb = (c: THREE.ColorRepresentation): [number, number, number] => { const x = new THREE.Color(c).getRGB(new THREE.Color(), THREE.SRGBColorSpace); return [x.r, x.g, x.b]; };
@@ -23,14 +23,26 @@ function bake(m: THREE.Mesh): { positions: Float32Array; indices: Uint32Array } 
 export function collectMeshes(sync: Sync, project: Project, opts: { beams: boolean }): ExportMesh[] {
   const scene = resolveScene(project), out: ExportMesh[] = [];
   const name = new Map<string, string>([...scene.surfaces, ...scene.projectors].map((x) => [x.id, x.name]));
+  // groups and display layers: an instance's copies sit in the instance; an array's copies in the array's folder
+  const layerName = (x: { viewLayerId?: string }) => (x.viewLayerId ? project.viewLayers?.find((l) => l.id === x.viewLayerId)?.name : undefined);
+  const placeOf = (x: { id: string; parentId?: string; viewLayerId?: string }) => {
+    const inst = project.instances.find((i) => x.id.startsWith(`${i.id}~`));
+    const chain = [...(inst ? [inst, ...ancestors(project, inst)] : ancestors(project, x))].reverse();
+    const groups: ExportGroup[] = chain.map((n) => ({ id: n.id, name: n.name, layer: layerName(n) }));
+    const layer = layerName(x) ?? [...groups].reverse().find((g) => g.layer)?.layer ?? 'Default'; // shown on its group's layer when it has none
+    return { groups, layer };
+  };
+  const posed = new Map([...scene.surfaces, ...scene.projectors].map((x) => [x.id, x]));
   const { surfaces, projectors } = sync.exportRoots();
   for (const [id, root] of surfaces) {
     if (!shown(root)) continue;
     const parts: THREE.Mesh[] = [];
     root.traverse((c) => { if ((c as THREE.Mesh).isMesh && shown(c)) parts.push(c as THREE.Mesh); });
-    parts.forEach((m) => {
+    const self: { id: string; parentId?: string; viewLayerId?: string } = posed.get(id) ?? { id }, at = placeOf(self), own = name.get(id) ?? 'Surface';
+    if (parts.length > 1) at.groups = [...at.groups, { id, name: own, layer: layerName(self) }]; // a model's parts sit in a group named after it
+    parts.forEach((m, k) => {
       const g = bake(m);
-      if (g) out.push({ name: parts.length > 1 && m.name ? `${name.get(id) ?? 'Surface'} ${m.name}` : name.get(id) ?? 'Surface', layer: 'Surfaces', color: [0.85, 0.85, 0.85], ...g });
+      if (g) out.push({ name: parts.length > 1 ? m.name || `${own} ${k + 1}` : own, ...at, color: [0.85, 0.85, 0.85], ...g });
     });
   }
   const pj = new Map(scene.projectors.map((x) => [x.id, x]));
@@ -38,15 +50,15 @@ export function collectMeshes(sync: Sync, project: Project, opts: { beams: boole
     const x = pj.get(id);
     if (!x || !shown(gz)) continue;
     const { box, lens, lines } = gz.userData as { box: THREE.Mesh; lens: THREE.Mesh; lines: THREE.LineSegments };
-    const b = bake(box), l = bake(lens);
-    if (b) out.push({ name: x.name, layer: 'Projectors', color: rgb(x.color), ...b });
-    if (l) out.push({ name: `${x.name} lens`, layer: 'Projectors', color: [0.23, 0.23, 0.23], ...l });
+    const b = bake(box), l = bake(lens), place = placeOf(x), at = { layer: place.layer, groups: [...place.groups, { id, name: x.name, layer: layerName(x) }] }; // body, lens and beam in a group named after the projector
+    if (b) out.push({ name: `${x.name} body`, ...at, color: rgb(x.color), ...b });
+    if (l) out.push({ name: `${x.name} lens`, ...at, color: [0.23, 0.23, 0.23], ...l });
     if (opts.beams) {
       // the beam lines hold lens, corner i, corner i, corner i+1 for each side: lens + the 4 corners make the pyramid
       lines.updateWorldMatrix(true, false);
       const a = lines.geometry.getAttribute('position'), p = (i: number) => new THREE.Vector3().fromBufferAttribute(a, i).applyMatrix4(lines.matrixWorld).toArray();
       const positions = new Float32Array([p(0), p(1), p(5), p(9), p(13)].flat());
-      out.push({ name: `${x.name} beam`, layer: 'Beams', color: rgb(x.color), opacity: 0.3, positions, indices: new Uint32Array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]) });
+      out.push({ name: `${x.name} beam`, ...at, layer: 'Beams', color: rgb(x.color), opacity: 0.3, positions, indices: new Uint32Array([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 1]) });
     }
   }
   return out;

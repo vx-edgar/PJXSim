@@ -9,7 +9,7 @@ import { unitScale, upAxisRotation } from '../src/importers/helper';
 function box(): ExportMesh {
   const g = new THREE.BoxGeometry(4, 2, 1).translate(0, 3, 0).toNonIndexed();
   const positions = g.getAttribute('position').array as Float32Array;
-  return { name: 'Wall / box', layer: 'Surfaces', color: [0.8, 0.8, 0.8], positions, indices: Uint32Array.from(positions.subarray(0, positions.length / 3), (_, i) => i) };
+  return { name: 'Wall / box', layer: 'Stage', groups: [{ id: 'g1', name: 'Set', layer: 'Stage' }, { id: 'g2', name: 'Left side' }], color: [0.8, 0.8, 0.8], positions, indices: Uint32Array.from(positions.subarray(0, positions.length / 3), (_, i) => i) };
 }
 
 for (const f of ['skp', 'fbx', 'obj', 'dae', 'glb'] as Format3D[]) {
@@ -24,12 +24,40 @@ for (const f of ['skp', 'fbx', 'obj', 'dae', 'glb'] as Format3D[]) {
   });
 }
 
-test('DXF is in millimetres with one layer per item', async () => {
-  const { data } = await export3d('dxf', [box()]);
+test('DXF is in millimetres on the display layers', async () => {
+  const { data } = await export3d('dxf', [box(), { ...box(), name: 'Floor', layer: 'Default', groups: [] }]);
   const t = data as string;
   expect(t).toMatch(/\$INSUNITS\r?\n\s*70\r?\n\s*4\b/);
-  expect(t).toContain('Wall _ box');
+  expect(t).toMatch(/\n\s*8\r?\nStage\r?\n/);
+  expect(t).toMatch(/\n\s*8\r?\nDefault\r?\n/);
   expect(t).toContain('4000');
+});
+
+// Where the item sits after a round trip: its ancestors' names, outermost first.
+const pathOf = (root: THREE.Object3D, leaf: string) => {
+  let o = root.getObjectByName(leaf) ?? null; const out: string[] = [];
+  for (o = o?.parent ?? null; o; o = o.parent) if (o.name) out.unshift(o.name.replace(/_/g, ' ')); // three's loaders turn spaces into _
+  return out;
+};
+for (const f of ['fbx', 'dae', 'glb'] as Format3D[]) {
+  test(`${f} keeps the groups`, async () => {
+    const { data } = await export3d(f, [box()]);
+    const r = await loadModelFile(new File([data as BlobPart], `scene.${f}`));
+    const names: string[] = []; r.object.traverse((o) => names.push(o.name));
+    const leaf = names.find((n) => /^Wall/.test(n))!;
+    expect(pathOf(r.object, leaf).filter((n) => n === 'Set' || n === 'Left side')).toEqual(['Set', 'Left side']);
+  });
+}
+
+test('layers: SketchUp tags, COLLADA layer attributes, FBX display layers', async () => {
+  const { SkpFile } = await import('openskp');
+  const skp = SkpFile.fromBuffer((await export3d("skp", [box()])).data as Uint8Array);
+  const sc = skp.buildScene(), meta = Object.values(sc.meshIndex);
+  expect(meta[0].path).toBe('ROOT / Set / Left side / Wall _ box'); // SketchUp groups nest as in the scene
+  expect(meta[0].layer).toBe('Stage');
+  expect(sc.sceneHierarchy.children.find((c) => c.name === 'Set')?.layer).toBe('Stage');
+  expect((await export3d('dae', [box()])).data).toContain('layer="Stage"');
+  expect(new TextDecoder().decode((await export3d('fbx', [box()])).data as Uint8Array)).toContain('Stage\x00\x01DisplayLayer');
 });
 
 test('STL is binary with every triangle', async () => {
