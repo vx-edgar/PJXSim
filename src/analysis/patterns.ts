@@ -101,6 +101,11 @@ function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector,
   const x = ((t / 3) % 1) * w, y = ((t / 2.25) % 1) * h;
   for (let i = 0; i < 24; i++) { ctx.fillStyle = rgba(p.color, 0.5 * (1 - i / 24)); ctx.fillRect(x - (i + 1) * 6 * k, 0, 6 * k, h); ctx.fillRect(0, y - (i + 1) * 4 * k, w, 4 * k); }
   ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3 * k, 0, 6 * k, h); ctx.fillRect(0, y - 2 * k, w, 4 * k);
+  // a diagonal line sweeping from the top-left corner to the bottom-right one (4 s), square to that diagonal, with a fading tail
+  const L = Math.hypot(w, h), dx = w / L, dy = h / L, at = ((t / 4) % 1) * L;
+  const diag = (s: number) => { ctx.beginPath(); ctx.moveTo(dx * s - dy * L, dy * s + dx * L); ctx.lineTo(dx * s + dy * L, dy * s - dx * L); ctx.stroke(); };
+  for (let i = 1; i <= 16; i++) { ctx.strokeStyle = rgba(p.color, 0.45 * (1 - i / 16)); ctx.lineWidth = 6 * k; diag(at - i * 6 * k); }
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5 * k; diag(at);
   ctx.strokeStyle = p.color; ctx.lineWidth = 6 * k; const m = 68 * k, e = 3 * k;
   for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [w, 0, -1, 1], [w, h, -1, -1], [0, h, 1, -1]]) { ctx.beginPath(); ctx.moveTo(cx + sx * m, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * m); ctx.stroke(); }
   tag(ctx, p.name, w / 2, h / 2 - 64 * k, 26 * k, 'center');
@@ -158,18 +163,20 @@ function drawOverlays(ctx: CanvasRenderingContext2D, w: number, h: number, p: Pr
 export function createPatternTextures(onChange: () => void) {
   let size = 1024, texture = new THREE.DataArrayTexture(new Uint8Array(4 * 4), 1, 1, 1);
   const keys: string[] = [];
-  const canvas = document.createElement('canvas'), square = document.createElement('canvas');
-  const ctx = canvas.getContext('2d', { willReadFrequently: true })!, sq = square.getContext('2d', { willReadFrequently: true })!;
+  const square = document.createElement('canvas');
+  const sq = square.getContext('2d', { willReadFrequently: true })!;
   let redraw = false; // an image finished loading: draw again next time
   const imageLoaded = () => { redraw = true; onChange(); };
 
   return {
     get texture() { return texture; },
     // Layer index for each projector id that shows a pattern.
-    update(project: Project, projectors: Projector[]): Map<string, number> {
+    // still: animated patterns hold their frame (they only show in Coverage, so nothing moves elsewhere)
+    update(project: Project, projectors: Projector[], still = false): Map<string, number> {
       const showing = projectors.filter((p) => p.pattern); // for Surface content the layer holds only the overlays (transparent elsewhere)
       const layers = new Map(showing.map((p, i) => [p.id, i]));
-      const want = showing.length > 12 ? 512 : 1024; // keep memory sane with many patterned projectors
+      // keep memory sane with many patterned projectors; an animated one is read back every frame, which is 4× quicker at 512
+      const want = showing.length > 12 || (!still && showing.some((p) => ANIMATED.has(p.pattern!))) ? 512 : 1024;
       if (want !== size || texture.image.depth < Math.max(1, showing.length) || texture.image.width === 1) {
         size = want;
         texture.dispose();
@@ -181,16 +188,16 @@ export function createPatternTextures(onChange: () => void) {
       const force = redraw; redraw = false;
       showing.forEach((p, i) => {
         const key = JSON.stringify([p.pattern, p.patternOptions, p.name, p.color, p.resX, p.resY, p.pattern === 'image' ? p.patternOptions?.imageAssetId : 0, project.logoAssetId,
-          ANIMATED.has(p.pattern!) ? performance.now() : 0]); // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
+          ANIMATED.has(p.pattern!) && !still ? Math.floor(performance.now() / (1000 / 30)) : 0]); // animated: 30 frames a second, evenly // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
         if (!force && keys[i] === key) return;
         keys[i] = key;
-        // draw at the projector's aspect, then stretch into the square layer (the shader samples it by image uv)
-        canvas.width = size; canvas.height = Math.max(1, Math.round(size * p.resY / p.resX));
-        drawPattern(ctx, canvas.width, canvas.height, p, project, imageLoaded);
-        square.width = square.height = size;
-        sq.save(); sq.translate(0, size); sq.scale(1, -1); // texture rows run bottom-up
-        sq.drawImage(canvas, 0, 0, size, size);
-        sq.restore();
+        // drawn at the projector's aspect, stretched straight into the square layer (the shader samples it by image uv);
+        // no in-between canvas: the read back below is the slow part, every frame for animated patterns
+        const ch = Math.max(1, Math.round(size * p.resY / p.resX));
+        if (square.width !== size) square.width = square.height = size;
+        sq.setTransform(1, 0, 0, -size / ch, 0, size); // texture rows run bottom-up
+        drawPattern(sq, size, ch, p, project, imageLoaded);
+        sq.setTransform(1, 0, 0, 1, 0, 0);
         (texture.image.data as Uint8Array).set(sq.getImageData(0, 0, size, size).data, i * size * size * 4);
         texture.addLayerUpdate(i);
         texture.needsUpdate = true;

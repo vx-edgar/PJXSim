@@ -37,6 +37,7 @@ export const IconLock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5');
 export const IconUnlock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 4.9-.7');
 export const IconExtents = I('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4');
 export const IconMinus = I('M3 8h10');
+export const IconLayers = I('M8 2.5 14 5.5 8 8.5 2 5.5Z M2 8.5l6 3 6-3 M2 11.5l6 3 6-3');
 export const IconFitAll = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M5 6h2v2H5zM9 8h2v2H9zM6 10h2v2H6z');
 export const IconFrame = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3');
 // Clearance: a case with the space it needs drawn round it.

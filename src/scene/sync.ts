@@ -418,8 +418,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
     }
-    const layers = patterns.update(p0, list);
-    for (const c of patternContent.values()) if (ANIMATED.has(c.s.pattern!)) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
+    const still = p.settings.mode !== 'coverage';
+    const layers = patterns.update(p0, list, still);
+    if (!still) for (const c of patternContent.values()) if (ANIMATED.has(c.s.pattern!)) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
     if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
     else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
   }

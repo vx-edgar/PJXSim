@@ -132,11 +132,11 @@ test('test pattern on one projector and on a selection', async ({ page }) => {
   await page.locator('.inspector').getByRole('button', { name: 'Look through lens' }).click();
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
   const before = await shot();
-  await page.locator('.inspector').getByRole('radio', { name: 'Grid' }).click();
+  await page.locator('.inspector').getByLabel('Test pattern').selectOption('grid');
   expect(await shot()).not.toBe(before);
   await page.locator('.viewbar').getByRole('button', { name: 'Perspective' }).click();
   await row(page, 'PJ 2').locator('.row-main').click({ modifiers: ['Shift'] });
-  await page.locator('.inspector').getByRole('radio', { name: 'Colour bars' }).click();
+  await page.locator('.inspector').getByLabel('Test pattern').selectOption('bars');
   const pats = (await P(page)).projectors.filter((x: any) => ['PJ 1', 'PJ 2'].includes(x.name)).map((x: any) => x.pattern);
   expect(pats).toEqual(['bars', 'bars']);
   expect(errors.filter((e) => /shader|WebGL|GL_/i.test(e))).toEqual([]);
@@ -148,7 +148,7 @@ test('test pattern options: border, ID, cells, uploaded image', async ({ page })
   const ins = page.locator('.inspector');
   await ins.getByRole('button', { name: 'Look through lens' }).click();
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
-  await ins.getByRole('radio', { name: 'Grid' }).click();
+  await ins.getByLabel('Test pattern').selectOption('grid');
   let last = await shot();
   const changed = async () => { await expect.poll(shot).not.toBe(last); last = await shot(); };
   await ins.getByLabel('Cells across').fill('4'); await ins.getByLabel('Cells across').press('Enter');
@@ -159,7 +159,7 @@ test('test pattern options: border, ID, cells, uploaded image', async ({ page })
   await changed();
   const o = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').patternOptions;
   expect(o).toMatchObject({ cellsX: 4, border: true, showId: true });
-  await ins.getByRole('radio', { name: 'Image' }).click();
+  await ins.getByLabel('Test pattern').selectOption('image');
   const chooser = page.waitForEvent('filechooser');
   await ins.getByRole('button', { name: 'Upload an image…' }).click();
   // 2x2 red PNG
@@ -731,7 +731,7 @@ test('surface content (video, image) shows only under a Surface content projecto
   await page.getByRole('radio', { name: 'Brightness' }).click();
   // choosing Video asks for the file at once and switches to Coverage, where patterns show
   const chooser2 = page.waitForEvent('filechooser');
-  await page.getByRole('radio', { name: 'Video' }).click();
+  await page.locator('.inspector').getByLabel('Test pattern').selectOption('video');
   await (await chooser2).setFiles('e2e/fixtures/red.webm');
   await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);

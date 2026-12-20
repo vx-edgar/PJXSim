@@ -10,7 +10,7 @@ import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group } from './fields';
-import { IconTrash, IconFrame } from './icons';
+import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
@@ -252,14 +252,13 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   const grid = value === 'grid' || value === 'checker';
   return (
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
-      <div class="seg wrap" role="radiogroup" aria-label="Test pattern">
-        {PATTERNS.map(([k, n]) => <button key={k} role="radio" aria-checked={value === k} class={value === k ? 'on' : ''}
-          onClick={() => {
-            // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
-            app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
-            if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
-          }}>{n}</button>)}
-      </div>
+      <label class="f" data-help="projector.pattern"><span>Test pattern</span>
+        <select class="field" value={value} onChange={(e) => {
+          const k = e.currentTarget.value as TestPattern | '';
+          // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
+          app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
+          if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
+        }}>{PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
       {value === 'image' && <div class="actions wrap">
         <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
           {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
@@ -643,6 +642,15 @@ function ProjectSettings() {
   );
 }
 
+// Folds every section shut, or opens them all again when they are all shut (Edgar).
+function FoldAll() {
+  const [folded, setFolded] = useState(false);
+  const label = folded ? 'Expand all sections' : 'Collapse all sections';
+  return <button class={`fold-all${folded ? '' : ' up'}`} data-help="inspector.foldAll" aria-label={label} title={label}
+    onClick={() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.inspector details.group-block')) d.open = folded; setFolded(!folded); }}>
+    <IconChevron size={14} /></button>;
+}
+
 export function Inspector() {
   const { store, actions } = app;
   const ids = store.selection.value;
@@ -650,7 +658,7 @@ export function Inspector() {
   const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null;
   return (
     <section class="panel inspector" aria-label="Inspector">
-      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}</h3>
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
       <div class="scroll">
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
