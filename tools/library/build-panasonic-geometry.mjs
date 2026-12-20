@@ -3,13 +3,14 @@
 // public/library/panasonic-meshes.json and the measured facts to src/library/data/panasonic-geometry.json.
 //
 // Run: unzip the STEP zips into $STEP_DIR, tessellate each .stp with step2bin.py into $STEP_BIN (same relative name,
-// "/", " ", ",", "(", ")" turned into "_", .bin), then `node tools/library/build-panasonic-geometry.mjs`.
+// "/", " ", ",", "(", ")" turned into "_", .bin), and the body files again with their vent holes filled
+// (`step2bin.py in.stp out.bin 1500`) into $CAD_BIN; then `node tools/library/build-panasonic-geometry.mjs`.
 import fs from 'fs';
 import path from 'path';
 import { body, lens, exitFace } from './step-geo.mjs';
 
-const BIN = process.env.STEP_BIN ?? 'step-bin';
-const bin = (dir, file) => path.join(BIN, (dir ? `${dir}/${file}` : file).replace(/[/ ,()]/g, '_') + '.bin');
+const BIN = process.env.STEP_BIN ?? 'step-bin', CAD = process.env.CAD_BIN ?? 'cad-bin';
+const bin = (dir, file, root = BIN) => path.join(root, (dir ? `${dir}/${file}` : file).replace(/[/ ,()]/g, '_') + '.bin');
 const STEP = 'https://pim-api.connect.panasonic.com/mediaStream/';
 
 // Each body: its STEP zip, spec-sheet case size W x H x D (mm, as printed), the files, and its lenses (file suffix -> lens).
@@ -36,11 +37,11 @@ const SERIES = [
   { id: 'frz55', builtIn: true, zip: 184293, size: [498, 168, 460], bottom: 'feet', dir: 'PT-FRZ55 Step data', pre: 'FRZ55', suf: '', body: { file: '_FACE', bare: true }, lenses: [] },
 ];
 const only = process.argv[2]?.split(',');
-const file = (s, n) => {
-  if (n.endsWith('!')) return bin(s.dir, s.pre + n.slice(0, -1)); // suffix already in the name
-  return bin(s.dir, s.pre + n + s.suf);
+const file = (s, n, root) => {
+  if (n.endsWith('!')) return bin(s.dir, s.pre + n.slice(0, -1), root); // suffix already in the name
+  return bin(s.dir, s.pre + n + s.suf, root);
 };
-const bodyFile = (s) => bin(s.dir, s.body.bare ? s.pre + s.body.file : s.pre + s.body.file);
+const bodyFile = (s, root) => bin(s.dir, s.pre + s.body.file, root);
 
 const outMeshes = 'public/library/panasonic-meshes.json', outFacts = 'src/library/data/panasonic-geometry.json';
 const meshes = fs.existsSync(outMeshes) ? JSON.parse(fs.readFileSync(outMeshes, 'utf8')).meshes : {};
@@ -52,7 +53,8 @@ const fresh = new Set();
 for (const s of SERIES) {
   if (only && !only.includes(s.id)) continue;
   const [W, H, D] = s.size, t0 = Date.now();
-  const src = s.body.pair ? { pair: s.body.pair.map((n) => file(s, n)) } : { file: bodyFile(s) };
+  const src = s.body.pair ? { pair: s.body.pair.map((n) => file(s, n)), cad: s.body.pair.map((n) => file(s, n, CAD)) } : { file: bodyFile(s), cad: [bodyFile(s, CAD)] };
+  if (!src.cad.every((f) => fs.existsSync(f))) throw new Error(`no vent-filled CAD for ${s.id}: ${src.cad}`);
   // sizes measured "with legs at shortest position": the case bottom is found from the flat underside, feet below
   const bopt = s.bottom ? { bottom: 0 } : {};
   let b = body(src, s.size, bopt);
@@ -97,6 +99,6 @@ for (const s of SERIES) {
   for (const [n, l] of Object.entries(f.lenses)) console.log('  ', n, l.missing ? 'MISSING' : `L1 ${l.protrusion} ring ${l.ring.d}@${l.ring.c}${l.bent ? ` BENT ${l.bent.dir} exit ${l.bent.exit}` : ''}`);
 }
 fs.mkdirSync(path.dirname(outMeshes), { recursive: true });
-fs.writeFileSync(outMeshes, JSON.stringify({ source: 'Simplified from Panasonic STEP data (see src/library/data/panasonic-geometry.json)', meshes }));
+fs.writeFileSync(outMeshes, JSON.stringify({ source: 'From Panasonic STEP data, vent holes filled (see src/library/data/panasonic-geometry.json)', meshes }));
 fs.writeFileSync(outFacts, JSON.stringify(facts, null, 1));
 console.log('meshes', Object.keys(meshes).length, (fs.statSync(outMeshes).size / 1e6).toFixed(2), 'MB');

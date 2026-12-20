@@ -1,7 +1,7 @@
 // Maker's 3D CAD (STEP, tessellated by step2bin.py) -> our own simplified meshes and measured facts.
 // Body frame (as src/model/hardware.ts): origin at the case centre (the spec sheet's W x H x D), x right seen from
 // behind, y up, lens towards -Z. Lens frame: origin on the lens axis at the lens's most forward point; lens along -Z.
-// All lengths in mm here; meshes are packed as int16 in 0.5 mm steps and read in metres by src/library/meshes.ts.
+// All lengths in mm here; meshes are packed as int16 in 0.25 mm steps and read in metres by src/library/meshes.ts.
 import fs from 'fs';
 import { MeshoptSimplifier as S } from 'meshoptimizer';
 await S.ready;
@@ -31,6 +31,17 @@ function split(m, set, inSet) {
     if (all === inSet) out.push(m.I[t], m.I[t + 1], m.I[t + 2]);
   }
   return { P: m.P, I: Uint32Array.from(out) };
+}
+// triangles of m in the vertex set, and whole parts (STEP solids) that mostly are: a few triangles of a panel can come
+// out a hair different in the other file (cutting only by triangle left a hole in the RQ45K top panel)
+function shared(m, set) {
+  const n = new Map(), inSet = new Map(), all = [];
+  for (let t = 0; t < m.I.length; t += 3) {
+    const g = m.G[t / 3]; n.set(g, (n.get(g) ?? 0) + 1);
+    if ((all[t / 3] = [0, 1, 2].every((j) => set.has(vkey(m.P, m.I[t + j]))))) inSet.set(g, (inSet.get(g) ?? 0) + 1);
+  }
+  const out = []; for (let t = 0; t < m.I.length; t += 3) if (all[t / 3] || (inSet.get(m.G[t / 3]) ?? 0) >= n.get(m.G[t / 3]) / 2) out.push(m.I[t], m.I[t + 1], m.I[t + 2]);
+  return { P: m.P, I: Uint32Array.from(out), G: m.G };
 }
 export function bbox({ P, I }) {
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
@@ -62,158 +73,134 @@ function casePair(m, k, size, tol = 6) {
   }
   return best;
 }
-// Clean outer shell for a body: the CAD mesh is filled into a solid on an h mm grid (everything the outside can't reach,
-// so vents, slots and screw holes narrower than h close up), its skin is taken with dual contouring on the CAD faces
-// (sharp edges and corners, no smoothing) and simplified. Simplifying the raw CAD instead tore panels with vents into slivers.
-export function shell({ P, I }, h = 3, targetTris = 8000, err = 1, r = +(process.env.BODY_CLOSE ?? 5), snap = true) {
-  let mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
-  for (const i of I) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i * 3 + k]); mx[k] = Math.max(mx[k], P[i * 3 + k]); }
-  const pad = (r + 3) * h; // room around the body for the closing below
-  mn = mn.map((v) => v - pad);
-  const n = [0, 1, 2].map((k) => Math.ceil((mx[k] + pad - mn[k]) / h) + 1), [nx, ny, nz] = n, at = (x, y, z) => x + nx * (y + ny * z);
-  const g = new Uint8Array(nx * ny * nz); // 1 = surface, 2 = outside air
-  const tris = new Map(); // cell -> CAD triangles through it (for the sharp-edge placement below)
-  for (let t = 0; t < I.length; t += 3) { // mark every cell a triangle passes through (samples closer than h / 2)
-    const [a, b, c] = [0, 1, 2].map((j) => [P[I[t + j] * 3], P[I[t + j] * 3 + 1], P[I[t + j] * 3 + 2]]);
-    const len = Math.max(Math.hypot(...a.map((v, k) => v - b[k])), Math.hypot(...a.map((v, k) => v - c[k])), Math.hypot(...b.map((v, k) => v - c[k])));
-    const m = Math.max(1, Math.ceil(len / (h * 0.4)));
-    for (let i = 0; i <= m; i++) for (let j = 0; i + j <= m; j++) {
-      const u = i / m, v = j / m, q = [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + (c[k] - a[k]) * v);
-      const cell = at(...q.map((x, k) => Math.floor((x - mn[k]) / h)));
-      g[cell] = 1; const l = tris.get(cell); if (!l) tris.set(cell, [t]); else if (l[l.length - 1] !== t) l.push(t);
+// The maker's CAD as designed, ready to draw (no rebuilt surface): points welded, the faces nobody can see left out (hole
+// walls inside a filled vent, the back of a panel, parts deep inside), vent slots that sit between faces closed, then a
+// light simplify (0.2 mm off the CAD at most) and a weld on the 0.25 mm grid pack() stores.
+export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0.2)) {
+  const ids = new Map(), P = [], at0 = new Int32Array(P0.length / 3).fill(-1);
+  const weld = (i) => { if (at0[i] >= 0) return at0[i];
+    const k = `${Math.round(P0[i * 3] * 20)},${Math.round(P0[i * 3 + 1] * 20)},${Math.round(P0[i * 3 + 2] * 20)}`; // 0.05 mm
+    let v = ids.get(k); if (v === undefined) { v = P.length / 3; ids.set(k, v); P.push(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); }
+    return (at0[i] = v); };
+  const I = []; for (let t = 0; t < I0.length; t += 3) { const a = weld(I0[t]), b = weld(I0[t + 1]), c = weld(I0[t + 2]); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
+  const pt = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  // What can be seen: fill an h mm grid with the faces, flood the air from outside; a face is seen when stepping out
+  // along its normal from it (centre or near a corner) reaches that air before any closed-in air.
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i + k]); mx[k] = Math.max(mx[k], P[i + k]); }
+  mn = mn.map((v) => v - 4 * h);
+  const [nx, ny, nz] = [0, 1, 2].map((k) => Math.ceil((mx[k] + 4 * h - mn[k]) / h) + 1), at = (x, y, z) => x + nx * (y + ny * z);
+  const cell = (p) => at(Math.floor((p[0] - mn[0]) / h), Math.floor((p[1] - mn[1]) / h), Math.floor((p[2] - mn[2]) / h));
+  const g = new Uint8Array(nx * ny * nz); // 1 = a face passes, 2 = outside air
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [pt(I[t]), pt(I[t + 1]), pt(I[t + 2])], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    const m = Math.max(1, Math.ceil(Math.max(d(a, b), d(a, c), d(b, c)) / (h * 0.4)));
+    for (let i = 0; i <= m; i++) for (let j = 0; i + j <= m; j++) { const u = i / m, v = j / m, w = 1 - u - v; g[cell([0, 1, 2].map((k) => a[k] * w + b[k] * u + c[k] * v))] = 1; }
+  }
+  const q = [0]; g[0] = 2;
+  const steps = [1, -1, nx, -nx, nx * ny, -nx * ny];
+  while (q.length) { const c = q.pop(); for (const o of steps) { const e = c + o; if (e >= 0 && e < g.length && g[e] === 0) { g[e] = 2; q.push(e); } } }
+  const seen = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [pt(I[t]), pt(I[t + 1]), pt(I[t + 2])], u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (!l) continue;
+    const out = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]].some(([wa, wb, wc]) => {
+      const p = [0, 1, 2].map((k) => a[k] * wa + b[k] * wb + c[k] * wc);
+      for (let s = h / 2; s <= 4 * h; s += h / 2) { const x = g[cell(p.map((x, k) => x + (n[k] / l) * s))]; if (x === 2) return true; if (x === 0) return false; }
+      return false;
+    });
+    if (out) seen.push(I[t], I[t + 1], I[t + 2]);
+  }
+  // Vent slots that run between faces (no hole in one face to fill) are left as open loops: close the small flat ones
+  const own = new Map(), key = (a, b) => (a < b ? a * 4294967296 + b : b * 4294967296 + a);
+  for (let t = 0; t < seen.length; t += 3) for (let j = 0; j < 3; j++) { const a = seen[t + j], b = seen[t + (j + 1) % 3], k = key(a, b); own.set(k, own.has(k) ? null : [a, b]); }
+  const ends = new Map(); for (const e of own.values()) if (e) for (const v of e) (ends.get(v) ?? ends.set(v, []).get(v)).push(e);
+  const used = new Set();
+  for (const e0 of own.values()) {
+    if (!e0 || used.has(e0)) continue;
+    const loop = [e0[0]]; used.add(e0); let v = e0[1], ok = true;
+    while (v !== e0[0]) {
+      loop.push(v); const next = (ends.get(v) ?? []).filter((e) => !used.has(e));
+      if (next.length !== 1 || loop.length > 400) { ok = false; break; }
+      used.add(next[0]); v = next[0][0] === v ? next[0][1] : next[0][0];
     }
+    if (!ok) continue;
+    const pts = loop.map(pt), c = [0, 1, 2].map((k) => pts.reduce((x, p) => x + p[k], 0) / pts.length);
+    if (pts.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) > 60)) continue; // a slot, not an outline
+    let n = [0, 0, 0]; pts.forEach((p, i) => { const r = pts[(i + 1) % pts.length]; n[0] += (p[1] - r[1]) * (p[2] + r[2]); n[1] += (p[2] - r[2]) * (p[0] + r[0]); n[2] += (p[0] - r[0]) * (p[1] + r[1]); });
+    const nl = Math.hypot(...n); if (!nl) continue; n = n.map((x) => x / nl);
+    if (pts.some((p) => Math.abs((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1] + (p[2] - c[2]) * n[2]) > 1)) continue; // not flat
+    const ci = P.length / 3; P.push(...c);
+    for (let i = 0; i < loop.length; i++) seen.push(loop[(i + 1) % loop.length], loop[i], ci); // runs against the edge's own triangle
   }
-  const queue = new Int32Array(g.length); let qh = 0, qt = 0; // flood the outside air from a corner
-  g[0] = 2; queue[qt++] = 0;
-  const step = [1, -1, nx, -nx, nx * ny, -nx * ny];
-  while (qh < qt) {
-    const c = queue[qh++], x = c % nx, y = Math.floor(c / nx) % ny, z = Math.floor(c / (nx * ny));
-    for (let d = 0; d < 6; d++) {
-      if ((d === 0 && x === nx - 1) || (d === 1 && x === 0) || (d === 2 && y === ny - 1) || (d === 3 && y === 0) || (d === 4 && z === nz - 1) || (d === 5 && z === 0)) continue;
-      const o = c + step[d];
-      if (g[o] === 0) { g[o] = 2; queue[qt++] = o; }
-    }
+  const [simple] = S.simplify(Uint32Array.from(seen), Float32Array.from(P), 3, 0, err, ['ErrorAbsolute']);
+  const spot = new Map(), map = new Map(), W = [], J = [];
+  const snap = (i) => { const k = `${Math.round(P[i * 3] * 4)},${Math.round(P[i * 3 + 1] * 4)},${Math.round(P[i * 3 + 2] * 4)}`; if (!spot.has(k)) spot.set(k, i); return spot.get(k); };
+  for (let t = 0; t < simple.length; t += 3) {
+    const [a, b, c] = [snap(simple[t]), snap(simple[t + 1]), snap(simple[t + 2])]; if (a === b || b === c || a === c) continue;
+    for (const i of [a, b, c]) { if (!map.has(i)) { map.set(i, W.length / 3); W.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); } J.push(map.get(i)); }
   }
-  // air the flood reached through a big opening (lens hole, fan port) but that can't be seen from outside along any
-  // axis is the inside of the case: make it solid. Otherwise each panel got an inner skin too, and the two skins of a
-  // thin panel met after the pull-back below and flickered as lines.
-  const seen = new Uint8Array(g.length);
-  const sweep = (len, stride, lines) => {
-    for (const s of lines) { for (let i = 0, c = s; i < len && g[c] === 2; i++, c += stride) seen[c] = 1;
-      for (let i = 0, c = s + (len - 1) * stride; i < len && g[c] === 2; i++, c -= stride) seen[c] = 1; }
-  };
-  const lines = (a, b, f) => { const out = []; for (let j = 0; j < b; j++) for (let i = 0; i < a; i++) out.push(f(i, j)); return out; };
-  sweep(nx, 1, lines(ny, nz, (y, z) => at(0, y, z)));
-  sweep(ny, nx, lines(nx, nz, (x, z) => at(x, 0, z)));
-  sweep(nz, nx * ny, lines(nx, ny, (x, y) => at(x, y, 0)));
-  const reach = g.slice(); // outside air as the flood found it, before hidden pockets (angled louvres) are filled
-  for (let i = 0; i < g.length; i++) if (g[i] === 2 && !seen[i]) g[i] = 0;
-  // closing (grow the solid by r cells, then shrink it back): vent grilles, slots and screw recesses narrower than about
-  // 2 r cells fill in flush with their panel; the outline, chamfers, feet, handles and the lens bay stay as they are
-  const grow = (into, from, it) => { // cells of value `into` next to a `from` cell take `from`; 6- and 26-neighbours in turn (rounder)
-    const nb = it % 2 ? [-1, 0, 1].flatMap((a) => [-1, 0, 1].flatMap((b) => [-1, 0, 1].map((c) => a + nx * (b + ny * c)))).filter((o) => o) : step;
-    const hit = [];
-    for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
-      const c = at(x, y, z); if (g[c] !== into) continue;
-      for (const o of nb) if (g[c + o] === from) { hit.push(c); break; }
-    }
-    for (const c of hit) g[c] = from;
-  };
-  for (let i = 0; i < g.length; i++) if (g[i] !== 2) g[i] = 1; // 1 = solid
-  for (let it = 0; it < r; it++) grow(2, 1, it); // air next to solid becomes solid
-  for (let it = 0; it < r; it++) grow(1, 2, it); // solid next to air becomes air again
-  const solid = (x, y, z) => g[at(x, y, z)] !== 2;
-  // surface nets: one vertex per cell (8 grid points) that has both solid and air, one quad per solid/air grid edge
-  const vid = new Int32Array(g.length).fill(-1), V = [];
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    let s = 0; for (let k = 0; k < 8; k++) s += solid(x + (k & 1), y + ((k >> 1) & 1), z + (k >> 2)) ? 1 : 0;
-    if (s === 0 || s === 8) continue;
-    vid[at(x, y, z)] = V.length / 3; V.push(mn[0] + (x + 1) * h, mn[1] + (y + 1) * h, mn[2] + (z + 1) * h);
-  }
-  const F = [];
-  const quad = (a, b, c, d, flip) => { if ([a, b, c, d].some((v) => v < 0)) return; if (flip) F.push(a, c, b, a, d, c); else F.push(a, b, c, a, c, d); };
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
-    const s0 = solid(x, y, z);
-    if (x < nx - 1 && s0 !== solid(x + 1, y, z)) quad(vid[at(x, y - 1, z - 1)], vid[at(x, y, z - 1)], vid[at(x, y, z)], vid[at(x, y - 1, z)], !s0);
-    if (y < ny - 1 && s0 !== solid(x, y + 1, z)) quad(vid[at(x - 1, y, z - 1)], vid[at(x - 1, y, z)], vid[at(x, y, z)], vid[at(x, y, z - 1)], !s0);
-    if (z < nz - 1 && s0 !== solid(x, y, z + 1)) quad(vid[at(x - 1, y - 1, z)], vid[at(x, y - 1, z)], vid[at(x, y, z)], vid[at(x - 1, y, z)], !s0);
-  }
-  // Sharp edges (dual contouring): each skin vertex moves to the point that best fits the CAD faces where the skin
-  // crosses between solid and air around it, so panel edges and corners come out crisp instead of rounded. Where no
-  // CAD face lies along the crossing (a filled vent) the crossing only pulls the vertex to its middle, keeping the fill flat.
-  const cadN = (t) => { const [a, b, c] = [0, 1, 2].map((j) => I[t + j] * 3); const u = [0, 1, 2].map((k) => P[b + k] - P[a + k]), v = [0, 1, 2].map((k) => P[c + k] - P[a + k]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); return l ? n.map((x) => x / l) : null; };
-  const hermite = (c0, c1, axis, sign) => { // edge between two cell centres, solid -> air along +axis * sign: [point, normal]
-    const ctr = (c) => [c % nx, Math.floor(c / nx) % ny, Math.floor(c / (nx * ny))].map((i, k) => mn[k] + (i + 0.5) * h);
-    const m = ctr(c0).map((v, k) => (v + ctr(c1)[k]) / 2);
-    let best = null, bd = h;
-    for (const t of [...(tris.get(c0) ?? []), ...(tris.get(c1) ?? [])]) {
-      let n = cadN(t); if (!n) continue;
-      if (n[axis] * sign < 0.35) continue; // across the crossing (a slat side) or facing inward (the back of a sheet-metal skin)
-      const a = I[t] * 3, d = n[0] * (m[0] - P[a]) + n[1] * (m[1] - P[a + 1]) + n[2] * (m[2] - P[a + 2]);
-      if (Math.abs(d) < bd) { bd = Math.abs(d); best = [m.map((v, k) => v - n[k] * d), n]; }
-    }
-    return best ?? [m, null];
-  };
-  const X = Float32Array.from(V), free = new Uint8Array(V.length / 3), plate = new Uint8Array(V.length / 3), clean = new Uint8Array(V.length / 3).fill(7); // clean: bit k = every CAD face here lies along axis k or more than 40 degrees off it (no gentle curve) // free: on a filled vent, laid flat below
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    const v = vid[at(x, y, z)]; if (v < 0) continue;
-    for (let k = 0; k < 8; k++) { const c = at(x + (k & 1), y + ((k >> 1) & 1), z + (k >> 2)); if (reach[c] === 2 && g[c] !== 2) free[v] = 1; }
-    if (free[v]) continue;
-    const pts = [], nrm = [], axes = new Set();
-    for (let k = 0; k < 3; k++) for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { // the block's 12 edges
-      const o = [0, 0, 0]; o[(k + 1) % 3] = i; o[(k + 2) % 3] = j;
-      const c0 = at(x + o[0], y + o[1], z + o[2]), c1 = c0 + (k === 0 ? 1 : k === 1 ? nx : nx * ny), s0 = g[c0] !== 2, s1 = g[c1] !== 2;
-      if (s0 === s1) continue;
-      axes.add(k);
-      const [pt, n] = s0 ? hermite(c0, c1, k, 1) : hermite(c1, c0, k, -1); pts.push(pt); nrm.push(n); // n null: no CAD face here
-    }
-    // least squares: sum (n . (p - q))^2 + w |p - mass point|^2, kept inside the block (plus half a cell)
-    const mp = [0, 1, 2].map((k) => pts.reduce((s, q) => s + q[k], 0) / pts.length), w = 0.05;
-    const A = [[w, 0, 0], [0, w, 0], [0, 0, w]], B = mp.map((v) => v * w);
-    pts.forEach((q, i) => { const n = nrm[i]; if (!n) return; const d = n[0] * q[0] + n[1] * q[1] + n[2] * q[2]; for (let r = 0; r < 3; r++) { B[r] += n[r] * d; for (let c = 0; c < 3; c++) A[r][c] += n[r] * n[c]; } });
-    const det = (M) => M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) - M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) + M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0]);
-    const D = det(A), sol = [0, 1, 2].map((k) => det(A.map((row, r) => row.map((e, c) => (c === k ? B[r] : e)))) / D); // Cramer
-    for (let k = 0; k < 3; k++) { const lo = mn[k] + ([x, y, z][k]) * h, hi = lo + 2 * h; X[v * 3 + k] = Number.isFinite(sol[k]) ? Math.min(hi, Math.max(lo, sol[k])) : mp[k]; }
-    if (!nrm.some(Boolean)) free[v] = 1;
-    clean[v] = [0, 1, 2].reduce((m, k) => (nrm.every((q) => !q || Math.abs(q[k]) > 0.998 || Math.abs(q[k]) < 0.75) ? m | (1 << k) : m), 0);
-    if (axes.size === 1 && nrm.every((q) => !q || Math.abs(q[[...axes][0]]) > 0.9)) plate[v] = [...axes][0] + 1;
-  }
-  const nbr = Array.from({ length: V.length / 3 }, () => new Set());
-  for (let t = 0; t < F.length; t += 3) for (let j = 0; j < 3; j++) { const a = F[t + j], b = F[t + (j + 1) % 3]; nbr[a].add(b); nbr[b].add(a); }
-  // a filled vent is stretched like a membrane between the true panel around it: flat where the panel is flat
-  for (let it = 0; it < 80; it++) for (let v = 0; v < free.length; v++) {
-    if (!free[v] || !nbr[v].size) continue;
-    for (let k = 0; k < 3; k++) { let a = 0; for (const u of nbr[v]) a += X[u * 3 + k]; X[v * 3 + k] = a / nbr[v].size; }
-  }
-  // Slot edges in a vent panel get pulled a millimetre or two proud by the slot walls (and the filled slots with them):
-  // a maze of steps. Panels are found from vertices on flat spots (every crossing along one axis, CAD faces within 25
-  // degrees of it) that share one plane; from them outward, a connected vertex within 2.5 mm of that plane moves onto it.
-  // Real steps (more than 2.5 mm), edges and corners stay as they are; a gently curved face (4 to 40 degrees off the panel) stops it.
-  const cnt = new Map(), at2 = (k, o) => cnt.get(k * 1e6 + o) ?? 0, on = new Int32Array(plate.length).fill(-1), seeds = [];
-  for (let v = 0; v < plate.length; v++) if (plate[v]) { const k = plate[v] - 1, o = Math.round(X[v * 3 + k] * 2); cnt.set(k * 1e6 + o, at2(k, o) + 1); }
-  for (let v = 0; v < plate.length; v++) if (plate[v]) { const k = plate[v] - 1, o = Math.round(X[v * 3 + k] * 2); let best = o; // the most shared plane within 2 mm
-    for (let d = -4; d <= 4; d++) if (at2(k, o + d) > at2(k, best)) best = o + d;
-    if (at2(k, best) >= 50) seeds.push([at2(k, best), v, k, best / 2]); }
-  seeds.sort((p, r) => r[0] - p[0]); const q = []; // the biggest panels claim their vertices first
-  if (snap) for (const [, v, k, x] of seeds) if (on[v] < 0) { X[v * 3 + k] = x; on[v] = k; q.push(v); }
-  if (snap) for (let h0 = 0; h0 < q.length; h0++) { const v = q[h0], k = on[v];
-    for (const u of nbr[v]) if (on[u] < 0 && clean[u] & (1 << k) && Math.abs(X[u * 3 + k] - X[v * 3 + k]) <= 2.5) { X[u * 3 + k] = X[v * 3 + k]; on[u] = k; q.push(u); } }
-  const [out] = S.simplify(Uint32Array.from(F), X, 3, Math.min(F.length, targetTris * 3), err, ['ErrorAbsolute', 'Prune', 'Permissive']); // the skin is closed and consistent, so Permissive can't tear it (without it, the few non-manifold spots lock everything)
-  const map = new Map(), W = [], J = [];
-  // weld points that pack() would put on the same 0.5 mm spot and drop the triangles that collapse, so the hole check
-  // below sees what the app will draw
-  const spot = new Map(), weld = (i) => { const k = `${Math.round(X[i * 3] * 2)},${Math.round(X[i * 3 + 1] * 2)},${Math.round(X[i * 3 + 2] * 2)}`; if (!spot.has(k)) spot.set(k, i); return spot.get(k); };
-  const all = [];
-  for (let t = 0; t < out.length; t += 3) { const [a, b, c] = [weld(out[t]), weld(out[t + 1]), weld(out[t + 2])]; if (a !== b && b !== c && a !== c) all.push(a, b, c); }
-  for (let k = 0, f; k < 4 && (f = fillHoles(all)).length; k++) all.push(...f); // a fan across a pinched spot can leave a smaller hole: go again
-  for (const i of all) { if (!map.has(i)) { map.set(i, W.length / 3); W.push(X[i * 3], X[i * 3 + 1], X[i * 3 + 2]); } J.push(map.get(i)); }
-  return { P: Float32Array.from(W), I: Uint32Array.from(J) };
+  return capVents({ P: Float32Array.from(W), I: Uint32Array.from(J) });
 }
+
+// Look at the shape from the six sides on a px mm grid. A small patch where the nearest face is seen from behind is
+// a slot into the inside (vent slats that are separate faces): cover it with a flat lid just in front of what shows through it.
+export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
+  const out = [...P], J = [...I];
+  for (const ax of [0, 1, 2]) for (const sgn of [1, -1]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (let i = 0; i < P.length; i += 3) { lo[0] = Math.min(lo[0], P[i + u]); lo[1] = Math.min(lo[1], P[i + w]); hi[0] = Math.max(hi[0], P[i + u]); hi[1] = Math.max(hi[1], P[i + w]); }
+    const W = Math.ceil((hi[0] - lo[0]) / px) + 1, H = Math.ceil((hi[1] - lo[1]) / px) + 1, Z = new Float32Array(W * H).fill(-Infinity), B = new Uint8Array(W * H);
+    for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], X = [a, b, c].map((i) => (P[i + u] - lo[0]) / px), Y = [a, b, c].map((i) => (P[i + w] - lo[1]) / px);
+      const area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(area) < 1e-9) continue;
+      const kind = area * sgn < 0 ? 1 : 2; // 1 = seen from behind
+      for (let y = Math.max(0, Math.ceil(Math.min(...Y))); y <= Math.min(H - 1, Math.floor(Math.max(...Y))); y++)
+        for (let x = Math.max(0, Math.ceil(Math.min(...X))); x <= Math.min(W - 1, Math.floor(Math.max(...X))); x++) {
+          const l0 = ((X[1] - x) * (Y[2] - y) - (X[2] - x) * (Y[1] - y)) / area, l1 = ((X[2] - x) * (Y[0] - y) - (X[0] - x) * (Y[2] - y)) / area, l2 = 1 - l0 - l1;
+          if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+          const z = sgn * (l0 * P[a + ax] + l1 * P[b + ax] + l2 * P[c + ax]);
+          const o = y * W + x, tie = kind === B[o] ? 0 : kind === 2 ? -0.3 : 0.3; // a face on a face seen from behind wins
+          if (z > Z[o] + tie) { Z[o] = z; B[o] = kind; }
+        }
+    }
+    const done = new Uint8Array(W * H);
+    for (let s = 0; s < W * H; s++) {
+      if (B[s] !== 1 || done[s]) continue;
+      const comp = [s], ring = []; done[s] = 1; let open = false;
+      for (let k = 0; k < comp.length; k++) {
+        const p = comp[k], x = p % W, y = (p - x) / W;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) { open = true; continue; }
+          const e = Y * W + X; if (B[e] === 0) open = true; else if (B[e] === 2) ring.push(Z[e]); else if (!done[e]) { done[e] = 1; comp.push(e); }
+        }
+      }
+      if (open || ring.length < 8) continue; // at the outline, not in a panel
+      const xs = comp.map((p) => p % W), ys = comp.map((p) => Math.floor(p / W));
+      if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * px > maxSlot) continue;
+      ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
+      if (top - d > 6) continue; // not a panel (slats) round it
+      const back = Math.max(...comp.map((p) => Z[p])); if (back > top) continue;
+      const inC = new Set(comp), lid = sgn * Math.min(top, Math.max(d - 0.3, back + 0.3)); // in front of what shows through
+      for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
+        if (!inC.has(p)) continue; const x0 = p % W, y0 = (p - x0) / W; let x1 = x0, y1 = y0;
+        while (inC.has(y0 * W + x1 + 1)) x1++;
+        const row = (y) => { for (let x = x0; x <= x1; x++) if (!inC.has(y * W + x)) return false; return true; };
+        while (row(y1 + 1)) y1++;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) inC.delete(y * W + x);
+        const v = out.length / 3, cs = [[x0 - 0.5, y0 - 0.5], [x1 + 0.5, y0 - 0.5], [x1 + 0.5, y1 + 0.5], [x0 - 0.5, y1 + 0.5]];
+        for (const [cx, cy] of cs) { const q = []; q[ax] = lid; q[u] = lo[0] + cx * px; q[w] = lo[1] + cy * px; out.push(...q); }
+        J.push(...(sgn > 0 ? [v, v + 1, v + 2, v, v + 2, v + 3] : [v, v + 2, v + 1, v, v + 3, v + 2]));
+      }
+    }
+  }
+  return { P: Float32Array.from(out), I: Uint32Array.from(J) };
+}
+
 export function pack(m) {
-  const q = Int16Array.from(m.P, (v) => Math.round(v * 2));
+  const q = Int16Array.from(m.P, (v) => Math.round(v * 4));
   const idx = m.P.length / 3 > 65535 ? Uint32Array.from(m.I) : Uint16Array.from(m.I);
-  return { q: 0.0005, p: Buffer.from(q.buffer).toString('base64'), i: Buffer.from(idx.buffer).toString('base64'), ...(idx instanceof Uint32Array && { i32: true }) };
+  return { q: 0.00025, p: Buffer.from(q.buffer).toString('base64'), i: Buffer.from(idx.buffer).toString('base64'), ...(idx instanceof Uint32Array && { i32: true }) };
 }
 const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= d[k]; return { P, I: m.I }; };
 
@@ -228,10 +215,9 @@ export function body(src, [W, H, D], opt = {}) {
   const mid = (p, k) => (p ? (p.lo + p.hi) / 2 : (b.mn[k] + b.mx[k]) / 2);
   let c = [mid(px, 0), mid(py, 1), mid(pz, 2)];
   if (opt.bottom != null) c[1] = b.mn[1] + opt.bottom + H / 2; // sizes that include the feet: case bottom = feet up
-  let keep = m;
-  let cut = null;
-  if (opt.cutAhead) { // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case
-    // front: that is the lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
+  // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case front: that is the
+  // lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
+  const cutAhead = (m) => {
     const f = c[2] - D / 2, [ax, ay, r] = opt.cutAhead, near = new Map(), lens = new Set();
     for (let t = 0; t < m.I.length; t++) {
       const i = m.I[t] * 3, g = m.G[Math.floor(t / 3)], inside = Math.hypot(m.P[i] - c[0] - ax, m.P[i + 1] - c[1] - ay) < r;
@@ -240,9 +226,16 @@ export function body(src, [W, H, D], opt = {}) {
     }
     const out = [], away = [];
     for (let t = 0; t < m.I.length; t += 3) (lens.has(m.G[t / 3]) && near.get(m.G[t / 3]) ? away : out).push(m.I[t], m.I[t + 1], m.I[t + 2]);
-    keep = { P: m.P, I: Uint32Array.from(out) }; cut = { P: m.P, I: Uint32Array.from(away) };
+    return { keep: { P: m.P, I: Uint32Array.from(out), G: m.G }, cut: { P: m.P, I: Uint32Array.from(away) } };
+  };
+  let keep = m, cut = null;
+  if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
+  // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
+  if (src.cad) {
+    const a = read(src.cad[0]); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
+    if (opt.cutAhead) keep = cutAhead(keep).keep;
   }
-  const s = moved(shell(keep, +(process.env.BODY_CELL ?? 3), opt.tris ?? +(process.env.BODY_TRIS ?? 8000), opt.err ?? +(process.env.BODY_ERR ?? 1.5)), c), bb = bbox(s);
+  const s = moved(direct(keep), c), bb = bbox(s);
   return { c, verts, full: m, cut, found: [px?.size ?? null, py?.size ?? null, pz?.size ?? null],
     bbox: [bb.mn.map(Math.round), bb.mx.map(Math.round)], feet: Math.max(0, Math.round(-H / 2 - bb.mn[1])), mesh: pack(s), tris: s.I.length / 3 };
 }
@@ -265,7 +258,7 @@ export function lens(file, bodyInfo, D, opt = {}) {
   for (const v of vis.I) { const i = v * 3; if (s.P[i + 2] < tip + 4) { fr[0] = Math.min(fr[0], s.P[i]); fr[1] = Math.min(fr[1], s.P[i + 1]); fr[2] = Math.max(fr[2], s.P[i]); fr[3] = Math.max(fr[3], s.P[i + 1]); } }
   const ring = { c: [(fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2], d: Math.max(fr[2] - fr[0], fr[3] - fr[1]) };
   const axis = opt.axis ?? ring.c, origin = [axis[0], axis[1], tip];
-  const m = moved(shell(vis, +(process.env.LENS_CELL ?? 1.5), opt.tris ?? +(process.env.LENS_TRIS ?? 4000), opt.err ?? 0.8, 2, false), origin), bb = bbox(m);
+  const m = moved(direct(vis), origin), bb = bbox(m);
   return { protrusion: Math.round(front - tip), ring: { c: ring.c.map(Math.round), d: Math.round(ring.d) },
     extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m), tris: m.I.length / 3, local: m };
 }
@@ -314,23 +307,3 @@ export function exitFace(local, dir, depth = 4) {
   return mn.map((v, k) => Math.round((v + mx[k]) / 2));
 }
 
-// Simplifying past a non-manifold spot can leave a pinhole (a few edges used by one triangle only): close each such
-// loop with a fan, wound to face the same way as the triangles around it. Returns the extra index triples.
-export function fillHoles(I) {
-  const own = new Map(), key = (a, b) => (a < b ? `${a},${b}` : `${b},${a}`); // edge -> [a, b] as its triangles run it, or null when shared
-  for (let t = 0; t < I.length; t += 3) for (let j = 0; j < 3; j++) { const a = I[t + j], b = I[t + (j + 1) % 3], k = key(a, b); own.set(k, own.has(k) ? null : [a, b]); }
-  const at = new Map(); // vertex -> its open edges (walked without regard to winding: a flipped sliver can break it)
-  for (const [k, e] of own) if (e) for (const v of e) (at.get(v) ?? at.set(v, new Set()).get(v)).add(k);
-  const add = [];
-  for (const [k0, e0] of own) {
-    if (!e0 || !at.get(e0[0])?.has(k0)) continue;
-    const loop = [e0[0], e0[1]]; at.get(e0[0]).delete(k0); at.get(e0[1]).delete(k0);
-    for (let v = e0[1]; v !== e0[0] && loop.length < 1000;) {
-      const k = at.get(v)?.values().next().value; if (k === undefined) break;
-      const [a, b] = own.get(k), w = a === v ? b : a; at.get(a).delete(k); at.get(b).delete(k);
-      if (w !== e0[0]) loop.push(w); v = w;
-    }
-    for (let i = 1; i + 1 < loop.length; i++) add.push(loop[0], loop[i + 1], loop[i]); // reversed against the first edge's triangle
-  }
-  return add;
-}

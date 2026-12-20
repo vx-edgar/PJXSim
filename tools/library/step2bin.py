@@ -1,5 +1,7 @@
 # STEP -> triangle soup grouped by shell/solid. Output: JSON header line + float32 positions (mm) + uint32 indices per group.
-# usage: python step2bin.py in.stp out.bin
+# usage: python step2bin.py in.stp out.bin [vent area mm2]
+# With a vent area: holes in a face smaller than that (vent slots, grilles, screw holes) are filled flush with the face.
+# The hole walls left behind are hidden inside; build-panasonic-geometry.mjs leaves out what can't be seen.
 import sys, json, struct, time
 from OCP.STEPControl import STEPControl_Reader
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
@@ -11,10 +13,21 @@ from OCP.TopoDS import TopoDS
 from OCP.IFSelect import IFSelect_RetDone
 
 t = time.time()
-r = STEPControl_Reader()
-assert r.ReadFile(sys.argv[1]) == IFSelect_RetDone
-r.TransferRoots()
-shape = r.OneShape()
+if sys.argv[1].endswith('.brep'):  # a cached read (BRepTools.Write_s of a STEP's shape): much quicker to load
+    from OCP.BRepTools import BRepTools
+    from OCP.BRep import BRep_Builder
+    from OCP.TopoDS import TopoDS_Shape
+    shape = TopoDS_Shape(); BRepTools.Read_s(shape, sys.argv[1], BRep_Builder())
+else:
+    r = STEPControl_Reader()
+    assert r.ReadFile(sys.argv[1]) == IFSelect_RetDone
+    r.TransferRoots()
+    shape = r.OneShape()
+if len(sys.argv) > 3:  # fill vent holes smaller than this many mm2 flush with their face
+    from OCP.ShapeUpgrade import ShapeUpgrade_RemoveInternalWires
+    ru = ShapeUpgrade_RemoveInternalWires(shape); ru.MinArea = float(sys.argv[3]); ru.RemoveFaceMode = False; ru.Perform()
+    shape = ru.GetResult()
+    print('vent holes filled', ru.RemovedWires().Size(), file=sys.stderr)
 BRepMesh_IncrementalMesh(shape, 0.6, False, 0.4, True)
 t1 = time.time()
 
