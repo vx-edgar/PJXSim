@@ -67,7 +67,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 
 **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens axis) turn the projector, in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot. You can also right-click a spot and pick **Aim point…** in the action ring.
 
-The **+** on the surface marks the image centre. Under **Image centre**, **Distance to +** shows the distance from the lens; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
+The **+** on the surface marks the image centre. Under **Image centre**, **Distance to +** shows the distance from the front of the lens (the mirror surface on a mirror lens), as the makers' sheets measure throw distance L. The beam itself starts at the lens nodal point, a little behind the front, which is why the image size follows the nodal point; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
 
 ## Anchor point
 

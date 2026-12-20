@@ -1,5 +1,9 @@
 # What's new
 
+## 20 December 2026
+
+- **Throw distance from the lens front:** Distance to +, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
+
 ## 19 December 2026
 
 - **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See Analysis modes › Blend.

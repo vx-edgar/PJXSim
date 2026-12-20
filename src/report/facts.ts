@@ -1,5 +1,6 @@
 // Per-projector numbers for the report and CSV, measured at the image centre on whatever surface it hits.
 // probe: the scene ray cast (viewport.probe), passed in so this stays pure and testable.
+import { tipOffset } from '../model/hardware';
 import type { Projector, Vec3 } from '../model/types';
 import type { Probe } from '../scene/sync';
 import { rayDirection, imageSizeAt } from '../model/frustum';
@@ -23,5 +24,5 @@ export function projectorFacts(real: Projector, probe: Probe, efficiency: number
   if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, lux: null };
   const depth = dot(sub(hit.point as Vec3, p.position), basis(p).forward);
   const img = imageSizeAt(p, depth);
-  return { distance: hit.distance + k * length(dir), imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
+  return { distance: hit.distance + k * length(dir) - tipOffset(real), imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
 }

@@ -79,6 +79,10 @@ export const caseOffset = (h: Hardware): Vec3 => toBeam(bodyToBeam(h.body, h.fit
 
 export const NO_FIT: LensFit = { protrusion: 0, nodal: 0 };
 
+// Throw distances are shown from the lens front (mirror surface on mirror lenses), as the makers' sheets measure L;
+// the beam itself starts at the nodal point, this far behind it.
+export const tipOffset = (p: { hardware?: Hardware }) => p.hardware?.fit?.nodal ?? 0;
+
 // Overall length of a lens from its rear block to its front.
 export const lensLength = (l: LensShape) => (l.block?.[2] ?? 0) + l.barrel.reduce((s, [, len]) => s + len, 0);
 

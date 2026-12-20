@@ -1,5 +1,6 @@
 // Helper objects drawn in the view: projector bodies with beam outlines, seats, measurement lines.
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
+import { tipOffset } from '../model/hardware';
 import * as THREE from 'three';
 import type { Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
 import { beamOnPlate, onPlate } from '../model/fold';
@@ -129,7 +130,7 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const dist = hit ? fmtLen(hit.distance) : '';
+  const dist = hit ? fmtLen(hit.distance - tipOffset(p)) : ''; // from the lens front, as the sheets
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
   const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}` : '';

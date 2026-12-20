@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { cutRect, beamStart, caseOffset, beamDirection, bodyToBeam, toBeam, lensLength } from '../src/model/hardware';
+import { cutRect, beamStart, caseOffset, beamDirection, bodyToBeam, toBeam, lensLength, tipOffset } from '../src/model/hardware';
 import { near } from './helpers';
 import type { BodyShape } from '../src/model/types';
 
@@ -56,4 +56,9 @@ test('picking a model with a body copies the hardware and puts the case behind t
   const plain = { ...m, id: 'y', body: undefined };
   const q = changeModel(p, plain, 'l').projector;
   expect(q.hardware).toBeUndefined(); expect(q.body).toBeUndefined();
+});
+
+test('throw distance is from the lens front: the nodal point sits fit.nodal behind it; none without a real lens', () => {
+    expect(tipOffset({ hardware: { body: { width: 1, height: 1, depth: 1, mountX: 0, mountY: 0.5 }, fit: { protrusion: 0.1, nodal: 0.058 } } })).toBe(0.058);
+    expect(tipOffset({})).toBe(0);
 });
