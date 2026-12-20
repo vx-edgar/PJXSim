@@ -9,7 +9,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 ![The Technical report window](img/09-report.jpg)
 
 - **Views**: tick the saved views to lay out. With no saved views the report uses a standard set: 3D, plan and elevation. Save your own with **Saved views** above the 3D view (see *Moving around the view*).
-- **Photometric pages**: brightness and pixel size, each with a stepped colour scale.
+- **Photometric pages**: brightness and pixel size, each with a stepped colour scale. The brightness page also has the **histogram** (share of the lit surface at each value), as in the legend.
 - **Surface table**: size, area, and lit share per surface.
 - **Projector schedule**: every projector with its model, lens, position, aim, zoom, shift and lumens.
 - **Projectors and lenses list**: how many of each projector and lens, for hire.
@@ -22,7 +22,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 
 ![The Presentation report window](img/09-presentation.jpg)
 
-- **Pages**: tick a page to include it, and use the arrows to change the order. The pages are: Cover, Project overview, Projection system overview, Projector and lens, Projector positioning (plan), Mounting and projection angles, Projection coverage, Projected illuminance, Brightness and uniformity, Pixel density, Views (standard and saved), Audience perspective, Technical summary, Conclusion and Thank you.
+- **Pages**: tick a page to include it, and use the arrows to change the order. The pages are: Cover, Project overview, Projection system overview, Projector and lens, Projector positioning (plan), Mounting and projection angles, Projection coverage, Projected illuminance (with the histogram), Brightness and uniformity, Pixel density, Views (standard and saved), Audience perspective, Technical summary, Conclusion and Thank you.
 - **Text**: study type, title, location, client, prepared by, revision, date, overview, objectives, scope, assessment, outstanding requirements and disclaimer. Leave a field blank to have it written from the project (for example the title, date, overview and assessment).
 - **Save as my default**: new projects start with these pages and your house text (study type, prepared by, objectives, scope, requirements and disclaimer). The job's own title, client and findings are not kept.
 - The cover uses the logo set on a projector's test pattern (**Show logo**). Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").

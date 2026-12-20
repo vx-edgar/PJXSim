@@ -78,7 +78,7 @@ describe('fitRange (Auto legend range)', () => {
   it('is null with nothing lit', () => { expect(fitRange([])).toBeNull(); });
 });
 
-import { histogramCurve } from '../src/ui/Legend';
+import { histogramCurve } from '../src/analysis/histogram';
 test('histogram curve: peaks where most area sits, scaled to 1', () => {
   const h = histogramCurve([{ v: 25, area: 3 }, { v: 75, area: 1 }], 0, 100);
   expect(h.length).toBe(60);

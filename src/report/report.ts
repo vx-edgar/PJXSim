@@ -10,6 +10,7 @@ import { resolveScene } from '../model/scene';
 import { aspect } from '../model/projector';
 import { toUp } from '../core/axes';
 import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
+import { histogramSvg } from '../analysis/histogram';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
 import { presentationHtml } from './presentation';
@@ -56,7 +57,8 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
     const c = bandCss(i, steps);
     return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
   }).join('');
-  return `<table class="scale"><caption>${pix ? 'Pixel size' : 'Brightness'} · ${unit}${pix ? '' : ' · estimate'}</caption>${rows}</table>
+  const hist = !pix && stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, '#333')}</div><div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)} ${unit}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>` : '';
+  return `${hist}<table class="scale"><caption>${pix ? 'Pixel size' : 'Brightness'} · ${unit}${pix ? '' : ' · estimate'}</caption>${rows}</table>
 <p class="note">Bars: share of the lit surface in each step.${pix ? (s.pixelUnit === 'mm' ? ' Smaller is sharper.' : ' Higher is sharper.') : ''}</p>`;
 }
 
@@ -175,6 +177,7 @@ table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margi
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
 figure { margin: 0; } figcaption { margin-top: 1mm; }
 .pgrid { display: grid; grid-template-columns: 170mm 1fr; gap: 6mm; } .pgrid img { height: 110mm; }
+.hist { height: 22mm; border-bottom: 1px solid #999; } .hist-ticks { display: flex; justify-content: space-between; font-size: 7.5pt; color: #5a5a5a; }
 table.scale caption { text-align: left; font-weight: 600; font-size: 10pt; margin-bottom: 1.5mm; } table.scale td { border: 0; padding: .5mm 1.4mm; font-size: 9.5pt; }
 i.sq { display: block; width: 5mm; height: 4mm; border-radius: .8mm; } td.barc { width: 40%; } span.bar { display: block; height: 2.6mm; border-radius: 1.3mm; min-width: .4mm; }
 footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding-top: 1.5mm; margin-top: 2mm; }

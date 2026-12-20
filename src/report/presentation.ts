@@ -7,6 +7,7 @@ import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { bandCss } from '../analysis/shader';
+import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
 import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges } from './report';
 import { rangeFor } from '../core/view-prefs';
@@ -112,7 +113,7 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
       const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)} ${bu}</span></div>`).join('');
       const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(mid, lo, hi) * 100).toFixed(1)}%"><b>${range(c)} ${bu}</b> at image centres</div>` : '';
       add(id, `<div class="two wide">${img(shot(persp, 'brightness'), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
-<div class="scale">${bands}${mark}</div><p class="muted small">${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
+<div class="scale">${bands}${mark}</div><p class="muted small">${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: bv(x.lux), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}</span><span>${fmt(hi)} ${bu}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
     } else if (id === 'uniformity') {
       const bl = all ? [`Average ${bv(all.lux.avg).toFixed(0)} ${bu}, from ${bv(all.lux.min).toFixed(0)} to ${bv(all.lux.max).toFixed(0)} ${bu} across the lit surfaces.`,
         `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
@@ -209,7 +210,8 @@ table.grid { border: .4pt solid var(--line); } table.grid th { font-size: 7pt; l
 .pkey { position: absolute; left: 4mm; top: 3mm; display: flex; gap: 5mm; font-size: 7.5pt; color: #cfcfd4; }
 .lkey { position: absolute; right: 4mm; top: 3mm; display: flex; flex-direction: column; gap: 1mm; font-size: 8pt; } .lkey i { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; margin-right: 2mm; vertical-align: -.3mm; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
-.scale { position: relative; width: 22mm; margin: 3mm 0 3mm 22mm; height: 86mm; display: flex; flex-direction: column; }
+.hist { height: 14mm; margin-top: 2mm; border-bottom: 1px solid rgba(255,255,255,.3); } .hist-ticks { display: flex; justify-content: space-between; font-size: 7pt; opacity: .7; }
+.scale { position: relative; width: 22mm; margin: 3mm 0 3mm 22mm; height: 72mm; display: flex; flex-direction: column; }
 .band { flex: 1; position: relative; } .band span { position: absolute; right: 25mm; bottom: -1.6mm; font-size: 8pt; white-space: nowrap; color: #d6d6da; }
 .mark { position: absolute; left: -2mm; width: 50mm; border-top: 1.2pt solid #fff; font-size: 8.5pt; padding-left: 26mm; transform: translateY(-.6pt); white-space: nowrap; } .mark b { color: #fff; }
 .bars { display: flex; flex-direction: column; gap: 6mm; } .hb { display: flex; align-items: center; gap: 3mm; } .hl { width: 30%; text-align: right; font-size: 9.5pt; } .hbar { height: 11mm; border-radius: .5mm; }
