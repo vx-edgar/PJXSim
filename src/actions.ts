@@ -99,7 +99,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     if (!ids.size) return toast('Select something to delete');
     if (withGroupContents) {
       const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
-      const inside = new Set(p.nodes.filter((n) => ids.has(n.id) && n.type === 'group').map((n) => n.id));
+      const inside = new Set(p.nodes.filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's or anchor's contents go too (a preset room is an anchor)
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {

@@ -2,6 +2,7 @@
 
 ## 20 December 2026
 
+- **Deleting a ready-made set or an anchor deletes what is inside it**, like a group (a preset room's walls and floor go with it). Ungroup keeps the items.
 - **Square truss**: a hung rectangle with a corner block on each corner. Type the outside **Width** and **Depth**; they snap to the nearest size you can build, corner blocks included.
 - **Structures report**: the report has a Structures page (pull list of every truss and scaffold piece, and per structure), and **Structures CSV** saves the same list.
 - **Structures** in the Library's Surfaces tab: Truss line, Corner block (right-angle corner, T or cross), Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.

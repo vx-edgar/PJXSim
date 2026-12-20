@@ -81,6 +81,15 @@ test('group: a click in the view picks the group and moving it carries the membe
   expect(await ids()).toEqual([0, true, true]);
 });
 
+test('deleting a preset room (an anchor) deletes its walls and floor', async ({ page }) => {
+  await freshPreset(page);
+  const before = (await P(page)).surfaces.length;
+  await page.evaluate(() => { const a = (window as any).__pjx.app.actions; a.addPresetSurfaces('room'); a.deleteSelection(); });
+  const q = await P(page);
+  expect(q.surfaces.length).toBe(before);
+  expect(q.nodes.length).toBe(0);
+});
+
 test('circular array stays live, then bakes into a group', async ({ page }) => {
   await freshPreset(page);
   const base = (await lit(page)).length;
