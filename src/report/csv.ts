@@ -4,6 +4,7 @@ import type { ProjectorFacts } from './facts';
 import { toDeg } from '../core/vec';
 import { toUp } from '../core/axes';
 import { resolveScene } from '../model/scene';
+import { structureReport } from '../model/structures';
 
 const cell = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const row = (vals: (string | number)[]) => vals.map(cell).join(',');
@@ -29,4 +30,11 @@ export function equipmentCsv(project: Project, layerId: string, facts?: (p: Proj
   for (const p of list) { const k = `${p.brand}|${p.model}|${p.lensName}`; const e = qty.get(k) ?? { b: p.brand, m: p.model, l: p.lensName, n: 0 }; e.n++; qty.set(k, e); }
   lines.push('', row(['brand', 'model', 'lens', 'quantity']), ...[...qty.values()].map((e) => row([e.b, e.m, e.l, e.n])));
   return lines.join('\n') + '\n';
+}
+
+// Structures as CSV: totals (pull list), then the pieces of each structure. Visible ones in the layer, effector copies included.
+export function structuresCsv(project: Project, layerId: string): string {
+  const st = structureReport(resolveScene({ ...project, activeLayerId: layerId }).surfaces.filter((s) => s.visible));
+  return [row(['piece', 'quantity']), ...st.totals.map((x) => row([x.name, x.count])), '',
+    row(['structure', 'piece', 'quantity']), ...st.rows.flatMap((r) => r.pieces.map((x) => row([r.name, x.name, x.count])))].join('\n') + '\n';
 }

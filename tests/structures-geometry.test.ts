@@ -45,3 +45,12 @@ test('big structures stay light', () => {
     expect(tris(g), s.kind).toBeLessThan(200_000);
   }
 });
+
+test('square truss and Layher wall build inside their outside size', () => {
+  const sq = buildStructure(createSurface('truss-square', { params: { width: 6.08, depth: 3.08 } }));
+  sq.computeBoundingBox();
+  expect(sq.boundingBox!.max.x - sq.boundingBox!.min.x).toBeCloseTo(6.08, 1);
+  const w = buildStructure(createSurface('scaffold-tower', { params: { width: 2.07, depth: 1.09, height: 3, deck: 0.32, bays: 3 } }));
+  w.computeBoundingBox();
+  expect(w.boundingBox!.max.x - w.boundingBox!.min.x).toBeGreaterThan(6.2);
+});

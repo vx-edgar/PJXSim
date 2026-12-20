@@ -2,7 +2,7 @@
 // written straight into arrays (no object per tube). Local frame, Y up, standing on y = 0 unless it hangs.
 import * as THREE from 'three';
 import type { Surface } from '../model/types';
-import { TRUSS, PLATE_THICK, LAYHER, ledgerLevels, CORNER_ARMS } from '../model/structures';
+import { TRUSS, PLATE_THICK, LAYHER, ledgerLevels, CORNER_ARMS, wallBays } from '../model/structures';
 
 type V = THREE.Vector3;
 const v3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -75,6 +75,12 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
       for (const k of CORNER_ARMS) if (p[k] > 0) { const d = dir[k]; b.straightTruss(v3(0, H, 0).addScaledVector(d, H), v3(0, H, 0).addScaledVector(d, H + p[k]), Y); }
       break;
     }
+    case 'truss-square': { // 4 corner blocks, straight truss between them
+      const x = p.width / 2 - H, z = p.depth / 2 - H, c = [v3(-x, H, -z), v3(x, H, -z), v3(x, H, z), v3(-x, H, z)];
+      for (const k of c) b.block(k);
+      for (let i = 0; i < 4; i++) { const a = c[i], e = c[(i + 1) % 4], d = e.clone().sub(a).normalize(); b.straightTruss(a.clone().addScaledVector(d, H), e.clone().addScaledVector(d, -H), Y); }
+      break;
+    }
     case 'truss-circle': {
       const R = p.diameter / 2 - H, n = 64; // 8 steps per 45°, whatever the split (parts only change the piece list)
       const P: V[] = [], W: V[] = [];
@@ -90,16 +96,21 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
       break;
     }
     case 'scaffold-tower': {
-      const w = p.width / 2, d = p.depth / 2, j = LAYHER.jack, h = p.height, r = LAYHER.tube / 2, levels = s.levels ?? [];
-      const corners = [v3(-w, 0, -d), v3(w, 0, -d), v3(w, 0, d), v3(-w, 0, d)];
-      for (const c of corners) { b.box(v3(c.x, 0.003, c.z), 0.15, 0.006, 0.15); b.tube(v3(c.x, 0, c.z), v3(c.x, j, c.z), 0.019); b.tube(v3(c.x, j, c.z), v3(c.x, j + h, c.z), r); }
-      for (const l of ledgerLevels(h, levels)) for (let i = 0; i < 4; i++) { const a = corners[i], e = corners[(i + 1) % 4]; b.tube(v3(a.x, j + l, a.z), v3(e.x, j + l, e.z), r); }
-      for (let y0 = 0.5, k = 0; y0 < h - 1e-9; y0 += 2, k++) {
-        const y1 = Math.min(y0 + 2, h);
-        for (let i = 0; i < 4; i++) { const a = corners[i], e = corners[(i + 1) % 4], up = (i + k) % 2 === 0; b.tube(v3(a.x, j + (up ? y0 : y1), a.z), v3(e.x, j + (up ? y1 : y0), e.z), r); }
+      // a wall of `bays` bays along X (1 = a tower); uprights on two lines, front (z = d) and back (z = -d)
+      const bays = wallBays(p), W = p.width, x0 = -(bays * W) / 2, d = p.depth / 2, j = LAYHER.jack, h = p.height, r = LAYHER.tube / 2, levels = s.levels ?? [];
+      const xs = Array.from({ length: bays + 1 }, (_, i) => x0 + i * W);
+      for (const x of xs) for (const z of [-d, d]) { b.box(v3(x, 0.003, z), 0.15, 0.006, 0.15); b.tube(v3(x, 0, z), v3(x, j, z), 0.019); b.tube(v3(x, j, z), v3(x, j + h, z), r); }
+      for (const l of ledgerLevels(h, levels)) {
+        for (let i = 0; i < bays; i++) for (const z of [-d, d]) b.tube(v3(xs[i], j + l, z), v3(xs[i + 1], j + l, z), r);
+        for (const x of xs) b.tube(v3(x, j + l, -d), v3(x, j + l, d), r);
+      }
+      for (let y0 = 0.5, k = 0; y0 < h - 1e-9; y0 += 2, k++) { // one diagonal per face per 2 m lift, zig-zag
+        const y1 = Math.min(y0 + 2, h), brace = (a: V, e: V, up: boolean) => b.tube(v3(a.x, j + (up ? y0 : y1), a.z), v3(e.x, j + (up ? y1 : y0), e.z), r);
+        for (let i = 0; i < bays; i++) { brace(v3(xs[i], 0, -d), v3(xs[i + 1], 0, -d), (i + k) % 2 === 0); brace(v3(xs[i + 1], 0, d), v3(xs[i], 0, d), (i + k) % 2 === 0); }
+        brace(v3(xs[bays], 0, -d), v3(xs[bays], 0, d), (bays + k) % 2 === 0); brace(v3(xs[0], 0, d), v3(xs[0], 0, -d), (bays + 1 + k) % 2 === 0);
       }
       const n = Math.floor(p.depth / p.deck + 1e-9), t = 0.04;
-      for (const l of levels) for (let i = 0; i < n; i++) b.box(v3(0, j + l - t / 2, -d + p.deck * (i + 0.5) + (p.depth - n * p.deck) / 2), p.width, t, p.deck * 0.98);
+      for (const l of levels) for (let i = 0; i < bays; i++) for (let k = 0; k < n; k++) b.box(v3(x0 + W * (i + 0.5), j + l - t / 2, -d + p.deck * (k + 0.5) + (p.depth - n * p.deck) / 2), W, t, p.deck * 0.98);
       break;
     }
   }
