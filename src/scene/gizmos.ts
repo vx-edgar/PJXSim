@@ -47,7 +47,9 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, throwDistance
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
-  lines.material.color.set(selected ? (atLimit ? '#ff9f43' : '#ffffff') : p.color); // orange: a library lens at its zoom limit
+  // grey whatever the projector colour (Edgar): faint, more prominent when selected; orange: a library lens at its zoom limit
+  lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#d6d6d6' : '#8a8a8a');
+  lines.material.opacity = selected ? 0.95 : 0.35;
   const c = cornersAt(f, throwDistance), pts: number[] = [];
   const pl = f.fold, on = pl ? beamOnPlate(p, pl) : null;
   const at = (h: { s: number; t: number } | null) => (h ? add(pl!.c, add(scale(pl!.u, h.s), scale(pl!.v, h.t))) : pl!.c);
