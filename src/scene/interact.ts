@@ -39,7 +39,7 @@ export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axi
 const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:measureSnap') ?? ''); } catch { return null; } })();
 export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
-export const measureSnapKind = signal<'lens' | 'body' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
+export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
 const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
@@ -373,7 +373,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, depthTest: false, color: 0xffffff }));
   const band = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.1, gapSize: 0.06, depthTest: false }));
   for (const o of [marker, band]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; vp.scene.add(o); }
-  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
+  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
 
   const screenOf = (w: Vec3): [number, number] => {
     const r = dom.getBoundingClientRect(), s = new THREE.Vector3(...w).project(vp.camera);
@@ -429,6 +429,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, ({ x: 0, y: 1, z: 2 } as const)[o.axis]), kind: 'axis' };
     }
     const pj = projectorPoint(cursor); if (pj) return pj;
+    // the + where each image centre lands (Edgar)
+    const plus = nearestVertex(actions.activeProjectors().map((x) => vp.sync.centreOf(x.id)?.point).filter((w): w is Vec3 => !!w).map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12);
+    if (plus) return { p: plus, kind: 'centre' };
     const h = surfaceHit(e);
     const mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
     if (h && pos && h.hit.face) {
