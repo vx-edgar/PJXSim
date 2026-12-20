@@ -110,7 +110,7 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
         <label class="f"><span>Child of</span>
           <select class="field" value={parentId ?? ''} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
             <option value="">None</option>
-            {[...p.nodes, ...p.effectors].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+            {[...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
           </select></label>
       </div>
       {ids.length === 1 && p.effectors.some((x) => x.id === ids[0]) &&
@@ -165,6 +165,7 @@ function EffectorFields({ e }: { e: Effector }) {
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
       {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect === 'line' && <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />}
       {e.effect === 'circle' && <>
         <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
         <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
@@ -185,7 +186,6 @@ function EffectorFields({ e }: { e: Effector }) {
       <Group title="Rotation">
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
-      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />
     </>}
     {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
     {e.effect !== 'line' && <Group title="Rotation">
@@ -534,6 +534,10 @@ function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; on
 }
 
 // A typed value that only keeps a standard: on Enter / leaving the field it snaps, and a toast says what it became.
+// Move or turn a surface; anything hanging from it (projectors on a truss) comes along.
+const moveSurface = (id: string, position?: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => {
+  const x = findPosed(d, id)!; moveNode(d, id, rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Surface).rotation = rotation; }) : position!, rotation);
+});
 const cm2 = (v: number) => Math.round(v * 100) / 100;
 function StdText({ label, value, onText }: { label: string; value: string; onText: (t: string) => void }) {
   const ref = useRef<HTMLInputElement>(null), latest = useRef(value);
@@ -567,7 +571,7 @@ function StructureFields({ s }: { s: Surface }) {
     <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
   </>;
   const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle' || s.kind === 'truss-corner' || s.kind === 'truss-square') &&
-    <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => set('Hang height', (x) => { x.position[1] = Math.max(0, v); })} />;
+    <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => moveSurface(s.id, [s.position[0], Math.max(0, v), s.position[2]])} />;
   return <Group title="Structure">
     {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
     {s.kind === 'truss-corner' && <>
@@ -690,13 +694,13 @@ function SurfaceFields({ s }: { s: Surface }) {
           set('Surface test pattern', (x) => { if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; });
         }}>{SURFACE_PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
     </Group></>}
-    <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
+    <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
     <Group title="Rotation">
-      <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />
+      <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
     <div class="actions">
-      <button class="btn" onClick={() => { const b = box(); if (b) set('Put on floor', (x) => { x.position[1] -= b.min.y; }); }}>Put on floor</button>
-      <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); set('Centre', (x) => { x.position[0] -= c.x; x.position[2] -= c.z; }); } }}>Centre</button>
+      <button class="btn" onClick={() => { const b = box(); if (b) moveSurface(s.id, [s.position[0], s.position[1] - b.min.y, s.position[2]]); }}>Put on floor</button>
+      <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
       <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
     </div>
     <PivotFields id={s.id} pivot={s.pivot} />

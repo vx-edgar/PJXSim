@@ -2,6 +2,7 @@
 // Pure data in, data out: rendering, stats and the report all read resolveScene(), so they always agree.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimCentreAt } from './frustum';
+import { isStructure } from './structures';
 import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
 export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance | Measurement;
@@ -37,7 +38,8 @@ export function setPose(x: Posed, m: Matrix4) {
 // ---- hierarchy ----
 const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.measurements];
 // Folders: anchors, groups and effectors can hold other items.
-export const folderOf = (p: Project, id?: string) => (id ? p.nodes.find((n) => n.id === id) ?? p.effectors.find((e) => e.id === id) : undefined);
+// Folders: anchors, groups, effectors, and truss / scaffold structures (projectors and other structures hang from them).
+export const folderOf = (p: Project, id?: string) => (id ? p.nodes.find((n) => n.id === id) ?? p.effectors.find((e) => e.id === id) ?? p.surfaces.find((s) => s.id === id && isStructure(s.kind)) : undefined);
 export const children = (p: Project, id: string): Posed[] => posedLists(p).flatMap((l) => l.filter((x) => x.parentId === id));
 // A folder's (or the top level's) items in list order: an explicit order first, then by kind as they were added.
 export function sortedChildren(p: Project, parentId: string | undefined): Posed[] {
@@ -57,7 +59,7 @@ export function descendants(p: Project, id: string): Posed[] {
 // The ids plus everything inside them (group, effector, anchor contents): what a selection covers.
 export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, ...ids.flatMap((id) => descendants(p, id).map((d) => d.id))])];
 export const ancestors = (p: Project, x: { parentId?: string }) => {
-  const out: (SceneNode | Effector)[] = [];
+  const out: (SceneNode | Effector | Surface)[] = [];
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }
   return out;
 };

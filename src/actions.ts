@@ -17,6 +17,7 @@ import { newId } from './core/ids';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
+import { isStructure } from './model/structures';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
@@ -105,12 +106,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+      // removed nodes and structures hand their members to their own parent; effectors lose deleted sources
+      for (const n of [...d.nodes, ...d.effectors, ...d.surfaces.filter((s) => isStructure(s.kind))].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
       d.seats = d.seats.filter((x) => !ids.has(x.id));
       d.measurements = d.measurements.filter((x) => !ids.has(x.id));
-      // removed nodes hand their members to their own parent; effectors lose deleted sources
-      for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
       // a deleted master takes its instances with it (undo brings both back)
       const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));

@@ -146,3 +146,23 @@ test('structures report: a Structures page with totals and per structure', async
   await sec.scrollIntoViewIfNeeded();
   await sec.screenshot({ path: 'test-results/structures/report.jpg', quality: 85 });
 });
+
+test('projectors and structures hang from a structure and move with it', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const a = (window as any).__pjx.app.actions; a.addSurface('truss-line'); a.addSurface('truss-corner'); });
+  const q = await P(page), line = q.surfaces.find((s: any) => s.kind === 'truss-line'), corner = q.surfaces.find((s: any) => s.kind === 'truss-corner'), pj = q.projectors[0];
+  await page.evaluate(([l, c, p]) => { const a = (window as any).__pjx.app.actions; a.setParent([p, c], l); a.select([p]); }, [line.id, corner.id, pj.id]);
+  // the Child of list offers structures
+  await expect(page.locator('.inspector label.f', { hasText: 'Child of' }).locator('select')).toHaveValue(line.id);
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), line.id);
+  await field(page, 'Hang height').fill('7'); await field(page, 'Hang height').press('Enter');
+  const r = await P(page);
+  expect(r.projectors.find((x: any) => x.id === pj.id).position[1]).toBeCloseTo(pj.position[1] + 2, 5);
+  expect(r.surfaces.find((x: any) => x.id === corner.id).position[1]).toBeCloseTo(7, 5);
+  await expect(page.locator('.outliner [role=treeitem]', { hasText: line.name })).toHaveAttribute('aria-expanded', 'true');
+  // deleting the truss keeps what hung from it
+  await page.evaluate(() => (window as any).__pjx.app.actions.deleteSelection());
+  const after = await P(page);
+  expect(after.projectors.some((x: any) => x.id === pj.id && !x.parentId)).toBe(true);
+  expect(after.surfaces.some((x: any) => x.id === corner.id)).toBe(true);
+});

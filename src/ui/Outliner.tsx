@@ -10,10 +10,11 @@ import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, I
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { isStructure } from '../model/structures';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
-const isFolder = (x: Posed) => isNode(x) || isEffector(x);
+const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
@@ -136,7 +137,7 @@ function SceneList() {
   };
   const toggleOpen = (id: string) => setClosed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const folders = [...p.nodes, ...p.effectors];
+  const folders = [...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))];
   return (
     <>
       <h3 class="sr-only">Scene <span class="count">{rows.length}</span></h3>

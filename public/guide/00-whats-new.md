@@ -13,6 +13,7 @@
 - **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
 - **Throw distance from the lens front:** the throw distance, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
 - **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
+- **Hang projectors from structures**: a projector or another structure can be a child of a truss or scaffold (Child of, or drag onto it in the scene list) and moves with it.
 - **Deleting a ready-made set or an anchor deletes what is inside it**, like a group (a preset room's walls and floor go with it). Ungroup keeps the items.
 - **Square truss**: a hung rectangle with a corner block on each corner. Type the outside **Width** and **Depth**; they snap to the nearest size you can build, corner blocks included.
 - **Structures report**: the report has a Structures page (pull list of every truss and scaffold piece, and per structure), and **Structures CSV** saves the same list.
