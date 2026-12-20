@@ -196,7 +196,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'legend.ambientLux': { name: 'Ambient lux', tip: 'Your own ambient light level, in lux', desc: 'Type the ambient light on the surfaces in lux, for example a light meter reading from the site. 0 = a dark room.' },
   'Ambient presets': { tip: 'Typical ambient light for a kind of venue' },
   'stats.contrast': { name: 'Contrast', tip: 'Image against the ambient light', desc: '(projector lux + ambient lux) ÷ ambient lux, on the lit part of the surfaces. As a rough guide, 5:1 reads, 10:1 or more looks rich; below 3:1 the image looks washed out. A planning estimate.' },
-  'projector.findModel': { name: 'Find model', tip: 'Search the projector models', desc: 'Type part of a brand, model name or lumens (for example MZ882, RQ50 or 10000) to shorten the Model list below. The model in use always stays in the list.' },
+  'projector.findModel': { name: 'Model', tip: 'Projector model: type to search', desc: 'Click and type any part of a brand, model name or lumens (for example CMZ, MZ882 or 10000): the list below narrows as you type. Click a model, or use the arrow keys and Enter, to pick it. Esc keeps the model in use.' },
   'projector.pattern': { name: 'Test pattern', tip: 'What the projector shows', desc: 'None, Grid, Checkerboard, Colour bars, Full white, the animated Scan grid and Radar, your own Image or Video, or Surface content (each lit surface\'s own content). Patterns show in Coverage mode, so choosing one switches to it.' },
   None: { tip: 'No test pattern' }, 'Test pattern › Grid': { name: 'Grid', tip: 'Grid lines with optional circle and cross' },
   Checkerboard: { tip: 'Checkerboard pattern' }, 'Colour bars': { tip: 'Colour bars' }, 'Full white': { tip: 'Full white image' },

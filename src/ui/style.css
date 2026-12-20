@@ -455,3 +455,10 @@ body.home-window { overflow: hidden; }
 .clearance-panel li button.link { background: none; border: 0; color: inherit; text-align: left; padding: 3px 0; cursor: pointer; font: inherit; }
 .clearance-panel li button.link:hover { text-decoration: underline; }
 .toolbar button .badge { margin-left: 5px; padding: 0 5px; border-radius: 8px; background: #ff3030; color: #fff; font-size: 11px; }
+
+/* Model search box with its live list */
+.combo { position: relative; }
+.combo-list { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 2px); max-height: 260px; overflow: auto; margin: 0; padding: 4px 0; list-style: none; background: #1e1e1e; border: 1px solid #3a3a3a; border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+.combo-list li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 10px; cursor: pointer; }
+.combo-list li.hi { background: rgba(255,255,255,.08); }
+.combo-list li.cur { color: #ff4040; }

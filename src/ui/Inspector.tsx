@@ -12,6 +12,7 @@ import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group } from './fields';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
+import type { ProjectorModel } from '../library/types';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
@@ -337,7 +338,6 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
-  const [modelQ, setModelQ] = useState(''); // filters the Model list
   const set = (label: string, patch: Partial<Projector>, merge?: string) => {
     const { projector, clamped } = clampToLens({ ...p, ...patch });
     setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
@@ -352,19 +352,11 @@ function ProjectorFields({ p }: { p: Projector }) {
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
-      <label class="f"><span>Find model</span>
-        <input class="field" type="search" placeholder="Search models, e.g. MZ882 or 10000 lm" data-help="projector.findModel" value={modelQ} onInput={(e) => setModelQ(e.currentTarget.value)} /></label>
-      <label class="f"><span>Model</span>
-        <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
-          const m = findModel(e.currentTarget.value);
-          if (!m) return;
-          const { projector, clamped } = changeModel(p, m, m.lenses[0].id);
-          setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
-          edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
-        }}>
-          {!model && <option value="">{p.brand} {p.model}</option>}
-          {allModels().filter((m) => m.id === p.ref.modelId || modelMatch(m, modelQ)).map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
-        </select></label>
+      <ModelPicker value={model ? `${model.brand} ${model.model}` : `${p.brand} ${p.model}`} currentId={p.ref.modelId ?? undefined} onPick={(m) => {
+        const { projector, clamped } = changeModel(p, m, m.lenses[0].id);
+        setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
+        edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
+      }} />
       <label class="f"><span>Lens</span>
         <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
           if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
@@ -659,6 +651,30 @@ const modelMatch = (m: { brand: string; model: string; lumens?: number }, q: str
   const hay = `${m.brand} ${m.model} ${m.lumens ?? ''} lm`.toLowerCase().replace(/[-\s]/g, '');
   return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w.replace(/-/g, '')));
 };
+
+// Model: one box. Typing filters a list under it at once (any part of the name, e.g. "cmz"); click or Enter picks.
+function ModelPicker({ value, currentId, onPick }: { value: string; currentId?: string; onPick: (m: ProjectorModel) => void }) {
+  const [q, setQ] = useState<string | null>(null), [hi, setHi] = useState(0); // q null = closed, showing the model in use
+  const list = q === null ? [] : allModels().filter((m) => modelMatch(m, q)).slice(0, 200);
+  const pick = (m?: ProjectorModel) => { if (m && m.id !== currentId) onPick(m); setQ(null); };
+  return <label class="f model-picker" data-help="projector.findModel"><span>Model</span>
+    <div class="combo">
+      <input class="field" role="combobox" aria-expanded={q !== null} aria-autocomplete="list" placeholder="Type to search, e.g. CMZ50 or 10000"
+        value={q ?? value} onFocus={(e) => { setQ(''); setHi(0); e.currentTarget.select(); }} onInput={(e) => { setQ(e.currentTarget.value); setHi(0); }}
+        onBlur={() => setTimeout(() => setQ(null), 150)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => Math.min(h + 1, list.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
+          else if (e.key === 'Enter') { e.preventDefault(); pick(list[hi]); e.currentTarget.blur(); }
+          else if (e.key === 'Escape') { setQ(null); e.currentTarget.blur(); }
+        }} />
+      {q !== null && <ul class="combo-list" role="listbox">
+        {list.length ? list.map((m, i) => <li key={m.id} role="option" aria-selected={i === hi} class={`${i === hi ? 'hi' : ''}${m.id === currentId ? ' cur' : ''}`}
+          onMouseDown={(e) => { e.preventDefault(); pick(m); (document.activeElement as HTMLElement)?.blur(); }} onMouseEnter={() => setHi(i)}>
+          {m.brand} {m.model}<span class="muted small">{m.lumens.toLocaleString()} lm</span></li>) : <li class="muted">No model matches</li>}
+      </ul>}
+    </div></label>;
+}
 
 export function Inspector() {
   const { store, actions } = app;
