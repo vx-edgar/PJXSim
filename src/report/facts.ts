@@ -1,11 +1,12 @@
 // Per-projector numbers for the report and CSV, measured at the image centre on whatever surface it hits.
 // probe: the scene ray cast (viewport.probe), passed in so this stays pure and testable.
+import { throwDistance } from '../model/hardware';
 import type { Projector, Vec3 } from '../model/types';
 import type { Probe } from '../scene/sync';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { luxAt, pixelSizeAt } from '../model/photometry';
-import { add, dot, length, scale, sub } from '../core/vec';
+import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 
 export interface ProjectorFacts {
@@ -23,5 +24,5 @@ export function projectorFacts(real: Projector, probe: Probe, efficiency: number
   if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, lux: null };
   const depth = dot(sub(hit.point as Vec3, p.position), basis(p).forward);
   const img = imageSizeAt(p, depth);
-  return { distance: hit.distance + k * length(dir), imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
+  return { distance: throwDistance(real, p.position, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
 }

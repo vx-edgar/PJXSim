@@ -1,5 +1,14 @@
 # What's new
 
+## 20 December 2026
+
+- **Animated test patterns:** **Scan grid** (numbered grid with sweeping bars, timecode and frame count) and **Radar** (a turning sweep with range rings) join the test patterns, in each projector's colour. Scan grid numbers the cells along the diagonal, 1 at the top left. A surface can also show any test pattern as its content, drawn at its own size (Content › Test pattern). See Projectors and lenses › Test patterns and Surfaces and models › Content.
+- **Throw distance square to the screen:** the dashed line and the distance now run from the lens front straight (perpendicular) to the surface, as the sheets measure it, so lens shift no longer changes it. In the inspector the field is now called **Throw distance**.
+- **Clearer +:** the + where each image centre lands is drawn in the projector colour at full saturation, so it stands out; a white or black projector gets the inverted colour.
+- **Orbit around the cursor:** a right drag now turns the view around whatever is under the cursor when you start it, so the spot you look at stays put.
+- **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
+- **Throw distance from the lens front:** the throw distance, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
+
 ## 19 December 2026
 
 - **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See Analysis modes › Blend.

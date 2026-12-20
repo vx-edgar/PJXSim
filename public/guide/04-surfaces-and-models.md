@@ -61,6 +61,10 @@ Content shows only where a projector set to the **Surface content** test pattern
 
 ![Surface content shown by a projector](img/04-content.jpg)
 
+Or pick a **Test pattern** under Content: Grid, Checkerboard, Colour bars, Full white, or the animated **Scan grid** and **Radar**. It is drawn at the surface's own width and height, so the grid cells stay square and Scan grid shows the surface's name and size (for example 10.00 × 4.00 m). Choosing a video or image replaces it.
+
+![Scan grid as a wall's own content, lit by two projectors on Surface content](img/04-content-pattern.jpg)
+
 Videos play muted and on a loop. **Play / Pause** buttons float at the top centre of the view, one per video; they stop or start that video everywhere it shows. With more than one video, **Play all / Pause all** under them do every video at once.
 
 A video is linked to its file, not stored in the project. The desktop app opens it again from its place on disk, and the browser keeps its own copy so it loads again by itself. On another computer or browser, pick it once more. Images are stored in the project. **Replace…** picks another file, **Remove** takes it off.

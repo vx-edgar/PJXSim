@@ -42,7 +42,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Copies › Symmetry': { tip: 'Mirror copy of the selection', desc: 'A live mirrored copy across the X, Y or Z plane. Projectors are placed mirrored, never flipped.' },
 
   // ---------- view bar
-  Perspective: { tip: '3D view', desc: 'Pan with the left mouse button, orbit with the right, zoom with the wheel. Fly with W A S D.' },
+  Perspective: { tip: '3D view', desc: 'Pan with the left mouse button, orbit with the right (around the point under the cursor), zoom with the wheel. Fly with W A S D.' },
   Top: { tip: 'Plan view from above', desc: 'Looks straight down, without perspective. Good for placing projectors on a plan.' },
   Front: { tip: 'Front elevation', desc: 'Looks along Y without perspective.' },
   Side: { tip: 'Side elevation', desc: 'Looks along X without perspective.' },
@@ -183,7 +183,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Lens › Throw': { name: 'Throw ratio', tip: 'Type an exact throw ratio' },
   'Lens › H shift': { name: 'Horizontal shift', tip: 'Type an exact horizontal shift, %' },
   'Lens › V shift': { name: 'Vertical shift', tip: 'Type an exact vertical shift, %' },
-  'Distance to +': { tip: 'Lens to image centre distance', desc: 'Type a distance and the projector slides along its centre line: same aim, the + on the surface stays put.' },
+  'Throw distance': { tip: 'Lens front to the screen, square to it', desc: 'Measured square (perpendicular) to the surface at the image centre, from the front of the lens (the mirror surface on a mirror lens), as the makers\' sheets measure throw distance L. Lens shift moves the + but not this distance; the dashed line shows it. The beam itself starts at the lens nodal point, a little behind the front. Type a distance and the projector slides along its centre line: same aim, the + on the surface stays put.' },
   Pan: { tip: 'Turn left / right, degrees' }, Tilt: { tip: 'Tilt up / down, degrees' }, Roll: { tip: 'Roll around the lens axis, degrees' },
   'Lock aim to this point': { tip: 'Keep aiming at the +', desc: 'The projector keeps pointing at this spot while you move it anywhere.' },
   'Unlock aim': { tip: 'Stop keeping the aim point' },
@@ -193,6 +193,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Test pattern': { tip: 'What the projector shows' },
   None: { tip: 'No test pattern' }, 'Test pattern › Grid': { name: 'Grid', tip: 'Grid lines with optional circle and cross' },
   Checkerboard: { tip: 'Checkerboard pattern' }, 'Colour bars': { tip: 'Colour bars' }, 'Full white': { tip: 'Full white image' },
+  'Scan grid': { tip: 'Animated grid with sweeping bars', desc: 'An animated pattern in the projector colour: grid, circle and centre cross, a bright bar sweeping across and another sweeping down, with the projector name, resolution, timecode and frame count. The moving bars make blend seams and sync easy to judge.' },
+  Radar: { tip: 'Animated radar sweep', desc: 'An animated pattern in the projector colour: range rings and bearing lines round the image centre, with a sweep arm turning once every 4 seconds. Shows the centre and edges clearly, also on domes and curved surfaces.' },
   'Test pattern › Image': { name: 'Image', tip: 'Project an image of your own' },
   'Test pattern › Video': { name: 'Video', tip: 'Project a video file (linked, not stored)' },
   'Test pattern › Surface content': { name: 'Surface content', tip: 'Show each lit surface\'s own image or video', desc: 'Where this projector lights a surface that has content (Content section of the surface), that content shows; elsewhere the lens shows black.' },
@@ -213,6 +215,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Scale X': { tip: 'Scale along X, %' }, 'Scale Y': { tip: 'Scale along Y, %' }, 'Scale Z': { tip: 'Scale along Z, %' },
   'Keep proportions': { tip: 'Change all sizes together' },
   'Choose a video…': { tip: 'Use a video as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The video is linked to the file on disk, not stored in the project; after reopening you may need to pick it again.' },
+  'surface.pattern': { name: 'Test pattern', tip: 'Use a test pattern as this surface\'s content', desc: 'Grid, Checkerboard, Colour bars, Full white, or the animated Scan grid and Radar, drawn at this surface\'s own width and height so the grid cells stay square and the label shows its size. Like any surface content, it shows only where a projector set to Surface content lights it. Choosing a video or image replaces it.' },
   'Choose an image…': { tip: 'Use an image as this surface\'s content', desc: 'Shows only where a projector set to Surface content lights it. The image is stored in the project.' },
   'Replace image…': { tip: 'Pick another image' }, Play: { tip: 'Play the video' }, 'Play all videos': { tip: 'Start every video in the scene at once (shows with more than one video)' }, 'Pause all videos': { tip: 'Pause every video in the scene at once' }, Pause: { tip: 'Pause the video (every surface and projector showing it)' }, 'Remove image': { tip: 'Take the image off this surface' },
   'Content › Remove': { name: 'Remove', tip: 'Take the video off this surface' },
@@ -335,5 +338,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits, wheel zooms. Right-click for actions; Ctrl + right-click sets the point the view orbits around. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions; Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
 };

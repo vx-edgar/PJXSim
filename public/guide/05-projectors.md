@@ -58,7 +58,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 ## Zoom and shift
 
 - **Throw ratio** is distance ÷ image width. A lower number gives a bigger image from the same place.
-- The selected projector's beam shows its image width, height, throw ratio and distance to the "+" (image centre), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
+- The selected projector's beam shows its image width, height, throw ratio and throw distance (square to the surface), always the same size on screen. Under the "+" it shows that projector's brightness there (lux, an estimate) and its pixel size in mm.
 - **Shift horizontal** and **Shift vertical** move the image without turning the projector, in percent of image width and height. The image slides without keystone: it stays rectangular and the same size.
 - The **shift pad** above them draws the shift this lens allows on this projector, from its data sheet, with a dot for the current shift. Drag the dot or use the arrow keys (Shift for 5 % steps). Right-click the pad, a shift slider or a shift field to centre the shift again (0 %). Some lenses only shift one way (the ET-D3QW200 on a PT-RQ50K: vertical −8 % to +50 %, horizontal 0 to +17 %), and some lose part of their vertical shift when shifted sideways: the pad then has cut corners. At the edge the dot and the image outline turn orange. Under the pad you see the shift in metres on the surface.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
@@ -67,7 +67,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 
 **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens axis) turn the projector, in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot. You can also right-click a spot and pick **Aim point…** in the action ring.
 
-The **+** on the surface marks the image centre. Under **Image centre**, **Distance to +** shows the distance from the lens; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
+The **+** on the surface marks the image centre, drawn as a thin cross in the projector colour at full strength (a white or black projector gets the opposite colour, so it still shows). Under **Image centre**, **Throw distance** shows the distance from the front of the lens (the mirror surface on a mirror lens) to the surface, measured square to the surface, as the makers' sheets measure throw distance L. Lens shift moves the + but not the throw distance; the dashed line from the lens shows it. The beam itself starts at the lens nodal point, a little behind the front, which is why the image size follows the nodal point; type a new one and the projector slides along its centre line, keeping the + where it is. **Lock aim to this point** keeps the projector pointing at the + while you move it anywhere; **Unlock aim** stops that.
 
 ## Anchor point
 
@@ -120,6 +120,8 @@ Each projector can show a test pattern. Patterns show in **Coverage** mode, cut 
 | **Checkerboard** | A checkerboard with the same cell settings |
 | **Colour bars** | Standard colour bars |
 | **Full white** | A white image, to judge overlap brightness by eye |
+| **Scan grid** | Animated: grid with the cells along the diagonal numbered (1 at the top left, the last at the bottom right), circle and centre cross, with a bright bar sweeping across and one sweeping down, plus name, resolution, timecode and frame count. Good for blend seams and sync |
+| **Radar** | Animated: range rings and bearing lines round the image centre and a sweep arm turning every 4 seconds. Good for the centre, edges and curved surfaces |
 | **Image** | An image of your own |
 | **Video** | A video file, linked rather than stored |
 | **Surface content** | Each lit surface's own image or video (see *Surfaces and models*); black elsewhere |
@@ -127,6 +129,8 @@ Each projector can show a test pattern. Patterns show in **Coverage** mode, cut 
 On any pattern you can add **Show projector ID** (the projector's name), **Show logo** (your logo, also used on the report cover) and a **Border round the image** with its colour and width. Select several projectors to give them all the same pattern at once.
 
 ![Colour bars on PJ 1 in Coverage](img/05-test-pattern.jpg)
+
+![Scan grid on PJ 1 and Radar on PJ 2, in Coverage](img/05-animated-patterns.jpg)
 
 ## Several projectors at once
 

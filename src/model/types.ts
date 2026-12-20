@@ -3,7 +3,7 @@ export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
   shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
-export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface'; // surface: shows each lit surface's own content
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface' | 'scan' | 'radar'; // scan, radar: animated // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
 export interface VideoRef { name: string; path?: string; }
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
@@ -83,6 +83,7 @@ export interface Surface {
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
   video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
+  pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).

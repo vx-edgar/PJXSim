@@ -72,7 +72,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   orbit.enableDamping = true;
   orbit.screenSpacePanning = true;
   // Edgar: left drag pans, right drag orbits, middle pans, wheel zooms (a right click without a drag opens the action ring)
-  orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = THREE.MOUSE.ROTATE; orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
+  orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = -1 as THREE.MOUSE; // right drag turns about the cursor (scene/interact.ts) orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 

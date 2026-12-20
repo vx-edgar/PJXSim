@@ -5,9 +5,9 @@
 | Mouse | What it does |
 |---|---|
 | **Left drag** | Pan: slide the view. |
-| **Right drag** | Orbit around the point you look at. |
+| **Right drag** | Orbit around the point under the cursor when you start the drag (a surface, or the floor): that spot stays put while the view turns. |
 | **Right click** (no drag) | Open the action ring (see *Moving, turning and measuring*). |
-| **Ctrl + right click** | Set the orbit point: from then on, right drag turns the view around the spot you clicked (a surface, or the floor). The camera stays where it is. Without it, the orbit point stays as it was. |
+| **Ctrl + right click** | Turn the camera to look at the spot you clicked (a surface, or the floor), without moving it. |
 | **Wheel** | Zoom towards the mouse. On a trackpad, pinch to zoom; a two-finger swipe pans. |
 | **Click** | Select an item. |
 | **Alt/⌥ click** on a surface | Aim the selected projector at that spot. |
@@ -56,5 +56,5 @@ Lengths are in metres unless you pick another unit in **Settings** (mm, cm, m or
 
 ## Labels in the view
 
-- The selected projector shows its image **width** and **height**, its **throw ratio** and the **distance** from the lens to the image centre (+). Under the + it shows its own brightness there (lux, an estimate) and its pixel size in mm. These labels stay the same size on screen as you zoom.
+- The selected projector shows its image **width** and **height**, its **throw ratio** and the **throw distance** from the lens front, square to the surface (lens shift moves the + but not this). Under the + it shows its own brightness there (lux, an estimate) and its pixel size in mm. These labels stay the same size on screen as you zoom.
 - Measurements show their length or your text.

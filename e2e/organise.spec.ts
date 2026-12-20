@@ -665,12 +665,13 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value))).toContain(sid);
 });
 
-test('projector: type the distance to the +, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {
+test('projector: type the throw distance, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
-  const dist = page.locator('.inspector label.f').filter({ hasText: 'Distance to +' }).locator('input');
+  const dist = page.locator('.inspector label.f').filter({ hasText: 'Throw distance' }).locator('input');
   await dist.fill('7'); await dist.press('Enter');
-  const d = () => page.evaluate(() => { const { app } = (window as any).__pjx; return +app.vp.sync.centreOf(app.store.project.value.projectors[0].id).distance.toFixed(3); });
+  const d = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0], h = app.vp.sync.centreOf(p.id), n = h.normal, l = Math.hypot(...n);
+    return +(Math.abs([0, 1, 2].reduce((s: number, i: number) => s + (h.point[i] - p.position[i]) * n[i] / l, 0)) - (p.hardware?.fit?.nodal ?? 0)).toFixed(3); }); // square to the screen, from the lens front
   await expect.poll(d).toBe(7);
   await page.screenshot({ path: 'test-results/distance-tag.png' });
   const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
