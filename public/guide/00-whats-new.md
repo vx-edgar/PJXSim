@@ -2,6 +2,7 @@
 
 ## 20 December 2026
 
+- **Animated test patterns:** **Scan grid** (numbered grid with sweeping bars, timecode and frame count) and **Radar** (a turning sweep with range rings) join the test patterns, in each projector's colour. See Projectors and lenses › Test patterns.
 - **Throw distance square to the screen:** the dashed line and the distance now run from the lens front straight (perpendicular) to the surface, as the sheets measure it, so lens shift no longer changes it. In the inspector the field is now called **Throw distance**.
 - **Clearer +:** the + where each image centre lands is drawn in the projector colour at full saturation, so it stands out; a white or black projector gets the inverted colour.
 - **Orbit around the cursor:** a right drag now turns the view around whatever is under the cursor when you start it, so the spot you look at stays put.

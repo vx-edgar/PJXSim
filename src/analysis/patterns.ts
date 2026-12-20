@@ -45,7 +45,9 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   } else if (p.pattern === 'checker') {
     ctx.fillStyle = o.line;
     for (let i = 0; i < o.cellsX; i++) for (let j = 0; j < cellsY; j++) if ((i + j) % 2 === 0) ctx.fillRect((i * w) / o.cellsX, (j * h) / cellsY, w / o.cellsX + 0.5, h / cellsY + 0.5);
-  } else if (p.pattern === 'video') {
+  } else if (p.pattern === 'scan') scan(ctx, w, h, p, performance.now() / 1000);
+  else if (p.pattern === 'radar') radar(ctx, w, h, p, performance.now() / 1000);
+  else if (p.pattern === 'video') {
     const v = o.video && videoFor(o.video, onImage);
     if (v) ctx.drawImage(v, 0, 0, w, h);
   } else if (p.pattern === 'image') {
@@ -63,6 +65,64 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   }
   drawOverlays(ctx, w, h, p, project, onImage, o, px);
   ctx.restore();
+}
+
+// Animated patterns (and video) are redrawn every frame.
+const ANIMATED = new Set(['video', 'scan', 'radar']);
+const rgba = (hex: string, a: number) => { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; };
+const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };
+function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
+  ctx.font = `600 ${size}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + size * 0.8, left = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(left, y - size * 0.75, w, size * 1.5);
+  ctx.fillStyle = '#ffffff'; ctx.fillText(text, left + w / 2, y); ctx.textAlign = 'center';
+}
+
+// Scan grid: grid, circle, diagonals and centre cross; a bright bar sweeps across (3 s) and another down (2.25 s).
+function scan(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
+  const k = h / 540, n = 16, cw = w / n, ny = Math.max(1, Math.round(h / cw)), ch = h / ny;
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5 * k; ctx.beginPath();
+  for (let i = 0; i <= n; i++) { ctx.moveTo(i * cw, 0); ctx.lineTo(i * cw, h); }
+  for (let j = 0; j <= ny; j++) { ctx.moveTo(0, j * ch); ctx.lineTo(w, j * ch); }
+  ctx.stroke();
+  // cell numbers: 1 at the top left, row by row, the last at the bottom right (Edgar)
+  ctx.font = `500 ${Math.min(cw, ch) * 0.22}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < n; i++) ctx.fillText(String(j * n + i + 1), i * cw + cw * 0.1, j * ch + ch * 0.1);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * k;
+  ctx.beginPath(); ctx.arc(w / 2, h / 2, h * 0.45, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(w, h); ctx.moveTo(w, 0); ctx.lineTo(0, h); ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.beginPath(); ctx.moveTo(w / 2 - 30 * k, h / 2); ctx.lineTo(w / 2 + 30 * k, h / 2); ctx.moveTo(w / 2, h / 2 - 30 * k); ctx.lineTo(w / 2, h / 2 + 30 * k); ctx.stroke();
+  const x = ((t / 3) % 1) * w, y = ((t / 2.25) % 1) * h;
+  for (let i = 0; i < 24; i++) { ctx.fillStyle = rgba(p.color, 0.5 * (1 - i / 24)); ctx.fillRect(x - (i + 1) * 6 * k, 0, 6 * k, h); ctx.fillRect(0, y - (i + 1) * 4 * k, w, 4 * k); }
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 3 * k, 0, 6 * k, h); ctx.fillRect(0, y - 2 * k, w, 4 * k);
+  ctx.strokeStyle = p.color; ctx.lineWidth = 6 * k; const m = 68 * k, e = 3 * k;
+  for (const [cx, cy, sx, sy] of [[0, 0, 1, 1], [w, 0, -1, 1], [w, h, -1, -1], [0, h, 1, -1]]) { ctx.beginPath(); ctx.moveTo(cx + sx * m, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * e); ctx.lineTo(cx + sx * e, cy + sy * m); ctx.stroke(); }
+  tag(ctx, p.name, w / 2, h / 2 - 64 * k, 26 * k, 'center');
+  tag(ctx, `${p.resX} × ${p.resY}`, w / 2, h / 2 + 64 * k, 16 * k, 'center');
+  tag(ctx, timecode(t), 24 * k, h - 28 * k, 16 * k);
+  tag(ctx, `frame ${Math.floor(t * 30)}`, w - 24 * k, h - 28 * k, 16 * k, 'right');
+}
+
+// Radar: range rings and bearing lines round the centre; the arm turns once every 4 s.
+function radar(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
+  const k = h / 540, cx = w / 2, cy = h / 2, R = Math.hypot(w, h) / 2, sweep = (t / 4) * Math.PI * 2;
+  for (let i = 0; i < 60; i++) {
+    ctx.fillStyle = rgba(p.color, 0.55 * (1 - i / 60) ** 2);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, sweep - (i + 1) * 0.03, sweep - i * 0.03); ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = rgba(p.color, 0.9); ctx.lineWidth = 1.5 * k;
+  for (let r = 1; r <= 6; r++) { ctx.beginPath(); ctx.arc(cx, cy, r * h / 12 * 1.1, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.globalAlpha = 0.55;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * k;
+  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(sweep) * R, cy + Math.sin(sweep) * R); ctx.stroke();
+  ctx.font = `600 ${14 * k}px system-ui, sans-serif`; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; ctx.fillText(String(i * 30).padStart(3, '0'), cx + Math.cos(a) * h * 0.47 * (w / h) * 0.98, cy + Math.sin(a) * h * 0.47); }
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4 * k; ctx.strokeRect(2 * k, 2 * k, w - 4 * k, h - 4 * k);
+  ctx.beginPath(); ctx.arc(cx, cy, 6 * k, 0, Math.PI * 2); ctx.fill();
+  tag(ctx, p.name, 24 * k, 30 * k, 18 * k);
+  tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
 }
 
 // Logo, ID and border: drawn over any pattern, and alone (on transparent) for Surface content.
@@ -107,7 +167,7 @@ export function createPatternTextures(onChange: () => void) {
       const force = redraw; redraw = false;
       showing.forEach((p, i) => {
         const key = JSON.stringify([p.pattern, p.patternOptions, p.name, p.color, p.resX, p.resY, p.pattern === 'image' ? p.patternOptions?.imageAssetId : 0, project.logoAssetId,
-          p.pattern === 'video' ? performance.now() : 0]); // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
+          ANIMATED.has(p.pattern!) ? performance.now() : 0]); // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
         if (!force && keys[i] === key) return;
         keys[i] = key;
         // draw at the projector's aspect, then stretch into the square layer (the shader samples it by image uv)

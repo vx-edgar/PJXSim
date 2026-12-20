@@ -193,6 +193,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Test pattern': { tip: 'What the projector shows' },
   None: { tip: 'No test pattern' }, 'Test pattern › Grid': { name: 'Grid', tip: 'Grid lines with optional circle and cross' },
   Checkerboard: { tip: 'Checkerboard pattern' }, 'Colour bars': { tip: 'Colour bars' }, 'Full white': { tip: 'Full white image' },
+  'Scan grid': { tip: 'Animated grid with sweeping bars', desc: 'An animated pattern in the projector colour: grid, circle and centre cross, a bright bar sweeping across and another sweeping down, with the projector name, resolution, timecode and frame count. The moving bars make blend seams and sync easy to judge.' },
+  Radar: { tip: 'Animated radar sweep', desc: 'An animated pattern in the projector colour: range rings and bearing lines round the image centre, with a sweep arm turning once every 4 seconds. Shows the centre and edges clearly, also on domes and curved surfaces.' },
   'Test pattern › Image': { name: 'Image', tip: 'Project an image of your own' },
   'Test pattern › Video': { name: 'Video', tip: 'Project a video file (linked, not stored)' },
   'Test pattern › Surface content': { name: 'Surface content', tip: 'Show each lit surface\'s own image or video', desc: 'Where this projector lights a surface that has content (Content section of the surface), that content shows; elsewhere the lens shows black.' },
