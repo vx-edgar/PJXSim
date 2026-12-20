@@ -555,7 +555,7 @@ function StructureFields({ s }: { s: Surface }) {
     {s.kind === 'truss-tower' && <>{length('height', 'Height')}{plate}
       <p class="muted small">Top of the truss {fmtLen(PLATE_THICK + p.height)} above the floor.</p></>}
     {s.kind === 'goal-post' && <>{length('span', 'Span')}{length('height', 'Upright')}{plate}
-      <p class="muted small">Upright truss under each 2-way corner; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
+      <p class="muted small">Upright truss under each 2-way corner block; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
     {s.kind === 'scaffold-tower' && <>
       <div class="xyz">
         <StdSelect label="W" value={p.width} options={LAYHER.bays} onPick={(v) => set('Tower width', (x) => { x.params.width = v; })} />

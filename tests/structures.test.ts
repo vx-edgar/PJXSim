@@ -67,7 +67,7 @@ test('piece lists', () => {
   expect(pieceList(createSurface('truss-line', { params: { length: 7.5 } }))).toEqual([
     { name: 'Truss 4.0 m', count: 1 }, { name: 'Truss 3.0 m', count: 1 }, { name: 'Truss 0.5 m', count: 1 }]);
   const gp = pieceList(createSurface('goal-post'));
-  expect(gp).toContainEqual({ name: 'Corner 2-way 90°', count: 2 });
+  expect(gp).toContainEqual({ name: 'Corner block 2-way', count: 2 });
   expect(gp).toContainEqual({ name: 'Base plate square 0.8 m', count: 2 });
   expect(isStructure('wall')).toBe(false);
   expect(isStructure('goal-post')).toBe(true);

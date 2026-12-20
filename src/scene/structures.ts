@@ -46,6 +46,10 @@ class Builder {
       if (k % 2 === 0) this.tube(corner(k, j), corner(k + 1, j2), DIAG_R); else this.tube(corner(k, j2), corner(k + 1, j), DIAG_R);
     }
   }
+  block(c: V) { // a 0.29 m corner block (box corner): its 12 edges
+    const e = HALF, p = (x: number, y: number, z: number) => v3(c.x + x * e, c.y + y * e, c.z + z * e);
+    for (const [i, j] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { this.tube(p(i, -1, j), p(i, 1, j), CHORD_R); this.tube(p(-1, i, j), p(1, i, j), CHORD_R); this.tube(p(i, j, -1), p(i, j, 1), CHORD_R); }
+  }
   straightTruss(a: V, b: V, up: V) {
     const d = b.clone().sub(a), n = Math.max(1, Math.round(d.length() / TRUSS.size)), w = d.clone().normalize().cross(up).normalize();
     const P = Array.from({ length: n + 1 }, (_, k) => a.clone().addScaledVector(d, k / n));
@@ -66,8 +70,7 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
   switch (s.kind) {
     case 'truss-line': b.straightTruss(v3(-p.length / 2, H, 0), v3(p.length / 2, H, 0), Y); break;
     case 'truss-corner': { // a 0.29 m box (its 12 edges) with an arm out of each used face
-      const e = HALF, c = (x: number, y: number, z: number) => v3(x * e, H + y * e, z * e);
-      for (const [i, j] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { b.tube(c(i, -1, j), c(i, 1, j), CHORD_R); b.tube(c(-1, i, j), c(1, i, j), CHORD_R); b.tube(c(i, j, -1), c(i, j, 1), CHORD_R); }
+      b.block(v3(0, H, 0));
       const dir = { right: v3(1, 0, 0), left: v3(-1, 0, 0), front: v3(0, 0, 1), back: v3(0, 0, -1) };
       for (const k of CORNER_ARMS) if (p[k] > 0) { const d = dir[k]; b.straightTruss(v3(0, H, 0).addScaledVector(d, H), v3(0, H, 0).addScaledVector(d, H + p[k]), Y); }
       break;
@@ -82,7 +85,7 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
     case 'truss-tower': b.plate(v3(0, 0, 0), p); b.straightTruss(v3(0, PLATE_THICK, 0), v3(0, PLATE_THICK + p.height, 0), X); break;
     case 'goal-post': {
       const x = p.span / 2 + H, top = PLATE_THICK + p.height + TRUSS.size;
-      for (const sx of [-x, x]) { b.plate(v3(sx, 0, 0), p); b.straightTruss(v3(sx, PLATE_THICK, 0), v3(sx, top, 0), X); } // upright + its corner block
+      for (const sx of [-x, x]) { b.plate(v3(sx, 0, 0), p); b.straightTruss(v3(sx, PLATE_THICK, 0), v3(sx, top - TRUSS.size, 0), X); b.block(v3(sx, top - H, 0)); } // upright, corner block on top
       b.straightTruss(v3(-p.span / 2, top - H, 0), v3(p.span / 2, top - H, 0), Y);
       break;
     }

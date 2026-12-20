@@ -82,7 +82,7 @@ export function pieceList(s: Surface): { name: string; count: number }[] {
     case 'truss-corner': { const arms = CORNER_ARMS.filter((k) => p[k] > 0); add(`Corner block ${arms.length}-way`); for (const k of arms) truss(p[k]); break; }
     case 'truss-circle': { const n = circleParts(p.diameter, p.parts); add(`Circle part ${360 / n}° (Ø ${p.diameter} m)`, n); break; }
     case 'truss-tower': truss(p.height); add(plateName(p)); break;
-    case 'goal-post': truss(p.height, 2); truss(p.span); add('Corner 2-way 90°', 2); add(plateName(p), 2); break;
+    case 'goal-post': truss(p.height, 2); truss(p.span); add('Corner block 2-way', 2); add(plateName(p), 2); break;
     case 'scaffold-tower': {
       const h = p.height, rings = ledgerLevels(h, s.levels ?? []);
       let left = h;
