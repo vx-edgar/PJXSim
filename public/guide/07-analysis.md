@@ -73,7 +73,7 @@ Compares the pixel size with what the eye can resolve from a seat: **green** mea
 
 ## The legend
 
-In Pixel size and Brightness a legend appears in the corner of the view. It uses stepped colour bands, each with a bar showing how much of the lit surface falls in that band.
+In Pixel size and Brightness a legend appears in the corner of the view. It uses stepped colour bands, each with a bar showing how much of the lit surface falls in that band. On top sits a **histogram**: a smooth curve of the share of the lit surface at each value, low on the left and high on the right, over the legend range. Its peaks are the values most of the surface gets; dips and long tails show where the image is uneven. Values outside the range pile up at the two ends.
 
 ![The legend in Pixel size](img/07-legend.jpg)
 

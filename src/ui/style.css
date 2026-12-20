@@ -464,3 +464,6 @@ body.home-window { overflow: hidden; }
 .combo-list li.cur { color: #ff4040; }
 .measure-cross { position: fixed; left: -28px; top: -28px; width: 56px; height: 56px; pointer-events: none; z-index: 40; display: none; }
 .measure-cross.snap [stroke="#fff"] { stroke: #39ff14; }
+.legend .histogram { width: 100%; }
+.legend .histogram svg { display: block; width: 100%; height: 46px; border-bottom: 1px solid var(--line); }
+.legend .histogram .ticks { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }

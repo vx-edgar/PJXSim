@@ -1,7 +1,7 @@
 // Colour key for the current analysis, with editable range and unit.
 import { app } from './app-parts';
 import { useEffect, useState } from 'preact/hooks';
-import { RAMP_CSS, bandCss } from '../analysis/shader';
+import { RAMP_CSS, bandCss, rampCss } from '../analysis/shader';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
@@ -56,6 +56,7 @@ export function Legend() {
   const top = Math.max(1, ...(shares ?? [1]));
   return (
     <div class="legend scale" role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
+      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={label} />}
       <div class="scale-head">
         <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : 'Brightness'}</b>
         <span class="scale-unit">{unit}</span>
@@ -101,6 +102,29 @@ export function Legend() {
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );
+}
+
+// Share of the lit area per value, as a smooth curve over the legend range, so peaks and dips show (Edgar).
+// Values outside the range pile into the end bins, like the steps.
+const BINS = 60;
+export function histogramCurve(values: { v: number; area: number }[], lo: number, hi: number): number[] {
+  const raw = bandShares(values, lo, hi, BINS), k = [1, 2, 3, 2, 1];
+  const sm = raw.map((_, i) => k.reduce((a, w, j) => a + w * (raw[Math.min(BINS - 1, Math.max(0, i + j - 2))]), 0) / 9);
+  const top = Math.max(...sm);
+  return top > 0 ? sm.map((x) => x / top) : sm;
+}
+function Histogram({ values, lo, hi, label }: { values: { v: number; area: number }[]; lo: number; hi: number; label: (v: number) => string }) {
+  const h = histogramCurve(values, lo, hi), W = 200, H = 46;
+  const pts = h.map((y, i) => `${((i + 0.5) / BINS * W).toFixed(1)},${(H - y * (H - 2)).toFixed(1)}`);
+  const stops = [0, 0.25, 0.5, 0.75, 1];
+  return <div class="histogram" data-help="legend.histogram" aria-label="Histogram: share of the lit area per value" role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      <defs><linearGradient id="hist-ramp">{stops.map((t) => <stop key={t} offset={t} stop-color={rampCss(t)} />)}</linearGradient></defs>
+      <path d={`M0,${H} L${pts.join(' L')} L${W},${H} Z`} fill="url(#hist-ramp)" fill-opacity="0.85" />
+      <path d={`M${pts.join(' L')}`} fill="none" stroke="#fff" stroke-opacity="0.8" stroke-width="1" vector-effect="non-scaling-stroke" />
+    </svg>
+    <div class="ticks" aria-hidden="true">{[0, 0.5, 1].map((t) => <span key={t}>{label(lo + (hi - lo) * t)}</span>)}</div>
+  </div>;
 }
 
 // Ambient light on the surfaces: presets from lighting standards, or a value of your own (lux).
