@@ -4,6 +4,7 @@ import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
 import { showBeams, measureColor } from '../core/view-prefs';
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
@@ -207,27 +208,35 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
 
   // "+" where each image centre lands; a ring round it when the aim is locked to that point.
+  const vivid = (c: string) => { const h = { h: 0, s: 0, l: 0 }; new THREE.Color(c).getHSL(h); return new THREE.Color().setHSL(h.h, h.s < 0.08 ? 0 : 1, h.s < 0.08 ? 0.9 : 0.55); };
   const centreMarks = new Map<string, THREE.Group>();
   let aimHover: string | null = null; // the "+" under the mouse: drawn bigger and white
   function updateCentreMark(x: Projector, hit: ReturnType<Probe>) {
     let m = centreMarks.get(x.id);
     if (!m) {
       m = new THREE.Group();
-      const mat = new THREE.LineBasicMaterial({ color: x.color, depthTest: false, transparent: true });
-      m.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([[-1, 0], [1, 0], [0, -1], [0, 1]].map(([a, b]) => new THREE.Vector3(a, b, 0))), mat));
+      const mat = new THREE.LineBasicMaterial({ color: vivid(x.color), depthTest: false, transparent: true });
+      // a solid "+" with real thickness (lines are 1 px), in a vivid version of the projector colour (Edgar)
+      const bar = (w: number, h: number) => new THREE.PlaneGeometry(w, h);
+      const plus = (w: number, t: number) => mergeGeometries([bar(w, t), bar(t, w)])!;
+      m.add(new THREE.Mesh(plus(2, 0.3), new THREE.MeshBasicMaterial({ color: vivid(x.color), depthTest: false, transparent: true, side: THREE.DoubleSide })));
+      const edge = new THREE.Mesh(plus(2.16, 0.46), new THREE.MeshBasicMaterial({ color: 0x000000, opacity: 0.75, depthTest: false, transparent: true, side: THREE.DoubleSide }));
+      edge.name = 'edge'; // a dark rim, so the "+" stands out on its own projector's coverage colour
       const ring = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 32 }, (_, i) => new THREE.Vector3(Math.cos(i / 5.093) * 0.7, Math.sin(i / 5.093) * 0.7, 0))), mat);
       ring.name = 'lock';
       m.add(ring);
-      m.traverse((o) => { o.layers.set(HELPER_LAYER); o.renderOrder = 8; });
+      m.add(edge);
+      m.traverse((o) => { o.layers.set(HELPER_LAYER); o.renderOrder = o === edge ? 7 : 8; });
       centreMarks.set(x.id, m); scene.add(m);
     }
     m.visible = !!hit;
     if (!hit) return;
-    ((m.children[0] as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(aimHover === x.id ? '#ffffff' : x.color);
+    ((m.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.set(aimHover === x.id ? '#ffffff' : vivid(x.color));
+    ((m.getObjectByName('lock') as THREE.LineLoop).material as THREE.LineBasicMaterial).color.set(vivid(x.color));
     m.getObjectByName('lock')!.visible = !!x.aimLock;
     m.position.fromArray(hit.point);
     m.lookAt(new THREE.Vector3(...hit.point).add(new THREE.Vector3(...hit.normal)));
-    m.scale.setScalar(Math.max(0.05, hit.distance * 0.025) * (aimHover === x.id ? 1.6 : 1));
+    m.scale.setScalar(Math.max(0.06, hit.distance * 0.03) * (aimHover === x.id ? 1.6 : 1));
   }
 
   // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
