@@ -60,3 +60,28 @@ test('Proxy draws library projectors as a plain box and lens of the same size', 
   await page.waitForTimeout(200);
   expect((await look()).tris).toBe(real.tris);
 });
+
+test('Wire draws projector bodies and lenses as wireframe too', async ({ page }) => {
+  await freshPreset(page);
+  const wire = () => page.evaluate(() => {
+    const [, g] = (window as any).__pjx.app.vp.sync.exportRoots().projectors[0];
+    return [g.userData.box.material.wireframe, g.userData.lens.material.wireframe];
+  });
+  expect(await wire()).toEqual([false, false]);
+  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.waitForTimeout(200);
+  expect(await wire()).toEqual([true, true]);
+});
+
+test('middle drag pans the view', async ({ page }) => {
+  await freshPreset(page);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  const target = () => page.evaluate(() => (window as any).__pjx.app.vp.orbit.target.toArray().map((v: number) => +v.toFixed(3)));
+  const before = await target();
+  await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.6);
+  await page.mouse.down({ button: 'middle' });
+  await page.mouse.move(b.x + b.width * 0.4, b.y + b.height * 0.5, { steps: 8 });
+  await page.mouse.up({ button: 'middle' });
+  await page.waitForTimeout(300);
+  expect(await target()).not.toEqual(before);
+});

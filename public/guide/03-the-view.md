@@ -5,6 +5,7 @@
 | Mouse | What it does |
 |---|---|
 | **Left drag** | Pan: slide the view. |
+| **Middle drag** | Pan too. |
 | **Right drag** | Orbit around the point under the cursor when you start the drag (a surface, or the floor): that spot stays put while the view turns. |
 | **Right click** (no drag) | Open the action ring (see *Moving, turning and measuring*). |
 | **Ctrl + right click** | Turn the camera to look at the spot you clicked (a surface, or the floor), without moving it. |
@@ -30,6 +31,7 @@ The bar above the view holds the camera buttons on the left and the analysis mod
 - **Grid** (G): the 1 m floor grid on or off.
 - **Beams** (B): the light cones of every projector on or off. The selected projector always shows its beam.
 - **Proxy**: draws every library projector as a plain box and lens of the same size as the real ones, instead of the maker's detailed model. Use it when moving around a big rig feels slow; beams, throw and shadows stay the same.
+- **Wire**: draws truss, scaffold and every projector body and lens as wireframe, so you can see through them. They still cast shadows.
 - **Scale**: stand a **Person**, **Box** or **Car** beside the selected model, so a model drawn in the wrong units shows at a glance.
 - **Views** (Saved views): type a name and press **Save current view** to keep the camera position and the analysis mode. Pick a saved view to go back to it; the bin deletes it. The report can lay out the views you save.
 - **Seat** (From seat): put the camera at a seat's eye height, as that person in the audience sees the show. Click anywhere in the view to go back to where you were.

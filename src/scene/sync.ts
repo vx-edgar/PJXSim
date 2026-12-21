@@ -449,7 +449,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   store.subscribe(syncAll);
   effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
-  effect(() => { void proxyBodies.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape changed: shadows too
+  effect(() => { void proxyBodies.value; void structureWire.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {

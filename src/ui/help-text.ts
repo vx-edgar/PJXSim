@@ -327,7 +327,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Layher tower': { tip: 'Scaffold tower with platforms', desc: 'A Layher Allround tower: four uprights, ledgers, diagonals, base jacks and decks at the platform levels you set.' },
   'library.structure': { name: 'Structure', tip: 'Add this structure at 0, 0, 0', desc: 'Adds a truss or scaffold structure at catalogue sizes. Its fields accept only stocked sizes. Make a projector or another structure its child (Child of, or drag it onto the structure in the scene list) and it moves with it.' },
   Proxy: { tip: 'Simple projector bodies, faster to move', desc: 'Draws every library projector as a plain box the size of its real case, with a plain lens the size of its real lens, instead of the maker\'s detailed 3D model. Moving, orbiting and dragging stay quick in big rigs. The beam, throw and shadows keep the same position and size; turn it off to see the real shapes again.' },
-  Wireframe: { tip: 'Truss and scaffold as wire lines', desc: 'Draws every truss and scaffold structure as a wireframe, so you can see through it. They still cast shadows in the beams.' },
+  Wireframe: { tip: 'Truss, scaffold and projector bodies as wire lines', desc: 'Draws every truss and scaffold structure and every projector body and lens as a wireframe, so you can see through them. They still cast shadows in the beams.' },
   'Structure › Length': { name: 'Length', tip: 'Truss length, stocked pieces only', desc: 'Type a length in metres. It snaps to 0.25 m steps and is built from the fewest stocked pieces (4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25 m), listed below.' },
   'Structure › Hang height': { name: 'Hang height', tip: 'Bottom of the truss above the floor', desc: 'Height of the underside of the truss above the floor, in metres (Z).' },
   'Structure › Diameter': { name: 'Diameter', tip: 'Outer diameter: 2, 3, 4, 5, 6, 7, 8 or 10 m', desc: 'Type the outer diameter in metres. Any other value snaps to the nearest stocked circle.' },
@@ -400,5 +400,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions; Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left or middle drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions; Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
 };

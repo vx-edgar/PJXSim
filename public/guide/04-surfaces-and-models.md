@@ -54,7 +54,7 @@ Projectors and other structures can hang from a structure: set **Child of** to t
 
 A typed value that isn't stocked never stays: the field snaps and a note says what it became. **Pieces** lists what the structure is built from. These are catalogue sizes for planning, with no weights or load check: a rigger signs the structure off.
 
-Structures are drawn plain grey, not coloured by the analysis, and they don't count as lit area in the numbers. They do block light, so their shadows show in the beams. **Wire** in the view bar draws them as wireframe. Move and turn them about any anchor point (P), group a projector with one to hang it there, and repeat them with Line, Circle or Symmetry like any surface.
+Structures are drawn plain grey, not coloured by the analysis, and they don't count as lit area in the numbers. They do block light, so their shadows show in the beams. **Wire** in the view bar draws them, and the projector bodies, as wireframe. Move and turn them about any anchor point (P), group a projector with one to hang it there, and repeat them with Line, Circle or Symmetry like any surface.
 
 ## A surface in the inspector
 

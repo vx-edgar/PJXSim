@@ -3,6 +3,8 @@
 ## 21 December 2026
 
 - **Proxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See The view.
+- **Wire** now turns projector bodies and lenses into wireframe too, not only truss and scaffold.
+- **Middle drag** pans the view, like left drag.
 
 ## 20 December 2026
 
