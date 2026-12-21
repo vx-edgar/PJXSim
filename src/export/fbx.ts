@@ -1,6 +1,7 @@
-// A minimal binary FBX 7.4 writer: one mesh model + lambert material per item, Y up, 1 unit = 1 metre.
+// A minimal binary FBX 7.4 writer: one mesh model + lambert material per item, nested under null models for the
+// groups, display layers as FBX display layers; Y up, 1 unit = 1 metre.
 // Binary, not ASCII, because Blender reads only binary FBX. Layout per the FBX binary format as Blender's writer emits it.
-import type { ExportMesh } from './formats';
+import type { ExportMesh, GroupNode } from './formats';
 
 type Prop = number | bigint | string | boolean | Float64Array | Int32Array | Uint8Array | { int: number } | { double: number };
 interface Node { name: string; props: Prop[]; kids?: Node[] }
@@ -47,9 +48,29 @@ function node(b: Buf, x: Node) {
 
 const D = (x: number) => ({ double: x });
 
-export function writeFbx(meshes: ExportMesh[], names: string[]): Uint8Array {
+export function writeFbx(meshes: ExportMesh[], names: string[], tree: GroupNode): Uint8Array {
   let id = 1000000n;
-  const objects: Node[] = [], links: Node[] = [];
+  const objects: Node[] = [], links: Node[] = [], parentOf = new Map<number, bigint>(), layers = new Map<string, bigint>();
+  const onLayer = (model: bigint, l?: string) => {
+    if (!l || l === 'Default') return;
+    if (!layers.has(l)) {
+      const lid = id++; layers.set(l, lid);
+      objects.push(N('CollectionExclusive', [lid, `${l}\x00\x01DisplayLayer`, 'DisplayLayer'], [N('Properties70', [], [P('Color', 'ColorRGB', 'Color', '', D(0.8), D(0.8), D(0.8)), P('Show', 'bool', '', '', 1), P('Freeze', 'bool', '', '', 0), P('LODBox', 'bool', '', '', 0)])]));
+    }
+    links.push(N('C', ['OO', model, layers.get(l)!]));
+  };
+  const groups = (t: GroupNode, parent: bigint) => {
+    for (const i of t.items) parentOf.set(i, parent);
+    for (const g of t.groups) {
+      const mid = id++, aid = id++;
+      objects.push(N('NodeAttribute', [aid, '\x00\x01NodeAttribute', 'Null'], [N('TypeFlags', ['Null'])]),
+        N('Model', [mid, `${g.name}\x00\x01Model`, 'Null'], [N('Version', [232]), N('Properties70', [], []), N('Shading', [true]), N('Culling', ['CullingOff'])]));
+      links.push(N('C', ['OO', mid, parent]), N('C', ['OO', aid, mid]));
+      onLayer(mid, g.layer);
+      groups(g, mid);
+    }
+  };
+  groups(tree, 0n);
   meshes.forEach((m, i) => {
     const gid = id++, mid = id++, matId = id++;
     const poly = new Int32Array(m.indices.length), nrm = new Float64Array(m.indices.length * 3), p = m.positions;
@@ -78,7 +99,8 @@ export function writeFbx(meshes: ExportMesh[], names: string[]): Uint8Array {
         P('TransparencyFactor', 'Number', '', 'A', D(1 - (m.opacity ?? 1))), P('Opacity', 'double', 'Number', '', D(m.opacity ?? 1)),
       ])]),
     );
-    links.push(N('C', ['OO', mid, 0n]), N('C', ['OO', gid, mid]), N('C', ['OO', matId, mid]));
+    links.push(N('C', ['OO', mid, parentOf.get(i) ?? 0n]), N('C', ['OO', gid, mid]), N('C', ['OO', matId, mid]));
+    onLayer(mid, m.layer);
   });
   const count = (t: string) => objects.filter((o) => o.name === t).length;
   const root: Node[] = [
@@ -94,7 +116,7 @@ export function writeFbx(meshes: ExportMesh[], names: string[]): Uint8Array {
     N('Documents', [], [N('Count', [1]), N('Document', [999999n, '', 'Scene'], [N('Properties70', [], [P('SourceObject', 'object', '', ''), P('ActiveAnimStackName', 'KString', '', '', '')]), N('RootNode', [0n])])]),
     N('References'),
     N('Definitions', [], [N('Version', [100]), N('Count', [objects.length + 1]), N('ObjectType', ['GlobalSettings'], [N('Count', [1])]),
-      ...['Geometry', 'Model', 'Material'].map((t) => N('ObjectType', [t], [N('Count', [count(t)])]))]),
+      ...['NodeAttribute', 'Geometry', 'Model', 'Material', 'CollectionExclusive'].filter((t) => count(t)).map((t) => N('ObjectType', [t], [N('Count', [count(t)])]))]),
     N('Objects', [], objects),
     N('Connections', [], links),
   ];

@@ -43,17 +43,17 @@ Videos are not stored in the file, only linked (see *Content on a surface*).
 
 ## Exporting to other 3D apps
 
-**Export** in the tool strip saves what the view shows as a 3D file for other software: surfaces and imported models, each projector's body and lens, and, if you tick **Include projector beams**, each beam as a see-through pyramid from the lens to the image corners. Hidden items and other design options are left out. Every item keeps its name.
+**Export** in the tool strip saves what the view shows as a 3D file for other software: surfaces and imported models, each projector's body and lens, and, if you tick **Include projector beams**, each beam as a see-through pyramid from the lens to the image corners. Hidden items and other design options are left out. Every item keeps its name, and your groups, anchors, arrays and display layers come along wherever the format can hold them: each projector becomes a group holding its body, lens and beam.
 
 | Format | Opens in | Notes |
 |---|---|---|
-| SketchUp (.skp) | SketchUp 2021 and later | One group per item, tags Surfaces / Projectors / Beams, flat areas as single faces |
-| AutoCAD DXF (.dxf) | AutoCAD, Vectorworks, Rhino, BricsCAD | Millimetres, Z up, one layer per item |
-| FBX (.fbx) | 3ds Max, Maya, Cinema 4D, Blender, Unreal, Unity | One named mesh and colour per item, 1 unit = 1 m |
-| OBJ (.obj) | Almost any 3D app | Geometry only, no colours |
-| COLLADA (.dae) | SketchUp, Vectorworks, Blender 4 | Metres, Z up, with colours |
-| STL (.stl) | CAD and 3D printing | Geometry only, Z up |
-| glTF binary (.glb) | Web viewers, Blender, Unreal, Unity | Named nodes with colours |
+| SketchUp (.skp) | SketchUp 2021 and later | Groups nest as in the scene, display layers become tags, flat areas as single faces |
+| AutoCAD DXF (.dxf) | AutoCAD, Vectorworks, Rhino, BricsCAD | Millimetres, Z up, on your display layers (DXF has no groups) |
+| FBX (.fbx) | 3ds Max, Maya, Cinema 4D, Blender, Unreal, Unity | Groups as a hierarchy, display layers as FBX layers, 1 unit = 1 m |
+| OBJ (.obj) | Almost any 3D app | Flat: each object is named with its groups; no colours |
+| COLLADA (.dae) | SketchUp, Vectorworks, Blender 4 | Groups as nested nodes, display layers as layers (SketchUp tags), colours |
+| STL (.stl) | CAD and 3D printing | Geometry only, Z up: no names, groups or layers |
+| glTF binary (.glb) | Web viewers, Blender, Unreal, Unity | Groups as nested nodes with colours; layer names in each node's extras |
 
 **DWG:** AutoCAD's own DWG format is closed and can only be written by Autodesk-licensed software. Export DXF, open it in AutoCAD and use Save As → DWG.
 

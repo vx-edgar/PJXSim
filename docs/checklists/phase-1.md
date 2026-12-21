@@ -174,8 +174,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Export to other 3D apps (20 December)
 
 - [ ] Tool strip > Export lists SketchUp, AutoCAD DXF, FBX, OBJ, COLLADA, STL and glTF; hovering one says which apps open it.
-- [ ] Export SketchUp: the .skp opens in SketchUp with one group per item (wall, PJ 1, PJ 1 lens…), tags Surfaces / Projectors, and the wall as one face.
-- [ ] Export DXF: opens in AutoCAD in millimetres, Z up, one layer per item. Save As DWG works there.
-- [ ] Export FBX: opens in 3ds Max / Blender at the right size (a 10 m wall is 10 m) with named objects and projector colours.
-- [ ] Tick "Include projector beams": each projector's beam comes out as a see-through pyramid on the Beams layer.
+- [ ] Export SketchUp: the .skp opens in SketchUp with your groups nested as in PJX Sim, each projector a group (body, lens, beam), display layers as tags, and the wall as one face.
+- [ ] Export DXF: opens in AutoCAD in millimetres, Z up, on your display layers. Save As DWG works there.
+- [ ] Export FBX: opens in 3ds Max / Blender at the right size (a 10 m wall is 10 m) with named objects nested under your groups and projector colours; in Max/Maya your display layers show as layers.
+- [ ] Tick "Include projector beams": each projector's beam comes out as a see-through pyramid on the Beams layer, inside its projector's group.
 - [ ] Hidden items and projectors on other design options are not exported.
