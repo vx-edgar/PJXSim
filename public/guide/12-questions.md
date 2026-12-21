@@ -26,7 +26,7 @@ Videos are linked, not stored in the project file. Pick the video again with **R
 
 ## The view is slow
 
-Turn on **Fast view** in Settings, hide what you don't need with layers, and keep imported models light. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. On a laptop with two graphics chips, choose High performance for PJX Sim in the system's graphics settings.
+Turn on **Fast view** in Settings, hide what you don't need with layers, and keep imported models light. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.
 
 ## How do I move a project to another computer?
 
