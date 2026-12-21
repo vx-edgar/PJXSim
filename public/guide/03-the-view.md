@@ -29,6 +29,7 @@ The bar above the view holds the camera buttons on the left and the analysis mod
 - **Lens** (Through lens): pick a projector to see the scene exactly as it sees it, with its image frame. What its image covers and what blocks it are plain to see. Press **3D** to go back.
 - **Grid** (G): the 1 m floor grid on or off.
 - **Beams** (B): the light cones of every projector on or off. The selected projector always shows its beam.
+- **Proxy**: draws every library projector as a plain box and lens of the same size as the real ones, instead of the maker's detailed model. Use it when moving around a big rig feels slow; beams, throw and shadows stay the same.
 - **Scale**: stand a **Person**, **Box** or **Car** beside the selected model, so a model drawn in the wrong units shows at a glance.
 - **Views** (Saved views): type a name and press **Save current view** to keep the camera position and the analysis mode. Pick a saved view to go back to it; the bin deletes it. The report can lay out the views you save.
 - **Seat** (From seat): put the camera at a seat's eye height, as that person in the audience sees the show. Click anywhere in the view to go back to where you were.

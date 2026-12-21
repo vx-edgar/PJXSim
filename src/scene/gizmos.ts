@@ -9,7 +9,7 @@ import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { formatDistance } from './measure-math';
-import { showBeams, measureColor } from '../core/view-prefs';
+import { showBeams, measureColor, proxyBodies } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { hardwareGeometry, shadedMaterial } from './projector-mesh';
@@ -91,7 +91,8 @@ function plateMesh(g: THREE.Group, pl: Plate | undefined, ok: boolean) {
 
 // The real body and lens when the projector has them (library hardware), else the plain stand-in box.
 function setHardware(g: THREE.Group, p: Projector) {
-  const key = p.hardware ? JSON.stringify(p.hardware) : '';
+  const proxy = proxyBodies.value && !!p.hardware;
+  const key = p.hardware ? (proxy ? 'proxy' : '') + JSON.stringify(p.hardware) : '';
   if (g.userData.hwKey === key) return;
   g.userData.hwKey = key;
   const { box, lens, solid, edges, plain } = g.userData;
@@ -103,12 +104,28 @@ function setHardware(g: THREE.Group, p: Projector) {
     edges.geometry = new THREE.BufferGeometry();
     return;
   }
-  const hw = hardwareGeometry(p.hardware);
+  const hw = proxy ? proxyGeometry(hardwareGeometry(p.hardware)) : hardwareGeometry(p.hardware);
   box.geometry = hw.body; box.material = shadedMaterial(p.color);
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
   solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
   lens.material = shadedMaterial(0x3a3a3a);
-  edges.geometry = p.hardware.body.mesh ? creaseLines(hw.body, 35) : new THREE.EdgesGeometry(hw.body, 25);
+  edges.geometry = p.hardware.body.mesh && !proxy ? creaseLines(hw.body, 35) : new THREE.EdgesGeometry(hw.body, 25);
+}
+
+// Proxy: a box the size of the real case and a cylinder filling the lens's bounds, so a library projector keeps its
+// footprint and shadow but costs a few triangles to draw, pick and shadow-map instead of the maker's CAD.
+const proxyCache = new WeakMap<object, { body: THREE.BufferGeometry; lens: THREE.BufferGeometry | null }>();
+export function proxyGeometry(hw: { body: THREE.BufferGeometry; lens: THREE.BufferGeometry | null }) {
+  let g = proxyCache.get(hw);
+  if (g) return g;
+  const fit = (geo: THREE.BufferGeometry, shape: THREE.BufferGeometry) => {
+    geo.computeBoundingBox();
+    const b = geo.boundingBox!, size = b.getSize(new THREE.Vector3()).max(new THREE.Vector3(1e-3, 1e-3, 1e-3)), c = b.getCenter(new THREE.Vector3());
+    return shape.scale(size.x, size.y, size.z).translate(c.x, c.y, c.z);
+  };
+  g = { body: fit(hw.body, new THREE.BoxGeometry(1, 1, 1)), lens: hw.lens && fit(hw.lens, new THREE.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(Math.PI / 2)) };
+  proxyCache.set(hw, g);
+  return g;
 }
 
 // Lines where two faces meet at more than `deg` degrees. Unlike EdgesGeometry, an edge only one face uses draws no line:

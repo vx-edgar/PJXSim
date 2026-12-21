@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, structureWire } from '../core/view-prefs';
+import { showBeams, measureColor, structureWire, proxyBodies } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
@@ -449,6 +449,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   store.subscribe(syncAll);
   effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { void proxyBodies.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape changed: shadows too
   syncAll(store.project.value);
 
   return {

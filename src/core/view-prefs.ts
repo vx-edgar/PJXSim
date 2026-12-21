@@ -8,4 +8,5 @@ export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, n
   (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
 export const measureColor = signal('#ffd166'); // dimensions with no colour of their own
 export const structureWire = signal(false); // truss and scaffold drawn as wireframe lines (they still cast shadows)
+export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
 export const fastView = signal(false); // draw at one pixel per screen point: far less GPU work on high-DPI screens

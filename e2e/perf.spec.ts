@@ -35,3 +35,28 @@ test('after a drag stops, the picture equals a full redraw', async ({ page }) =>
   await page.waitForTimeout(800);
   expect(await page.locator('.viewport canvas').screenshot()).toEqual(settled);
 });
+
+test('Proxy draws library projectors as a plain box and lens of the same size', async ({ page }) => {
+  await freshPreset(page);
+  const look = () => page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    const [, g] = app.vp.sync.exportRoots().projectors[0];
+    const { box, lens, solid } = g.userData;
+    const tris = (geo: any) => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+    box.geometry.computeBoundingBox();
+    const s = box.geometry.boundingBox.max.clone().sub(box.geometry.boundingBox.min).toArray().map((v: number) => +v.toFixed(3));
+    return { tris: tris(box.geometry) + tris(lens.geometry), shadow: tris(solid.geometry), size: s, hw: !!app.store.project.value.projectors[0].hardware };
+  });
+  const real = await look();
+  expect(real.hw).toBe(true);
+  await page.getByRole('button', { name: 'Proxy' }).click();
+  await page.waitForTimeout(200);
+  const proxy = await look();
+  expect(proxy.tris).toBeLessThan(200);
+  expect(proxy.shadow).toBeLessThan(200);
+  expect(proxy.tris).toBeLessThan(real.tris);
+  expect(proxy.size).toEqual(real.size); // same footprint as the real case
+  await page.getByRole('button', { name: 'Proxy' }).click();
+  await page.waitForTimeout(200);
+  expect((await look()).tris).toBe(real.tris);
+});

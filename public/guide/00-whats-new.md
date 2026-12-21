@@ -1,5 +1,9 @@
 # What's new
 
+## 21 December 2026
+
+- **Proxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See The view.
+
 ## 20 December 2026
 
 - **Components work like SketchUp:** every copy of a component is equal (no master). **Double-click** any copy, or press **Edit component**, to edit it in place: every copy changes as you work, and Esc closes it. Each copy can be **scaled** and **flipped** on its own, **Make unique** splits one off as its own component, and **Explode** turns one into loose items. Copy / paste and Duplicate make linked copies. The Library's new **Components** tab lists every component with its copy count, and **Replace selected** swaps copies for another component. See Groups, copies, layers and options › Components.
