@@ -59,5 +59,5 @@ Lengths are in metres unless you pick another unit in **Settings** (mm, cm, m or
 
 ## Labels in the view
 
-- The selected projector shows its image **width** and **height**, its **throw ratio** and the **throw distance** from the lens front, square to the surface (lens shift moves the + but not this). Under the + it shows its own brightness there (lux, an estimate) and its pixel size in mm. These labels stay the same size on screen as you zoom.
+- The selected projector shows its image **width** and **height**, its **throw ratio** and the **throw distance** from the lens front, along the beam to the point in vertical line with the + (vertical lens shift moves the + but not this). Under the + it shows its own brightness there (lux, an estimate) and its pixel size in mm. These labels stay the same size on screen as you zoom.
 - Measurements show their length or your text.

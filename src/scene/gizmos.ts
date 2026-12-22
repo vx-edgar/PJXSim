@@ -66,9 +66,9 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
   plateMesh(g, pl, !!on?.ok);
   centre.visible = selected && !!hit;
   if (centre.visible) {
-    // square to the screen (Edgar); shortcut: a folded beam still draws lens → mirror → +, its number is still square
+    // along the beam, ending in vertical line with the + (Edgar); shortcut: a folded beam still draws lens → mirror → +
     const mid = pl ? [at(onPlate(pl, p.position, add(p.position, basis(p).forward)))] : [];
-    const end = pl ? hit!.point : throwDistance(p, p.position, hit!).foot;
+    const end = pl ? hit!.point : throwDistance(p, hit!).foot;
     centre.geometry.setFromPoints([p.position, ...mid, end].map((v) => new THREE.Vector3(...v))); centre.computeLineDistances();
   }
   beamTags(g, f, c, selected, hit, efficiency, p.position);
@@ -166,7 +166,7 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
-  const sq = hit ? throwDistance(p, p.position, hit) : null; // p is the folded projector: its position is the virtual lens
+  const sq = hit ? throwDistance(p, hit) : null; // p is the folded projector: its position is the virtual lens
   const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';

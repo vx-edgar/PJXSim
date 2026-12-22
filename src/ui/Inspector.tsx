@@ -1,6 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
-import { dot, normalize } from '../core/vec';
 import { measureColor } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
@@ -402,12 +401,11 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
-      {hit && !f.fold && <Num label="Throw distance" unit="m" value={throwDistance(p, p.position, hit).distance} onCommit={(d) => {
+      {hit && !f.fold && <Num label="Throw distance" unit="m" value={throwDistance(p, hit).distance} onCommit={(d) => {
         if (!(d > 0)) return;
-        // typed square to the screen from the lens front; the beam starts at the nodal point, along the ray to the +
-        const dir = rayDirection(p, 0.5, 0.5), cos = hit.normal ? Math.abs(dot(normalize(dir), normalize(hit.normal))) : 1;
-        d = (d + tipOffset(p)) / Math.max(cos, 1e-3);
-        set('Throw distance', { position: hit.point.map((c, i) => c - dir[i] * d) as Vec3 });
+        // moving along the ray to the + scales everything about the +, the throw distance from the nodal point included
+        const k = (d + tipOffset(p)) / (throwDistance(p, hit).distance + tipOffset(p));
+        set('Throw distance', { position: hit.point.map((c, i) => c + (p.position[i] - c) * k) as Vec3 });
       }} />}
       <dl class="readonly">
         {!hit && <><dt>Throw distance</dt><dd>Not aimed at a surface</dd></>}

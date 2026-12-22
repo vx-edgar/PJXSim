@@ -2,6 +2,7 @@
 
 ## 22 December 2026
 
+- **Throw distance along the beam:** the dashed line and the distance now follow the direction of the beam and end in vertical line with the +, instead of running square to the screen. Vertical lens shift still doesn't change it.
 - **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.
 - **Desktop app: `.pjx` files show the PJX Sim icon**, and a double-click opens them.
 - **No more freeze after an edit:** Surface stats and the legend are now worked out in small steps while you keep working, and a new edit stops the old sum. With many projectors the app used to lock for seconds. The panel says "updating…" while the figures are on their way.

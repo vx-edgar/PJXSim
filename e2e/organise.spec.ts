@@ -696,8 +696,9 @@ test('projector: type the throw distance, it slides along its centre line; the w
   await row(page, 'PJ 1').locator('.row-main').click();
   const dist = page.locator('.inspector label.f').filter({ hasText: 'Throw distance' }).locator('input');
   await dist.fill('7'); await dist.press('Enter');
-  const d = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0], h = app.vp.sync.centreOf(p.id), n = h.normal, l = Math.hypot(...n);
-    return +(Math.abs([0, 1, 2].reduce((s: number, i: number) => s + (h.point[i] - p.position[i]) * n[i] / l, 0)) - (p.hardware?.fit?.nodal ?? 0)).toFixed(3); }); // square to the screen, from the lens front
+  // the preset aims square at the wall: along the beam = lens to the wall, from the lens front
+  const d = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0], h = app.vp.sync.centreOf(p.id);
+    return +(Math.hypot(h.point[0] - p.position[0], h.point[2] - p.position[2]) / Math.cos(p.tilt) - (p.hardware?.fit?.nodal ?? 0)).toFixed(3); });
   await expect.poll(d).toBe(7);
   await page.screenshot({ path: 'test-results/distance-tag.png' });
   const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
