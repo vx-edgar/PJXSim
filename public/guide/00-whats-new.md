@@ -2,6 +2,7 @@
 
 ## 22 December 2026
 
+- **Shift V saves the current view** straight to Views, named View 1, View 2 and so on.
 - **Throw distance along the beam:** the dashed line and the distance now follow the direction of the beam and end in vertical line with the +, instead of running square to the screen. Vertical lens shift still doesn't change it.
 - **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.
 - **Desktop app: `.pjx` files show the PJX Sim icon**, and a double-click opens them.

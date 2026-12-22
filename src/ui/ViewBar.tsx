@@ -4,6 +4,7 @@ import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import type { AnalysisMode } from '../model/types';
+import { nextViewName } from '../model/project';
 import { SCALE_REFS } from '../scene/scale-reference';
 
 const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side']] as const;
@@ -48,7 +49,7 @@ export function ViewBar() {
             {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
             <hr />
             <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
-              <input class="field" name="vname" placeholder={`View ${p.views.length + 1}`} aria-label="New view name" />
+              <input class="field" name="vname" placeholder={nextViewName(p.views)} aria-label="New view name" />
               <button class="btn small" type="submit">Save current view</button>
             </form>
           </>}

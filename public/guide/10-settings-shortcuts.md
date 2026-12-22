@@ -27,6 +27,7 @@
 | Delete / Backspace | Delete the selection |
 | Esc | Clear the selection |
 | M, R, P, V, T | Move, rotate, anchor point, select only, measure |
+| ⇧ V | Save the current view to Views |
 | N | Snap on / off |
 | F | Frame the selection |
 | H | Switch the selection on / off |

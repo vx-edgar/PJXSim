@@ -530,6 +530,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
     else if (k === 'b') toggleBeams();
+    else if (k === 'v' && e.shiftKey) { if (!e.repeat) actions.saveView(); }
     else if (k === 'v') { tool.value = 'select'; reHandles(); }
     else if (k === 't') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
     else if (k === 'n') store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' });

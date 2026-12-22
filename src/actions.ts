@@ -8,7 +8,7 @@ import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Ve
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
-import { createSurface, createSeat, activeProjectors, litProjectors } from './model/project';
+import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
@@ -382,9 +382,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const v = vp.currentView();
       if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
       const p = store.project.value;
-      const sv = { ...v, id: newId('view'), name: name?.trim() || `View ${p.views.length + 1}`, mode: p.settings.mode };
+      const sv = { ...v, id: newId('view'), name: name?.trim() || nextViewName(p.views), mode: p.settings.mode };
       commit('Save view', (d) => { d.views.push(sv); });
-      toast(`Saved “${sv.name}”`, 1500);
+      toast(`Saved “${sv.name}” in Views`, 1500);
     },
     goToView(id: string) {
       const v = store.project.value.views.find((x) => x.id === id);

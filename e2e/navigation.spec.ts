@@ -111,7 +111,15 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const sv = (await page.evaluate(() => (window as any).__pjx.app.store.project.value.views))[0];
   expect(sv.kind).toBe('seat');
   await cube.getByRole('button', { name: '3D' }).click();
+  // Shift+V saves at once under the next free name
+  const names = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.views.map((v: any) => v.name));
+  await page.keyboard.press('Shift+V'); await page.keyboard.press('Shift+V');
+  expect(await names()).toEqual(['From the seat', 'View 2', 'View 3']);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.deleteView(app.store.project.value.views[1].id); });
+  await page.keyboard.press('Shift+V');
+  expect(await names()).toEqual(['From the seat', 'View 3', 'View 4']);
   await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.screenshot({ path: 'test-results/shift-v.png' });
   await page.getByRole('menuitem', { name: /From the seat/ }).click();
   expect(await view()).toContain('seat');
   const l2 = await look();

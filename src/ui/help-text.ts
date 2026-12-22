@@ -64,7 +64,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'view.go': { name: 'Saved view', tip: 'Go to this view' },
   'view.delete': { name: 'Delete view', tip: 'Delete this saved view' },
   'New view name': { tip: 'Name for the view you save' },
-  'Save current view': { tip: 'Save the camera as a view', desc: 'Keeps the camera position and analysis mode. It appears in the report dialog.' },
+  'Save current view': { tip: 'Save the camera as a view', key: '⇧ V', desc: 'Keeps the camera position and analysis mode. Shift V does it at once and names the view View 1, View 2 and so on. It appears in the report dialog.' },
   'From seat': { tip: 'Look from a seat', desc: 'Puts the camera at a seat\'s eye height, as the audience sees it.' },
   'view.seat.pick': { name: 'From seat', tip: 'Look from this seat' },
   Coverage: { tip: 'Where each projector lands', desc: 'Colours each surface by the projector that lights it, with shadows where something blocks the beam.' },
