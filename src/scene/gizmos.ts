@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
 import { beamOnPlate, onPlate } from '../model/fold';
 import { basis } from '../model/projector';
+import { stackOffsets } from '../model/stack';
 import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
@@ -44,6 +45,7 @@ export function createProjectorGizmo(p: Projector) {
 export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p) {
   const { body, lines, box, centre } = g.userData;
   setHardware(g, p);
+  setStack(g, p);
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
@@ -90,6 +92,21 @@ function plateMesh(g: THREE.Group, pl: Plate | undefined, ok: boolean) {
   m.visible = true;
 }
 
+// The other cases of a stack: copies hung on the first case's parts, so hiding, wireframe and shadows treat them as one.
+function setStack(g: THREE.Group, p: Projector) {
+  const off = stackOffsets(p).slice(1);
+  for (const k of ['box', 'lens', 'solid', 'edges']) {
+    const m: THREE.Mesh = g.userData[k];
+    while (m.children.length > off.length) m.remove(m.children[m.children.length - 1]);
+    while (m.children.length < off.length) {
+      const c = k === 'edges' ? new THREE.LineSegments(m.geometry, m.material) : new THREE.Mesh(m.geometry, m.material);
+      if (k === 'edges') c.raycast = () => {};
+      c.layers.mask = m.layers.mask; m.add(c);
+    }
+    off.forEach((o, i) => { const c = m.children[i] as THREE.Mesh; c.geometry = m.geometry; c.material = m.material; c.position.fromArray(o); });
+  }
+}
+
 // The real body and lens when the projector has them (library hardware), else the plain stand-in box.
 function setHardware(g: THREE.Group, p: Projector) {
   const proxy = proxyBodies.value && !!p.hardware;
@@ -124,6 +141,7 @@ export function quickBody(g: THREE.Group, on: boolean) {
   edges.visible = !on;
   box.geometry = on ? full.quick.body : full.body;
   lens.geometry = on && full.quick.lens ? full.quick.lens : full.lens;
+  for (const m of [box, lens]) for (const c of m.children) c.geometry = m.geometry; // a stack's other cases
 }
 const shapeCache = new WeakMap<object, { solid: THREE.BufferGeometry; edges: THREE.BufferGeometry }>();
 

@@ -39,7 +39,7 @@ function icon(x: Posed, p: Project) {
   return c.length && c.every((k) => 'a' in k) ? <IconRuler size={14} /> : <IconAnchor size={14} />;
 }
 function extra(x: Posed) {
-  if ('pan' in x) return <span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>;
+  if ('pan' in x) return <span class="muted small lm">{x.stack ? `${x.stack.units} × ` : ''}{(x.lumens / 1000).toFixed(1)}k lm</span>;
   if ('effect' in x) return <span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>;
   return null;
 }

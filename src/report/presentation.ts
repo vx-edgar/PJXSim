@@ -6,6 +6,7 @@ import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
@@ -46,11 +47,12 @@ export async function presentationHtml(): Promise<string> {
   const side = (() => { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage' as const, ...v }; })();
 
   const groups = stacks(prj);
-  const gName = (g: Projector[]) => `${g[0].name}${g.length > 1 ? ` ×${g.length}` : ''}`;
+  const gName = (g: Projector[]) => `${g[0].name}${countUnits(g) > 1 ? ` ×${countUnits(g)}` : ''}`;
   const lensKeys = [...new Set(prj.map((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}`))];
   const lensCol = (x: Projector) => LENS_COLS[lensKeys.indexOf(`${x.lensName} · TR ${x.throwRatio.toFixed(2)}`) % LENS_COLS.length];
   const models = [...new Set(prj.map((x) => `${x.brand} ${x.model}`.trim()))];
-  const totalLm = prj.reduce((a, x) => a + x.lumens, 0);
+  const units = countUnits(prj); // a stack counts every projector in it
+  const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const throws = prj.map((x) => f(x).distance ?? NaN), centreLux = prj.map((x) => (f(x).lux == null ? NaN : bv(f(x).lux!))), centrePix = prj.map((x) => f(x).pixelMm ?? NaN);
   const chip = (t: string, k = 'sim') => `<span class="chip ${k}">${t}</span>`;
   const img = (src: string, cls = '') => `<div class="shot ${cls}"><img src="${src}" alt=""></div>`;
@@ -69,18 +71,18 @@ ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy
 <div class="cr"><img src="${shot(persp)}" alt=""></div></div>`, true);
     } else if (id === 'overview') {
       const names = shown.map((x) => x.name);
-      const auto = `Video projection onto ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more surfaces` : ''}. ${prj.length} projector${prj.length === 1 ? '' : 's'} ${prj.length === 1 ? 'covers' : 'cover'} the target surfaces.`;
+      const auto = `Video projection onto ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more surfaces` : ''}. ${units} projector${units === 1 ? '' : 's'} ${units === 1 ? 'covers' : 'cover'} the target surfaces.`;
       add(id, `<div class="two"><div><p class="lead">${esc(raw('overview') || auto)}</p><h4>Projection objectives</h4>${bullets(lines(raw('objectives')))}<h4>Scope of study</h4><p class="muted">${esc(raw('scope'))}</p></div>${img(shot(front, 'coverage'))}</div>`);
     } else if (id === 'system') {
       const res = [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))];
-      const conf = lensKeys.map((k) => `${prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k).length} × ${k.replace(' · TR ', ' at ')}`);
-      add(id, `<div class="kpis4">${kpi('Projectors', String(prj.length), 'acc')}${kpi('Model', esc(models.join(', ') || '–'), 'small')}${kpi('Total output', `${totalLm.toLocaleString()} lm`)}${kpi('Resolution', esc(res.join(', ') || '–'))}</div>
+      const conf = lensKeys.map((k) => `${countUnits(prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k))} × ${k.replace(' · TR ', ' at ')}`);
+      add(id, `<div class="kpis4">${kpi('Projectors', String(units), 'acc')}${kpi('Model', esc(models.join(', ') || '–'), 'small')}${kpi('Total output', `${totalLm.toLocaleString()} lm`)}${kpi('Resolution', esc(res.join(', ') || '–'))}</div>
 <div class="two wide">${img(shot(persp), 'mid')}<div><h4>Configuration</h4><dl>${conf.map((c) => `<dt>Lens</dt><dd>${esc(c)}</dd>`).join('')}
 <dt>Output</dt><dd>${esc(range(prj.map((x) => x.lumens)))} lm per projector (rated)</dd><dt>Throw distance</dt><dd>${range(throws, 1)} m</dd></dl>${chip('Proposed', 'prop')}</div></div>`);
     } else if (id === 'equipment') {
       const card = (kind: string, name: string, qty: number, rows: [string, string][]) => `<div class="card"><div class="lab">${kind}</div><div class="ch"><b>${esc(name)}</b><span class="acc">× ${qty}</span></div><table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table></div>`;
-      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, xs.length, [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
-      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', xs.length, [['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Throw ratio used', range(xs.map((x) => x.throwRatio), 2)], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
+      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, countUnits(xs), [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
+      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', countUnits(xs), [['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Throw ratio used', range(xs.map((x) => x.throwRatio), 2)], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
       add(id, `<div class="cards">${[...byModel, ...byLens].join('')}</div><p class="note">Specifications as entered in the project, from the manufacturers' public data.</p>`);
     } else if (id === 'positioning') {
       const box = vp.sceneBox(), pts: Vec3[] = prj.map((x) => x.position);
@@ -97,7 +99,7 @@ ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy
       add(id, `<div class="two plan">${pf ? `<div class="shot planbox"><img src="${shot({ name: 'Plan', mode: 'coverage', ...pf.view }, 'coverage', pw, ph)}" alt=""><svg viewBox="0 0 ${pw} ${ph}">${svg}</svg>
 <div class="pkey"><span>● lens position</span><span>○ image centre</span><span>label = name and throw distance</span></div><div class="lkey">${legend}</div></div>` : ''}
 <div><h4>Projector schedule</h4><table class="grid"><tr><th>Projector</th><th class="n">Qty</th><th class="n">Throw</th><th class="n">TR</th></tr>
-${groups.map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${g.length}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
+${groups.map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${countUnits(g)}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
 <p class="muted small">Lens height ${range(prj.map((x) => x.position[1]), 1)} m above ground (Z). Positions come from the 3D model.</p>${chip('Simulated')}</div></div>`);
     } else if (id === 'mounting') {
       add(id, `<div class="two wide">${img(shot(side), 'mid')}<div>${kpi('Throw distance', `${range(throws, 1)} m`)}${kpi('Lens height', `${range(prj.map((x) => x.position[1]), 1)} m`)}
@@ -139,8 +141,8 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
       add(id, `<div class="hero"><img src="${shot(v, v.mode, 1920, 1080)}" alt=""><div class="hb2"><div class="kick">{{n}} · Audience perspective</div><div class="row"><b>${esc(v.name)} · ${MODE_NAME[v.mode]}</b>${chip('Simulated')}</div></div></div>`, true);
     } else if (id === 'summary') {
       const rows: [string, string, string][] = [
-        ['Projectors', `${prj.length} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
-        ['Resolution', [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))].join(', '), 'prop'], ['Lenses', lensKeys.map((k) => `${prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k).length} × ${k.replace(' · TR ', ' at ')}`).join(', '), 'prop'],
+        ['Projectors', `${units} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
+        ['Resolution', [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))].join(', '), 'prop'], ['Lenses', lensKeys.map((k) => `${countUnits(prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k))} × ${k.replace(' · TR ', ' at ')}`).join(', '), 'prop'],
         ['Throw distance', `${range(throws, 1)} m`, 'sim'], [`On-target ${nits ? 'luminance' : 'illuminance'}`, `${range(centreLux)} ${bu} (estimate)`, 'sim'],
         ['Pixel size on surface', `${range(centrePix, 1)} mm`, 'sim'], ['Projector positions', 'From the 3D model, not surveyed', 'conf']];
       const st: Record<string, string> = { prop: 'Proposed', sim: 'Simulated', conf: 'To confirm', meas: 'Measured' };
@@ -148,7 +150,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
 <div><h4>Status key</h4>${chip('Simulated')}<p class="muted small">Result from the projection simulation</p>${chip('Proposed', 'prop')}<p class="muted small">Design intent, not yet confirmed</p>${chip('Measured', 'meas')}<p class="muted small">Verified on site</p>${chip('To confirm', 'conf')}<p class="muted small">Needs site or client information</p></div></div>`);
     } else if (id === 'conclusion') {
       const out = prj.filter((x) => x.throwRatio < x.limits.throwMin - 1e-6 || x.throwRatio > x.limits.throwMax + 1e-6);
-      const auto = [`${prj.length} projector${prj.length === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
+      const auto = [`${units} projector${units === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
         out.length ? `${out.length} lens${out.length === 1 ? ' is' : 'es are'} outside the zoom range: ${out.map((x) => x.name).join(', ')}.` : 'All lenses are within their zoom range.',
         `On-target ${nits ? 'luminance' : 'illuminance'} ${range(centreLux)} ${bu} (estimate)${all ? `, ${all.shadowPct.toFixed(0)}% of the surface in shadow` : ''}.`,
         `Pixel size ${range(centrePix, 1)} mm at the image centres.`];

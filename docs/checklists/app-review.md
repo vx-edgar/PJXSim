@@ -18,7 +18,7 @@ Galing sa review laban sa Mapping Matter at VIOSO. Wala pang nagagawa rito. I-ti
 - [ ] 10. Lahat ng work branches, isinama sa main.
 
 ## Idagdag (kulang)
-- [ ] 11. Projector stacks (2–3 naka-stack, pinagsama ang lumens, isang unit).
+- [x] 11. Projector stacks (2–3 naka-stack, pinagsama ang lumens, isang unit).
 - [ ] 12. Brightness per surface: min / avg / max, histogram, lux / nits / ft-L / fc (estimate).
 - [ ] 13. Screen gain bawat surface, ambient light, contrast ratio.
 - [ ] 14. Export: scene OBJ / GLB, equipment list (CSV / PDF), previz fly-through video.

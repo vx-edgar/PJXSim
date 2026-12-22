@@ -20,10 +20,12 @@ import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror } from '../model/types';
+import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
+import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { tool } from '../scene/interact';
+import { clearanceOf } from './Clearance';
 import { pickFiles, toast } from '../actions';
 import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -250,6 +252,7 @@ function MultiFields({ ids }: { ids: string[] }) {
   const prj = p.projectors.filter((x) => ids.includes(x.id));
   return <>
     <SelectionActions ids={ids} />
+    {prj.length > 0 && <StackFields ids={prj.map((x) => x.id)} />}
     {prj.length > 0 && <PatternPicker ids={prj.map((x) => x.id)} value={prj.every((x) => x.pattern === prj[0].pattern) ? prj[0].pattern ?? '' : 'mixed'} />}
     <Placement ids={ids} />
   </>;
@@ -432,6 +435,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
+    <StackFields ids={[p.id]} image={img} />
     <MirrorFields p={p} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
     <NodalFields p={p} />
@@ -441,6 +445,34 @@ function ProjectorFields({ p }: { p: Projector }) {
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
     </div>
   </>;
+}
+
+// Stack (model/stack.ts): more of the same projector on this image. Several selected: each becomes a stack of its own.
+function StackFields({ ids, image }: { ids: string[]; image?: { width: number; height: number } | null }) {
+  const list = app.store.project.value.projectors.filter((x) => ids.includes(x.id)), p = list[0], s = p.stack, least = minGap(p);
+  const set = (label: string, patch: Partial<ProjectorStack>) => app.store.commit(label, (d) => {
+    for (const x of d.projectors) if (ids.includes(x.id)) { const n = { ...(x.stack ?? DEFAULT_STACK), ...patch }; if (n.units > 1) x.stack = n; else { delete x.stack; continue; }
+      x.clearance ??= clearanceOf(x); // older files: from the library
+    }
+  });
+  const shifts = s && image && list.length === 1 ? unitShifts(p, image) : [];
+  const pct = (v: number) => `${(+v.toFixed(0) || 0)} %`; // || 0: no "-0"
+  return <Group title={list.length > 1 ? `Stack (${list.length} projectors)` : 'Stack'}>
+    <div class="xyz two">
+      <Num label="Projectors in the stack" digits={0} step={1} min={1} value={s?.units ?? 1} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
+      {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} value={stackGap(p)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
+    </div>
+    {s && <div class="f"><span>Others go</span><div class="seg" role="radiogroup" aria-label="Others go">
+      {STACK_SIDES.map((k) => <button key={k} role="radio" aria-checked={s.side === k} class={s.side === k ? 'on' : ''} onClick={() => set('Stack side', { side: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}
+    </div></div>}
+    {s && <p class="muted small">{least === null ? 'No clearance published for these sides: check the maker\'s manual for the gap.' : <>Clearance needs at least {fmtLen(least)} between the cases, so the gap never goes below it.</>}</p>}
+    {s && list.length === 1 && <p class="muted small">{s.units} × {p.lumens.toLocaleString()} = <b>{totalLumens(p).toLocaleString()} lm</b> on one image.</p>}
+    {shifts.length > 0 && <>
+      <table class="stack-shifts small"><thead><tr><th>Lens shift needed</th><th>H</th><th>V</th></tr></thead>
+        <tbody>{shifts.map((u, i) => <tr key={i} class={u.ok ? '' : 'warn-inline'}><td>Projector {i + 1}{i ? '' : ' (this one)'}</td><td>{pct(u.h)}</td><td>{pct(u.v)}</td></tr>)}</tbody></table>
+      {shifts.some((u) => !u.ok) && <p class="warn small">The marked projectors need more shift than the lens has. Tilt or warp them on site, close the gap, or stack another way.</p>}
+    </>}
+  </Group>;
 }
 
 // Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.

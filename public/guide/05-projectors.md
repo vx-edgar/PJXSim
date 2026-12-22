@@ -31,7 +31,7 @@ Model import (and drag and drop) also reads a projector table, the .csv or .txt 
 
 ## A projector in the inspector
 
-Select a projector to see its settings. The sections from top to bottom are **Projector** (name, model, lens), **Lens** (zoom and shift), **Aim**, **Image centre**, **Light**, **Test pattern**, **Anchor point** and **Placement**. Each section title folds its section away; click it again to open it.
+Select a projector to see its settings. The sections from top to bottom are **Projector** (name, model, lens), **Lens** (zoom and shift), **Aim**, **Image centre**, **Light**, **Stack**, **Fold mirror**, **Test pattern**, **Anchor point** and **Placement**. Each section title folds its section away; click it again to open it.
 
 ![A projector in the inspector](img/05-inspector.jpg)
 
@@ -108,6 +108,22 @@ Projectors need free space round the case for air intake and exhaust. Each libra
 - Projectors without clearance data (custom models, or a model whose sheet gives none) are listed as such, not guessed.
 
 The check runs again after every edit while Clearance is on. Left and right are as seen from behind the projector, looking along the beam. Some figures are read from the sheet's drawing and marked not verified in the library; check the maker's sheet for the final word.
+
+## Projector stacks
+
+Put two or more of the same projector on one image for more light. Select the projector and, under **Stack** in the inspector, type how many **Projectors in the stack** there are, this one included.
+
+![Three projectors stacked on top of each other](img/05-stack.jpg)
+
+- **Others go** chooses where the added projectors stand: on **Top**, at the **Bottom**, **Left** or **Right** of the original, seen from behind it. The original stays where it is. Bottom suits a projector hung from the ceiling.
+- **Gap between cases** starts at the clearance the maker asks for on the sides that face each other, and never goes below it. Type a larger gap for a frame or cables. If the maker publishes no figure for those sides, it starts at 0.10 m and a note says so.
+- A stack stays **one projector** in the project: one row in the Scene list, one aim, one zoom, and it counts once in Overlap. Its lumens add up in every brightness figure (an estimate). It adds light, not resolution.
+- **Lens shift needed** lists the shift each projector needs so all the images land on the first one. Orange means more than the lens can do.
+- All cases show in the view, cast shadows on other beams, count in **Check clearance** and go into the 3D export. The report and the equipment list count every projector in the stack.
+
+The beam and its shadows are worked out from the original projector's lens. Lining up the images exactly is done on site.
+
+To stack several projectors at once, select them all and set the stack: each one gets its own. Type 1 to go back to a single projector.
 
 ## Test patterns
 

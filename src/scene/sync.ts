@@ -10,6 +10,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors } from '../model/project';
+import { stackOffsets } from '../model/stack';
 import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
@@ -383,9 +384,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
     // which shadow maps need redrawing
     const list = litProjectors(p);
-    const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
+    const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.stack ? stackOffsets(x) : 0, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
-    const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 4)); // a moved or turned case shadows the others' light: redraw them all
+    const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 5)); // a moved or turned case (or a changed stack) shadows the others' light: redraw them all
     const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
     if (!sameSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;

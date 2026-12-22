@@ -3,6 +3,7 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimCentreAt } from './frustum';
 import { isStructure } from './structures';
+import { mirrorStack } from './stack';
 import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
 export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance | Measurement;
@@ -146,7 +147,7 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', 
   const pos = new Vector3(...x.position).sub(c).applyMatrix4(S).add(c);
   const y = structuredClone(x);
   setPose(y, new Matrix4().compose(pos, new Quaternion().setFromRotationMatrix(rot), new Vector3(1, 1, 1)));
-  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; }
+  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; mirrorStack(y, axis === 'y' ? 1 : 0); }
   else if (isSurface(y)) { const f = y.flip ?? [1, 1, 1]; y.flip = axis === 'y' ? [f[0], -f[1], f[2]] : [-f[0], f[1], f[2]]; }
   return y;
 }
@@ -233,7 +234,7 @@ export function placeScaled(y: Element, m: Matrix4) {
     if (k.some((v) => Math.abs(v - 1) > 1e-9)) { const c = y.scale ?? [1, 1, 1]; y.scale = [c[0] * k[0], c[1] * k[1], c[2] * k[2]]; }
     if (mirror) { const f = y.flip ?? [1, 1, 1]; y.flip = [-f[0], f[1], f[2]]; if (y.flip.every((v) => v === 1)) delete y.flip; }
   } else if (isProjector(y) && mirror) {
-    y.shiftH = -y.shiftH;
+    y.shiftH = -y.shiftH; mirrorStack(y, 0);
     if (y.body) y.body = [-y.body[0], y.body[1], y.body[2]];
   }
 }

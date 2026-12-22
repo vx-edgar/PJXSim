@@ -3,6 +3,7 @@
 import type { Clearance, Projector, Vec3 } from './types';
 import { basis } from './projector';
 import { bodyToBeam, NO_FIT } from './hardware';
+import { STACK_AXIS, stackGap, stackOffsets, stackPitch, unitsOf } from './stack';
 import { add, dot, scale, sub } from '../core/vec';
 
 export const SIDES = ['front', 'back', 'left', 'right', 'top', 'bottom'] as const;
@@ -10,7 +11,8 @@ export type Side = typeof SIDES[number];
 // side → body axis (0 x right, 1 y up, 2 z back) and sign
 const FACE: Record<Side, [number, number]> = { right: [0, 1], left: [0, -1], top: [1, 1], bottom: [1, -1], back: [2, 1], front: [2, -1] };
 
-// The case as a world box: centre, unit axes (right, up, back of the case) and half sizes. Null without a real body.
+// The case as a world box: centre, unit axes (right, up, back of the case) and half sizes. A stack is one box round its cases.
+// Null without a real body.
 export interface Box { c: Vec3; ax: [Vec3, Vec3, Vec3]; h: Vec3; }
 export function caseBox(p: Projector): Box | null {
   const hw = p.hardware;
@@ -18,7 +20,9 @@ export function caseBox(p: Projector): Box | null {
   const rows = bodyToBeam(hw.body, hw.fit ?? NO_FIT).rows, b = basis(p);
   const world = (l: Vec3): Vec3 => add(add(scale(b.right, l[0]), scale(b.up, l[1])), scale(b.forward, -l[2])); // projector frame → world
   const axis = (i: number) => world([rows[0][i], rows[1][i], rows[2][i]]);
-  return { c: add(p.position, world(p.body)), ax: [axis(0), axis(1), axis(2)], h: [hw.body.width / 2, hw.body.height / 2, hw.body.depth / 2] };
+  const h: Vec3 = [hw.body.width / 2, hw.body.height / 2, hw.body.depth / 2], off = stackOffsets(p);
+  if (p.stack) h[STACK_AXIS[p.stack.side][0]] += (stackPitch(p) * (off.length - 1)) / 2;
+  return { c: add(p.position, world(add(p.body, scale(off[off.length - 1], 0.5)))), ax: [axis(0), axis(1), axis(2)], h };
 }
 
 // Distance along a ray (unit dir) to a box, or null when it misses (slab test).
@@ -54,7 +58,7 @@ export function checkClearance(list: Projector[], probe: (o: Vec3, d: Vec3) => {
       const need = cl[side];
       if (need == null || !(need > 0)) continue;
       const [i, sg] = FACE[side], n = scale(box.ax[i], sg), [j, k] = [0, 1, 2].filter((x) => x !== i);
-      let free = Infinity;
+      let free = unitsOf(p) > 1 && STACK_AXIS[p.stack!.side][0] === i ? stackGap(p) : Infinity; // the next case in its own stack
       for (const u of GRID) for (const v of GRID) {
         const o = add(box.c, add(scale(n, box.h[i] - INSET), add(scale(box.ax[j], u * box.h[j]), scale(box.ax[k], v * box.h[k]))));
         const hit = probe(o, n);

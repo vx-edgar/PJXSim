@@ -1,5 +1,9 @@
 # What's new
 
+## 23 December 2026
+
+- **Projector stacks:** put two or more of the same projector on one image. Under **Stack** in the inspector, choose how many and where they go: top, bottom, left or right of the original. The gap follows the maker's clearance, the lumens add up, and the report counts every projector. See Projectors and lenses › Projector stacks.
+
 ## 22 December 2026
 
 - **Test patterns in a floating panel:** a thumbnail of every pattern instead of a drop-down list. It stays open while you try them, and you can drag it out of the way.

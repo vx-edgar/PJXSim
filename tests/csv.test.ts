@@ -17,7 +17,7 @@ test('header is exact', () => {
   expect(lines[0]).toBe('layer,name,brand,model,lens,lumens,resX,resY,x_m,y_m,z_m,pan_deg,tilt_deg,roll_deg,throw_ratio,shift_h_pct,shift_v_pct,'
     + 'lens_throw_min,lens_throw_max,lens_shift_h_min,lens_shift_h_max,lens_shift_v_min,lens_shift_v_max,'
     + 'throw_distance_m,image_w_m,image_h_m,pixel_mm_centre,lux_centre_estimate,child_of,test_pattern,colour,'
-    + 'mirror_distance_m,mirror_tilt_deg,mirror_turn_deg,mirror_w_mm,mirror_h_mm,mirror_reflect_pct');
+    + 'mirror_distance_m,mirror_tilt_deg,mirror_turn_deg,mirror_w_mm,mirror_h_mm,mirror_reflect_pct,stack_units,stack_side,stack_gap_m');
 });
 
 test('angles in degrees, names quoted when needed', () => {

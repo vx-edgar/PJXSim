@@ -50,9 +50,13 @@ export function collectMeshes(sync: Sync, project: Project, opts: { beams: boole
     const x = pj.get(id);
     if (!x || !shown(gz)) continue;
     const { box, lens, lines } = gz.userData as { box: THREE.Mesh; lens: THREE.Mesh; lines: THREE.LineSegments };
-    const b = bake(box), l = bake(lens), place = placeOf(x), at = { layer: place.layer, groups: [...place.groups, { id, name: x.name, layer: layerName(x) }] }; // body, lens and beam in a group named after the projector
-    if (b) out.push({ name: `${x.name} body`, ...at, color: rgb(x.color), ...b });
-    if (l) out.push({ name: `${x.name} lens`, ...at, color: [0.23, 0.23, 0.23], ...l });
+    const place = placeOf(x), at = { layer: place.layer, groups: [...place.groups, { id, name: x.name, layer: layerName(x) }] }; // body, lens and beam in a group named after the projector
+    // a stack's other cases hang on the first one's body and lens
+    const parts = (m: THREE.Mesh, what: string, color: [number, number, number]) => [m, ...m.children as THREE.Mesh[]].forEach((c, i) => {
+      const b = bake(c);
+      if (b) out.push({ name: `${x.name} ${what}${i ? ` ${i + 1}` : ''}`, ...at, color, ...b });
+    });
+    parts(box, 'body', rgb(x.color)); parts(lens, 'lens', [0.23, 0.23, 0.23]);
     if (opts.beams) {
       // the beam lines hold lens, corner i, corner i, corner i+1 for each side: lens + the 4 corners make the pyramid
       lines.updateWorldMatrix(true, false);

@@ -182,3 +182,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Export FBX: opens in 3ds Max / Blender at the right size (a 10 m wall is 10 m) with named objects nested under your groups and projector colours; in Max/Maya your display layers show as layers.
 - [ ] Tick "Include projector beams": each projector's beam comes out as a see-through pyramid on the Beams layer, inside its projector's group.
 - [ ] Hidden items and projectors on other design options are not exported.
+
+## Projector stacks (23 December)
+
+- [ ] Select a projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
+- [ ] Others go: Top, Bottom, Left, Right. The original projector stays where it is.
+- [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
+- [ ] Lens shift needed: one line per projector, orange when the lens can't do it.
+- [ ] Report and equipment list count all the projectors in the stack.

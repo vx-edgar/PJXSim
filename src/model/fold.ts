@@ -5,6 +5,7 @@ import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import type { FoldMirror, Plate, Projector, Vec3 } from './types';
 import { basis } from './projector';
 import { frustumAtUnit } from './frustum';
+import { totalLumens, unitsOf } from './stack';
 import { add, dot, scale, sub } from '../core/vec';
 
 export const DEFAULT_MIRROR: FoldMirror = { on: true, distance: 0.3, tilt: Math.PI / 4, turn: 0, width: 0.4, height: 0.3, reflect: 0.95 };
@@ -55,17 +56,18 @@ export function fitPlate(p: Projector): { width: number; height: number } | null
 }
 
 // The projector as seen in the mirror: reflected position and aim (the image's left / right swaps, so shift H flips sign),
-// lumens times the mirror's reflectivity, and the plate it must shine through. Unchanged without a mirror.
+// lumens times the mirror's reflectivity, and the plate it must shine through. A stack's units shine as one: their lumens add up.
+// Unchanged for a single projector without a mirror.
 export function folded(p: Projector): Projector {
   const pl = plateOf(p);
-  if (!pl) return p;
+  if (!pl) return unitsOf(p) > 1 ? { ...p, lumens: totalLumens(p) } : p;
   const n = new Vector3(...pl.n).normalize();
   const S = new Matrix4().set(1 - 2 * n.x * n.x, -2 * n.x * n.y, -2 * n.x * n.z, 0, -2 * n.y * n.x, 1 - 2 * n.y * n.y, -2 * n.y * n.z, 0, -2 * n.z * n.x, -2 * n.z * n.y, 1 - 2 * n.z * n.z, 0, 0, 0, 0, 1);
   const R = new Matrix4().makeRotationFromEuler(new Euler(p.tilt, p.pan, p.roll, 'YXZ'));
   const e = new Euler().setFromRotationMatrix(S.multiply(R).multiply(new Matrix4().makeScale(-1, 1, 1)), 'YXZ'); // reflect, then flip local X back to a true rotation
   const d = dot(sub(p.position, pl.c), pl.n);
   return { ...p, position: sub(p.position, scale(n.toArray() as Vec3, 2 * d / n.length())), tilt: e.x, pan: e.y, roll: e.z, shiftH: -p.shiftH,
-    lumens: p.lumens * (p.mirror!.reflect ?? 1), fold: pl };
+    lumens: totalLumens(p) * (p.mirror!.reflect ?? 1), fold: pl };
 }
 
 // Where a ray of a (folded) projector's light starts: at the mirror for a folded one, k = lens → mirror along dir.

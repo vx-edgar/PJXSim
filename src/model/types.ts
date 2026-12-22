@@ -51,6 +51,10 @@ export interface Clearance { front?: number; back?: number; left?: number; right
 export interface FoldMirror { on: boolean; distance: number; tilt: number; turn: number; width: number; height: number; reflect: number; }
 // The plate in world space: centre, normal facing the lens, and half-width / half-height vectors.
 export interface Plate { c: Vec3; n: Vec3; u: Vec3; v: Vec3; }
+// Several of the same projector on one image, counted as one (model/stack.ts). units 2 or more, the projector itself included;
+// side: where the others go from this one, seen from behind it. gap between the cases in metres; none = the maker's clearance,
+// which is always the least (stackGap).
+export interface ProjectorStack { units: number; side: 'top' | 'bottom' | 'left' | 'right'; gap?: number; }
 export interface Projector {
   id: string; name: string; color: string; layerId: string;
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
@@ -59,6 +63,7 @@ export interface Projector {
   hardware?: Hardware; // the real body and lens, copied from the library so a file stays self-contained
   aimLock?: Vec3; // the image centre stays on this world point however the projector moves
   mirror?: FoldMirror;
+  stack?: ProjectorStack; // none = a single projector; lumens stays per unit
   clearance?: Clearance; // copied from the library with the model
   fold?: Plate; // only on the folded copy analysis uses (model/fold.ts): light passes through this plate
   patternOptions?: Partial<PatternOptions>;
