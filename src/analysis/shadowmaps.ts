@@ -47,8 +47,8 @@ export function createShadowMaps(renderer: AnyRenderer) {
 
   return {
     get texture() { return target.texture; },
-    // Redraw all layers, or only the projector named in `only` (used while dragging).
-    render(scene: THREE.Scene, projectors: Projector[], only?: string) {
+    // Redraw all layers, or only the projectors named in `only` (used while dragging).
+    render(scene: THREE.Scene, projectors: Projector[], only?: Set<string>) {
       if (type === THREE.FloatType && !isNodeRenderer(renderer) && !renderer.extensions.has('EXT_color_buffer_float')) {
         type = THREE.HalfFloatType; // some GPUs can't draw into 32-bit float textures; 16-bit is enough for distances
         target.dispose(); target = makeTarget(target.depth); only = undefined;
@@ -65,7 +65,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
       scene.background = null;
       renderer.setClearColor(0x000000, 0);
       projectors.forEach((p, i) => {
-        if (only && p.id !== only) return;
+        if (only && !only.has(p.id)) return;
         (renderer as THREE.WebGLRenderer).setRenderTarget(target as THREE.WebGLRenderTarget, i);
         renderer.clear();
         placeCamera(camera, p);

@@ -13,7 +13,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Do the same with a SketchUp SKP file. Expect it imported in metres.
 - Try a SketchUp file from a recent SketchUp version that fails. Expect a clear message telling you to export COLLADA (.dae) instead, and the project untouched.
 - Drag a model file from Finder onto the window. Expect "Drop to import", then the model.
-- Drag a .pjx.json project file onto the window. Expect it to open.
+- Drag a .pjx project file onto the window. Expect it to open.
 
 ## Moving and editing
 - Click an object in the 3D view. Expect it highlighted, listed as selected, and its fields in the inspector.
@@ -67,8 +67,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Make a change, refresh the page. Expect the project exactly as you left it.
 - Project → New or recent…. Expect your project in Recent projects with a picture.
 - Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
-- ⌘S. Expect a .pjx.json file downloaded. Open it with Project → Open file…. Expect the same project.
+- ⌘S. Expect a .pjx file downloaded. Open it with Project → Open file…. Expect the same project.
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
+- Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
 
 ## Report and CSV
 - Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.

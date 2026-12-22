@@ -10,10 +10,12 @@ import { throughPlate } from './fold';
 
 const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 
+// Basis and frustum of a projector: pass them in when asking about many points, they cost more than the rest.
+export const optics = (p: Projector) => ({ b: basis(p), f: frustumAtUnit(p) });
+
 // depth z, distance r and cos(incidence) for a lit, front-facing point; null otherwise.
-function geometry(p: Projector, point: Vec3, normal: Vec3) {
-  const f = frustumAtUnit(p);
-  const hit = projectPoint(p, point, basis(p), f);
+function geometry(p: Projector, point: Vec3, normal: Vec3, { b, f }: ReturnType<typeof optics>) {
+  const hit = projectPoint(p, point, b, f);
   if (!hit || (p.fold && !throughPlate(p.fold, p.position, point))) return null;
   const toLens = sub(p.position, point);
   const r = length(toLens);
@@ -22,8 +24,8 @@ function geometry(p: Projector, point: Vec3, normal: Vec3) {
   return { z: hit.local.z, r, cosT, area: hit.local.z ** 2 * f.width * f.height };
 }
 
-export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1): number {
-  const g = geometry(p, point, normal);
+export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1, o = optics(p)): number {
+  const g = geometry(p, point, normal, o);
   return g ? ((p.lumens * efficiency) / g.area) * g.cosT / (g.z / g.r) : 0;
 }
 
@@ -47,8 +49,8 @@ export const AMBIENT_PRESETS: { id: string; name: string; lux: number }[] = [
 export const contrastRatio = (lux: number, ambient: number) => (ambient > 0 ? (lux + ambient) / ambient : Infinity);
 
 // Square root of one projector pixel's footprint on the surface, in mm.
-export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3): number | null {
-  const g = geometry(p, point, normal);
+export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3, o = optics(p)): number | null {
+  const g = geometry(p, point, normal, o);
   if (!g) return null;
   return 1000 * Math.sqrt((g.area / (p.resX * p.resY)) * (g.z / g.r) / g.cosT);
 }
@@ -66,7 +68,7 @@ export function acuityAt(p: Projector, point: Vec3, normal: Vec3, eye: Vec3): nu
 
 // Simulated edge blend (Settings.blend): each image fades out towards its edges and overlapping images share the
 // light by these weights, so the total equals a single image (no hotspot). Same ramp as the analysis shader.
-export function blendWeight(p: Projector, point: Vec3): number {
-  const h = projectPoint(p, point, basis(p), frustumAtUnit(p));
+export function blendWeight(p: Projector, point: Vec3, { b, f } = optics(p)): number {
+  const h = projectPoint(p, point, b, f);
   return h ? Math.max(1e-6, Math.min(h.u, 1 - h.u) * Math.min(h.v, 1 - h.v)) : 0; // product: side-by-side images ramp straight across
 }

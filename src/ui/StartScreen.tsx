@@ -53,7 +53,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
     ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
     ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
     ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
-    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', () => go({ kind: 'open' })],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJX Sim', () => go({ kind: 'open' })],
   ];
   const page = (
     <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
@@ -77,7 +77,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <h1>Start something new</h1>
           {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
             <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
-          {!send && <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>}
+          {!send && <p class="muted small">Or drop a model or a .pjx file anywhere on the window.</p>}
         </div>
       </div>
       <div class="home-head">

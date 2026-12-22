@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, fastView } from '../core/view-prefs';
+import { showBeams, measureColor, fastView, quickBodies } from '../core/view-prefs';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
@@ -8,6 +8,7 @@ import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
+import { createPacer } from './pacer';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, type AnyRenderer } from '../analysis/gpu';
@@ -183,30 +184,42 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
   // analysis shader runs once per pixel per projector, so idle frames and full-res drags were most of the GPU load.
-  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1);
-  let dirty = true, lastChange = 0, lastDraw = 0, sharp = false;
+  // On a slow machine the pacer lowers the ratio further (pacer.ts).
+  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
+  const pacer = createPacer();
+  let dirty = true, lastTick = 0, lastChange = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   const invalidate = () => { dirty = true; lastChange = performance.now(); };
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; invalidate(); });
   orbit.addEventListener('change', invalidate);
   sync.onRedraw(invalidate);
-  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });
+  for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });
+  renderer.domElement.addEventListener('pointermove', (e) => { if (e.buttons) invalidate(); }, { passive: true }); // just passing over changes nothing; what lights up under the mouse asks for its own redraw
   const lastCam = new THREE.Matrix4();
+  // A tenth of a pixel or less is standing still: the last of the glide must not keep the view in its moving look.
+  const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
   renderer.setAnimationLoop(() => {
+    const tick = performance.now();
+    orbit.dampingFactor = 1 - 0.95 ** (Math.min(tick - lastTick, 500) / 16.7); // by time, not by frame: on a slow machine the view used to glide on for many seconds after you let go
+    lastTick = tick;
     if (orbit.enabled) orbit.update();
     frameHooks.forEach((f) => f());
     updateFixedCamera();
-    if (!lastCam.equals(camera.matrixWorld)) { lastCam.copy(camera.matrixWorld); invalidate(); }
+    if (camMoved()) { lastCam.copy(camera.matrixWorld); invalidate(); }
     if (anyVideoPlaying()) dirty = true; // videos on surfaces or through projectors move on their own
     const now = performance.now(), moving = now - lastChange < 250;
+    if (moving && !wasMoving) { pacer.start(); running = false; }
+    wasMoving = moving;
     const want = moving ? movingRatio() : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
-    if (moving && now - lastDraw < 30) return; // while moving, skip frames: at most ~30 redraws a second, so the GPU keeps up on big scenes
+    if (moving && now - lastDraw < pacer.gap) return; // at most ~60 redraws a second, ~30 where the machine can't keep up
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
+      if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
+      sync.quickBodies(moving && quickBodies.value);
       render();
-      dirty = false; lastDraw = now; sharp = !moving;
-    }
+      dirty = false; lastDraw = now; sharp = !moving; running = moving;
+    } else running = false;
   });
 
   function frame(ids?: string[], keepAngle = false) {
@@ -267,6 +280,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900): string {
     const before = { view: view.value, cv: currentView() };
     sync.setModeOverride(s.mode);
+    fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
@@ -281,14 +295,16 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return url;
   }
 
+  // Pictures never show the moving look, even when taken mid-movement; the loop puts it back.
+  function fullQuality() { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio())); sync.quickBodies(false); }
   function screenshot(): string {
-    render();
+    fullQuality(); render();
     return renderer.domElement.toDataURL('image/png');
   }
 
   // Small JPEG of the current view for the Recent list.
   function thumbnail(): string {
-    render();
+    fullQuality(); render();
     const c = document.createElement('canvas');
     c.width = 640; c.height = 400; // sharp enough for Home's large Continue card
     c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 640, 400);

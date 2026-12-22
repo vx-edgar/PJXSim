@@ -29,16 +29,23 @@ function samplesFor(ids: string[]): Sample[] {
 }
 
 // Same project and same surfaces: the answer can't have changed (a click that only selects a projector costs nothing).
-let last: { p: unknown; ids: string; res: ReturnType<typeof compute> } | null = null;
+// The panel's and legend's answer (no ids) and the report's (ids) are kept apart, so neither ends the other's run.
+const last: Partial<Record<'live' | 'asked', { p: unknown; ids: string; res: ReturnType<typeof compute> }>> = {};
 export function computeStats(ids?: string[]) {
   const p = app.store.project.value, sel = new Set(app.store.selection.value);
   const chosen = ids ?? (resolveScene(p).surfaces.some((s) => s.visible && sel.has(s.id)) ? [...sel].sort() : ['*']);
   const key = chosen.join() + '|' + app.vp.sync.modelsLoaded(); // a model that finished loading changes the answer too
-  if (last?.p !== p || last.ids !== key) last = { p, ids: key, res: compute(ids) };
-  return last.res;
+  const slot = ids ? 'asked' : 'live';
+  let run = last[slot];
+  if (run?.p !== p || run.ids !== key) {
+    const mine = last[slot] = run = { p, ids: key } as NonNullable<typeof run>;
+    run.res = compute(ids, ids ? undefined : () => last.live !== mine || app.store.project.value !== p);
+  }
+  return run.res;
 }
 
-async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
+// null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.
+async function compute(ids?: string[], stale: () => boolean = () => false): Promise<{ stats: SurfaceStats; scope: string } | null | undefined> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
   const surfaces = resolveScene(p).surfaces.filter((s) => s.visible && !isStructure(s.kind)); // truss and scaffold are not lit area
@@ -50,7 +57,8 @@ async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: st
   const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);
+  if (stale()) return undefined;
   const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
     ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
     : { min: 0, avg: 0, max: 0 };
@@ -62,10 +70,10 @@ async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: st
 export function StatsPanel() {
   const { store } = app;
   const p = store.project.value, sel = store.selection.value;
-  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null), [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true; // a later edit wins over a slow earlier answer
-    const t = setTimeout(() => computeStats().then((r) => { if (live) setRes(r); }), 300); // let drags settle first
+    const t = setTimeout(() => { setBusy(true); void computeStats().then((r) => { if (live && r !== undefined) { setRes(r); setBusy(false); } }); }, 300); // let drags settle first
     return () => { live = false; clearTimeout(t); };
   }, [p, sel]);
   const nits = p.settings.brightnessUnit === 'nits';
@@ -76,7 +84,7 @@ export function StatsPanel() {
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
     <section class="panel stats" aria-label="Surface stats">
-      <h3>Surface stats <span class="muted small">{scope}</span></h3>
+      <h3>Surface stats <span class="muted small">{scope}</span>{busy && <span class="muted small updating"> · updating…</span>}</h3>
       <div class="meters">
         <Meter label="Lit" pct={s.coveredPct} />
         <Meter label="Blend" pct={s.blendPct} help="stats.blend" />

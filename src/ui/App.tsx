@@ -111,7 +111,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {o === 'guide' && <Guide />}
-      {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx.json project</span></p></div>}
+      {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx project</span></p></div>}
       <Toasts />
     </div>
   );

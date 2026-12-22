@@ -98,20 +98,34 @@ function setHardware(g: THREE.Group, p: Projector) {
   g.userData.hwKey = key;
   const { box, lens, solid, edges, plain } = g.userData;
   if (box.material !== plain.material) { box.material.dispose(); lens.material.dispose(); }
-  edges.geometry.dispose();
-  if (solid.geometry !== plain.box) solid.geometry.dispose();
+  if (!g.userData.hwShared) edges.geometry.dispose();
+  g.userData.hwShared = !!p.hardware; // library shapes are shared by every projector that has them: never freed here
+  g.userData.full = null; edges.visible = true;
   if (!p.hardware) {
     box.geometry = plain.box; lens.geometry = plain.lens; box.material = plain.material; lens.material = plain.lensMaterial; solid.geometry = plain.box;
     edges.geometry = new THREE.BufferGeometry();
     return;
   }
-  const hw = proxy ? proxyGeometry(hardwareGeometry(p.hardware)) : hardwareGeometry(p.hardware);
+  const real = hardwareGeometry(p.hardware), hw = proxy ? proxyGeometry(real) : real;
   box.geometry = hw.body; box.material = shadedMaterial(p.color);
   lens.geometry = hw.lens ?? new THREE.BufferGeometry();
-  solid.geometry = mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]); // the case and lens cast shadows (a fresh copy: the cache keeps hw)
+  let sh = shapeCache.get(hw);
+  if (!sh) shapeCache.set(hw, sh = { solid: mergeGeometries(hw.lens ? [hw.body, hw.lens] : [hw.body]), // the case and lens cast shadows
+    edges: p.hardware.body.mesh && !proxy ? creaseLines(hw.body, 35) : new THREE.EdgesGeometry(hw.body, 25) });
+  solid.geometry = sh.solid; edges.geometry = sh.edges;
   lens.material = shadedMaterial(0x3a3a3a);
-  edges.geometry = p.hardware.body.mesh && !proxy ? creaseLines(hw.body, 35) : new THREE.EdgesGeometry(hw.body, 25);
+  if (!proxy) g.userData.full = { body: hw.body, lens: lens.geometry, quick: proxyGeometry(real) };
 }
+
+// While moving (Settings → Graphics): the plain shapes stand in for the real ones. Shadows keep the real case.
+export function quickBody(g: THREE.Group, on: boolean) {
+  const { box, lens, edges, full } = g.userData;
+  if (!full || edges.visible === !on) return;
+  edges.visible = !on;
+  box.geometry = on ? full.quick.body : full.body;
+  lens.geometry = on && full.quick.lens ? full.quick.lens : full.lens;
+}
+const shapeCache = new WeakMap<object, { solid: THREE.BufferGeometry; edges: THREE.BufferGeometry }>();
 
 // Proxy: a box the size of the real case and a cylinder filling the lens's bounds, so a library projector keeps its
 // footprint and shadow but costs a few triangles to draw, pick and shadow-map instead of the maker's CAD.

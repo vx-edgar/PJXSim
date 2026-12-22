@@ -23,8 +23,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- tool strip
   'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Opens the Home page with your recent projects and ways to start a new one.' },
-  'File › Open': { tip: 'Open a .pjx.json project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
-  'File › Save': { tip: 'Save the project as a file', key: 'Ctrl/⌘ S', desc: 'Downloads a .pjx.json file with everything in it, models included. Work is also kept in this browser automatically.' },
+  'File › Open': { tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
+  'File › Save': { tip: 'Save the project as a file', key: 'Ctrl/⌘ S', desc: 'Downloads a .pjx file with everything in it, models included. Work is also kept in this browser automatically.' },
   'File › Versions': { tip: 'Go back to an earlier version', desc: 'Lists automatic snapshots of this project. Restoring one keeps the current state as a version too.' },
   'File › Report': { tip: 'Report (PDF) and CSV', desc: 'Builds the printable report: views, photometric pages, surface table and projector schedule, plus a CSV with every parameter.' },
   'File › Export 3D': { name: 'Export 3D', tip: 'Save the scene as a 3D file', desc: 'Writes what the view shows (surfaces, models and projector bodies, optionally the beams) as SketchUp, DXF, FBX, OBJ, COLLADA, STL or glTF, in metres, Z up where the format expects it. Names, groups and display layers come along where the format can hold them.' },
@@ -364,6 +364,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'WebGL (classic)': { tip: 'Stable renderer (default)' }, 'WebGPU (beta)': { tip: 'Newer renderer, still in beta' },
   'Restart the 3D view now': { tip: 'Reload to switch renderer' },
   'Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)': { name: 'Fast view', tip: 'Smoother, slightly softer view' },
+  'Plain projector bodies while moving': { tip: 'Proxy shapes only during movement', desc: 'While you orbit, pan or drag, library projectors are drawn as plain boxes and lenses of the same size. The real models come back as soon as you stop. Shadows always use the real shapes.' },
   'Snap on': { tip: 'New projects start with snap on' }, 'Move step': { tip: 'Default move snap' }, 'Rotate step': { tip: 'Default rotate snap, degrees' },
   'Default move snap': { name: 'Move step', tip: 'Default move snap' }, 'Default rotate snap in degrees': { name: 'Rotate step', tip: 'Default rotate snap, degrees' },
   Update: { tip: 'Get the latest desktop build' },
@@ -383,7 +384,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.new': { name: 'Empty project', tip: 'Start with an empty scene', desc: 'A blank project in metres. Add surfaces, models and projectors from the tool strip.' },
   'home.preset': { name: 'From a preset', tip: 'Wall, curved screen, dome, room…', desc: 'Pick a shape, type its size, and the projectors are placed and blended for you.' },
   'home.import': { name: 'Import a 3D model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
-  'home.open': { name: 'Open a project file', tip: 'Open a .pjx.json project file', desc: 'Opens a project saved with Save, for example from another computer.' },
+  'home.open': { name: 'Open a project file', tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save, for example from another computer.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'How to use every part of PJX Sim, from a first plan to the report and sprinkles.' },
   'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
   'home.update': { name: 'Check for updates', tip: 'Get the latest build', desc: 'In the desktop app this downloads and installs the newest signed build, saves your work and restarts. The browser version is always the latest after a reload.' },
@@ -396,7 +397,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'start.recent': { name: 'Recent project', tip: 'Open this project', desc: 'Projects are kept in this browser while you work. Save a file to move one to another machine.' },
   'start.forget': { name: 'Remove from list', tip: 'Remove from recent projects', desc: 'Only removes it from this list and this browser\'s storage; saved files are not touched.' },
   'New from a preset…': { tip: 'Start from a wall, dome, room…' }, 'Import a 3D model…': { tip: 'Start from a 3D model' },
-  'Open a project file…': { tip: 'Open a .pjx.json file' }, 'Empty project': { tip: 'Start with an empty scene' },
+  'Open a project file…': { tip: 'Open a .pjx file' }, 'Empty project': { tip: 'Start with an empty scene' },
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },

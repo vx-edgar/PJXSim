@@ -85,3 +85,80 @@ test('middle drag pans the view', async ({ page }) => {
   await page.waitForTimeout(300);
   expect(await target()).not.toEqual(before);
 });
+
+// Moving a model redraws only the shadow maps of projectors that can see it, and the picture stays exactly right.
+test('moving a small surface redraws only the projectors that see it', async ({ page }) => {
+  await freshPreset(page);
+  const r = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx;
+    for (let i = 0; i < 6; i++) app.actions.addProjector();
+    app.store.commit('spread', (d: any) => {
+      d.projectors.forEach((p: any, i: number) => { Object.assign(p, { position: [i * 20, 1.5, 8], pan: 0, tilt: 0, roll: 0 }); });
+      d.surfaces.push({ id: 'probe-wall', name: 'Probe', kind: 'wall', visible: true, params: { width: 1, height: 1 }, position: [40, 1, 4], rotation: [0, 0, 0] });
+    });
+    await new Promise((res) => setTimeout(res, 1500));
+    const R = app.vp.renderer, orig = R.render.bind(R), sync = app.vp.sync;
+    let layers = 0;
+    R.render = (s: any, c: any) => { if (R.getRenderTarget()) layers++; orig(s, c); };
+    app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'probe-wall').position[0] += 0.1; });
+    sync.beforeRender(null);
+    const n = layers; R.render = orig;
+    return n;
+  });
+  expect(r).toBe(1);
+  await page.waitForTimeout(1000);
+  const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
+  const after = await shot();
+  await page.evaluate(() => (window as any).__pjx.app.vp.sync.resync());
+  expect(await shot()).toBe(after);
+});
+
+test('passing the mouse over the view does not redraw it', async ({ page }) => {
+  await freshPreset(page);
+  await page.waitForTimeout(1500);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.evaluate(() => {
+    const R = (window as any).__pjx.app.vp.renderer, orig = R.render.bind(R); (window as any).draws = 0;
+    R.render = (s: any, c: any) => { if (!R.getRenderTarget()) (window as any).draws++; orig(s, c); };
+  });
+  const t = Date.now();
+  for (let i = 0; i < 40; i++) { await page.mouse.move(b.x + 40 + i * 3, b.y + b.height - 60); await page.waitForTimeout(25); }
+  const draws = await page.evaluate(() => (window as any).draws);
+  expect(draws).toBeLessThanOrEqual(Math.ceil((Date.now() - t) / 500) + 2); // the twice-a-second safety redraw only
+});
+
+test('a new edit ends the running surface stats, and the newest edit gets its figures', async ({ page }) => {
+  await freshPreset(page);
+  const r = await page.evaluate(async () => {
+    const { app, computeStats } = (window as any).__pjx;
+    for (let i = 0; i < 6; i++) app.actions.addProjector();
+    const first = computeStats();
+    await new Promise((res) => setTimeout(res, 30));
+    app.store.commit('Lumens', (d: any) => { d.projectors[0].lumens += 100; });
+    return { first: await first === undefined, second: (await computeStats()).stats.lux.avg };
+  });
+  expect(r.first).toBe(true);
+  expect(r.second).toBeGreaterThan(0);
+});
+
+test('plain bodies while moving: boxes during an orbit, the real models once still', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') ?? '{}'), quickBodies: true })));
+  await freshPreset(page);
+  await page.waitForTimeout(1000);
+  const look = () => page.evaluate(() => {
+    const [, g] = (window as any).__pjx.app.vp.sync.exportRoots().projectors[0], n = (geo: any) => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+    return { body: n(g.userData.box.geometry), shadow: n(g.userData.solid.geometry) };
+  });
+  const real = await look();
+  expect(real.body).toBeGreaterThan(200);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.7);
+  await page.mouse.down({ button: 'middle' });
+  let moving = real;
+  for (let i = 0; i < 20 && moving.body === real.body; i++) { await page.mouse.move(b.x + b.width * 0.6 - i * 6, b.y + b.height * 0.7); moving = await look(); }
+  await page.mouse.up({ button: 'middle' });
+  expect(moving.body).toBeLessThan(200);
+  expect(moving.shadow).toBe(real.shadow);
+  await page.waitForTimeout(1200);
+  expect(await look()).toEqual(real);
+});

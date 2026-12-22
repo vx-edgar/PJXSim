@@ -2,17 +2,20 @@
 // start-up (the last project loads there) and shows once a project is picked; closing Home without a pick quits.
 import { render } from 'preact';
 import { effect } from '@preact/signals';
-import { overlay } from './app-parts';
+import { app, overlay } from './app-parts';
+import { toast } from '../actions';
 import { StartScreen, runPick, type HomePick } from './StartScreen';
 import { Guide } from './Guide';
 
 const LABEL = 'home';
 
 // In the main window: open Home whenever the app asks for it (start-up, the Home button, Back from the wizard).
-export async function startHomeWindow() {
+// True: the app was started by double-clicking a .pjx file, which is open now, so no Home and no last project.
+export async function startHomeWindow(): Promise<boolean> {
   const [{ WebviewWindow }, { getCurrentWindow }, { listen }] = await Promise.all([
     import('@tauri-apps/api/webviewWindow'), import('@tauri-apps/api/window'), import('@tauri-apps/api/event'),
   ]);
+  const { invoke } = await import('@tauri-apps/api/core');
   const main = getCurrentWindow();
   let picked = false;
   await listen<HomePick>('home:pick', async ({ payload }) => {
@@ -20,6 +23,20 @@ export async function startHomeWindow() {
     await main.show(); await main.setFocus();
     void runPick(payload);
   });
+  // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
+  const openWaiting = async () => {
+    const files = await invoke<{ name: string; text: string | null; error: string | null }[]>('take_opened');
+    if (!files.length) return false;
+    picked = true;
+    await main.show(); await main.setFocus();
+    void WebviewWindow.getByLabel(LABEL).then((home) => home?.close());
+    const f = files[files.length - 1]; // one project at a time: the last one picked
+    if (f.text === null) toast(`Could not open ${f.name}: ${f.error}`, 8000);
+    else await app.actions.openProjectFile(new File([f.text], f.name));
+    return true;
+  };
+  await listen('file:opened', () => { void openWaiting(); });
+  const opened = await openWaiting();
   effect(() => {
     if (overlay.value !== 'start') return;
     overlay.value = null;
@@ -37,6 +54,7 @@ export async function startHomeWindow() {
       home.once('tauri://destroyed', () => { if (!visible && !picked) void main.close(); }); // closed at start-up without a pick: quit
     });
   });
+  return opened;
 }
 
 // In the Home window itself (index.html#home): just Home and the guide; a pick goes to the main window.

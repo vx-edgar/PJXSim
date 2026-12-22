@@ -22,7 +22,7 @@ export function Legend() {
   useEffect(() => {
     if (!ramped) return;
     let live = true;
-    const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live) setStats(r?.stats ?? null); }), 350);
+    const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
   }, [store.project.value, ramped]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });

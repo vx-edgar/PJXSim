@@ -14,8 +14,8 @@ import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, vie
 import { buildSurfaceGeometry } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
-import { createProjectorGizmo, updateProjectorGizmo, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
-import { createShadowMaps, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
+import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
+import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, ANIMATED } from '../analysis/patterns';
@@ -46,13 +46,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
-  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
-  let shadowsDirty: true | string | false = true, settle: ReturnType<typeof setTimeout> | undefined;
-  let lastSurfaces = '', lastProjectors = new Map<string, string>();
+  let shadowsDirty: true | Set<string> | false = true, settle: ReturnType<typeof setTimeout> | undefined;
+  let lastSurfaces = new Map<string, string>(), lastProjectors = new Map<string, string>();
 
   // Measurement ends tied to a surface follow it: the end is kept as a fraction of the surface's own (local) box.
   function localBox(root: THREE.Object3D) {
@@ -333,7 +333,15 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
     const ids = new Set(r.surfaces.map((s) => s.id));
     for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }
-    r.surfaces.forEach((s) => syncSurface(p, s));
+    // where changed surfaces were and are: only the lenses that see one of these places need a new shadow map
+    const surfKeys = new Map(r.surfaces.map((s) => [s.id, JSON.stringify(s)])), touched: THREE.Box3[] = [];
+    const sameSurfaces = surfKeys.size === lastSurfaces.size && r.surfaces.every((s) => lastSurfaces.has(s.id));
+    for (const s of r.surfaces) {
+      const root = sameSurfaces && lastSurfaces.get(s.id) !== surfKeys.get(s.id) ? surfaces.get(s.id)?.root : undefined;
+      if (root) touched.push(new THREE.Box3().setFromObject(root));
+      syncSurface(p, s);
+      if (root) touched.push(new THREE.Box3().setFromObject(surfaces.get(s.id)!.root));
+    }
     scene.updateMatrixWorld(true);
 
     syncProjectors(p, r);
@@ -375,22 +383,32 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
     // which shadow maps need redrawing
     const list = litProjectors(p);
-    const surfKey = JSON.stringify(r.surfaces);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
     const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 4)); // a moved or turned case shadows the others' light: redraw them all
     const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
-    if (surfKey !== lastSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
-    else if (changed.length === 1) {
-      if (shadowsDirty === false) shadowsDirty = changed[0].id;
+    if (!sameSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
+    else if (shadowsDirty !== true && touched.length) {
+      const dirty: Set<string> = shadowsDirty || new Set();
+      shadowsDirty = dirty;
+      for (const x of list) if (touched.some((b) => lensSees(x, b))) dirty.add(x.id);
+    }
+    if (sameSurfaces && sameSet && changed.length === 1) {
+      if (shadowsDirty !== true) shadowsDirty = new Set([...(shadowsDirty || []), changed[0].id]);
       // its case also shadows the others' light: redraw theirs once it stops moving, not on every drag step
       if (moved && list.length > 1) { clearTimeout(settle); settle = setTimeout(() => { shadowsDirty = true; onRedraw?.(); }, 200); }
     }
-    lastSurfaces = surfKey; lastProjectors = projKeys;
+    lastSurfaces = surfKeys; lastProjectors = projKeys;
 
     updateSelection(true);
     followMeasures();
+  }
+
+  const lensCam = new THREE.PerspectiveCamera(), lensFrustum = new THREE.Frustum();
+  function lensSees(x: Projector, box: THREE.Box3) {
+    placeCamera(lensCam, x);
+    return lensFrustum.setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(lensCam.projectionMatrix, lensCam.matrixWorldInverse)).intersectsBox(box);
   }
 
   function updateSelection(fromSync = false) {
@@ -453,7 +471,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
-    setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); },
+    setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
+    quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
     probe, objectFor, surfaceRoots, anchorAt,
     exportRoots: () => ({ surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,

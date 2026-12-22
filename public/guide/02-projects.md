@@ -12,7 +12,7 @@ The app opens on **Home**, a window sized to 60% of your screen. In the desktop 
   - **Empty project**: a blank scene in metres. Add surfaces, models and projectors from the tool strip.
   - **From a preset**: a flat wall, curved screen, dome, room or building, with projectors placed and blended for you (see below).
   - **Import a 3D model**: start from a 3D file (see *Surfaces and models*).
-  - **Open a project file**: open a `.pjx.json` file saved with **Save**, for example from another computer.
+  - **Open a project file**: open a `.pjx` file saved with **Save**, for example from another computer.
 - Along the top right: **What's new** lists what changed in recent builds, **Check for updates** installs the newest build in the desktop app (the browser version is always the newest after a reload), and **User guide** (F1) opens this guide.
 
 You can also drop a 3D model or a project file anywhere on the window.
@@ -37,7 +37,7 @@ With **Place projectors for me** ticked, choose the **Projector**, its **Lens**,
 
 Your work is kept in this browser (or the desktop app) automatically, a moment after every change. That is what the **Recent** list on Home shows. Nothing is sent to a server.
 
-To move a project to another computer, or to keep a copy, press **Save** (Ctrl/⌘ S). It downloads one `.pjx.json` file with everything in it, imported models and images included. **Open** (or **Open a project file** on Home) brings it back. Opening a file replaces what is on screen; the project you were working on stays in the Recent list.
+To move a project to another computer, or to keep a copy, press **Save** (Ctrl/⌘ S). It downloads one `.pjx` file with everything in it, imported models and images included. Older `.pjx.json` files open too. With the desktop app installed, `.pjx` files show the PJX Sim icon and open with a double-click. **Open** (or **Open a project file** on Home) brings it back. Opening a file replaces what is on screen; the project you were working on stays in the Recent list.
 
 Videos are not stored in the file, only linked (see *Content on a surface*).
 

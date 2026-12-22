@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import { createPacer } from '../src/scene/pacer';
+
+const move = (p: ReturnType<typeof createPacer>, cost: (scale: number) => number, n = 60) => { p.start(); for (let i = 0; i < n; i++) p.frame(cost(p.scale)); };
+
+describe('pacer: sharpness while moving', () => {
+  it('stays sharp at 60 a second when frames are quick', () => {
+    const p = createPacer(); move(p, () => 16.7);
+    expect(p.scale).toBe(1); expect(p.gap).toBeLessThan(16);
+  });
+  it('drops the ratio until frames are quick again when pixels are the limit', () => {
+    const p = createPacer(); move(p, (s) => 45 * s * s);
+    expect(p.scale).toBeLessThan(0.8); expect(p.scale).toBeGreaterThanOrEqual(0.5); expect(p.gap).toBeLessThan(16);
+  });
+  it('goes back to sharp and draws less often when fewer pixels do not help', () => {
+    const p = createPacer(); move(p, () => 60, 120);
+    expect(p.scale).toBe(1); expect(p.gap).toBe(30);
+    move(p, () => 60); expect(p.scale).toBe(1); // and does not try again at once
+  });
+  it('wins sharpness back after easy movements', () => {
+    const p = createPacer(); move(p, (s) => 45 * s * s); const low = p.scale;
+    for (let i = 0; i < 12; i++) move(p, () => 10);
+    expect(p.scale).toBeGreaterThan(low);
+  });
+  it('one hitch changes nothing', () => {
+    const p = createPacer(); p.start(); for (let i = 0; i < 60; i++) p.frame(i === 30 ? 60 : 12);
+    expect(p.scale).toBe(1);
+  });
+});

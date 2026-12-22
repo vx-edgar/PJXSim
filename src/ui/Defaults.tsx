@@ -62,6 +62,7 @@ export function DefaultsPage() {
           </div></div>
           {d.renderer !== ((app.vp.renderer as any).isWebGPURenderer ? 'webgpu' : 'webgl') && <p class="small"><button class="btn small" onClick={() => location.reload()}>Restart the 3D view now</button></p>}
           <label class="check"><input type="checkbox" checked={d.fastView} onChange={(e) => { defaults.value = { ...d, fastView: e.currentTarget.checked }; }} /> Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)</label>
+          <label class="check"><input type="checkbox" checked={d.quickBodies} onChange={(e) => { defaults.value = { ...d, quickBodies: e.currentTarget.checked }; }} /> Plain projector bodies while moving</label>
           <p class="muted small">The desktop app asks Windows for the fast graphics chip. If the line above still names a built-in chip (Intel, AMD Radeon Graphics) or Microsoft Basic Render, plug the laptop in and update its graphics driver.</p>
         </Group>
         {isDesktop && <Group title="Update">

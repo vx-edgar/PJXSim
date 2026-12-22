@@ -81,6 +81,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
+  handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
   handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) store.endMerge(); });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
   let cursor = { x: 0, y: 0 };

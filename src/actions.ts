@@ -78,7 +78,7 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
 export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
 const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
 export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
-export const OPEN_ACCEPT = '.json,.pjx';
+export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx.json)
 
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
   const commit = store.commit;
@@ -482,7 +482,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     saveProjectFile() {
       const p = store.project.value;
-      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx.json`, serializeProject(p));
+      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, serializeProject(p), 'application/octet-stream'); // not JSON's type: some browsers would add .json to the name
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {

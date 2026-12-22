@@ -1,5 +1,15 @@
 # What's new
 
+## 22 December 2026
+
+- **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.
+- **Desktop app: `.pjx` files show the PJX Sim icon**, and a double-click opens them.
+- **No more freeze after an edit:** Surface stats and the legend are now worked out in small steps while you keep working, and a new edit stops the old sum. With many projectors the app used to lock for seconds. The panel says "updating…" while the figures are on their way.
+- **Moving a model is lighter:** only the projectors that can see the model redraw their shadows.
+- **Smoother orbiting:** the view draws up to about 60 times a second instead of 30. If your computer can't keep up, the picture gets softer while it moves and sharp again when you stop. On slow computers the view no longer glides on for seconds after you let go.
+- **Less work and memory:** projectors of the same type share their 3D shapes, passing the mouse over the view no longer redraws it, and the picture on Home is taken once you pause for 10 seconds.
+- **Plain projector bodies while moving** in Settings › Graphics (off by default): library projectors turn into plain boxes only while something moves.
+
 ## 21 December 2026
 
 - **Proxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See The view.

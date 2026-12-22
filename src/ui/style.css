@@ -170,6 +170,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .big-number { font-size: 22px; font-weight: 600; margin: 4px 0; font-variant-numeric: tabular-nums; }
 
 /* stats */
+.updating { animation: updating 0s 0.4s both; } /* only when it takes a moment */
+@keyframes updating { from { visibility: hidden; } to { visibility: visible; } }
 .stats { padding-bottom: 10px; }
 .meters { padding: 0 12px; display: grid; gap: 7px; }
 .meter { display: grid; grid-template-columns: 1fr auto; gap: 3px; }

@@ -26,11 +26,11 @@ Videos are linked, not stored in the project file. Pick the video again with **R
 
 ## The view is slow
 
-Turn on **Fast view** in Settings, hide what you don't need with layers, and keep imported models light. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.
+Turn on **Fast view** and **Plain projector bodies while moving** in Settings, or **Proxy** in the view bar, hide what you don't need with layers, and keep imported models light. On a slow computer the picture gets softer while it moves and sharp again when you stop. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. Moving a model redraws the shadows of the projectors that can see it. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.
 
 ## How do I move a project to another computer?
 
-**Save** (Ctrl/⌘ S) downloads one `.pjx.json` file with everything in it, models and images included. On the other computer, press **Open** or drop the file on the window. Pick videos again there.
+**Save** (Ctrl/⌘ S) downloads one `.pjx` file with everything in it, models and images included. On the other computer, press **Open** or drop the file on the window. Pick videos again there.
 
 ## I changed something by mistake
 
