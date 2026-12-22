@@ -3,7 +3,7 @@ export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
   shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
-export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface' | 'scan' | 'diagonal' | 'radar'; // scan, diagonal, radar: animated // surface: shows each lit surface's own content
+export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface' | 'scan' | 'diagonal' | 'radar' | 'uv-colour' | 'uv-dark' | 'uv-corners'; // scan, diagonal, radar: animated // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
 export interface VideoRef { name: string; path?: string; }
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
@@ -14,6 +14,7 @@ export interface PatternOptions {
   showId: boolean; idText: string | null; // null = the projector's name
   showLogo: boolean;
   border: boolean; borderColor: string; borderWidth: number;
+  color: string | null; // of Scan grid, Diagonal scan and Radar; null = the projector's colour
   imageAssetId: string | null; // the uploaded pattern, for 'image'
   video: VideoRef | null; // for 'video'
 }
@@ -85,6 +86,7 @@ export interface Surface {
   video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
   levels?: number[]; // scaffold-tower: platform heights above the floor (m)
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
+  patternColor?: string; // colour of a Scan grid, Diagonal scan or Radar shown as content
   pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
 }
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }

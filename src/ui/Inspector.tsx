@@ -15,11 +15,12 @@ import type { ProjectorModel } from '../library/types';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { formatDistance } from '../scene/measure-math';
-import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
+import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
+import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance, FoldMirror } from '../model/types';
+import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror } from '../model/types';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { tool } from '../scene/interact';
@@ -102,9 +103,6 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
   </>;
 }
 
-// A surface can show these as its content, drawn at its own size.
-const SURFACE_PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['diagonal', 'Diagonal scan'], ['radar', 'Radar']];
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['scan', 'Scan grid'], ['diagonal', 'Diagonal scan'], ['radar', 'Radar'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
@@ -269,13 +267,11 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   const grid = value === 'grid' || value === 'checker';
   return (
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
-      <label class="f" data-help="projector.pattern"><span>Test pattern</span>
-        <select class="field" value={value} onChange={(e) => {
-          const k = e.currentTarget.value as TestPattern | '';
-          // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
-          app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
-          if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
-        }}>{PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+      <PatternButton value={value} p={first} help="projector.pattern" />
+      {COLOURED.has(value) && <div class="xyz">
+        <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={o.color ?? first!.color} onChange={(e) => set('Pattern colour', { color: e.currentTarget.value })} /></label>
+        {o.color && <button class="btn" data-help="pattern.colourReset" onClick={() => set('Pattern colour', { color: null })}>Projector colour</button>}
+      </div>}
       {value === 'image' && <div class="actions wrap">
         <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
           {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
@@ -702,11 +698,8 @@ function SurfaceFields({ s }: { s: Surface }) {
         {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
           <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
       </div>
-      <label class="f" data-help="surface.pattern"><span>Test pattern</span>
-        <select class="field" value={s.video || s.image ? '' : s.pattern ?? ''} onChange={(e) => {
-          const k = e.currentTarget.value as TestPattern | '';
-          set('Surface test pattern', (x) => { if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; });
-        }}>{SURFACE_PATTERNS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+      <PatternButton value={s.video || s.image ? '' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
+      {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
     </Group></>}
     <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
     <Group title="Rotation">

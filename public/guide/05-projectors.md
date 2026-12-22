@@ -113,6 +113,10 @@ The check runs again after every edit while Clearance is on. Left and right are 
 
 Each projector can show a test pattern. Patterns show in **Coverage** mode, cut by shadows, exactly where the light lands.
 
+Click **Test pattern** in the inspector to open the **Test patterns** panel, with a thumbnail of each pattern. It stays open while you try them and follows the selection, so you can click the next projector and pick again. Drag it by its title bar; Esc or × closes it.
+
+![The Test patterns panel, with Radar on PJ 1](img/05-pattern-panel.jpg)
+
 | Pattern | Shows |
 |---|---|
 | **None** | Plain coverage colour |
@@ -120,16 +124,20 @@ Each projector can show a test pattern. Patterns show in **Coverage** mode, cut 
 | **Checkerboard** | A checkerboard with the same cell settings |
 | **Colour bars** | Standard colour bars |
 | **Full white** | A white image, to judge overlap brightness by eye |
+| **UV colour grid** | An 8 × 8 map, A1 at the top left. Each cell has its own colour, its name and its position from 0 to 1, so any small piece tells where it is |
+| **UV dark with axes** | The same cells in dark greys, with a red **U** arrow to the right, a blue **V** arrow up and a circle that turns oval where the picture is stretched |
+| **UV four corners** | A colour and a label for each corner and an arrow pointing up in every cell, so mirrored or upside-down content shows at once |
 | **Scan grid** | Animated: grid with the cells along the diagonal numbered (1 at the top left, the last at the bottom right), circle and centre cross, with two bright bars whose crossing + moves from the top-left corner to the bottom-right, plus name, resolution, timecode and frame count. Good for blend seams and sync |
 | **Diagonal scan** | Animated: a faint grid with one bright line sweeping from the top-left corner to the bottom-right every 4 seconds. Good for blend seams and checking that images line up |
-| **Radar** | Animated: range rings and bearing lines round the image centre and a sweep arm turning every 4 seconds with a fading tail behind it. Good for the centre, edges and curved surfaces |
+| **Radar** | Animated: a radar scope with range rings, rulers along the edges and a sweep arm turning every 4 seconds with a fading tail and echoes. The small gauges in the corners are decoration, not measurements. Good for the centre, edges and curved surfaces |
 | **Image** | An image of your own |
 | **Video** | A video file, linked rather than stored |
 | **Surface content** | Each lit surface's own image or video (see *Surfaces and models*); black elsewhere |
 
+Scan grid, Diagonal scan and Radar are drawn in the projector's colour. Pick another under **Colour**; **Projector colour** goes back.
+
 On any pattern you can add **Show projector ID** (the projector's name), **Show logo** (your logo, also used on the report cover) and a **Border round the image** with its colour and width. Select several projectors to give them all the same pattern at once.
 
-![Colour bars on PJ 1 in Coverage](img/05-test-pattern.jpg)
 
 ![Scan grid on PJ 1 and Radar on PJ 2, in Coverage](img/05-animated-patterns.jpg)
 

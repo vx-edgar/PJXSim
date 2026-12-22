@@ -2,6 +2,10 @@
 
 ## 22 December 2026
 
+- **Test patterns in a floating panel:** a thumbnail of every pattern instead of a drop-down list. It stays open while you try them, and you can drag it out of the way.
+- **UV maps:** three new test patterns, **UV colour grid**, **UV dark with axes** and **UV four corners**, on projectors and as surface content.
+- **New Radar:** redrawn as a full scope with rulers, echoes and gauges. Radar, Scan grid and Diagonal scan now have their own **Colour**.
+- **True colours in patterns and projected images:** they used to look paler in the view than the original.
 - **Shift V saves the current view** straight to Views, named View 1, View 2 and so on.
 - **Throw distance along the beam:** the dashed line and the distance now follow the direction of the beam and end in vertical line with the +, instead of running square to the screen. Vertical lens shift still doesn't change it.
 - **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.

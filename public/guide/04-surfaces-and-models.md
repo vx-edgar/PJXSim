@@ -79,7 +79,7 @@ Content shows only where a projector set to the **Surface content** test pattern
 
 ![Surface content shown by a projector](img/04-content.jpg)
 
-Or pick a **Test pattern** under Content: Grid, Checkerboard, Colour bars, Full white, or the animated **Scan grid**, **Diagonal scan** and **Radar**. It is drawn at the surface's own width and height, so the grid cells stay square and Scan grid shows the surface's name and size (for example 10.00 × 4.00 m). Choosing a video or image replaces it.
+Or click **Test pattern** under Content and pick one from the panel of thumbnails: Grid, Checkerboard, Colour bars, Full white, a **UV map**, or the animated **Scan grid**, **Diagonal scan** and **Radar**. It is drawn at the surface's own width and height, so the grid cells stay square and Scan grid shows the surface's name and size (for example 10.00 × 4.00 m). Scan grid, Diagonal scan and Radar have a **Colour**. The UV maps follow the model's own UVs, so stretched, mirrored or turned cells show where a model's UVs need work. Choosing a video or image replaces it.
 
 ![Scan grid as a wall's own content, lit by two projectors on Surface content](img/04-content-pattern.jpg)
 

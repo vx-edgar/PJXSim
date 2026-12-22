@@ -1,5 +1,6 @@
 import { MediaBar } from './MediaBar';
 import { AimPop } from './AimPop';
+import { PatternPanel } from './PatternPanel';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
@@ -88,7 +89,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><ComponentBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><ComponentBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">

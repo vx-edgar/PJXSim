@@ -88,7 +88,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
   // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
   const contentMaterials = new Map<string, THREE.Material>();
-  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}` : '';
+  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}:${s.patternColor ?? ''}` : '';
   const patternContent = new Map<string, { s: Surface; size: [number, number]; canvas: HTMLCanvasElement; t: THREE.CanvasTexture }>(); // animated ones redraw each frame
   function contentMaterial(s: Surface, size: [number, number]) {
     const k = contentKey(s) + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn, pickPattern } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -141,11 +141,11 @@ test('test pattern on one projector and on a selection', async ({ page }) => {
   await page.locator('.inspector').getByRole('button', { name: 'Look through lens' }).click();
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
   const before = await shot();
-  await page.locator('.inspector').getByLabel('Test pattern').selectOption('grid');
+  await pickPattern(page, 'Grid');
   expect(await shot()).not.toBe(before);
   await page.locator('.viewbar').getByRole('button', { name: 'Perspective' }).click();
   await row(page, 'PJ 2').locator('.row-main').click({ modifiers: ['Shift'] });
-  await page.locator('.inspector').getByLabel('Test pattern').selectOption('bars');
+  await pickPattern(page, 'Colour bars');
   const pats = (await P(page)).projectors.filter((x: any) => ['PJ 1', 'PJ 2'].includes(x.name)).map((x: any) => x.pattern);
   expect(pats).toEqual(['bars', 'bars']);
   expect(errors.filter((e) => /shader|WebGL|GL_/i.test(e))).toEqual([]);
@@ -157,7 +157,7 @@ test('test pattern options: border, ID, cells, uploaded image', async ({ page })
   const ins = page.locator('.inspector');
   await ins.getByRole('button', { name: 'Look through lens' }).click();
   const shot = () => page.evaluate(() => (window as any).__pjx.app.vp.screenshot());
-  await ins.getByLabel('Test pattern').selectOption('grid');
+  await pickPattern(page, 'Grid');
   let last = await shot();
   const changed = async () => { await expect.poll(shot).not.toBe(last); last = await shot(); };
   await ins.getByLabel('Cells across').fill('4'); await ins.getByLabel('Cells across').press('Enter');
@@ -168,7 +168,7 @@ test('test pattern options: border, ID, cells, uploaded image', async ({ page })
   await changed();
   const o = (await P(page)).projectors.find((x: any) => x.name === 'PJ 1').patternOptions;
   expect(o).toMatchObject({ cellsX: 4, border: true, showId: true });
-  await ins.getByLabel('Test pattern').selectOption('image');
+  await pickPattern(page, 'Image');
   const chooser = page.waitForEvent('filechooser');
   await ins.getByRole('button', { name: 'Upload an image…' }).click();
   // 2x2 red PNG
@@ -770,7 +770,7 @@ test('surface content (video, image) shows only under a Surface content projecto
   await page.getByRole('radio', { name: 'Brightness' }).click();
   // choosing Video asks for the file at once and switches to Coverage, where patterns show
   const chooser2 = page.waitForEvent('filechooser');
-  await page.locator('.inspector').getByLabel('Test pattern').selectOption('video');
+  await pickPattern(page, 'Video');
   await (await chooser2).setFiles('e2e/fixtures/red.webm');
   await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
@@ -958,4 +958,46 @@ test('the wheel over a number field changes only the value; a wheel that starts 
   });
   await page.waitForTimeout(200);
   expect(+(await lm.inputValue())).toBe(v0 + 4);
+});
+
+test('test pattern panel: thumbnails follow the selection, UV maps, radar in its own colour, true colours in the view', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await pickPattern(page, 'UV colour grid');
+  const panel = page.getByRole('dialog', { name: 'Test patterns' });
+  await expect(panel.getByRole('radio', { name: 'UV colour grid' })).toHaveAttribute('aria-checked', 'true');
+  await row(page, 'PJ 2').locator('.row-main').click(); // stays open for the next projector
+  await expect(panel).toContainText('PJ 2');
+  await panel.getByRole('radio', { name: 'Radar' }).click();
+  await page.locator('.inspector [data-help="pattern.colour"] input').fill('#22c55e');
+  let prj = (await P(page)).projectors;
+  expect(prj.map((x: any) => x.pattern)).toEqual(['uv-colour', 'radar']);
+  expect(prj[1].patternOptions.color).toBe('#22c55e');
+  // drag the panel by its title bar
+  const b0 = (await panel.boundingBox())!;
+  await page.mouse.move(b0.x + 150, b0.y + 14); await page.mouse.down(); await page.mouse.move(b0.x - 50, b0.y + 44, { steps: 3 }); await page.mouse.up();
+  expect((await panel.boundingBox())!.x).toBeCloseTo(b0.x - 200, 0);
+  await page.keyboard.press('Escape'); // shuts the panel, keeps the selection
+  await expect(panel).toHaveCount(0);
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
+  // a surface gets the patterns it can show, and drops an image for one
+  await row(page, 'Screen wall').locator('.row-main').click();
+  await pickPattern(page, 'UV four corners');
+  await expect(page.getByRole('dialog', { name: 'Test patterns' }).getByRole('radio', { name: 'Video' })).toHaveCount(0);
+  expect((await P(page)).surfaces[0].pattern).toBe('uv-corners');
+  // a projected image keeps its own colours (it used to come out washed out)
+  const rgb = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx, c = document.createElement('canvas'); c.width = c.height = 8;
+    const x = c.getContext('2d')!; x.fillStyle = 'rgb(128,64,32)'; x.fillRect(0, 0, 8, 8);
+    app.actions.select([]); // a selected surface is tinted blue
+    app.store.commit('Image', (d: any) => { d.assets.t = { format: 'image/png', fileName: 't.png', data: c.toDataURL().split(',')[1] }; d.projectors.splice(1); Object.assign(d.projectors[0], { pattern: 'image', patternOptions: { imageAssetId: 't' } }); });
+    await new Promise((r) => setTimeout(r, 1000));
+    const img = new Image(); img.src = app.vp.screenshot(); await img.decode();
+    const h = app.vp.sync.centreOf(app.store.project.value.projectors[0].id).point, v = new (app.vp.camera.position.constructor)(h[0] + 0.7, h[1] + 0.5, h[2]).project(app.vp.camera);
+    c.width = img.width; c.height = img.height; x.drawImage(img, 0, 0);
+    return [...x.getImageData((v.x + 1) / 2 * img.width, (1 - v.y) / 2 * img.height, 1, 1).data].slice(0, 3);
+  });
+  [128, 64, 32].forEach((want, i) => expect(Math.abs(rgb[i] - want)).toBeLessThan(6));
+  expect(errors).toEqual([]);
 });

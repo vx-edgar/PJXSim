@@ -6,7 +6,7 @@ import { videoFor } from '../core/video';
 
 export const DEFAULT_PATTERN: PatternOptions = {
   cellsX: 16, cellsY: null, line: '#ffffff', lineWidth: 2, background: null, circle: true, cross: true,
-  showId: false, idText: null, showLogo: false, border: false, borderColor: '#ff3b30', borderWidth: 8, imageAssetId: null, video: null,
+  showId: false, idText: null, showLogo: false, border: false, borderColor: '#ff3b30', borderWidth: 8, color: null, imageAssetId: null, video: null,
 };
 export const patternOptions = (p: Projector): PatternOptions => ({ ...DEFAULT_PATTERN, ...p.patternOptions });
 
@@ -32,6 +32,7 @@ const dark = (hex: string) => { const c = new THREE.Color(hex).multiplyScalar(0.
 export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, project: Project, onImage: () => void, sub?: string) {
   const o = patternOptions(p), k = w / p.resX;
   const px = (n: number) => Math.max(1, n * k);
+  if (o.color && COLOURED.has(p.pattern!)) p = { ...p, color: o.color };
   ctx.save();
   if (p.pattern === 'surface') { ctx.clearRect(0, 0, w, h); drawOverlays(ctx, w, h, p, project, onImage, o, px); ctx.restore(); return; } // only the marks, over each surface's own content
   ctx.fillStyle = o.background ?? dark(p.color);
@@ -49,6 +50,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   } else if (p.pattern === 'scan') scan(ctx, w, h, p, performance.now() / 1000, sub);
   else if (p.pattern === 'diagonal') diagonal(ctx, w, h, p, performance.now() / 1000);
   else if (p.pattern === 'radar') radar(ctx, w, h, p, performance.now() / 1000);
+  else if (UV_MAPS.has(p.pattern!)) uvMap(ctx, w, h, p.pattern!);
   else if (p.pattern === 'video') {
     const v = o.video && videoFor(o.video, onImage);
     if (v) ctx.drawImage(v, 0, 0, w, h);
@@ -71,7 +73,8 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
 
 // Animated patterns (and video) are redrawn every frame.
 export const ANIMATED = new Set(['video', 'scan', 'diagonal', 'radar']);
-const rgba = (hex: string, a: number) => { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; };
+export const COLOURED = new Set(['scan', 'diagonal', 'radar']); // drawn in one colour: the projector's, or one picked for the pattern
+const rgba = (hex: string, a: number) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0'); // hex is always #rrggbb
 const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };
 function tag(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, align: CanvasTextAlign = 'left') {
   ctx.font = `600 ${size}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle';
@@ -128,34 +131,111 @@ function diagonal(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projec
   tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
 }
 
-// Radar: range rings and bearing lines round the centre; the arm turns once every 4 s.
+// Radar: a scope with rulers, range rings, a turning sweep (4 s) and small moving gauges, all in shades of one colour.
+const mix = (hex: string, to: string, a: number) => { const c = (v: string) => new THREE.Color().setStyle(v, THREE.LinearSRGBColorSpace); return `#${c(hex).lerp(c(to), a).getHexString(THREE.LinearSRGBColorSpace)}`; }; // as seen, not in linear light
+const BLIPS = [[0.62, 20], [0.78, 335], [0.45, 300], [0.55, 205], [0.7, 120], [0.33, 75]]; // [distance from the centre, bearing in degrees]
 function radar(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
-  const k = h / 540, cx = w / 2, cy = h / 2, R = Math.hypot(w, h) / 2, sweep = (t / 4) * Math.PI * 2;
-  // faded tail behind the arm: one smooth conic gradient, brightest at the arm, gone after 120 degrees (Edgar)
-  const trail = Math.PI * 2 / 3, g = ctx.createConicGradient(sweep - trail, cx, cy), e = trail / (Math.PI * 2);
-  for (let i = 0; i <= 8; i++) g.addColorStop(e * i / 8, rgba(p.color, 0.8 * (i / 8) ** 2));
-  g.addColorStop(Math.min(1, e + 0.001), rgba(p.color, 0));
+  const s = Math.min(w, h), k = s / 800, cx = w / 2, cy = h / 2, R = s * 0.385, TAU = Math.PI * 2, sweep = (t / 4) * TAU % TAU;
+  const c = p.color, hi = mix(c, '#ffffff', 0.25), glow = mix(c, '#ffffff', 0.7);
+  const line = (width: number, style: string, path: () => void) => { ctx.lineWidth = Math.max(1, width * k); ctx.strokeStyle = style; ctx.beginPath(); path(); ctx.stroke(); };
+  const circle = (r: number, x = cx, y = cy) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); };
+  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) / 2);
+  bg.addColorStop(0, mix(c, '#000000', 0.35)); bg.addColorStop(0.5, mix(c, '#000000', 0.62)); bg.addColorStop(1, mix(c, '#000000', 0.82));
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+  line(1, rgba(c, 0.18), () => { for (let r = R * 1.12; r < Math.hypot(w, h) / 2; r += R * 0.12) circle(r); });
+  // rulers along the four edges, every fifth and tenth tick longer
+  const m = 14 * k, in0 = 76 * k;
+  line(1.6, rgba(hi, 0.75), () => {
+    for (const [len, across] of [[w, h], [h, w]]) {
+      const n = Math.round((len - 2 * in0) / (9 * k)), put = (a: number, b0: number, b1: number) => { if (len === w && across === h) { ctx.moveTo(a, b0); ctx.lineTo(a, b1); } else { ctx.moveTo(b0, a); ctx.lineTo(b1, a); } };
+      for (let i = 0; i <= n; i++) { const a = in0 + (i / n) * (len - 2 * in0), l = (i % 10 === 0 ? 40 : i % 5 === 0 ? 30 : 20) * k; put(a, m + 6 * k, m + 6 * k + l); put(a, across - m - 6 * k, across - m - 6 * k - l); }
+    }
+  });
+  line(2, rgba(hi, 0.8), () => { ctx.rect(m, m, w - 2 * m, h - 2 * m); });
+  // the scope: sweep tail first, the lines over it
+  const trail = TAU / 3.2, g = ctx.createConicGradient(sweep - trail, cx, cy), e = trail / TAU;
+  ctx.fillStyle = rgba(c, 0.3); ctx.beginPath(); circle(R); ctx.fill();
+  for (let i = 0; i <= 8; i++) g.addColorStop(e * i / 8, i < 8 ? rgba(mix(c, glow, (i / 8) ** 3), 0.95 * (i / 8) ** 1.2) : glow);
+  g.addColorStop(Math.min(1, e + 0.001), rgba(c, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, sweep - trail, sweep); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = rgba(p.color, 0.9); ctx.lineWidth = 1.5 * k;
-  for (let r = 1; r <= 6; r++) { ctx.beginPath(); ctx.arc(cx, cy, r * h / 12 * 1.1, 0, Math.PI * 2); ctx.stroke(); }
-  ctx.globalAlpha = 0.55;
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); ctx.stroke(); }
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3 * k;
-  ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(sweep) * R, cy + Math.sin(sweep) * R); ctx.stroke();
-  ctx.font = `600 ${14 * k}px system-ui, sans-serif`; ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 - Math.PI / 2; ctx.fillText(String(i * 30).padStart(3, '0'), cx + Math.cos(a) * h * 0.47 * (w / h) * 0.98, cy + Math.sin(a) * h * 0.47); }
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4 * k; ctx.strokeRect(2 * k, 2 * k, w - 4 * k, h - 4 * k);
-  ctx.beginPath(); ctx.arc(cx, cy, 6 * k, 0, Math.PI * 2); ctx.fill();
-  tag(ctx, p.name, 24 * k, 30 * k, 18 * k);
-  tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
+  line(1.8, rgba(hi, 0.9), () => {
+    for (let r = 1; r < 12; r++) circle(R * r / 12);
+    for (let i = 0; i < 20; i++) { const a = i / 20 * TAU; ctx.moveTo(cx + Math.cos(a) * R / 12, cy + Math.sin(a) * R / 12); ctx.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); }
+  });
+  line(3, hi, () => circle(R));
+  // broken rings round the centre, turning both ways
+  for (const [r, wide, from, len, v] of [[0.3, 22, 0.1, 0.42, 0.05], [0.3, 22, 0.6, 0.16, 0.05], [0.22, 12, 0.3, 0.3, -0.09], [0.22, 12, 0.75, 0.12, -0.09], [0.14, 14, 0, 0.55, 0.14]])
+    line(wide, rgba(hi, 0.65), () => ctx.arc(cx, cy, R * r, (from + t * v) * TAU, (from + len + t * v) * TAU));
+  // echoes: lit as the arm passes, fading until it comes round again
+  for (const [d, deg] of BLIPS) {
+    const a = deg / 360 * TAU, age = ((sweep - a) % TAU + TAU) % TAU / TAU, x = cx + Math.cos(a) * d * R, y = cy + Math.sin(a) * d * R, r = 20 * k;
+    const b = ctx.createRadialGradient(x, y, 0, x, y, r), on = (1 - age) ** 1.5;
+    b.addColorStop(0, `rgba(255,255,255,${on})`); b.addColorStop(0.35, rgba(glow, 0.8 * on)); b.addColorStop(1, rgba(glow, 0));
+    ctx.fillStyle = b; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+  }
+  line(4, '#ffffff', () => { ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(sweep) * R, cy + Math.sin(sweep) * R); });
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); circle(7 * k); ctx.fill();
+  // gauges in the corners: trace, level bars, list, spectrum
+  const L = 84 * k, T = 84 * k, rx = w - L, by = h - T, noise = (i: number, v: number) => Math.sin(i * 1.7 + t * v) * Math.sin(i * 0.63 - t * v * 0.7);
+  line(2, hi, () => { for (let i = 0; i <= 44; i++) ctx.lineTo(L + i * 4 * k, T + 50 * k + noise(i * 2.1, 3) * 30 * k * Math.sin(i / 44 * Math.PI)); });
+  const bar = (x: number, y: number, wide: number, tall: number, a: number) => { ctx.fillStyle = rgba(hi, a); ctx.fillRect(x, y, wide, tall); };
+  [0.62, 0.38].forEach((f, i) => { const y = T + (18 + i * 22) * k, full = 180 * k, on = full * (f + 0.25 * noise(i * 3 + 1, 0.8)); bar(rx - full, y, full, 14 * k, 0.25); bar(rx - full, y, on, 14 * k, 0.85); });
+  for (let i = 0; i < 4; i++) { const y = by - (76 - i * 15) * k, full = 180 * k; bar(L, y, full, 11 * k, 0.22); bar(L, y, 26 * k, 11 * k, 0.8); bar(L + 34 * k, y, (full - 34 * k) * (0.55 + 0.35 * noise(i * 2 + 2, 0.6)), 11 * k, 0.8); }
+  for (let i = 0; i < 20; i++) { const tall = (16 + 40 * Math.abs(noise(i, 1.4))) * k; bar(rx - (20 - i) * 9 * k, by - 16 * k - tall, 7 * k, tall, 0.8); bar(rx - (20 - i) * 9 * k, by - 14 * k, 7 * k, tall * 0.4, 0.25); }
+  tag(ctx, p.name, L, T + 2 * k, 18 * k);
+  tag(ctx, timecode(t), rx, T + 2 * k, 15 * k, 'right');
 }
 
+// UV maps: 8 × 8 named cells over the whole picture (A1 top left), so any small piece of a surface tells where it is,
+// which way is up, and if it is stretched, mirrored or turned. Positions run 0 to 1, U to the right and V up.
+export const UV_MAPS = new Set(['uv-colour', 'uv-dark', 'uv-corners']);
+function uvMap(ctx: CanvasRenderingContext2D, w: number, h: number, kind: string) {
+  const n = 8, cw = w / n, ch = h / n, c = Math.min(cw, ch), u = c / 256; // sizes below are for a 256 px cell
+  const text = (t: string, x: number, y: number, size: number, col: string, align: CanvasTextAlign = 'center', weight = 700) => { ctx.font = `${weight} ${size * u}px system-ui, sans-serif`; ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  const lines = (parts: number, width: number, col: string) => { ctx.strokeStyle = col; ctx.lineWidth = Math.max(1, width * u); ctx.beginPath(); for (let i = 0; i <= parts; i++) { ctx.moveTo(i * w / parts, 0); ctx.lineTo(i * w / parts, h); ctx.moveTo(0, i * h / parts); ctx.lineTo(w, i * h / parts); } ctx.stroke(); };
+  const each = (fn: (i: number, j: number, x: number, y: number) => void) => { for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) fn(i, j, i * cw, j * ch); };
+  const fill = (x: number, y: number, col: string) => { ctx.fillStyle = col; ctx.fillRect(x, y, cw + 0.5, ch + 0.5); };
+  const name = (i: number, j: number) => String.fromCharCode(65 + i) + (j + 1);
+  if (kind === 'uv-colour') {
+    each((i, j, x, y) => fill(x, y, `hsl(${i * 42}, 72%, ${70 - j * 5.2 - ((i + j) % 2 ? 7 : 0)}%)`));
+    lines(n * 4, 2, 'rgba(0,0,0,0.16)'); lines(n, 5, '#ffffff');
+    each((i, j, x, y) => { text(name(i, j), x + cw / 2, y + ch / 2 - 6 * u, 104, '#ffffff'); text(`${(i / n).toFixed(2)}, ${(1 - (j + 1) / n).toFixed(2)}`, x + 14 * u, y + ch - 24 * u, 30, 'rgba(255,255,255,0.9)', 'left', 500); });
+  } else if (kind === 'uv-dark') {
+    each((i, j, x, y) => fill(x, y, (i + j) % 2 ? '#24262b' : '#17181b'));
+    lines(n * 4, 1.5, '#3a3d45'); lines(n, 4, '#8a90a0');
+    ctx.strokeStyle = '#8a90a0'; ctx.lineWidth = Math.max(1, 5 * u); ctx.beginPath(); ctx.arc(w / 2, h / 2, Math.min(w, h) * 0.375, 0, Math.PI * 2); ctx.stroke();
+    each((i, j, x, y) => text(name(i, j), x + cw / 2, y + ch / 2, 92, '#e8eaee', 'center', 500));
+    const arrow = (x: number, y: number, dx: number, dy: number, col: string) => { // from the bottom-left corner along an edge
+      const e = 56 * u, tx = x + dx, ty = y + dy, l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+      ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = Math.max(2, 18 * u);
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(tx - ux * e, ty - uy * e); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - ux * e - uy * e / 2, ty - uy * e + ux * e / 2); ctx.lineTo(tx - ux * e + uy * e / 2, ty - uy * e - ux * e / 2); ctx.fill();
+    };
+    arrow(9 * u, h - 9 * u, w - 18 * u, 0, '#ff4040'); arrow(9 * u, h - 9 * u, 0, 18 * u - h, '#3fa9ff');
+    for (let i = 1; i < 4; i++) { text((i / 4).toFixed(2), i * w / 4 + 14 * u, h - 42 * u, 34, '#ff6b6b', 'left'); text((i / 4).toFixed(2), 30 * u, h - i * h / 4 + 30 * u, 34, '#5fb8ff', 'left'); }
+    text('U 1.00', w - 76 * u, h - 42 * u, 34, '#ff6b6b', 'right'); text('V 1.00', 60 * u, 30 * u, 34, '#5fb8ff', 'left'); text('0', 34 * u, h - 42 * u, 34, '#e8eaee', 'left');
+  } else {
+    const Q = [['#e5484d', '#f0797d'], ['#e8a317', '#f3c04f'], ['#2f80ed', '#63a3f5'], ['#22a06b', '#55c08f']];
+    each((i, j, x, y) => {
+      fill(x, y, Q[(i >= n / 2 ? 1 : 0) + (j >= n / 2 ? 2 : 0)][(i + j) % 2]);
+      const mx = x + cw / 2, my = y + ch / 2;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(mx, my - 92 * u); ctx.lineTo(mx + 34 * u, my - 40 * u); ctx.lineTo(mx - 34 * u, my - 40 * u); ctx.fill();
+      text(name(i, j), mx, my + 38 * u, 78, '#ffffff');
+    });
+    lines(2, 14, '#ffffff');
+    [['TOP LEFT', 2, 2], ['TOP RIGHT', 6, 2], ['BOTTOM LEFT', 2, 6], ['BOTTOM RIGHT', 6, 6]].forEach(([t, i, j]) => {
+      ctx.font = `700 ${74 * u}px system-ui, sans-serif`; const wide = ctx.measureText(t as string).width + 60 * u, x = (i as number) * cw, y = (j as number) * ch;
+      ctx.fillStyle = '#111111'; ctx.fillRect(x - wide / 2, y - 55 * u, wide, 110 * u); text(t as string, x, y, 74, '#ffffff');
+    });
+  }
+}
+
+export const SURFACE_PATTERN_COLOUR = '#9aa4b2'; // until the person picks one
 // A surface's own test pattern, drawn at its size (w × h metres) on a canvas of the same aspect.
-export function drawSurfacePattern(canvas: HTMLCanvasElement, s: { name: string; pattern?: string }, wM: number, hM: number, project: Project) {
+export function drawSurfacePattern(canvas: HTMLCanvasElement, s: { name: string; pattern?: string; patternColor?: string }, wM: number, hM: number, project: Project) {
   const aspect = Math.min(8, Math.max(1 / 8, wM / (hM || 1)));
   canvas.width = aspect >= 1 ? 1024 : Math.round(1024 * aspect); canvas.height = aspect >= 1 ? Math.round(1024 / aspect) : 1024;
-  const p = { name: s.name, color: '#9aa4b2', pattern: s.pattern, resX: canvas.width, resY: canvas.height } as Projector;
+  const p = { name: s.name, color: s.patternColor ?? SURFACE_PATTERN_COLOUR, pattern: s.pattern, resX: canvas.width, resY: canvas.height } as Projector;
   drawPattern(canvas.getContext('2d')!, canvas.width, canvas.height, p, project, () => {}, `${wM.toFixed(2)} × ${hM.toFixed(2)} m`);
 }
 
@@ -197,6 +277,7 @@ export function createPatternTextures(onChange: () => void) {
         texture.dispose();
         const depth = Math.max(1, showing.length);
         texture = new THREE.DataArrayTexture(new Uint8Array(size * size * 4 * depth), size, size, depth);
+        texture.colorSpace = THREE.SRGBColorSpace; // canvas colours: without this every pattern and image shows washed out
         texture.minFilter = THREE.LinearFilter; texture.magFilter = THREE.LinearFilter; texture.generateMipmaps = false;
         keys.length = 0;
       }

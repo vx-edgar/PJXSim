@@ -18,3 +18,9 @@ export async function viewportCentre(page: Page) {
 }
 // A button of the tool strip under the title bar.
 export const toolBtn = (page: Page, name: string) => page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true });
+// Choose a test pattern from the floating panel (opens it from the inspector when it is shut).
+export async function pickPattern(page: Page, name: string) {
+  const panel = page.getByRole('dialog', { name: 'Test patterns' });
+  if (!await panel.count()) await page.locator('.inspector').getByRole('button', { name: 'Test pattern' }).click();
+  await panel.getByRole('radio', { name, exact: true }).click();
+}

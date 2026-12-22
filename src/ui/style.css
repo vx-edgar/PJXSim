@@ -476,3 +476,14 @@ body.home-window { overflow: hidden; }
 .comp-lib .comp-row .actions { margin: 0; }
 .library .tabs { flex-wrap: wrap; } .library .tabs button { padding: 6px 6px; }
 .inspector .btn[aria-pressed=true] { border-color: var(--lamp); color: var(--text); background: var(--raise, rgba(255,255,255,.06)); }
+
+/* Test patterns: the inspector field and the floating panel of thumbnails */
+.pat-field { display: flex; align-items: center; gap: 8px; height: 34px; padding: 3px 7px 3px 3px; color: var(--text); cursor: pointer; text-align: left; } .pat-field > span { flex: 1; }
+.pat-field:hover { border-color: #5a5a5a; } .pat-field .pat-thumb { width: 46px; height: 26px; }
+.pat-thumb { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; background: #111; } svg.pat-thumb path { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pat-panel { position: fixed; z-index: 30; top: 130px; right: calc(var(--rw) + 12px); width: 372px; max-height: calc(100vh - 200px); display: flex; flex-direction: column; background: rgba(29, 29, 29, .97); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+.pat-head { padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--line); cursor: move; touch-action: none; user-select: none; } .pat-head .muted { font-weight: 400; margin-left: 6px; }
+.pat-list { overflow-y: auto; padding: 0 12px 12px; } .pat-list h4 { margin: 10px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pat-card { display: flex; flex-direction: column; gap: 5px; padding: 4px 4px 6px; background: var(--raise); border: 1px solid var(--line); border-radius: 7px; color: var(--text); font-size: 11.5px; text-align: center; cursor: pointer; }
+.pat-card:hover, .pat-card:focus-visible { border-color: #6a6a6a; background: var(--hover); } .pat-card.on { border-color: var(--lamp); box-shadow: inset 0 0 0 1px var(--lamp); }
