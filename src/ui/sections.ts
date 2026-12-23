@@ -12,7 +12,7 @@ export const SECTIONS = {
   seat: ['Selection', 'Seat', 'Position', 'Placement', 'Duplicate'],
   camera: ['Selection', 'Camera', 'Position', 'Rotation', 'Projector images it sees', 'Placement', 'Duplicate'],
   measurement: ['Measurement', 'Start', 'End', 'Placement', 'Duplicate'],
-  multi: ['Selection', 'Stack', 'Test pattern', 'Placement', 'Duplicate'],
+  multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Stack', 'Fold mirror', 'Placement', 'Duplicate'],
 } satisfies Record<string, string[]>;
 export type Kind = keyof typeof SECTIONS;
 export const KIND_NAMES: Record<Kind, string> = { projector: 'Projectors', surface: 'Surfaces, models, structures and people', group: 'Groups and anchors', component: 'Components',
