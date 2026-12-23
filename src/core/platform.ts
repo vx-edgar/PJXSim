@@ -22,7 +22,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
     const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
     const ext = name.slice(name.lastIndexOf('.') + 1);
     const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
+    if (path) try { await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)); return true; } catch (e) { toast(`Could not save: ${e}`); }
     return;
   }
   const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
@@ -52,6 +52,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return true;
 }
 
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];

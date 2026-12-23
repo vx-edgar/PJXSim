@@ -70,7 +70,7 @@ export async function saveClientFile(): Promise<void> {
     const data = await pack({ project, view, look, lux, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       meshes: packedMeshes(new Set(bodies)), files });
     const html = clientHtml(page, { title: p.name, poster, data, videos }), mb = html.size / 1e6;
-    await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');
-    toast(`Client file ready: ${mb.toFixed(1)} MB. It opens in any computer browser.${mb > 25 ? ' It may be too big for email: send it with a file-transfer link.' : ''}`, 8000);
+    const saved = await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');
+    if (saved) toast(`Client file ready: ${mb.toFixed(1)} MB. It opens in any computer browser.${mb > 25 ? ' It may be too big for email: send it with a file-transfer link.' : ''}`, 8000);
   } catch (e) { toast(`Could not make the client file: ${(e as Error).message ?? e}`, 8000); } finally { close(); busy = false; }
 }

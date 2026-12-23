@@ -58,7 +58,7 @@ async function boot() {
   const now = signal(''), list = signal(false), tip = signal<Tip | null>(null);
   function go(v: OpeningView, id = '') {
     vp.applyView({ ...v, look: v.look ?? vp.orbitView().look });
-    set((s) => { s.mode = v.mode; if (v.look) s.blend = v.look.blend; });
+    set((s) => { s.mode = v.mode; s.brightnessUnit = 'lux'; if (v.look) s.blend = v.look.blend; });
     const flat = v.kind !== 'persp' && v.kind !== 'iso'; // Top, Front…: dragging slides, so the view stays flat
     vp.orbit.mouseButtons.LEFT = flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; vp.orbit.mouseButtons.RIGHT = THREE.MOUSE.PAN;
     vp.orbit.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
@@ -84,7 +84,7 @@ async function boot() {
     const shadowed = await (shadows ??= createOcclusionTester(vp.renderer, vp.scene, lights, 1024));
     if (mine !== turn || !measuring()) return;
     const id = [...dark].find((k) => { let o: THREE.Object3D | null = hit.object; const root = vp.sync.objectFor(k); while (o && o !== root) o = o.parent; return !!o; });
-    tip.value = { x, y, value: id ? null : hoverValue(lights, hit.point.toArray() as Vec3, n.toArray() as Vec3, s, shadowed) };
+    tip.value = { x, y, value: id ? null : hoverValue(lights, hit.point.toArray() as Vec3, n.toArray() as Vec3, s, (x, q) => shadowed(x, q, n.toArray() as Vec3)) };
   }
   const hide = () => { turn++; tip.value = null; };
   let asked = 0, down: [number, number] | null = null;
@@ -99,7 +99,8 @@ async function boot() {
     down = null;
   });
   vp.pad.addEventListener('wheel', hide, { passive: true });
-  const show = (mode: AnalysisMode) => { set((s) => { s.mode = s.mode === mode ? 'coverage' : mode; }); hide(); };
+  const showing = (mode: AnalysisMode, unit?: 'lux' | 'contrast') => { const s = store.project.value.settings; return s.mode === mode && (!unit || s.brightnessUnit === unit); };
+  const show = (mode: AnalysisMode, unit?: 'lux' | 'contrast') => { const off = showing(mode, unit); set((s) => { s.mode = off ? 'coverage' : mode; if (unit) s.brightnessUnit = unit; }); hide(); };
 
   // ---- page ----
   const equipment = signal(false), room = signal(false), report = signal(false), touch = matchMedia('(pointer: coarse)').matches;
@@ -113,7 +114,8 @@ async function boot() {
   const B = ({ on, go, children }: { on: boolean; go: () => void; children: ComponentChildren }) => <button class={on ? 'v-b on' : 'v-b'} aria-pressed={on} onClick={go}>{children}</button>;
 
   const ambient = () => store.project.value.settings.ambient ?? 0;
-  const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${c < 10 ? c.toFixed(1) : Math.round(c)}:1, ${contrastWord(c)}` : 'estimate'; };
+  const ratio = (c: number) => (c < 10 ? c.toFixed(1) : `${Math.round(c)}`);
+  const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${ratio(c)}:1, ${contrastWord(c)}` : 'estimate'; };
   function AmbientSlider() {
     const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
     const place = near.lux === a ? name : `near ${name}`;
@@ -124,10 +126,10 @@ async function boot() {
     </div>;
   }
   function Tooltip() {
-    const t = tip.value, lux = store.project.value.settings.mode === 'brightness';
+    const t = tip.value, lux = showing('brightness'), c = t?.value && showing('brightness', 'contrast') ? contrastRatio(t.value.lux, ambient()) : null;
     if (!t) return null;
-    return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 270)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
-      {!t.value ? <b>No projection here</b> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
+    return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 300)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
+      {!t.value ? <b>No projection here</b> : c !== null ? <><b>{c < Infinity ? `${ratio(c)}:1` : 'Full contrast'}</b><span>{c < Infinity ? `${contrastWord(c)} · estimate, ${Math.round(t.value.lux)} lux in ${ambient()} lux ambient` : 'no ambient light'}</span></> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
   }
   function Equipment() {
     return <aside class="v-eq" aria-label="Equipment"><h2>Equipment</h2>
@@ -157,7 +159,8 @@ async function boot() {
         {room.value && <AmbientSlider />}
         <div class="v-bar" role="group" aria-label="Show">
           {p.views.length > 0 && <><button class={list.value ? 'v-b on' : 'v-b'} aria-expanded={list.value} onClick={() => { list.value = !list.value; }}>Views</button><i /></>}
-          <B on={s.mode === 'brightness'} go={() => show('brightness')}>Lux</B>
+          <B on={showing('brightness', 'lux')} go={() => show('brightness', 'lux')}>Lux</B>
+          <B on={showing('brightness', 'contrast')} go={() => { show('brightness', 'contrast'); if (showing('brightness', 'contrast')) room.value = true; }}>Contrast</B>
           <B on={s.mode === 'pixels'} go={() => show('pixels')}>Pixel density</B>
           <B on={!!s.blend} go={() => { set((x) => { x.blend = !x.blend; }); hide(); }}>Edge blending</B>
           <B on={room.value} go={() => { room.value = !room.value; }}>Ambient light</B>

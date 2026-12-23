@@ -108,7 +108,7 @@ export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.
   const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
   for (const d of drawn) { maps.set(d.p.id, { m: d.m, data: await readFloats(renderer, d.rt, size) }); d.rt.dispose(); }
   const v = new THREE.Vector3();
-  return (p: Projector, point: [number, number, number]) => {
+  return (p: Projector, point: [number, number, number], normal?: [number, number, number]) => { // with the wall's normal: exactly where the shader draws shadow
     const e = maps.get(p.id), lens = p.position;
     if (!e) return false;
     v.fromArray(point).applyMatrix4(e.m);
@@ -117,6 +117,7 @@ export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.
     const stored = e.data[(y * size + x) * 4];
     if (stored <= 0) return false;
     const blocker = 1 / stored - 1, dist = Math.hypot(point[0] - lens[0], point[1] - lens[1], point[2] - lens[2]);
+    if (normal) return blocker < dist - (0.02 + dist * 0.004 / Math.max(0.15, Math.abs(normal.reduce((a, n, i) => a + n * (point[i] - lens[i]), 0)) / dist)); // as analysis/shader.ts
     return blocker < dist - (0.05 + dist * 0.01); // bias grows with distance: one texel covers more there
   };
 }

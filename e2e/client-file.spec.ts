@@ -80,6 +80,7 @@ async function buildShow(page: Page) {
       Object.assign(p, { ...lens, position: [-1, 2, 7] }); Object.assign(q, { ...lens, position: [1, 2, 7], stack: { units: 2, side: 'top' } }); Object.assign(r, { ...lens, position: [7, 1.5, 7] });
       Object.assign(person, { position: [0, 0, 2], rotation: [0, 0, 0] });
       d.surfaces.find((s: any) => s.kind === 'model').position = [-6, 0, 0];
+      d.surfaces.push({ ...JSON.parse(JSON.stringify(a)), id: 'ledge', name: 'Ledge', image: undefined, position: [2.45, 2.2, 0.11], params: { width: 0.9, height: 0.5 } }); // 11 cm off the wall: a shallow shadow
       const look = { grid: false, beams: false, proxy: false, wire: false, scale: 'off', blend: true };
       d.views = [{ ...front, id: 'v1', name: 'Front', look }, { ...front, id: 'v2', name: 'Plan', kind: 'top', position: [3, 100, 0], target: [3, 0, 0], up: [0, 0, -1], look }, { ...front, id: 'v3', name: 'Lux look', mode: 'brightness', position: [3, 3, 16], look: { ...look, beams: true, wire: true } }];
       d.defaultViewId = 'v1'; d.name = '</script>"Show & co'; d.settings.blend = true; d.settings.ambient = 5;
@@ -182,10 +183,26 @@ test.describe('the file', () => {
     // the person's shadow from the left projector falls to the right of them on the wall, where only the right one still shines
     const dim = await read([0.36, 1, 0]); expect(Number(dim.text.match(/^(\d+) lux/)![1])).toBeLessThan(values[1] * 0.8);
     expect((await read([-2.5, 3.8, 0])).text).toBe('No projection here');
+    // just off the wall: the thin shadow the picture shows is a shadow for the number too
+    const camera = (p: number[], t: number[]) => page.evaluate(([p, t]) => (window as any).__viewer.vp.applyView({ kind: 'persp', position: p, target: t, up: [0, 1, 0], zoom: 1 }), [p, t]);
+    await camera([3.1, 2.4, 1.2], [2.9, 2.4, 0]);
+    const thin = await read([2.914, 2.4, 0]), lit = await read([3.05, 2.4, 0]);
+    expect(near(await colour(thin.x, thin.y), await colour(lit.x, lit.y))).toBeGreaterThan(40); expect(lit.text).toMatch(/^\d+ lux/); expect(thin.text).toBe('No projection here');
+    await camera([3, 2, 13], [3, 2, 0]);
     await btn(page, 'Pixel density').click();
     await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false'); await expect(tip).toHaveCount(0);
     expect((await read([-2, 0.9, 0])).text).toMatch(/^\d+\.\d mm\s+pixel pitch · \d+ px\/m$/);
     await btn(page, 'Pixel density').click(); await expect(page.locator('.legend')).toHaveCount(0);
+    // Contrast: follows the ambient light
+    await btn(page, 'Contrast').click(); await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.legend')).toContainText('Contrast'); await expect(page.getByRole('group', { name: 'Ambient light' })).toBeVisible();
+    const place = (n: RegExp) => page.getByRole('group', { name: 'Ambient light' }).getByRole('button', { name: n }), at11 = async () => (await read([0.4, 3.2, 0])).text;
+    const show5 = await at11(), n = Number(show5.match(/^([\d.]+):1/)![1]); expect(Math.abs(n - (values[1] + 5) / 5)).toBeLessThan(1); expect(show5).toContain('strong');
+    await place(/^Retail/).click(); expect(Number((await at11()).match(/^([\d.]+):1/)![1])).toBeLessThan(n / 2);
+    await place(/^Blackout/).click(); expect(await at11()).toContain('Full contrast');
+    await btn(page, 'Lux').click(); expect(await at11()).toMatch(/^\d+ lux/); await btn(page, 'Lux').click();
+    await page.evaluate(() => (window as any).__viewer.store.commit('m', (d: any) => { d.settings.mode = 'acuity'; })); // a look with nothing to judge from asks a client for nothing
+    await expect(page.locator('.legend')).toBeVisible(); await expect(page.locator('.legend')).not.toContainText('Add a'); await page.evaluate(() => (window as any).__viewer.store.commit('m', (d: any) => { d.settings.mode = 'coverage'; }));
     await page.mouse.move(600, 400); await page.waitForTimeout(300); await expect(tip).toHaveCount(0);
     expect(bad).toEqual([]);
     await context.close();
@@ -286,4 +303,24 @@ test('a video this machine does not have: no file, and its name', async ({ page 
   await page.getByRole('button', { name: 'Client file' }).click();
   await expect(page.locator('.toast', { hasText: 'pick this video again first: lost.mp4' })).toBeVisible();
   expect(saved).toBe(false);
+});
+
+test('a save that was turned down is not called ready', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { (window as any).claude = { use: async (k: string) => (k === 'downloads' ? { save: async () => { throw { code: 'declined' }; } } : undefined) }; });
+  await page.getByRole('button', { name: 'Client file' }).click();
+  const making = page.locator('.toast', { hasText: 'Making the client file' });
+  await expect(making).toBeVisible(); await expect(making).toHaveCount(0, { timeout: 40_000 });
+  expect(await page.locator('.toast').allInnerTexts()).toEqual([]);
+});
+
+test('a project opened in Top view: its own 3D camera, not the one of the project before', async ({ page }) => {
+  await freshPreset(page);
+  const d = await page.evaluate(async () => {
+    const { store, vp } = (window as any).__pjx.app, p = store.project.value;
+    vp.applyView({ kind: 'persp', position: [500, 5, 500], target: [490, 5, 490], up: [0, 1, 0], zoom: 1 }); vp.setView('top');
+    store.load({ ...JSON.parse(JSON.stringify(p)), id: 'other' }); await vp.sync.whenLoaded(); vp.frameAll();
+    return { top: vp.view.value, far: Math.hypot(...vp.orbitView().position) };
+  });
+  expect(d.top).toBe('top'); expect(d.far).toBeLessThan(100);
 });

@@ -40,13 +40,13 @@ export function Legend({ readOnly = false }: { readOnly?: boolean }) {
     <div class="legend"><b>What the cameras see</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />camera colour</span>
       <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
-      {!store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
+      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
   );
   if (s.mode === 'acuity') return (
     <div class="legend"><b>{store.project.value.seats.length ? 'Sharpness from seat' : 'Sharpness from this view'}</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
       <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
-      {!store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
+      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const contrast = !pix && s.brightnessUnit === 'contrast'; // fixed scale: no range controls
