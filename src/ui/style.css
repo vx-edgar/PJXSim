@@ -503,3 +503,5 @@ body.home-window { overflow: hidden; }
 .stack-shifts th { font-weight: 400; color: var(--muted); text-align: left; }
 .stack-shifts td, .stack-shifts th { padding: 2px 0; }
 .stack-shifts :is(td, th):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.person-row { display: flex; gap: 6px; } .people-lib .person-row .model-add { flex: 1; min-width: 0; align-items: center; padding: 6px; }
+.people-lib img { width: 78px; height: 102px; }

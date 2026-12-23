@@ -1,4 +1,5 @@
 // Split view: the frame round each pane and its own view list (like the view label in a CAD viewport). scene/viewport.ts draws the panes.
+import { viewers } from '../model/people';
 import { app } from './app-parts';
 import type { ViewKind } from '../scene/viewport';
 import { Menu, MenuItem } from './Menu';
@@ -11,14 +12,14 @@ const viewOf = (k: string): ViewKind => (k.startsWith('lens:') ? { lens: k.slice
 export function Panes() {
   const { vp, store } = app;
   if (vp.layout.value === 'one') return null;
-  const seats = store.project.value.seats, prj = app.actions.activeProjectors();
+  const seats = viewers(store.project.value), prj = app.actions.activeProjectors();
   return <>{vp.paneRects().map((r) => (
     <div key={r.i} class={`pane${vp.activePane.value === r.i ? ' on' : ''}`} style={{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }}>
       <select class="field" data-help="view.pane" aria-label={`View in pane ${vp.paneRects().findIndex((x) => x.i === r.i) + 1}`} value={keyOf(vp.paneViews.value[r.i])}
         onChange={(e) => { vp.setPaneView(r.i, viewOf(e.currentTarget.value)); e.currentTarget.blur(); }}>
         {FLAT.map(([k, n]) => <option key={k} value={k}>{n}</option>)}
         {prj.length > 0 && <optgroup label="Through lens">{prj.map((x) => <option key={x.id} value={`lens:${x.id}`}>{x.name}</option>)}</optgroup>}
-        {seats.length > 0 && <optgroup label="From seat">{seats.map((x) => <option key={x.id} value={`seat:${x.id}`}>{x.name}</option>)}</optgroup>}
+        {seats.length > 0 && <optgroup label="From a seat or person">{seats.map((x) => <option key={x.id} value={`seat:${x.id}`}>{x.name}</option>)}</optgroup>}
       </select>
     </div>))}</>;
 }

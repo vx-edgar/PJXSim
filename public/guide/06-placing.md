@@ -29,7 +29,7 @@ Right-click in the view (without dragging) to open the action ring at the cursor
 | **Frame** | Zoom the view to it |
 | **Duplicate** | Copy it in place (Ctrl/⌘ D) |
 | **Delete** | Delete it |
-| **View from projector** / **View from seat** | Look through that projector, or from that seat |
+| **View from projector** / **View from seat** / **View from person** | Look through that projector, from that seat, or through that person's eyes |
 | **Aim point…** | Aim the selected projector at this spot |
 | **Add projector** | Add a projector aimed at this spot (on empty space or a surface) |
 | **More…** | The full menu: lock all, unlock all, aim lock and more |

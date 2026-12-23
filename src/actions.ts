@@ -17,6 +17,7 @@ import { newId } from './core/ids';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
+import { WHO, type PersonId } from './model/people';
 import { isStructure } from './model/structures';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind } from './presets/presets';
 
@@ -163,6 +164,11 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (kind === 'screen') s.position = [0, 1, 0];
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
+    },
+    addPerson(person: PersonId) {
+      const who = WHO.find((w) => person.startsWith(w[0]))![1];
+      const n = store.project.value.surfaces.filter((s) => s.kind === 'person' && s.name.startsWith(who)).length + 1;
+      actions.addSurface('person', { person, name: `${who} ${n}` });
     },
     // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
     addPresetSurfaces(kind: PresetKind) {

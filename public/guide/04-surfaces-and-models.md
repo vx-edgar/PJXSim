@@ -45,6 +45,19 @@ Under **Motorized screens** in the Library, open a maker and click a size:
 
 The screen comes in lowered, 1 m above the floor, with its black border, case and bottom bar. Only the white area takes light and counts in the figures. **Screen size** in the inspector switches to any other size, and the text under it gives the image area, the case length and the height of the case. Sizes come from the makers' sheets, linked under each list. Da-Lite doesn't publish the thickness of the roller, so it is drawn at 25 cm. Check the current sheet before you order.
 
+## People
+
+**Library › People** has a man, a woman and a child, each standing or seated. Use them to see where people can stand without shading the image, and what they see from there.
+
+- **Shadows**: a person blocks projector light like any object. The light that lands on them tints them. A person in the beam doesn't move the + or the throw distance, and is not counted in the coverage, brightness and pixel figures.
+- **Figure**, **Pose** and **Height** in the inspector change who it is. A seated figure has its feet on the floor; the inspector shows how high the seat is, so you can put a box or a chair under it.
+- **View from this person** puts the camera at their eyes, looking the way they face. **W A S D** look around, and a click goes back. The right-click ring, **Seat** in the view bar and the pane lists of the split view have it too.
+- **Detail**: the app decides. Close up you see faces and cloth; as people get smaller on screen they are drawn with fewer details, so many of them don't slow the view.
+
+For an audience, select one person and use **Line** or **Circle** in the tool strip.
+
+![People in front of a screen, and their shadows](img/04-people.jpg)
+
 ## Importing a 3D model
 
 **Model** in the tool strip imports **OBJ**, **GLB / glTF**, **DAE** (Collada), **FBX** and **SKP** (SketchUp) files. You can also drop the file on the window, or start from **Import a 3D model** on Home.

@@ -2,7 +2,7 @@
 // Same maths, data layout and colours as the GLSL one in shader.ts: keep the two (and model/photometry.ts) in step.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, Loop, If, Continue, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
+  Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, uv as meshUv,
 } from 'three/tsl';
 import { RAMP_STOPS, MODE_INDEX, ROW, writeProjectorRows } from './shader';
@@ -30,10 +30,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   };
 
   // content: this surface's own image / video texture node, for projectors on the 'surface' pattern (null: none, the lens shows black)
-  const colour = (content: any) => Fn(() => {
+  // skin: a person's own colours
+  const colour = (content: any, skin: any = null) => Fn(() => {
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
+    if (skin) { const s = skin.sample(meshUv()).toVar(); If(s.a.lessThan(0.35), () => { Discard(); }); base.assign(s.rgb.mul(shade.add(0.3))); }
     // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
     const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
@@ -114,6 +116,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85))); });
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
+    if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     return vec4(col.mul(u.dim), 1);
   });
 
@@ -121,7 +124,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   material.colorNode = colour(null)();
   // the same material for a surface with its own content; all uniforms and textures above are shared
   const withContent = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(texture(t))(); return m; };
-  return { material, u, dataTex, shadowTex, patternTex, withContent };
+  const withSkin = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(null, texture(t))(); return m; };
+  return { material, u, dataTex, shadowTex, patternTex, withContent, withSkin };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 

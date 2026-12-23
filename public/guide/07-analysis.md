@@ -94,7 +94,7 @@ The **Surface stats** panel under the inspector shows, for all visible surfaces 
 
 ## Seats and the audience view
 
-A **seat** is a viewer's eye point. Add one with **Seat** in the tool strip, then move it like any item. In its inspector, set the **Eye height** above the floor, tick **Use this seat for the sharpness view**, or press **View from this seat** to look from it. **Seat** in the view bar picks any seat to look from. Click in the view to go back.
+A **seat** is a viewer's eye point. Add one with **Seat** in the tool strip, then move it like any item. In its inspector, set the **Eye height** above the floor, tick **Use this seat for the sharpness view**, or press **View from this seat** to look from it. **Seat** in the view bar picks any seat to look from. Click in the view to go back. You can also look through the eyes of a person from the Library (Surfaces and models › People).
 
 ![A seat in the inspector](img/07-seat.jpg)
 

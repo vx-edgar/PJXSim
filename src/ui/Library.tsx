@@ -12,6 +12,8 @@ import { SCREENS, screenParams } from '../library/data/screens';
 import { IconPlus, SurfaceGlyph, IconComponent } from './icons';
 import { componentOf, componentName, copiesOf } from '../model/scene';
 import type { SurfaceKind } from '../model/types';
+import { PEOPLE, POSES, WHO, personName, type PersonId } from '../model/people';
+import { fmtLen } from '../core/length';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
 import { BodyFields, LensShapeFields, HardwarePreview, blankBody } from './HardwareEditor';
 import { pdfLines } from '../importers/pdf-text';
@@ -44,6 +46,17 @@ function SurfaceList() {
   </div>;
 }
 
+// Men, women and children, standing or seated: they block projector light, and the view can take their eyes.
+function PeopleList() {
+  return <div class="scroll surface-lib people-lib">
+    {WHO.map(([w, name]) => <div key={w} class="person-row">{POSES.map(([pose, label]) => { const id: PersonId = `${w}-${pose}`; return (
+      <button key={id} class="model-add" data-help="library.person" aria-label={personName(id)} onClick={() => app.actions.addPerson(id)}>
+        <img src={`${import.meta.env.BASE_URL}library/people/${id}.webp`} alt="" width="104" height="136" loading="lazy" />
+        <b>{name}</b><span class="muted small">{label}, {fmtLen(PEOPLE[id].height)}</span></button>); })}</div>)}
+    <p class="muted small">Added at 0, 0, 0, facing the front. Select one and press View from this person to see through their eyes.</p>
+  </div>;
+}
+
 // Components in this project (like SketchUp's "In Model"): each with its copy count. Place a copy, select every copy,
 // or swap the selected copies for this component (Replace selected).
 function ComponentList() {
@@ -69,10 +82,10 @@ const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` 
 
 export function Library() {
   libVersion.value; // re-render on custom list changes
-  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces' | 'components'>('all');
+  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces' | 'people' | 'components'>('all');
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
-  const list = tab === 'surfaces' || tab === 'components' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
+  const list = tab !== 'all' && tab !== 'mine' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
   const add = (m: ProjectorModel, lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
 
   return (
@@ -81,9 +94,10 @@ export function Library() {
         <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Projectors</button>
         <button role="tab" aria-selected={tab === 'mine'} class={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My projectors</button>
         <button role="tab" aria-selected={tab === 'surfaces'} class={tab === 'surfaces' ? 'on' : ''} onClick={() => setTab('surfaces')}>Surfaces</button>
+        <button role="tab" aria-selected={tab === 'people'} class={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}>People</button>
         <button role="tab" aria-selected={tab === 'components'} class={tab === 'components' ? 'on' : ''} onClick={() => setTab('components')}>Components</button>
       </div>
-      {tab === 'components' ? <ComponentList /> : tab === 'surfaces' ? <SurfaceList /> : <>
+      {tab === 'components' ? <ComponentList /> : tab === 'people' ? <PeopleList /> : tab === 'surfaces' ? <SurfaceList /> : <>
       <div class="lib-filters">
         <input class="field" type="search" placeholder="Search" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
         {tab === 'all' && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>

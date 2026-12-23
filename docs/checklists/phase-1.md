@@ -202,3 +202,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Tool bar > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
 - [ ] Duplicate a projector that is inside an anchor or an array (Ctrl/⌘ D, paste or Alt-drag): a pop-up asks Keep inside or Place in the scene, and the copy goes there.
 - [ ] View bar > layout button > Four views: Top, Front, Right and Perspective show together. Change a pane's view from its list, then click, zoom and drag handles in each pane.
+
+## People (23 December)
+
+- [ ] Library > People > Man, standing: he appears at 0, 0, 0 in a dark suit. Move him into a beam: his shadow falls on the screen behind.
+- [ ] Inspector > Figure, Pose, Height: change him to a woman or a child, seated, taller or shorter.
+- [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
+- [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
+- [ ] Tool bar > selection dropdown > People: clicks pick only people.

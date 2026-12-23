@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
@@ -23,7 +23,7 @@ const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
-  if ('params' in x) return <SurfaceGlyph />;
+  if ('params' in x) return x.kind === 'person' ? <IconPerson size={14} /> : <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
   if ('a' in x) return <IconRuler />;
   if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master

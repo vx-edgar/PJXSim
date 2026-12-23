@@ -1,4 +1,5 @@
 // Views and analysis modes, over the top of the 3D view.
+import { viewers } from '../model/people';
 import { app } from './app-parts';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
@@ -57,7 +58,7 @@ export function ViewBar() {
           </>}
         </Menu>
         <Menu name="From seat" label={L('From seat', 'Seat')}>
-          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
+          {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
         </Menu>
       </div>
       <div class="seg" role="radiogroup" aria-label="Analysis">

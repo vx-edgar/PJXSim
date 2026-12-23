@@ -8,7 +8,7 @@ export type StructureKind = (typeof STRUCTURE_KINDS)[number];
 export const isStructure = (kind: SurfaceKind): kind is StructureKind => (STRUCTURE_KINDS as readonly string[]).includes(kind);
 
 // Surfaces whose light counts in the numbers: truss and scaffold never, nor one set to take no light.
-export const takesLight = (s: Surface) => !isStructure(s.kind) && !s.noLight;
+export const takesLight = (s: Surface) => !isStructure(s.kind) && s.kind !== 'person' && !s.noLight;
 
 export const TRUSS = { size: 0.29, chord: 0.048 }; // outer size, chord tube diameter (m)
 // shortcut: 0.29 / 0.71 m pieces left out so lengths sit on a 0.25 m grid; add them if Edgar wants odd lengths.

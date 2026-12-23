@@ -1,4 +1,5 @@
 // All project data. Plain JSON-able objects: metres, radians, shift in % of image width / height.
+import type { PersonId } from './people';
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
@@ -73,7 +74,7 @@ export interface Projector {
   brand: string; model: string; lensName: string; // copied specs, so a file stays self-contained
   limits: LensLimits; ref: LensRef;
 }
-export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model' | 'door' | 'screen'
+export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model' | 'door' | 'screen' | 'person'
   | 'truss-line' | 'truss-corner' | 'truss-square' | 'truss-circle' | 'truss-tower' | 'goal-post' | 'scaffold-tower'; // structures: src/model/structures.ts
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 // The file itself lives once in project.assets (base64); several part-surfaces can point at it.
@@ -89,6 +90,7 @@ export interface Surface {
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
   video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
+  person?: PersonId; // which figure (model/people.ts)
   screen?: string; // motorized screen: the catalogue size it was set to (library/data/screens.ts); its measures are in params
   noLight?: boolean; // takes no projected light: drawn plain dark, left out of the numbers; still blocks light
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)

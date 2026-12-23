@@ -1,3 +1,4 @@
+import { viewers } from '../model/people';
 import { ClearanceButton } from './Clearance';
 import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
 import { DuplicateButtons } from './Inspector';
@@ -54,7 +55,7 @@ export function ContextMenu() {
   const { actions, store, refreshHandles } = app;
   const sel = store.selection.value;
   const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
-  const seat = sel.length === 1 ? store.project.value.seats.find((s) => s.id === sel[0]) : undefined;
+  const viewer = sel.length === 1 ? viewers(store.project.value).find((s) => s.id === sel[0]) : undefined;
   const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
@@ -64,7 +65,7 @@ export function ContextMenu() {
   return (
     <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
-        {seat && item('View from seat', () => app.vp.setView({ seat: seat.id }))}
+        {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
