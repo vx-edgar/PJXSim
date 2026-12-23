@@ -1,5 +1,33 @@
 // The desktop shell: one window running the same web app as dist/, plus native file dialogs.
+use std::path::PathBuf;
+use std::sync::Mutex;
+#[cfg(target_os = "macos")]
+use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
+
+// Project files double-clicked in Finder / Explorer, waiting for the page to take them. Windows and Linux pass the
+// path to a new copy of the app; a Mac tells the running one (RunEvent::Opened), maybe before the page has loaded.
+#[derive(Default)]
+struct Opened(Mutex<Vec<PathBuf>>);
+
+#[derive(serde::Serialize)]
+struct OpenedFile { name: String, text: Option<String>, error: Option<String> }
+
+fn is_project(p: &std::path::Path) -> bool {
+  p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pjx"))
+}
+
+#[tauri::command]
+async fn take_opened(opened: tauri::State<'_, Opened>) -> Result<Vec<OpenedFile>, ()> {
+  let paths = std::mem::take(&mut *opened.0.lock().unwrap());
+  Ok(paths.into_iter().map(|p| {
+    let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    match std::fs::read_to_string(&p) {
+      Ok(text) => OpenedFile { name, text: Some(text), error: None },
+      Err(e) => OpenedFile { name, text: None, error: Some(e.to_string()) },
+    }
+  }).collect())
+}
 
 // The report is a printable HTML page. The system webview has no reliable pop-up tab or
 // print-to-PDF, so it goes to a temp file and opens in the default browser.
@@ -19,7 +47,17 @@ pub fn run() {
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from the public PJXSim-releases repo
-    .invoke_handler(tauri::generate_handler![open_report])
-    .run(tauri::generate_context!())
-    .expect("error while starting PJX Sim");
+    .manage(Opened(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).filter(|p| is_project(p)).collect())))
+    .invoke_handler(tauri::generate_handler![open_report, take_opened])
+    .build(tauri::generate_context!())
+    .expect("error while starting PJX Sim")
+    .run(|_app, _event| {
+      #[cfg(target_os = "macos")]
+      if let tauri::RunEvent::Opened { urls } = _event {
+        use tauri::Emitter;
+        let files = urls.iter().filter_map(|u| u.to_file_path().ok()).filter(|p| is_project(p));
+        _app.state::<Opened>().0.lock().unwrap().extend(files);
+        let _ = _app.emit_to("main", "file:opened", ());
+      }
+    });
 }

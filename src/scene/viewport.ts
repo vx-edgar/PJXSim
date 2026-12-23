@@ -1,16 +1,20 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, fastView } from '../core/view-prefs';
+import { showBeams, measureColor, fastView, quickBodies, structureWire } from '../core/view-prefs';
+import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { signal, effect } from '@preact/signals';
+import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
-import type { SavedView, Vec3 } from '../model/types';
+import type { SavedView, Settings, Vec3, ViewLook } from '../model/types';
 import { createSync } from './sync';
+import { createPacer } from './pacer';
+import { cameraLens, fitLens } from '../model/camera';
+import { eyesOf } from '../model/people';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
-import { loadNodeKit, type AnyRenderer } from '../analysis/gpu';
+import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createScaleReference } from './scale-reference';
 
 export type FlatView = 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso';
@@ -22,6 +26,19 @@ export const FLAT_VIEWS: Record<FlatView, { dir: [number, number, number]; up: [
   side: { dir: [1, 0, 0], up: [0, 1, 0] }, left: { dir: [-1, 0, 0], up: [0, 1, 0] },
   iso: { dir: [1, 1, 1], up: [0, 1, 0] },
 };
+
+// The view area: one view, two side by side, two stacked, or four like a CAD program. Pane 3 is the perspective one.
+export type Layout = 'one' | 'two' | 'stack' | 'four';
+export interface PaneRect { i: number; x: number; y: number; w: number; h: number }
+export const PANES_OF: Record<Exclude<Layout, 'one'>, number[]> = { two: [0, 3], stack: [0, 3], four: [0, 1, 2, 3] };
+export function paneRects(layout: Layout, active: number, W: number, H: number): PaneRect[] {
+  if (layout === 'one') return [{ i: active, x: 0, y: 0, w: W, h: H }];
+  const x = layout === 'stack' ? W : Math.round(W / 2), y = layout === 'two' ? H : Math.round(H / 2);
+  const cell = (c: number, l: number) => ({ x: c ? x : 0, y: l ? y : 0, w: Math.max(1, c ? W - x : x), h: Math.max(1, l ? H - y : y) });
+  if (layout === 'two') return [{ i: 0, ...cell(0, 0) }, { i: 3, ...cell(1, 0) }];
+  if (layout === 'stack') return [{ i: 0, ...cell(0, 0) }, { i: 3, ...cell(0, 1) }];
+  return [0, 1, 2, 3].map((i) => ({ i, ...cell(i % 2, i >> 1) }));
+}
 
 // Settings → Graphics → Renderer: the classic WebGL one, or three.js WebGPU (falls back to WebGL 2 where WebGPU is missing).
 export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRenderer> {
@@ -45,36 +62,59 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   grid.layers.set(HELPER_LAYER);
   scene.add(grid);
 
-  const persp = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
-  persp.position.set(9, 6, 12);
-  const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
-  const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
-  fixed.coordinateSystem = renderer.coordinateSystem; // its lens frustum is set by hand (placeCamera), in the renderer's clip space
-  for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
-  let camera: THREE.Camera = persp;
+  // Each pane has its own cameras and view. One pane is active: everything below, the mouse and the bars work on it.
+  function createPane() {
+    const persp = new THREE.PerspectiveCamera(50, 1, 0.05, 2000);
+    persp.position.set(9, 6, 12);
+    const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
+    const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
+    fixed.coordinateSystem = renderer.coordinateSystem; // its lens frustum is set by hand (placeCamera), in the renderer's clip space
+    for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
+    return { persp, ortho, fixed, camera: persp as THREE.Camera, view: 'persp' as ViewKind, target: new THREE.Vector3(0, 1.5, 0),
+      // Leaving the perspective view remembers it, so coming back resumes where you were.
+      lastPersp: null as { pos: THREE.Vector3; target: THREE.Vector3 } | null,
+      seatDir: null as THREE.Vector3 | null, // seat view: which way the eye looks (null = at the scene centre); W A S D turn it
+      beforeSeat: 'persp' as ViewKind }; // a click in a seat view goes back here
+  }
+  const panes = [0, 1, 2, 3].map(createPane);
+  const layout = signal<Layout>('one'), activePane = signal(3), size = signal({ w: 1, h: 1 }), paneViews = signal<ViewKind[]>(panes.map((p) => p.view));
+  let kept: ViewKind[] = ['top', 'front', 'side', 'persp']; // what the panes show when the split comes back
+  let P = panes[3], { persp, ortho, fixed, camera } = P;
+  const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h);
+  // All mouse work lands on this pad over the active pane, so its box is the view's box for picking, handles and orbiting.
+  const pad = document.createElement('div');
+  pad.className = 'view-pad';
+  el.appendChild(pad);
 
   // Trackpad: two-finger scroll pans, pinch (sent as Ctrl+wheel) zooms. Registered before OrbitControls so it runs first.
-  // shortcut: guesses trackpad vs mouse wheel. A wheel is Y-only in whole steps, so it always zooms; a trackpad gesture is
-  // recognised by sideways or fractional movement and keeps panning until it stops. A perfectly straight swipe zooms.
+  // shortcut: guesses trackpad vs mouse wheel. A wheel moves only in Y (a Mac mouse in fractional steps), so it always zooms;
+  // a trackpad gesture is recognised by sideways movement and keeps panning until it stops. A perfectly straight swipe zooms.
   let trackpadUntil = 0;
-  renderer.domElement.addEventListener('wheel', (e) => {
+  pad.addEventListener('wheel', (e) => {
     if (e.ctrlKey || camera !== persp && camera !== ortho) return;
     const now = performance.now();
-    if (e.deltaMode === 0 && (e.deltaX !== 0 || !Number.isInteger(e.deltaY))) trackpadUntil = now + 250;
+    if (e.deltaMode === 0 && e.deltaX !== 0) trackpadUntil = now + 250;
     else if (now > trackpadUntil) return;
     trackpadUntil = now + 250;
     e.preventDefault(); e.stopImmediatePropagation();
     (orbit as any)._pan(-e.deltaX, -e.deltaY);
     orbit.update();
   }, { passive: false });
-  const orbit = new OrbitControls(persp as THREE.Camera, renderer.domElement);
-  orbit.target.set(0, 1.5, 0);
+  const orbit = new OrbitControls(persp as THREE.Camera, pad);
+  orbit.target = P.target;
   orbit.enableDamping = true;
   orbit.screenSpacePanning = true;
-  orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN; // middle button pans, wheel zooms
+  // Edgar: left drag pans, right drag orbits, middle pans, wheel zooms (a right click without a drag opens the action ring)
+  orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = -1 as THREE.MOUSE; // right drag turns about the cursor (scene/interact.ts)
+  orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
+  pad.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // no browser auto-scroll on a middle press
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
+  // onlyActive: nothing changed but the active pane's camera, so the other panes keep the picture they have
+  let dirty = true, onlyActive = false, drawing = false, lastChange = 0;
+  const invalidate = () => { if (drawing) return; dirty = true; onlyActive = false; lastChange = performance.now(); };
+  const viewMoved = () => { if (drawing) return; if (!dirty) onlyActive = true; dirty = true; lastChange = performance.now(); };
   const sync = createSync(store, scene, renderer, onError);
   const scaleRefs = createScaleReference(scene, store, (ids) => {
     const box = new THREE.Box3();
@@ -84,6 +124,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }, () => sync.whenLoaded());
   const scaleRef = scaleRefs.shown;
   const view = signal<ViewKind>('persp');
+  const frameHooks = new Set<() => void>(), paneHooks = new Set<(camera: THREE.Camera, view: ViewKind) => void>(); // paneHooks: just before a pane is drawn (split view only)
 
   function sceneBox() {
     const box = new THREE.Box3();
@@ -91,23 +132,59 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return box;
   }
 
-  // Leaving the perspective view remembers it, so coming back resumes where you were.
-  let lastPersp: { pos: THREE.Vector3; target: THREE.Vector3 } | null = null;
-  // Seat view: which way the eye looks (null = at the scene centre); W A S D turn it.
-  let seatDir: THREE.Vector3 | null = null;
-  let beforeSeat: ViewKind = 'persp'; // a click in a seat view goes back here
+  const dropGlide = () => { const o = orbit as any; o._sphericalDelta.set(0, 0, 0); o._panOffset.set(0, 0, 0); o._scale = 1; }; // damping momentum would carry into the next camera
+  // Makes a pane the active one: its cameras, target and view take over.
+  function activate(i: number) {
+    if (i === activePane.value) return;
+    dropGlide();
+    P = panes[i]; ({ persp, ortho, fixed, camera } = P);
+    const v = P.view;
+    orbit.object = (typeof v === 'object' ? persp : camera) as any; orbit.target = P.target;
+    orbit.enabled = typeof v !== 'object'; orbit.enableRotate = v === 'persp' || v === 'iso';
+    batch(() => { activePane.value = i; view.value = v; });
+    resize();
+  }
+  function setLayout(to: Layout) {
+    const was = layout.value;
+    if (to === was) return;
+    batch(() => {
+      if (was !== 'one') PANES_OF[was].forEach((i) => { kept[i] = panes[i].view; });
+      layout.value = to;
+      if (to === 'one') return;
+      for (const i of PANES_OF[to]) if (JSON.stringify(panes[i].view) !== JSON.stringify(kept[i])) { activate(i); setView(kept[i]); fitFlat(); }
+      if (was === 'one' || !PANES_OF[to].includes(activePane.value)) activate(3);
+    });
+    resize();
+  }
+  const setPaneView = (i: number, v: ViewKind) => batch(() => { activate(i); setView(v); });
+  // A press or a scroll in another pane makes it the active one and carries on there, so the first click already counts.
+  for (const ev of ['pointerdown', 'wheel'] as const) renderer.domElement.addEventListener(ev, (e) => {
+    const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    const hit = rects().find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    if (!hit || hit.i === activePane.value) return;
+    e.preventDefault(); activate(hit.i);
+    frameHooks.forEach((f) => f()); // the handles take the new camera before the press reaches them
+    pad.dispatchEvent(e instanceof WheelEvent ? new WheelEvent('wheel', e) : new PointerEvent('pointerdown', e as PointerEvent));
+  }, { passive: false });
+  renderer.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
+  // 3D <-> ISO keeps the angle, target and scale: only the projection changes (Edgar). Ortho shows 20 / zoom metres high.
+  const halfTan = () => Math.tan(THREE.MathUtils.degToRad(persp.fov / 2));
   function setView(v: ViewKind) {
     const was = view.value;
-    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) beforeSeat = was;
-    if (was === 'persp' && v !== 'persp') lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
-    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) seatDir = null;
-    view.value = v;
+    dropGlide();
+    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) P.beforeSeat = was;
+    if (was === 'persp' && v !== 'persp') P.lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
+    if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) P.seatDir = null;
+    view.value = P.view = v; paneViews.value = panes.map((x) => x.view);
     if (v === 'persp') {
-      camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true;
-      if (was !== 'persp' && lastPersp) { persp.position.copy(lastPersp.pos); orbit.target.copy(lastPersp.target); persp.lookAt(orbit.target); }
+      P.camera = camera = persp; orbit.object = persp as any; orbit.enabled = true; orbit.enableRotate = true;
+      if (was === 'iso') { // from the ISO angle, at the distance that shows the same size
+        const dir = ortho.position.clone().sub(orbit.target).normalize();
+        persp.position.copy(orbit.target).addScaledVector(dir, 20 / (ortho.zoom * 2 * halfTan())); persp.lookAt(orbit.target);
+      } else if (was !== 'persp' && P.lastPersp) { persp.position.copy(P.lastPersp.pos); orbit.target.copy(P.lastPersp.target); persp.lookAt(orbit.target); }
     }
     else if (typeof v === 'string') {
-      camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = v === 'iso';
+      P.camera = camera = ortho; orbit.object = ortho as any; orbit.enabled = true; orbit.enableRotate = v === 'iso';
       const box = sceneBox(), c = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
       const dir = new THREE.Vector3(...FLAT_VIEWS[v].dir).normalize();
       ortho.up.set(...FLAT_VIEWS[v].up);
@@ -117,83 +194,129 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       orbit.target.copy(c);
       ortho.lookAt(c);
       ortho.zoom = 20 / (size * (v === 'iso' ? 0.9 : 0.6));
-    } else { camera = fixed; orbit.enabled = false; }
+      if (v === 'iso' && was === 'persp' && P.lastPersp) { // from the 3D angle and target, same size
+        const dir = P.lastPersp.pos.clone().sub(P.lastPersp.target), d = dir.length();
+        orbit.target.copy(P.lastPersp.target); ortho.up.set(0, 1, 0);
+        ortho.position.copy(P.lastPersp.target).addScaledVector(dir.normalize(), Math.max(100, size * 2)); ortho.lookAt(orbit.target);
+        ortho.zoom = 20 / (2 * d * halfTan());
+      }
+    } else { P.camera = camera = fixed; orbit.enabled = false; }
     resize();
   }
 
   // Lens and seat views follow the project every frame.
-  function updateFixedCamera() {
-    const v = view.value, p = store.project.value;
+  function updateFixedCamera(i = activePane.value, aspect = rectOf(i).w / rectOf(i).h) {
+    const q = panes[i], v = q.view, p = store.project.value, cam = q.fixed;
     if (typeof v !== 'object') return;
+    const gone = () => { if (i === activePane.value) setView('persp'); else { q.view = 'persp'; q.camera = q.persp; paneViews.value = panes.map((x) => x.view); } };
     if ('lens' in v) {
-      const prj = resolveScene(p).projectors.find((x) => x.id === v.lens);
-      if (!prj) return setView('persp');
-      placeCamera(fixed, prj);
-      fixed.layers.disable(HELPER_LAYER);
+      const r = resolveScene(p), prj = r.projectors.find((x) => x.id === v.lens), c = prj ? undefined : r.cameras.find((x) => x.id === v.lens);
+      if (!prj && !c) return gone();
+      cam.userData.eyesOf = null;
+      placeCamera(cam, prj ?? fitLens(cameraLens(c!), aspect)); // a calibration camera's picture keeps its shape
+      cam.layers.disable(HELPER_LAYER);
     } else {
-      const seat = p.seats.find((s) => s.id === v.seat);
-      if (!seat) return setView('persp');
-      fixed.layers.enable(HELPER_LAYER);
-      fixed.fov = 60; fixed.aspect = el.clientWidth / Math.max(1, el.clientHeight);
-      fixed.position.set(seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]);
-      fixed.up.set(0, 1, 0);
-      if (!seatDir) { const box = sceneBox(); seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(fixed.position).normalize(); }
-      fixed.lookAt(fixed.position.clone().add(seatDir));
-      fixed.updateProjectionMatrix();
+      const from = eyesOf(p, v.seat);
+      if (!from) return gone();
+      cam.userData.eyesOf = v.seat; // a person doesn't see their own figure (people.ts)
+      const r = rectOf(i);
+      cam.layers.enable(HELPER_LAYER);
+      cam.fov = 60; cam.aspect = r.w / r.h;
+      cam.position.fromArray(from.eye);
+      cam.up.set(0, 1, 0);
+      if (!q.seatDir && from.dir) q.seatDir = new THREE.Vector3(...from.dir);
+      if (!q.seatDir) { const box = sceneBox(); q.seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(cam.position).normalize();
+        if (Math.hypot(q.seatDir.x, q.seatDir.z) < 0.01) q.seatDir.set(0, 0, -1); } // right under the centre (a new seat at 0,0,0): look level, not straight up, or A / D can't turn
+      cam.lookAt(cam.position.clone().add(q.seatDir));
+      cam.updateProjectionMatrix();
     }
   }
 
   function eye(): Vec3 | null {
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
-    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : null;
+    // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
+    return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
+  const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
   function resize() {
-    const w = el.clientWidth, h = Math.max(1, el.clientHeight);
+    const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
+    if (size.value.w !== w || size.value.h !== h) size.value = { w, h };
     renderer.setSize(w, h);
-    persp.aspect = w / h; persp.updateProjectionMatrix();
-    const a = w / h;
-    ortho.left = -10 * a; ortho.right = 10 * a; ortho.top = 10; ortho.bottom = -10; ortho.updateProjectionMatrix();
+    panes.forEach((q, i) => {
+      const r = rectOf(i), a = r.w / r.h;
+      q.persp.aspect = a; q.persp.updateProjectionMatrix();
+      q.ortho.left = -10 * a; q.ortho.right = 10 * a; q.ortho.top = 10; q.ortho.bottom = -10; q.ortho.updateProjectionMatrix();
+      for (const c of [q.persp, q.ortho, q.fixed]) c.userData.height = r.h; // labels keep their size on screen (gizmos.ts)
+    });
+    const r = rectOf(activePane.value);
+    Object.assign(pad.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+    invalidate();
   }
   new ResizeObserver(resize).observe(el);
   resize();
 
-  const frameHooks = new Set<() => void>();
   function render() {
     updateFixedCamera();
     sync.beforeRender(eye());
-    renderer.render(scene, camera);
+    if (layout.value === 'one') { renderer.render(scene, camera); return; }
+    // The active pane last: the handles keep the camera they were last drawn with, and the mouse works in that one.
+    const all = rects().sort((a, b) => +(a.i === activePane.value) - +(b.i === activePane.value)), node = isNodeRenderer(renderer);
+    drawing = true;
+    if (node) { renderer.setScissorTest(false); renderer.setClearColor(scene.background as THREE.Color, 1); renderer.clear(); renderer.autoClear = false; } // WebGPU clears the whole picture, whatever the scissor
+    renderer.setScissorTest(true);
+    for (const r of onlyActive && !node ? all.slice(-1) : all) {
+      const q = panes[r.i], y = node ? r.y : size.value.h - r.y - r.h; // WebGL counts from the bottom
+      if (r.i !== activePane.value) updateFixedCamera(r.i);
+      paneHooks.forEach((f) => f(q.camera, q.view));
+      renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h);
+      renderer.render(scene, q.camera);
+    }
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, size.value.w, size.value.h); renderer.autoClear = true;
+    drawing = false;
   }
   // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
   // analysis shader runs once per pixel per projector, so idle frames and full-res drags were most of the GPU load.
-  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1);
-  let dirty = true, lastChange = 0, lastDraw = 0, sharp = false;
-  const invalidate = () => { dirty = true; lastChange = performance.now(); };
+  // On a slow machine the pacer lowers the ratio further (pacer.ts).
+  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
+  const pacer = createPacer();
+  let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; invalidate(); });
-  orbit.addEventListener('change', invalidate);
+  orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
-  for (const ev of ['pointermove', 'pointerdown', 'pointerup', 'wheel'] as const) renderer.domElement.addEventListener(ev, invalidate, { passive: true });
+  for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
+  pad.addEventListener('pointermove', (e) => { if (e.buttons) viewMoved(); }, { passive: true }); // just passing over changes nothing; what lights up under the mouse asks for its own redraw
   const lastCam = new THREE.Matrix4();
+  // A tenth of a pixel or less is standing still: the last of the glide must not keep the view in its moving look.
+  const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
   renderer.setAnimationLoop(() => {
+    const tick = performance.now();
+    orbit.dampingFactor = 1 - 0.95 ** (Math.min(tick - lastTick, 500) / 16.7); // by time, not by frame: on a slow machine the view used to glide on for many seconds after you let go
+    lastTick = tick;
     if (orbit.enabled) orbit.update();
     frameHooks.forEach((f) => f());
     updateFixedCamera();
-    if (!lastCam.equals(camera.matrixWorld)) { lastCam.copy(camera.matrixWorld); invalidate(); }
-    if (anyVideoPlaying()) dirty = true; // videos on surfaces or through projectors move on their own
+    if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
+    if (anyVideoPlaying()) { dirty = true; onlyActive = false; } // videos on surfaces or through projectors move on their own
     const now = performance.now(), moving = now - lastChange < 250;
+    if (moving && !wasMoving) { pacer.start(); running = false; }
+    wasMoving = moving;
     const want = moving ? movingRatio() : fullRatio();
-    if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; }
+    if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; onlyActive = false; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
-    if (moving && now - lastDraw < 30) return; // while moving, skip frames: at most ~30 redraws a second, so the GPU keeps up on big scenes
+    if (moving && now - lastDraw < pacer.gap) return; // at most ~60 redraws a second, ~30 where the machine can't keep up
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
+      if (!moving || !dirty) onlyActive = false;
+      if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
+      sync.quickBodies(moving && quickBodies.value);
       render();
-      dirty = false; lastDraw = now; sharp = !moving;
-    }
+      dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving;
+    } else running = false;
   });
 
-  function frame(ids?: string[]) {
+  function frame(ids?: string[], keepAngle = false) {
     if (typeof view.value === 'object') setView('persp');
     const box = new THREE.Box3();
     const objs = ids?.length ? ids.map((id) => sync.objectFor(id)).filter(Boolean) as THREE.Object3D[] : sync.surfaceRoots();
@@ -202,42 +325,72 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const refs = scaleRefs.box(); // keep the person / cube / car in view, unless the model dwarfs them
     if (!refs.isEmpty() && refs.getSize(new THREE.Vector3()).length() > box.getSize(new THREE.Vector3()).length() / 50) box.union(refs);
     const c = box.getCenter(new THREE.Vector3()), size = Math.max(box.getSize(new THREE.Vector3()).length(), 1);
+    const dir = keepAngle ? camera.position.clone().sub(orbit.target).normalize() : new THREE.Vector3(0.6, 0.45, 1).normalize();
+    if (camera !== persp) camera.position.add(c.clone().sub(orbit.target)); // ortho: slide along with the new target
     orbit.target.copy(c);
     // Keep the whole model inside the clip range however big it is.
     persp.near = Math.min(0.05, Math.max(0.005, size / 20000)) * (size > 200 ? size / 200 : 1);
     persp.far = Math.max(2000, size * 20);
     persp.updateProjectionMatrix();
-    if (camera === persp) persp.position.copy(c).add(new THREE.Vector3(0.6, 0.45, 1).normalize().multiplyScalar(size * 1.2));
+    if (camera === persp) { persp.position.copy(c).addScaledVector(dir, size * 1.2); persp.lookAt(c); }
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
+  }
+
+  // A flat view in a pane of any shape: surfaces, projectors and seats all fit, with a small margin.
+  function fitFlat() {
+    if (camera !== ortho) return;
+    const all = resolveScene(store.project.value), box = new THREE.Box3();
+    for (const x of [...all.surfaces.filter((s) => s.visible), ...all.projectors, ...all.seats, ...all.cameras]) { const o = sync.objectFor(x.id); if (o) box.expandByObject(o); }
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new THREE.Vector3()), flat = new THREE.Box3(), turn = ortho.quaternion.clone().invert();
+    for (let k = 0; k < 8; k++) flat.expandByPoint(new THREE.Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).sub(c).applyQuaternion(turn));
+    const s = flat.getSize(new THREE.Vector3());
+    ortho.position.add(c.clone().sub(orbit.target)); orbit.target.copy(c);
+    ortho.zoom = Math.min(20 / Math.max(s.y, 1), (ortho.right - ortho.left) / Math.max(s.x, 1)) / 1.2;
+    ortho.updateProjectionMatrix(); invalidate();
+  }
+  // A project opened: every pane on screen shows the whole of it.
+  function frameAll() {
+    const was = activePane.value;
+    batch(() => { for (const r of rects()) if (typeof panes[r.i].view === 'string') { activate(r.i); frame(); if (layout.value !== 'one') fitFlat(); } activate(was); });
+    panes.forEach((q, i) => { if (!rects().some((r) => r.i === i)) { q.view = 'persp'; q.camera = q.persp; q.lastPersp = null; } }); // fitted again when the split comes back
   }
 
   // Seat view: turn the eye left / right (yaw) and up / down (pitch), in radians; pitch stops short of straight up / down.
   function turnSeat(yaw: number, pitch: number) {
-    if (!seatDir) return;
-    seatDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
-    const el = Math.asin(THREE.MathUtils.clamp(seatDir.y, -1, 1)), want = THREE.MathUtils.clamp(el + pitch, -1.45, 1.45);
-    const flat = Math.hypot(seatDir.x, seatDir.z) || 1;
-    seatDir.set(seatDir.x / flat * Math.cos(want), Math.sin(want), seatDir.z / flat * Math.cos(want));
+    if (!P.seatDir) return;
+    P.seatDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+    const el = Math.asin(THREE.MathUtils.clamp(P.seatDir.y, -1, 1)), want = THREE.MathUtils.clamp(el + pitch, -1.45, 1.45);
+    const flat = Math.hypot(P.seatDir.x, P.seatDir.z) || 1;
+    P.seatDir.set(P.seatDir.x / flat * Math.cos(want), Math.sin(want), P.seatDir.z / flat * Math.cos(want));
     invalidate();
   }
 
-  // Current camera as a savable preset (perspective, a flat view or a seat with its look direction).
+  const currentLook = (): ViewLook => ({ grid: showGrid.value, beams: defaults.value.beams, proxy: defaults.value.proxy, wire: structureWire.value, scale: scaleRef.value, blend: !!store.project.value.settings.blend });
+  // Blend is a project setting that also changes the figures, so goToView commits it; report pictures keep the project's.
+  function applyLook(l: ViewLook) {
+    showGrid.value = l.grid; structureWire.value = l.wire; scaleRef.value = l.scale;
+    if (defaults.value.beams !== l.beams || defaults.value.proxy !== l.proxy) defaults.value = { ...defaults.value, beams: l.beams, proxy: l.proxy };
+    scaleRefs.box(); // stands them in place now: a report picture is drawn before the next frame
+  }
+  // Current camera and look as a savable preset (perspective, a flat view or a seat with its look direction).
   function currentView(): Omit<SavedView, 'id' | 'name' | 'mode'> | null {
     const v = view.value;
     if (typeof v === 'object' && 'seat' in v) {
       updateFixedCamera();
-      const t = fixed.position.clone().add(seatDir ?? new THREE.Vector3(0, 0, -1));
-      return { kind: 'seat', seatId: v.seat, position: fixed.position.toArray() as Vec3, target: t.toArray() as Vec3, up: [0, 1, 0], zoom: 1 };
+      const t = fixed.position.clone().add(P.seatDir ?? new THREE.Vector3(0, 0, -1));
+      return { kind: 'seat', seatId: v.seat, position: fixed.position.toArray() as Vec3, target: t.toArray() as Vec3, up: [0, 1, 0], zoom: 1, look: currentLook() };
     }
     if (typeof v === 'object') return null;
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
-    return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom };
+    return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom, look: currentLook() };
   }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
+    if (s.look) applyLook(s.look);
     if (s.kind === 'seat') {
-      if (!s.seatId || !store.project.value.seats.some((x) => x.id === s.seatId)) return setView('persp');
+      if (!s.seatId || !eyesOf(store.project.value, s.seatId)) return setView('persp');
       setView({ seat: s.seatId });
-      seatDir = new THREE.Vector3().fromArray(s.target).sub(new THREE.Vector3().fromArray(s.position)).normalize();
+      P.seatDir = new THREE.Vector3().fromArray(s.target).sub(new THREE.Vector3().fromArray(s.position)).normalize();
       return;
     }
     setView(s.kind);
@@ -245,32 +398,38 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     cam.position.fromArray(s.position); cam.up.fromArray(s.up); orbit.target.fromArray(s.target);
     cam.zoom = s.zoom; cam.lookAt(orbit.target); cam.updateProjectionMatrix(); orbit.update();
   }
+  let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900): string {
-    const before = { view: view.value, cv: currentView() };
-    sync.setModeOverride(s.mode);
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit']): string {
+    const before = { view: view.value, cv: currentView(), look: currentLook() };
+    sync.setModeOverride(s.mode, unit);
+    fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
-    if ('lens' in s) updateFixedCamera(); // the lens view keeps the projector's own aspect: pass w / h to match
+    if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
     sync.beforeRender(eye());
     renderer.render(scene, camera);
+    shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
     sync.setModeOverride(null);
     if (before.cv) applyView(before.cv); else setView(before.view);
+    applyLook(before.look); // a lens view has no preset to bring it back
     resize();
     return url;
   }
 
+  // Pictures never show the moving look, even when taken mid-movement; the loop puts it back.
+  function fullQuality() { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio())); sync.quickBodies(false); }
   function screenshot(): string {
-    render();
+    fullQuality(); onlyActive = false; render();
     return renderer.domElement.toDataURL('image/png');
   }
 
   // Small JPEG of the current view for the Recent list.
   function thumbnail(): string {
-    render();
+    fullQuality(); onlyActive = false; render();
     const c = document.createElement('canvas');
     c.width = 640; c.height = 400; // sharp enough for Home's large Continue card
     c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 640, 400);
@@ -278,9 +437,11 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
+    get shotCamera() { return shotCamera; },
     probe: sync.probe,
+    onPane(fn: (camera: THREE.Camera, view: ViewKind) => void) { paneHooks.add(fn); },
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
     sceneBox,
   };

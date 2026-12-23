@@ -24,7 +24,7 @@ test('typing in a parameter field moves the item in the 3D view before Enter', a
 test('W A S D fly the camera, G hides the grid, middle mouse pans', async ({ page }) => {
   await freshPreset(page);
   const before = await cam(page);
-  await page.locator('.viewport canvas').hover();
+  await page.locator('.viewport .view-pad').hover();
   await page.keyboard.down('w'); await page.waitForTimeout(400); await page.keyboard.up('w');
   const after = await cam(page);
   const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -66,7 +66,10 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   const w = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
-  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);
+  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);  await page.waitForTimeout(1000);
+  const m = await cam(page);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -4.000244); // a Mac mouse wheel sends fractional steps: still zoom (Edgar)
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(m) - 0.1);
 });
 
 test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {
@@ -81,19 +84,24 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const cube = page.getByRole('group', { name: 'View cube' });
   await cube.getByRole('button', { name: 'Front view' }).click();
   expect(await view()).toBe('"front"');
-  await cube.getByRole('button', { name: 'ISO' }).click();
-  expect(await view()).toBe('"iso"');
   await cube.getByRole('button', { name: '3D' }).click();
   expect(await view()).toBe('"persp"');
-  const back = await cam(page);
+  const back = await cam(page); // a flat view goes back to the last perspective
   back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
+  const dir = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray(); });
+  await cube.getByRole('button', { name: 'Front view' }).click();
+  await cube.getByRole('button', { name: 'ISO' }).click();
+  expect(await view()).toBe('"iso"');
+  const iso = await dir();
+  await cube.getByRole('button', { name: '3D' }).click(); // ISO to 3D keeps the ISO angle
+  (await dir()).forEach((x, i) => expect(x).toBeCloseTo(iso[i], 3));
   // seat
   await toolBtn(page, 'Seat').click();
   await page.getByRole('button', { name: 'From seat' }).click();
   await page.getByRole('menuitem').first().click();
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
   const l0 = await look();
-  await page.locator('.viewport canvas').hover();
+  await page.locator('.viewport .view-pad').hover();
   await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
   const l1 = await look();
   expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
@@ -103,7 +111,34 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const sv = (await page.evaluate(() => (window as any).__pjx.app.store.project.value.views))[0];
   expect(sv.kind).toBe('seat');
   await cube.getByRole('button', { name: '3D' }).click();
+  // Shift+V saves at once under the next free name
+  const names = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.views.map((v: any) => v.name));
+  await page.keyboard.press('Shift+V'); await page.keyboard.press('Shift+V');
+  expect(await names()).toEqual(['From the seat', 'View 2', 'View 3']);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.deleteView(app.store.project.value.views[1].id); });
+  await page.keyboard.press('Shift+V');
+  expect(await names()).toEqual(['From the seat', 'View 3', 'View 4']);
+  // Rename (Enter or a click outside keeps it, Escape or an empty name doesn't) and Update to the current camera and analysis
   await page.getByRole('button', { name: 'Saved views' }).click();
+  const rename = async (from: string, to: string, end: () => Promise<void>) => { await page.getByRole('button', { name: `Rename view ${from}` }).click(); await page.getByLabel('View name', { exact: true }).fill(to); await end(); };
+  await rename('View 3', 'Balcony', () => page.keyboard.press('Enter'));
+  await rename('Balcony', 'No', () => page.keyboard.press('Escape'));
+  await rename('Balcony', ' ', () => page.keyboard.press('Enter'));
+  expect(await names()).toEqual(['From the seat', 'Balcony', 'View 4']);
+  await rename('View 4', 'Stage', () => page.locator('.viewport .view-pad').click({ position: { x: 300, y: 400 } }));
+  expect(await names()).toEqual(['From the seat', 'Balcony', 'Stage']);
+  const saved = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.views[1]);
+  const old = await saved();
+  await cube.getByRole('button', { name: 'Top view' }).click();
+  await page.getByRole('radio', { name: 'Overlap' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByRole('button', { name: 'Update view Balcony' }).click();
+  expect(await saved()).toMatchObject({ id: old.id, name: 'Balcony', kind: 'top', mode: 'overlap' });
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await saved()).toEqual(old);
+  await cube.getByRole('button', { name: '3D' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.screenshot({ path: 'test-results/shift-v.png' });
   await page.getByRole('menuitem', { name: /From the seat/ }).click();
   expect(await view()).toContain('seat');
   const l2 = await look();
@@ -254,4 +289,203 @@ test('coordinates read with Z up: height is Z, axis letters follow', async ({ pa
   await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Symmetry' }).click();
   await page.getByRole('dialog', { name: 'Symmetry plane' }).getByRole('button', { name: /Up ↕ down/ }).click();
   expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors[0].axis))).toBe('y');
+});
+
+test('left drag pans, right drag orbits without opening the action ring', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  const drag = async (button: 'left' | 'right') => {
+    await page.waitForTimeout(1200); // let the previous move's damping settle
+    const before = await cam(page);
+    await page.mouse.move(c.x - 60, c.y + 150); await page.mouse.down({ button });
+    await page.mouse.move(c.x + 40, c.y + 150, { steps: 8 }); await page.mouse.up({ button });
+    await page.waitForTimeout(1200);
+    const after = await cam(page);
+    const d = (a: number[], b: number[]) => Math.hypot(...a.map((v, i) => v - b[i]));
+    const off = (s: typeof before) => s.pos.map((v, i) => v - s.target[i]);
+    return { targetMoved: d(after.target, before.target), turned: d(off(after), off(before)) };
+  };
+  const pan = await drag('left');
+  expect(pan.targetMoved).toBeGreaterThan(0.05); // panning carries the target along
+  expect(pan.turned).toBeLessThan(0.01);
+  const orbit = await drag('right');
+  expect(orbit.turned).toBeGreaterThan(0.05);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+});
+
+test('right drag turns the view about the point under the cursor: that point stays where it was on screen', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  const at = { x: c.x - 120, y: c.y + 20 }; // on the wall, off the view centre
+  const screenOf = (p: number[]) => page.evaluate((p) => { const vp = (window as any).__pjx.app.vp, r = vp.renderer.domElement.getBoundingClientRect();
+    const v = vp.camera.position.clone().set(p[0], p[1], p[2]).project(vp.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, p);
+  // the wall point under the cursor
+  const P = await page.evaluate(([x, y]) => { const { app, THREE } = (window as any).__pjx, vp = app.vp, r = vp.renderer.domElement.getBoundingClientRect();
+    const rc = new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2((x - r.left) / r.width * 2 - 1, -((y - r.top) / r.height) * 2 + 1), vp.camera);
+    return vp.probe(rc.ray.origin.toArray(), rc.ray.direction.toArray()).point; }, [at.x, at.y]);
+  await page.mouse.move(at.x, at.y);
+  const dirBefore = await page.evaluate(() => (window as any).__pjx.app.vp.camera.getWorldDirection(new ((window as any).__pjx.app.vp.camera.position.constructor)()).toArray());
+  await page.mouse.down({ button: 'right' }); await page.mouse.move(at.x + 80, at.y - 30, { steps: 8 }); await page.mouse.up({ button: 'right' });
+  const dirAfter = await page.evaluate(() => (window as any).__pjx.app.vp.camera.getWorldDirection(new ((window as any).__pjx.app.vp.camera.position.constructor)()).toArray());
+  expect(Math.hypot(...dirAfter.map((v: number, i: number) => v - dirBefore[i]))).toBeGreaterThan(0.05); // the view turned
+  const s = await screenOf(P);
+  expect(Math.hypot(s[0] - at.x, s[1] - at.y)).toBeLessThan(6); // about the point under the cursor
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+});
+
+test('zoom buttons by the view cube: − / + zoom, extents fits everything, frame needs a selection', async ({ page }) => {
+  await freshPreset(page);
+  const dist = (v: { pos: number[]; target: number[] }) => Math.hypot(...v.pos.map((p, i) => p - v.target[i]));
+  const cube = page.getByRole('group', { name: 'View cube' });
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled();
+  const a = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeLessThan(a - 0.1);
+  const b = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom out' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(b + 0.1);
+  for (let i = 0; i < 6; i++) await cube.getByRole('button', { name: 'Zoom in' }).click();
+  const c = dist(await cam(page));
+  await cube.getByRole('button', { name: 'Zoom extents' }).click();
+  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(c + 0.5);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
+});
+
+test('3D and ISO swap only the projection: the same angle, target and size; orbit momentum never carries over', async ({ page }) => {
+  await freshPreset(page);
+  const r = await page.evaluate(() => {
+    const vp = (window as any).__pjx.app.vp, o = vp.orbit as any;
+    const dir = () => vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray().map((x: number) => +x.toFixed(3));
+    vp.setView('persp'); vp.camera.position.set(-7, 10, 6); vp.camera.lookAt(vp.orbit.target); const a = dir(), d = vp.camera.position.distanceTo(vp.orbit.target);
+    o._sphericalDelta.theta = 0.8; // still spinning when ISO is pressed
+    vp.setView('iso'); vp.orbit.update(); const a2 = dir(), h = 20 / vp.camera.zoom;
+    vp.camera.position.set(2, 84, -57); vp.camera.lookAt(vp.orbit.target); const b = dir(); // turned in ISO
+    o._sphericalDelta.theta = -0.8;
+    vp.setView('persp'); vp.orbit.update(); const b2 = dir();
+    const seen = 2 * d * Math.tan((vp.camera.fov / 2) * Math.PI / 180);
+    return { a, a2, b, b2, h, seen };
+  });
+  expect(r.a2).toEqual(r.a); // ISO from the 3D angle
+  expect(r.h).toBeCloseTo(r.seen, 3); // at the same size
+  expect(r.b2).toEqual(r.b); // 3D from the last ISO angle
+});
+
+test('Fit all frames every visible surface, projector and seat, keeping the angle', async ({ page }) => {
+  await freshPreset(page);
+  const read = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray(); });
+  await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.camera.position.set(30, 5, -40); vp.camera.lookAt(vp.orbit.target); });
+  const before = await read();
+  await page.getByRole('group', { name: 'View cube' }).getByRole('button', { name: 'Fit all' }).click();
+  (await read()).forEach((x, i) => expect(x).toBeCloseTo(before[i], 3));
+  const inView = await page.evaluate(() => { // every projector body is on screen
+    const { app } = (window as any).__pjx, vp = app.vp, cam = vp.camera;
+    return app.store.project.value.projectors.every((p: any) => { const v = cam.position.clone().fromArray(p.position).project(cam); return Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1; });
+  });
+  expect(inView).toBe(true);
+});
+
+test('Ctrl + right click sets the orbit point (no action ring)', async ({ page }) => {
+  await freshPreset(page);
+  const target = () => page.evaluate(() => (window as any).__pjx.app.vp.orbit.target.toArray());
+  const before = await target();
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x + 120, c.y + 140);
+  await page.keyboard.down('Control');
+  await page.mouse.down({ button: 'right' }); await page.mouse.up({ button: 'right' });
+  await page.keyboard.up('Control');
+  const after = await target();
+  expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.5);
+  await expect(page.locator('.action-ring')).toHaveCount(0);
+});
+
+test('split view: four panes, each with its own view; clicks, zoom and handles work in the pane under the mouse', async ({ page }) => {
+  await freshPreset(page);
+  const V = () => page.evaluate(() => { const v = (window as any).__pjx.app.vp; return { views: v.paneViews.value, active: v.activePane.value, layout: v.layout.value, pos: v.camera.position.toArray(), zoom: v.camera.zoom }; });
+  const box = (await page.locator('.viewport canvas').boundingBox())!;
+  const at = (x: number, y: number) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+  await page.getByRole('button', { name: 'Layout: One view' }).click();
+  await page.getByRole('menuitem', { name: 'Four views' }).click();
+  expect(await V()).toMatchObject({ views: ['top', 'front', 'side', 'persp'], active: 3, layout: 'four' });
+  const selects = page.getByLabel(/View in pane/);
+  await expect(selects).toHaveCount(4);
+  // a click in the front pane selects the wall there, and only that pane becomes active
+  const persp = (await V()).pos;
+  await page.mouse.click(at(0.75, 0.27).x, at(0.75, 0.27).y);
+  expect(await V()).toMatchObject({ active: 1 });
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  // the wheel zooms the pane under the mouse, straight away
+  await page.mouse.move(at(0.25, 0.75).x, at(0.25, 0.75).y);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(async () => (await V()).active).toBe(2);
+  // each pane's view is chosen on its own; the others stay
+  await selects.nth(0).selectOption({ label: 'Back' });
+  expect((await V()).views).toEqual(['back', 'front', 'side', 'persp']);
+  await selects.nth(1).selectOption({ label: 'PJ 1' });
+  expect((await V()).views[1]).toHaveProperty('lens');
+  await page.mouse.click(at(0.95, 0.95).x, at(0.95, 0.6).y);
+  expect((await V()).active).toBe(3);
+  (await V()).pos.forEach((p: number, i: number) => expect(p).toBeCloseTo(persp[i], 3)); // the perspective pane never moved
+  // two views, one view, and back: the panes remember
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'Two, side by side' }).click();
+  await expect(selects).toHaveCount(2);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'One view' }).click();
+  await expect(selects).toHaveCount(0);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'Four views' }).click();
+  expect((await V()).views.map((v: any) => (typeof v === 'string' ? v : 'lens'))).toEqual(['back', 'lens', 'side', 'persp']);
+});
+
+test('split view: a move handle dragged in the top pane moves the wall', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); app.vp.setLayout('four'); app.vp.setPaneView(0, 'top'); app.vp.setPaneView(3, 'persp'); app.refreshHandles(); });
+  await page.waitForTimeout(500);
+  const pos = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position);
+  const before = await pos();
+  const pts = await page.evaluate(() => { const { app, THREE } = (window as any).__pjx, vp = app.vp; vp.setPaneView(0, 'top'); const r = vp.pad.getBoundingClientRect(), s = app.store.project.value.surfaces[0];
+    const out = Array.from({ length: 80 }, (_, i) => { const v = new THREE.Vector3(s.position[0] + i * 0.05, s.position[1], s.position[2]).project(vp.camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; });
+    vp.setPaneView(3, 'persp'); return out; });
+  let hit = false;
+  for (const [x, y] of pts.slice(5)) { // the pane isn't active yet: the press itself must reach the handle
+    await page.evaluate(() => (window as any).__pjx.app.vp.setPaneView(3, 'persp'));
+    await page.mouse.move(x, y); await page.mouse.down();
+    hit = await page.evaluate(() => (window as any).__pjx.handles.dragging && (window as any).__pjx.handles.axis === 'X');
+    if (hit) { await page.mouse.move(x + 40, y, { steps: 5 }); await page.mouse.up(); break; }
+    await page.mouse.up();
+  }
+  expect(hit).toBe(true);
+  const after = await pos();
+  expect(after[0]).not.toBeCloseTo(before[0], 2);
+  expect(after[2]).toBeCloseTo(before[2], 5);
+});
+
+test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older ones leave it alone; report pictures follow and put it back', async ({ page }) => {
+  await freshPreset(page);
+  const bar = page.locator('.viewbar'), press = (n: string) => bar.getByRole('button', { name: n, exact: true }).click();
+  const look = () => page.evaluate(() => (window as any).__pjx.app.vp.currentView().look);
+  const go = async (n: string) => { await press('Saved views'); await page.getByRole('menuitem', { name: new RegExp(n) }).click(); };
+  const plain = await look();
+  await page.keyboard.press('Shift+V');
+  for (const n of ['Grid', 'Beams', 'Proxy', 'Wireframe']) await press(n);
+  await bar.getByRole('button', { name: /^Scale/ }).click(); await page.getByRole('menuitem', { name: 'Person' }).click();
+  await page.getByRole('button', { name: 'Simulate blend' }).click();
+  await page.keyboard.press('Shift+V');
+  const busy = { grid: !plain.grid, beams: !plain.beams, proxy: !plain.proxy, wire: !plain.wire, scale: 'person', blend: !plain.blend };
+  expect(await look()).toEqual(busy);
+  await go('View 1');
+  expect(await look()).toEqual(plain);
+  await expect(bar.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'false');
+  // a picture of the other view has its own look, and the screen keeps this one, also from a lens view
+  const shots = await page.evaluate(() => {
+    const { app } = (window as any).__pjx, [a, b] = app.store.project.value.views, pic = (v: any) => app.vp.snapshot(v, 400, 300);
+    const one = pic(a), two = pic(b), after = app.vp.currentView().look, again = pic(a);
+    app.vp.setView({ lens: app.store.project.value.projectors[0].id }); pic(b); app.vp.setView('persp');
+    return { differ: one !== two, same: one === again, after, afterLens: app.vp.currentView().look };
+  });
+  expect(shots).toEqual({ differ: true, same: true, after: plain, afterLens: plain });
+  await go('View 2');
+  expect(await look()).toEqual(busy);
+  // a view from an older version has no look
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('x', (d: any) => { delete d.views[0].look; }); });
+  await go('View 1');
+  expect(await look()).toEqual(busy);
 });

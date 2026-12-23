@@ -4,18 +4,25 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, bakeEffector, findPosed, detachInstance, makeMaster, pivotWorld, sortedChildren, isLocked } from './model/scene';
-import { collectClip, pasteClip, type Clip } from './model/clipboard';
+import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside } from './model/scene';
+import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
-import { createSurface, createSeat, activeProjectors } from './model/project';
+import { solo } from './core/view-prefs';
+import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
+import { createCamera, aimCamera } from './model/camera';
+import type { CameraKit, CameraLens } from './library/data/cameras';
 import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
-import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
+import { collectMeshes } from './export/collect';
+import { export3d, type Format3D } from './export/formats';
+import { WHO, type PersonId } from './model/people';
+import { isStructure } from './model/structures';
+import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
 let toastId = 0;
@@ -28,22 +35,45 @@ export function toast(text: string, ms = 4000) {
   return close;
 }
 
-const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
+const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
-let clipboard: Clip | null = null;
+let clipboard: Clip | null = null, wasCut = false;
 
 // Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
 export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
 
-export async function download(name: string, text: string, type = 'application/json') {
+export async function download(name: string, text: string | Uint8Array, type = 'application/json') {
   if (isDesktop) {
-    const [{ save }, { writeTextFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
+    const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
     const ext = name.slice(name.lastIndexOf('.') + 1);
     const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) await writeTextFile(path, text).catch((e) => toast(`Could not save: ${e}`));
+    if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
     return;
   }
-  const url = URL.createObjectURL(new Blob([text], { type }));
+  const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
+  if (claude?.use) {
+    // Installed as an app and allowed to use files: write the real file (any type) into Downloads, never over another one.
+    const desktop = await claude.use('desktop');
+    if (desktop?.fs) try {
+      const file = name.replace(/[\\/:*?"<>|]/g, '_'), dot = file.lastIndexOf('.');
+      let free = file;
+      for (let n = 2; await desktop.fs.exists(`~/Downloads/${free}`); n++) free = `${file.slice(0, dot)} (${n})${file.slice(dot)}`;
+      await desktop.fs.writeFile(`~/Downloads/${free}`, text);
+      toast(`Saved ${free} in your Downloads folder`);
+      return true;
+    } catch { /* not allowed, or no such folder: the page's own save prompt below */ }
+    // That prompt takes no .pjx, so there projects go out as .pjx.json, which every version of the app opens.
+    const saver = await claude.use('downloads'), asJson = name.endsWith('.pjx'), file = asJson ? `${name}.json` : name;
+    if (saver) {
+      try {
+        await saver.save({ filename: file, data: text });
+        toast(asJson ? `Saved ${file}. Claude only allows .pjx when the preview is installed as an app and may use files; this file opens the same` : `Saved ${file}`, asJson ? 9000 : undefined);
+        return true;
+      } catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
+      return;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -70,12 +100,26 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
     input.click();
   });
 }
+// An image chosen by the person, ready to keep in project.assets; null when they cancel.
+export async function pickImage(): Promise<Asset | null> {
+  const [f] = await pickFiles('image/*');
+  if (!f) return null;
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = () => { const url = String(r.result); resolve({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); };
+    r.onerror = () => { toast(`Could not read ${f.name}`); resolve(null); };
+    r.readAsDataURL(f);
+  });
+}
 
 // The model just imported, waiting for its units to be confirmed against the size references.
+// The question when a projector inside an anchor, group, structure or array is duplicated: does the copy stay inside?
+// No cancel: the copy is already made (Alt-drag), so Esc keeps it inside.
+export const duplicateAsk = signal<{ holders: string[]; pick: (place: 'inside' | 'outside') => void; cancel?: boolean } | null>(null);
 export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
-const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
+const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
 export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
-export const OPEN_ACCEPT = '.json,.pjx';
+export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx.json)
 
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
   const commit = store.commit;
@@ -91,30 +135,52 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     return { at: [t.x + toCam.x, Math.max(t.y, 1) + 0.6, t.z + toCam.z], target: [t.x, t.y, t.z] };
   }
 
+  // The id of the anchor that is selected on its own: new items go inside it, with the anchor as their origin.
+  const newHome = () => anchorForNew(store.project.value, sel())?.id;
+
   let lastDuplicate: Vec3 = [1, 0, 0];
+  // Adds the copy and selects it; asks first where it goes when its projectors sit inside something.
+  function place(label: string, clip: Clip, offset: Vec3, quiet = false) {
+    const add = (where?: 'inside' | 'outside') => {
+      let fresh: string[] = [];
+      commit(label, (d) => { fresh = pasteClip(d, clip, offset, where); });
+      select(fresh);
+    };
+    const holders = quiet ? [] : holdersOf(store.project.value, clip);
+    if (holders.length) duplicateAsk.value = { holders, pick: add, cancel: true }; else add();
+  }
   // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
   // members to their own parent.
   function deleteIds(chosen: string[], withGroupContents: boolean) {
     const ids = new Set(chosen);
     if (!ids.size) return toast('Select something to delete');
     if (withGroupContents) {
-      const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
-      const inside = new Set(p.nodes.filter((n) => ids.has(n.id) && n.type === 'group').map((n) => n.id));
+      const p = store.project.value, all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements];
+      const inside = new Set([...p.nodes, ...p.effectors].filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's, anchor's (a preset room) or effector's contents go too
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
     commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+      // every copy of a component is equal: deleting the copy that holds it hands its role to a copy that stays
+      if (withGroupContents) for (const c of d.nodes.filter((n) => n.component && ids.has(n.id))) {
+        const other = d.instances.find((i) => i.componentId === c.id && !ids.has(i.id));
+        if (!other) continue;
+        makeMaster(d, other.id);
+        for (const x of [c, ...descendants(d, c.id)]) ids.delete(x.id);
+        ids.add(other.id);
+      }
+      // removed nodes and structures hand their members to their own parent; effectors lose deleted sources
+      for (const n of [...d.nodes, ...d.effectors, ...d.surfaces.filter((s) => isStructure(s.kind))].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
+      for (const m of d.measurements) for (const k of ['aAt', 'bAt'] as const) if (m[k] && ids.has(m[k].id)) untieEnd(d, m, k);
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
-      d.seats = d.seats.filter((x) => !ids.has(x.id));
+      d.seats = d.seats.filter((x) => !ids.has(x.id)); d.cameras = d.cameras.filter((x) => !ids.has(x.id));
       d.measurements = d.measurements.filter((x) => !ids.has(x.id));
-      // removed nodes hand their members to their own parent; effectors lose deleted sources
-      for (const n of [...d.nodes, ...d.effectors].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
-      // a deleted master takes its instances with it (undo brings both back)
+      // a component deleted with every copy (or by Ungroup) takes its remaining copies with it (undo brings them back)
       const gone = new Set(d.nodes.filter((x) => ids.has(x.id) && x.component).map((x) => x.id));
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...d.surfaces.map((s) => s.model?.assetId), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
+      const used = new Set([...d.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
       for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });
@@ -123,40 +189,57 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
 
   const actions = {
     saveNow, // finish any pending autosave (before an update restarts the app)
+    async pickLogo() { // one logo for the report and for test patterns with "Show logo"
+      const asset = await pickImage(), id = newId('logo');
+      if (asset) store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; });
+    },
     select,
-    addSurface(kind: SurfaceKind) {
-      const s = createSurface(kind);
+    addSurface(kind: SurfaceKind, fields: Partial<Surface> = {}) {
+      const s = createSurface(kind, fields), home = newHome();
       s.position = [0, 0, 0]; // new elements always start at the origin
-      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
+      if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
+      if (kind === 'screen') s.position = [0, 1, 0];
+      if (home) s.position = [0, 0, 0]; // no stand-off: the anchor is the origin
+      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); nestNew(d, home, s.id); });
       select([s.id]);
+    },
+    addPerson(person: PersonId) {
+      const who = WHO.find((w) => person.startsWith(w[0]))![1];
+      const n = store.project.value.surfaces.filter((s) => s.kind === 'person' && s.name.startsWith(who)).length + 1;
+      actions.addSurface('person', { person, name: `${who} ${n}` });
     },
     // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
     addPresetSurfaces(kind: PresetKind) {
       const ss = buildPreset(kind, PRESET_DIMS[kind]);
-      const n: SceneNode = { id: newId('anc'), name: PRESET_NAMES[kind], type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
-      for (const x of ss) { x.parentId = n.id; x.layerId = undefined; }
-      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); });
+      const n = presetAnchor(kind, PRESET_DIMS[kind], ss), home = newHome();
+      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); nestNew(d, home, n.id); });
       select([n.id]);
     },
     addProjector(model?: ProjectorModel, lensId?: string) {
       const p0 = store.project.value;
-      const n = p0.projectors.length;
+      const n = p0.projectors.length, home = newHome();
       let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
-      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); });
+      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); nestNew(d, home, prj.id); });
       select([prj.id]);
       return prj;
     },
     addSeat() {
-      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` });
-      commit('Add seat', (d) => { d.seats.push(s); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
+      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` }), home = newHome();
+      commit('Add seat', (d) => { d.seats.push(s); nestNew(d, home, s.id); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
       select([s.id]);
+    },
+    addCamera(kit: CameraKit, lens: CameraLens = kit.lenses[0]) {
+      const c = createCamera(kit, lens, store.project.value.cameras.length + 1, { position: [0, 0, 0] }), home = newHome();
+      commit(`Add ${c.name}`, (d) => { d.cameras.push(c); nestNew(d, home, c.id); });
+      select([c.id]);
     },
     deleteSelection() { deleteIds(sel(), true); },
     ungroup() {
       const p = store.project.value, groups = p.nodes.filter((n) => sel().includes(n.id));
+      if (sel().some((id) => componentOf(p, id))) return actions.explode(); // a component copy explodes into loose items
       if (!groups.length) return toast('Select a group or anchor to ungroup');
-      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
+      const members = groups.flatMap((g) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances].filter((x) => x.parentId === g.id).map((x) => x.id));
       deleteIds(groups.map((g) => g.id), false);
       select(members);
     },
@@ -165,26 +248,21 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (!sel().length) return;
       if (offset) lastDuplicate = offset;
       const clip = collectClip(store.project.value, sel());
-      let fresh: string[] = [];
-      commit('Duplicate', (d) => { fresh = pasteClip(d, clip, lastDuplicate); });
-      select(fresh);
+      place('Duplicate', clip, lastDuplicate);
     },
     copySelection() {
       if (!sel().length) return toast('Select something to copy');
-      clipboard = collectClip(store.project.value, sel());
+      clipboard = collectClip(store.project.value, sel()); wasCut = false;
       toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel());
+      clipboard = collectClip(store.project.value, sel(), true); wasCut = true;
       actions.deleteSelection();
     },
     paste() {
       if (!clipboard) return toast('Nothing copied yet');
-      const clip = clipboard;
-      let fresh: string[] = [];
-      commit('Paste', (d) => { fresh = pasteClip(d, clip, [0.5, 0, 0.5]); });
-      select(fresh);
+      place('Paste', clipboard, [0.5, 0, 0.5], wasCut);
     },
     // On / off: a switched-off projector gives no light; a switched-off surface, node or effector disappears.
     toggleEnabled(ids = sel()) {
@@ -192,7 +270,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value, first = findPosed(p, ids[0]);
       const on = first ? !('visible' in first && first.visible === false) : true;
       commit(on ? 'Switch off' : 'Switch on', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.nodes, ...d.effectors, ...d.instances, ...d.seats, ...d.cameras, ...d.measurements]) if (ids.includes(x.id)) x.visible = !on;
       });
     },
     // Lock: not clickable or movable in the view. ids empty = every top-level item on the stage.
@@ -231,7 +309,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const p = store.project.value;
       if (parentId && ids.some((id) => id === parentId || descendants(p, id).some((x) => x.id === parentId))) return toast("A node can't go inside itself");
       commit(parentId ? 'Attach' : 'Detach', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (ids.includes(x.id)) x.parentId = parentId;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (ids.includes(x.id)) x.parentId = parentId;
       });
     },
     // Scene list drag and drop: put ids just before / after another row, or into a folder, and renumber that folder.
@@ -244,7 +322,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const at = where === 'into' ? rest.length : rest.indexOf(targetId) + (where === 'after' ? 1 : 0);
       const seq = [...rest.slice(0, at), ...ids, ...rest.slice(at)];
       commit(where === 'into' ? 'Move into folder' : 'Reorder', (d) => {
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) {
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) {
           if (ids.includes(x.id)) x.parentId = parentId;
           const i = seq.indexOf(x.id);
           if (i >= 0) x.order = i;
@@ -263,13 +341,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (type === 'group' && !items.length) return toast('Select the elements to group first');
       commit(type === 'group' ? 'Group' : 'Add anchor', (d) => {
         d.nodes.push(n);
-        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
+        for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
       });
       select([n.id]);
     },
-    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x') {
+    addEffector(effect: Effector['effect'], axis: Effector['axis'] = 'x', spread?: Effector['spread']) {
       const p = store.project.value;
-      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
+      const src = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors].filter((x) => sel().includes(x.id)); // anchors bring what they hold; an effector brings its copies
       if (!src.length) return toast('Select the elements or anchors to repeat first');
       const at = src.map((x) => pivotWorld(x));
       const c = [0, 1, 2].map((k) => at.reduce((a, x) => a + x[k], 0) / at.length) as Vec3;
@@ -279,10 +357,11 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
-      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id; });
+      commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id;
+        if (spread) editSpread(d, e.id, (x) => { x.spread = spread; }); }); // a centre spread moves an even count's source to its slot
       select([e.id]);
     },
-    // Component: the selected group or anchor becomes the master (keeping its kind), or the selection is grouped into a new master.
+    // Component: the selected group or anchor becomes a component (keeping its kind), or the selection is grouped into a new one.
     makeComponent() {
       const p = store.project.value, s = sel();
       const node = s.length === 1 ? p.nodes.find((n) => n.id === s[0]) : undefined;
@@ -292,37 +371,104 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
       select([id]);
     },
-    addInstance(componentId: string) {
-      const p = store.project.value, c = p.nodes.find((n) => n.id === componentId);
-      if (!c) return;
-      const n = p.instances.filter((x) => x.componentId === componentId).length + 1;
-      const inst: Instance = { id: newId('ins'), name: `${c.name} ${n}`, componentId, position: [c.position[0] + 2 * n, c.position[1], c.position[2]], rotation: [...c.rotation], visible: true, pivot: c.pivot };
-      commit('Place instance', (d) => { d.instances.push(inst); });
+    // Another copy of the component, 2 m along X from the copy given (or the selected one), or in the selected anchor; it keeps that copy's scale and flips.
+    addInstance(copyId?: string) {
+      const p = store.project.value, id = copyId ?? sel()[0], c = id ? componentOf(p, id) : undefined;
+      if (!c) return toast('Select a component to place a copy of it');
+      const from = copiesOf(p, c.id).find((x) => x.id === id) ?? c;
+      const inst: Instance = { id: newId('ins'), name: `${componentName(c)} ${copiesOf(p, c.id).length + 1}`, componentId: c.id, position: [from.position[0] + 2, from.position[1], from.position[2]],
+        rotation: [...from.rotation], visible: true, pivot: from.pivot, ...(from.scale && { scale: [...from.scale] as Vec3 }), ...(from.parentId && { parentId: from.parentId }) };
+      const home = newHome(), nest = !!home && !isInside(p, home, c.id); // never inside itself
+      if (nest) Object.assign(inst, { position: [0, 0, 0], rotation: [0, 0, 0] });
+      commit('Place a copy', (d) => { d.instances.push(inst); if (nest) nestNew(d, home, inst.id); });
       select([inst.id]);
     },
-    // Unlink from the master: each selected instance becomes a plain group of real elements.
-    unlinkInstances(ids = sel()) {
-      const p = store.project.value, which = ids.filter((id) => p.instances.some((x) => x.id === id));
-      if (!which.length) return toast('Select one or more instances to unlink');
+    // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
+    // the copy becomes the one that holds the real parts, so they are edited right where the person sees them.
+    openComponent(copyId = sel()[0]) {
+      const p = store.project.value, c = copyId ? componentOf(p, copyId) : undefined;
+      if (!c) return;
+      if (copyId !== c.id) commit('Edit component', (d) => makeMaster(d, copyId));
+      store.open.value = c.id;
+      select([]);
+    },
+    closeComponent() {
+      const id = store.open.value;
+      if (!id) return;
+      store.open.value = null;
+      if (store.project.value.nodes.some((n) => n.id === id)) select([id]);
+    },
+    // Make Unique: each selected copy becomes a component of its own; editing it no longer changes the others.
+    makeUnique(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => componentOf(p, id));
+      if (!which.length) return toast('Select one or more component copies');
       const out: string[] = [];
-      commit(which.length === 1 ? 'Unlink instance' : `Unlink ${which.length} instances`, (d) => { for (const id of which) { const g = detachInstance(d, id, newId); if (g) out.push(g); } });
+      commit(which.length === 1 ? 'Make unique' : `Make ${which.length} unique`, (d) => { for (const id of which) { const g = makeUnique(d, id, newId); if (g) out.push(g); } });
       select(out);
     },
+    // Explode: each selected copy turns into loose items where it stood (the other copies stay).
+    explode(ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => componentOf(p, id));
+      if (!which.length) return toast('Select one or more component copies');
+      const out: string[] = [];
+      commit(which.length === 1 ? 'Explode' : `Explode ${which.length} copies`, (d) => { for (const id of which) out.push(...explodeCopy(d, id, newId)); });
+      select(out);
+    },
+    unlinkInstances(ids = sel()) { actions.explode(ids); }, // older name, kept for sprinkles and the Claude connector
+    // Replace selected: the selected copies become copies of another component, keeping their place, turn and scale.
+    replaceWith(compId: string, ids = sel()) {
+      const p = store.project.value, which = ids.filter((id) => { const c = componentOf(p, id); return c && c.id !== compId; });
+      if (!which.length) return toast('Select copies of another component to replace');
+      let fresh: string[] = [];
+      commit(which.length === 1 ? 'Replace copy' : `Replace ${which.length} copies`, (d) => {
+        fresh = which.map((id) => {
+          const own = d.nodes.find((n) => n.id === id && n.component);
+          if (own) { // the copy that holds a component: keep the parts in a remaining copy, or drop them with it
+            const next = d.instances.find((i) => i.componentId === own.id);
+            if (next) { makeMaster(d, next.id); id = next.id; }
+            else {
+              const gone = new Set([own.id, ...descendants(d, own.id).map((x) => x.id)]);
+              const inst: Instance = { id: newId('ins'), name: own.name, componentId: compId, position: own.position, rotation: own.rotation, visible: true, ...(own.scale && { scale: own.scale }), ...(own.parentId && { parentId: own.parentId }) };
+              d.surfaces = d.surfaces.filter((x) => !gone.has(x.id)); d.projectors = d.projectors.filter((x) => !gone.has(x.id)); d.seats = d.seats.filter((x) => !gone.has(x.id)); d.cameras = d.cameras.filter((x) => !gone.has(x.id));
+              d.measurements = d.measurements.filter((x) => !gone.has(x.id)); d.effectors = d.effectors.filter((x) => !gone.has(x.id)); d.instances = d.instances.filter((x) => !gone.has(x.id));
+              d.nodes = d.nodes.filter((x) => !gone.has(x.id));
+              d.instances.push(inst);
+              return inst.id;
+            }
+          }
+          const i = d.instances.find((x) => x.id === id)!;
+          i.componentId = compId;
+          return i.id;
+        });
+      });
+      select(fresh);
+    },
     makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
-    // Camera presets for the report: the current view and analysis, by name.
+    // Camera presets for the report: the current view, analysis and look (grid, beams, wire…), by name.
     saveView(name?: string) {
       const v = vp.currentView();
       if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
       const p = store.project.value;
-      const sv = { ...v, id: newId('view'), name: name?.trim() || `View ${p.views.length + 1}`, mode: p.settings.mode };
+      const sv = { ...v, id: newId('view'), name: name?.trim() || nextViewName(p.views), mode: p.settings.mode };
       commit('Save view', (d) => { d.views.push(sv); });
-      toast(`Saved “${sv.name}”`, 1500);
+      toast(`Saved “${sv.name}” in Views`, 1500);
+    },
+    updateView(id: string) { // same name and place in the list, so the report keeps it
+      const v = vp.currentView(), old = store.project.value.views.find((x) => x.id === id);
+      if (!old) return;
+      if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
+      commit('Update view', (d) => { d.views = d.views.map((x) => (x.id === id ? { ...v, id, name: x.name, mode: d.settings.mode } : x)); });
+      toast(`Updated “${old.name}” to the current view`, 1500);
+    },
+    renameView(id: string, name: string) {
+      const v = store.project.value.views.find((x) => x.id === id);
+      if (v && name.trim() && name.trim() !== v.name) commit('Rename view', (d) => { d.views.find((x) => x.id === id)!.name = name.trim(); });
     },
     goToView(id: string) {
       const v = store.project.value.views.find((x) => x.id === id);
       if (!v) return;
       vp.applyView(v);
-      commit('Analysis mode', (d) => { d.settings.mode = v.mode; }, { merge: 'mode' });
+      commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
     deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); }); },
     bake(id: string) {
@@ -336,9 +482,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     aimSelectedAt(point: Vec3) {
       const ids = new Set(sel());
-      const targets = store.project.value.projectors.filter((p) => ids.has(p.id));
-      if (!targets.length) return toast('Select a projector first');
-      commit('Aim projector', (d) => { for (const p of d.projectors) if (ids.has(p.id)) Object.assign(p, aimAt(p, point)); });
+      const { projectors, cameras } = store.project.value;
+      if (![...projectors, ...cameras].some((x) => ids.has(x.id))) return toast('Select a projector or camera first');
+      commit('Aim', (d) => {
+        for (const p of d.projectors) if (ids.has(p.id)) Object.assign(p, aimAt(p, point));
+        for (const c of d.cameras) if (ids.has(c.id)) aimCamera(c, point);
+      });
     },
     hideSelection() {
       const ids = new Set(sel());
@@ -374,6 +523,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       toast(`${added} projector${added === 1 ? '' : 's'} added${updated ? `, ${updated} updated` : ''}${skipped.length ? `, ${skipped.length} line${skipped.length === 1 ? '' : 's'} skipped (line ${skipped[0].line}: ${skipped[0].reason})` : ''}`, 8000);
     },
     async importFiles(files: File[]) {
+      const home = newHome(); // every file of this import goes into the same anchor
       for (const file of files) {
         const ext = extensionOf(file.name);
         if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
@@ -395,7 +545,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
           const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
           const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
-          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); });
+          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
           select([group.id]);
           await vp.sync.whenLoaded();
           vp.scaleRef.value = 'all'; // a person, box and car beside it show if the units are right
@@ -408,16 +558,29 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     async openProjectFile(file: File) {
       try {
         store.load(parseProject(await file.text()));
-        vp.sync.whenLoaded().then(() => vp.frame());
+        vp.sync.whenLoaded().then(() => vp.frameAll());
         toast(`Opened ${file.name}`);
       } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
     },
     saveProjectFile() {
       const p = store.project.value;
-      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx.json`, serializeProject(p));
+      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, serializeProject(p), 'application/octet-stream'); // not JSON's type: some browsers would add .json to the name
+    },
+    // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
+    async export3d(format: Format3D, beams: boolean) {
+      const busy = toast(`Writing ${format.toUpperCase()}…`, 0);
+      try {
+        await vp.sync.whenLoaded();
+        const p = store.project.value, meshes = collectMeshes(vp.sync, p, { beams });
+        if (!meshes.length) return toast('Nothing to export: the view is empty');
+        const { data, type } = await export3d(format, meshes);
+        await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.${format}`, data, type);
+      } catch (err) { toast(`Could not export ${format.toUpperCase()}: ${(err as Error).message}`, 8000); }
+      finally { busy(); }
     },
     setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
+    litProjectors: () => litProjectors(store.project.value, solo.value), // as the light goes: fold mirrors applied (model/fold.ts)
     allItems: () => allItems(store.project.value),
   };
   return actions;

@@ -18,7 +18,7 @@ export function parseProject(text: string): Project {
   const base = emptyProject();
   const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };
   // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
-  for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats])
+  for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats, ...out.cameras])
     if (e.sourceIds.includes(x.id) && x.parentId === e.parentId) x.parentId = e.id;
   return out;
 }

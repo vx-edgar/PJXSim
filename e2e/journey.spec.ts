@@ -37,13 +37,16 @@ test('full journey', async ({ page, context }) => {
 
   // save file, reopen it, same project
   const [dl] = await Promise.all([page.waitForEvent('download'), toolBtn(page, 'Save').click()]);
+  expect(dl.suggestedFilename()).toMatch(/^[\w-]+\.pjx$/);
   const saved = await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8');
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Open').click()]);
-  await chooser.setFiles({ name: 'p.pjx.json', mimeType: 'application/json', buffer: Buffer.from(saved) });
-  await expect(page.locator('.toast').filter({ hasText: 'Opened' })).toBeVisible();
-  const after = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
-  expect(after).toBe(before);
+  for (const name of ['new.pjx', 'older.pjx.json']) { // files saved before .pjx still open
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Open').click()]);
+    await chooser.setFiles({ name, mimeType: '', buffer: Buffer.from(saved) });
+    await expect(page.locator('.toast').filter({ hasText: `Opened ${name}` })).toBeVisible();
+    const after = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
+    expect(after).toBe(before);
+  }
 
   // saved view preset for the report
   await page.getByRole('radio', { name: 'Brightness' }).click();
@@ -66,6 +69,7 @@ test('full journey', async ({ page, context }) => {
   await expect(rep.locator('h1').first()).toBeVisible();
   const sheets = await rep.locator('.sheet').count();
   expect(sheets).toBeGreaterThanOrEqual(5); // summary, views, 2 photometric, schedule, lenses, lens views...
+  await expect(rep.locator('table.used tr.total')).toContainText('Total');
   await expect(rep.locator('table.scale')).toHaveCount(2);
   if (test.info().project.name === 'chromium') {
     const pdf = await rep.pdf({ preferCSSPageSize: true });
@@ -78,6 +82,15 @@ test('full journey', async ({ page, context }) => {
   await page.reload();
   await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
   await expect(page.locator('.home')).toContainText('Flat wall');
+
+  // duplicate it from Home: the copy comes first and opens as its own project, the original stays listed
+  const originalId = await page.evaluate(() => (window as any).__pjx.app.store.project.value.id);
+  await page.locator('.home').getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await expect(page.locator('.continue-name')).toHaveText('Flat wall copy');
+  await expect(page.locator('.recent-name', { hasText: /^Flat wall$/ })).toHaveCount(1);
+  await page.locator('[data-help="home.continue"]').click();
+  await expect(page.getByLabel('Project name')).toHaveValue('Flat wall copy');
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.id)).not.toBe(originalId);
 
   expect(errors.filter((e) => !/GPU stall|GL Driver/.test(e))).toEqual([]);
 });

@@ -1,3 +1,4 @@
+import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
 import { resolveDesign, stacks, planFrame, scaleSteps, scaleAt, range, textOf, PRES_PAGES } from '../src/report/design';
 
@@ -46,4 +47,25 @@ test('scale steps top first, values placed on it, ranges', () => {
   expect(range([79, 78.4, NaN])).toBe('78 – 79');
   expect(range([5, 5])).toBe('5');
   expect(range([])).toBe('–');
+});
+
+test('the logo shows unless switched off, in the project or in the saved default', () => {
+  expect(resolveDesign().logo).toBe(true);
+  expect(resolveDesign({ layout: 'technical' }).logo).toBe(true);
+  expect(resolveDesign({ logo: false }).logo).toBe(false);
+  expect(resolveDesign(undefined, { logo: false }).logo).toBe(false);
+});
+
+test('on a dark page: a plate for black see-through logos, rounded corners for white backgrounds, nothing for the rest', () => {
+  const C: Record<string, number[]> = { '.': [0, 0, 0, 0], k: [10, 10, 10, 255], w: [255, 255, 255, 255], j: [250, 252, 247, 255], r: [255, 0, 0, 255], b: [0, 0, 255, 255] };
+  const look = (...rows: string[]) => onDarkPage(rows.flatMap((r) => [...r].flatMap((c) => C[c])), rows[0].length, rows.length);
+  expect(look('........', '.kk.kk..', '........')).toBe('plate');
+  expect(look('rrrr....', 'rrrr.k.k', 'rrrr....')).toBe('plate'); // small black lettering beside a big coloured mark
+  expect(look('........', '.ww.ww..', '........')).toBe('');
+  expect(look('........', '.rr.bb..', '........')).toBe(''); // pure colours are not black
+  expect(look('wwwwwwww', 'w......w', 'w.ww.w.w', 'w......w', 'wwwwwwww')).toBe(''); // a white frame is not a white background
+  expect(look('.wwwwww.', 'wwwwwwww', 'wwkwkwkw', 'wwwwwwww', '.wwwwww.')).toBe(''); // black inside its own white badge
+  expect(look('........', '.kkkkkk.', '.kkkkkk.', '........')).toBe('plate'); // a plain black block
+  expect(look('jjjjjjjj', 'jjkjkjjj', 'jjjjjjjj')).toBe('round'); // JPG white
+  expect(look('kkkkkkkk', 'kkwkwkkk', 'kkkkkkkk')).toBe(''); // solid black background: as it is
 });

@@ -1,11 +1,13 @@
 // Per-projector numbers for the report and CSV, measured at the image centre on whatever surface it hits.
 // probe: the scene ray cast (viewport.probe), passed in so this stays pure and testable.
+import { throwDistance } from '../model/hardware';
 import type { Projector, Vec3 } from '../model/types';
 import type { Probe } from '../scene/sync';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { luxAt, pixelSizeAt } from '../model/photometry';
-import { dot, sub } from '../core/vec';
+import { add, dot, scale, sub } from '../core/vec';
+import { folded } from '../model/fold';
 
 export interface ProjectorFacts {
   distance: number | null;   // lens to the surface at the image centre, m
@@ -14,10 +16,13 @@ export interface ProjectorFacts {
   hitSurface?: string; point?: Vec3; // where the image centre lands
 }
 
-export function projectorFacts(p: Projector, probe: Probe, efficiency: number): ProjectorFacts {
-  const hit = probe(p.position, rayDirection(p));
+export function projectorFacts(real: Projector, probe: Probe, efficiency: number): ProjectorFacts {
+  const p = folded(real), dir = rayDirection(p);
+  // a folded beam is traced from where it leaves the mirror; its throw distance runs lens → mirror → surface
+  const k = p.fold ? dot(sub(p.fold.c, p.position), p.fold.n) / dot(dir, p.fold.n) : 0;
+  const hit = probe(add(p.position, scale(dir, k)), dir);
   if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, lux: null };
   const depth = dot(sub(hit.point as Vec3, p.position), basis(p).forward);
   const img = imageSizeAt(p, depth);
-  return { distance: hit.distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
+  return { distance: throwDistance(p, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux: luxAt(p, hit.point, hit.normal, efficiency), hitSurface: hit.surfaceId, point: hit.point as Vec3 };
 }

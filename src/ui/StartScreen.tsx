@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { app, overlay } from './app-parts';
-import { listRecent, openRecent, forgetRecent, loadHistory, type RecentEntry } from '../store/autosave';
+import { listRecent, openRecent, forgetRecent, duplicateRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
 import { checkUpdate, updateState, version } from './Defaults';
 import { AppLogo } from './icons';
-import { IconBook, IconClose, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
+import { IconBook, IconClose, IconCopy, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
 
 const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -30,7 +30,7 @@ export async function runPick(pick: HomePick) {
   const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
   if (pick.kind === 'recent') {
     if (pick.id === cur.id && hasWork) return close();
-    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
+    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch (e) { toast((e as Error).message); }
   } else if (pick.kind === 'new') { store.load(newProject()); close(); }
   else if (pick.kind === 'preset') overlay.value = 'wizard';
   else if (pick.kind === 'import') { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }
@@ -47,13 +47,16 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()));
   const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
   const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
+  const duplicate = async (r: RecentEntry) => {
+    try { await duplicateRecent(r.id); setRecent(await listRecent()); } catch (e) { toast((e as Error).message); }
+  };
   const last = q ? undefined : shown?.[0];
   const rest = last ? shown!.slice(1) : shown;
   const starts: [string, ComponentChildren, string, string, () => void][] = [
     ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
     ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
     ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
-    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx.json saved from PJX Sim', () => go({ kind: 'open' })],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJX Sim', () => go({ kind: 'open' })],
   ];
   const page = (
     <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
@@ -70,6 +73,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
           <div class="continue-foot">
             <div><div class="eyebrow">Continue</div><div class="continue-name">{last.name}</div><div class="muted small">{ago(last.at)}{contents(last)}</div></div>
+            <button class="btn" data-help="start.duplicate" onClick={() => duplicate(last)}><IconCopy size={14} />Duplicate</button>
             <button class="btn primary" data-help="home.continue" onClick={() => open(last)}>Open</button>
           </div>
         </div>}
@@ -77,7 +81,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <h1>Start something new</h1>
           {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
             <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
-          {!send && <p class="muted small">Or drop a model or a .pjx.json file anywhere on the window.</p>}
+          {!send && <p class="muted small">Or drop a model or a .pjx file anywhere on the window.</p>}
         </div>
       </div>
       <div class="home-head">
@@ -95,6 +99,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
                 <span class="recent-name">{r.name}</span>
                 <span class="muted small">{ago(r.at)}{contents(r)}</span>
               </button>
+              <button class="btn icon ghost duplicate" data-help="start.duplicate" aria-label={`Duplicate ${r.name}`} onClick={() => duplicate(r)}><IconCopy size={12} /></button>
               <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
             </li>
           ))}

@@ -1,7 +1,7 @@
 // New from preset: pick a target shape and size, optionally let it place projectors.
 import { useMemo, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
-import { PRESET_DIMS, buildPreset, type PresetKind } from '../presets/presets';
+import { PRESET_DIMS, buildPreset, presetAnchor, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
 import { allModels, findModel } from '../library/library';
 import { newProject } from '../store/defaults';
@@ -38,10 +38,11 @@ export function Wizard() {
     const p = newProject();
     p.name = KINDS.find((k) => k.kind === kind)!.name;
     p.surfaces = buildPreset(kind, dims);
+    if (kind === 'room') p.nodes = [presetAnchor(kind, dims, p.surfaces)]; // its sizes stay editable
     if (placed) p.projectors = placed.projectors.map((x) => ({ ...x, layerId: p.activeLayerId }));
     store.load(p);
     overlay.value = null;
-    vp.sync.whenLoaded().then(() => vp.frame());
+    vp.sync.whenLoaded().then(() => vp.frameAll());
   };
 
   return (
@@ -80,7 +81,8 @@ export function Wizard() {
               <select class="field" value={arr} onChange={(e) => setArrangement(e.currentTarget.value as 'row' | 'ring')}><option value="row">In a row</option><option value="ring">In a ring</option></select></label>}
           </div>
           <p class="muted small">Placement puts each projector at the distance its lens needs, at mid zoom, aimed at the surface. Fine-tune afterwards.</p>
-          {placed?.warnings.map((w) => <p key={w} class="warn">{w}</p>)}
+          {/* an empty warning line keeps its place, so Create project doesn't move away when a typed size adds a warning on blur */}
+          {placed?.warnings.length ? placed.warnings.map((w) => <p key={w} class="warn">{w}</p>) : <p class="warn" aria-hidden="true" style={{ visibility: 'hidden' }}>&nbsp;</p>}
         </>}
         <div class="dialog-foot">
           <button class="btn ghost" onClick={() => { overlay.value = 'start'; }}>Back</button>

@@ -6,8 +6,10 @@ export const IconUndo = I('M5 4 2 7l3 3M2 7h8a4 4 0 0 1 0 8H8');
 export const IconRedo = I('m11 4 3 3-3 3M14 7H6a4 4 0 0 0 0 8h2');
 export const IconMove = I('M8 1v14M1 8h14M8 1 6 3m2-2 2 2M8 15l-2-2m2 2 2-2M1 8l2-2M1 8l2 2m12-2-2-2m2 2-2 2');
 export const IconRotate = I('M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3');
+export const IconScale = I('M2 9h5v5H2zM9 7l5-5M10 2h4v4');
 export const IconPointer = I('M3 2l9 5-4 1.2L6.5 13z');
 export const IconRuler = I('M2 11 11 2l3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5');
+export const IconTape = I('M1.5 12.5v-5a5 5 0 0 1 10 0v5zM8 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11.5 12.5H15v2');
 export const IconMagnet = I('M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3');
 export const IconEye = I('M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z', <circle cx="8" cy="8" r="2" />);
 export const IconEyeOff = I('M2 2l12 12M6.5 3.3A7 7 0 0 1 8 3c4.5 0 7 5 7 5a12 12 0 0 1-2 2.6M4 5.2A12 12 0 0 0 1 8s2.5 5 7 5a6.8 6.8 0 0 0 3-.7');
@@ -15,9 +17,12 @@ export const IconTrash = I('M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5');
 export const IconPlay = I('M5 3v10l8-5z');
 export const IconPause = I('M5 3v10M11 3v10');
 export const IconPlus = I('M8 3v10M3 8h10');
+export const IconGrip = I('M6 3.5v.01M10 3.5v.01M6 8v.01M10 8v.01M6 12.5v.01M10 12.5v.01');
 export const IconChevron = I('m4 6 4 4 4-4');
 export const IconClose = I('m4 4 8 8M12 4l-8 8');
+export const IconPerson = I('M8 1.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM5 6.8h6v4.2h-1v3.5H6V11H5z');
 export const IconSeat = I('M5 2v7h6v5M5 9v5M5 9h6');
+export const IconCamera = I('M1.5 5h7.5v6.5H1.5zM9 7l5-2.5v7.5L9 9.5M5 11.5V14M3 14h4');
 export const IconAnchor = I('M8 2.5a1.5 1.5 0 1 0 0 .01M8 4v10M4 7h8M2.5 10a5.5 4 0 0 0 11 0');
 export const IconGroup = I('M2 4h5l1 1.5h6V13H2z');
 export const IconRepeat = I('M2 4h3v8H2zM6.5 4h3v8h-3zM11 4h3v8h-3z');
@@ -27,6 +32,7 @@ export const IconCube = I('M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8zM2 4.8 8 8l6-3.2M
 export const IconCircleArray = I('M8 2a1.3 1.3 0 1 0 0 .01M13.2 11a1.3 1.3 0 1 0 0 .01M2.8 11a1.3 1.3 0 1 0 0 .01M4.5 5.5A5 5 0 0 1 11.5 5.5M12.6 8.6l-1.3 3.4M3.4 8.6l1.3 3.4');
 export const IconMirror = I('M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z');
 export const IconReport = I('M4 1.5h5.5L12.5 4.5V14.5h-8.5zM9 1.5v3.5h3.5M6.5 8.5h4M6.5 11h4');
+export const IconExport = I('M8 10V1.5M5 4.5l3-3 3 3M3 7.5v6.5h10V7.5');
 export const IconSave = I('M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4');
 export const IconOpen = I('M2 4h4.5l1 1.5H14V13H2zM2 7.5h12');
 export const IconBook = I('M2.5 3h4.5a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4.5v10H9a1 1 0 0 0-1 .8 1 1 0 0 0-1-.8H2.5zM8 3.5v10.3');
@@ -35,7 +41,15 @@ export const IconHistory = I('M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2 2.5V5h2.5M8 5v3l2 1
 export const IconGear = I('M8 5.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4');
 export const IconLock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5');
 export const IconUnlock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 4.9-.7');
+export const IconExtents = I('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4');
+export const IconMinus = I('M3 8h10');
+export const IconLayers = I('M8 2.5 14 5.5 8 8.5 2 5.5Z M2 8.5l6 3 6-3 M2 11.5l6 3 6-3');
+export const IconFitAll = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3M5 6h2v2H5zM9 8h2v2H9zM6 10h2v2H6z');
 export const IconFrame = I('M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3');
+// Clearance: a case with the space it needs drawn round it.
+export const IconClearance = I('M6 6h4v4H6zM2 4V2h2M7 2h2M12 2h2v2M14 7v2M14 12v2h-2M9 14H7M4 14H2v-2M2 9V7');
+// Blend: two overlapping images.
+export const IconBlend = I('M1.5 4h8v8h-8zM6.5 4h8v8h-8z');
 // Projector: a body with a beam opening out of the lens. The beam takes the projector's colour.
 export function Beam({ color }: { color: string }) {
   return (
@@ -56,6 +70,11 @@ export const IconPreset = I('M2.5 2.5h11v11h-11zM5.5 11V7.5M8 11V5M10.5 11V8.5')
 export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3 14 14');
 export const IconSpark = I('M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z');
 export const IconRefresh = I('M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3');
+
+export const IconLayoutOne = I('M2 3h12v10H2z');
+export const IconLayoutTwo = I('M2 3h12v10H2zM8 3v10');
+export const IconLayoutStack = I('M2 3h12v10H2zM2 8h12');
+export const IconLayoutFour = I('M2 3h12v10H2zM8 3v10M2 8h12');
 
 /** The app icon (src-tauri/icons/icon.svg) without its rounded square. */
 export const AppLogo = () => (

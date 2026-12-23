@@ -1,8 +1,14 @@
 // Views and analysis modes, over the top of the 3D view.
+import { useState } from 'preact/hooks';
+import { viewers } from '../model/people';
 import { app } from './app-parts';
-import { defaults, toggleBeams } from '../store/defaults';
+import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
+import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
-import type { AnalysisMode } from '../model/types';
+import { LayoutMenu } from './Panes';
+import type { AnalysisMode, SavedView } from '../model/types';
+import { resolveScene } from '../model/scene';
+import { nextViewName } from '../model/project';
 import { SCALE_REFS } from '../scene/scale-reference';
 
 const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side']] as const;
@@ -12,25 +18,44 @@ const MODES: [AnalysisMode, string, string][] = [
   ['pixels', 'Pixel size', 'Size of one pixel on the surface'],
   ['brightness', 'Brightness', 'Estimated light on the surface'],
   ['acuity', 'Sharpness', 'Whether a seat can see single pixels'],
+  ['cameras', 'Cameras', 'What the calibration cameras see'],
 ];
 
 // Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
 const L = (long: string, short: string) => <><span class="long">{long}</span><span class="short">{short}</span></>;
 
+// One saved view: click its name to go there, or update, rename or delete it.
+function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
+  const { actions } = app;
+  const [renaming, setRenaming] = useState(false);
+  const rename = (name: string) => { actions.renameView(sv.id, name); setRenaming(false); };
+  if (renaming) return <div class="menu-row"><input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
+    onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; setRenaming(false); /* closing blurs, which saves */ } }} /></div>;
+  return <div class="menu-row">
+    <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+    <button class="btn small ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}>Update</button>
+    <button class="btn small ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}>Rename</button>
+    <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => actions.deleteView(sv.id)}>×</button>
+  </div>;
+}
+
 export function ViewBar() {
   const { store, vp } = app;
   const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
-  const prj = app.actions.activeProjectors();
+  const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
       <div class="seg" role="group" aria-label="View">
+        <LayoutMenu />
         {VIEWS.map(([k, n]) => <button key={k} class={`${v === k ? 'on' : ''} view-${k}`} aria-label={n} aria-pressed={v === k} onClick={() => vp.setView(k)}>{k === 'persp' ? L(n, '3D') : n}</button>)}
-        <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
-          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
+        <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${[...prj, ...cams].find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
+          {(close) => prj.length + cams.length ? [...prj, ...cams].map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors or cameras yet</p>}
         </Menu>
         <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
         <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>
+        <button aria-label="Proxy" class={defaults.value.proxy ? 'on' : ''} aria-pressed={defaults.value.proxy} onClick={toggleProxy}>Proxy</button>
+        <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>
         <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
           {(close) => <>
             {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
@@ -39,19 +64,17 @@ export function ViewBar() {
         </Menu>
         <Menu name="Saved views" label={L('Saved views', 'Views')}>
           {(close) => <>
-            {p.views.map((sv) => <div key={sv.id} class="menu-row">
-              <MenuItem help="view.go" onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
-              <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
+            {p.views.map((sv) => <SavedViewRow key={sv.id} sv={sv} close={close} />)}
             {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
             <hr />
             <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
-              <input class="field" name="vname" placeholder={`View ${p.views.length + 1}`} aria-label="New view name" />
+              <input class="field" name="vname" placeholder={nextViewName(p.views)} aria-label="New view name" />
               <button class="btn small" type="submit">Save current view</button>
             </form>
           </>}
         </Menu>
         <Menu name="From seat" label={L('From seat', 'Seat')}>
-          {(close) => p.seats.length ? p.seats.map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat from the Add menu</p>}
+          {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
         </Menu>
       </div>
       <div class="seg" role="radiogroup" aria-label="Analysis">

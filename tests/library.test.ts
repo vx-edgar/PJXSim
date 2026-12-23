@@ -1,9 +1,11 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
-import { allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { loadLibrary, allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
 import { parseSpecCsv } from '../src/library/csv';
 import { createProjector, applyModel, clampToLens } from '../src/model/projector';
 import type { ProjectorModel } from '../src/library/types';
+
+await loadLibrary();
 
 const zoom: ProjectorModel = { id: 'x-1', brand: 'Acme', model: 'A1', lumens: 9000, resX: 1920, resY: 1200, source: 'https://example.com',
   lenses: [{ id: 'l1', name: 'Std', throwMin: 1.3, throwMax: 1.7, shiftHMin: -10, shiftHMax: 10, shiftVMin: -50, shiftVMax: 50 },
@@ -96,6 +98,81 @@ test('suggests lenses that reach a custom throw and shift, same projector first'
 test('spec CSV reads corner cuts, and the RQ50K ET-D3QW200 shift is one-sided', () => {
   const { models } = parseSpecCsv('brand,model,lumens,resolution,lens,throw,shiftvmin,shiftvmax,shifthmin,shifthmax,shiftcuth,shiftcutv\nAcme,X1,10000,1920x1200,L1,1.5-2,-60,60,-29,29,10,20');
   expect(models[0].lenses[0]).toMatchObject({ shiftCutH: 10, shiftCutV: 20 });
-  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200')!;
+  const qw = allModels().find((m) => m.model === 'PT-RQ50K')!.lenses.find((l) => l.name === 'ET-D3QW200 · beam up')!;
   expect([qw.shiftVMin, qw.shiftVMax, qw.shiftHMin, qw.shiftHMax]).toEqual([-8, 50, 0, 17]);
+});
+
+test('Panasonic library: each lens sits where the sheet says (3D protrusion within 7 mm of the printed L1) and its 3D shape exists', async () => {
+  const fs = await import('fs');
+  const meshes = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  let compared = 0;
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    expect(m.source).toMatch(/^https:\/\//);
+    if (m.body?.mesh) expect(meshes[m.body.mesh], m.model).toBeTruthy();
+    for (const l of m.lenses) {
+      if (l.shape?.mesh) expect(meshes[l.shape.mesh], `${m.model} ${l.name}`).toBeTruthy();
+      if (l.fit && l.info?.l1 != null) { compared++; expect(Math.abs(l.fit.protrusion - l.info.l1), `${m.model} ${l.name}`).toBeLessThanOrEqual(0.007); }
+    }
+  }
+  expect(compared).toBeGreaterThan(400);
+});
+
+// Each shape seen from its six sides on a 1 mm grid: where the nearest face is seen from behind, you look through a hole
+// into the inside. Returns the largest such patch (mm²) per side, not counting seams between panels.
+function holePatches(P: Float32Array, I: Uint16Array | Uint32Array) {
+  const out: number[] = [];
+  for (const ax of [0, 1, 2]) for (const sgn of [1, -1]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+    for (let i = 0; i < P.length; i += 3) { lo[0] = Math.min(lo[0], P[i + u]); lo[1] = Math.min(lo[1], P[i + w]); hi[0] = Math.max(hi[0], P[i + u]); hi[1] = Math.max(hi[1], P[i + w]); }
+    const W = Math.ceil(hi[0] - lo[0]) + 1, H = Math.ceil(hi[1] - lo[1]) + 1, Z = new Float32Array(W * H).fill(-Infinity), B = new Uint8Array(W * H);
+    for (let t = 0; t < I.length; t += 3) {
+      const v = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], X = v.map((i) => P[i + u] - lo[0]), Y = v.map((i) => P[i + w] - lo[1]);
+      const area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(area) < 1e-9) continue;
+      const kind = area * sgn < 0 ? 1 : 2;
+      for (let y = Math.max(0, Math.ceil(Math.min(...Y))); y <= Math.min(H - 1, Math.floor(Math.max(...Y))); y++)
+        for (let x = Math.max(0, Math.ceil(Math.min(...X))); x <= Math.min(W - 1, Math.floor(Math.max(...X))); x++) {
+          const l0 = ((X[1] - x) * (Y[2] - y) - (X[2] - x) * (Y[1] - y)) / area, l1 = ((X[2] - x) * (Y[0] - y) - (X[0] - x) * (Y[2] - y)) / area;
+          if (l0 < 0 || l1 < 0 || l0 + l1 > 1) continue;
+          const z = sgn * (l0 * P[v[0] + ax] + l1 * P[v[1] + ax] + (1 - l0 - l1) * P[v[2] + ax]), o = y * W + x;
+          if (z > Z[o] + (kind === B[o] ? 0 : kind === 2 ? -0.3 : 0.3)) { Z[o] = z; B[o] = kind; }
+        }
+    }
+    const E = B.map((k, o) => +(k === 1 && [1, 2, -1, -2, W, 2 * W, -W, -2 * W].every((d) => B[o + d] === 1))); // seams up to 3 mm wide drop out
+    let big = 0;
+    for (let s = 0; s < B.length; s++) {
+      if (B[s] !== 1) continue;
+      const list = [s]; let wide = 0, open = false; B[s] = 3;
+      for (let k = 0; k < list.length; k++) {
+        const o = list[k], x = o % W; wide += E[o];
+        for (const e of [x < W - 1 ? o + 1 : -1, x > 0 ? o - 1 : -1, o + W, o - W]) { if (e < 0 || e >= B.length || B[e] === 0) open = true; else if (B[e] === 1) { B[e] = 3; list.push(e); } }
+      }
+      if (!open) big = Math.max(big, wide); // a patch that reaches the outline is a gap between parts (a cable hook), not a hole in a panel
+    }
+    out.push(big);
+  }
+  return out;
+}
+
+test('Panasonic bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async () => {
+  const fs = await import('fs');
+  const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  for (const [key, m] of Object.entries(meshes)) {
+    if (key.includes('-lens-')) continue;
+    const b = Buffer.from(m.i, 'base64'), ab = b.buffer.slice(b.byteOffset, b.byteOffset + b.length);
+    const pb = Buffer.from(m.p, 'base64'), q = new Int16Array(pb.buffer.slice(pb.byteOffset, pb.byteOffset + pb.length));
+    const patches = holePatches(Float32Array.from(q, (v) => v * m.q * 1000), m.i32 ? new Uint32Array(ab) : new Uint16Array(ab)).slice(0, 5); // 6th: the front
+    // ~14 x 14 mm: mount screw holes and panel parting gaps are real; so is the MZ20K's AC inlet socket (30 x 25 mm, rear)
+    expect(Math.max(...patches), key).toBeLessThan(key === 'pana-mz20k' ? 700 : 200);
+  }
+}, 120000);
+
+test('Panasonic models carry the spec file\'s recommended clearance (metres, with the page it comes from)', () => {
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
+    const c = (m as { clearance?: { left: number; right: number; back: number; top: number; source: string } }).clearance;
+    if (/^PT-(LB|LW|VW|VX)/.test(m.model)) { expect(c, m.model).toBeUndefined(); continue; } // these sheets draw no placement figure
+    expect(c, m.model).toBeTruthy();
+    // the PT-CMZ50 (ultra short throw, the screen side is its front) gives only its intake and exhaust sides
+    for (const v of m.model === 'PT-CMZ50' ? [c!.left, c!.right] : [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
+    expect(c!.source, m.model).toMatch(/^https:\/\/.+#page=\d+$/);
+  }
 });

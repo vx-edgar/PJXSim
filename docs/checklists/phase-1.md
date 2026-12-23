@@ -13,7 +13,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Do the same with a SketchUp SKP file. Expect it imported in metres.
 - Try a SketchUp file from a recent SketchUp version that fails. Expect a clear message telling you to export COLLADA (.dae) instead, and the project untouched.
 - Drag a model file from Finder onto the window. Expect "Drop to import", then the model.
-- Drag a .pjx.json project file onto the window. Expect it to open.
+- Drag a .pjx project file onto the window. Expect it to open.
 
 ## Moving and editing
 - Click an object in the 3D view. Expect it highlighted, listed as selected, and its fields in the inspector.
@@ -66,13 +66,17 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Saving
 - Make a change, refresh the page. Expect the project exactly as you left it.
 - Project → New or recent…. Expect your project in Recent projects with a picture.
+- Home: press Duplicate on a project. Expect a “… copy” first in the list with the same picture; edit the copy and the original stays as it was.
 - Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
-- ⌘S. Expect a .pjx.json file downloaded. Open it with Project → Open file…. Expect the same project.
+- ⌘S. Expect a .pjx file downloaded. Open it with Project → Open file…. Expect the same project.
+- Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
+- Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
 
 ## Report and CSV
 - Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
-- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary, your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
+- Press Shift+V. Expect "Saved View n in Views" and the view in the Views list.
+- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary (with **Projectors used**: quantity per model and lens, and the total), your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
 - In the same dialog, Download CSV. Expect every projector and lens parameter, plus throw distance, image size, pixel size and lux (estimate) at the image centre.
 
 ## Sprinkles
@@ -102,9 +106,16 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
 - Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
+- Select a projector → Test pattern. Expect a floating panel with a thumbnail per pattern; pick UV colour grid, then Radar and change its Colour.
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
-- Select a group → Make component → Place an instance. Edit something inside the master. Expect the instance to follow. Make master on the instance; then Unlink from master on one or several instances.
+- Press P and drag an arrow. Expect the distance by the cursor, then a number box: type 1.5 and press Enter. The anchor point lands exactly 1.5 m from where it started, the item stays put.
+- Press P and drag a square towards a corner of the wall. Expect the point to jump onto the corner with a green cross, and to let go again when you pull away.
+- Select a group → Make component → Place a copy twice. Expect no "master": every copy looks the same in the scene list and inspector.
+- Double-click any copy in the view (or Edit component). Expect a blue box, a bar "Editing … all 3 copies change", and its parts clickable; change one and every copy follows. Esc or a click outside closes it.
+- On one copy: Scale this copy 150 %, Flip X, then Reset scale. Expect only that copy to change.
+- Make unique on a copy, then edit it. Expect the others not to follow. Explode a copy. Expect loose items; the other copies stay. ⌘C / ⌘V a copy. Expect another linked copy.
+- Library → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
 - Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
@@ -166,3 +177,105 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] A locked item can't be clicked, moved or re-aimed in the view; a lock icon in the Scene list unlocks it.
 - [ ] Click a projector's "+": the same ring opens, with the aim lock in it.
 - [ ] The tool strip and the bottom bar are 1.25x bigger.
+
+## Export to other 3D apps (20 December)
+
+- [ ] Tool strip > Export lists SketchUp, AutoCAD DXF, FBX, OBJ, COLLADA, STL and glTF; hovering one says which apps open it.
+- [ ] Export SketchUp: the .skp opens in SketchUp with your groups nested as in PJX Sim, each projector a group (body, lens, beam), display layers as tags, and the wall as one face.
+- [ ] Export DXF: opens in AutoCAD in millimetres, Z up, on your display layers. Save As DWG works there.
+- [ ] Export FBX: opens in 3ds Max / Blender at the right size (a 10 m wall is 10 m) with named objects nested under your groups and projector colours; in Max/Maya your display layers show as layers.
+- [ ] Tick "Include projector beams": each projector's beam comes out as a see-through pyramid on the Beams layer, inside its projector's group.
+- [ ] Hidden items and projectors on other design options are not exported.
+
+## Projector stacks (23 December)
+
+- [ ] Select a projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
+- [ ] Others go: Top, Bottom, Left, Right. The original projector stays where it is.
+- [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
+- [ ] Lens shift needed: one line per projector, orange when the lens can't do it.
+- [ ] Report and equipment list count all the projectors in the stack.
+
+## Room, doors, screens and UV maps (23 December)
+
+- [ ] Library > Surfaces > Room: type Length, Depth and Wall height; the walls and floor stay joined.
+- [ ] Untick a wall under Accepts light: no light shows on it and the figures leave it out.
+- [ ] Select the room > tick Door: it stands open at 45° with a real opening. Change its wall, place, size and angle in the room's inspector; untick it and the wall is whole again.
+- [ ] Library > Motorized screens: pick a size; only the white area takes light.
+- [ ] Import a model with a UV map, select its group > Content > Choose an image: the picture follows your UV map on every part.
+- [ ] View bar > Wire: surfaces and models turn see-through with their edges drawn; light, shadows and figures stay the same.
+- [ ] Tool bar > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
+- [ ] Duplicate a projector that is inside an anchor or an array (Ctrl/⌘ D, paste or Alt-drag): a pop-up asks Keep inside or Place in the scene, and the copy goes there.
+- [ ] View bar > layout button > Four views: Top, Front, Right and Perspective show together. Change a pane's view from its list, then click, zoom and drag handles in each pane.
+
+## Calibration cameras (23 December)
+
+- [ ] Library > Cameras lists the nine VIOSO kits with the same figures as VIOSO's table; CK_QXX-4 has six lenses.
+- [ ] Add one, move it, hold Alt and click a wall: it aims there. Child of a truss: it moves with the truss.
+- [ ] Look through camera: the frame is its true field of view, whatever the window's shape.
+- [ ] View bar > Cameras: each camera's colour shows what it sees, stripes where two do, red stripes behind an obstacle.
+- [ ] Inspector > Projector images it sees: the share seen goes down when you put a column in the way.
+- [ ] Report and Cameras CSV list the cameras and what they see.
+
+## People (23 December)
+
+- [ ] Library > People > Man, standing: he appears at 0, 0, 0 in a dark suit. Move him into a beam: his shadow falls on the screen behind.
+- [ ] Inspector > Figure, Pose, Height: change him to a woman or a child, seated, taller or shorter.
+- [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
+- [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
+- [ ] Tool bar > selection dropdown > People: clicks pick only people.
+
+## Library (23 December)
+
+- [ ] Library > Surfaces: click Shapes, Motorized screens, Structures or Ready-made sets: that part folds away; click again and it opens.
+
+## Solo (23 December)
+
+- [ ] Right-click a projector and press **SOLO** under its name: only that one lights the surfaces, and a note at the top of the view says so.
+- [ ] Right-click it again and press **SOLO**, or press **Turn off solo**: the others shine again.
+- [ ] Make a line or circle array of projectors and press **SOLO** on one of the copies: only that copy shines; the original, the other copies and everything else are dark.
+
+## Scale handles (23 December)
+
+- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag the red one: only the width changes and a label shows the percentage. Type 150 and press Enter: it becomes 150 %.
+- [ ] Hold **Shift** while dragging: the whole wall grows. Let go of Shift during the drag: only that direction is changed again.
+
+## Saved views (23 December)
+
+- [ ] View bar > Views: go to a saved view, move the camera or change the analysis mode, then press **Update** beside it. Click the view later: it opens as you left it. Undo brings the old one back.
+- [ ] Press **Rename** beside a saved view, type a name and press Enter: the list and the report use the new name. Escape keeps the old one.
+- [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
+- [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
+- [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.
+
+## Logo on the report (23 December)
+
+- [ ] Report > **Add a logo…**: pick your logo. Open the Technical report: it is at the top left of every page, larger on page 1.
+- [ ] Switch to Presentation and open it: the logo is on the cover, the Thank you page and the top right of the other pages.
+- [ ] Untick **Show logo** and open either layout: no logo. Save the project and open it again: the logo and the tick are as you left them.
+
+## Tape and guides (23 December)
+
+- [ ] Press **Shift + T**, click the side edge of a wall, move across the wall, type 2.5 and press Enter: an endless dotted line stands 2.5 m from that edge.
+- [ ] Click a corner, move away into empty space and click: a dotted line ends in a small +. Type 4 and press Enter: it becomes 4 m long.
+- [ ] Type a unit, such as 250cm: it is read as 2.5 m.
+- [ ] Press **T** and move over a guide: Measure snaps to it.
+- [ ] Scene list > Guides: the eye hides them all; deleting the folder removes them.
+
+## Dimensions stay linked (23 December)
+
+- [ ] Measure the width of a box from corner to corner (**T**), move the dimension above it (**M**): both ends move, the line stays straight.
+- [ ] Change the box's width, then its height: the dimension grows and shrinks with it at both ends.
+- [ ] Lock the second point to **X** and measure to another object: the line stops level with the corner under the cursor and follows both objects.
+
+## Slice a dome (23 December)
+
+- [ ] Add a **Dome**, select it and type 180 in **Slice** (inspector, Geometry): half the dome stays, open to the front. 90 leaves a quarter, 360 brings back the whole dome.
+- [ ] Turn the slice with **Rotation Z**: it opens the way you turned it.
+- [ ] Open a project made earlier with a dome: it is still whole and Slice reads 360.
+
+## Add into the selected anchor (23 December)
+
+- [ ] Add an **Anchor**, move it, keep it selected and add a projector: it goes inside the anchor, on the anchor, and its Position reads 0, 0, 0.
+- [ ] Select the anchor again and add a box or import a model: the same.
+- [ ] Move and turn the anchor: everything inside follows and the Position numbers stay the same.
+- [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.

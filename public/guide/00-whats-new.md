@@ -1,16 +1,115 @@
 # What's new
 
+## 23 December 2026
+
+- **Contrast in the reports:** set an ambient light in the Brightness legend and both reports get a contrast page. The Technical tables, the Presentation summary and the CSV show the figure too. Each view has its own average lux and contrast in small text. See Report and CSV.
+- **Ambient light no longer adds to lux:** lux and nits are now the projector light only, in the view and the reports. A bright room lowers the **contrast** instead: read it when you hover a surface, or press **contrast** in the Brightness legend to see the map get weaker. Test patterns and surface content in Coverage wash out as well. See Analysis › Ambient light.
+- **Add straight into an anchor:** select an anchor, then add a projector, surface, model, seat or camera. It goes inside that anchor and starts exactly on it. Its **Position** counts from the anchor until you take it out. See Groups, copies, layers and options › Add into an anchor.
+- **Duplicate a project on Home:** press **Duplicate** on the big card, or the copy button on a project under **Recent**. The copy is a project of its own; the original stays as it is. See Home and projects.
+- **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See Surfaces and models › Slice a dome.
+- **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See Placing things › Anchor point.
+- **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See Placing things › Anchor point.
+- **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See Report and CSV › Your logo.
+- **Tape with dotted guides:** press **Shift + T**, click a start, then click the end or type the length. From an edge it leaves an endless dotted line at that distance; from a point, a dotted line to where the tape ends. Measure and Tape snap to the guides. See Placing things › Tape and guides.
+- **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.
+- **Move a dimension off the object:** both ends now move together and the line stays where you put it. It is still linked: move, turn or resize the object and the dimension follows at the same distance.
+- **Both ends of a dimension follow:** each end now stays on its own point, whichever way you snapped it (corner, edge, bounding box, straight along X, Y or Z, projector, image centre), so the dimension grows and shrinks with the object from either side. Ends drawn before this may be loose: draw those dimensions again.
+- **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See Moving around the view.
+- **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See Report and CSV.
+- **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.
+- **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See Report and CSV.
+- **Fixed: looking from a new seat:** a seat just added under the middle of the wall looked straight up, and **A** and **D** did nothing. It now looks level.
+- **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle to change that direction only. Hold **Shift** to keep the proportions. See Placing things › Scale a surface.
+- **Solo a projector:** right-click it and press **SOLO** by its name. Only that projector shines until you press it again. It works on every projector, also on a single copy inside an effector. See Placing things › The action ring.
+- **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
+- **People in the Library:** a man, a woman and a child, standing or seated, at real size. They cast projector shadows, and **View from this person** shows the scene through their eyes. Close up you see every detail; far away the app draws them lighter by itself, so a crowd stays quick. See Surfaces and models › People.
+- **The installed preview saves real `.pjx` files:** allow it to use files once, and Save puts the project in your Downloads folder. An earlier file is never replaced.
+- **Library › Surfaces folds:** click Shapes, Motorized screens, Structures or Ready-made sets to close or open that part.
+- **Split view:** two views or four at once, like a CAD program, from the first button of the view bar. Choose what each pane shows from the list in its corner. See Moving around the view › Split view.
+- **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
+- **Selection dropdown in the tool bar:** choose what clicks in the view select: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects every one of that type. See Placing things › What clicks select.
+- **Wire shows surfaces as X-ray:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
+- **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See Surfaces and models › A room.
+- **Room door:** tick **Door** in the room's inspector for a door standing open at 45°. Choose its wall, place, size and angle right there. It cuts a real opening, so light passes through.
+- **Accepts light:** a tick on every surface, and one per wall in a room. Unticked, the wall takes no projected light and is left out of the figures.
+- **Motorized screens** in the Library › Surfaces: roll-up screens at the sizes Projecta, Elite Screens and Da-Lite publish, 1.8 to 9.1 m wide, with their black border and case.
+- **UV maps of imported models:** select the model's group and choose one image, video or test pattern for all its parts. It follows the UV map made for the model, and UVs beyond 0 to 1 repeat. Unpainted SketchUp models no longer repeat the picture every inch.
+- **Arrange the inspector your way:** drag its sections by their titles. **Settings › Inspector** holds the order for each kind of item, which sections start folded, and a reset.
+- **Projector stacks:** put two or more of the same projector on one image. Under **Stack** in the inspector, choose how many and where they go: top, bottom, left or right of the original. The gap follows the maker's clearance, the lumens add up, and the report counts every projector. See Projectors and lenses › Projector stacks.
+- **Fixed in the WebGPU renderer (beta):** shadows were drawn upside down, so a wall could show shadow where there was none.
+
+## 22 December 2026
+
+- **Test patterns in a floating panel:** a thumbnail of every pattern instead of a drop-down list. It stays open while you try them, and you can drag it out of the way.
+- **UV maps:** three new test patterns, **UV colour grid**, **UV dark with axes** and **UV four corners**, on projectors and as surface content.
+- **New Radar:** redrawn as a full scope with rulers, echoes and gauges. Radar, Scan grid and Diagonal scan now have their own **Colour**.
+- **True colours in patterns and projected images:** they used to look paler in the view than the original.
+- **Shift V saves the current view** straight to Views, named View 1, View 2 and so on.
+- **Throw distance along the beam:** the dashed line and the distance now follow the direction of the beam and end in vertical line with the +, instead of running square to the screen. Vertical lens shift still doesn't change it.
+- **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.
+- **Desktop app: `.pjx` files show the PJX Sim icon**, and a double-click opens them.
+- **No more freeze after an edit:** Surface stats and the legend are now worked out in small steps while you keep working, and a new edit stops the old sum. With many projectors the app used to lock for seconds. The panel says "updating…" while the figures are on their way.
+- **Moving a model is lighter:** only the projectors that can see the model redraw their shadows.
+- **Smoother orbiting:** the view draws up to about 60 times a second instead of 30. If your computer can't keep up, the picture gets softer while it moves and sharp again when you stop. On slow computers the view no longer glides on for seconds after you let go.
+- **Less work and memory:** projectors of the same type share their 3D shapes, passing the mouse over the view no longer redraws it, and the picture on Home is taken once you pause for 10 seconds.
+- **Plain projector bodies while moving** in Settings › Graphics (off by default): library projectors turn into plain boxes only while something moves.
+
+## 21 December 2026
+
+- **Proxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See The view.
+- **Wire** now turns projector bodies and lenses into wireframe too, not only truss and scaffold.
+- **Middle drag** pans the view, like left drag.
+
+## 20 December 2026
+
+- **Components work like SketchUp:** every copy of a component is equal (no master). **Double-click** any copy, or press **Edit component**, to edit it in place: every copy changes as you work, and Esc closes it. Each copy can be **scaled** and **flipped** on its own, **Make unique** splits one off as its own component, and **Explode** turns one into loose items. Copy / paste and Duplicate make linked copies. The Library's new **Components** tab lists every component with its copy count, and **Replace selected** swaps copies for another component. See Groups, copies, layers and options › Components.
+- **More Panasonic projectors:** the PT-MZ882 series (MZ882, MZ782, MZ682 and their L versions) with its seven lenses, every current portable (VMQ85, VMZ82, VMZ71, VMZ5ES, LMZ460, LB426 and VW360 series) and the PT-CMZ50 ultra short throw, whose beam leaves the mirror on top towards the screen behind it. 83 Panasonic projectors in all. See The projector library.
+- **Animated test patterns:** **Scan grid** (grid with sweeping bars, timecode and frame count), **Diagonal scan** (a line sweeping from the top-left corner to the bottom-right) and **Radar** (a turning sweep with range rings) join the test patterns, in each projector's colour. Scan grid numbers the cells along the diagonal, 1 at the top left. A surface can also show any test pattern as its content, drawn at its own size (Content › Test pattern). See Projectors and lenses › Test patterns and Surfaces and models › Content.
+- **Throw distance square to the screen:** the dashed line and the distance now run from the lens front straight (perpendicular) to the surface, as the sheets measure it, so lens shift no longer changes it. In the inspector the field is now called **Throw distance**.
+- **Histogram in the legend:** Brightness and Pixel size legends now show a smooth curve of the share of the lit area per value on top, so peaks and dips show at a glance. The brightness pages of both reports show it too.
+- **Measure:** a small crosshair cursor that jumps onto the snap point and turns bright green, and new snaps to the + where each image centre lands and to the bounding box of every model and surface.
+- **Anchor Reset on projectors:** Reset under Anchor point now puts a projector's anchor back on its lens nodal point from the model data, instead of the case origin.
+- **Clearer +:** the + where each image centre lands is drawn in the projector colour at full saturation, so it stands out; a white or black projector gets the inverted colour.
+- **Orbit around the cursor:** a right drag now turns the view around whatever is under the cursor when you start it, so the spot you look at stays put.
+- **Grey beams:** beam lines are faint grey whatever the projector colour, brighter grey when selected.
+- **Throw distance from the lens front:** the throw distance, the beam label, the report and the CSV now measure from the front of the lens (the mirror surface on mirror lenses), as Panasonic and other makers measure L. The beam still starts at the lens nodal point.
+- **Export to other 3D apps.** **Export** in the tool strip saves the scene as SketchUp (.skp), AutoCAD DXF, FBX, OBJ, COLLADA (.dae), STL or glTF (.glb), with every item named and in real size. Tick **Include projector beams** to add each beam as a see-through pyramid. Your groups and display layers come along where the format can hold them (SketchUp, FBX, COLLADA, glTF; DXF gets the layers). For DWG, open the DXF in AutoCAD and save as DWG. See Home and projects → Exporting.
+- **Hang projectors from structures**: a projector or another structure can be a child of a truss or scaffold (Child of, or drag onto it in the scene list) and moves with it.
+- **Deleting a ready-made set or an anchor deletes what is inside it**, like a group (a preset room's walls and floor go with it). Ungroup keeps the items.
+- **Square truss**: a hung rectangle with a corner block on each corner. Type the outside **Width** and **Depth**; they snap to the nearest size you can build, corner blocks included.
+- **Structures report**: the report has a Structures page (pull list of every truss and scaffold piece, and per structure), and **Structures CSV** saves the same list.
+- **Structures** in the Library's Surfaces tab: Truss line, Corner block (right-angle corner, T or cross), Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See Surfaces and models.
+
 ## 19 December 2026
 
+- **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See Analysis modes › Blend.
+- **Clearance check:** **Clearance** in the bottom tool bar checks the free space round every projector against the minimum on its spec sheet. Projectors too close to a surface or another projector turn red, with the blocked side filled, a list of warnings and a ⚠ in the scene list. See Projectors and lenses › Clearance check.
+- **Fold mirror:** a mirror plate in front of the lens bounces the beam (Fold mirror in the projector inspector). Set its distance, tilt, turn, size and reflectivity; the plate turns red when the beam runs past it, and **Fit plate to beam** sizes it for you. Light, shadows, analysis, report and CSV all follow the bounced beam. See Projectors and lenses › Fold mirror.
+- **Panasonic projector library, true to size.** 48 Panasonic projectors (large-venue 3-chip DLP, 1-chip DLP and 3LCD laser models) and 640 projector and lens pairs, with bodies and lenses drawn from Panasonic's own 3D files: chamfers, feet, frames and the real lens outline. Each lens shows how far it sticks out of the case, where its beam starts, its shift range on that projector, its notes and limits, and a link to the spec sheet; anything unpublished is marked not verified. Periscope lenses come in four beam directions; mirror lenses throw back over the body. See The projector library.
 - **Fits a laptop screen.** At 1366 px wide the whole tool strip shows, view controls and analysis modes share one row, and the bottom bar is one row, so the 3D view gets most of the window. File tools (Home, Open, Save, Versions, Report, Settings, Guide) show as icons; hover one for its name. On a laptop, Top / Front / Side are on the view cube. The bigger bars stay on screens 1700 px and wider.
 - **Library is a tab** of the left panel (Scene · Layers · Library), so it never covers the view. **Library** in the tool strip opens and closes it.
 - Tooltips never sit on their own button.
 - **Smoother drags with many projectors:** while you drag one, only its own shadow is redrawn; the others' shadows catch up a moment after you stop.
 - **Opens faster:** the WebGPU renderer and the model importers load only when you use them.
 - The Example sprinkle panel is off. Turn it on in `sprinkles/index.js` (see Sprinkles).
+- **Spread for Line and Circle arrays:** a popup asks From the original or Centre spread. Centre spread balances the copies on the original: an odd count keeps it in the middle, an even count moves it half a step to #2 of 4.
+- **Effectors turn on every axis:** Circle and Symmetry have a Rotation (X, Y, Z) for the ring axis or mirror plane.
+- **Smooth light edge on curved surfaces:** where a sphere, dome or column turns away from a lens, the light now fades out smoothly in every analysis mode instead of a stepped edge.
+- **Sphere surface:** a full ball, seen from outside, in Surface and the Library's Surfaces tab.
+- **Ctrl + right click sets the orbit point:** right drag then turns the view around that spot.
+- **3D and ISO share the angle:** switching between them keeps the same angle and size; only the perspective changes.
+- **Fit all** (by the view cube) fits every visible surface, projector and seat, copies too, without turning the camera.
+- **Measure snaps to projectors**: the lens centre first, then the body corners and the middle of every edge and side.
+- **Mouse wheel over a field** changes only that value and never scrolls the panel; a wheel that starts elsewhere scrolls the panel.
+- **Zoom buttons** under the view cube: − / +, Zoom extents and Frame selection. The mouse wheel zooms again on a Mac (it panned before).
+- **The user guide is a full manual now**: every feature explained step by step, with a picture of each screen it describes, plus two new chapters, **Questions and fixes** and **Glossary**.
 
 ## 18 December 2026
 
+- Selecting a group, effector or imported model selects everything inside it: the members light up in the view and the scene list, and Copy, Cut, Paste and Delete take them all.
+- A **measurement** drawn on a surface remembers it: move, turn or resize the wall or model and the dimension follows (one undo puts both back). Typing a Start or End point frees that end.
+- **Sharpness** with no seat now judges from where you are looking, instead of showing plain grey.
+- **Mouse**: left drag pans, right drag orbits. A right click without dragging still opens the action ring.
 - **Shift pad** in the projector's Lens section: the lens's real shift range for this projector, with a dot you drag. Ranges can be one-sided or have cut corners, as the data sheets draw them. The ET-D3QW200 on a PT-RQ50K now has its published range (vertical −8 % to +50 %, horizontal 0 to +17 %). My projectors and the spec CSV take an optional corner cut (shiftcuth, shiftcutv).
 - Deleting a group now deletes everything inside it. Ungroup (Ctrl/⌘ ⇧ G) keeps the items.
 - Right-click the shift pad, a shift slider or the H / V shift field to centre the shift (0 %).

@@ -1,4 +1,4 @@
-import type { BodyShape, LensShape, LensFit } from '../model/types';
+import type { BodyShape, LensShape, LensFit, Clearance } from '../model/types';
 export interface LensSpec {
   id: string; name: string; throwMin: number; throwMax: number;
   shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; // % of image width / height
@@ -6,9 +6,20 @@ export interface LensSpec {
   fixed?: boolean;
   shape?: LensShape; fit?: LensFit; // the lens's own shape, and how it sits on this body
   builtIn?: boolean; // part of the body (small projectors): one piece, nothing to pair
+  info?: LensInfo; // spec-sheet facts shown in the library
 }
+// What the maker's sheets say about a lens (and how it sits on this body). Text as printed; null when not published.
+export interface LensInfo {
+  kind?: string; focal?: string; fNumber?: string; zoom?: string; focus?: string; weightKg?: number; size?: string;
+  l1?: number; // published lens protrusion on this body (m), to compare with fit.protrusion from the CAD
+  nodal?: [number, number]; // beam start behind the lens front at wide and tele (m), from the maker's throw formula
+  notes?: string[]; unverified?: string[]; source?: string;
+}
+export interface BodyInfo { weightKg?: number; size?: string; note?: string; geometry?: string; geometrySource?: string; unverified?: string[] }
 export interface ProjectorModel {
   id: string; brand: string; model: string; lumens: number; resX: number; resY: number;
   lenses: LensSpec[]; source: string; custom?: boolean;
-  body?: BodyShape; // the real case, from the data sheet drawing
+  body?: BodyShape; // the real case, from the data sheet drawing or the maker's 3D CAD
+  info?: BodyInfo;
+  clearance?: Clearance; // free space around the case, from the spec sheet
 }

@@ -1,0 +1,313 @@
+// Maker's 3D CAD (STEP, tessellated by step2bin.py) -> our own simplified meshes and measured facts.
+// Body frame (as src/model/hardware.ts): origin at the case centre (the spec sheet's W x H x D), x right seen from
+// behind, y up, lens towards -Z. Lens frame: origin on the lens axis at the lens's most forward point; lens along -Z.
+// All lengths in mm here; meshes are packed as int16 in 0.25 mm steps and read in metres by src/library/meshes.ts.
+import fs from 'fs';
+import { MeshoptSimplifier as S } from 'meshoptimizer';
+await S.ready;
+
+// .bin from step2bin.py: a JSON header line, then float32 positions + uint32 indices per group. Turned into the body
+// orientation on the way in: the CAD has the lens towards +Z, so x' = -x, z' = -z. `turn` keeps the CAD's own x, z
+// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50).
+export function read(file, turn = false) {
+  const buf = fs.readFileSync(file), nl = buf.indexOf(10), hdr = JSON.parse(buf.subarray(0, nl).toString());
+  let o = nl + 1; const P = [], I = [], G = []; // G: the file's part (STEP solid) of each triangle
+  for (const [g, [nv, nt]] of hdr.groups.entries()) {
+    for (let t = 0; t < nt; t++) G.push(g);
+    const p = new Float32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nv * 12)); o += nv * 12;
+    const ix = new Uint32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nt * 12)); o += nt * 12;
+    const base = P.length / 3;
+    const f = turn ? 1 : -1;
+    for (let i = 0; i < p.length; i += 3) P.push(f * p[i], p[i + 1], f * p[i + 2]);
+    for (const i of ix) I.push(i + base);
+  }
+  return { P: Float32Array.from(P), I: Uint32Array.from(I), G: Uint32Array.from(G) };
+}
+const vkey = (P, i) => `${Math.round(P[i * 3] * 2)},${Math.round(P[i * 3 + 1] * 2)},${Math.round(P[i * 3 + 2] * 2)}`; // 0.5 mm: files tessellate the same faces a hair apart
+const vertSet = (m) => { const s = new Set(); for (const i of m.I) s.add(vkey(m.P, i)); return s; };
+// triangles of m whose corners are all (or not all) in the vertex set
+function split(m, set, inSet) {
+  const out = [];
+  for (let t = 0; t < m.I.length; t += 3) {
+    const all = set.has(vkey(m.P, m.I[t])) && set.has(vkey(m.P, m.I[t + 1])) && set.has(vkey(m.P, m.I[t + 2]));
+    if (all === inSet) out.push(m.I[t], m.I[t + 1], m.I[t + 2]);
+  }
+  return { P: m.P, I: Uint32Array.from(out) };
+}
+// triangles of m in the vertex set, and whole parts (STEP solids) that mostly are: a few triangles of a panel can come
+// out a hair different in the other file (cutting only by triangle left a hole in the RQ45K top panel)
+function shared(m, set) {
+  const n = new Map(), inSet = new Map(), all = [];
+  for (let t = 0; t < m.I.length; t += 3) {
+    const g = m.G[t / 3]; n.set(g, (n.get(g) ?? 0) + 1);
+    if ((all[t / 3] = [0, 1, 2].every((j) => set.has(vkey(m.P, m.I[t + j]))))) inSet.set(g, (inSet.get(g) ?? 0) + 1);
+  }
+  const out = []; for (let t = 0; t < m.I.length; t += 3) if (all[t / 3] || (inSet.get(m.G[t / 3]) ?? 0) >= n.get(m.G[t / 3]) / 2) out.push(m.I[t], m.I[t + 1], m.I[t + 2]);
+  return { P: m.P, I: Uint32Array.from(out), G: m.G };
+}
+export function bbox({ P, I }) {
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (const v of I) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[v * 3 + k]); mx[k] = Math.max(mx[k], P[v * 3 + k]); }
+  return { mn, mx };
+}
+// area-weighted planes facing +k (s = 1) or -k (s = -1), 1 mm bins
+function planes({ P, I }, k, s) {
+  const h = new Map();
+  for (let t = 0; t < I.length; t += 3) {
+    const a = I[t] * 3, b = I[t + 1] * 3, c = I[t + 2] * 3;
+    const u = [P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], v = [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]];
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const area = Math.hypot(...n) / 2; if (!(area > 0)) continue;
+    if (s * n[k] / (2 * area) < 0.985) continue;
+    const pos = Math.round((P[a + k] + P[b + k] + P[c + k]) / 3);
+    h.set(pos, (h.get(pos) ?? 0) + area);
+  }
+  return h;
+}
+// The pair of opposite flat faces `size` apart (± tol) with the most area: the case faces the spec sheet measures.
+function casePair(m, k, size, tol = 6) {
+  const lo = planes(m, k, -1), hi = planes(m, k, 1);
+  let best = null;
+  for (const [a, A] of lo) for (const [b, B] of hi) {
+    const d = b - a; if (Math.abs(d - size) > tol) continue;
+    const score = Math.min(A, B) - Math.abs(d - size) * 10;
+    if (!best || score > best.score) best = { lo: a, hi: b, score, size: d };
+  }
+  return best;
+}
+// The maker's CAD as designed, ready to draw (no rebuilt surface): points welded, the faces nobody can see left out (hole
+// walls inside a filled vent, the back of a panel, parts deep inside), vent slots that sit between faces closed, then a
+// light simplify (0.2 mm off the CAD at most) and a weld on the 0.25 mm grid pack() stores.
+export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0.2)) {
+  const ids = new Map(), P = [], at0 = new Int32Array(P0.length / 3).fill(-1);
+  const weld = (i) => { if (at0[i] >= 0) return at0[i];
+    const k = `${Math.round(P0[i * 3] * 20)},${Math.round(P0[i * 3 + 1] * 20)},${Math.round(P0[i * 3 + 2] * 20)}`; // 0.05 mm
+    let v = ids.get(k); if (v === undefined) { v = P.length / 3; ids.set(k, v); P.push(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]); }
+    return (at0[i] = v); };
+  const I = []; for (let t = 0; t < I0.length; t += 3) { const a = weld(I0[t]), b = weld(I0[t + 1]), c = weld(I0[t + 2]); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
+  const pt = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  // What can be seen: fill an h mm grid with the faces, flood the air from outside; a face is seen when stepping out
+  // along its normal from it (centre or near a corner) reaches that air before any closed-in air.
+  let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i + k]); mx[k] = Math.max(mx[k], P[i + k]); }
+  mn = mn.map((v) => v - 4 * h);
+  const [nx, ny, nz] = [0, 1, 2].map((k) => Math.ceil((mx[k] + 4 * h - mn[k]) / h) + 1), at = (x, y, z) => x + nx * (y + ny * z);
+  const cell = (p) => at(Math.floor((p[0] - mn[0]) / h), Math.floor((p[1] - mn[1]) / h), Math.floor((p[2] - mn[2]) / h));
+  const g = new Uint8Array(nx * ny * nz); // 1 = a face passes, 2 = outside air
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [pt(I[t]), pt(I[t + 1]), pt(I[t + 2])], d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    const m = Math.max(1, Math.ceil(Math.max(d(a, b), d(a, c), d(b, c)) / (h * 0.4)));
+    for (let i = 0; i <= m; i++) for (let j = 0; i + j <= m; j++) { const u = i / m, v = j / m, w = 1 - u - v; g[cell([0, 1, 2].map((k) => a[k] * w + b[k] * u + c[k] * v))] = 1; }
+  }
+  const q = [0]; g[0] = 2;
+  const steps = [1, -1, nx, -nx, nx * ny, -nx * ny];
+  while (q.length) { const c = q.pop(); for (const o of steps) { const e = c + o; if (e >= 0 && e < g.length && g[e] === 0) { g[e] = 2; q.push(e); } } }
+  const seen = [];
+  for (let t = 0; t < I.length; t += 3) {
+    const [a, b, c] = [pt(I[t]), pt(I[t + 1]), pt(I[t + 2])], u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (!l) continue;
+    const out = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]].some(([wa, wb, wc]) => {
+      const p = [0, 1, 2].map((k) => a[k] * wa + b[k] * wb + c[k] * wc);
+      for (let s = h / 2; s <= 4 * h; s += h / 2) { const x = g[cell(p.map((x, k) => x + (n[k] / l) * s))]; if (x === 2) return true; if (x === 0) return false; }
+      return false;
+    });
+    if (out) seen.push(I[t], I[t + 1], I[t + 2]);
+  }
+  // Vent slots that run between faces (no hole in one face to fill) are left as open loops: close the small flat ones
+  const own = new Map(), key = (a, b) => (a < b ? a * 4294967296 + b : b * 4294967296 + a);
+  for (let t = 0; t < seen.length; t += 3) for (let j = 0; j < 3; j++) { const a = seen[t + j], b = seen[t + (j + 1) % 3], k = key(a, b); own.set(k, own.has(k) ? null : [a, b]); }
+  const ends = new Map(); for (const e of own.values()) if (e) for (const v of e) (ends.get(v) ?? ends.set(v, []).get(v)).push(e);
+  const used = new Set();
+  for (const e0 of own.values()) {
+    if (!e0 || used.has(e0)) continue;
+    const loop = [e0[0]]; used.add(e0); let v = e0[1], ok = true;
+    while (v !== e0[0]) {
+      loop.push(v); const next = (ends.get(v) ?? []).filter((e) => !used.has(e));
+      if (next.length !== 1 || loop.length > 400) { ok = false; break; }
+      used.add(next[0]); v = next[0][0] === v ? next[0][1] : next[0][0];
+    }
+    if (!ok) continue;
+    const pts = loop.map(pt), c = [0, 1, 2].map((k) => pts.reduce((x, p) => x + p[k], 0) / pts.length);
+    if (pts.some((p) => Math.hypot(p[0] - c[0], p[1] - c[1], p[2] - c[2]) > 60)) continue; // a slot, not an outline
+    let n = [0, 0, 0]; pts.forEach((p, i) => { const r = pts[(i + 1) % pts.length]; n[0] += (p[1] - r[1]) * (p[2] + r[2]); n[1] += (p[2] - r[2]) * (p[0] + r[0]); n[2] += (p[0] - r[0]) * (p[1] + r[1]); });
+    const nl = Math.hypot(...n); if (!nl) continue; n = n.map((x) => x / nl);
+    if (pts.some((p) => Math.abs((p[0] - c[0]) * n[0] + (p[1] - c[1]) * n[1] + (p[2] - c[2]) * n[2]) > 1)) continue; // not flat
+    const ci = P.length / 3; P.push(...c);
+    for (let i = 0; i < loop.length; i++) seen.push(loop[(i + 1) % loop.length], loop[i], ci); // runs against the edge's own triangle
+  }
+  const [simple] = S.simplify(Uint32Array.from(seen), Float32Array.from(P), 3, 0, err, ['ErrorAbsolute']);
+  const spot = new Map(), map = new Map(), W = [], J = [];
+  const snap = (i) => { const k = `${Math.round(P[i * 3] * 4)},${Math.round(P[i * 3 + 1] * 4)},${Math.round(P[i * 3 + 2] * 4)}`; if (!spot.has(k)) spot.set(k, i); return spot.get(k); };
+  for (let t = 0; t < simple.length; t += 3) {
+    const [a, b, c] = [snap(simple[t]), snap(simple[t + 1]), snap(simple[t + 2])]; if (a === b || b === c || a === c) continue;
+    for (const i of [a, b, c]) { if (!map.has(i)) { map.set(i, W.length / 3); W.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); } J.push(map.get(i)); }
+  }
+  return capVents({ P: Float32Array.from(W), I: Uint32Array.from(J) });
+}
+
+// Look at the shape from the six sides on a px mm grid. A small patch where the nearest face is seen from behind is
+// a slot into the inside (vent slats that are separate faces): cover it with a flat lid just in front of what shows through it.
+export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
+  const out = [...P], J = [...I];
+  for (const ax of [0, 1, 2]) for (const sgn of [1, -1]) {
+    const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = [1e9, 1e9], hi = [-1e9, -1e9];
+    for (let i = 0; i < P.length; i += 3) { lo[0] = Math.min(lo[0], P[i + u]); lo[1] = Math.min(lo[1], P[i + w]); hi[0] = Math.max(hi[0], P[i + u]); hi[1] = Math.max(hi[1], P[i + w]); }
+    const W = Math.ceil((hi[0] - lo[0]) / px) + 1, H = Math.ceil((hi[1] - lo[1]) / px) + 1, Z = new Float32Array(W * H).fill(-Infinity), B = new Uint8Array(W * H);
+    for (let t = 0; t < I.length; t += 3) {
+      const [a, b, c] = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], X = [a, b, c].map((i) => (P[i + u] - lo[0]) / px), Y = [a, b, c].map((i) => (P[i + w] - lo[1]) / px);
+      const area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(area) < 1e-9) continue;
+      const kind = area * sgn < 0 ? 1 : 2; // 1 = seen from behind
+      for (let y = Math.max(0, Math.ceil(Math.min(...Y))); y <= Math.min(H - 1, Math.floor(Math.max(...Y))); y++)
+        for (let x = Math.max(0, Math.ceil(Math.min(...X))); x <= Math.min(W - 1, Math.floor(Math.max(...X))); x++) {
+          const l0 = ((X[1] - x) * (Y[2] - y) - (X[2] - x) * (Y[1] - y)) / area, l1 = ((X[2] - x) * (Y[0] - y) - (X[0] - x) * (Y[2] - y)) / area, l2 = 1 - l0 - l1;
+          if (l0 < 0 || l1 < 0 || l2 < 0) continue;
+          const z = sgn * (l0 * P[a + ax] + l1 * P[b + ax] + l2 * P[c + ax]);
+          const o = y * W + x, tie = kind === B[o] ? 0 : kind === 2 ? -0.3 : 0.3; // a face on a face seen from behind wins
+          if (z > Z[o] + tie) { Z[o] = z; B[o] = kind; }
+        }
+    }
+    const done = new Uint8Array(W * H);
+    for (let s = 0; s < W * H; s++) {
+      if (B[s] !== 1 || done[s]) continue;
+      const comp = [s], ring = []; done[s] = 1; let open = false;
+      for (let k = 0; k < comp.length; k++) {
+        const p = comp[k], x = p % W, y = (p - x) / W;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) { open = true; continue; }
+          const e = Y * W + X; if (B[e] === 0) open = true; else if (B[e] === 2) ring.push(Z[e]); else if (!done[e]) { done[e] = 1; comp.push(e); }
+        }
+      }
+      if (open || ring.length < 8) continue; // at the outline, not in a panel
+      const xs = comp.map((p) => p % W), ys = comp.map((p) => Math.floor(p / W));
+      if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * px > maxSlot) continue;
+      ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
+      // a ring that is not one flat panel: a socket or a lever window with walls; still closed, at the foot of its walls
+      const back = Math.max(...comp.map((p) => Z[p])); if (back > top) continue;
+      const inC = new Set(comp), lid = sgn * Math.min(top, Math.max(d - 0.3, back + 0.3)); // in front of what shows through
+      for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
+        if (!inC.has(p)) continue; const x0 = p % W, y0 = (p - x0) / W; let x1 = x0, y1 = y0;
+        while (inC.has(y0 * W + x1 + 1)) x1++;
+        const row = (y) => { for (let x = x0; x <= x1; x++) if (!inC.has(y * W + x)) return false; return true; };
+        while (row(y1 + 1)) y1++;
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) inC.delete(y * W + x);
+        const v = out.length / 3, cs = [[x0 - 0.5, y0 - 0.5], [x1 + 0.5, y0 - 0.5], [x1 + 0.5, y1 + 0.5], [x0 - 0.5, y1 + 0.5]];
+        for (const [cx, cy] of cs) { const q = []; q[ax] = lid; q[u] = lo[0] + cx * px; q[w] = lo[1] + cy * px; out.push(...q); }
+        J.push(...(sgn > 0 ? [v, v + 1, v + 2, v, v + 2, v + 3] : [v, v + 2, v + 1, v, v + 3, v + 2]));
+      }
+    }
+  }
+  return { P: Float32Array.from(out), I: Uint32Array.from(J) };
+}
+
+export function pack(m) {
+  const q = Int16Array.from(m.P, (v) => Math.round(v * 4));
+  const idx = m.P.length / 3 > 65535 ? Uint32Array.from(m.I) : Uint16Array.from(m.I);
+  return { q: 0.00025, p: Buffer.from(q.buffer).toString('base64'), i: Buffer.from(idx.buffer).toString('base64'), ...(idx instanceof Uint32Array && { i32: true }) };
+}
+const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= d[k]; return { P, I: m.I }; };
+
+// Body from: a body-only file; or two body+lens files (what they share is the body); or one body+lens file and the
+// case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
+export function body(src, [W, H, D], opt = {}) {
+  let m, verts;
+  if (src.file) { m = read(src.file, opt.turn); verts = vertSet(m); }
+  else if (src.pair) { const a = read(src.pair[0]), b = read(src.pair[1]); verts = vertSet(b); m = split(a, verts, true); verts = vertSet(m); }
+  else throw new Error('body source');
+  const b = bbox(m), px = casePair(m, 0, W), py = casePair(m, 1, H), pz = casePair(m, 2, D);
+  const mid = (p, k) => (p ? (p.lo + p.hi) / 2 : (b.mn[k] + b.mx[k]) / 2);
+  let c = [mid(px, 0), mid(py, 1), mid(pz, 2)];
+  if (opt.bottom != null) c[1] = b.mn[1] + opt.bottom + H / 2; // sizes that include the feet: case bottom = feet up
+  // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case front: that is the
+  // lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
+  const cutAhead = (m) => {
+    const f = c[2] - D / 2, [ax, ay, r] = opt.cutAhead, near = new Map(), lens = new Set();
+    for (let t = 0; t < m.I.length; t++) {
+      const i = m.I[t] * 3, g = m.G[Math.floor(t / 3)], inside = Math.hypot(m.P[i] - c[0] - ax, m.P[i + 1] - c[1] - ay) < r;
+      near.set(g, (near.get(g) ?? true) && inside);
+      if (inside && m.P[i + 2] < f - 1) lens.add(g);
+    }
+    const out = [], away = [];
+    for (let t = 0; t < m.I.length; t += 3) (lens.has(m.G[t / 3]) && near.get(m.G[t / 3]) ? away : out).push(m.I[t], m.I[t + 1], m.I[t + 2]);
+    return { keep: { P: m.P, I: Uint32Array.from(out), G: m.G }, cut: { P: m.P, I: Uint32Array.from(away) } };
+  };
+  let keep = m, cut = null;
+  if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
+  // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
+  if (src.cad) {
+    const a = read(src.cad[0], opt.turn); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
+    if (opt.cutAhead) keep = cutAhead(keep).keep;
+  }
+  const s = moved(direct(keep), c), bb = bbox(s);
+  return { c, verts, full: m, cut, found: [px?.size ?? null, py?.size ?? null, pz?.size ?? null],
+    bbox: [bb.mn.map(Math.round), bb.mx.map(Math.round)], feet: Math.max(0, Math.round(-H / 2 - bb.mn[1])), mesh: pack(s), tris: s.I.length / 3 };
+}
+
+// The lens in a body+lens file (or, with `from: body.full`, the lens part of a single file). Measures the tip, the
+// front element ring and which way a bent head points; `axis` (x, y in the body frame) is the body's lens mount.
+export function lens(file, bodyInfo, D, opt = {}) {
+  const raw = opt.from ?? read(file);
+  const own = opt.from ? raw : split(raw, bodyInfo.verts, false);
+  const s = moved(own, bodyInfo.c), front = -D / 2;
+  const out = []; // what lies ahead of the case front (2 mm margin); the rest is inside the body
+  for (let t = 0; t < s.I.length; t += 3) {
+    const zs = [0, 1, 2].map((j) => s.P[s.I[t + j] * 3 + 2]);
+    const xy = [0, 1, 2].map((j) => Math.hypot(s.P[s.I[t + j] * 3] - (opt.axis?.[0] ?? 0), s.P[s.I[t + j] * 3 + 1] - (opt.axis?.[1] ?? 0)));
+    if ((opt.all || Math.min(...zs) < front + 2) && (!opt.radius || Math.max(...xy) < opt.radius)) out.push(s.I[t], s.I[t + 1], s.I[t + 2]);
+  }
+  // a lens set back in the bay (negative L1, e.g. ET-ELW21): nothing ahead of the case, take its parts round the axis
+  if (!out.length && !opt.all) return lens(file, bodyInfo, D, { ...opt, from: own, all: true, radius: opt.radius ?? 150 });
+  const vis = keepLens({ P: s.P, I: Uint32Array.from(out) }, opt.axis ?? null, front);
+  let tip = 1e9; for (const v of vis.I) tip = Math.min(tip, s.P[v * 3 + 2]);
+  const fr = [1e9, 1e9, -1e9, -1e9];
+  for (const v of vis.I) { const i = v * 3; if (s.P[i + 2] < tip + 4) { fr[0] = Math.min(fr[0], s.P[i]); fr[1] = Math.min(fr[1], s.P[i + 1]); fr[2] = Math.max(fr[2], s.P[i]); fr[3] = Math.max(fr[3], s.P[i + 1]); } }
+  const ring = { c: [(fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2], d: Math.max(fr[2] - fr[0], fr[3] - fr[1]) };
+  const axis = opt.axis ?? ring.c, origin = [axis[0], axis[1], tip];
+  const m = moved(direct(vis), origin), bb = bbox(m);
+  return { protrusion: Math.round(front - tip), ring: { c: ring.c.map(Math.round), d: Math.round(ring.d) },
+    extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m), tris: m.I.length / 3, local: m };
+}
+
+// Keep the lens: split what lies ahead of the case into touching groups (4 mm), and keep the groups that reach 20 mm
+// past the case front, come within 150 mm of the lens axis and are not specks. Drops case parts that differ between
+// files (front grilles, a removed handle) and stray bits.
+function keepLens(m, axis, front) {
+  const g = 4, cell = (i) => `${Math.floor(m.P[i * 3] / g)},${Math.floor(m.P[i * 3 + 1] / g)},${Math.floor(m.P[i * 3 + 2] / g)}`;
+  const tris = new Map();
+  for (let t = 0; t < m.I.length; t += 3) for (let j = 0; j < 3; j++) { const k = cell(m.I[t + j]); (tris.get(k) ?? tris.set(k, []).get(k)).push(t); }
+  const group = new Map(), groups = [];
+  for (let t0 = 0; t0 < m.I.length; t0 += 3) {
+    if (group.has(t0)) continue;
+    const list = [t0], seen = new Set(); group.set(t0, groups.length);
+    for (let q = 0; q < list.length; q++) {
+      const t = list[q];
+      for (let j = 0; j < 3; j++) {
+        const [x, y, z] = cell(m.I[t + j]).split(',').map(Number);
+        for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) for (let c = -1; c <= 1; c++) {
+          const k = `${x + a},${y + b},${z + c}`; if (seen.has(k)) continue; seen.add(k);
+          for (const u of tris.get(k) ?? []) if (!group.has(u)) { group.set(u, groups.length); list.push(u); }
+        }
+      }
+    }
+    groups.push(list);
+  }
+  const ax = axis ?? [0, 0], out = [];
+  for (const list of groups) {
+    let minZ = 1e9, minD = 1e9;
+    for (const t of list) for (let j = 0; j < 3; j++) { const i = m.I[t + j] * 3; minZ = Math.min(minZ, m.P[i + 2]); minD = Math.min(minD, Math.hypot(m.P[i] - ax[0], m.P[i + 1] - ax[1])); }
+    if (list.length >= 30 && minZ < front - 20 && (!axis || minD < 150)) for (const t of list) out.push(m.I[t], m.I[t + 1], m.I[t + 2]);
+  }
+  return out.length ? { P: m.P, I: Uint32Array.from(out) } : m;
+}
+
+// The face of a bent lens head that the beam leaves through: the vertices furthest along `dir` (unit, lens frame),
+// their centre. Returns [x, y, z] in the lens frame (mm).
+export function exitFace(local, dir, depth = 4) {
+  let best = -1e9; for (const v of local.I) best = Math.max(best, local.P[v * 3] * dir[0] + local.P[v * 3 + 1] * dir[1] + local.P[v * 3 + 2] * dir[2]);
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+  for (const v of local.I) {
+    const p = [local.P[v * 3], local.P[v * 3 + 1], local.P[v * 3 + 2]];
+    if (p[0] * dir[0] + p[1] * dir[1] + p[2] * dir[2] > best - depth) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[k]); mx[k] = Math.max(mx[k], p[k]); }
+  }
+  return mn.map((v, k) => Math.round((v + mx[k]) / 2));
+}
+

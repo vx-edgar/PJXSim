@@ -1,13 +1,17 @@
 import { MediaBar } from './MediaBar';
 import { AimPop } from './AimPop';
+import { PatternPanel } from './PatternPanel';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
 import { SymmetryPicker } from './SymmetryPicker';
+import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
+import { CameraFrame, Panes } from './Panes';
+import { DuplicateAsk } from './DuplicateAsk';
 import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
@@ -15,7 +19,8 @@ import { InfoPanel } from './InfoPanel';
 import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
-import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox } from './Overlays';
+import { ClearancePanel, startClearance } from './Clearance';
+import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
@@ -51,7 +56,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
   const slot = useRef<HTMLDivElement>(null), appEl = useRef<HTMLDivElement>(null);
   const widths = paneWidths.value;
   const [dropping, setDropping] = useState(false);
-  useEffect(() => { slot.current!.appendChild(viewportHost); }, []);
+  useEffect(() => { slot.current!.appendChild(viewportHost); startClearance(); }, []);
 
   // F1 opens the user guide from anywhere.
   useEffect(() => {
@@ -86,7 +91,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><ViewCube /><Legend /><MediaBar /><ImportCheck /></div><AimPop />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">
@@ -100,15 +105,17 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <TypeBox />
       <ContextMenu />
       <ActionRing />
+      <DuplicateAsk />
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
       {o === 'defaults' && <DefaultsPage />}
       {o === 'report' && <ReportDialog />}
       {o === 'symmetry' && <SymmetryPicker />}
+      {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {o === 'guide' && <Guide />}
-      {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx.json project</span></p></div>}
+      {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx project</span></p></div>}
       <Toasts />
     </div>
   );

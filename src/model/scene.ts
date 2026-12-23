@@ -2,17 +2,22 @@
 // Pure data in, data out: rendering, stats and the report all read resolveScene(), so they always agree.
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimCentreAt } from './frustum';
-import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
+import { isStructure } from './structures';
+import { cutDoors } from './room';
+import { mirrorStack } from './stack';
+import type { CalCamera, Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
-export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance | Measurement;
-export type Element = Surface | Projector | Seat;
+export type Posed = Surface | Projector | Seat | CalCamera | SceneNode | Effector | Instance | Measurement;
+export type Element = Surface | Projector | Seat | CalCamera;
 export const isProjector = (x: object): x is Projector => 'pan' in x;
+export const isCamera = (x: object): x is CalCamera => 'fovH' in x;
 export const isSurface = (x: object): x is Surface => 'params' in x;
 export const isNode = (x: object): x is SceneNode => 'type' in x && !('params' in x);
 export const isInstance = (x: object): x is Instance => 'componentId' in x;
 export const isEffector = (x: object): x is Effector => 'effect' in x;
 export const isMeasurement = (x: object): x is Measurement => 'a' in x && 'b' in x;
-const mid = (m: Measurement) => new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
+// Where its handles sit: the middle, or for a tape guide the end that marks the place.
+const mid = (m: Measurement) => m.guide ? new Vector3(...m.b) : new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
 
 // ---- poses as matrices ----
 export function matrixOf(x: Posed): Matrix4 {
@@ -20,24 +25,26 @@ export function matrixOf(x: Posed): Matrix4 {
   const e = isProjector(x) ? new Euler(x.tilt, x.pan, x.roll, 'YXZ') : 'rotation' in x && x.rotation ? new Euler(...x.rotation, 'XYZ') : new Euler();
   return new Matrix4().compose(new Vector3(...x.position), new Quaternion().setFromEuler(e), new Vector3(1, 1, 1));
 }
-// Writes a rigid pose back. Seats and effectors only take the position.
+// Writes a rigid pose back. Seats only take the position.
 export function setPose(x: Posed, m: Matrix4) {
   if (isMeasurement(x)) { // both ends follow the move
     const d = m.clone().multiply(matrixOf(x).invert());
     x.a = new Vector3(...x.a).applyMatrix4(d).toArray() as Vec3; x.b = new Vector3(...x.b).applyMatrix4(d).toArray() as Vec3;
+    if (x.dir) x.dir = new Vector3(...x.dir).transformDirection(d).toArray() as Vec3;
     return;
   }
   const p = new Vector3(), q = new Quaternion(), s = new Vector3();
   m.decompose(p, q, s);
   x.position = p.toArray() as Vec3;
   if (isProjector(x)) { const e = new Euler().setFromQuaternion(q, 'YXZ'); x.tilt = e.x; x.pan = e.y; x.roll = e.z; }
-  else if ('rotation' in x || (isEffector(x) && x.effect === 'line')) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
+  else if ('rotation' in x || isEffector(x)) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
 }
 
 // ---- hierarchy ----
-const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.measurements];
+const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.cameras, p.measurements];
 // Folders: anchors, groups and effectors can hold other items.
-export const folderOf = (p: Project, id?: string) => (id ? p.nodes.find((n) => n.id === id) ?? p.effectors.find((e) => e.id === id) : undefined);
+// Folders: anchors, groups, effectors, and truss / scaffold structures (projectors and other structures hang from them).
+export const folderOf = (p: Project, id?: string) => (id ? p.nodes.find((n) => n.id === id) ?? p.effectors.find((e) => e.id === id) ?? p.surfaces.find((s) => s.id === id && isStructure(s.kind)) : undefined);
 export const children = (p: Project, id: string): Posed[] => posedLists(p).flatMap((l) => l.filter((x) => x.parentId === id));
 // A folder's (or the top level's) items in list order: an explicit order first, then by kind as they were added.
 export function sortedChildren(p: Project, parentId: string | undefined): Posed[] {
@@ -54,56 +61,133 @@ export function descendants(p: Project, id: string): Posed[] {
   }
   return out;
 }
+// The ids plus everything inside them (group, effector, anchor contents): what a selection covers.
+export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, ...ids.flatMap((id) => descendants(p, id).map((d) => d.id))])];
+// Surfaces that content (image, video, pattern) goes on: the selected ones, or every part of the imported models in a selected group.
+export const contentTargets = (p: Project, ids: string[]) => {
+  const inside = new Set(p.nodes.filter((n) => ids.includes(n.id)).flatMap((n) => descendants(p, n.id).map((d) => d.id)));
+  return p.surfaces.filter((s) => !isStructure(s.kind) && s.kind !== 'person' && (ids.includes(s.id) || (s.kind === 'model' && inside.has(s.id))));
+};
 export const ancestors = (p: Project, x: { parentId?: string }) => {
-  const out: (SceneNode | Effector)[] = [];
+  const out: (SceneNode | Effector | Surface)[] = [];
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }
   return out;
 };
 // What a click on this element should select: its outermost group, else itself.
-export const pickTarget = (p: Project, id: string) => ancestors(p, findPosed(p, id) ?? {}).filter((n) => isNode(n) && n.type === 'group').at(-1)?.id ?? id;
+// A component picks as one, like a group. Inside the component being edited (`open`), clicks pick its parts instead.
+export const pickTarget = (p: Project, id: string, open?: string | null) => {
+  const up = ancestors(p, findPosed(p, id) ?? {}), cut = open ? up.findIndex((n) => n.id === open) : -1;
+  return (cut >= 0 ? up.slice(0, cut) : up).filter((n) => isNode(n) && (n.type === 'group' || n.component)).at(-1)?.id ?? id;
+};
+// Is this item inside the component node `compId` (or the node itself)?
+export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);
+
+// What a measurement is tied to: the surface at its first tied end, or else a projector (for an array's or component's copy, the item that makes the copies).
+const measuredItem = (p: Project, m: Measurement) => {
+  const on = [m.aAt, m.bAt].map((t) => t && findPosed(p, effectorOfCopy(t.id) ?? t.id)).filter((x) => !!x);
+  return on.find((x) => !isProjector(x)) ?? on[0];
+};
+// How far a measurement's line stands off the points it measures, in the world. Turns with the surface.
+export function measureOffset(p: Project, m: Measurement): Vec3 {
+  const ref = m.offset && measuredItem(p, m), o = new Vector3(...(m.offset ?? [0, 0, 0]));
+  return (ref ? o.applyMatrix4(new Matrix4().extractRotation(matrixOf(ref))) : o).toArray() as Vec3;
+}
+function setMeasureOffset(p: Project, m: Measurement, world: Vector3) {
+  const ref = measuredItem(p, m);
+  m.offset = (ref ? world.applyMatrix4(new Matrix4().extractRotation(matrixOf(ref)).invert()) : world).toArray() as Vec3;
+}
+// Lets one end go of its surface. The line stays put, even when the other end is on a surface turned another way.
+export function untieEnd(p: Project, m: Measurement, end: 'aAt' | 'bAt') {
+  const off = measureOffset(p, m);
+  delete m[end];
+  if (m.offset) setMeasureOffset(p, m, new Vector3(...off));
+}
+// Runs a move of these items; tied measurements among them keep the distance they moved away from their surface.
+function withOffsets(p: Project, items: Iterable<Posed>, move: () => void) {
+  const was = [...items].filter(isMeasurement).map((m) => ({ m, ref: measuredItem(p, m), at: mid(m) })).filter((x) => x.ref).map((x) => ({ ...x, pose: matrixOf(x.ref!) }));
+  move();
+  for (const { m, ref, at, pose } of was) {
+    const off = mid(m).sub(at.applyMatrix4(matrixOf(ref!).multiply(pose.invert()))); // beyond what the surface itself moved
+    if (off.lengthSq() > 1e-18) setMeasureOffset(p, m, off.add(new Vector3(...measureOffset(p, m))));
+  }
+}
 
 // Moves / turns a node (or effector) to a new pose and carries everything hanging from it. Mutates the draft.
 export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3) {
   const n = findPosed(p, id);
   if (!n) return;
-  const before = matrixOf(n);
-  if (isMeasurement(n)) return setPose(n, new Matrix4().setPosition(...position)); // a measurement holds nothing
-  n.position = position;
-  if (rotation && ('rotation' in n || (isEffector(n) && n.effect === 'line'))) n.rotation = rotation;
-  const delta = matrixOf(n).multiply(before.invert());
-  const carried = new Set(descendants(p, id));
-  if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
-  for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
+  if (isMeasurement(n)) return withOffsets(p, [n], () => setPose(n, new Matrix4().setPosition(...position))); // a measurement holds nothing
+  const before = matrixOf(n), carried = new Set(descendants(p, id));
+  if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
+  withOffsets(p, carried, () => {
+    n.position = position;
+    if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
+    const delta = matrixOf(n).multiply(before.invert());
+    for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
+  });
 }
 
 // ---- effectors ----
 // Copy i (1-based) of an effector, as a matrix applied to the source's world pose.
 export function effectorTransforms(e: Effector): { m: Matrix4; mirror: boolean }[] {
-  const c = new Vector3(...e.position), out: { m: Matrix4; mirror: boolean }[] = [];
+  const out: { m: Matrix4; mirror: boolean }[] = [];
   if (e.effect === 'mirror') return [{ m: new Matrix4(), mirror: true }];
   const n = Math.max(1, Math.round(e.count));
-  const full = Math.abs(Math.abs(e.angleDeg) - 360) < 1e-6;
-  const step = new Vector3(...e.step).applyEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')); // line step, in the array's own axes
+  const full = isFull(e);
+  const turn = new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')); // the effector's own axes
+  const step = new Vector3(...e.step).applyMatrix4(turn); // line step, in the array's own axes
   const stepAngle = (e.angleDeg * Math.PI / 180) / (full ? n : Math.max(1, n - 1));
-  for (let i = 1; i < n; i++) {
-    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(step.clone().multiplyScalar(i)), mirror: false });
-    else out.push({ m: new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(new Matrix4().makeRotationY(stepAngle * i)).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z)), mirror: false });
+  const slot = sourceSlot(e);
+  for (let j = 0; j < n; j++) {
+    if (j === slot) continue;
+    if (e.effect === 'line') out.push({ m: new Matrix4().makeTranslation(step.clone().multiplyScalar(j - slot)), mirror: false });
+    else out.push({ m: ringTurn(e, stepAngle * (j - slot)), mirror: false });
   }
   return out;
 }
 
-// Mirror image of a pose across the plane through c with normal X or Z: reflect the position, conjugate the rotation
-// (S·R·L stays a proper rotation) and give surfaces the local flip L, so S·R = (S·R·L)·L is a true mirror image.
-// Projectors and seats are only placed and aimed mirrored: a projector's image is never flipped.
-function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z'): T {
-  const S = new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1);
+// A turn by a round a circle effector's centre, about its own up axis.
+function ringTurn(e: Effector, a: number) {
+  const c = new Vector3(...e.position), turn = new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'));
+  return new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(turn).multiply(new Matrix4().makeRotationY(a)).multiply(turn.clone().invert()).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z));
+}
+// Centre spread (Edgar): the row / arc balances on its middle line and the source is slot #(slot+1) of count, the copies fill
+// the rest. Odd: the source is the middle one. Even: one before the middle (#2 of 4). A full circle has no middle: slot 0.
+const isFull = (e: Effector) => Math.abs(Math.abs(e.angleDeg) - 360) < 1e-6;
+const centred = (e: Effector) => e.effect !== 'mirror' && e.spread === 'centre' && !(e.effect === 'circle' && isFull(e));
+const sourceSlot = (e: Effector) => (centred(e) ? Math.floor((Math.max(1, Math.round(e.count)) - 1) / 2) : 0);
+// Where the source sits from the middle line: half a step back on an even centre spread, else on it.
+function sourceOffset(e: Effector) {
+  const n = Math.max(1, Math.round(e.count)), k = centred(e) ? sourceSlot(e) - (n - 1) / 2 : 0; // 0 or -0.5 steps
+  if (e.effect === 'circle') return ringTurn(e, k * (e.angleDeg * Math.PI / 180) / Math.max(1, n - 1));
+  if (e.effect === 'line') return new Matrix4().makeTranslation(new Vector3(...e.step).applyEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ')).multiplyScalar(k));
+  return new Matrix4();
+}
+// Edits an effector's count / angle / step / effect / spread and moves its sources to their new slot, so a centre spread stays on its middle line.
+export function editSpread(p: Project, id: string, fn: (e: Effector) => void) {
+  const e = p.effectors.find((x) => x.id === id);
+  if (!e) return;
+  const before = sourceOffset(e);
+  fn(e);
+  const m = sourceOffset(e).multiply(before.invert());
+  if (m.equals(new Matrix4())) return;
+  const carried = new Set<Posed>(descendants(p, id));
+  for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
+  withOffsets(p, carried, () => { for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x))); });
+}
+
+// Mirror image of a pose across the plane through c with normal X, Y or Z of the effector's own axes (turn): reflect the
+// position, conjugate the rotation (S·R·L stays a proper rotation) and give surfaces the local flip L, so S·R = (S·R·L)·L
+// is a true mirror image. Projectors and seats are only placed and aimed mirrored: a projector's image is never flipped.
+function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', turn: Matrix4): T {
+  const S = turn.clone().multiply(new Matrix4().makeScale(axis === 'x' ? -1 : 1, axis === 'y' ? -1 : 1, axis === 'z' ? -1 : 1)).multiply(turn.clone().invert());
   const R = new Matrix4().extractRotation(matrixOf(x));
   const rot = S.clone().multiply(R).multiply(new Matrix4().makeScale(axis === 'y' ? 1 : -1, axis === 'y' ? -1 : 1, 1)); // world mirror, then a local flip (X, or Y for an up / down mirror)
   const pos = new Vector3(...x.position).sub(c).applyMatrix4(S).add(c);
   const y = structuredClone(x);
   setPose(y, new Matrix4().compose(pos, new Quaternion().setFromRotationMatrix(rot), new Vector3(1, 1, 1)));
-  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; }
+  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; mirrorStack(y, axis === 'y' ? 1 : 0); }
   else if (isSurface(y)) { const f = y.flip ?? [1, 1, 1]; y.flip = axis === 'y' ? [f[0], -f[1], f[2]] : [-f[0], f[1], f[2]]; }
   return y;
 }
@@ -120,11 +204,11 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
   const inside = new Set([e.id, ...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
   const inner = p.effectors.filter((x) => x.id !== e.id && x.visible && inside.has(x.id)).flatMap((x) => effectorCopies(p, x, busy));
   busy.delete(e.id);
-  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
+  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
   const out: Element[] = [];
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
-      const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis) : structuredClone(s);
+      const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis, new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'))) : structuredClone(s);
       if (!mirror) setPose(y, m.clone().multiply(matrixOf(s)));
       y.id = copyId(e.id, k + 1, s.id);
       y.name = `${s.name} · ${e.name} ${k + 1}`;
@@ -145,7 +229,7 @@ export const isLocked = (p: Project, id: string): boolean => {
 };
 
 // ---- the resolved scene ----
-export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; }
+export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; cameras: CalCamera[]; }
 const cache = new WeakMap<Project, ResolvedScene>();
 export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
@@ -154,28 +238,66 @@ export function resolveScene(p: Project): ResolvedScene {
   const onLayer = (x: { layerId?: string }) => !x.layerId || x.layerId === p.activeLayerId;
   const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
   const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i) && onLayer(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
-  const surfaces = [...p.surfaces, ...copies.filter(isSurface)].map((s) => {
+  const surfaces = cutDoors([...p.surfaces, ...copies.filter(isSurface)].map((s) => {
     const visible = s.visible && onLayer(s) && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
-  });
+  }));
   const projectors = [...p.projectors, ...copies.filter(isProjector)].filter((x) => x.visible !== false && onLayer(x) && nodeOn(x));
+  const cameras = [...p.cameras, ...copies.filter(isCamera)].filter((x) => x.visible !== false && nodeOn(x));
   const seats = [...p.seats, ...copies.filter((x): x is Seat => 'eyeHeight' in x)].filter((x) => x.visible !== false && nodeOn(x));
-  const r = { surfaces, projectors, seats };
+  const r = { surfaces, projectors, seats, cameras };
   cache.set(p, r);
   return r;
 }
 
 // ---- components and instances ----
-// The component's members (its effector copies too), each moved from the component's pose to the instance's.
+// Every copy of a component is equal, like SketchUp. The component node is simply the copy that holds the real members;
+// each instance is another copy. Every copy has its own pose and scale (a negative scale axis is a flip).
+export const copyScale = (x: SceneNode | Instance): Vec3 => x.scale ?? [1, 1, 1];
+export const copyMatrix = (x: SceneNode | Instance) => matrixOf(x).multiply(new Matrix4().makeScale(...copyScale(x)));
+export const componentOf = (p: Project, id: string): SceneNode | undefined => {
+  const i = p.instances.find((x) => x.id === id);
+  return p.nodes.find((n) => n.component && n.id === (i ? i.componentId : id));
+};
+// All copies of a component: the node that holds it, then its instances.
+export const copiesOf = (p: Project, compId: string): (SceneNode | Instance)[] =>
+  [...p.nodes.filter((n) => n.id === compId && n.component), ...p.instances.filter((i) => i.componentId === compId)];
+
+// Places a member by a matrix that may scale or mirror it (a copy's delta). Surfaces take the scale on their own axes and a
+// mirror as a local X flip; projectors and seats only move and turn (a projector is aimed mirrored, its image is never flipped).
+// shortcut: a non-uniform scale on a member turned against the copy's axes would skew it; the skew is dropped. Fine for the usual case.
+export function placeScaled(y: Element, m: Matrix4) {
+  const pos = new Vector3(), q = new Quaternion(), s = new Vector3();
+  m.decompose(pos, q, s); // a mirror comes out as a negative X scale
+  setPose(y, new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
+  const mirror = s.x < 0, k = [Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
+  if (isSurface(y)) {
+    if (k.some((v) => Math.abs(v - 1) > 1e-9)) { const c = y.scale ?? [1, 1, 1]; y.scale = [c[0] * k[0], c[1] * k[1], c[2] * k[2]]; }
+    if (mirror) { const f = y.flip ?? [1, 1, 1]; y.flip = [-f[0], f[1], f[2]]; if (y.flip.every((v) => v === 1)) delete y.flip; }
+  } else if (isProjector(y) && mirror) {
+    y.shiftH = -y.shiftH; mirrorStack(y, 0);
+    if (y.body) y.body = [-y.body[0], y.body[1], y.body[2]];
+  }
+}
+// Carries everything inside a node by a matrix that may scale. Mutates the draft.
+function carryScaled(p: Project, id: string, delta: Matrix4) {
+  for (const d of descendants(p, id)) {
+    const m = delta.clone().multiply(matrixOf(d));
+    if (isSurface(d) || isProjector(d) || 'eyeHeight' in d) placeScaled(d as Element, m);
+    else setPose(d, m); // shortcut: nested effectors and instances move and turn but keep their own step / scale
+  }
+}
+
+// The component's members (its effector copies too), each carried from the component's copy to this instance.
 export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] = []): Element[] {
   const comp = p.nodes.find((n) => n.id === inst.componentId && n.component);
   if (!comp) return [];
-  const delta = matrixOf(inst).multiply(matrixOf(comp).invert());
+  const delta = copyMatrix(inst).multiply(copyMatrix(comp).invert());
   const inside = (x: Element) => ancestors(p, x).includes(comp);
-  return [...p.surfaces, ...p.projectors, ...p.seats, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
+  return [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
     .map((x) => {
       const y = structuredClone(x);
-      setPose(y, delta.clone().multiply(matrixOf(x)));
+      placeScaled(y, delta.clone().multiply(matrixOf(x)));
       y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
       delete y.parentId;
       return y;
@@ -191,20 +313,95 @@ export function detachInstance(p: Project, id: string, newId: (prefix: string) =
   const effCopies = p.effectors.flatMap((e) => effectorCopies(p, e));
   for (const c of instanceCopies(p, inst, effCopies)) {
     const y = { ...c, id: newId('inst'), parentId: group.id };
-    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else p.seats.push(y as Seat);
+    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
   }
   p.instances = p.instances.filter((x) => x !== inst);
   return group.id;
 }
 
-// Make an instance the master: the component (with its members) moves to where the instance stood and the
-// instance takes the master's old place. Every other instance stays where it is.
+// Swap which copy holds the real members: the component node (with its members) moves, turns and scales to where the
+// instance stood, and the instance takes the node's old place. Nothing visible changes; editing "inside" a copy uses this.
 export function makeMaster(p: Project, instId: string) {
   const inst = p.instances.find((x) => x.id === instId), comp = inst && p.nodes.find((n) => n.id === inst.componentId);
   if (!inst || !comp) return;
-  const old = { position: [...comp.position] as Vec3, rotation: [...comp.rotation] as Vec3 };
-  moveNode(p, comp.id, inst.position, inst.rotation);
-  inst.position = old.position; inst.rotation = old.rotation;
+  carryScaled(p, comp.id, copyMatrix(inst).multiply(copyMatrix(comp).invert()));
+  comp.componentName ??= comp.name; // the component keeps its name; each copy keeps its own name, place and settings
+  const A = comp as unknown as Record<string, unknown>, B = inst as unknown as Record<string, unknown>;
+  for (const k of ['position', 'rotation', 'scale', 'name', 'pivot', 'parentId', 'visible', 'locked', 'viewLayerId', 'order']) {
+    const a = A[k], b = B[k];
+    if (b === undefined) delete A[k]; else A[k] = b;
+    if (a === undefined) delete B[k]; else B[k] = a;
+  }
+}
+// The component's own name (its copies have names of their own).
+export const componentName = (c: SceneNode) => c.componentName ?? c.name;
+
+// Scale (or flip, with a negative axis) one copy about its origin; the other copies keep theirs. Mutates the draft.
+export function setCopyScale(p: Project, id: string, scale: Vec3) {
+  const i = p.instances.find((x) => x.id === id);
+  if (i) { if (scale.every((v) => v === 1)) delete i.scale; else i.scale = [...scale]; return; }
+  const c = p.nodes.find((n) => n.id === id && n.component);
+  if (!c) return;
+  const before = copyMatrix(c);
+  if (scale.every((v) => v === 1)) delete c.scale; else c.scale = [...scale];
+  carryScaled(p, c.id, copyMatrix(c).multiply(before.invert())); // this copy holds the real parts: they scale with it
+}
+
+// Any copy, the component node included, as an instance that stands where it was (the node hands its role to another copy).
+// Returns that instance's id, or null when the copy is the only one (it has no instance to become).
+function asInstance(p: Project, id: string): string | null {
+  if (p.instances.some((x) => x.id === id)) return id;
+  const other = p.instances.find((x) => x.componentId === id);
+  if (!other) return null;
+  makeMaster(p, other.id); // now `other` stands where the node was
+  return other.id;
+}
+
+// Make Unique: this copy becomes a separate component of its own (it keeps its look; later edits no longer reach the others).
+export function makeUnique(p: Project, id: string, newId: (prefix: string) => string): string | null {
+  const ins = asInstance(p, id);
+  if (!ins) return id; // the only copy is already unique
+  const src = componentOf(p, ins)!, base = componentName(src).replace(/ #\d+$/, '');
+  let k = 1;
+  while (p.nodes.some((x) => x.component && componentName(x) === `${base} #${k}`)) k++;
+  const g = detachInstance(p, ins, newId);
+  const n = g && p.nodes.find((x) => x.id === g);
+  if (n) { n.component = true; n.componentName = `${base} #${k}`; } // like SketchUp: "Booth #1"
+  return g;
+}
+
+// Explode: this copy turns into loose items where it stood (they join the copy's own folder). Returns their ids.
+export function explodeCopy(p: Project, id: string, newId: (prefix: string) => string): string[] {
+  const ins = asInstance(p, id);
+  const g = ins ? detachInstance(p, ins, newId) : p.nodes.find((n) => n.id === id && n.component)?.id;
+  const n = g && p.nodes.find((x) => x.id === g);
+  if (!n) return [];
+  const kids = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements].filter((x) => x.parentId === n.id);
+  for (const k of kids) k.parentId = n.parentId;
+  p.nodes = p.nodes.filter((x) => x !== n);
+  return kids.map((k) => k.id);
+}
+
+// ---- items nested in an anchor: the anchor is their origin ----
+// The Measurements and Guides folders are anchors too, but only hold lines.
+const isOrigin = (p: Project, n: object): n is SceneNode => isNode(n) && n.type === 'anchor' && !(['Measurements', 'Guides'].includes(n.name) && children(p, n.id).every(isMeasurement));
+export const originAnchor = (p: Project, x: { parentId?: string }) => ancestors(p, x).find((n): n is SceneNode => isOrigin(p, n));
+// Where an anchor stands (at its anchor point) and how it is turned.
+const anchorFrame = (n: SceneNode) => new Matrix4().extractRotation(matrixOf(n)).setPosition(...pivotWorld(n));
+export const fromAnchor = (n: SceneNode, world: Vec3) => new Vector3(...world).applyMatrix4(anchorFrame(n).invert()).toArray() as Vec3;
+export const toWorld = (n: SceneNode, local: Vec3) => new Vector3(...local).applyMatrix4(anchorFrame(n)).toArray() as Vec3;
+// The anchor new items go into: the one selected on its own.
+export function anchorForNew(p: Project, selection: string[]): SceneNode | undefined {
+  const n = selection.length === 1 ? p.nodes.find((x) => x.id === selection[0]) : undefined;
+  return n && isOrigin(p, n) ? n : undefined;
+}
+// Puts a new item (with what it holds), made at the scene's origin, into an anchor: the anchor becomes its origin.
+export function nestNew(p: Project, anchorId: string | undefined, id: string) {
+  const n = p.nodes.find((x) => x.id === anchorId), x = findPosed(p, id);
+  if (!n || !x) return;
+  const f = anchorFrame(n);
+  for (const y of [x, ...descendants(p, id)]) setPose(y, f.clone().multiply(matrixOf(y)));
+  x.parentId = n.id;
 }
 
 // ---- anchor point (pivot) ----
@@ -216,6 +413,18 @@ export function pivotWorld(x: Posed): Vec3 {
 export function originForPivot(x: Posed, at: Vec3, rot: Quaternion): Vec3 {
   const piv = new Vector3(...('pivot' in x && x.pivot ? x.pivot : [0, 0, 0])).applyQuaternion(rot);
   return new Vector3(...at).sub(piv).toArray() as Vec3;
+}
+// Surfaces with free sizes: structures, screens and doors come in set sizes, a person has a height.
+export const canScale = (x: Posed | null | undefined): x is Surface => !!x && isSurface(x) && !isStructure(x.kind) && !['person', 'door', 'screen'].includes(x.kind);
+// Sets one axis of a surface's scale, measured from how it was (`from`); the anchor point stays where it is.
+// all: the other axes follow in proportion. Mutates x.
+export function scaleSurface(x: Surface, from: Surface, axis: 0 | 1 | 2, value: number, all: boolean) {
+  const was = from.scale ?? [1, 1, 1], r = Math.max(1e-4, value) / was[axis];
+  const k = was.map((v, i) => (all || i === axis ? v * r : v)) as Vec3;
+  x.scale = k;
+  if (!from.pivot) return;
+  x.pivot = from.pivot.map((v, i) => (v * k[i]) / was[i]) as Vec3;
+  x.position = originForPivot(x, pivotWorld(from), new Quaternion().setFromRotationMatrix(matrixOf(from)));
 }
 // New rotation that turns about the anchor point (which stays where it is). Mutates x; returns the new origin.
 export function turnAboutPivot(x: Posed, set: (x: Posed) => void): Vec3 {
@@ -249,9 +458,9 @@ export function bakeEffector(p: Project, effId: string, newId: (prefix: string) 
   p.nodes.push(group);
   for (const c of effectorCopies(p, e)) {
     const y = { ...c, id: newId('bake'), parentId: group.id };
-    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else p.seats.push(y as Seat);
+    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
   }
-  for (const x of [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements]) if (e.sourceIds.includes(x.id) || x.parentId === e.id) x.parentId = group.id;
+  for (const x of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements]) if (e.sourceIds.includes(x.id) || x.parentId === e.id) x.parentId = group.id;
   p.effectors = p.effectors.filter((x) => x !== e);
   return group.id;
 }

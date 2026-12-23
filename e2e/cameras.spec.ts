@@ -1,0 +1,62 @@
+// VIOSO calibration cameras: from the Library into the scene, aimed, looked through, and what they see.
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset } from './helpers';
+
+const noHelp = (page: Page) => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
+  return [...document.querySelectorAll('[data-help],button,select,input,label.f,label.check')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); });
+// Colour of a world point in the picture on screen.
+const colourAt = (page: Page, p: number[]) => page.evaluate(async (q) => {
+  const { app } = (window as any).__pjx, vp = app.vp, img = new Image();
+  img.src = vp.screenshot(); await img.decode();
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d')!; x.drawImage(img, 0, 0);
+  const v = vp.camera.position.clone().set(q[0], q[1], q[2]).project(vp.camera);
+  return [...x.getImageData(Math.round((v.x + 1) / 2 * img.width), Math.round((1 - v.y) / 2 * img.height), 1, 1).data].slice(0, 3);
+}, p);
+const grey = (c: number[]) => Math.max(...c) - Math.min(...c) < 25;
+
+test('add, aim, look through and check what a calibration camera sees', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+  await freshPreset(page);
+  await page.getByRole('tab', { name: 'Library' }).click();
+  const lib = page.locator('.library');
+  await lib.getByRole('tab', { name: 'Cameras' }).click();
+  await expect(lib.locator('.cam-kit')).toHaveCount(9);
+  await lib.locator('.cam-kit', { hasText: 'CK_QXX-4' }).locator('summary').click();
+  await lib.getByRole('button', { name: '31.5° × 23.9°' }).click();
+  expect(await noHelp(page)).toEqual([]);
+
+  const ins = page.locator('.inspector');
+  await expect(ins).toContainText('4096 × 3000');
+  await ins.getByLabel('Camera kit').selectOption('CK_W56-4');
+  await expect(ins).toContainText('56.8° × 44.0°');
+
+  // 8 m from the middle of the 10 × 4 m wall: 8.65 m of its width is in the picture
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx, id = app.store.selection.value[0], z = app.store.project.value.surfaces[0].position[2];
+    app.store.commit('Place', (d: any) => { const c = d.cameras.find((x: any) => x.id === id); c.position = [0, 2, z + 8]; c.rotation = [0, 0.6, 0]; });
+    app.actions.aimSelectedAt([0, 2, z]);
+  });
+  await expect(ins).toContainText('8.65 × 6.46 m');
+  await expect(ins.locator('.cam-sees tbody tr').first()).toBeVisible({ timeout: 15000 });
+  expect(await noHelp(page)).toEqual([]);
+
+  await page.getByRole('radio', { name: 'Cameras' }).click();
+  const z = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position[2]);
+  expect(grey(await colourAt(page, [-3.5, 3.5, z]))).toBe(false); // inside its picture
+  expect(grey(await colourAt(page, [-4.8, 2, z]))).toBe(true); // past its left edge (4.33 m)
+
+  const all = () => ins.locator('.cam-sees tbody tr td:nth-child(2)').allTextContents().then((t) => t.reduce((a, x) => a + parseFloat(x), 0)), before = await all();
+  // a box in the way hides part of the wall from it
+  await page.evaluate((w) => { const { app } = (window as any).__pjx; app.store.commit('Box', (d: any) => { d.surfaces.push({ ...structuredClone(d.surfaces[0]), id: 'block', name: 'Block', kind: 'box', params: { width: 1, height: 1, depth: 0.2 }, position: [-1, 2, w + 4] }); }); }, z);
+  await expect.poll(all, { timeout: 15000 }).toBeLessThan(before - 1);
+  await page.getByRole('radio', { name: 'Coverage' }).click();
+  expect(grey(await colourAt(page, [-4.8, 2, z]))).toBe(false); // back to the projectors' light
+
+  await ins.getByRole('button', { name: 'Look through camera' }).click();
+  const f = (await page.locator('.cam-frame').boundingBox())!;
+  expect(f.width / f.height).toBeCloseTo(Math.tan(28.4 * Math.PI / 180) / Math.tan(22 * Math.PI / 180), 1);
+  // the projected edge of its picture sits on the frame
+  const edge = await page.evaluate((w) => { const { app } = (window as any).__pjx, cam = app.vp.camera, v = cam.position.clone().set(-8 * Math.tan(28.4 * Math.PI / 180), 2, w).project(cam), b = app.vp.pad.getBoundingClientRect(); return b.left + (v.x + 1) / 2 * b.width; }, z);
+  expect(Math.abs(edge - f.x)).toBeLessThan(3);
+  expect(errors).toEqual([]);
+});

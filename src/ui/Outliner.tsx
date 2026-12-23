@@ -6,30 +6,28 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconInstance } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
-import { sortedChildren, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { clearance } from './Clearance';
+import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { isStructure } from '../model/structures';
+import { KINDS, kindOf, type Kind } from '../model/pick';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
-const isFolder = (x: Posed) => isNode(x) || isEffector(x);
+const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
-const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x.a, x.b) : x.name);
-
-export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'seat' | 'measure' | 'folder' | 'effector' | 'instance';
-const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['seat', 'Seats'],
-  ['measure', 'Measurements'], ['folder', 'Anchors and groups'], ['effector', 'Effectors'], ['instance', 'Instances']];
-const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : 'surface') : 'eyeHeight' in x ? 'seat'
-  : 'a' in x ? 'measure' : 'componentId' in x ? 'instance' : 'effect' in x ? 'effector' : 'folder');
+const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
-  if ('params' in x) return <SurfaceGlyph />;
+  if ('params' in x) return x.kind === 'person' ? <IconPerson size={14} /> : <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
-  if ('a' in x) return <IconRuler />;
-  if ('componentId' in x) return <IconInstance size={14} />;
+  if (isCamera(x)) return <span style={{ color: x.color, display: 'inline-flex' }}><IconCamera /></span>;
+  if ('a' in x) return x.guide ? <IconTape /> : <IconRuler />;
+  if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master
   if ('effect' in x) return <IconRepeat size={14} />;
   if (x.component) return <IconComponent size={14} />;
   if (x.type === 'group') return <IconGroup size={14} />;
@@ -37,9 +35,9 @@ function icon(x: Posed, p: Project) {
   return c.length && c.every((k) => 'a' in k) ? <IconRuler size={14} /> : <IconAnchor size={14} />;
 }
 function extra(x: Posed) {
-  if ('pan' in x) return <span class="muted small lm">{(x.lumens / 1000).toFixed(1)}k lm</span>;
+  if ('pan' in x) return <span class="muted small lm">{x.stack ? `${x.stack.units} × ` : ''}{(x.lumens / 1000).toFixed(1)}k lm</span>;
+  if (isCamera(x)) return <span class="muted small lm">{x.fovH.toFixed(0)}°</span>;
   if ('effect' in x) return <span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>;
-  if ('type' in x && 'component' in x && x.component) return <span class="muted small lm">master</span>;
   return null;
 }
 
@@ -67,16 +65,17 @@ export function Outliner() {
 function LayerList() {
   const { store, actions, refreshHandles } = app;
   const p = store.project.value;
-  const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
+  const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
   const on = (id?: string) => all.filter((x) => ((x as { viewLayerId?: string }).viewLayerId ?? undefined) === id);
   const pick = (id?: string) => { actions.select(on(id).map((x) => x.id)); refreshHandles(); };
   return <>
     <ul class="scroll layers" aria-label="Layers">
-      <li class="row layer-row"><span class="dot" style="background: var(--muted)" /><span class="row-name">Default</span>
+      <li class="row layer-row"><span class="layer-icon" style="color: var(--muted)"><IconLayers /></span><span class="row-name">Default</span>
         <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
       {(p.viewLayers ?? []).map((l) => (
         <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'}`}>
-          <input type="color" class="dot" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} />
+          <label class="layer-icon" style={{ color: l.color }} title="Layer colour"><IconLayers />
+            <input type="color" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} /></label>
           <input class="field row-name" aria-label="Layer name" value={l.name} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
           <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
           <button class="btn icon ghost" data-help="layers.lock" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
@@ -107,6 +106,7 @@ function SceneList() {
   const roots = inFolder ? kids(inFolder) : kids(undefined);
 
   // the rows as shown, flattened, for Shift ranges
+  const inSel = new Set(withContents(p, store.selection.value)); // a selected group lights up everything inside it
   const rows: { x: Posed; depth: number }[] = [];
   const walk = (x: Posed, depth: number) => {
     if (!keep(x)) return;
@@ -133,7 +133,7 @@ function SceneList() {
   };
   const toggleOpen = (id: string) => setClosed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
-  const folders = [...p.nodes, ...p.effectors];
+  const folders = [...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))];
   return (
     <>
       <h3 class="sr-only">Scene <span class="count">{rows.length}</span></h3>
@@ -148,7 +148,7 @@ function SceneList() {
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
         onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
         {rows.map(({ x, depth }) => {
-          const on = store.selection.value.includes(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
+          const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
           const dz = drop?.id === x.id ? drop.where : null;
           return (
             <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
@@ -160,6 +160,7 @@ function SceneList() {
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
               <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
+                {clearance.value?.issues.some((i) => i.id === x.id) && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
               {extra(x)}
               <LayerDot x={x} />

@@ -1,9 +1,12 @@
 // The action ring: round buttons around the cursor (right-click in the view, or a click on a projector's "+").
 // The hovered action's name shows in the middle; "More" opens the full right-click menu.
+import { viewers } from '../model/people';
 import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
+import { soloed } from '../model/project';
+import { SoloButton } from './Overlays';
 import type { Projector } from '../model/types';
 import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
 
@@ -25,6 +28,7 @@ export function ActionRing() {
   const { store, actions, vp, refreshHandles } = app;
   const p = store.project.value, sel = store.selection.value;
   const prj = r.targetId ? p.projectors.find((x) => x.id === r.targetId) as Projector | undefined : undefined;
+  const alone = soloed(p, r.projectorId); // the projector under the cursor: a copy or a grouped one too
   const slots: Slot[] = [];
   if (r.targetId) {
     const locked = isLocked(p, r.targetId);
@@ -34,25 +38,27 @@ export function ActionRing() {
       slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconCrosshair, on: !!prj.aimLock, run: () => setAimLock(prj, !prj.aimLock) });
       slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
     }
-    const seat = p.seats.find((x) => x.id === r.targetId);
-    if (seat) slots.push({ name: 'View from seat', icon: IconEye, run: () => vp.setView({ seat: seat.id }) });
+    if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
+    const viewer = viewers(p).find((x) => x.id === r.targetId);
+    if (viewer) slots.push({ name: `View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, icon: IconEye, run: () => vp.setView({ seat: viewer.id }) });
     slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
     if (!r.aim) {
       slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });
       slots.push({ name: 'Delete', icon: IconTrash, run: actions.deleteSelection });
     }
   } else {
-    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
+    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
     slots.push({ name: 'Lock all', icon: IconLock, run: () => actions.setLocked(true, []) });
     if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
     slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });
   }
-  slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId }; } });
+  slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId, projectorId: r.projectorId }; } });
   // keep the whole ring on screen
   const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
   return (
     <div class="action-ring" role="menu" aria-label="Actions" style={{ left: `${x}px`, top: `${y}px` }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
-      <div class="ring-name" aria-hidden="true">{hot ?? (prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
+      <div class={`ring-name${alone ? ' with-solo' : ''}`} aria-hidden="true">{hot ?? (alone ? alone.name : prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
+      {alone && <SoloButton id={alone.id} after={() => { ring.value = null; }} />}
       {slots.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
         return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}

@@ -1,8 +1,8 @@
 import { test, expect } from 'vitest';
-import { emptyProject, createSurface } from '../src/model/project';
+import { emptyProject, createSurface, litProjectors } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, bakeEffector, pickTarget } from '../src/model/scene';
-import type { Effector, SceneNode, Vec3 } from '../src/model/types';
+import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
+import type { Effector, Measurement, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
 const eff = (f: Partial<Effector>): Effector => ({ id: 'eff', name: 'Array', effect: 'line', sourceIds: [], visible: true, position: [0, 0, 0], count: 3, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...f });
@@ -17,6 +17,20 @@ test('line array makes count-1 live copies stepped from the source', () => {
   expect(r.surfaces.map((x) => x.position[0])).toEqual([1, 3, 5]);
 });
 
+test('a line array spread from the centre: odd keeps the source in the middle, even moves it half a step to #2', () => {
+  const p = emptyProject();
+  const s = createSurface('box', { position: [1, 0, 0] });
+  p.surfaces.push(s); p.effectors.push(eff({ count: 3, spread: 'centre', sourceIds: [s.id] }));
+  const xs = () => resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((a, b) => a - b);
+  expect(xs()).toEqual([-1, 1, 3]);
+  editSpread(p, 'eff', (e) => { e.count = 4; });
+  expect(s.position[0]).toBeCloseTo(0, 6);
+  expect(xs().map((v) => +v.toFixed(6))).toEqual([-2, 0, 2, 4]);
+  editSpread(p, 'eff', (e) => { e.spread = 'start'; }); // back to from the original: the source is home again
+  expect(s.position[0]).toBeCloseTo(1, 6);
+  expect(xs().map((v) => +v.toFixed(6))).toEqual([1, 3, 5, 7]);
+});
+
 test('circular array spreads 360° evenly, a partial angle ends on its last copy, and copies face round', () => {
   const p = emptyProject();
   const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
@@ -25,8 +39,19 @@ test('circular array spreads 360° evenly, a partial angle ends on its last copy
   expect(r).toHaveLength(4);
   close(r[1].position, [0, 2, -5]); // +90° about Y takes +X to -Z
   expect(r[1].pan).toBeCloseTo(Math.PI / 2, 6);
-  p.effectors[0] = eff({ effect: 'circle', count: 3, angleDeg: 90, sourceIds: [prj.id] });
-  close(resolveScene({ ...p }).projectors[2].position, [0, 2, -5]);
+  p.effectors[0] = eff({ effect: 'circle', count: 3, angleDeg: 90, spread: 'centre', sourceIds: [prj.id] }); // odd: source in the middle, one each side
+  const s = 5 * Math.SQRT1_2, odd = resolveScene({ ...p }).projectors;
+  close(odd[1].position, [s, 2, s]); close(odd[2].position, [s, 2, -s]);
+});
+
+test('an effector turned on any axis turns its ring axis and its mirror plane', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 4, rotation: [Math.PI / 2, 0, 0], sourceIds: [prj.id] }));
+  close(resolveScene(p).projectors[1].position, [-2, 5, 0]); // ring round data Z
+  p.effectors[0] = eff({ effect: 'mirror', axis: 'x', rotation: [0, Math.PI / 2, 0], sourceIds: [prj.id] });
+  prj.position = [3, 2, 4];
+  close(resolveScene({ ...p }).projectors[1].position, [3, 2, -4]); // normal X turned to Z
 });
 
 test('mirror across X reflects position, aim and horizontal lens shift', () => {
@@ -254,4 +279,180 @@ test('an effector inside another is repeated as one object: a line array under a
   // a cycle never loops
   p.effectors[1].parentId = 'line';
   expect(() => resolveScene({ ...p })).not.toThrow();
+});
+
+test('an even arc sits on the line the source stood on: the source moves to #2 of 4, the copies fill the rest', () => {
+  const p = emptyProject();
+  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 3, angleDeg: 180, spread: 'centre', sourceIds: [prj.id] }));
+  const at = () => resolveScene({ ...p }).projectors.map((x) => Math.round(Math.atan2(-x.position[2], x.position[0]) * 180 / Math.PI) + 0).sort((a, b) => a - b);
+  expect(at()).toEqual([-90, 0, 90]); // odd: source in the middle
+  editSpread(p, 'eff', (e) => { e.count = 4; });
+  expect(Math.round(Math.atan2(-prj.position[2], prj.position[0]) * 180 / Math.PI)).toBe(-30);
+  expect(at()).toEqual([-90, -30, 30, 90]);
+  editSpread(p, 'eff', (e) => { e.count = 5; }); // back to odd: the source is home again
+  close(prj.position, [5, 2, 0]);
+});
+
+// ---- components work like SketchUp: every copy is equal, each with its own scale and flips ----
+test('a scaled and flipped copy scales and mirrors its surfaces, and aims its projectors mirrored', async () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c', position: [1, 0, 0] }));
+  p.projectors.push(createProjector({ id: 'pj', parentId: 'c', position: [0, 2, 0], shiftH: 10 }));
+  p.instances.push({ id: 'i', name: 'B', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true, scale: [-2, 1, 1] });
+  const r = resolveScene({ ...p });
+  const s = r.surfaces.find((x) => x.id === 'i~0~s')!, pj = r.projectors.find((x) => x.id === 'i~0~pj')!;
+  close(s.position, [8, 0, 0]); // 1 m right of the origin, doubled and mirrored
+  expect(s.scale).toEqual([2, 1, 1]);
+  expect(s.flip).toEqual([-1, 1, 1]);
+  close(pj.position, [10, 2, 0]);
+  expect(pj.shiftH).toBe(-10);
+});
+
+test('edit in place (make master) on a scaled copy leaves every copy where it was', async () => {
+  const { makeMaster, setCopyScale } = await import('../src/model/scene');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0.5, 0], visible: true, scale: [2, 2, 2] },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true, scale: [1, -1, 1] });
+  const look = () => resolveScene({ ...p }).surfaces.map((x) => [...x.position, ...(x.scale ?? [1, 1, 1]), ...(x.flip ?? [1, 1, 1])]).sort((x, y) => x[0] - y[0]);
+  const before = look();
+  makeMaster(p, 'a');
+  look().forEach((v, i) => close(v, before[i]));
+  expect(p.nodes[0].scale).toEqual([2, 2, 2]);
+  expect(p.nodes[0].name).toBe('A'); // each copy keeps its name where it stands; the component keeps its own
+  expect(p.instances[0].name).toBe('Anchor');
+  expect(p.nodes[0].componentName).toBe('Anchor');
+  setCopyScale(p, 'c', [1, 1, 1]); // scaling the copy that holds the parts leaves the others alone
+  const after = look();
+  close(after.find((v) => v[0] > 15)!, before.find((v) => v[0] > 15)!);
+});
+
+test('make unique splits a copy off as its own component; explode leaves loose items and keeps the other copies', async () => {
+  const { makeUnique, explodeCopy, copiesOf } = await import('../src/model/scene');
+  let n = 0; const id = (k: string) => `${k}${++n}`;
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c', position: [1, 0, 0] }));
+  p.instances.push({ id: 'a', name: 'A', componentId: 'c', position: [10, 0, 0], rotation: [0, 0, 0], visible: true },
+    { id: 'b', name: 'B', componentId: 'c', position: [20, 0, 0], rotation: [0, 0, 0], visible: true });
+  const u = makeUnique(p, 'c', id)!; // the copy that holds the parts: another copy takes over, nothing moves
+  expect(p.nodes.find((x) => x.id === u)!.component).toBe(true);
+  expect(copiesOf(p, 'c')).toHaveLength(2);
+  expect(resolveScene({ ...p }).surfaces.map((x) => x.position[0]).sort((x, y) => x - y)).toEqual([1, 11, 21]);
+  const loose = explodeCopy(p, 'b', id);
+  expect(loose).toHaveLength(1);
+  expect(p.surfaces.find((x) => x.id === loose[0])!.parentId).toBeUndefined();
+  expect(copiesOf(p, 'c')).toHaveLength(1);
+});
+
+test('copying a component copy gives another linked copy; cutting the last one keeps the parts', async () => {
+  const { collectClip, pasteClip } = await import('../src/model/clipboard');
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'group', component: true }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'c' }));
+  const clip = collectClip(p, ['c']);
+  expect(clip.nodes).toHaveLength(0);
+  expect(clip.instances[0].componentId).toBe('c');
+  pasteClip(p, clip, [1, 0, 0]);
+  expect(p.instances).toHaveLength(1);
+  const cut = collectClip({ ...p, instances: [] }, ['c'], true);
+  expect(cut.nodes[0].component).toBe(true);
+  expect(cut.surfaces).toHaveLength(1);
+});
+
+test('a component picks as one; inside an open component its parts pick', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'c', type: 'anchor', component: true }), node({ id: 'g', type: 'group', parentId: 'c' }));
+  p.surfaces.push(createSurface('box', { id: 's', parentId: 'g' }), createSurface('box', { id: 't', parentId: 'c' }));
+  expect(pickTarget(p, 's')).toBe('c');
+  expect(pickTarget(p, 's', 'c')).toBe('g');
+  expect(pickTarget(p, 't', 'c')).toBe('t');
+});
+
+test('solo: only that projector shines; one that is gone or switched off is no solo', () => {
+  const p = emptyProject(), a = createProjector({ name: 'A' }), b = createProjector({ name: 'B' });
+  p.projectors.push(a, b);
+  const names = (q: typeof p, id: string | null) => litProjectors(q, id).map((x) => x.name);
+  expect(names(p, null)).toEqual(['A', 'B']);
+  expect(names(p, b.id)).toEqual(['B']);
+  expect(names(p, 'deleted')).toEqual(['A', 'B']);
+  expect(names({ ...p, projectors: [a, { ...b, visible: false }] }, b.id)).toEqual(['A']);
+});
+
+test('scale handles: one axis or all, about the anchor point, which stays put', () => {
+  const from = createSurface('box', { id: 's', position: [1, 0, 0], rotation: [0, 0.7, 0], pivot: [0.5, 1, 0], scale: [1, 2, 1] });
+  const all = structuredClone(from), one = structuredClone(from);
+  scaleSurface(all, from, 0, 1.5, true); close(all.scale!, [1.5, 3, 1.5]);
+  scaleSurface(one, from, 1, 3, false); close(one.scale!, [1, 3, 1]); close(one.pivot!, [0.5, 1.5, 0]);
+  for (const x of [all, one]) close(pivotWorld(x), pivotWorld(from));
+  expect(canScale(from)).toBe(true);
+  for (const kind of ['person', 'door', 'screen', 'truss-line'] as const) expect(canScale({ ...from, kind })).toBe(false);
+});
+
+test('solo isolates one effector copy or the original, not the whole effector', () => {
+  const p = emptyProject(), a = createProjector({ name: 'A' }), b = createProjector({ name: 'B' });
+  p.projectors.push(a, b); p.effectors.push(eff({ sourceIds: [a.id] }));
+  for (const id of [a.id, `eff~1~${a.id}`, `eff~2~${a.id}`]) expect(litProjectors(p, id).map((x) => x.id)).toEqual([id]);
+  expect(litProjectors(p, 'eff')).toHaveLength(4);
+});
+
+test('a moved dimension remembers how far it stands off the surface it measures', () => {
+  const p = emptyProject(), w = createSurface('wall', { id: 'w', position: [0, 0, 0] });
+  const m: Measurement = { id: 'm', a: [-1, 0, 0], b: [1, 0, 0], aAt: { id: 'w', f: [0, 0, 0] }, bAt: { id: 'w', f: [1, 0, 0] }, parentId: 'dims' };
+  p.surfaces.push(w); p.measurements.push(m);
+  p.nodes.push(node({ id: 'dims', parentId: 'all' }), node({ id: 'all' }));
+  moveNode(p, 'm', [0, 0, 2]);
+  close(m.a, [-1, 0, 2]); close(m.b, [1, 0, 2]);
+  close(measureOffset(p, m), [0, 0, 2]);
+  w.rotation = [0, Math.PI / 2, 0]; // it turns with the surface
+  close(measureOffset(p, m), [2, 0, 0]);
+  w.rotation = [0, 0, 0];
+  moveNode(p, 'dims', [0, 1, 0]); // its own folder moves, the wall stays
+  close(measureOffset(p, m), [0, 1, 2]);
+  w.parentId = 'all';
+  moveNode(p, 'all', [5, 0, 0], [0, Math.PI / 2, 0]); // both go together: still the same place off the wall
+  close(measureOffset(p, m), [2, 1, 0]);
+  close(m.a, [7, 1, 1]);
+});
+
+test('a moved dimension between two surfaces stays put when one of them lets go', () => {
+  const p = emptyProject();
+  p.surfaces.push(createSurface('wall', { id: 'w', rotation: [0, Math.PI / 2, 0] }), createSurface('wall', { id: 'v' }));
+  const m: Measurement = { id: 'm', a: [0, 0, 0], b: [4, 0, 0], aAt: { id: 'w', f: [0, 0, 0] }, bAt: { id: 'v', f: [1, 0, 0] } };
+  p.measurements.push(m);
+  moveNode(p, 'm', [2, 0, 3]);
+  untieEnd(p, m, 'aAt');
+  expect(m.aAt).toBeUndefined();
+  close(measureOffset(p, m), [0, 0, 3]);
+});
+
+test('a new item goes into the selected anchor with the anchor as its origin, and carries what it holds', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'a', position: [5, 1, 2], rotation: [0, Math.PI / 2, 0], pivot: [1, 0, 0] }), node({ id: 'g', type: 'group' }));
+  expect(anchorForNew(p, ['a'])?.id).toBe('a');
+  expect(anchorForNew(p, ['g'])).toBeUndefined(); // a group doesn't take new items
+  expect(anchorForNew(p, ['a', 'g'])).toBeUndefined();
+  const s = createSurface('box', { id: 's', parentId: 'g', position: [0, 0, 3] });
+  p.surfaces.push(s);
+  nestNew(p, 'a', 'g');
+  const a = p.nodes[0], g = p.nodes[1];
+  close(g.position, pivotWorld(a)); // on the anchor point, where its handle shows
+  close(g.position, [5, 1, 1]);
+  close(g.rotation, [0, Math.PI / 2, 0]);
+  close(s.position, [8, 1, 1]); // 3 m along the anchor's own axis
+  expect(originAnchor(p, s)?.id).toBe('a');
+  close(fromAnchor(a, s.position), [0, 0, 3]);
+  close(toWorld(a, [0, 0, 3]), s.position);
+  moveNode(p, 'a', [0, 0, 0], [0, 0, 0]);
+  close(fromAnchor(a, s.position), [0, 0, 3]); // the numbers stay when the anchor moves
+});
+
+test('the Measurements folder is not a home for new items', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'm', name: 'Measurements' }));
+  p.measurements.push({ id: 'x', a: [0, 0, 0], b: [1, 0, 0], parentId: 'm' });
+  expect(anchorForNew(p, ['m'])).toBeUndefined();
 });

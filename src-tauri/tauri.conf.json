@@ -50,6 +50,20 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "fileAssociations": [
+      {
+        "ext": ["pjx"],
+        "name": "PJX Sim project",
+        "description": "PJX Sim project",
+        "role": "Editor",
+        "rank": "Owner",
+        "mimeType": "application/x-pjxsim",
+        "exportedType": {
+          "identifier": "app.pjxsim.project",
+          "conformsTo": ["public.data"]
+        }
+      }
+    ],
     "category": "GraphicsAndDesign",
     "shortDescription": "Projection mapping planner",
     "macOS": {

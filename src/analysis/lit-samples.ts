@@ -3,8 +3,9 @@
 // Feeds the legend's per-step shares, Fit / Auto range and the lux / pixel-size numbers. Brightness is an ESTIMATE.
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
-import { luxAt, pixelSizeAt } from '../model/photometry';
+import { blendWeight, luxAt, optics, pixelSizeAt } from '../model/photometry';
 import { placeCamera, SURFACE_LAYER, BODY_LAYER, bodiesExcept } from './shadowmaps';
+import { createSlicer } from '../core/slice';
 import { isNodeRenderer, readFloats, renderTarget, kit, type AnyRenderer } from './gpu';
 
 const vertexShader = `varying vec3 vWorld; varying vec3 vNormal;
@@ -32,10 +33,10 @@ function materials(renderer: AnyRenderer) {
   return c;
 }
 
-export interface LitSample { lux: number; pix: number; area: number; }
+export interface LitSample { lux: number; pix: number; area: number; point?: Vec3; normal?: Vec3; } // point and normal (turned to the lens) only when asked: they are heavy to keep
 
-// `counted`: the meshes whose lit area is wanted (all others still cast shadows).
-export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256): Promise<LitSample[]> {
+// `counted`: the meshes whose lit area is wanted (all others still cast shadows). `stale`: checked now and then; true ends the run early.
+export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256, blend = false, stale: () => boolean = () => false, where = false): Promise<LitSample[]> {
   if (!projectors.length) return [];
   const { lens, mats } = materials(renderer);
   const camera = new THREE.PerspectiveCamera();
@@ -84,30 +85,38 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
   };
 
   const out: LitSample[] = [];
-  views.forEach((e, a) => {
-    const pa = projectors[a], texels = pa.resX * pa.resY / (size * size);
+  const opt = projectors.map(optics);
+  const slice = createSlicer();
+  for (let a = 0; a < views.length; a++) {
+    const e = views[a], pa = projectors[a], texels = pa.resX * pa.resY / (size * size);
     for (let i = 0; i < size * size * 4; i += 4) {
+      if (i % 128 === 0 && slice.due()) { await slice.rest(); if (stale()) return out; }
       if (e.pos[i + 3] !== 1) continue;
       const point: Vec3 = [e.pos[i], e.pos[i + 1], e.pos[i + 2]], normal: Vec3 = [e.nrm[i], e.nrm[i + 1], e.nrm[i + 2]];
-      const own = pixelSizeAt(pa, point, normal);
+      const own = pixelSizeAt(pa, point, normal, opt[a]);
       if (own === null) continue; // edge-on to this lens
-      let k = 0, lux = 0, pix = Infinity;
+      let k = 0, lux = 0, pix = Infinity, wSum = 0, luxW = 0;
       projectors.forEach((q, b) => {
-        const l = luxAt(q, point, normal, efficiency);
-        if (l <= 0 || (b !== a && !reaches(b, point))) return;
-        k++; lux += l; pix = Math.min(pix, pixelSizeAt(q, point, normal)!);
+        const l = luxAt(q, point, normal, efficiency, opt[b]);
+        if (l <= 0) return;
+        const w = blend ? blendWeight(q, point, opt[b]) : 0;
+        wSum += w;
+        if (b !== a && !reaches(b, point)) return;
+        k++; lux += l; luxW += w * l; pix = Math.min(pix, pixelSizeAt(q, point, normal, opt[b])!);
       });
       if (!k) continue;
+      if (blend && wSum > 0) lux = luxW / wSum;
       // texel footprint on the surface, capped at 20x for faces almost edge-on; shared by the k projectors lighting it
       const d = [pa.position[0] - point[0], pa.position[1] - point[1], pa.position[2] - point[2]];
       const cosT = (normal[0] * d[0] + normal[1] * d[1] + normal[2] * d[2]) / Math.hypot(d[0], d[1], d[2]);
-      out.push({ lux, pix, area: ((own / 1000) ** 2 * texels * Math.min(1, (cosT * cosT) / 0.0025)) / k });
+      out.push({ lux, pix, area: ((own / 1000) ** 2 * texels * Math.min(1, (cosT * cosT) / 0.0025)) / k, ...(where ? { point, normal } : {}) });
     }
-  });
+  }
   return out;
 }
 
 function isCounted(m: THREE.Object3D, counted: Set<THREE.Object3D>) {
+  if (m.userData.structure) return false; // a screen's case and black border, a door's frame
   for (let o: THREE.Object3D | null = m; o; o = o.parent) if (counted.has(o)) return true;
   return false;
 }

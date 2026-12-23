@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import type { Projector } from '../model/types';
 import { frustumAtUnit } from '../model/frustum';
+import { basis } from '../model/projector';
+import { add, dot, scale, sub } from '../core/vec';
 import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRenderer } from './gpu';
 
 export const SURFACE_LAYER = 0;
@@ -16,6 +18,9 @@ const SIZE = 1024;
 // A three.js camera exactly at the projector, with its off-axis (lens-shifted) frustum.
 export function placeCamera(camera: THREE.PerspectiveCamera, p: Projector, near = 0.05, far = 1000) {
   const f = frustumAtUnit(p);
+  // a folded beam starts at its mirror: nothing between the lens image and the plate may cast a shadow
+  // shortcut: the near plane stops at the plate's nearest corner, so a sliver beside a steeply tilted plate can still shade; clip per pixel if it shows
+  if (p.fold) { const fw = basis(p).forward, { c, u, v } = p.fold; near = Math.max(near, 0.999 * Math.min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => dot(sub(add(c, add(scale(u, a), scale(v, b))), p.position), fw)))); }
   camera.position.fromArray(p.position);
   camera.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   camera.updateMatrixWorld(true);
@@ -42,8 +47,8 @@ export function createShadowMaps(renderer: AnyRenderer) {
 
   return {
     get texture() { return target.texture; },
-    // Redraw all layers, or only the projector named in `only` (used while dragging).
-    render(scene: THREE.Scene, projectors: Projector[], only?: string) {
+    // Redraw all layers, or only the projectors named in `only` (used while dragging).
+    render(scene: THREE.Scene, projectors: Projector[], only?: Set<string>) {
       if (type === THREE.FloatType && !isNodeRenderer(renderer) && !renderer.extensions.has('EXT_color_buffer_float')) {
         type = THREE.HalfFloatType; // some GPUs can't draw into 32-bit float textures; 16-bit is enough for distances
         target.dispose(); target = makeTarget(target.depth); only = undefined;
@@ -60,7 +65,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
       scene.background = null;
       renderer.setClearColor(0x000000, 0);
       projectors.forEach((p, i) => {
-        if (only && p.id !== only) return;
+        if (only && !only.has(p.id)) return;
         (renderer as THREE.WebGLRenderer).setRenderTarget(target as THREE.WebGLRenderTarget, i);
         renderer.clear();
         placeCamera(camera, p);

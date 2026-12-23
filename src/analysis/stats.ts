@@ -1,7 +1,7 @@
 // Per-surface numbers for the inspector and report, sampled on the CPU. Brightness is an ESTIMATE.
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
-import { luxAt, pixelSizeAt } from '../model/photometry';
+import { blendWeight, luxAt, optics, pixelSizeAt } from '../model/photometry';
 import { sub, dot, scale } from '../core/vec';
 
 export interface Sample { point: Vec3; normal: Vec3; area: number; }
@@ -62,23 +62,27 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
-export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number): SurfaceStats {
+export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false): SurfaceStats {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
-  const lit: SurfaceStats['lit'] = [];
+  const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
   for (const s of samples) {
     total += s.area;
-    let count = 0, blocked = false, lux = 0, pix = Infinity;
-    for (const p of projectors) {
+    let count = 0, blocked = false, lux = 0, pix = Infinity, wSum = 0, luxW = 0;
+    for (let i = 0; i < projectors.length; i++) {
+      const p = projectors[i], o = opt[i];
       // Faces count from either side, as the shader draws them (models often have reversed faces).
       const toLens = sub(p.position, s.point), n = dot(s.normal, toLens) < 0 ? scale(s.normal, -1) : s.normal;
-      const l = luxAt(p, s.point, n, efficiency);
+      const l = luxAt(p, s.point, n, efficiency, o);
       if (l <= 0) continue;
+      const w = blended ? blendWeight(p, s.point, o) : 0;
+      wSum += w; // as the shader: a shadowed image keeps its share of the blend
       if (occluded(p, s.point)) { blocked = true; continue; }
-      count++; lux += l;
-      pix = Math.min(pix, pixelSizeAt(p, s.point, n)!);
+      count++; lux += l; luxW += w * l;
+      pix = Math.min(pix, pixelSizeAt(p, s.point, n, o)!);
     }
     if (count === 0) { if (blocked) shadow += s.area; continue; }
+    if (blended && wSum > 0) lux = luxW / wSum;
     covered += s.area;
     if (count > 1) blend += s.area;
     luxSum += lux * s.area; pixSum += pix * s.area;

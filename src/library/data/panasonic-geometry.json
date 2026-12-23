@@ -1,0 +1,3488 @@
+{
+ "note": "Measured from Panasonic STEP data by tools/library/build-panasonic-geometry.mjs. mm, body frame: case centre, x right seen from behind, y up, lens towards -z.",
+ "bodies": {
+  "rq35k": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184303",
+   "size": [
+    598,
+    353,
+    780
+   ],
+   "found": [
+    596,
+    351,
+    779
+   ],
+   "centre": [
+    0,
+    -48,
+    142
+   ],
+   "bbox": [
+    [
+     -300,
+     -225,
+     -414
+    ],
+    [
+     300,
+     177,
+     391
+    ]
+   ],
+   "feet": 49,
+   "mesh": "pana-rq35k",
+   "tris": 33040,
+   "lenses": {
+    "D3LEF70": {
+     "mesh": "pana-lens-d3lef70",
+     "protrusion": 384,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 33
+     },
+     "extent": [
+      [
+       -58,
+       -58,
+       0
+      ],
+      [
+       58,
+       69,
+       413
+      ]
+     ],
+     "tris": 2289
+    },
+    "D3LES20": {
+     "mesh": "pana-lens-d3les20",
+     "protrusion": 121,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       157
+      ]
+     ],
+     "tris": 10999
+    },
+    "D3LET30": {
+     "mesh": "pana-lens-d3let30",
+     "protrusion": 178,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       214
+      ]
+     ],
+     "tris": 3204
+    },
+    "D3LET40": {
+     "mesh": "pana-lens-d3let40",
+     "protrusion": 134,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       170
+      ]
+     ],
+     "tris": 3997
+    },
+    "D3LET80": {
+     "mesh": "pana-lens-d3let80",
+     "protrusion": 262,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -100,
+       -75,
+       0
+      ],
+      [
+       75,
+       75,
+       298
+      ]
+     ],
+     "tris": 1489
+    },
+    "D3LEU100_D": {
+     "mesh": "pana-lens-d3leu100-d",
+     "protrusion": 284,
+     "ring": {
+      "c": [
+       0,
+       -120
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -76,
+       -198,
+       0
+      ],
+      [
+       76,
+       52,
+       304
+      ]
+     ],
+     "tris": 3511,
+     "bent": {
+      "dir": [
+       0,
+       -1,
+       0
+      ],
+      "exit": [
+       0,
+       -197,
+       76
+      ]
+     }
+    },
+    "D3LEU100_L": {
+     "mesh": "pana-lens-d3leu100-l",
+     "protrusion": 284,
+     "ring": {
+      "c": [
+       168,
+       49
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -52,
+       -76,
+       0
+      ],
+      [
+       198,
+       76,
+       304
+      ]
+     ],
+     "tris": 3550,
+     "bent": {
+      "dir": [
+       1,
+       0,
+       0
+      ],
+      "exit": [
+       196,
+       0,
+       76
+      ]
+     }
+    },
+    "D3LEU100_R": {
+     "mesh": "pana-lens-d3leu100-r",
+     "protrusion": 284,
+     "ring": {
+      "c": [
+       -168,
+       49
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -198,
+       -76,
+       0
+      ],
+      [
+       52,
+       76,
+       304
+      ]
+     ],
+     "tris": 3538,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -196,
+       0,
+       76
+      ]
+     }
+    },
+    "D3LEU100_U": {
+     "mesh": "pana-lens-d3leu100-u",
+     "protrusion": 284,
+     "ring": {
+      "c": [
+       0,
+       217
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -76,
+       -52,
+       0
+      ],
+      [
+       76,
+       197,
+       304
+      ]
+     ],
+     "tris": 3586,
+     "bent": {
+      "dir": [
+       0,
+       1,
+       0
+      ],
+      "exit": [
+       0,
+       196,
+       76
+      ]
+     }
+    },
+    "D3LEW10": {
+     "mesh": "pana-lens-d3lew10",
+     "protrusion": 210,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       79,
+       246
+      ]
+     ],
+     "tris": 4158
+    },
+    "D3LEW200_D": {
+     "mesh": "pana-lens-d3lew200-d",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       0,
+       -103
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -100,
+       -174,
+       0
+      ],
+      [
+       97,
+       64,
+       387
+      ]
+     ],
+     "tris": 5568,
+     "bent": {
+      "dir": [
+       0,
+       -1,
+       0
+      ],
+      "exit": [
+       0,
+       -172,
+       97
+      ]
+     }
+    },
+    "D3LEW200_L": {
+     "mesh": "pana-lens-d3lew200-l",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       152,
+       48
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -100,
+       -97,
+       0
+      ],
+      [
+       173,
+       96,
+       387
+      ]
+     ],
+     "tris": 5327,
+     "bent": {
+      "dir": [
+       1,
+       0,
+       0
+      ],
+      "exit": [
+       172,
+       0,
+       97
+      ]
+     }
+    },
+    "D3LEW200_R": {
+     "mesh": "pana-lens-d3lew200-r",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       -152,
+       49
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -173,
+       -97,
+       0
+      ],
+      [
+       64,
+       96,
+       387
+      ]
+     ],
+     "tris": 5459,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -172,
+       0,
+       97
+      ]
+     }
+    },
+    "D3LEW200_U": {
+     "mesh": "pana-lens-d3lew200-u",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       0,
+       200
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       97,
+       173,
+       387
+      ]
+     ],
+     "tris": 5688,
+     "bent": {
+      "dir": [
+       0,
+       1,
+       0
+      ],
+      "exit": [
+       0,
+       172,
+       97
+      ]
+     }
+    },
+    "D3LEW50": {
+     "mesh": "pana-lens-d3lew50",
+     "protrusion": 203,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -80,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       240
+      ]
+     ],
+     "tris": 4163
+    },
+    "D3LEW60": {
+     "mesh": "pana-lens-d3lew60",
+     "protrusion": 212,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -100,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       248
+      ]
+     ],
+     "tris": 2745
+    },
+    "D75LE10": {
+     "mesh": "pana-lens-d75le10",
+     "protrusion": 125,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -99,
+       -76,
+       0
+      ],
+      [
+       76,
+       75,
+       163
+      ]
+     ],
+     "tris": 3346
+    },
+    "D75LE20": {
+     "mesh": "pana-lens-d75le20",
+     "protrusion": 121,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       67,
+       67,
+       159
+      ]
+     ],
+     "tris": 2606
+    },
+    "D75LE30": {
+     "mesh": "pana-lens-d75le30",
+     "protrusion": 121,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       67,
+       67,
+       159
+      ]
+     ],
+     "tris": 2911
+    },
+    "D75LE40": {
+     "mesh": "pana-lens-d75le40",
+     "protrusion": 123,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       65,
+       64,
+       162
+      ]
+     ],
+     "tris": 1131
+    },
+    "D75LE50": {
+     "mesh": "pana-lens-d75le50",
+     "protrusion": 203,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -80,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       240
+      ]
+     ],
+     "tris": 4020
+    },
+    "D75LE6": {
+     "mesh": "pana-lens-d75le6",
+     "protrusion": 212,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -99,
+       -80,
+       0
+      ],
+      [
+       80,
+       84,
+       250
+      ]
+     ],
+     "tris": 1685
+    },
+    "D75LE8": {
+     "mesh": "pana-lens-d75le8",
+     "protrusion": 262,
+     "ring": {
+      "c": [
+       0,
+       49
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -99,
+       -75,
+       0
+      ],
+      [
+       75,
+       75,
+       300
+      ]
+     ],
+     "tris": 1791
+    },
+    "D75LE90": {
+     "mesh": "pana-lens-d75le90",
+     "protrusion": 306,
+     "ring": {
+      "c": [
+       0,
+       67
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -60,
+       0
+      ],
+      [
+       70,
+       73,
+       341
+      ]
+     ],
+     "tris": 1575
+    },
+    "D75LE95": {
+     "mesh": "pana-lens-d75le95",
+     "protrusion": 321,
+     "ring": {
+      "c": [
+       0,
+       67
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -60,
+       0
+      ],
+      [
+       70,
+       73,
+       356
+      ]
+     ],
+     "tris": 1489
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 226
+   }
+  },
+  "rq50k": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184301",
+   "size": [
+    720,
+    445,
+    1070
+   ],
+   "found": [
+    719,
+    444,
+    1069
+   ],
+   "centre": [
+    -9,
+    -1,
+    181
+   ],
+   "bbox": [
+    [
+     -446,
+     -288,
+     -621
+    ],
+    [
+     445,
+     226,
+     620
+    ]
+   ],
+   "feet": 66,
+   "mesh": "pana-rq50k",
+   "tris": 32297,
+   "lenses": {
+    "D3QS400": {
+     "mesh": "pana-lens-d3qs400",
+     "protrusion": 233,
+     "ring": {
+      "c": [
+       10,
+       1
+      ],
+      "d": 139
+     },
+     "extent": [
+      [
+       -70,
+       -71,
+       0
+      ],
+      [
+       108,
+       69,
+       268
+      ]
+     ],
+     "tris": 2641
+    },
+    "D3QT500": {
+     "mesh": "pana-lens-d3qt500",
+     "protrusion": 208,
+     "ring": {
+      "c": [
+       9,
+       1
+      ],
+      "d": 163
+     },
+     "extent": [
+      [
+       -89,
+       -89,
+       0
+      ],
+      [
+       108,
+       89,
+       243
+      ]
+     ],
+     "tris": 2301
+    },
+    "D3QT600": {
+     "mesh": "pana-lens-d3qt600",
+     "protrusion": 149,
+     "ring": {
+      "c": [
+       10,
+       1
+      ],
+      "d": 139
+     },
+     "extent": [
+      [
+       -70,
+       -71,
+       0
+      ],
+      [
+       108,
+       69,
+       185
+      ]
+     ],
+     "tris": 1821
+    },
+    "D3QT700": {
+     "mesh": "pana-lens-d3qt700",
+     "protrusion": 222,
+     "ring": {
+      "c": [
+       9,
+       1
+      ],
+      "d": 139
+     },
+     "extent": [
+      [
+       -70,
+       -71,
+       0
+      ],
+      [
+       108,
+       69,
+       257
+      ]
+     ],
+     "tris": 1822
+    },
+    "D3QT800": {
+     "mesh": "pana-lens-d3qt800",
+     "protrusion": 268,
+     "ring": {
+      "c": [
+       10,
+       1
+      ],
+      "d": 144
+     },
+     "extent": [
+      [
+       -73,
+       -72,
+       0
+      ],
+      [
+       108,
+       72,
+       303
+      ]
+     ],
+     "tris": 1882
+    },
+    "D3QW300": {
+     "mesh": "pana-lens-d3qw300",
+     "protrusion": 247,
+     "ring": {
+      "c": [
+       10,
+       1
+      ],
+      "d": 155
+     },
+     "extent": [
+      [
+       -78,
+       -78,
+       0
+      ],
+      [
+       108,
+       78,
+       282
+      ]
+     ],
+     "tris": 2408
+    },
+    "D3QW200_D": {
+     "mesh": "pana-lens-d3qw200-d",
+     "protrusion": 312,
+     "ring": {
+      "c": [
+       11,
+       -171
+      ],
+      "d": 30
+     },
+     "extent": [
+      [
+       -77,
+       -203,
+       0
+      ],
+      [
+       108,
+       66,
+       348
+      ]
+     ],
+     "tris": 9464,
+     "bent": {
+      "dir": [
+       0,
+       -1,
+       0
+      ],
+      "exit": [
+       0,
+       -203,
+       76
+      ]
+     }
+    },
+    "D3QW200_L": {
+     "mesh": "pana-lens-d3qw200-l",
+     "protrusion": 312,
+     "ring": {
+      "c": [
+       182,
+       3
+      ],
+      "d": 30
+     },
+     "extent": [
+      [
+       -66,
+       -76,
+       0
+      ],
+      [
+       203,
+       76,
+       348
+      ]
+     ],
+     "tris": 9586,
+     "bent": {
+      "dir": [
+       1,
+       0,
+       0
+      ],
+      "exit": [
+       202,
+       0,
+       76
+      ]
+     }
+    },
+    "D3QW200_R": {
+     "mesh": "pana-lens-d3qw200-r",
+     "protrusion": 312,
+     "ring": {
+      "c": [
+       -163,
+       -1
+      ],
+      "d": 30
+     },
+     "extent": [
+      [
+       -204,
+       -76,
+       0
+      ],
+      [
+       108,
+       76,
+       348
+      ]
+     ],
+     "tris": 9584,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -203,
+       0,
+       76
+      ]
+     }
+    },
+    "D3QW200_U": {
+     "mesh": "pana-lens-d3qw200-u",
+     "protrusion": 312,
+     "ring": {
+      "c": [
+       8,
+       173
+      ],
+      "d": 30
+     },
+     "extent": [
+      [
+       -77,
+       -71,
+       0
+      ],
+      [
+       108,
+       203,
+       348
+      ]
+     ],
+     "tris": 9856,
+     "bent": {
+      "dir": [
+       0,
+       1,
+       0
+      ],
+      "exit": [
+       -1,
+       203,
+       76
+      ]
+     }
+    }
+   },
+   "mount": {
+    "x": 10,
+    "y": 224
+   }
+  },
+  "rq45k": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184302",
+   "size": [
+    598,
+    352,
+    780
+   ],
+   "found": [
+    598,
+    352,
+    780
+   ],
+   "centre": [
+    0,
+    -48,
+    142
+   ],
+   "bbox": [
+    [
+     -301,
+     -224,
+     -411
+    ],
+    [
+     301,
+     178,
+     390
+    ]
+   ],
+   "feet": 48,
+   "mesh": "pana-rq45k",
+   "tris": 30518,
+   "lenses": {
+    "D3LEF70": {
+     "mesh": "pana-lens-d3lef70",
+     "protrusion": 385,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 33
+     },
+     "extent": [
+      [
+       -58,
+       -58,
+       0
+      ],
+      [
+       58,
+       70,
+       413
+      ]
+     ],
+     "tris": 2854
+    },
+    "D3LES20": {
+     "mesh": "pana-lens-d3les20",
+     "protrusion": 122,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -67,
+       -67,
+       0
+      ],
+      [
+       67,
+       67,
+       129
+      ]
+     ],
+     "tris": 11104
+    },
+    "D3LES250": {
+     "mesh": "pana-lens-d3les250",
+     "protrusion": 126,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -97,
+       -67,
+       0
+      ],
+      [
+       67,
+       67,
+       155
+      ]
+     ],
+     "tris": 3969
+    },
+    "D3LET30": {
+     "mesh": "pana-lens-d3let30",
+     "protrusion": 178,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       214
+      ]
+     ],
+     "tris": 3624
+    },
+    "D3LET40": {
+     "mesh": "pana-lens-d3let40",
+     "protrusion": 135,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -97,
+       -67,
+       0
+      ],
+      [
+       67,
+       67,
+       163
+      ]
+     ],
+     "tris": 4238
+    },
+    "D3LET80": {
+     "mesh": "pana-lens-d3let80",
+     "protrusion": 262,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -75,
+       -75,
+       0
+      ],
+      [
+       75,
+       75,
+       272
+      ]
+     ],
+     "tris": 1230
+    },
+    "D3LEU101": {
+     "mesh": "pana-lens-d3leu101",
+     "protrusion": 285,
+     "ring": {
+      "c": [
+       -168,
+       48
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -198,
+       -76,
+       0
+      ],
+      [
+       52,
+       76,
+       304
+      ]
+     ],
+     "tris": 3572,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -196,
+       0,
+       76
+      ]
+     }
+    },
+    "D3LEW10": {
+     "mesh": "pana-lens-d3lew10",
+     "protrusion": 210,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -67,
+       0
+      ],
+      [
+       67,
+       79,
+       246
+      ]
+     ],
+     "tris": 6514
+    },
+    "D3LEW201": {
+     "mesh": "pana-lens-d3lew201",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       -152,
+       48
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -173,
+       -96,
+       0
+      ],
+      [
+       64,
+       97,
+       387
+      ]
+     ],
+     "tris": 5205,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -172,
+       0,
+       97
+      ]
+     }
+    },
+    "D3LEW300": {
+     "mesh": "pana-lens-d3lew300",
+     "protrusion": 267,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -97,
+       -83,
+       0
+      ],
+      [
+       83,
+       87,
+       277
+      ]
+     ],
+     "tris": 4528
+    },
+    "D3LEW50": {
+     "mesh": "pana-lens-d3lew50",
+     "protrusion": 203,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -80,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       240
+      ]
+     ],
+     "tris": 4432
+    },
+    "D3LEW600": {
+     "mesh": "pana-lens-d3lew600",
+     "protrusion": 232,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -97,
+       -80,
+       0
+      ],
+      [
+       80,
+       88,
+       261
+      ]
+     ],
+     "tris": 4256
+    },
+    "D3LEW60": {
+     "mesh": "pana-lens-d3lew60",
+     "protrusion": 213,
+     "ring": {
+      "c": [
+       0,
+       48
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -80,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       248
+      ]
+     ],
+     "tris": 2513
+    },
+    "D75LE95": {
+     "mesh": "pana-lens-d75le95",
+     "protrusion": 321,
+     "ring": {
+      "c": [
+       0,
+       63
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -63,
+       0
+      ],
+      [
+       70,
+       69,
+       356
+      ]
+     ],
+     "tris": 1673
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 224
+   }
+  },
+  "rq25k": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184304",
+   "size": [
+    550,
+    220,
+    570
+   ],
+   "found": [
+    550,
+    220,
+    570
+   ],
+   "centre": [
+    0,
+    0,
+    40
+   ],
+   "bbox": [
+    [
+     -277,
+     -158,
+     -300
+    ],
+    [
+     280,
+     111,
+     285
+    ]
+   ],
+   "feet": 48,
+   "mesh": "pana-rq25k",
+   "tris": 29781,
+   "lenses": {
+    "D3LEF70": {
+     "mesh": "pana-lens-d3lef70",
+     "protrusion": 371,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 116
+     },
+     "extent": [
+      [
+       -58,
+       -58,
+       0
+      ],
+      [
+       58,
+       70,
+       399
+      ]
+     ],
+     "tris": 4653
+    },
+    "D3LES20": {
+     "mesh": "pana-lens-d3les20",
+     "protrusion": 122,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       157
+      ]
+     ],
+     "tris": 11558
+    },
+    "D3LET30": {
+     "mesh": "pana-lens-d3let30",
+     "protrusion": 179,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       214
+      ]
+     ],
+     "tris": 3379
+    },
+    "D3LET40": {
+     "mesh": "pana-lens-d3let40",
+     "protrusion": 135,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       67,
+       170
+      ]
+     ],
+     "tris": 4215
+    },
+    "D3LET80": {
+     "mesh": "pana-lens-d3let80",
+     "protrusion": 263,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -100,
+       -75,
+       0
+      ],
+      [
+       75,
+       75,
+       298
+      ]
+     ],
+     "tris": 1488
+    },
+    "D3LEU100": {
+     "mesh": "pana-lens-d3leu100",
+     "protrusion": 286,
+     "ring": {
+      "c": [
+       -168,
+       0
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -198,
+       -76,
+       0
+      ],
+      [
+       52,
+       76,
+       304
+      ]
+     ],
+     "tris": 3543,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -196,
+       0,
+       76
+      ]
+     }
+    },
+    "D3LEW10": {
+     "mesh": "pana-lens-d3lew10",
+     "protrusion": 211,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -69,
+       0
+      ],
+      [
+       67,
+       79,
+       246
+      ]
+     ],
+     "tris": 4389
+    },
+    "D3LEW200": {
+     "mesh": "pana-lens-d3lew200",
+     "protrusion": 352,
+     "ring": {
+      "c": [
+       -152,
+       0
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -173,
+       -96,
+       0
+      ],
+      [
+       64,
+       97,
+       387
+      ]
+     ],
+     "tris": 5955,
+     "bent": {
+      "dir": [
+       -1,
+       0,
+       0
+      ],
+      "exit": [
+       -172,
+       0,
+       97
+      ]
+     }
+    },
+    "D3LEW50": {
+     "mesh": "pana-lens-d3lew50",
+     "protrusion": 204,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -94,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       240
+      ]
+     ],
+     "tris": 4711
+    },
+    "D3LEW600": {
+     "mesh": "pana-lens-d3lew600",
+     "protrusion": 233,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -100,
+       -80,
+       0
+      ],
+      [
+       80,
+       88,
+       268
+      ]
+     ],
+     "tris": 4482
+    },
+    "D3LEW60": {
+     "mesh": "pana-lens-d3lew60",
+     "protrusion": 213,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -100,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       248
+      ]
+     ],
+     "tris": 2837
+    },
+    "D75LE10": {
+     "mesh": "pana-lens-d75le10",
+     "protrusion": 126,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -99,
+       -75,
+       0
+      ],
+      [
+       76,
+       76,
+       163
+      ]
+     ],
+     "tris": 3895
+    },
+    "D75LE20": {
+     "mesh": "pana-lens-d75le20",
+     "protrusion": 122,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       67,
+       67,
+       159
+      ]
+     ],
+     "tris": 2989
+    },
+    "D75LE30": {
+     "mesh": "pana-lens-d75le30",
+     "protrusion": 122,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       67,
+       67,
+       159
+      ]
+     ],
+     "tris": 3113
+    },
+    "D75LE40": {
+     "mesh": "pana-lens-d75le40",
+     "protrusion": 124,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -99,
+       -68,
+       0
+      ],
+      [
+       65,
+       65,
+       162
+      ]
+     ],
+     "tris": 1166
+    },
+    "D75LE50": {
+     "mesh": "pana-lens-d75le50",
+     "protrusion": 204,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -80,
+       -80,
+       0
+      ],
+      [
+       80,
+       80,
+       240
+      ]
+     ],
+     "tris": 4345
+    },
+    "D75LE6": {
+     "mesh": "pana-lens-d75le6",
+     "protrusion": 213,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 160
+     },
+     "extent": [
+      [
+       -99,
+       -80,
+       0
+      ],
+      [
+       80,
+       85,
+       250
+      ]
+     ],
+     "tris": 1800
+    },
+    "D75LE8": {
+     "mesh": "pana-lens-d75le8",
+     "protrusion": 263,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 150
+     },
+     "extent": [
+      [
+       -99,
+       -75,
+       0
+      ],
+      [
+       75,
+       75,
+       300
+      ]
+     ],
+     "tris": 1763
+    },
+    "D75LE90": {
+     "mesh": "pana-lens-d75le90",
+     "protrusion": 307,
+     "ring": {
+      "c": [
+       0,
+       24
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -54,
+       0
+      ],
+      [
+       70,
+       79,
+       341
+      ]
+     ],
+     "tris": 1730
+    },
+    "D75LE95": {
+     "mesh": "pana-lens-d75le95",
+     "protrusion": 322,
+     "ring": {
+      "c": [
+       0,
+       24
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -54,
+       0
+      ],
+      [
+       70,
+       79,
+       356
+      ]
+     ],
+     "tris": 1698
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 110
+   }
+  },
+  "req15": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184306",
+   "size": [
+    498,
+    212,
+    538
+   ],
+   "found": [
+    498,
+    209,
+    538
+   ],
+   "centre": [
+    0,
+    -14,
+    123
+   ],
+   "bbox": [
+    [
+     -249,
+     -107,
+     -269
+    ],
+    [
+     249,
+     105,
+     269
+    ]
+   ],
+   "feet": 2,
+   "mesh": "pana-req15",
+   "tris": 23328,
+   "lenses": {
+    "C1S600(standard lens)": {
+     "mesh": "pana-lens-c1s600",
+     "protrusion": 110,
+     "ring": {
+      "c": [
+       0,
+       15
+      ],
+      "d": 110
+     },
+     "extent": [
+      [
+       -76,
+       -78,
+       0
+      ],
+      [
+       59,
+       69,
+       134
+      ]
+     ],
+     "tris": 2928
+    },
+    "C1U100": {
+     "mesh": "pana-lens-c1u100",
+     "protrusion": 383,
+     "ring": {
+      "c": [
+       0,
+       14
+      ],
+      "d": 48
+     },
+     "extent": [
+      [
+       -65,
+       -73,
+       0
+      ],
+      [
+       65,
+       64,
+       407
+      ]
+     ],
+     "tris": 2363
+    },
+    "C1U200": {
+     "mesh": "pana-lens-c1u200",
+     "protrusion": 263,
+     "ring": {
+      "c": [
+       0,
+       19
+      ],
+      "d": 139
+     },
+     "extent": [
+      [
+       -72,
+       -74,
+       0
+      ],
+      [
+       69,
+       50,
+       269
+      ]
+     ],
+     "tris": 3261
+    },
+    "C1W300": {
+     "mesh": "pana-lens-c1w300",
+     "protrusion": 151,
+     "ring": {
+      "c": [
+       0,
+       13
+      ],
+      "d": 77
+     },
+     "extent": [
+      [
+       -77,
+       -78,
+       0
+      ],
+      [
+       77,
+       76,
+       175
+      ]
+     ],
+     "tris": 5302
+    },
+    "C1W400": {
+     "mesh": "pana-lens-c1w400",
+     "protrusion": 144,
+     "ring": {
+      "c": [
+       0,
+       15
+      ],
+      "d": 73
+     },
+     "extent": [
+      [
+       -77,
+       -78,
+       0
+      ],
+      [
+       76,
+       76,
+       169
+      ]
+     ],
+     "tris": 5236
+    },
+    "C1W500": {
+     "mesh": "pana-lens-c1w500",
+     "protrusion": 139,
+     "ring": {
+      "c": [
+       0,
+       15
+      ],
+      "d": 91
+     },
+     "extent": [
+      [
+       -77,
+       -78,
+       0
+      ],
+      [
+       77,
+       76,
+       163
+      ]
+     ],
+     "tris": 4772
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 121
+   }
+  },
+  "rq7": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184305",
+   "size": [
+    498,
+    170,
+    440
+   ],
+   "found": [
+    494,
+    170,
+    440
+   ],
+   "centre": [
+    -2,
+    -14,
+    81
+   ],
+   "bbox": [
+    [
+     -247,
+     -85,
+     -224
+    ],
+    [
+     251,
+     96,
+     220
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-rq7",
+   "tris": 14743,
+   "lenses": {
+    "DLE020": {
+     "mesh": "pana-lens-dle020",
+     "protrusion": 294,
+     "ring": {
+      "c": [
+       2,
+       11
+      ],
+      "d": 170
+     },
+     "extent": [
+      [
+       -85,
+       -88,
+       0
+      ],
+      [
+       85,
+       82,
+       317
+      ]
+     ],
+     "tris": 3408
+    },
+    "DLE035": {
+     "mesh": "pana-lens-dle035",
+     "protrusion": 214,
+     "ring": {
+      "c": [
+       2,
+       17
+      ],
+      "d": 132
+     },
+     "extent": [
+      [
+       -66,
+       -61,
+       0
+      ],
+      [
+       66,
+       41,
+       242
+      ]
+     ],
+     "tris": 3464
+    },
+    "DLE055": {
+     "mesh": "pana-lens-dle055",
+     "protrusion": 53,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       68
+      ]
+     ],
+     "tris": 2029
+    },
+    "DLE060": {
+     "mesh": "pana-lens-dle060",
+     "protrusion": 132,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 172
+     },
+     "extent": [
+      [
+       -86,
+       -86,
+       0
+      ],
+      [
+       86,
+       86,
+       148
+      ]
+     ],
+     "tris": 4741
+    },
+    "DLE085": {
+     "mesh": "pana-lens-dle085",
+     "protrusion": 109,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -70,
+       0
+      ],
+      [
+       70,
+       70,
+       93
+      ]
+     ],
+     "tris": 2300
+    },
+    "DLE105": {
+     "mesh": "pana-lens-dle105",
+     "protrusion": 116,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 140
+     },
+     "extent": [
+      [
+       -70,
+       -70,
+       0
+      ],
+      [
+       70,
+       70,
+       132
+      ]
+     ],
+     "tris": 2776
+    },
+    "DLE150": {
+     "mesh": "pana-lens-dle150",
+     "protrusion": 69,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       85
+      ]
+     ],
+     "tris": 1335
+    },
+    "DLE170": {
+     "mesh": "pana-lens-dle170",
+     "protrusion": 68,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       48,
+       48,
+       74
+      ]
+     ],
+     "tris": 2094
+    },
+    "DLE250": {
+     "mesh": "pana-lens-dle250",
+     "protrusion": 71,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       52
+      ]
+     ],
+     "tris": 1551
+    },
+    "DLE350": {
+     "mesh": "pana-lens-dle350",
+     "protrusion": 77,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       60
+      ]
+     ],
+     "tris": 1389
+    },
+    "DLE450": {
+     "mesh": "pana-lens-dle450",
+     "protrusion": 120,
+     "ring": {
+      "c": [
+       2,
+       14
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       137
+      ]
+     ],
+     "tris": 1249
+    }
+   },
+   "mount": {
+    "x": 2,
+    "y": 99
+   }
+  },
+  "mz20k": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184308",
+   "size": [
+    650,
+    185,
+    440
+   ],
+   "found": [
+    650,
+    185,
+    436
+   ],
+   "centre": [
+    0,
+    6,
+    39
+   ],
+   "bbox": [
+    [
+     -325,
+     -118,
+     -225
+    ],
+    [
+     325,
+     93,
+     218
+    ]
+   ],
+   "feet": 26,
+   "mesh": "pana-mz20k",
+   "tris": 33988,
+   "lenses": {
+    "EMS600": {
+     "mesh": "pana-lens-ems600",
+     "protrusion": 122,
+     "ring": {
+      "c": [
+       0,
+       -5
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -91,
+       -65,
+       0
+      ],
+      [
+       82,
+       65,
+       193
+      ]
+     ],
+     "tris": 3659
+    },
+    "EMT700": {
+     "mesh": "pana-lens-emt700",
+     "protrusion": 172,
+     "ring": {
+      "c": [
+       0,
+       -6
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -91,
+       -65,
+       0
+      ],
+      [
+       82,
+       64,
+       243
+      ]
+     ],
+     "tris": 3982
+    },
+    "EMT800": {
+     "mesh": "pana-lens-emt800",
+     "protrusion": 176,
+     "ring": {
+      "c": [
+       0,
+       -5
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -91,
+       -65,
+       0
+      ],
+      [
+       82,
+       64,
+       248
+      ]
+     ],
+     "tris": 5154
+    },
+    "EMU100_SRF!": {
+     "mesh": "pana-lens-emu100",
+     "protrusion": 351,
+     "ring": {
+      "c": [
+       0,
+       -5
+      ],
+      "d": 51
+     },
+     "extent": [
+      [
+       -100,
+       -100,
+       0
+      ],
+      [
+       99,
+       99,
+       418
+      ]
+     ],
+     "tris": 6887
+    },
+    "EMW200": {
+     "mesh": "pana-lens-emw200",
+     "protrusion": 156,
+     "ring": {
+      "c": [
+       0,
+       -6
+      ],
+      "d": 57
+     },
+     "extent": [
+      [
+       -91,
+       -88,
+       0
+      ],
+      [
+       87,
+       87,
+       227
+      ]
+     ],
+     "tris": 6526
+    },
+    "EMW300": {
+     "mesh": "pana-lens-emw300",
+     "protrusion": 126,
+     "ring": {
+      "c": [
+       0,
+       -6
+      ],
+      "d": 79
+     },
+     "extent": [
+      [
+       -91,
+       -88,
+       0
+      ],
+      [
+       87,
+       87,
+       197
+      ]
+     ],
+     "tris": 6826
+    },
+    "EMW400": {
+     "mesh": "pana-lens-emw400",
+     "protrusion": 126,
+     "ring": {
+      "c": [
+       0,
+       -5
+      ],
+      "d": 175
+     },
+     "extent": [
+      [
+       -91,
+       -88,
+       0
+      ],
+      [
+       88,
+       87,
+       197
+      ]
+     ],
+     "tris": 6412
+    },
+    "EMW500": {
+     "mesh": "pana-lens-emw500",
+     "protrusion": 127,
+     "ring": {
+      "c": [
+       0,
+       -5
+      ],
+      "d": 175
+     },
+     "extent": [
+      [
+       -91,
+       -88,
+       0
+      ],
+      [
+       88,
+       87,
+       198
+      ]
+     ],
+     "tris": 6972
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 88
+   }
+  },
+  "htq20": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/188201",
+   "size": [
+    590,
+    220,
+    600
+   ],
+   "found": [
+    590,
+    220,
+    600
+   ],
+   "centre": [
+    0,
+    0,
+    55
+   ],
+   "bbox": [
+    [
+     -297,
+     -158,
+     -315
+    ],
+    [
+     297,
+     112,
+     300
+    ]
+   ],
+   "feet": 48,
+   "mesh": "pana-htq20",
+   "tris": 34012,
+   "lenses": {
+    "D3LES250": {
+     "mesh": "pana-lens-d3les250-htq20",
+     "protrusion": 129,
+     "ring": {
+      "c": [
+       0,
+       0
+      ],
+      "d": 130
+     },
+     "extent": [
+      [
+       -100,
+       -77,
+       0
+      ],
+      [
+       77,
+       77,
+       170
+      ]
+     ],
+     "tris": 7032,
+     "note": "standard lens in the body file"
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 110
+   }
+  },
+  "frq60": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184294",
+   "size": [
+    498,
+    168,
+    460
+   ],
+   "found": [
+    498,
+    163,
+    460
+   ],
+   "centre": [
+    0,
+    -11,
+    61
+   ],
+   "bbox": [
+    [
+     -249,
+     -84,
+     -262
+    ],
+    [
+     249,
+     85,
+     230
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-frq60",
+   "tris": 22180,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 32,
+     "ring": {
+      "c": [
+       0,
+       11
+      ],
+      "d": 91
+     },
+     "extent": [
+      [
+       -45,
+       -45,
+       0
+      ],
+      [
+       45,
+       45,
+       39
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 95,
+    "note": "centre of the built-in lens front"
+   }
+  },
+  "frz60": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184310",
+   "size": [
+    498,
+    168,
+    460
+   ],
+   "found": [
+    498,
+    163,
+    460
+   ],
+   "centre": [
+    0,
+    -11,
+    61
+   ],
+   "bbox": [
+    [
+     -249,
+     -84,
+     -262
+    ],
+    [
+     249,
+     85,
+     230
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-frz60",
+   "tris": 24862,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 32,
+     "ring": {
+      "c": [
+       0,
+       11
+      ],
+      "d": 91
+     },
+     "extent": [
+      [
+       -45,
+       -45,
+       0
+      ],
+      [
+       45,
+       45,
+       39
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 95,
+    "note": "centre of the built-in lens front"
+   }
+  },
+  "frz55": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184293",
+   "size": [
+    498,
+    168,
+    460
+   ],
+   "found": [
+    498,
+    163,
+    460
+   ],
+   "centre": [
+    0,
+    -11,
+    61
+   ],
+   "bbox": [
+    [
+     -249,
+     -84,
+     -251
+    ],
+    [
+     249,
+     85,
+     230
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-frz55",
+   "tris": 25468,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 21,
+     "ring": {
+      "c": [
+       0,
+       11
+      ],
+      "d": 95
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       47,
+       47,
+       25
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 95,
+    "note": "centre of the built-in lens front"
+   }
+  },
+  "mz882": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184307",
+   "size": [
+    561,
+    190,
+    437
+   ],
+   "found": [
+    561,
+    190,
+    434
+   ],
+   "centre": [
+    1,
+    8,
+    21
+   ],
+   "bbox": [
+    [
+     -281,
+     -129,
+     -220
+    ],
+    [
+     280,
+     96,
+     217
+    ]
+   ],
+   "feet": 34,
+   "mesh": "pana-mz882",
+   "tris": 21835,
+   "lenses": {
+    "ELS20": {
+     "mesh": "pana-lens-els20",
+     "protrusion": 4,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 94
+     },
+     "extent": [
+      [
+       -47,
+       -47,
+       0
+      ],
+      [
+       46,
+       47,
+       60
+      ]
+     ],
+     "tris": 250
+    },
+    "ELU20": {
+     "mesh": "pana-lens-elu20",
+     "protrusion": 278,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 176
+     },
+     "extent": [
+      [
+       -88,
+       -88,
+       0
+      ],
+      [
+       87,
+       88,
+       310
+      ]
+     ],
+     "tris": 5582
+    },
+    "ELW20": {
+     "mesh": "pana-lens-elw20",
+     "protrusion": 23,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 115
+     },
+     "extent": [
+      [
+       -58,
+       -57,
+       0
+      ],
+      [
+       57,
+       58,
+       80
+      ]
+     ],
+     "tris": 471
+    },
+    "ELW21": {
+     "mesh": "pana-lens-elw21",
+     "protrusion": -6,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 102
+     },
+     "extent": [
+      [
+       -88,
+       -105,
+       0
+      ],
+      [
+       122,
+       104,
+       417
+      ]
+     ],
+     "tris": 1392
+    },
+    "ELW22": {
+     "mesh": "pana-lens-elw22",
+     "protrusion": 39,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 133
+     },
+     "extent": [
+      [
+       -67,
+       -66,
+       0
+      ],
+      [
+       66,
+       66,
+       46
+      ]
+     ],
+     "tris": 1087
+    },
+    "ELT22": {
+     "mesh": "pana-lens-elt22",
+     "protrusion": 25,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 89
+     },
+     "extent": [
+      [
+       -45,
+       -44,
+       0
+      ],
+      [
+       44,
+       44,
+       78
+      ]
+     ],
+     "tris": 554
+    },
+    "ELT23": {
+     "mesh": "pana-lens-elt23",
+     "protrusion": 20,
+     "ring": {
+      "c": [
+       0,
+       -8
+      ],
+      "d": 88
+     },
+     "extent": [
+      [
+       -45,
+       -44,
+       0
+      ],
+      [
+       44,
+       44,
+       73
+      ]
+     ],
+     "tris": 446
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 87
+   }
+  },
+  "vmz82": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184297",
+   "size": [
+    399,
+    115,
+    348
+   ],
+   "found": [
+    399,
+    115,
+    345
+   ],
+   "centre": [
+    -95,
+    -6,
+    29
+   ],
+   "bbox": [
+    [
+     -199,
+     -77,
+     -175
+    ],
+    [
+     200,
+     58,
+     173
+    ]
+   ],
+   "feet": 19,
+   "mesh": "pana-vmz82",
+   "tris": 24761,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -1,
+     "ring": {
+      "c": [
+       96,
+       6
+      ],
+      "d": 66
+     },
+     "extent": [
+      [
+       -33,
+       -33,
+       0
+      ],
+      [
+       33,
+       33,
+       9
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 64,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "vmz5es": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184296",
+   "size": [
+    399,
+    115,
+    348
+   ],
+   "found": [
+    399,
+    115,
+    346
+   ],
+   "centre": [
+    -95,
+    -6,
+    28
+   ],
+   "bbox": [
+    [
+     -199,
+     -76,
+     -175
+    ],
+    [
+     200,
+     58,
+     173
+    ]
+   ],
+   "feet": 18,
+   "mesh": "pana-vmz5es",
+   "tris": 29961,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -12,
+     "ring": {
+      "c": [
+       95,
+       6
+      ],
+      "d": 80
+     },
+     "extent": [
+      [
+       -40,
+       -39,
+       0
+      ],
+      [
+       40,
+       39,
+       335
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 64,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "vmz61": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184298",
+   "size": [
+    399,
+    133,
+    348
+   ],
+   "found": [
+    395,
+    130,
+    342
+   ],
+   "centre": [
+    -93,
+    -16,
+    30
+   ],
+   "bbox": [
+    [
+     -201,
+     -66,
+     -177
+    ],
+    [
+     198,
+     67,
+     171
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-vmz61",
+   "tris": 86366,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 2,
+     "ring": {
+      "c": [
+       93,
+       16
+      ],
+      "d": 73
+     },
+     "extent": [
+      [
+       -39,
+       -33,
+       0
+      ],
+      [
+       34,
+       33,
+       22
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 95.5,
+    "y": 82,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "lmz460": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184309",
+   "size": [
+    349,
+    105,
+    309
+   ],
+   "found": [
+    345,
+    105,
+    309
+   ],
+   "centre": [
+    -55,
+    -7,
+    20
+   ],
+   "bbox": [
+    [
+     -176,
+     -52,
+     -154
+    ],
+    [
+     173,
+     53,
+     155
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-lmz460",
+   "tris": 20254,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 0,
+     "ring": {
+      "c": [
+       46,
+       10
+      ],
+      "d": 66
+     },
+     "extent": [
+      [
+       -35,
+       -33,
+       0
+      ],
+      [
+       12,
+       32,
+       4
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 57.5,
+    "y": 63,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "cmz50": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184295",
+   "size": [
+    495,
+    160,
+    421
+   ],
+   "found": [
+    495,
+    160,
+    421
+   ],
+   "centre": [
+    48,
+    -29,
+    83
+   ],
+   "bbox": [
+    [
+     -247,
+     -96,
+     -210
+    ],
+    [
+     248,
+     80,
+     211
+    ]
+   ],
+   "feet": 16,
+   "mesh": "pana-cmz50",
+   "tris": 9817,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": 0,
+     "exit": [
+      0,
+      23.799999999999997,
+      141.5
+     ],
+     "note": "mirror exit from the sheet (H and L formulas)"
+    }
+   },
+   "mount": {
+    "x": 0,
+    "y": 104,
+    "note": "beam exit height from the sheet"
+   }
+  }
+ }
+}

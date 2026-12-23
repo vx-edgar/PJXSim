@@ -24,12 +24,20 @@
     "title": "Projectors and lenses"
   },
   {
+    "file": "05b-projector-library.md",
+    "title": "The projector library"
+  },
+  {
     "file": "06-placing.md",
     "title": "Moving, turning and measuring"
   },
   {
     "file": "07-analysis.md",
     "title": "Analysis modes"
+  },
+  {
+    "file": "07b-cameras.md",
+    "title": "Calibration cameras"
   },
   {
     "file": "08-organising.md",
@@ -42,6 +50,14 @@
   {
     "file": "10-settings-shortcuts.md",
     "title": "Settings and shortcuts"
+  },
+  {
+    "file": "12-questions.md",
+    "title": "Questions and fixes"
+  },
+  {
+    "file": "13-glossary.md",
+    "title": "Glossary"
   },
   {
     "file": "11-sprinkles.md",

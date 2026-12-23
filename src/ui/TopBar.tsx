@@ -1,15 +1,21 @@
 import { app, overlay } from './app-parts';
+import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { leftTab, showTab } from './Outliner';
 import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
+import { FORMATS_3D } from '../export/formats';
+import { signal } from '@preact/signals';
 
-const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome']];
+const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
+
+const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
+  ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']];
 
 export function TopBar() {
   const { store, actions } = app;
@@ -46,6 +52,12 @@ export function ActionBar() {
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
+        <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
+          {(close) => <>
+            {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
+            <label class="menu-item check" data-help="export.beams"><input type="checkbox" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
+          </>}
+        </Menu>
         <B icon={<IconGear />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
         <B icon={<IconBook />} label="Guide" title="User guide (F1)" onClick={() => openGuide()} />
       </G>
@@ -61,11 +73,11 @@ export function ActionBar() {
       <G name="Organise">
         <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
         <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
-        <B icon={<IconComponent />} label="Component" title="Make the selection a component with linked instances" onClick={() => actions.makeComponent()} />
+        <B icon={<IconComponent />} label="Component" title="Make the selection a component: copies of it all change together" onClick={() => actions.makeComponent()} />
       </G>
       <G name="Copies">
-        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => actions.addEffector('line')} />
-        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => actions.addEffector('circle')} />
+        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />
+        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => openSpread('circle')} />
         <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
       </G>
     </nav>

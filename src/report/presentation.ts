@@ -1,16 +1,21 @@
 // Client presentation report: dark 16:9 pages, one idea per page, printed to PDF from its tab like the technical report.
 // Which pages and the editable text come from project.report (src/report/design.ts).
+import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats } from '../ui/StatsPanel';
+import { computeStats, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
+import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
-import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges } from './report';
+import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, viewLight } from './report';
 import { rangeFor } from '../core/view-prefs';
+import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
+import { logoHtml } from './logo';
 import type { Projector, SavedView, Vec3 } from '../model/types';
 
 const W = 1600, H = 900;
@@ -20,36 +25,39 @@ const n1 = (v: number | null | undefined, d = 1) => (v == null || !Number.isFini
 type View = Omit<SavedView, 'id'>;
 
 export async function presentationHtml(): Promise<string> {
-  const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
+  const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
+  const logo = await logoHtml(p, d.logo, true);
   const raw = (k: TextKey) => textOf(d, k);
   const title = raw('title') || p.name, kicker = raw('kicker'), rev = raw('revision');
   const date = raw('date') || reportDate(); // the day the report is made, unless a date is typed
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const f = (x: Projector) => facts.get(x.id)!;
-  const shown = resolveScene(p).surfaces.filter((x) => x.visible);
+  const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const bv = (lux: number) => (nits ? nitsFromLux(lux) : lux);
   fitAutoRanges(p, all);
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), persp = std[0], front = std[2];
-  const cache = new Map<string, string>();
-  const shot = (v: View, mode = v.mode, w = W, h = H) => {
-    const k = JSON.stringify([v, mode, w, h]);
-    if (!cache.has(k)) cache.set(k, vp.snapshot({ ...v, mode }, w, h));
+  const cache = new Map<string, string>(), light = new Map<string, string>(), meter = await lightMeter(shown.map((x) => x.id)); // light: small print per picture
+  const shot = (v: View, mode = v.mode, w = W, h = H, unit = s.brightnessUnit) => {
+    const k = JSON.stringify([v, mode, w, h, unit]);
+    if (!cache.has(k)) { cache.set(k, vp.snapshot({ ...v, mode }, w, h, unit)); light.set(cache.get(k)!, viewLight(meter(vp.shotCamera), s)); }
     return cache.get(k)!;
   };
   const side = (() => { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage' as const, ...v }; })();
 
   const groups = stacks(prj);
-  const gName = (g: Projector[]) => `${g[0].name}${g.length > 1 ? ` ×${g.length}` : ''}`;
+  const gName = (g: Projector[]) => `${g[0].name}${countUnits(g) > 1 ? ` ×${countUnits(g)}` : ''}`;
   const lensKeys = [...new Set(prj.map((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}`))];
   const lensCol = (x: Projector) => LENS_COLS[lensKeys.indexOf(`${x.lensName} · TR ${x.throwRatio.toFixed(2)}`) % LENS_COLS.length];
   const models = [...new Set(prj.map((x) => `${x.brand} ${x.model}`.trim()))];
-  const totalLm = prj.reduce((a, x) => a + x.lumens, 0);
+  const units = countUnits(prj); // a stack counts every projector in it
+  const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const throws = prj.map((x) => f(x).distance ?? NaN), centreLux = prj.map((x) => (f(x).lux == null ? NaN : bv(f(x).lux!))), centrePix = prj.map((x) => f(x).pixelMm ?? NaN);
+  const luxes = prj.map((x) => f(x).lux ?? NaN).filter(Number.isFinite), onTarget = luxes.length ? luxes.reduce((a, b) => a + b, 0) / luxes.length : NaN; // average lux at the image centres
   const chip = (t: string, k = 'sim') => `<span class="chip ${k}">${t}</span>`;
   const img = (src: string, cls = '') => `<div class="shot ${cls}"><img src="${src}" alt=""></div>`;
   const bullets = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -60,25 +68,24 @@ export async function presentationHtml(): Promise<string> {
 
   for (const { id } of d.pages.filter((x) => x.on)) {
     if (id === 'cover') {
-      const logo = p.logoAssetId && p.assets[p.logoAssetId];
-      add(id, `<div class="cover"><div class="cl">${logo ? `<img class="logo" src="data:${logo.format};base64,${logo.data}" alt="">` : '<div class="logo"></div>'}
+      add(id, `<div class="cover"><div class="cl">${logo}
 <div class="kick">${esc(kicker)}</div><h1>${esc(title)}</h1>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}${raw('client') ? `<p class="sub">Prepared for ${esc(raw('client'))}</p>` : ''}
 ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy') && `Prepared by ${raw('preparedBy')}`].filter(Boolean).map(esc).join(' · ')}</p></div>
 <div class="cr"><img src="${shot(persp)}" alt=""></div></div>`, true);
     } else if (id === 'overview') {
       const names = shown.map((x) => x.name);
-      const auto = `Video projection onto ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more surfaces` : ''}. ${prj.length} projector${prj.length === 1 ? '' : 's'} ${prj.length === 1 ? 'covers' : 'cover'} the target surfaces.`;
+      const auto = `Video projection onto ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more surfaces` : ''}. ${units} projector${units === 1 ? '' : 's'} ${units === 1 ? 'covers' : 'cover'} the target surfaces.`;
       add(id, `<div class="two"><div><p class="lead">${esc(raw('overview') || auto)}</p><h4>Projection objectives</h4>${bullets(lines(raw('objectives')))}<h4>Scope of study</h4><p class="muted">${esc(raw('scope'))}</p></div>${img(shot(front, 'coverage'))}</div>`);
     } else if (id === 'system') {
       const res = [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))];
-      const conf = lensKeys.map((k) => `${prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k).length} × ${k.replace(' · TR ', ' at ')}`);
-      add(id, `<div class="kpis4">${kpi('Projectors', String(prj.length), 'acc')}${kpi('Model', esc(models.join(', ') || '–'), 'small')}${kpi('Total output', `${totalLm.toLocaleString()} lm`)}${kpi('Resolution', esc(res.join(', ') || '–'))}</div>
+      const conf = lensKeys.map((k) => `${countUnits(prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k))} × ${k.replace(' · TR ', ' at ')}`);
+      add(id, `<div class="kpis4">${kpi('Projectors', String(units), 'acc')}${kpi('Model', esc(models.join(', ') || '–'), 'small')}${kpi('Total output', `${totalLm.toLocaleString()} lm`)}${kpi('Resolution', esc(res.join(', ') || '–'))}</div>
 <div class="two wide">${img(shot(persp), 'mid')}<div><h4>Configuration</h4><dl>${conf.map((c) => `<dt>Lens</dt><dd>${esc(c)}</dd>`).join('')}
 <dt>Output</dt><dd>${esc(range(prj.map((x) => x.lumens)))} lm per projector (rated)</dd><dt>Throw distance</dt><dd>${range(throws, 1)} m</dd></dl>${chip('Proposed', 'prop')}</div></div>`);
     } else if (id === 'equipment') {
       const card = (kind: string, name: string, qty: number, rows: [string, string][]) => `<div class="card"><div class="lab">${kind}</div><div class="ch"><b>${esc(name)}</b><span class="acc">× ${qty}</span></div><table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table></div>`;
-      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, xs.length, [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
-      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', xs.length, [['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Throw ratio used', range(xs.map((x) => x.throwRatio), 2)], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
+      const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, countUnits(xs), [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
+      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', countUnits(xs), [['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Throw ratio used', range(xs.map((x) => x.throwRatio), 2)], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
       add(id, `<div class="cards">${[...byModel, ...byLens].join('')}</div><p class="note">Specifications as entered in the project, from the manufacturers' public data.</p>`);
     } else if (id === 'positioning') {
       const box = vp.sceneBox(), pts: Vec3[] = prj.map((x) => x.position);
@@ -95,7 +102,7 @@ ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy
       add(id, `<div class="two plan">${pf ? `<div class="shot planbox"><img src="${shot({ name: 'Plan', mode: 'coverage', ...pf.view }, 'coverage', pw, ph)}" alt=""><svg viewBox="0 0 ${pw} ${ph}">${svg}</svg>
 <div class="pkey"><span>● lens position</span><span>○ image centre</span><span>label = name and throw distance</span></div><div class="lkey">${legend}</div></div>` : ''}
 <div><h4>Projector schedule</h4><table class="grid"><tr><th>Projector</th><th class="n">Qty</th><th class="n">Throw</th><th class="n">TR</th></tr>
-${groups.map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${g.length}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
+${groups.map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${countUnits(g)}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
 <p class="muted small">Lens height ${range(prj.map((x) => x.position[1]), 1)} m above ground (Z). Positions come from the 3D model.</p>${chip('Simulated')}</div></div>`);
     } else if (id === 'mounting') {
       add(id, `<div class="two wide">${img(shot(side), 'mid')}<div>${kpi('Throw distance', `${range(throws, 1)} m`)}${kpi('Lens height', `${range(prj.map((x) => x.position[1]), 1)} m`)}
@@ -104,20 +111,24 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
       const bl = groups.map((g) => { const x = f(g[0]); return `${gName(g)}: ${x.imageW ? `${n1(x.imageW)} × ${n1(x.imageH)} m image` : 'no surface hit'} at ${n1(x.distance)} m`; });
       if (all) bl.push(`${all.coveredPct.toFixed(0)}% of the target surfaces lit, ${all.blendPct.toFixed(0)}% in a blend zone, ${all.shadowPct.toFixed(0)}% in shadow.`);
       add(id, `<div class="two wide">${img(shot(persp, 'coverage'), 'mid')}<div><h4>Coverage</h4>${bullets(bl)}<p class="muted small">${legendLine('coverage')}</p>${chip('Simulated')}</div></div>`);
-    } else if (id === 'illuminance') {
-      const [lo, hi] = rangeFor(s, 'brightness');
+    } else if (id === 'illuminance' || id === 'contrast') {
+      const con = id === 'contrast';
+      if (con && !s.ambient) continue; // no ambient light set: nothing to compare with
+      const S = con ? inContrast(p).settings : s, A = s.ambient ?? 0, lx = (v: number) => (nits ? v * Math.PI : v); // figures back to lux for the contrast
+      const [lo, hi] = rangeFor(S, 'brightness');
+      const su = con ? ':1' : ` ${bu}`; // the map's own unit
       const steps = s.steps || 8, fmt = (v: number) => (hi - lo >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(1)).toString());
       const c = centreLux.filter(Number.isFinite), mid = c.length ? c.reduce((a, b) => a + b, 0) / c.length : NaN;
-      const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)} ${bu}</span></div>`).join('');
-      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(mid, lo, hi) * 100).toFixed(1)}%"><b>${range(c)} ${bu}</b> at image centres</div>` : '';
-      add(id, `<div class="two wide">${img(shot(persp, 'brightness'), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
-<div class="scale">${bands}${mark}</div><p class="muted small">${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
+      const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)}${su}</span></div>`).join('');
+      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(con ? Math.min(contrastRatio(lx(mid), A), hi) : mid, lo, hi) * 100).toFixed(1)}%"><b>${con ? ratio(lx(mid), A) : `${range(c)} ${bu}`}</b> at image centres</div>` : '';
+      add(id, `<div class="two wide">${img(shot(persp, 'brightness', W, H, S.brightnessUnit), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
+<div class="scale">${bands}${mark}</div><p class="muted small">${con ? `In ${A} lx ambient · under 3:1 washed out, 5:1 readable, 10:1 strong` : `${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view`}</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: valueOf(S, 'brightness', x), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}${con ? su : ''}</span><span>${fmt(hi)}${su}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}${con ? `<div class="kpirow">${Number.isFinite(mid) ? kpi('On-target contrast (estimate)', `${ratio(lx(mid), A)} · ${contrastWord(contrastRatio(lx(mid), A))}`) : ''}</div>` : kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
     } else if (id === 'uniformity') {
       const bl = all ? [`Average ${bv(all.lux.avg).toFixed(0)} ${bu}, from ${bv(all.lux.min).toFixed(0)} to ${bv(all.lux.max).toFixed(0)} ${bu} across the lit surfaces.`,
         `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
         `${all.blendPct.toFixed(0)}% of the lit area is in a blend zone, where the light adds up until edge blending evens it out.`] : [];
       bl.push(...groups.map((g) => `${gName(g)}: ${n1(centreLux[prj.indexOf(g[0])] * g.length, 0)} ${bu} at the image centre.`));
-      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain and ambient light are not included.`);
+      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, `<div class="two wide">${img(shot(front, 'brightness'), 'mid')}<div><h4>Key observations</h4>${bullets(bl)}<p class="muted small">Simulated values only. Not on-site measurements.</p></div></div>`);
     } else if (id === 'pixels') {
       const top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
@@ -130,30 +141,33 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
       for (let i = 0; i < vs.length; i += 4) {
         const chunk = vs.slice(i, i + 4);
         add(id, `<div class="vgrid"><div class="g4">${chunk.map((v, j) => `<figure><b class="acc">${i + j + 1}</b>${img(shot(v), 'v')}</figure>`).join('')}</div>
-<div class="vlist">${chunk.map((v, j) => `<div><h5><span class="acc">${i + j + 1}</span> ${esc(v.name)}</h5><p class="muted small">${MODE_NAME[v.mode]} · ${legendLine(v.mode)}</p></div>`).join('')}</div></div>`);
+<div class="vlist">${chunk.map((v, j) => `<div><h5><span class="acc">${i + j + 1}</span> ${esc(v.name)}</h5><p class="muted small">${MODE_NAME[v.mode]} · ${legendLine(v.mode)}</p><p class="small">${light.get(shot(v))}</p></div>`).join('')}</div></div>`);
       }
     } else if (id === 'audience') {
       const v: View = p.views.find((x) => x.kind === 'seat') ?? p.views[0] ?? persp;
-      add(id, `<div class="hero"><img src="${shot(v, v.mode, 1920, 1080)}" alt=""><div class="hb2"><div class="kick">{{n}} · Audience perspective</div><div class="row"><b>${esc(v.name)} · ${MODE_NAME[v.mode]}</b>${chip('Simulated')}</div></div></div>`, true);
+      const pic = shot(v, v.mode, 1920, 1080);
+      add(id, `<div class="hero"><img src="${pic}" alt=""><div class="hb2"><div class="kick">{{n}} · Audience perspective</div><div class="row"><b>${esc(v.name)} · ${MODE_NAME[v.mode]}</b>${chip('Simulated')}</div><p class="muted small">${light.get(pic)}</p></div></div>`, true);
     } else if (id === 'summary') {
       const rows: [string, string, string][] = [
-        ['Projectors', `${prj.length} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
-        ['Resolution', [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))].join(', '), 'prop'], ['Lenses', lensKeys.map((k) => `${prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k).length} × ${k.replace(' · TR ', ' at ')}`).join(', '), 'prop'],
+        ['Projectors', `${units} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
+        ['Resolution', [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))].join(', '), 'prop'], ['Lenses', lensKeys.map((k) => `${countUnits(prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k))} × ${k.replace(' · TR ', ' at ')}`).join(', '), 'prop'],
         ['Throw distance', `${range(throws, 1)} m`, 'sim'], [`On-target ${nits ? 'luminance' : 'illuminance'}`, `${range(centreLux)} ${bu} (estimate)`, 'sim'],
+        ...(s.ambient && Number.isFinite(onTarget) ? [[`Contrast in ${s.ambient} lx ambient`, `${ratio(onTarget, s.ambient)}, ${contrastWord(contrastRatio(onTarget, s.ambient))} (estimate)`, 'sim'] as [string, string, string]] : []),
         ['Pixel size on surface', `${range(centrePix, 1)} mm`, 'sim'], ['Projector positions', 'From the 3D model, not surveyed', 'conf']];
       const st: Record<string, string> = { prop: 'Proposed', sim: 'Simulated', conf: 'To confirm', meas: 'Measured' };
       add(id, `<div class="two wide"><table class="grid sum"><tr><th>Parameter</th><th>Value</th><th>Status</th></tr>${rows.map(([a, b, k]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td><td class="st ${k}">${st[k]}</td></tr>`).join('')}</table>
 <div><h4>Status key</h4>${chip('Simulated')}<p class="muted small">Result from the projection simulation</p>${chip('Proposed', 'prop')}<p class="muted small">Design intent, not yet confirmed</p>${chip('Measured', 'meas')}<p class="muted small">Verified on site</p>${chip('To confirm', 'conf')}<p class="muted small">Needs site or client information</p></div></div>`);
     } else if (id === 'conclusion') {
       const out = prj.filter((x) => x.throwRatio < x.limits.throwMin - 1e-6 || x.throwRatio > x.limits.throwMax + 1e-6);
-      const auto = [`${prj.length} projector${prj.length === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
+      const auto = [`${units} projector${units === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
         out.length ? `${out.length} lens${out.length === 1 ? ' is' : 'es are'} outside the zoom range: ${out.map((x) => x.name).join(', ')}.` : 'All lenses are within their zoom range.',
         `On-target ${nits ? 'luminance' : 'illuminance'} ${range(centreLux)} ${bu} (estimate)${all ? `, ${all.shadowPct.toFixed(0)}% of the surface in shadow` : ''}.`,
+        ...(s.ambient && Number.isFinite(onTarget) ? [`Contrast in ${s.ambient} lx of ambient light ${ratio(onTarget, s.ambient)}: ${contrastWord(contrastRatio(onTarget, s.ambient))} (estimate).`] : []),
         `Pixel size ${range(centrePix, 1)} mm at the image centres.`];
       add(id, `<div class="two"><div><h4>Assessment</h4>${bullets(lines(raw('assessment')).length ? lines(raw('assessment')) : auto)}<h4>Disclaimer</h4><p class="muted small">${esc(raw('disclaimer'))}</p></div>
 <div class="card"><h4>Outstanding requirements</h4>${bullets(lines(raw('outstanding')))}</div></div>`);
     } else if (id === 'thanks') {
-      add(id, `<div class="thanks"><i class="bar"></i><h1>Thank you</h1><p class="sub">${esc(title)} · ${esc(kicker)}</p>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}<div class="kick">${esc(raw('preparedBy'))}</div></div>`, true);
+      add(id, `<div class="thanks">${logo}<i class="bar"></i><h1>Thank you</h1><p class="sub">${esc(title)} · ${esc(kicker)}</p>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}<div class="kick">${esc(raw('preparedBy'))}</div></div>`, true);
     }
   }
   const api = createAppApi(app);
@@ -165,7 +179,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
   const body = pages.map((pg, i) => {
     const num = String(i + 1).padStart(2, '0');
     if (pg.bare) return `<section class="pg bare">${pg.html.replace('{{n}}', num)}</section>`;
-    return `<section class="pg"><div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2><div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
+    return `<section class="pg">${logo}<div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2><div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
   }).join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}</style></head><body><button class="print" onclick="print()">Print or save as PDF</button>
 ${body}</body></html>`;
@@ -190,6 +204,7 @@ footer { position: absolute; left: 16mm; bottom: 7mm; font-size: 7pt; letter-spa
 .shot { background: #000; border-radius: 1.5mm; overflow: hidden; position: relative; aspect-ratio: 16 / 9; width: 100%; } .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 .kpis4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin-bottom: 6mm; }
+.kpirow { display: flex; gap: 8mm; } .kpirow .kpi { flex: 1; }
 .kpis4 + .two { height: auto; }
 .kpi { margin-bottom: 6mm; } .kpi .lab { font-size: 7.5pt; letter-spacing: 2.5pt; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
 .kpi .val { font-size: 21pt; font-weight: 800; line-height: 1.1; } .kpi.acc .val { color: var(--acc); } .kpi.small .val { font-size: 14pt; }
@@ -208,14 +223,16 @@ table.grid { border: .4pt solid var(--line); } table.grid th { font-size: 7pt; l
 .pkey { position: absolute; left: 4mm; top: 3mm; display: flex; gap: 5mm; font-size: 7.5pt; color: #cfcfd4; }
 .lkey { position: absolute; right: 4mm; top: 3mm; display: flex; flex-direction: column; gap: 1mm; font-size: 8pt; } .lkey i { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; margin-right: 2mm; vertical-align: -.3mm; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
-.scale { position: relative; width: 22mm; margin: 3mm 0 3mm 22mm; height: 86mm; display: flex; flex-direction: column; }
+.hist { height: 14mm; margin-top: 2mm; border-bottom: 1px solid rgba(255,255,255,.3); } .hist-ticks { display: flex; justify-content: space-between; font-size: 7pt; opacity: .7; }
+.scale { position: relative; width: 22mm; margin: 3mm 0 3mm 22mm; height: 72mm; display: flex; flex-direction: column; }
 .band { flex: 1; position: relative; } .band span { position: absolute; right: 25mm; bottom: -1.6mm; font-size: 8pt; white-space: nowrap; color: #d6d6da; }
 .mark { position: absolute; left: -2mm; width: 50mm; border-top: 1.2pt solid #fff; font-size: 8.5pt; padding-left: 26mm; transform: translateY(-.6pt); white-space: nowrap; } .mark b { color: #fff; }
 .bars { display: flex; flex-direction: column; gap: 6mm; } .hb { display: flex; align-items: center; gap: 3mm; } .hl { width: 30%; text-align: right; font-size: 9.5pt; } .hbar { height: 11mm; border-radius: .5mm; }
 .vgrid { display: grid; grid-template-columns: 1.9fr 1fr; gap: 10mm; height: 100%; } .g4 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; align-content: start; }
 figure { margin: 0; } figure > b { display: block; margin-bottom: 1mm; } .vlist { display: flex; flex-direction: column; gap: 5mm; }
 .cover { display: grid; grid-template-columns: 45% 55%; height: 100%; } .cl { padding: 16mm; display: flex; flex-direction: column; justify-content: center; position: relative; }
-.cover .logo { position: absolute; top: 14mm; left: 16mm; max-width: 60mm; max-height: 22mm; object-fit: contain; } .cover .sub { color: #c8c8cc; font-size: 13pt; margin: 0 0 1mm; }
+.logo { position: absolute; top: 12mm; right: 16mm; height: 12mm; max-width: 60mm; object-fit: contain; object-position: right; } .logo.plate, .logo.round { background: #fff; border-radius: 2mm; } .logo.plate { padding: 1.5mm 2.5mm; }
+.cover .logo, .thanks .logo { top: 14mm; left: 16mm; right: auto; height: 22mm; max-width: 80mm; object-position: left; } .cover .sub { color: #c8c8cc; font-size: 13pt; margin: 0 0 1mm; }
 .cover .meta { position: absolute; bottom: 12mm; left: 16mm; color: var(--muted); font-size: 9pt; } .cover .chip { align-self: flex-start; margin-top: 6mm; }
 .cr { position: relative; background: #000; } .cr img { width: 100%; height: 100%; object-fit: cover; } .cr::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #121214, transparent 30%); }
 .hero { position: relative; height: 100%; background: #000; } .hero img { width: 100%; height: 76%; object-fit: cover; display: block; }

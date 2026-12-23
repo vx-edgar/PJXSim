@@ -1,6 +1,6 @@
 // Presentation layout: picked and filled in the Report dialog, kept with the project, opens as dark 16:9 pages with saved views.
 import { test, expect } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, toolBtn, viewportCentre } from './helpers';
 
 test('presentation report', async ({ page, context }) => {
   await freshPreset(page);
@@ -30,4 +30,103 @@ test('presentation report', async ({ page, context }) => {
     const pdf = await tab.pdf({ preferCSSPageSize: true, printBackground: true });
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(await tab.locator('.pg').count());
   }
+});
+
+test('logo on both layouts, and off again', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Add a logo…' }).click()]);
+  await chooser.setFiles({ name: 'acme.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect x="20" y="20" width="260" height="60"/></svg>') });
+  await expect(page.getByAltText('acme.svg')).toBeVisible();
+  const open = async () => {
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await expect(tab.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible({ timeout: 30_000 });
+    return tab;
+  };
+  const tech = await open();
+  await expect(tech.locator('header .logo')).toHaveCount(await tech.locator('.sheet').count());
+  const bg = (t: typeof tech) => t.locator('.logo').first().evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await bg(tech)).toBe('rgba(0, 0, 0, 0)'); // as it is on white pages
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  const pres = await open();
+  await expect(pres.locator('.cover .logo')).toBeVisible();
+  expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
+  await expect(pres.locator('.pg:not(.bare) > .logo')).toHaveCount(await pres.locator('.pg:not(.bare)').count());
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
+  await expect((await open()).locator('.logo')).toHaveCount(0);
+});
+
+test('claude.ai preview: no pop-up, the report is saved as a page', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).__saved = r; return { status: 'saved' }; } } : null) }; window.open = () => null; });
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('button', { name: 'Open report' }).click();
+  await expect(page.locator('.toast').filter({ hasText: 'Open the saved report file' })).toBeVisible({ timeout: 30_000 });
+  const f = await page.evaluate(() => (window as any).__saved);
+  expect(f.filename).toMatch(/-report\.html$/);
+  await page.setContent(f.data); // the saved file stands on its own
+  await expect(page.locator('table.used tr.total')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
+});
+
+test('claude.ai preview installed as an app: the report opens in the default browser, or is saved when not allowed', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as any; w.__calls = [];
+    const desktop = {
+      os: { tmpdir: async () => { if (w.__deny) throw new Error('EPERM: denied'); return 'C:\\Users\\x\\Temp'; } },
+      fs: { writeFile: async (p: string, d: string) => { w.__calls.push(['write', p, d.includes('table class="used"')]); } },
+      shell: { openPath: async (p: string) => { w.__calls.push(['open', p]); } },
+    };
+    w.claude = { use: async (n: string) => (n === 'desktop' ? desktop : n === 'downloads' ? { save: async (r: any) => { w.__calls.push(['save', r.filename]); return { status: 'saved' }; } } : null) };
+  });
+  await freshPreset(page);
+  const open = async () => { await toolBtn(page, 'Report').click(); await page.getByRole('button', { name: 'Open report' }).click(); };
+  const calls = () => page.evaluate(() => (window as any).__calls);
+  await open();
+  await expect.poll(async () => (await calls()).length, { timeout: 30_000 }).toBe(2);
+  const [write, opened] = await calls();
+  expect(write[1]).toMatch(/^C:\\Users\\x\\Temp\\[\w-]+-report\.html$/);
+  expect(write[2]).toBe(true);
+  expect(opened).toEqual(['open', write[1]]);
+  await page.evaluate(() => { (window as any).__deny = true; (window as any).__calls = []; });
+  await open();
+  await expect.poll(calls, { timeout: 30_000 }).toEqual([['save', expect.stringMatching(/-report\.html$/)]]);
+});
+
+test('contrast: a page in both reports and a cursor line, only with an ambient light set', async ({ page, context }) => {
+  await freshPreset(page);
+  const open = async (layout: RegExp) => {
+    await toolBtn(page, 'Report').click();
+    await page.getByRole('radio', { name: layout }).click();
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await tab.waitForLoadState();
+    if (await page.getByRole('button', { name: 'Open report' }).count()) await page.keyboard.press('Escape');
+    return tab;
+  };
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  await expect(page.locator('.readout')).toContainText('dark room');
+  let tab = await open(/Technical/);
+  await expect(tab.getByRole('heading', { name: /^Contrast/ })).toHaveCount(0);
+  await tab.close();
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 500; d.settings.brightnessUnit = 'contrast'; }));
+  tab = await open(/Technical/);
+  await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1);
+  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/]); // lux keeps its own page
+  await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  const cap = tab.locator('.grid4 figcaption');
+  await expect(cap.filter({ hasText: 'Plan' })).toContainText('No lit surface faces this view'); // the wall is edge-on
+  await tab.emulateMedia({ media: 'print' });
+  expect(await tab.locator('.sheet:has(.grid4)').evaluateAll((l) => l.map((x) => x.querySelector('.grid4')!.getBoundingClientRect().bottom - x.querySelector('footer')!.getBoundingClientRect().top).every((d) => d < 0))).toBe(true); // captions clear the footer
+  const facing = cap.filter({ hasNotText: 'Plan' });
+  expect(await facing.count()).toBeGreaterThan(1);
+  for (const c of await facing.all()) await expect(c).toContainText(/Avg \d+ lux · contrast [\d.]+:1 in 500 lx ambient \(estimate\)/);
+  await tab.close();
+  tab = await open(/Presentation/);
+  await expect(tab.locator('.pg', { hasText: 'On-target contrast' })).toHaveCount(1);
+  await tab.close();
+  await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y);
+  await expect(page.locator('.readout')).toContainText(/Contrast in 500 lx ambient\s*[\d.]+:1/);
 });

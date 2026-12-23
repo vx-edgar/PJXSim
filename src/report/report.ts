@@ -1,31 +1,39 @@
 // Projection report: A4 landscape pages in a new tab, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
+import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats } from '../ui/StatsPanel';
+import { computeStats, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { countUnits, modelTotals, totalLumens } from '../model/stack';
 import { aspect } from '../model/projector';
+import { cameraAspect, cameraLens } from '../model/camera';
+import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
+import { histogramSvg } from '../analysis/histogram';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
 import { presentationHtml } from './presentation';
+import { logoHtml } from './logo';
+import { resolveDesign } from './design';
+import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
-import { autoFit } from '../core/view-prefs';
-import { toast, isDesktop } from '../actions';
-import type { AnalysisMode, Project, SavedView } from '../model/types';
+import { autoFit, rangeFor, solo } from '../core/view-prefs';
+import { download, toast, isDesktop } from '../actions';
+import type { AnalysisMode, Project, SavedView, Settings } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat' };
+export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat', cameras: 'What the cameras see' };
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; }
-export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true });
+export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; structures?: boolean; cameras?: boolean; }
+export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, structures: true, cameras: true });
 
-type Shot = { title: string; sub: string; img: string; mode: AnalysisMode };
+type Shot = { title: string; sub: string; img: string; mode: AnalysisMode; light: string };
 
 // When no views are saved: the current 3D view in coverage, top and front, plus the two photometric looks.
 export function standardViews(): Omit<SavedView, 'id'>[] {
@@ -42,12 +50,12 @@ export function standardViews(): Omit<SavedView, 'id'>[] {
 
 // Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
 function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStats | undefined) {
-  const s = p.settings, pix = mode === 'pixels', steps = s.steps || 8;
+  const s = p.settings, pix = mode === 'pixels', con = !pix && s.brightnessUnit === 'contrast', steps = s.steps || 8;
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
-  const value = (x: { lux: number; pix: number }) => (pix ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux);
-  const [lo, hi] = (s.autoRange !== false && stats && fitRange(stats.lit.map((x) => ({ v: value(x), area: x.area })))) || s.ranges[mode];
+  const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
+  const [lo, hi] = (!con && s.autoRange !== false && stats && fitRange(stats.lit.map((x) => ({ v: value(x), area: x.area })))) || (con ? rangeFor(s, mode) : s.ranges[mode]);
   const shares = stats ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : new Array(steps).fill(0);
-  const lab = (v: number) => (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
+  const lab = (v: number) => con ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const top = Math.max(1, ...shares);
   const rows = Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
@@ -55,7 +63,8 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
     const c = bandCss(i, steps);
     return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
   }).join('');
-  return `<table class="scale"><caption>${pix ? 'Pixel size' : 'Brightness'} · ${unit}${pix ? '' : ' · estimate'}</caption>${rows}</table>
+  const hist = !pix && stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, '#333')}</div><div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)}${con ? '' : ` ${unit}`}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>` : '';
+  return `${hist}<table class="scale"><caption>${pix ? 'Pixel size' : con ? `Contrast in ${s.ambient ?? 0} lx ambient` : `Brightness · ${unit}`}${pix ? ` · ${unit}` : ''}${pix ? '' : ' · estimate'}</caption>${rows}</table>
 <p class="note">Bars: share of the lit surface in each step.${pix ? (s.pixelUnit === 'mm' ? ' Smaller is sharper.' : ' Higher is sharper.') : ''}</p>`;
 }
 
@@ -63,6 +72,7 @@ export const legendLine = (mode: AnalysisMode) => ({
   coverage: 'Colour = projector · striped = blend · dark red = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
   acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
+  cameras: 'Colour = camera · striped = 2 or more · dark red = hidden from them',
   pixels: 'Stepped scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
 }[mode]);
 
@@ -75,96 +85,136 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
   }
 }
 
+// Lux or nits for the report's brightness figures; contrast has pages of its own, whatever the legend shows now.
+export const inLight = (p: Project): Project => p.settings.brightnessUnit === 'contrast' ? { ...p, settings: { ...p.settings, brightnessUnit: 'lux' } } : p;
+export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
+export const ratio = (lux: number, ambient: number) => `${contrastRatio(lux, ambient).toFixed(1)}:1`;
+// Small print under a view: average light and contrast on the surfaces that picture shows.
+export const viewLight = (lux: number | null, s: Settings) => lux == null ? 'No lit surface faces this view'
+  : `Avg ${s.brightnessUnit === 'nits' ? `${nitsFromLux(lux).toFixed(0)} nits` : `${lux.toFixed(0)} lux`}${s.ambient ? ` · contrast ${ratio(lux, s.ambient)} in ${s.ambient} lx ambient` : ''} (estimate)`;
+const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
+
 export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
-  const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits';
+  const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', amb = s.ambient ?? 0;
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
-  const shown = resolveScene(p).surfaces.filter((x) => x.visible);
+  const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
   fitAutoRanges(p, all);
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const shots: Shot[] = views.map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img: vp.snapshot(v, 1400, 900) }));
+  const meter = await lightMeter(shown.map((x) => x.id));
+  const shots: Shot[] = views.map((v) => { const img = vp.snapshot(v, 1400, 900, s.brightnessUnit); return { title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img, light: viewLight(meter(vp.shotCamera), s) }; });
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const photo = opts.photometric && base ? (['brightness', 'pixels'] as const).map((m) => ({ mode: m, img: vp.snapshot({ ...base, mode: m }, 1400, 900) })) : [];
+  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p]] as ['brightness' | 'pixels', Project][])
+    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: vp.snapshot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit) })) : [];
   const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
-  const totalLm = prj.reduce((a, x) => a + x.lumens, 0);
+  const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
+  const used = modelTotals(prj);
   const pages: string[] = [];
 
   // 1 summary
   pages.push(`<section class="page summary"><div class="hero">${shots[0] ? `<img src="${shots[0].img}" alt="">` : ''}</div><div>
-<div class="kpis"><div><b>${prj.length}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
+<div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${all ? `<div><b>${all.coveredPct.toFixed(0)}%</b>of surfaces lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
-<div><b>${b(all.lux.avg)}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div><div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>
-<h2>Projectors</h2><table><tr><th>Name</th><th>Model · lens</th><th class="n">Lumens</th><th class="n">Throw</th><th class="n">Distance m</th><th class="n">Image m</th></tr>
-${prj.map((x) => { const f = facts.get(x.id)!; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td>${esc(`${x.brand} ${x.model}`)} · ${esc(x.lensName)}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.throwRatio.toFixed(2)}:1</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td></tr>`; }).join('')}</table>
+<div><b>${b(all.lux.avg)}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>
+<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
+${used.map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
+<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>
 ${extra}</div></section>`);
 
   // 2 views, four to a page
-  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
+  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
 
   // 3 photometric pages
-  for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? 'Pixel size' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
-<div>${scaleHtml(p, ph.mode, all)}
+  for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? 'Pixel size' : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
+<div>${scaleHtml(ph.q, ph.mode, all)}
 ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${ph.mode === 'pixels'
     ? `<tr><th>Pixel mm</th><td class="n">${all.pixelMm.min.toFixed(1)}</td><td class="n">${all.pixelMm.avg.toFixed(1)}</td><td class="n">${all.pixelMm.max.toFixed(1)}</td></tr>`
-    : `<tr><th>${nits ? 'Nits' : 'Lux'}</th><td class="n">${b(all.lux.min)}</td><td class="n">${b(all.lux.avg)}</td><td class="n">${b(all.lux.max)}</td></tr>`}</table>` : ''}
+    : `<tr><th>${nits ? 'Nits' : 'Lux'}</th><td class="n">${b(all.lux.min)}</td><td class="n">${b(all.lux.avg)}</td><td class="n">${b(all.lux.max)}</td></tr>${s.ambient ? `<tr><th>Contrast</th>${[all.lux.min, all.lux.avg, all.lux.max].map((v) => `<td class="n">${contrastRatio(v, s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`}</table>` : ''}${ph.con ? `${all ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
 </div></div></section>`);
 
   // 4 surfaces
   if (opts.surfaces && shown.length) {
     const rows: { name: string; r: SurfaceStats | undefined }[] = [];
     for (const x of shown) rows.push({ name: x.name, r: (await computeStats([x.id]))?.stats });
-    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
-${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r.lux.min)}</td><td class="n">${b(r.lux.avg)}</td><td class="n">${b(r.lux.max)}</td><td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
+    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
+${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r.lux.min)}</td><td class="n">${b(r.lux.avg)}</td><td class="n">${b(r.lux.max)}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
 
   // 5 projector schedule: every parameter
   if (opts.schedule && prj.length) {
     const parent = (id?: string) => (id ? esc(p.nodes.find((x) => x.id === id)?.name ?? '') : '');
     for (let i = 0; i < prj.length; i += 16) pages.push(`<section class="page"><h2>Projector schedule</h2><table class="wide">
-<tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th><th>Child of</th></tr>
-${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td><td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
-<p class="note">Distance, image size, pixel size and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.</p></section>`);
+<tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th>${amb ? '<th class="n">Contrast est.</th>' : ''}<th>Child of</th></tr>
+${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
+<p class="note">Distance, image size, pixel size${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
   }
 
   // 6 lenses
   if (opts.lenses && prj.length) {
-    const q = new Map<string, { x: typeof prj[number]; n: number }>();
-    for (const x of prj) { const k = `${x.brand}|${x.model}|${x.lensName}`; const e = q.get(k) ?? { x, n: 0 }; e.n++; q.set(k, e); }
     pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
-${[...q.values()].map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
+${used.map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
+  }
+
+  // 6b structures: rental pull list (totals) and what each structure is built from
+  // shortcut: one page, so a very long list (30+ structures) runs off it; split into pages if Edgar's jobs get that big.
+  const st = structureReport(resolveScene(p).surfaces.filter((x) => x.visible));
+  if (opts.structures !== false && st.rows.length) pages.push(`<section class="page"><h2>Structures</h2><div class="cols2"><div><h3>Totals</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
+${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
+${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
+<p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
+
+  // 6c calibration cameras: what each one is, where it stands and what it sees
+  const cams = opts.cameras !== false ? resolveScene(p).cameras : [];
+  if (cams.length) {
+    const figs = await cameraFigures(), share = (v?: number) => (v == null ? '–' : `${v > 99.5 ? 100 : Math.floor(v)}%`);
+    for (let i = 0; i < cams.length; i += 16) pages.push(`<section class="page"><h2>Calibration cameras</h2><table>
+<tr><th>Name</th><th>Kit</th><th class="n">Field of view</th><th>Sensor</th><th class="n">Pixels</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Images fully seen</th></tr>
+${cams.slice(i, i + 16).map((c) => { const l = cameraLens(c), full = figs?.rows.filter((r) => (r.each.get(c.id)?.seen ?? 0) > 99.5).length; return `<tr><td><i class="sw" style="background:${esc(c.color)}"></i>${esc(c.name)}</td><td>${esc(c.model)}</td><td class="n">${c.fovH.toFixed(1)}° × ${c.fovV.toFixed(1)}°</td><td>${esc(c.sensor)}</td><td class="n">${c.resX} × ${c.resY}</td><td class="n">${toUp(c.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${[l.pan, l.tilt, l.roll].map((v) => deg(v).replace(/^-0\.0$/, '0.0')).join(' / ')}</td><td class="n">${full == null ? '–' : `${full} of ${figs!.rows.length}`}</td></tr>`; }).join('')}</table>
+<p class="note">Kit figures as VIOSO publishes them. Lens distortion is not published and not included.</p></section>`);
+    for (let i = 0; figs && i < figs.rows.length; i += 28) pages.push(`<section class="page"><h2>What the cameras see</h2><table>
+<tr><th>Projector</th><th class="n">Seen by the cameras</th><th class="n">Hidden from them</th><th>Seen by</th><th class="n">Camera px per projector px, lowest</th><th class="n">average</th></tr>
+${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
+<p class="note">Share of each projector's image on the surfaces that the cameras have in their picture with nothing in the way.</p></section>`);
+    const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * cameraAspect(c)), 600) }));
+    for (let i = 0; i < pics.length; i += 6) pages.push(`<section class="page"><h2>Through each camera</h2><div class="grid6">${pics.slice(i, i + 6).map(({ c, img }) => `<figure><img src="${img}" alt="" style="width:auto;max-width:100%"><figcaption><i class="sw" style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b> · ${esc(c.model)} · ${esc(c.lens)}</figcaption></figure>`).join('')}</div></section>`);
   }
 
   // 7 through-lens views, six to a page
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);
 
-  const total = pages.length;
-  const head = (i: number) => `<header><h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
-  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain and ambient light are not included. Made with PJX Sim.</footer>`;
+  const total = pages.length, logo = await logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo, false);
+  const head = (i: number) => `<header>${logo}<h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
+  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }
 .sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
 .sheet > section { flex: 1; min-height: 0; }
 header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 2mm; margin-bottom: 3mm; }
+header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; }
+.sheet:first-of-type header .logo { height: 14mm; } header h1 { flex: 1; } header:has(.logo) { align-items: center; } /* larger on page 1, which has room to spare */
 h1 { font-size: 15pt; margin: 0; } h2 { font-size: 11pt; margin: 0 0 2mm; }
 img { width: 100%; display: block; border-radius: 1.5mm; background: #1a1a1a; object-fit: cover; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; } th, td { text-align: left; padding: .7mm 1.4mm; border-bottom: .4pt solid #d6d6d6; font-variant-numeric: tabular-nums; vertical-align: top; }
 td.n, th.n { text-align: right; } .b { font-weight: 600; } td:first-child { white-space: nowrap; } i.sw { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 50%; margin-right: 1.4mm; }
 table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margin: 1mm 0; }
+.total td { font-weight: 600; border-top: .8pt solid #1a1a1a; border-bottom: 0; }
 .summary { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .summary .hero img { height: 100mm; }
 .kpis { display: flex; flex-wrap: wrap; gap: 3mm 6mm; margin: 0 0 3mm; } .kpis div b { display: block; font-size: 13pt; }
-.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 68mm; }
+.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 64mm; }
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
 figure { margin: 0; } figcaption { margin-top: 1mm; }
 .pgrid { display: grid; grid-template-columns: 170mm 1fr; gap: 6mm; } .pgrid img { height: 110mm; }
+.hist { height: 22mm; border-bottom: 1px solid #999; } .hist-ticks { display: flex; justify-content: space-between; font-size: 7.5pt; color: #5a5a5a; }
 table.scale caption { text-align: left; font-weight: 600; font-size: 10pt; margin-bottom: 1.5mm; } table.scale td { border: 0; padding: .5mm 1.4mm; font-size: 9.5pt; }
 i.sq { display: block; width: 5mm; height: 4mm; border-radius: .8mm; } td.barc { width: 40%; } span.bar { display: block; height: 2.6mm; border-radius: 1.3mm; min-width: .4mm; }
 footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding-top: 1.5mm; margin-top: 2mm; }
@@ -176,13 +226,38 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 }
 
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical') {
-  const make = () => (layout === 'presentation' ? presentationHtml() : reportHtml(opts));
+  const make = async () => { // the report counts every projector, whatever is soloed on screen
+    const was = solo.value;
+    solo.value = null;
+    try { return await (layout === 'presentation' ? presentationHtml() : reportHtml(opts)); } finally { solo.value = was; }
+  };
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const close = toast('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
       await invoke('open_report', { name: app.store.project.value.name, html: await make() });
     } catch (e) { toast(`Could not open the report: ${e}`); }
+    finally { close(); }
+    return;
+  }
+  if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
+    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`;
+    const close = toast('Making the report…', 0);
+    try {
+      // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
+      const desktop = await (globalThis as any).claude.use('desktop');
+      let dir = '';
+      if (desktop?.shell) try { dir = await desktop.os.tmpdir(); } catch { /* not allowed: save the file instead */ }
+      const html = await make();
+      if (dir) try {
+        const path = `${dir.replace(/[\\/]$/, '')}${dir.includes('\\') ? '\\' : '/'}${file}`;
+        await desktop.fs.writeFile(path, html, 'utf8');
+        await desktop.shell.openPath(path);
+        return;
+      } catch (e: any) { toast(`Could not open the browser: ${e?.message ?? e}`, 8000); }
+      const saved = await download(file, html, 'text/html');
+      if (saved) toast('Open the saved report file in your browser, then press “Print or save as PDF”', 10000);
+    } catch (e) { toast(`Could not make the report: ${e}`, 8000); }
     finally { close(); }
     return;
   }

@@ -5,8 +5,9 @@ import { get, set, del } from 'idb-keyval';
 import type { Project } from '../model/types';
 import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
+import { newId } from '../core/ids';
 
-const DELAY = 800, KEEP = 20, RECENT = 'recent';
+const DELAY = 800, PICTURE = 10_000, KEEP = 20, RECENT = 'recent';
 export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; }
 interface VersionInfo { at: number; label: string; }
 
@@ -24,7 +25,7 @@ const serialized = new WeakMap<Project, string>(); // snapshots never change, so
 const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
 type History = { past: Project[]; future: Project[] };
 
-async function save(p: Project, label: string, thumb?: string, h?: History) {
+async function save(p: Project, label: string, h?: History) {
   const at = stamp();
   const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
   const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) });
@@ -37,29 +38,45 @@ async function save(p: Project, label: string, thumb?: string, h?: History) {
   await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
-  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: thumb ?? old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+}
+
+// The picture on Home, on its own: drawing it costs a full-quality frame, so it waits for a quiet moment.
+async function saveThumb(id: string, thumb: string) {
+  await set(RECENT, (await listRecent()).map((r) => (r.id === id ? { ...r, thumb } : r)));
 }
 
 export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: { p: Project; label: string } | null = null;
   let queue = Promise.resolve();
-  const flush = () => {
+  let pictureTimer: ReturnType<typeof setTimeout> | undefined, pictureOf: string | null = null; // project with edits its picture doesn't show yet
+  const picture = () => {
+    clearTimeout(pictureTimer);
+    const id = pictureOf, thumb = id && thumbnail?.();
+    pictureOf = null;
+    if (id && thumb) queue = queue.then(() => saveThumb(id, thumb)).catch(() => {}); // the project itself is saved: a missing picture is no news
+  };
+  const write = () => {
     clearTimeout(timer);
     if (pending) {
       const { p, label } = pending;
       pending = null;
-      const thumb = thumbnail?.(), h = store.history();
+      const h = store.history();
       // One save at a time, so two saves never race on the same project's index.
-      queue = queue.then(() => save(p, label, thumb, h)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
+      queue = queue.then(() => save(p, label, h)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
     }
     return queue;
   };
+  const flush = () => { void write(); picture(); return queue; };
   const unsub = store.subscribe((p, label) => {
-    if (pending && pending.p.id !== p.id) void flush(); // another project opened: keep the last edit of this one
+    if (pending && pending.p.id !== p.id) void write(); // another project opened: keep the last edit of this one
     pending = { p, label };
     clearTimeout(timer);
-    timer = setTimeout(flush, DELAY);
+    timer = setTimeout(write, DELAY);
+    pictureOf = p.id;
+    clearTimeout(pictureTimer);
+    pictureTimer = setTimeout(picture, PICTURE);
   });
   const onHide = () => { void flush(); };
   const onVisibility = () => { if (document.visibilityState === 'hidden') onHide(); };
@@ -70,7 +87,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
   return {
     flush,
     stop: () => {
-      unsub(); clearTimeout(timer);
+      unsub(); clearTimeout(timer); clearTimeout(pictureTimer);
       if (typeof window !== 'undefined') { window.removeEventListener('pagehide', onHide); document.removeEventListener('visibilitychange', onVisibility); }
     },
   };
@@ -90,6 +107,7 @@ export async function restore(id: string, at: number): Promise<Project> {
     const stored = await get(`asset:${k}`);
     if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
     p.assets[k] = stored;
+    storedAssets.add(k);
   }
   return p;
 }
@@ -111,6 +129,18 @@ export async function openRecent(id: string): Promise<Project> {
   const [latest] = await listHistory(id);
   if (!latest) throw new Error('This project is no longer in the browser');
   return restore(id, latest.at);
+}
+
+// A separate project with the same contents as the latest save, listed first. Undo steps and earlier versions stay with the original.
+export async function duplicateRecent(id: string) {
+  const p = await openRecent(id), recent = await listRecent();
+  const base = p.name.replace(/ copy( \d+)?$/, ''), names = new Set(recent.map((r) => r.name));
+  let name = `${base} copy`;
+  for (let n = 2; names.has(name); n++) name = `${base} copy ${n}`;
+  const copy: Project = { ...p, id: newId('prj'), name };
+  await save(copy, 'Duplicate project');
+  const thumb = recent.find((r) => r.id === id)?.thumb;
+  if (thumb) await saveThumb(copy.id, thumb);
 }
 
 // shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.

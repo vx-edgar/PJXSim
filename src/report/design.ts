@@ -5,7 +5,7 @@ import type { Project, ReportDesign, Vec3 } from '../model/types';
 export const PRES_PAGES = [
   ['cover', 'Cover'], ['overview', 'Project overview'], ['system', 'Projection system overview'], ['equipment', 'Projector and lens'],
   ['positioning', 'Projector positioning (plan)'], ['mounting', 'Mounting and projection angles'], ['coverage', 'Projection coverage'],
-  ['illuminance', 'Projected illuminance'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'],
+  ['illuminance', 'Projected illuminance'], ['contrast', 'Contrast in ambient light'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'],
   ['views', 'Views (standard and saved)'], ['audience', 'Audience perspective'], ['summary', 'Technical summary'],
   ['conclusion', 'Conclusion'], ['thanks', 'Thank you'],
 ] as const;
@@ -33,7 +33,7 @@ export function resolveDesign(saved?: ReportDesign, fallback?: ReportDesign): Re
   const pages = (src?.pages ?? []).filter((x) => known.has(x.id));
   for (const [i, [id]] of PRES_PAGES.entries()) if (!pages.some((x) => x.id === id)) pages.splice(Math.min(i, pages.length), 0, { id, on: true });
   const text = saved ? { ...saved.text } : Object.fromEntries(HOUSE_KEYS.filter((k) => fallback?.text?.[k] != null).map((k) => [k, fallback!.text![k]]));
-  return { layout: src?.layout ?? 'technical', pages, text };
+  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true };
 }
 
 export const textOf = (d: Required<ReportDesign>, k: TextKey) => d.text[k] ?? TEXT_FIELDS.find((f) => f[0] === k)![2];

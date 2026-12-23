@@ -2,10 +2,13 @@
 import { get, set } from 'idb-keyval';
 import { insideShift } from '../model/shift';
 import type { LensSpec, ProjectorModel } from './types';
-import panasonic from './data/panasonic.json';
 import other from './data/other.json';
 
-const BUILT_IN = [...panasonic, ...other] as ProjectorModel[];
+let BUILT_IN = other as ProjectorModel[];
+// The Panasonic data (~0.9 MB) is its own chunk, loaded once at start-up before the UI shows.
+export async function loadLibrary() {
+  BUILT_IN = [...(await import('./data/panasonic.json')).default, ...other] as ProjectorModel[];
+}
 const KEY = 'customModels';
 let custom: ProjectorModel[] = [];
 

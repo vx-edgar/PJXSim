@@ -1,13 +1,22 @@
 // Small form controls shared by the inspector.
 import { lenFactor, lenDigits, lenLabel } from '../core/length';
-import type { ComponentChildren } from 'preact';
-import { useRef, useLayoutEffect } from 'preact/hooks';
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useRef, useLayoutEffect } from 'preact/hooks';
 import { app } from './app-parts';
+import { IconGrip } from './icons';
+import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
 // While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.
 // Every value field steps by 1; Shift steps by 10, Ctrl or Cmd by 0.1 (arrow keys and label dragging).
 export const increment = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => (e.shiftKey ? 10 : e.ctrlKey || e.metaKey ? 0.1 : 1);
+
+// The wheel over a number field changes its value and never scrolls the panel (Edgar). A wheel that starts outside a field
+// scrolls the panel and keeps scrolling it, even as fields pass under the mouse, until the wheel rests for 300 ms.
+let panelScrollUntil = 0;
+addEventListener('wheel', (e) => {
+  if (!(e.target as Element).closest?.('input.field[type=number]') || performance.now() < panelScrollUntil) panelScrollUntil = performance.now() + 300;
+}, { capture: true, passive: true });
 
 // A length field (unit 'm') shows and takes the unit chosen in Defaults; the value stays metres.
 export function Num(props: Parameters<typeof NumRaw>[0]) {
@@ -24,9 +33,9 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   const ref = useRef<HTMLInputElement>(null);
   const key = useRef(`num:${Math.random()}`).current;
   const latest = useRef(shown);
-  const wheel = useRef(0);
+  const wheel = useRef(0), wheelRest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   latest.current = shown;
-  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = String(shown); });
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el && !wheelRest.current) el.value = String(shown); }); // not mid-wheel: the field leads
   const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
   // At most one edit per frame however fast the wheel, keys or typing go: each edit redraws the scene and shadows, which on a
   // big model can take longer than a wheel tick. The first edit applies at once; ticks within that frame fold into one more.
@@ -64,11 +73,13 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
         onContextMenu={reset == null || disabled ? undefined : (e) => { e.preventDefault(); apply(clampV(reset)); done(); }}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}
-        // The wheel steps a focused field like the arrow keys (WebKit, the Mac desktop app's engine, has no wheel on number fields).
+        // The wheel steps the field under the mouse like the arrow keys, and only the field (see panelScrollUntil above).
         onWheel={(e) => {
-          if (document.activeElement !== e.currentTarget || !e.deltaY) return;
+          if (disabled || performance.now() < panelScrollUntil) return;
           e.preventDefault();
-          wheel.current += e.deltaMode ? Math.sign(e.deltaY) * 50 : e.deltaY; // trackpads send many small deltas: one step per 50 px
+          if (!e.deltaY) return;
+          wheel.current += e.deltaMode ? Math.sign(e.deltaY) * 50 : e.deltaY; // trackpads and Mac mice send many small deltas: one step per 50 px
+          clearTimeout(wheelRest.current); wheelRest.current = setTimeout(() => { wheelRest.current = undefined; done(); }, 400); // one undo step per wheel gesture
           if (Math.abs(wheel.current) < 50) return;
           stepBy(e.currentTarget, wheel.current < 0 ? 1 : -1, e); wheel.current = 0;
         }}
@@ -96,10 +107,14 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format, 
   );
 }
 
-// A section that folds open / shut by its title; which titles are shut is remembered for the session.
-const shut = new Set<string>();
-export const Group = ({ title, children }: { title: string; children: ComponentChildren }) => (
-  <details class="group-block" open={!shut.has(title)} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) shut.delete(title); else shut.add(title); }}>
-    <summary><h4>{title}</h4></summary>{children}
-  </details>
-);
+// A section that folds open / shut by its title. In the inspector (SectionKind set) it can also be dragged by its title;
+// the order and which sections start shut are in Settings. A fold by hand lasts for the session.
+export const SectionKind = createContext<Kind | null>(null);
+export const Group = ({ title, id = title.replace(/ \(.*\)$/, ''), children }: { title: string; id?: string; children: ComponentChildren }) => {
+  const kind = useContext(SectionKind), open = isOpen(kind, id);
+  return <details class="group-block" open={open} data-section={kind ? id : undefined} style={kind ? { order: orderOf(kind, id) } : undefined}
+    onToggle={(e) => { const now = (e.currentTarget as HTMLDetailsElement).open; if (now !== isOpen(kind, id)) setOpen(kind, id, now); }}>
+    <summary {...(kind ? dragProps(kind) : {})}><h4>{title}</h4>{kind && <span class="grip" data-help="inspector.section"><IconGrip size={12} /></span>}</summary>
+    <SectionKind.Provider value={null}>{children}</SectionKind.Provider>
+  </details>;
+};

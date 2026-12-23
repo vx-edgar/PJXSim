@@ -1,8 +1,9 @@
 import { test, expect } from 'vitest';
 import { createProjector } from '../src/model/projector';
-import { luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
+import { contrastRatio, contrastWord, luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
 import type { Vec3 } from '../src/model/types';
 import { near } from './helpers';
+import { valueOf } from '../src/ui/Legend';
 
 const p = createProjector({ position: [0, 0, 5], throwRatio: 1, resX: 1920, resY: 1080, lumens: 10000 });
 const wallN: Vec3 = [0, 0, 1];
@@ -40,4 +41,14 @@ test('pixel density at TR 1, 5 m, 1920 wide = 384 px/m', () => {
 
 test('acuity: 2.604 mm pixel seen from 10 m is about 0.895 arcmin', () => {
   near(acuityAt(p, [0, 0, 0], wallN, [0, 0, 10])!, 0.895, 0.001);
+});
+
+test('ambient light never changes the projector lux, it lowers the contrast', () => {
+  const x = { lux: 300, pix: 1 }, s = (brightnessUnit: string, ambient: number) => ({ pixelUnit: 'mm', brightnessUnit, ambient });
+  expect(valueOf(s('lux', 750), 'brightness', x)).toBe(300);
+  near(valueOf(s('nits', 750), 'brightness', x), 300 / Math.PI);
+  near(valueOf(s('contrast', 100), 'brightness', x), 4);
+  near(valueOf(s('contrast', 300), 'brightness', x), 2);
+  expect(Number.isFinite(valueOf(s('contrast', 0), 'brightness', x))).toBe(true); // a dark room
+  expect([contrastRatio(300, 750), 4, 7, 21].map(contrastWord)).toEqual(['washed out', 'weak', 'readable', 'strong']);
 });

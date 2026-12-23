@@ -7,7 +7,8 @@ import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
 
-export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
+// Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
+export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
 // The analysis ramp, low to high: strong, clearly different hues so stepped bands read apart. sRGB hex; the shader
 // gets the same stops in linear light (built below), so view, legend and report agree.
 const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
@@ -21,7 +22,7 @@ export function rampCss(t: number) {
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
-const ROW = 7; // texels per projector
+export const ROW = 10; // texels per projector
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -38,13 +39,15 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler2DArray;
+uniform float uOpacity; // below 1 in Wire: see-through
 layout(location = 0) out vec4 fragColor;
 uniform int uCount;
 uniform int uMode;
 uniform int uPixelUnit;      // 0 mm, 1 px/m
-uniform int uBrightUnit;     // 0 lux, 1 nits
+uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
 uniform float uEfficiency;
+uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
 uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
@@ -53,6 +56,9 @@ uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
 uniform int uHasContent;
+uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
+uniform int uHasSkin;
+uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
 in vec3 vNormal;
@@ -72,6 +78,7 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
   vec3 base = vec3(0.34) * shade;
+  if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
 
   // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
   // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
@@ -84,6 +91,8 @@ void main() {
   float pix = 1e9;
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
+  float cover = 0.0;
+  float wSum = 0.0, luxW = 0.0, wLit = 0.0; vec3 colorW = vec3(0.0), patternW = vec3(0.0); // blend: each image fades out towards its edges, weights shared where images overlap
 
   for (int i = 0; i < uCount; i++) {
     // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
@@ -94,33 +103,52 @@ void main() {
     vec4 r = px(1, i), u = px(2, i), fr = px(4, i);
     float x = dot(d, r.xyz) / z, y = dot(d, u.xyz) / z;
     if (x < fr.x || x > fr.y || y < fr.z || y > fr.w) continue;
+    vec4 mc = px(7, i);
+    if (mc.w > 0.5) { // fold mirror (model/fold.ts): light only past the plate and through it
+      vec3 mu = px(8, i).xyz, mv = px(9, i).xyz, mn = normalize(cross(mu, mv));
+      float k = -dot(a.xyz - mc.xyz, mn) / dot(d, mn); // where the ray from the lens image crosses the plate
+      if (k <= 0.0 || k >= 1.0) continue;
+      vec3 h = a.xyz + d * k - mc.xyz;
+      if (abs(dot(h, mu)) > dot(mu, mu) || abs(dot(h, mv)) > dot(mv, mv)) continue;
+    }
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
     if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
+    // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
+    float fade = smoothstep(0.06, 0.3, dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
+    float w = max(1e-6, min(uv.x, 1.0 - uv.x) * min(uv.y, 1.0 - uv.y)); // product: side-by-side images ramp straight across
+    wSum += w; // a shadowed image still has its blend ramp: the shadow shows as a dip
     float s = texture(uShadow, vec3(uv, float(i))).r;
     float occluder = s > 0.0 ? 1.0 / s - 1.0 : 1e9;
     float bias = 0.02 + dist * 0.004 / max(cosT, 0.15);
     if (occluder < dist - bias) { shadowed = true; continue; }
     vec4 c = px(5, i), t = px(6, i);
     count++;
-    colorSum += c.rgb;
+    cover = max(cover, fade);
+    colorSum += c.rgb; colorW += w * c.rgb; wLit += w;
+    vec3 pv = vec3(0.0);
     if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
       patterns++;
       vec4 ov = texture(uPatterns, vec3(uv, t.z));
-      patternSum += mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+      pv = mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
     }
-    else if (t.x > 0.5) { patterns++; patternSum += texture(uPatterns, vec3(uv, t.z)).rgb; }
+    else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
+    patternSum += pv; patternW += w * pv;
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
-    lux += a.w * uEfficiency / area * cosT / cosA;
+    float l = a.w * uEfficiency / area * cosT / cosA;
+    lux += l; luxW += w * l;
     pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
   }
 
+  bool blended = uBlend == 1 && wSum > 0.0;
+  if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
   vec3 col = base;
   float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
   if (uMode == 0) {
     if (count == 1) col = mix(base, colorSum, 0.7);
+    else if (count > 1 && blended) col = mix(base, colorW / wLit, 0.7); // blended: one colour fades into the next
     else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
     else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
   } else if (uMode == 1) {
@@ -134,7 +162,7 @@ void main() {
       col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
     } else if (shadowed) col = base * 0.5;
   } else if (count > 0) {
-    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : (uBrightUnit == 1 ? lux / 3.14159265 : lux);
+    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux / 3.14159265 : lux;
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
@@ -142,7 +170,10 @@ void main() {
     col = base * 0.5;
   }
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
-  fragColor = vec4(col * uDim, 1.0);
+  if (uMode == 0 && patterns > 0) col = mix(col, base, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
+  if (count > 0) col = mix(base, col, cover);
+  if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
+  fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
 }`;
 
@@ -152,10 +183,10 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
-      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 },
-      uContent: { value: null }, uHasContent: { value: 0 },
+      uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
     },
   });
 }
@@ -167,6 +198,10 @@ export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) 
   return m;
 }
 
+// The same for a person with their own colours; solid in Wire too.
+export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uSkin: { value: skin }, uHasSkin: { value: 1 }, uOpacity: { value: 1 } } });
+
 const tmp = new THREE.Color();
 
 export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
@@ -175,11 +210,13 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
   u.uPixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
-  u.uBrightUnit.value = s.brightnessUnit === 'nits' ? 1 : 0;
+  u.uBrightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
+  u.uAmbient.value = s.ambient ?? 0;
   u.uSteps.value = s.steps ?? 8;
+  u.uBlend.value = s.blend ? 1 : 0;
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;
   u.uHasEye.value = eye ? 1 : 0;
@@ -195,12 +232,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 7 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern.
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern,
+// then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0], o); // 2: the lit surface's own content, with the layer's overlays on top
+      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 2: the lit surface's own content, with the layer's overlays on top
+      ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }

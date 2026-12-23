@@ -36,7 +36,7 @@ function rotate(v: Vec3, pan: number, tilt: number, roll: number): Vec3 {
 }
 
 export interface Basis { right: Vec3; up: Vec3; forward: Vec3; }
-type Pose = Pick<Projector, 'pan' | 'tilt' | 'roll'>;
+export type Pose = Pick<Projector, 'pan' | 'tilt' | 'roll'>;
 
 export function basis(p: Pose): Basis {
   return { right: rotate([1, 0, 0], p.pan, p.tilt, p.roll), up: rotate([0, 1, 0], p.pan, p.tilt, p.roll), forward: rotate([0, 0, -1], p.pan, p.tilt, p.roll) };
@@ -73,6 +73,7 @@ export function changeModel(p: Projector, m: ProjectorModel, lensId: string) {
     next.hardware = { body: m.body, ...(lens.shape && { lens: lens.shape }), ...(lens.fit && { fit: lens.fit }) };
     next.body = caseOffset(next.hardware);
   } else if (p.hardware) { delete next.hardware; delete next.body; }
+  if (m.clearance) next.clearance = m.clearance; else delete next.clearance;
   return clampToLens(next);
 }
 export const applyModel = (p: Projector, m: ProjectorModel, lensId: string): Projector => changeModel(p, m, lensId).projector;

@@ -1,25 +1,39 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
-import { measureColor } from '../core/view-prefs';
+import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
+import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
-import { Num, Slider, Group } from './fields';
-import { IconTrash, IconFrame } from './icons';
+import { openSpread } from './SpreadPicker';
+import { Num, Slider, Group, SectionKind } from './fields';
+import { kindOf } from './sections';
+import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
+import type { ProjectorModel } from '../library/types';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
-import { formatDistance } from '../scene/measure-math';
-import { patternOptions, DEFAULT_PATTERN } from '../analysis/patterns';
+import { atLength, formatDistance } from '../scene/measure-math';
+import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
+import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, TestPattern, Instance } from '../model/types';
-import { moveNode, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld } from '../model/scene';
+import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
+import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
+import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
+import { originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { CameraFields } from './CameraFields';
 import { tool } from '../scene/interact';
-import { pickFiles } from '../actions';
+import { clearanceOf } from './Clearance';
+import { pickFiles, pickImage, toast } from '../actions';
+import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
+import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
+import { SCREENS, screenById, screenParams } from '../library/data/screens';
+import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
 function NodalFields({ p }: { p: Projector }) {
@@ -27,13 +41,12 @@ function NodalFields({ p }: { p: Projector }) {
     const x = d.projectors.find((y) => y.id === p.id); if (!x) return;
     setPivotWorld(x, new THREE.Vector3(...offset).applyEuler(new THREE.Euler(x.tilt, x.pan, x.roll, 'YXZ')).add(new THREE.Vector3(...projectorBodyWorld(x))).toArray() as Vec3);
   });
-  return <>
-    <Vec label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)} />
+  return <Vec label="Anchor point = lens nodal point (offset from the case)" id="Anchor point" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
-      <button class="btn" onClick={() => move('Reset anchor point', [0, 0, 0])}>Reset</button>
+      <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
     </div>
-  </>;
+  </Vec>;
 }
 
 // Anchor point: the spot the handles move and turn the item about, as an offset from its origin.
@@ -45,45 +58,61 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
     const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).toArray() as Vec3;
     app.store.commit('Anchor point to centre', (d) => { const x = [...d.surfaces, ...d.projectors, ...d.nodes, ...d.instances].find((y) => y.id === id); if (x) setPivotWorld(x, c); });
   };
-  return <>
-    <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })} />
+  return <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" onClick={centre}>To centre</button>
       <button class="btn" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
     </div>
-  </>;
+  </Vec>;
 }
 
-function InstanceFields({ i }: { i: Instance }) {
+// A component copy: the component node and its instances look and work the same, like SketchUp (no master).
+function CopyFields({ x }: { x: SceneNode | Instance }) {
   const p = app.store.project.value, { actions } = app;
-  const comp = p.nodes.find((n) => n.id === i.componentId);
-  const set = (label: string, fn: (x: Instance) => void) => edit<Instance>(i.id, label, fn);
-  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, i.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Instance).rotation = rotation; }) : position; moveNode(d, i.id, o, rotation); });
+  const comp = componentOf(p, x.id), n = comp ? copiesOf(p, comp.id).length : 0;
+  const set = (label: string, fn: (y: SceneNode | Instance) => void) => edit<SceneNode | Instance>(x.id, label, fn);
+  const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const y = findPosed(d, x.id)!; const o = rotation ? turnAboutPivot(structuredClone(y), (z) => { (z as Instance).rotation = rotation; }) : position; moveNode(d, x.id, o, rotation); });
+  const k = copyScale(x);
+  const scaleTo = (label: string, v: Vec3) => app.store.commit(label, (d) => setCopyScale(d, x.id, v));
+  const scaleAxis = (a: number, pct: number) => { const v = [...k] as Vec3; v[a] = Math.sign(k[a]) * Math.max(1e-4, Math.abs(pct) / 100); scaleTo('Scale copy', v); };
+  const flip = (a: number) => { const v = [...k] as Vec3; v[a] = -v[a]; scaleTo('Flip copy', v); };
   return <>
-    <Group title="Instance">
-      <label class="f"><span>Name</span><input class="field" value={i.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
-      <p class="muted small">Linked copy of <b>{comp?.name ?? 'a missing component'}</b>. Edit the master and every instance follows.</p>
-      <label class="check"><input type="checkbox" checked={i.visible} onChange={() => actions.toggleEnabled([i.id])} /> On</label>
+    <Group title="Component">
+      <label class="f"><span>Component name</span><input class="field" value={comp ? componentName(comp) : ''} onChange={(e) => { const v = e.currentTarget.value; comp && edit<SceneNode>(comp.id, 'Rename component', (c) => { c.componentName = v; }); }} /></label>
+      <label class="f"><span>Copy name</span><input class="field" value={x.name} onChange={(e) => set('Rename', (y) => { y.name = e.currentTarget.value; })} /></label>
+      <p class="muted small">{n === 1 ? 'The only copy of ' : `One of ${n} copies of `}<b>{comp ? componentName(comp) : 'a missing component'}</b>. Double-click it in the view, or press Edit component, to change every copy at once.</p>
+      {comp?.room && <RoomFields n={comp} />}
+      <label class="check"><input type="checkbox" checked={x.visible} onChange={() => actions.toggleEnabled([x.id])} /> On</label>
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.makeMaster(i.id)}>Make master</button>
-        <button class="btn" onClick={() => comp && actions.select([comp.id])}>Select master</button>
-        <button class="btn" onClick={() => actions.unlinkInstances([i.id])}>Unlink from master</button>
+        <button class="btn primary" onClick={() => { actions.openComponent(x.id); app.refreshHandles(); }}>Edit component</button>
+        <button class="btn" onClick={() => { actions.addInstance(x.id); app.refreshHandles(); }}>Place a copy</button>
+        <button class="btn" onClick={() => comp && actions.select(copiesOf(p, comp.id).map((y) => y.id))}>Select all copies</button>
+        <button class="btn" disabled={n < 2} onClick={() => actions.makeUnique([x.id])}>Make unique</button>
+        <button class="btn" onClick={() => actions.explode([x.id])}>Explode</button>
       </div>
     </Group>
-    <Vec label="Position" v={i.position} onCommit={(v) => move(v)} />
+    <Position x={x} onCommit={(v) => move(v)} />
     <Group title="Rotation">
-      <RotFields r={i.rotation} onCommit={(r) => move(i.position, r)} />
+      <RotFields r={x.rotation} onCommit={(r) => move(x.position, r)} />
     </Group>
-    <PivotFields id={i.id} pivot={i.pivot} />
-    <Placement ids={[i.id]} layerId={i.layerId} parentId={i.parentId} />
+    <Group title="Scale this copy">
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((l, i) => { const a = UP_AXIS[i]; return <Num key={l} label={`Scale ${l}`} unit="%" digits={1} step={1} min={0.01}
+        value={Math.abs(k[a]) * 100} onCommit={(v) => scaleAxis(a, v)} />; })}</div>
+      <div class="actions wrap">
+        {(['X', 'Y', 'Z'] as const).map((l, i) => <button key={l} class="btn small" aria-pressed={k[UP_AXIS[i]] < 0} onClick={() => flip(UP_AXIS[i])}>Flip {l}</button>)}
+        <button class="btn small" disabled={k.every((v) => v === 1)} onClick={() => scaleTo('Reset scale', [1, 1, 1])}>Reset scale</button>
+      </div>
+      <p class="muted small">Only this copy changes. Projectors inside move with it but keep their size, and are aimed mirrored, never flipped.</p>
+    </Group>
+    <PivotFields id={x.id} pivot={x.pivot} />
+    <Placement ids={[x.id]} layerId={'layerId' in x ? x.layerId : undefined} parentId={x.parentId} layers={'componentId' in x} />
   </>;
 }
 
-export const PATTERNS: [TestPattern | '', string][] = [['', 'None'], ['grid', 'Grid'], ['checker', 'Checkerboard'], ['bars', 'Colour bars'], ['white', 'Full white'], ['image', 'Image'], ['video', 'Video'], ['surface', 'Surface content']];
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
-function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
+export function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
   const p = app.store.project.value, { actions } = app;
   const blocked = new Set(ids.flatMap((id) => [id, ...descendants(p, id).map((x) => x.id)]));
   return (
@@ -102,7 +131,7 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
         <label class="f"><span>Child of</span>
           <select class="field" value={parentId ?? ''} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
             <option value="">None</option>
-            {[...p.nodes, ...p.effectors].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
+            {[...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
           </select></label>
       </div>
       {ids.length === 1 && p.effectors.some((x) => x.id === ids[0]) &&
@@ -111,30 +140,46 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
   );
 }
 
+// A ready-made room: its inside sizes, which of its surfaces take light, and its door.
+const ROOM_SIZES = [['width', 'Length'], ['depth', 'Depth'], ['height', 'Wall height']] as const;
+function RoomFields({ n }: { n: SceneNode }) {
+  const inside = descendants(app.store.project.value, n.id);
+  const parts = ROOM_PARTS.map((k) => inside.find((x): x is Surface => 'params' in x && x.roomPart === k)).filter((x) => !!x), door = roomDoor(app.store.project.value, n.id);
+  return <>
+    <div class="xyz">{ROOM_SIZES.map(([k, label]) => <Num key={k} label={label} unit="m" min={0.1} value={n.room![k]} onCommit={(v) => app.store.commit('Room size', (d) => resizeRoom(d, n.id, { [k]: v }))} />)}</div>
+    {parts.length > 0 && <div class="f" role="group" aria-label="Accepts light"><span>Accepts light</span>
+      <div class="light-parts">{parts.map((s) => <LightCheck key={s.id} s={s} label={PART_NAME[s.roomPart!]} />)}</div></div>}
+    <label class="check"><input type="checkbox" checked={!!door?.visible} onChange={(e) => { const on = e.currentTarget.checked; app.store.commit(on ? 'Door on' : 'Door off', (d) => setRoomDoor(d, n.id, on)); }} /> Door</label>
+    {door?.visible && <div class="door-fields"><DoorFields s={door} walls={parts.filter((s) => s.kind === 'wall')} /><LightCheck s={door} label="Door accepts light" /></div>}
+  </>;
+}
+// Off: no projected light on it, plain dark in every view and left out of the numbers. It still blocks light.
+const LightCheck = ({ s, label = 'Accepts light' }: { s: Surface; label?: string }) => <label class="check" data-help="surface.light"><input type="checkbox" data-help="surface.light" checked={!s.noLight}
+  onChange={(e) => { const on = e.currentTarget.checked; edit<Surface>(s.id, on ? 'Accept light' : 'Take no light', (x) => { if (on) delete x.noLight; else x.noLight = true; }); }} /> {label}</label>;
+
 function NodeFields({ n }: { n: SceneNode }) {
   const set = (label: string, fn: (x: SceneNode) => void) => edit<SceneNode>(n.id, label, fn);
   const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
-  const members = descendants(app.store.project.value, n.id).length;
+  const members = descendants(app.store.project.value, n.id).length, models = contentTargets(app.store.project.value, [n.id]);
   return <>
-    <Group title={n.type === 'group' ? 'Group' : 'Anchor'}>
+    <Group id="Group" title={n.type === 'group' ? 'Group' : 'Anchor'}>
       <label class="f"><span>Name</span><input class="field" value={n.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       <label class="f"><span>Kind</span><select class="field" value={n.type} onChange={(e) => set('Change kind', (x) => { x.type = e.currentTarget.value as SceneNode['type']; })}>
         <option value="group">Group: a click on a member picks the group</option><option value="anchor">Anchor: members stay separately clickable</option></select></label>
+      {n.room && <RoomFields n={n} />}
       <p class="muted small">{members} item{members === 1 ? '' : 's'} inside. Moving or turning it carries them along.</p>
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
     </Group>
-    <Vec label="Position" v={n.position} onCommit={(v) => move(v)} />
+    {models.length > 0 && <ContentFields ss={models} />}
+    <Position x={n} onCommit={(v) => move(v)} />
     <Group title="Rotation">
       <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
     </Group>
     <PivotFields id={n.id} pivot={n.pivot} />
     <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
     <Group title="Component">
-      {n.component ? <>
-        <p class="muted small">This is a master. {app.store.project.value.instances.filter((x) => x.componentId === n.id).length} instance(s) follow it.</p>
-        <div class="actions wrap"><button class="btn primary" onClick={() => app.actions.addInstance(n.id)}>Place an instance</button>
-          <button class="btn" onClick={() => app.actions.select(app.store.project.value.instances.filter((x) => x.componentId === n.id).map((x) => x.id))}>Select all instances</button></div>
-      </> : <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>}
+      <p class="muted small">Make it a component to place copies that all change together.</p>
+      <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>
     </Group>
     <div class="actions"><button class="btn" onClick={() => app.actions.ungroup()}>{n.type === 'group' ? 'Ungroup' : 'Remove anchor, keep items'} <kbd>⇧⌘G</kbd></button></div>
   </>;
@@ -144,7 +189,8 @@ const EFFECT_LABEL = { line: 'Line array', circle: 'Circular array', mirror: 'Sy
 function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
-  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
+  const arc = (label: string, fn: (x: Effector) => void) => app.store.commit(label, (d) => editSpread(d, e.id, fn)); // keeps the arc on its middle line
+  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
   // a line array is an anchor for its row: position and rotation carry the sources and turn the row
@@ -152,14 +198,19 @@ function EffectorFields({ e }: { e: Effector }) {
   return <>
     <Group title="Effector">
       <label class="f"><span>Name</span><input class="field" value={e.name} onChange={(ev) => set('Rename', (x) => { x.name = ev.currentTarget.value; })} /></label>
-      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => set('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
+      <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => arc('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
-      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => set('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect === 'line' && <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />}
       {e.effect === 'circle' && <>
-        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => set('Angle', (x) => { x.angleDeg = v; })} />
-        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => set('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
+        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
+        <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
+      {e.effect !== 'mirror' && <div class="f"><span>Spread</span><div class="seg" role="radiogroup" aria-label="Spread">
+        {([['start', 'From the original'], ['centre', 'Centre spread']] as const).map(([k, v]) => { const on = (e.spread ?? 'start') === k; return <button key={k} role="radio" aria-checked={on} class={on ? 'on' : ''}
+          onClick={() => arc('Spread', (x) => { x.spread = k; })}>{v}</button>; })}
+      </div></div>}
       {e.effect === 'mirror' && <button class="btn" onClick={() => { symmetryTarget.value = e.id; overlay.value = 'symmetry'; }}>Choose the mirror plane…</button>}
       {e.effect === 'mirror' && <div class="f"><span>Mirror across</span><div class="seg" role="radiogroup" aria-label="Mirror across">
         {(['x', 'y', 'z'] as const).map((k) => { const d = axisFromUp(k); return <button key={k} role="radio" aria-checked={e.axis === d} class={e.axis === d ? 'on' : ''}
@@ -168,20 +219,23 @@ function EffectorFields({ e }: { e: Effector }) {
       <label class="check"><input type="checkbox" checked={e.visible} onChange={() => app.actions.toggleEnabled([e.id])} /> On</label>
     </Group>
     {e.effect === 'line' && <>
-      <Vec label="Position" v={e.position} onCommit={(v) => move(v)} />
+      <Position x={e} onCommit={(v) => move(v)} />
       <Group title="Rotation">
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
-      <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => set('Step', (x) => { x.step = v; })} />
     </>}
-    {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
-    {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
-    {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
+    {e.effect !== 'line' && <Position x={e} label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <Group title="Rotation">
+      <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
+      <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
+      <p class="muted small">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>
+      {e.effect === 'mirror' && <p class="muted small">Imported models are turned to face the other way, not flipped inside out.</p>}
+    </Group>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <Group title="Repeat this effector">
       <div class="actions wrap">
-        <button class="btn" onClick={() => app.actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => app.actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
@@ -203,11 +257,13 @@ function SelectionActions({ ids }: { ids: string[] }) {
         <button class="btn" onClick={() => actions.addNode('anchor')}>New anchor</button>
         <button class="btn" onClick={() => actions.toggleEnabled(ids)}>Switch on / off <kbd>H</kbd></button>
         <button class="btn" onClick={() => actions.makeComponent()}>Make component</button>
-        {ids.some((id) => app.store.project.value.instances.some((x) => x.id === id)) && <button class="btn" onClick={() => actions.unlinkInstances(ids)}>Unlink from master</button>}
+        {ids.some((id) => componentOf(app.store.project.value, id)) && <>
+          <button class="btn" onClick={() => actions.makeUnique(ids)}>Make unique</button>
+          <button class="btn" onClick={() => actions.explode(ids)}>Explode</button></>}
       </div>
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.addEffector('line')}>Line array</button>
-        <button class="btn" onClick={() => actions.addEffector('circle')}>Circular array</button>
+        <button class="btn" onClick={() => openSpread('line')}>Line array</button>
+        <button class="btn" onClick={() => openSpread('circle')}>Circular array</button>
         <button class="btn" onClick={() => { overlay.value = 'symmetry'; }}>Symmetry…</button>
       </div>
     </Group>
@@ -220,6 +276,7 @@ function MultiFields({ ids }: { ids: string[] }) {
   const prj = p.projectors.filter((x) => ids.includes(x.id));
   return <>
     <SelectionActions ids={ids} />
+    {prj.length > 0 && <StackFields ids={prj.map((x) => x.id)} />}
     {prj.length > 0 && <PatternPicker ids={prj.map((x) => x.id)} value={prj.every((x) => x.pattern === prj[0].pattern) ? prj[0].pattern ?? '' : 'mixed'} />}
     <Placement ids={ids} />
   </>;
@@ -231,22 +288,16 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   const set = (label: string, patch: Partial<PatternOptions>, merge?: string) => app.store.commit(label, (d) => {
     for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, ...patch };
   }, merge ? { merge } : undefined);
-  const upload = (onData: (asset: { format: string; fileName: string; data: string }) => void) => {
-    pickFiles('image/*').then(([f]) => { if (!f) return; const r = new FileReader(); r.onload = () => { const url = String(r.result); onData({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); }; r.readAsDataURL(f); });
-  };
   const grid = value === 'grid' || value === 'checker';
   return (
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
-      <div class="seg wrap" role="radiogroup" aria-label="Test pattern">
-        {PATTERNS.map(([k, n]) => <button key={k} role="radio" aria-checked={value === k} class={value === k ? 'on' : ''}
-          onClick={() => {
-            // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
-            app.store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
-            if (k === 'video' && !o.video) void pickVideo().then((video) => { if (video) set('Projector video', { video }); });
-          }}>{n}</button>)}
-      </div>
+      <PatternButton value={value} p={first} help="projector.pattern" />
+      {COLOURED.has(value) && <div class="xyz">
+        <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={o.color ?? first!.color} onChange={(e) => set('Pattern colour', { color: e.currentTarget.value })} /></label>
+        {o.color && <button class="btn" data-help="pattern.colourReset" onClick={() => set('Pattern colour', { color: null })}>Projector colour</button>}
+      </div>}
       {value === 'image' && <div class="actions wrap">
-        <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
+        <button class="btn" onClick={() => pickImage().then((asset) => { if (!asset) return; const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
           {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
         {o.imageAssetId && <span class="muted small">{p.assets[o.imageAssetId]?.fileName}</span>}
       </div>}
@@ -269,8 +320,8 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
         {o.showId && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
         <label class="check"><input type="checkbox" checked={o.showLogo} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
         {o.showLogo && <div class="actions wrap">
-          <button class="btn" onClick={() => upload((asset) => { const id = newId('logo'); app.store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; }); })}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
-          {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector)</span>}
+          <button class="btn" onClick={app.actions.pickLogo}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
+          {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector and the report)</span>}
         </div>}
         <label class="check"><input type="checkbox" checked={o.border} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
         {o.border && <div class="xyz">
@@ -282,7 +333,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   );
 }
 
-const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius', angleDeg: 'Arc' };
+const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius' };
 // A custom lens: any zoom and any shift (planning what a lens would need), with library lenses that can do it.
 const CUSTOM_LIMITS = { throwMin: 0.05, throwMax: 20, shiftHMin: -500, shiftHMax: 500, shiftVMin: -500, shiftVMax: 500 };
 function LensSuggestions({ p }: { p: Projector }) {
@@ -298,21 +349,30 @@ function LensSuggestions({ p }: { p: Projector }) {
 
 const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
-function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
+export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T, d: Project) => void, merge?: string) {
   app.store.commit(label, (d) => {
-    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
-    if (x) fn(x);
+    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
+    if (x) fn(x, d);
   }, merge ? { merge } : undefined);
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-export function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+export function Vec({ label, v, onCommit, unit = 'm', id, children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; id?: string; children?: ComponentChildren }) {
   const u = toUp(v);
   return (
-    <Group title={label}>
+    <Group title={label} id={id}>
       <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
+      {children}
     </Group>
   );
+}
+// An item's position. Inside an anchor it counts from the anchor, along the anchor's own axes; taken out, from the scene again.
+export function Position({ x, label = 'Position', onCommit, children }: { x: { position: Vec3; parentId?: string }; label?: string; onCommit: (v: Vec3) => void; children?: ComponentChildren }) {
+  const n = originAnchor(app.store.project.value, x);
+  return <Vec label={label} id="Position" v={n ? fromAnchor(n, x.position) : x.position} onCommit={(v) => onCommit(n ? toWorld(n, v) : v)}>
+    {n && <p class="muted small">Counted from {n.name}.</p>}
+    {children}
+  </Vec>;
 }
 export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
   const u = rotToUp(r);
@@ -330,23 +390,18 @@ function ProjectorFields({ p }: { p: Projector }) {
   };
   const turn = (patch: Partial<Projector>) => { const y = structuredClone(p); turnAboutPivot(y, (x) => Object.assign(x, patch)); set('Aim', { ...patch, position: y.position }); };
   const model = findModel(p.ref.modelId);
-  const hit = vp.probe(p.position, rayDirection(p, 0.5, 0.5));
-  const img = hit ? imageSizeAt(p, hit.distance) : null;
+  const f = folded(p), fdir = rayDirection(f, 0.5, 0.5), start = beamStart(f, fdir), h0 = vp.probe(start.from, fdir);
+  const hit = h0 && { ...h0, distance: h0.distance + start.k }; // a folded beam's throw runs lens → mirror → surface
+  const img = hit ? imageSizeAt(f, hit.distance) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
-      <label class="f"><span>Model</span>
-        <select class="field" value={p.ref.modelId ?? ''} onChange={(e) => {
-          const m = findModel(e.currentTarget.value);
-          if (!m) return;
-          const { projector, clamped } = changeModel(p, m, m.lenses[0].id);
-          setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
-          edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
-        }}>
-          {!model && <option value="">{p.brand} {p.model}</option>}
-          {allModels().map((m) => <option key={m.id} value={m.id}>{m.brand} {m.model}</option>)}
-        </select></label>
+      <ModelPicker value={model ? `${model.brand} ${model.model}` : `${p.brand} ${p.model}`} currentId={p.ref.modelId ?? undefined} onPick={(m) => {
+        const { projector, clamped } = changeModel(p, m, m.lenses[0].id);
+        setWarn(clamped.length ? `The new lens can't keep the old ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}: set to its nearest limit.` : null);
+        edit<Projector>(p.id, 'Change model', (x) => Object.assign(x, projector, { id: x.id }));
+      }} />
       <label class="f"><span>Lens</span>
         <select class="field" disabled={!custom && !!model?.lenses.find((l) => l.id === p.ref.lensId)?.builtIn} value={custom ? 'custom' : p.ref.lensId ?? ''} onChange={(e) => {
           if (e.currentTarget.value === 'custom') { setWarn(null); return edit<Projector>(p.id, 'Custom lens', (x) => Object.assign(x, { lensName: 'Custom lens', ref: { ...x.ref, lensId: 'custom' }, limits: CUSTOM_LIMITS })); }
@@ -375,10 +430,11 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
       {custom && <LensSuggestions p={p} />}
       {/* typing a distance slides the projector along its centre line: same aim, the + stays where it is */}
-      {hit && <Num label="Distance to +" unit="m" value={hit.distance} onCommit={(d) => {
+      {hit && !f.fold && <Num label="Throw distance" unit="m" value={throwDistance(p, hit).distance} onCommit={(d) => {
         if (!(d > 0)) return;
-        const dir = rayDirection(p, 0.5, 0.5);
-        set('Distance to +', { position: hit.point.map((c, i) => c - dir[i] * d) as Vec3 });
+        // moving along the ray to the + scales everything about the +, the throw distance from the nodal point included
+        const k = (d + tipOffset(p)) / (throwDistance(p, hit).distance + tipOffset(p));
+        set('Throw distance', { position: hit.point.map((c, i) => c + (p.position[i] - c) * k) as Vec3 });
       }} />}
       <dl class="readonly">
         {!hit && <><dt>Throw distance</dt><dd>Not aimed at a surface</dd></>}
@@ -386,8 +442,8 @@ function ProjectorFields({ p }: { p: Projector }) {
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
     </Group>
-    <Vec label="Position" v={p.position} onCommit={(v) => set('Move', { position: v })} />
-    <Group title="Aim">
+    <Position x={p} onCommit={(v) => set('Move', { position: v })} />
+    <Group title="Aim / Rotation">
       <div class="xyz">
         <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
         <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
@@ -409,6 +465,8 @@ function ProjectorFields({ p }: { p: Projector }) {
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
+    <StackFields ids={[p.id]} image={img} />
+    <MirrorFields p={p} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
     <NodalFields p={p} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
@@ -417,6 +475,58 @@ function ProjectorFields({ p }: { p: Projector }) {
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
     </div>
   </>;
+}
+
+// Stack (model/stack.ts): more of the same projector on this image. Several selected: each becomes a stack of its own.
+function StackFields({ ids, image }: { ids: string[]; image?: { width: number; height: number } | null }) {
+  const list = app.store.project.value.projectors.filter((x) => ids.includes(x.id)), p = list[0], s = p.stack, least = minGap(p);
+  const set = (label: string, patch: Partial<ProjectorStack>) => app.store.commit(label, (d) => {
+    for (const x of d.projectors) if (ids.includes(x.id)) { const n = { ...(x.stack ?? DEFAULT_STACK), ...patch }; if (n.units > 1) x.stack = n; else { delete x.stack; continue; }
+      x.clearance ??= clearanceOf(x); // older files: from the library
+    }
+  });
+  const shifts = s && image && list.length === 1 ? unitShifts(p, image) : [];
+  const pct = (v: number) => `${(+v.toFixed(0) || 0)} %`; // || 0: no "-0"
+  return <Group title={list.length > 1 ? `Stack (${list.length} projectors)` : 'Stack'}>
+    <div class="xyz two">
+      <Num label="Projectors in the stack" digits={0} step={1} min={1} value={s?.units ?? 1} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
+      {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} value={stackGap(p)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
+    </div>
+    {s && <div class="f"><span>Others go</span><div class="seg" role="radiogroup" aria-label="Others go">
+      {STACK_SIDES.map((k) => <button key={k} role="radio" aria-checked={s.side === k} class={s.side === k ? 'on' : ''} onClick={() => set('Stack side', { side: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}
+    </div></div>}
+    {s && <p class="muted small">{least === null ? 'No clearance published for these sides: check the maker\'s manual for the gap.' : <>Clearance needs at least {fmtLen(least)} between the cases, so the gap never goes below it.</>}</p>}
+    {s && list.length === 1 && <p class="muted small">{s.units} × {p.lumens.toLocaleString()} = <b>{totalLumens(p).toLocaleString()} lm</b> on one image.</p>}
+    {shifts.length > 0 && <>
+      <table class="stack-shifts small"><thead><tr><th>Lens shift needed</th><th>H</th><th>V</th></tr></thead>
+        <tbody>{shifts.map((u, i) => <tr key={i} class={u.ok ? '' : 'warn-inline'}><td>Projector {i + 1}{i ? '' : ' (this one)'}</td><td>{pct(u.h)}</td><td>{pct(u.v)}</td></tr>)}</tbody></table>
+      {shifts.some((u) => !u.ok) && <p class="warn small">The marked projectors need more shift than the lens has. Tilt or warp them on site, close the gap, or stack another way.</p>}
+    </>}
+  </Group>;
+}
+
+// Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.
+function MirrorFields({ p }: { p: Projector }) {
+  const m = p.mirror, set = (label: string, patch: Partial<FoldMirror>) => edit<Projector>(p.id, label, (x) => { x.mirror = { ...(x.mirror ?? DEFAULT_MIRROR), ...patch }; });
+  const on = beamOnPlate(p), fit = () => { const f = fitPlate(p); if (f) set('Fit plate to beam', f); };
+  return <Group title="Fold mirror">
+    <label class="check"><input type="checkbox" checked={!!m?.on} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
+    {m?.on && <>
+      <div class="xyz">
+        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} value={m.distance} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
+        <Num label="Mirror tilt" unit="°" digits={1} step={1} value={deg(m.tilt)} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
+        <Num label="Mirror turn" unit="°" digits={1} step={1} value={deg(m.turn)} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
+      </div>
+      <div class="xyz">
+        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} value={m.width * 1000} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
+        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} value={m.height * 1000} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
+        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} value={m.reflect * 100} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
+      </div>
+      {on && !on.ok && <p class="warn small">The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
+      <div class="actions"><button class="btn" onClick={fit}>Fit plate to beam</button></div>
+      <p class="muted small">45° tilt folds the beam 90°. Brightness drops by the reflectivity (an estimate). Light lands only past the mirror and through the plate. The image comes off the mirror reversed: set the projector to rear / mirror mode on site.</p>
+    </>}
+  </Group>;
 }
 
 // Size as read with the chosen units, next to a scale reference toggle: wrong units show as a silly size.
@@ -445,6 +555,33 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
 // Sizes and scale factor of any surface or model. Linked (the default): changing one changes the others in proportion.
 // Shown Z up: W = data x, D = data z, H = data y.
 const UP_AXIS = [0, 2, 1];
+function DoorFields({ s, walls }: { s: Surface; walls: Surface[] }) {
+  const wall = hostWall(walls, s), p = s.params;
+  const set = (label: string, k: string, v: number) => edit<Surface>(s.id, label, (x) => { x.params[k] = v; });
+  const place = (label: string, id: string, x = 0, y = 0) => app.store.commit(label, (d) => { const w = d.surfaces.find((q) => q.id === id), me = d.surfaces.find((q) => q.id === s.id); if (w && me) putInWall(me, w, x, y); });
+  const at = wall && alongWall(s, wall);
+  return <>
+    <div class="xyz"><Num label="Door width" unit="m" min={0.2} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
+      <Num label="Door height" unit="m" min={0.2} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
+      <Num label="Open by" unit="°" digits={0} step={5} min={0} max={180} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
+    <label class="f"><span>In wall</span><select class="field" value={wall?.id ?? ''} onChange={(e) => place('Door in wall', e.currentTarget.value)}>
+      {!wall && <option value="">Free-standing</option>}{walls.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
+    {wall && at && <Num label="From the wall's middle" unit="m" value={at[0]} onCommit={(v) => place('Move door', wall.id, v, at[1])} />}
+    <label class="check"><input type="checkbox" checked={!!p.hinge} onChange={(e) => set('Hinge side', 'hinge', e.currentTarget.checked ? 1 : 0)} /> Hinge on the other side</label>
+    <label class="check"><input type="checkbox" checked={!!p.swing} onChange={(e) => set('Opening side', 'swing', e.currentTarget.checked ? 1 : 0)} /> Opens the other way</label>
+    {!wall && <p class="muted small">Not in a wall. Pick one, or drag the door onto it, and it cuts its opening there.</p>}
+  </>;
+}
+function ScreenFields({ s }: { s: Surface }) {
+  const p = s.params, m = (v: number) => fmtLen(v);
+  return <Group title="Geometry">
+    <label class="f"><span>Screen size</span><select class="field" value={s.screen ?? ''} onChange={(e) => { const z = screenById(e.currentTarget.value); if (z) edit<Surface>(s.id, 'Screen size', (x) => { x.screen = z.id; x.params = screenParams(z); }); }}>
+      {!screenById(s.screen) && <option value={s.screen ?? ''}>{s.screen ?? 'Own size'}</option>}
+      {SCREENS.map((x) => <optgroup key={x.name} label={x.name}>{x.sizes.map((z) => <option key={z.id} value={z.id}>{z.label} · {z.aspect}</option>)}</optgroup>)}</select></label>
+    <p class="muted small">Image area {m(p.width)} × {m(p.height)}. Black border: sides {m(p.side)}, top {m(p.top)}, bottom {m(p.bottom)}. Case {m(p.caseLength)} long; its top is {m(s.position[1] + p.height + p.top + p.bottom + p.caseHeight)} above the floor.</p>
+    <p class="muted small">Only the white image area takes light. The maker's sheet is linked in the Library.</p>
+  </Group>;
+}
 function GeometryFields({ s }: { s: Surface }) {
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
   const linked = !s.unlinked, k = s.scale ?? [1, 1, 1];
@@ -467,8 +604,8 @@ function GeometryFields({ s }: { s: Surface }) {
     if (linked) for (let i = 0; i < 3; i++) c[i] *= r; else c[a] = Math.max(1e-4, v);
     x.scale = c;
   });
-  const resizeParam = (key: string, n: number) => set('Resize', (x) => {
-    n = Math.max(0.01, n);
+  const resizeParam = (key: string, n: number) => set(key === 'angleDeg' && s.kind === 'dome' ? 'Slice' : 'Resize', (x) => {
+    n = key === 'angleDeg' ? Math.min(360, Math.max(1, n)) : Math.max(0.01, n);
     const r = n / x.params[key];
     if (linked && key !== 'angleDeg') for (const j of Object.keys(x.params)) if (j !== 'angleDeg') x.params[j] = Math.max(0.01, x.params[j] * r);
     x.params[key] = n;
@@ -477,8 +614,9 @@ function GeometryFields({ s }: { s: Surface }) {
     {s.model
       ? <div class="xyz">{(['W', 'D', 'H'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={n} unit="m" min={0.001} disabled={!base}
           value={base ? base[a] * k[a] : 0} onCommit={(v) => base && setScale(a, v / base[a])} />; })}</div>
-      : <div class="xyz wrap-params">{Object.entries(s.params).map(([key, v]) => (
-          <Num key={key} label={PARAM_LABEL[key] ?? key} unit={key === 'angleDeg' ? '°' : 'm'} value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
+      : <div class="xyz wrap-params">{Object.entries(s.kind === 'dome' ? { ...s.params, angleDeg: s.params.angleDeg ?? 360 } : s.params).map(([key, v]) => (key === 'angleDeg'
+          ? <Num key={key} label={s.kind === 'dome' ? 'Slice' : 'Arc'} unit="°" digits={1} step={5} value={v} min={1} max={360} onCommit={(n) => resizeParam(key, n)} />
+          : <Num key={key} label={PARAM_LABEL[key] ?? key} unit="m" value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
     <div class="xyz">{(['X', 'Y', 'Z'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={`Scale ${n}`} unit="%" digits={1} step={1} min={0.01}
       value={k[a] * 100} onCommit={(v) => setScale(a, v / 100)} />; })}</div>
     <label class="check"><input type="checkbox" checked={linked} onChange={(e) => set(e.currentTarget.checked ? 'Keep proportions' : 'Unlink proportions', (x) => { x.unlinked = !e.currentTarget.checked || undefined; })} /> Keep proportions</label>
@@ -495,12 +633,153 @@ function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; on
   </div>;
 }
 
+// A typed value that only keeps a standard: on Enter / leaving the field it snaps, and a toast says what it became.
+// Move or turn a surface; anything hanging from it (projectors on a truss) comes along.
+const moveSurface = (id: string, position?: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => {
+  const x = findPosed(d, id)!; moveNode(d, id, rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Surface).rotation = rotation; }) : position!, rotation);
+});
+const cm2 = (v: number) => Math.round(v * 100) / 100;
+function StdText({ label, value, onText }: { label: string; value: string; onText: (t: string) => void }) {
+  const ref = useRef<HTMLInputElement>(null), latest = useRef(value);
+  latest.current = value;
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = value; });
+  // after the edit, show what was kept (the store may have snapped it, or kept the old value)
+  const change = (el: HTMLInputElement) => { onText(el.value); requestAnimationFrame(() => { if (document.activeElement !== el) el.value = latest.current; }); };
+  return <label class="f"><span>{label}</span>
+    <input class="field" ref={ref} defaultValue={value} aria-label={label} onChange={(e) => change(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label>;
+}
+function StdSelect({ label, value, options, onPick }: { label: string; value: number; options: number[]; onPick: (v: number) => void }) {
+  return <label class="f"><span>{label}</span><select class="field" value={String(value)} onChange={(e) => onPick(Number(e.currentTarget.value))}>
+    {options.map((o) => <option key={o} value={String(o)}>{o}</option>)}</select></label>;
+}
+
+// Truss and Layher structures: every field takes only catalogue sizes (src/model/structures.ts). Sizes in metres.
+function StructureFields({ s }: { s: Surface }) {
+  const p = s.params, set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const length = (key: string, label: string) => <StdText label={label} value={String(p[key])} onText={(t) => {
+    const v = parseFloat(t.replace(',', '.'));
+    if (!Number.isFinite(v)) return toast(`${label}: type a length in metres`);
+    const n = snapLength(v), note = snapNote(v, n, trussPieces(n));
+    if (note) toast(`${label}: ${note}`);
+    set(label, (x) => { x.params[key] = n; });
+  }} />;
+  const plate = <>
+    <label class="f"><span>Base plate</span><select class="field" value={String(p.plate)} onChange={(e) => {
+      const round = e.currentTarget.value === '1';
+      set('Base plate', (x) => { x.params.plate = round ? 1 : 0; x.params.plateSize = snapToList(x.params.plateSize, round ? PLATES.round : PLATES.square); });
+    }}><option value="0">Square</option><option value="1">Round</option></select></label>
+    <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
+  </>;
+  const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle' || s.kind === 'truss-corner' || s.kind === 'truss-square') &&
+    <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => moveSurface(s.id, [s.position[0], Math.max(0, v), s.position[2]])} />;
+  return <Group title="Structure">
+    {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
+    {s.kind === 'truss-corner' && <>
+      <div class="xyz wrap-params">{CORNER_ARMS.map((k) => { const label = k[0].toUpperCase() + k.slice(1); return <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!Number.isFinite(v)) return toast(`${label}: type a length in metres, 0 for none`);
+        const n = snapArm(v), note = snapNote(v, n, n ? trussPieces(n) : undefined);
+        if (note) toast(`${label}: ${note}`);
+        set(`${label} arm`, (x) => { x.params[k] = n; });
+      }} />; })}</div>
+      <p class="muted small">Truss length out of each side of the block; 0 = none.</p>
+      {hang}</>}
+    {s.kind === 'truss-square' && <>
+      <div class="xyz">{([['width', 'Width'], ['depth', 'Depth']] as const).map(([k, label]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!(v > 0)) return toast(`${label}: type a size in metres`);
+        const n = snapOuter(v), note = snapNote(v, n, trussPieces(n - 2 * TRUSS.size));
+        if (note) toast(`${label}: ${note} + 2 corner blocks`);
+        set(label, (x) => { x.params[k] = n; });
+      }} />)}</div>
+      <p class="muted small">Outside size, corner blocks included ({TRUSS.size} m each): 2 blocks + a stocked truss run per side.</p>
+      {hang}</>}
+    {s.kind === 'truss-circle' && <>
+      <StdText label="Diameter" value={String(p.diameter)} onText={(t) => {
+        const d = snapDiameter(t, p.diameter);
+        if (String(d) !== t.trim()) toast(`Diameter: stocked sizes are ${DIAMETERS.join(', ')} m. Set to ${d} m.`);
+        set('Diameter', (x) => { x.params.diameter = d; x.params.parts = circleParts(d, x.params.parts); });
+      }} />
+      {CIRCLES[p.diameter]?.length > 1
+        ? <StdSelect label="Parts" value={p.parts} options={CIRCLES[p.diameter]} onPick={(v) => set('Parts', (x) => { x.params.parts = v; })} />
+        : <div class="f"><span>Parts</span><strong>{circleParts(p.diameter, p.parts)}</strong></div>}
+      {hang}</>}
+    {s.kind === 'truss-tower' && <>{length('height', 'Height')}{plate}
+      <p class="muted small">Top of the truss {fmtLen(PLATE_THICK + p.height)} above the floor.</p></>}
+    {s.kind === 'goal-post' && <>{length('span', 'Span')}{length('height', 'Upright')}{plate}
+      <p class="muted small">Upright truss under each 2-way corner block; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
+    {s.kind === 'scaffold-tower' && <>
+      <div class="xyz">
+        {([['width', 'W', 'Tower width'], ['depth', 'D', 'Tower depth']] as const).map(([k, label, undo]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
+          const v = parseFloat(t.replace(',', '.'));
+          if (!(v > 0)) return toast(`${label}: type a size in metres`);
+          const n = snapToList(v, LAYHER.bays), note = snapNote(v, n); if (note) toast(`${label}: ${note} (Layher bays ${LAYHER.bays.join(', ')} m)`);
+          set(undo, (x) => { x.params[k] = n; });
+        }} />)}
+        <StdText label="H" value={String(p.height)} onText={(t) => {
+          const v = parseFloat(t.replace(',', '.'));
+          if (!(v > 0)) return toast('H: type a height in metres');
+          const h = snapHeight(v), note = snapNote(v, h); if (note) toast(`H: ${note} (0.5 m steps)`);
+          const kept = parseLevels((s.levels ?? []).join(' '), h);
+          if (kept.dropped.length) toast(`Platform levels: ${kept.dropped.join(', ')} left out, no room for the guardrail under ${h} m.`);
+          set('Tower height', (x) => { x.params.height = h; x.levels = kept.levels; });
+        }} />
+      </div>
+      <StdText label="Wall width" value={String(cm2(wallBays(p) * p.width))} onText={(t) => {
+        const v = parseFloat(t.replace(',', '.'));
+        if (!(v > 0)) return toast('Wall width: type a width in metres');
+        const n = snapBays(v, p.width), note = snapNote(v, n * p.width); if (note) toast(`Wall width: ${note} (${n} × ${p.width} m bays)`);
+        set('Wall width', (x) => { x.params.bays = n; });
+      }} />
+      <StdText label="Platform levels" value={(s.levels ?? []).join(', ')} onText={(t) => {
+        const r = parseLevels(t, p.height);
+        if (r.unreadable) return toast('Platform levels: type heights in metres, e.g. 2, 4');
+        if (r.dropped.length) toast(`Platform levels: ${r.dropped.join(', ')} left out. Levels sit on 0.5 m steps, from 0.5 m to ${p.height - LAYHER.guard} m (1 m guardrail above).`);
+        set('Platform levels', (x) => { x.levels = r.levels; });
+      }} />
+      <StdSelect label="Deck width" value={p.deck} options={LAYHER.decks} onPick={(v) => set('Deck width', (x) => { x.params.deck = v; })} />
+      <p class="muted small">W is one bay; Wall width repeats bays side by side ({wallBays(p)} now). H and platform levels count from the top of the base jacks ({LAYHER.jack} m above the floor).</p>
+    </>}
+    <p class="muted small">Sizes in metres, catalogue standards only.</p>
+    <div class="f"><span>Pieces</span></div>
+    <ul class="pieces muted small">{pieceList(s).map((x) => <li key={x.name}>{x.count} × {x.name}</li>)}</ul>
+    <p class="muted small">Catalogue sizes for planning. No load check: the rigger signs the structure off.</p>
+  </Group>;
+}
+
+// Content of a surface, or of every part of an imported model at once (its group is selected): one image follows the UV map across all parts.
+function ContentFields({ ss }: { ss: Surface[] }) {
+  const s = ss[0], project = app.store.project.value, ids = new Set(ss.map((x) => x.id));
+  const set = (label: string, fn: (x: Surface) => void) => app.store.commit(label, (d) => { for (const x of d.surfaces) if (ids.has(x.id)) fn(x); });
+  return (
+  <Group title="Content">
+    <p class="muted small">{ss.length > 1 ? `Your projection content on all ${ss.length} parts, placed by the UV map made for the model.` : s.kind === 'model' ? 'Your projection content, placed by the UV map made for the model.' : 'Your projection content, placed on this surface.'} It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
+    <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
+    <div class="actions wrap">
+      <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
+          d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
+          for (const x of d.surfaces) if (ids.has(x.id)) { x.image = id; delete x.video; delete x.pattern; }
+        }); };
+        r.readAsDataURL(f);
+      })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
+      {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
+        <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
+    </div>
+    <PatternButton value={s.video || s.image ? '' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
+    {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
+  </Group>
+  );
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
   const box = () => { const o = vp.sync.objectFor(s.id); return o ? new THREE.Box3().setFromObject(o) : null; };
   return <>
-    <Group title={s.kind === 'model' ? 'Model' : 'Surface'}>
+    {s.kind === 'person' ? <PersonFields s={s} /> : <Group id="Surface" title={s.kind === 'model' ? 'Model' : 'Surface'}>
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       {s.model && <>
         <p class="muted small">{project.assets[s.model.assetId]?.fileName}{s.model.part ? ` · ${s.model.part}` : ''}</p>
@@ -518,37 +797,38 @@ function SurfaceFields({ s }: { s: Surface }) {
         </div>
         <ModelSize s={s} box={box} />
       </>}
-    </Group>
-    <GeometryFields s={s} />
-    <Group title="Content">
-      <p class="muted small">Your projection content, placed on this surface. It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
-      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
-      <div class="actions wrap">
-        <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
-            d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
-            const x = d.surfaces.find((y) => y.id === s.id); if (x) { x.image = id; delete x.video; }
-          }); };
-          r.readAsDataURL(f);
-        })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
-        {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
-          <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
+      {!isStructure(s.kind) && <LightCheck s={s} />}
+    </Group>}
+    {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
+    <ContentFields ss={[s]} /></>}
+    <Position x={s} onCommit={(v) => moveSurface(s.id, v)}>
+      <div class="actions">
+        <button class="btn" onClick={() => { const b = box(); if (b) moveSurface(s.id, [s.position[0], s.position[1] - b.min.y, s.position[2]]); }}>Put on floor</button>
+        <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
+        <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
       </div>
-    </Group>
-    <Vec label="Position" v={s.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
+    </Position>
     <Group title="Rotation">
-      <RotFields r={s.rotation} onCommit={(r) => set('Rotate', (x) => { turnAboutPivot(x, (y) => { (y as Surface).rotation = r; }); })} />
+      <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
-    <div class="actions">
-      <button class="btn" onClick={() => { const b = box(); if (b) set('Put on floor', (x) => { x.position[1] -= b.min.y; }); }}>Put on floor</button>
-      <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); set('Centre', (x) => { x.position[0] -= c.x; x.position[2] -= c.z; }); } }}>Centre</button>
-      <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
-    </div>
     <PivotFields id={s.id} pivot={s.pivot} />
     <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
   </>;
+}
+
+// A person: which figure, how tall, and the view from their eyes.
+function PersonFields({ s }: { s: Surface }) {
+  const [who, pose] = s.person!.split('-'), k = s.scale?.[1] ?? 1, f = PEOPLE[s.person!];
+  const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const pick = (id: string) => set('Change person', (x) => { x.person = id as PersonId; });
+  return <Group title="Person">
+    <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
+    {([['Figure', WHO, who, (v: string) => `${v}-${pose}`], ['Pose', POSES, pose, (v: string) => `${who}-${v}`]] as const).map(([label, list, now, id]) => <div key={label} class="f"><span>{label}</span>
+      <div class="seg" role="radiogroup" aria-label={label}>{list.map(([v, n]) => <button key={v} role="radio" data-help={`person.${label.toLowerCase()}`} aria-checked={now === v} class={now === v ? 'on' : ''} onClick={() => pick(id(v))}>{n}</button>)}</div></div>)}
+    <Num label="Height" unit="m" min={0.3} max={3} value={f.height * k} reset={f.height} onCommit={(v) => set('Height', (x) => { const r = Math.max(0.3, v) / f.height; x.scale = [r, r, r]; })} />
+    <p class="muted small">Eyes {fmtLen(f.eye[0] * k)} above the floor{f.seat ? `, seat ${fmtLen(f.seat * k)} high` : ''}. Casts shadows; not counted as a surface to project on.</p>
+    <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this person</button></div>
+  </Group>;
 }
 
 function SeatFields({ s }: { s: Seat }) {
@@ -559,14 +839,31 @@ function SeatFields({ s }: { s: Seat }) {
       <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
       <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
     </Group>
-    <Vec label="Position" v={s.position} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
+    <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
     <Placement ids={[s.id]} parentId={s.parentId} layers={false} />
     <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this seat</button></div>
   </>;
 }
 
+// A dotted guide left by the tape.
+function GuideFields({ m }: { m: Measurement }) {
+  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn), line = m.guide === 'line';
+  return <>
+    <Group id="Measurement" title="Guide">
+      <label class="f"><span>Guide name</span><input class="field" value={m.label ?? ''} placeholder={`Guide ${formatDistance(m.a, m.b)}`} onChange={(e) => set('Rename', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+      <Num label={line ? 'Distance from the edge' : 'Tape length'} unit="m" value={Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1], m.b[2] - m.a[2])} min={0.001} onCommit={(v) => set('Tape length', (x) => { x.b = atLength(x.a, x.b, v) ?? x.b; })} />
+      <div class="f inline"><span>Colour</span>
+        <input type="color" aria-label="Guide colour" value={m.color ?? GUIDE_COLOR} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Guide colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
+        {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
+      <p class="muted small">Left by the Tape (Shift + T). Hide or delete all guides at once with the Guides folder in the Scene list.</p></Group>
+    {!line && <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />}
+    {!line && <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />}
+    <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
+  </>;
+}
+
 function MeasureFields({ m }: { m: Measurement }) {
-  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn);
+  const set = (label: string, fn: (x: Measurement, d: Project) => void) => edit<Measurement>(m.id, label, fn);
   return <>
     <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
@@ -575,9 +872,9 @@ function MeasureFields({ m }: { m: Measurement }) {
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
-      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
-    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />
-    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />
+      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M): it still follows the points it measures.</p></Group>
+    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
+    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }
@@ -589,10 +886,49 @@ function ProjectSettings() {
     <Group title="Project">
       <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
-      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain and ambient light are not included.</p>
+      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain is not included; ambient light is set in the Brightness legend.</p>
       <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (M move, R rotate); press Delete to remove it. Fly with W A S D.</p>
     </Group>
   );
+}
+
+// Folds every section shut, or opens them all again when they are all shut (Edgar).
+function FoldAll() {
+  const [folded, setFolded] = useState(false);
+  const label = folded ? 'Expand all sections' : 'Collapse all sections';
+  return <button class={`fold-all${folded ? '' : ' up'}`} data-help="inspector.foldAll" aria-label={label} title={label}
+    onClick={() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.inspector details.group-block')) d.open = folded; setFolded(!folded); }}>
+    <IconChevron size={14} /></button>;
+}
+
+// Every word of the search must appear in the model's brand, name or lumens ("pt-mz882", "panasonic 10000").
+const modelMatch = (m: { brand: string; model: string; lumens?: number }, q: string) => {
+  const hay = `${m.brand} ${m.model} ${m.lumens ?? ''} lm`.toLowerCase().replace(/[-\s]/g, '');
+  return q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w.replace(/-/g, '')));
+};
+
+// Model: one box. Typing filters a list under it at once (any part of the name, e.g. "cmz"); click or Enter picks.
+function ModelPicker({ value, currentId, onPick }: { value: string; currentId?: string; onPick: (m: ProjectorModel) => void }) {
+  const [q, setQ] = useState<string | null>(null), [hi, setHi] = useState(0); // q null = closed, showing the model in use
+  const list = q === null ? [] : allModels().filter((m) => modelMatch(m, q)).slice(0, 200);
+  const pick = (m?: ProjectorModel) => { if (m && m.id !== currentId) onPick(m); setQ(null); };
+  return <label class="f model-picker" data-help="projector.findModel"><span>Model</span>
+    <div class="combo">
+      <input class="field" role="combobox" aria-expanded={q !== null} aria-autocomplete="list" placeholder="Type to search, e.g. CMZ50 or 10000"
+        value={q ?? value} onFocus={(e) => { setQ(''); setHi(0); e.currentTarget.select(); }} onInput={(e) => { setQ(e.currentTarget.value); setHi(0); }}
+        onBlur={() => setTimeout(() => setQ(null), 150)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); setHi((h) => Math.min(h + 1, list.length - 1)); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); setHi((h) => Math.max(h - 1, 0)); }
+          else if (e.key === 'Enter') { e.preventDefault(); pick(list[hi]); e.currentTarget.blur(); }
+          else if (e.key === 'Escape') { setQ(null); e.currentTarget.blur(); }
+        }} />
+      {q !== null && <ul class="combo-list" role="listbox">
+        {list.length ? list.map((m, i) => <li key={m.id} role="option" aria-selected={i === hi} class={`${i === hi ? 'hi' : ''}${m.id === currentId ? ' cur' : ''}`}
+          onMouseDown={(e) => { e.preventDefault(); pick(m); (document.activeElement as HTMLElement)?.blur(); }} onMouseEnter={() => setHi(i)}>
+          {m.brand} {m.model}<span class="muted small">{m.lumens.toLocaleString()} lm</span></li>) : <li class="muted">No model matches</li>}
+      </ul>}
+    </div></label>;
 }
 
 export function Inspector() {
@@ -602,26 +938,27 @@ export function Inspector() {
   const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null;
   return (
     <section class="panel inspector" aria-label="Inspector">
-      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}</h3>
-      <div class="scroll">
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
+      <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll">
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}
-        {item && 'type' in item && !('params' in item) && <NodeFields key={item.id} n={item as SceneNode} />}
+        {item && 'type' in item && !('params' in item) && !(item as SceneNode).component && <NodeFields key={item.id} n={item as SceneNode} />}
+        {item && (('type' in item && (item as SceneNode).component) || 'componentId' in item) && <CopyFields key={item.id} x={item as SceneNode | Instance} />}
         {item && 'effect' in item && <EffectorFields key={item.id} e={item as Effector} />}
-        {item && 'componentId' in item && <InstanceFields key={item.id} i={item as Instance} />}
         {ids.length > 1 && <MultiFields ids={ids} />}
-        {item && ('params' in item || 'pan' in item || 'eyeHeight' in item) && <SelectionActions ids={ids} />}
+        {item && ('params' in item || 'pan' in item || 'eyeHeight' in item || isCamera(item)) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
-        {item && 'a' in item && <MeasureFields m={item as Measurement} />}
-        {ids.length > 0 && <Group title="Duplicate 1 m along">
+        {item && isCamera(item) && <CameraFields key={item.id} c={item} />}
+        {item && 'a' in item && ((item as Measurement).guide ? <GuideFields m={item as Measurement} /> : <MeasureFields m={item as Measurement} />)}
+        {ids.length > 0 && <Group id="Duplicate" title="Duplicate 1 m along">
           <DuplicateButtons />
         </Group>}
         {ids.length > 0 && <div class="actions">
           <button class="btn" onClick={actions.frameSelection}><IconFrame size={14} />Frame <kbd>F</kbd></button>
           <button class="btn danger" onClick={actions.deleteSelection}><IconTrash size={14} />Delete <kbd>⌫</kbd></button>
         </div>}
-      </div>
+      </div></SectionKind.Provider>
     </section>
   );
 }

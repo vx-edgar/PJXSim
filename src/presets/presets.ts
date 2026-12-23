@@ -1,6 +1,8 @@
 // Start-from presets: surfaces sized in metres. Walls face +Z at the origin unless turned.
-import type { Surface } from '../model/types';
+import type { SceneNode, Surface } from '../model/types';
 import { createSurface } from '../model/project';
+import { ROOM_PARTS, PART_NAME, roomPart } from '../model/room';
+import { newId } from '../core/ids';
 
 export type PresetKind = 'flat' | 'curved' | 'dome' | 'room' | 'building';
 export const PRESET_DIMS: Record<PresetKind, Record<string, number>> = {
@@ -21,14 +23,15 @@ export function buildPreset(kind: PresetKind, d: Record<string, number>): Surfac
       createSurface('box', { name: 'Building', position: [0, 0, 0], params: { width: d.width, height: d.height, depth: d.depth } }),
       createSurface('floor', { name: 'Ground', params: { width: d.width * 3, depth: d.depth * 4 } })];
     case 'room': {
-      const { width: W, depth: D, height: H } = d;
-      return [
-        createSurface('floor', { name: 'Floor', params: { width: W, depth: D } }),
-        createSurface('wall', { name: 'Back wall', position: [0, 0, -D / 2], params: { width: W, height: H } }),
-        createSurface('wall', { name: 'Front wall', position: [0, 0, D / 2], rotation: [0, Math.PI, 0], params: { width: W, height: H } }),
-        createSurface('wall', { name: 'Left wall', position: [-W / 2, 0, 0], rotation: [0, Math.PI / 2, 0], params: { width: D, height: H } }),
-        createSurface('wall', { name: 'Right wall', position: [W / 2, 0, 0], rotation: [0, -Math.PI / 2, 0], params: { width: D, height: H } }),
-      ];
+      const size = { width: d.width, depth: d.depth, height: d.height };
+      return ROOM_PARTS.map((part) => createSurface(part === 'floor' ? 'floor' : 'wall', { name: PART_NAME[part], roomPart: part, ...roomPart(part, size) }));
     }
   }
+}
+// The anchor a set hangs from, so it moves as one; a room's also keeps its sizes.
+export function presetAnchor(kind: PresetKind, d: Record<string, number>, members: Surface[]): SceneNode {
+  const n: SceneNode = { id: newId('anc'), name: PRESET_NAMES[kind], type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true,
+    ...(kind === 'room' && { room: { width: d.width, depth: d.depth, height: d.height } }) };
+  for (const x of members) x.parentId = n.id;
+  return n;
 }

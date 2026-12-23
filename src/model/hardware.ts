@@ -5,7 +5,8 @@
 // the lens points along -Z. Beam frame: origin at the beam start (the lens nodal point), beam along -Z,
 // which is the projector's own frame in the scene (position, pan, tilt, roll).
 import type { Vec3, Hardware, BodyShape, LensShape, LensFit, Outline } from './types';
-import { toRad } from '../core/vec';
+import { toRad, add, dot, length, normalize, scale, sub } from '../core/vec';
+import { basis, type Pose } from './projector';
 
 // A rectangle w × h centred on 0 with its corners cut: cuts = [top-left, top-right, bottom-right, bottom-left].
 // The outline runs counter-clockwise. Corners are chamfered, or rounded when `round` is set.
@@ -78,6 +79,24 @@ export function toBeam(t: ReturnType<typeof bodyToBeam>, p: Vec3): Vec3 {
 export const caseOffset = (h: Hardware): Vec3 => toBeam(bodyToBeam(h.body, h.fit ?? NO_FIT), [0, 0, 0]);
 
 export const NO_FIT: LensFit = { protrusion: 0, nodal: 0 };
+
+// Throw distances are shown from the lens front (mirror surface on mirror lenses), as the makers' sheets measure L;
+// the beam itself starts at the nodal point, this far behind it.
+export const tipOffset = (p: { hardware?: Hardware }) => p.hardware?.fit?.nodal ?? 0;
+
+// Throw distance along the beam (Edgar): from the lens front in the lens's own direction (its pan and tilt), to the
+// screen in vertical line with the +. Vertical lens shift moves the + up or down that line, not the distance.
+// p: the folded projector when there is a fold mirror. foot: where the line ends on the screen.
+export function throwDistance(p: Pose & { position: Vec3; hardware?: Hardware }, hit: { point: Vec3; normal?: Vec3; distance: number }) {
+  const at = (foot: Vec3) => ({ distance: length(sub(foot, p.position)) - tipOffset(p), foot });
+  const to = sub(hit.point, p.position), f = basis(p).forward, run = Math.hypot(to[0], to[2]);
+  if (!hit.normal) return at(hit.point);
+  // as steep as the lens axis, turned towards the + (sideways lens shift)
+  const k = run > 1e-6 ? Math.hypot(f[0], f[2]) * (f[0] * to[0] + f[2] * to[2] < 0 ? -1 : 1) / run : 0;
+  const dir: Vec3 = run > 1e-6 ? [to[0] * k, f[1], to[2] * k] : f;
+  const t = dot(to, hit.normal) / dot(dir, hit.normal);
+  return at(t > 0 && Number.isFinite(t) ? add(p.position, scale(dir, t)) : hit.point); // the lens axis misses the screen: to the + itself
+}
 
 // Overall length of a lens from its rear block to its front.
 export const lensLength = (l: LensShape) => (l.block?.[2] ?? 0) + l.barrel.reduce((s, [, len]) => s + len, 0);

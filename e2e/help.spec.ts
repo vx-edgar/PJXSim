@@ -17,6 +17,10 @@ test('every control has help, the Info panel explains it, and Home and the guide
   expect(await missing(page)).toEqual([]);
   await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select([a.store.project.value.projectors[0].id]); });
   expect(await missing(page)).toEqual([]);
+  await page.locator('.inspector').getByLabel('Projectors in the stack').fill('2'); await page.keyboard.press('Enter');
+  await page.locator('.inspector').getByRole('button', { name: 'Test pattern' }).click();
+  expect(await missing(page)).toEqual([]);
+  await page.keyboard.press('Escape');
   await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select([a.store.project.value.surfaces[0].id]); });
   expect(await missing(page)).toEqual([]);
 

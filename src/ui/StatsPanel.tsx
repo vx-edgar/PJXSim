@@ -3,10 +3,13 @@ import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { solo } from '../core/view-prefs';
+import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
+import { averageInView } from '../analysis/view-light';
 
 // Samples depend only on the mesh and where it stands, so they are kept until either changes
 // (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
@@ -16,7 +19,7 @@ function samplesFor(ids: string[]): Sample[] {
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
     root?.updateMatrixWorld(true);
-    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) meshes.push(m); });
+    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push(m); });
   }
   const max = Math.max(2000, Math.round(60000 / meshes.length));
   return meshes.flatMap((m) => {
@@ -28,27 +31,43 @@ function samplesFor(ids: string[]): Sample[] {
 }
 
 // Same project and same surfaces: the answer can't have changed (a click that only selects a projector costs nothing).
-let last: { p: unknown; ids: string; res: ReturnType<typeof compute> } | null = null;
+// The panel's and legend's answer (no ids) and the report's (ids) are kept apart, so neither ends the other's run.
+const last: Partial<Record<'live' | 'asked', { p: unknown; ids: string; res: ReturnType<typeof compute> }>> = {};
 export function computeStats(ids?: string[]) {
   const p = app.store.project.value, sel = new Set(app.store.selection.value);
   const chosen = ids ?? (resolveScene(p).surfaces.some((s) => s.visible && sel.has(s.id)) ? [...sel].sort() : ['*']);
-  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded(); // a model that finished loading changes the answer too
-  if (last?.p !== p || last.ids !== key) last = { p, ids: key, res: compute(ids) };
-  return last.res;
+  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded() + '|' + solo.value; // a model that finished loading changes the answer too
+  const slot = ids ? 'asked' : 'live';
+  let run = last[slot];
+  if (run?.p !== p || run.ids !== key) {
+    const mine = last[slot] = run = { p, ids: key } as NonNullable<typeof run>;
+    run.res = compute(ids, ids ? undefined : () => last.live !== mine || app.store.project.value !== p);
+  }
+  return run.res;
 }
 
-async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: string } | null> {
+// For the report: gives the average lux on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen.
+export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => number | null> {
+  const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
+  return (camera) => averageInView(camera, lit, app.vp.probe);
+}
+
+// null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.
+async function compute(ids?: string[], stale: () => boolean = () => false): Promise<{ stats: SurfaceStats; scope: string } | null | undefined> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
-  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible);
-  const chosen = ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id);
+  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible && takesLight(s)); // not truss, scaffold or surfaces set to take no light
+  const targets = new Set(surfaces.map((s) => s.id));
+  const chosen = (ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id)).filter((id) => targets.has(id));
   if (!chosen.length) return null;
-  const projectors = app.actions.activeProjectors();
+  const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency);
+  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);
+  if (stale()) return undefined;
   const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
     ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
     : { min: 0, avg: 0, max: 0 };
@@ -60,28 +79,32 @@ async function compute(ids?: string[]): Promise<{ stats: SurfaceStats; scope: st
 export function StatsPanel() {
   const { store } = app;
   const p = store.project.value, sel = store.selection.value;
-  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null), [busy, setBusy] = useState(false);
   useEffect(() => {
     let live = true; // a later edit wins over a slow earlier answer
-    const t = setTimeout(() => computeStats().then((r) => { if (live) setRes(r); }), 300); // let drags settle first
+    const t = setTimeout(() => { setBusy(true); void computeStats().then((r) => { if (live && r !== undefined) { setRes(r); setBusy(false); } }); }, 300); // let drags settle first
     return () => { live = false; clearTimeout(t); };
-  }, [p, sel]);
+  }, [p, sel, solo.value]);
   const nits = p.settings.brightnessUnit === 'nits';
-  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
+  const A = p.settings.ambient ?? 0;
+  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0); // projector light only, as the map shows it
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
   const { stats: s, scope } = res;
+  const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
     <section class="panel stats" aria-label="Surface stats">
-      <h3>Surface stats <span class="muted small">{scope}</span></h3>
+      <h3>Surface stats <span class="muted small">{scope}</span>{busy && <span class="muted small updating"> · updating…</span>}</h3>
       <div class="meters">
         <Meter label="Lit" pct={s.coveredPct} />
-        <Meter label="Blend" pct={s.blendPct} />
+        <Meter label="Blend" pct={s.blendPct} help="stats.blend" />
+        {s.blendPct > 0 && <p class="muted small" data-help="stats.blend">{p.settings.blend ? 'Lit by two or more projectors; Blend is on, so the overlap is as bright as the rest.' : 'Lit by two or more projectors, so brighter there. Turn on Blend to see it blended.'}</p>}
         <Meter label="In shadow" pct={s.shadowPct} tone="bad" />
       </div>
       <table class="mma">
         <thead><tr><th /><th>min</th><th>avg</th><th>max</th></tr></thead>
         <tbody>
           <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{b(s.lux.min)}</td><td>{b(s.lux.avg)}</td><td>{b(s.lux.max)}</td></tr>
+          {A > 0 && <tr data-help="stats.contrast"><th>Contrast</th><td>{c(s.lux.min)}</td><td>{c(s.lux.avg)}</td><td>{c(s.lux.max)}</td></tr>}
           <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
         </tbody>
       </table>
@@ -89,8 +112,8 @@ export function StatsPanel() {
   );
 }
 
-const Meter = ({ label, pct, tone }: { label: string; pct: number; tone?: 'bad' }) => (
-  <div class={`meter ${tone ?? ''}`}>
+const Meter = ({ label, pct, tone, help }: { label: string; pct: number; tone?: 'bad'; help?: string }) => (
+  <div class={`meter ${tone ?? ''}`} data-help={help}>
     <span class="meter-label">{label}</span><span class="meter-value">{pct.toFixed(0)}%</span>
     <span class="meter-track"><span style={{ width: `${Math.min(100, pct)}%` }} /></span>
   </div>
