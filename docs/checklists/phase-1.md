@@ -284,6 +284,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Tool bar → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
 - With them selected, change Test pattern. Expect the pattern on all of them.
 - Give two projectors different Lumens, select both. Expect "Mixed"; type 20000. Expect 20,000 on both, and one ⌘Z brings both old values back.
+
 ## Client file (23 December)
 
 - [ ] Put an image on one surface and a video on another, press **Client file** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
