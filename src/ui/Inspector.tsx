@@ -1,6 +1,6 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
-import { measureColor } from '../core/view-prefs';
+import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -16,7 +16,7 @@ import { allModels, findModel, suggestLenses } from '../library/library';
 import type { ProjectorModel } from '../library/types';
 import { changeModel, clampToLens } from '../model/projector';
 import { rayDirection, imageSizeAt } from '../model/frustum';
-import { formatDistance } from '../scene/measure-math';
+import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
@@ -836,6 +836,23 @@ function SeatFields({ s }: { s: Seat }) {
   </>;
 }
 
+// A dotted guide left by the tape.
+function GuideFields({ m }: { m: Measurement }) {
+  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn), line = m.guide === 'line';
+  return <>
+    <Group id="Measurement" title="Guide">
+      <label class="f"><span>Guide name</span><input class="field" value={m.label ?? ''} placeholder={`Guide ${formatDistance(m.a, m.b)}`} onChange={(e) => set('Rename', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
+      <Num label={line ? 'Distance from the edge' : 'Tape length'} unit="m" value={Math.hypot(m.b[0] - m.a[0], m.b[1] - m.a[1], m.b[2] - m.a[2])} min={0.001} onCommit={(v) => set('Tape length', (x) => { x.b = atLength(x.a, x.b, v) ?? x.b; })} />
+      <div class="f inline"><span>Colour</span>
+        <input type="color" aria-label="Guide colour" value={m.color ?? GUIDE_COLOR} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Guide colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
+        {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
+      <p class="muted small">Left by the Tape (Shift + T). Hide or delete all guides at once with the Guides folder in the Scene list.</p></Group>
+    {!line && <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />}
+    {!line && <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />}
+    <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
+  </>;
+}
+
 function MeasureFields({ m }: { m: Measurement }) {
   const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn);
   return <>
@@ -912,7 +929,7 @@ export function Inspector() {
   const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null;
   return (
     <section class="panel inspector" aria-label="Inspector">
-      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
       <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll">
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
@@ -924,7 +941,7 @@ export function Inspector() {
         {item && ('params' in item || 'pan' in item || 'eyeHeight' in item || isCamera(item)) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
         {item && isCamera(item) && <CameraFields key={item.id} c={item} />}
-        {item && 'a' in item && <MeasureFields m={item as Measurement} />}
+        {item && 'a' in item && ((item as Measurement).guide ? <GuideFields m={item as Measurement} /> : <MeasureFields m={item as Measurement} />)}
         {ids.length > 0 && <Group id="Duplicate" title="Duplicate 1 m along">
           <DuplicateButtons />
         </Group>}

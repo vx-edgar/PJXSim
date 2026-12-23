@@ -430,7 +430,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     for (const [id, e] of measures) if (!mids.has(id)) { dispose(e.g); measures.delete(id); }
     const shown = (x: { parentId?: string; visible?: boolean; viewLayerId?: string }) => x.visible !== false && viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
     for (const m of p.measurements) {
-      const key = JSON.stringify([m.a, m.b, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
+      const key = JSON.stringify([m.a, m.b, m.guide, m.dir, m.label, m.note, m.fontSize, m.color, measureColor.value, lengthUnit.value]);
       let e = measures.get(m.id);
       if (e?.key !== key) {
         if (e) dispose(e.g);

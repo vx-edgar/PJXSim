@@ -248,3 +248,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Report > **Add a logo…**: pick your logo. Open the Technical report: it is at the top left of every page, larger on page 1.
 - [ ] Switch to Presentation and open it: the logo is on the cover, the Thank you page and the top right of the other pages.
 - [ ] Untick **Show logo** and open either layout: no logo. Save the project and open it again: the logo and the tick are as you left them.
+
+## Tape and guides (23 December)
+
+- [ ] Press **Shift + T**, click the side edge of a wall, move across the wall, type 2.5 and press Enter: an endless dotted line stands 2.5 m from that edge.
+- [ ] Click a corner, move away into empty space and click: a dotted line ends in a small +. Type 4 and press Enter: it becomes 4 m long.
+- [ ] Type a unit, such as 250cm: it is read as 2.5 m.
+- [ ] Press **T** and move over a guide: Measure snaps to it.
+- [ ] Scene list > Guides: the eye hides them all; deleting the folder removes them.

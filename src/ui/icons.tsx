@@ -9,6 +9,7 @@ export const IconRotate = I('M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3');
 export const IconScale = I('M2 9h5v5H2zM9 7l5-5M10 2h4v4');
 export const IconPointer = I('M3 2l9 5-4 1.2L6.5 13z');
 export const IconRuler = I('M2 11 11 2l3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5');
+export const IconTape = I('M1.5 12.5v-5a5 5 0 0 1 10 0v5zM8 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M11.5 12.5H15v2');
 export const IconMagnet = I('M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3');
 export const IconEye = I('M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5z', <circle cx="8" cy="8" r="2" />);
 export const IconEyeOff = I('M2 2l12 12M6.5 3.3A7 7 0 0 1 8 3c4.5 0 7 5 7 5a12 12 0 0 1-2 2.6M4 5.2A12 12 0 0 0 1 8s2.5 5 7 5a6.8 6.8 0 0 0 3-.7');

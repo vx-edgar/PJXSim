@@ -1,6 +1,6 @@
 import { fmtLen } from '../core/length';
 import type { Vec3 } from '../model/types';
-import { length, sub } from '../core/vec';
+import { add, dot, length, normalize, scale, sub } from '../core/vec';
 export const formatDistance = (a: Vec3, b: Vec3) => fmtLen(length(sub(b, a)));
 // Nearest vertex within `radius` screen pixels of the cursor, or null.
 export function nearestVertex(verts: { screen: [number, number]; world: Vec3 }[], cursor: [number, number], radius: number): Vec3 | null {
@@ -14,13 +14,15 @@ export function nearestVertex(verts: { screen: [number, number]; world: Vec3 }[]
 
 type Pt = { screen: [number, number]; world: Vec3 };
 // Nearest point on any segment within `radius` screen pixels of the cursor (world point interpolated along it), or null.
-export function nearestOnSegments(segs: [Pt, Pt][], cursor: [number, number], radius: number): Vec3 | null {
-  let best: Vec3 | null = null, bestD = radius;
+export const nearestOnSegments = (segs: [Pt, Pt][], cursor: [number, number], radius: number): Vec3 | null => nearestSegment(segs, cursor, radius)?.p ?? null;
+// The same, with the direction of the segment it is on.
+export function nearestSegment(segs: [Pt, Pt][], cursor: [number, number], radius: number): { p: Vec3; dir: Vec3 } | null {
+  let best: { p: Vec3; dir: Vec3 } | null = null, bestD = radius;
   for (const [a, b] of segs) {
     const dx = b.screen[0] - a.screen[0], dy = b.screen[1] - a.screen[1], len2 = dx * dx + dy * dy;
     const t = len2 ? Math.min(1, Math.max(0, ((cursor[0] - a.screen[0]) * dx + (cursor[1] - a.screen[1]) * dy) / len2)) : 0;
     const d = Math.hypot(a.screen[0] + t * dx - cursor[0], a.screen[1] + t * dy - cursor[1]);
-    if (d <= bestD) { bestD = d; best = [0, 1, 2].map((k) => a.world[k] + t * (b.world[k] - a.world[k])) as Vec3; }
+    if (d <= bestD) { bestD = d; best = { p: [0, 1, 2].map((k) => a.world[k] + t * (b.world[k] - a.world[k])) as Vec3, dir: normalize(sub(b.world, a.world)) }; }
   }
   return best;
 }
@@ -28,13 +30,22 @@ export function nearestOnSegments(segs: [Pt, Pt][], cursor: [number, number], ra
 // The point on the line through `a` along `axis` (0 x, 1 y, 2 z) closest to a view ray: measuring "straight along X / Y / Z".
 export function closestOnAxis(origin: Vec3, dir: Vec3, a: Vec3, axis: 0 | 1 | 2): Vec3 {
   const u = [0, 0, 0] as Vec3; u[axis] = 1;
+  return closestOnLine(origin, dir, a, u);
+}
+// The same for a line in any direction u (length 1).
+export function closestOnLine(origin: Vec3, dir: Vec3, a: Vec3, u: Vec3): Vec3 {
   const w = sub(a, origin);
-  const b = dir[axis], d = w[0] * u[0] + w[1] * u[1] + w[2] * u[2], dd = dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2];
-  const e = dir[0] * w[0] + dir[1] * w[1] + dir[2] * w[2];
+  const b = dot(dir, u), d = dot(w, u), dd = dot(dir, dir), e = dot(dir, w);
   const den = dd - b * b; // |dir|²·|u|² − (dir·u)²
-  const s = Math.abs(den) < 1e-9 ? 0 : (b * e - dd * d) / den; // parameter along the axis from a
-  const out = [...a] as Vec3; out[axis] += s;
-  return out;
+  const s = Math.abs(den) < 1e-9 ? 0 : (b * e - dd * d) / den; // parameter along the line from a
+  return add(a, scale(u, s));
+}
+// Where the tape ends when pulled from a to p: off an edge (dir) it is square to that edge.
+export const tapeEnd = (a: Vec3, p: Vec3, dir?: Vec3): Vec3 => (dir ? sub(p, scale(dir, dot(sub(p, a), dir))) : p);
+// The same pull at a typed length (negative = the other way); null while there is no direction yet.
+export function atLength(a: Vec3, b: Vec3, len: number): Vec3 | null {
+  const v = sub(b, a), l = length(v);
+  return l < 1e-6 ? null : add(a, scale(v, len / l));
 }
 
 // Snap points of a box: 8 corners, the middle of its 12 edges and of its 6 sides (local coordinates).

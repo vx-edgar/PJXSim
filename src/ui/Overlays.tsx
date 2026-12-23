@@ -1,14 +1,14 @@
 import { viewers } from '../model/people';
 import { ClearanceButton } from './Clearance';
-import { fmtLen, fmtLens, lenFactor, lenLabel } from '../core/length';
+import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
 import { KINDS, allOfKind, type Kind } from '../model/pick';
-import { toasts } from '../actions';
+import { toast, toasts } from '../actions';
 import { componentName, resolveScene } from '../model/scene';
 import { soloed } from '../model/project';
 import { solo } from '../core/view-prefs';
@@ -16,12 +16,12 @@ import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio } from '../model/photometry';
-import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconMagnet, IconAnchor, IconBlend } from './icons';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend } from './icons';
 import type { SurfaceKind } from '../model/types';
 
 export function Readout() {
   const h = hover.value;
-  if (!h || contextMenu.value || transformLive.value) return null;
+  if (!h || contextMenu.value || transformLive.value || typeBox.value?.kind === 'tape') return null;
   if (app.store.project.value.settings.mode === 'cameras') return <CameraReadout h={h} />;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
   const rows = app.actions.litProjectors().map((x) => {
@@ -119,9 +119,10 @@ export function Toasts() {
 }
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['scale', 'Scale', 'E', IconScale], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
+  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['scale', 'Scale', 'E', IconScale], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler], ['tape', 'Tape', '⇧T', IconTape]];
 
-const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
+const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', guide: 'Guide', free: 'Free point', surface: 'Surface' };
+const TAPE_STEP = ['click a start: an edge for a line beside it, a point for a dotted line', 'click the end, or type the length and press Enter'];
 function MeasureOptions() {
   const o = measureSnap.value, set = (patch: Partial<typeof o>) => { measureSnap.value = { ...o, ...patch }; };
   return <>
@@ -167,9 +168,9 @@ export function ToolBar() {
           onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
       </div>
       <ClearanceButton />
-      {tool.value === 'measure' && <MeasureOptions />}
-      {tool.value === 'measure' && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
-      {tool.value !== 'measure' && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
+      {measuring() && <MeasureOptions />}
+      {measuring() && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      {!measuring() && <span class="hint">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
 }
@@ -186,19 +187,22 @@ export function TransformTag() {
 export function TypeBox() {
   const b = typeBox.value;
   if (!b?.open) return null;
-  const [name, unit] = b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
+  const tape = b.kind === 'tape';
+  const [name, unit] = tape ? [`Tape length (${lenLabel()})`, lenLabel()] : b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
   const go = (el: HTMLInputElement) => {
-    const v = parseFloat(el.value.replace(',', '.'));
-    if (!Number.isFinite(v)) { typeBox.value = null; return; }
+    const v = tape ? parseLen(el.value) ?? NaN : parseFloat(el.value.replace(',', '.'));
+    if (!Number.isFinite(v)) {
+      if (tape && el.value.trim()) return toast('Type a length such as 2.5, 250cm or 8in.'); typeBox.value = null; return; }
     b.apply(b.kind === 'move' ? v / lenFactor() : v);
     app.refreshHandles();
   };
-  return <div class="cursor-tag type-box" style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
-    <input class="field tiny" autoFocus aria-label={name} defaultValue=''
+  return <div class={`cursor-tag type-box${tape ? ' tape' : ''}`} style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
+    <input class="field tiny" autoFocus aria-label={name} defaultValue='' placeholder={b.hint === undefined ? undefined : (b.hint * lenFactor()).toFixed(lenDigits())}
       ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }} // autoFocus only works once per page
       onKeyDown={(e) => {
-        if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) { e.currentTarget.blur(); return; } // a letter is a shortcut (R rotate, M move…): close and let it through
-        e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
+        if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey && !(tape && e.currentTarget.value)) { // after a digit the tape takes a unit: 250cm
+          e.currentTarget.blur(); return; } // a letter is a shortcut (R rotate, M move…): close and let it through
+        e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') { typeBox.value = null; b.cancel?.(); } }}
       onBlur={() => { typeBox.value = null; }} />
     <span class="muted">{unit}</span>
   </div>;

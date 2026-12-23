@@ -7,6 +7,7 @@ export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, n
 export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean }, key: 'pixels' | 'brightness') =>
   (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
 export const solo = signal<string | null>(null); // id of the only projector that shines (an effector copy has its own id): a viewing aid: not saved, and the report ignores it
+export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#ffd166'); // dimensions with no colour of their own
 export const structureWire = signal(false); // Wire: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit

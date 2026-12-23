@@ -53,6 +53,7 @@ The tool bar under the view holds the tools, each with a key.
 | **Anchor point** | P | Moves the point the item turns around, without moving the item. |
 | **Select only** | V | Clicks select without showing handles. |
 | **Measure** | T | Click two points to measure. |
+| **Tape** | ⇧T | Pull a tape and leave a dotted guide where it ends. |
 
 Clicking only selects; things move only with the handles, so nothing shifts by accident.
 
@@ -117,3 +118,23 @@ The measure snaps to everything on the stage. Projectors come first: the **lens 
 - Select a measurement to change it in the inspector: **Start** and **End** points, a **Text** (empty shows the distance), a **Note** on a second line, the **Text size** and the **Dimension colour** (**Use default** goes back to the colour set in Settings). A selected measurement draws thicker.
 
 ![A measurement in the inspector](img/06-measure-inspector.jpg)
+
+## Tape and guides
+
+Press **Shift + T** (or **Tape** in the tool bar) to mark a distance with a dotted guide, for example "the truss goes 2.5 m from this edge".
+
+1. Click where the tape starts. It snaps to the same things as Measure.
+2. Move the mouse the way you want to go. The box by the cursor shows the length so far.
+3. Click where it ends, or **type the length and press Enter**. A number is in the unit you chose in Settings; you can also write the unit: `250cm`, `3 m`, `2500mm`, `8in`. A minus sign goes the other way.
+
+![Pulling the tape from the edge of a wall](img/06-tape.jpg)
+
+- **Start on an edge** and the tape leaves an **endless dotted line** beside that edge, at the distance you gave. Edges of projected images and other guides work too.
+- **Start on a corner or any other point** and it leaves a **dotted line from there to a small +** where the tape ends. It works in empty space as well: with nothing under the cursor, the tape starts on the floor.
+- Close to the X, Y or Z direction the tape goes straight along it and takes that colour (red, green, blue). The **Free / X / Y / Z** buttons in the tool bar hold it there.
+- After a click the box stays open: type a length to correct the guide you just made.
+- **Esc** drops a tape you started; Esc again leaves the tool.
+
+![A guide line and a guide point](img/06-guides.jpg)
+
+Guides sit in their own **Guides** folder in the Scene list: hide them all with its eye, or delete the folder to remove them. Measure and Tape snap to them. Select one to type a new distance, name it, change its colour or move it with the handles. Guides give no light and cast no shadow. They do show in the report pictures, so hide the folder first if you don't want them there. A guide stays where it is when you move the wall it was measured from.

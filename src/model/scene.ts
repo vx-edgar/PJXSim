@@ -16,7 +16,8 @@ export const isNode = (x: object): x is SceneNode => 'type' in x && !('params' i
 export const isInstance = (x: object): x is Instance => 'componentId' in x;
 export const isEffector = (x: object): x is Effector => 'effect' in x;
 export const isMeasurement = (x: object): x is Measurement => 'a' in x && 'b' in x;
-const mid = (m: Measurement) => new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
+// Where its handles sit: the middle, or for a tape guide the end that marks the place.
+const mid = (m: Measurement) => m.guide ? new Vector3(...m.b) : new Vector3(...m.a).add(new Vector3(...m.b)).multiplyScalar(0.5);
 
 // ---- poses as matrices ----
 export function matrixOf(x: Posed): Matrix4 {
@@ -29,6 +30,7 @@ export function setPose(x: Posed, m: Matrix4) {
   if (isMeasurement(x)) { // both ends follow the move
     const d = m.clone().multiply(matrixOf(x).invert());
     x.a = new Vector3(...x.a).applyMatrix4(d).toArray() as Vec3; x.b = new Vector3(...x.b).applyMatrix4(d).toArray() as Vec3;
+    if (x.dir) x.dir = new Vector3(...x.dir).transformDirection(d).toArray() as Vec3;
     return;
   }
   const p = new Vector3(), q = new Quaternion(), s = new Vector3();
