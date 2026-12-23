@@ -33,13 +33,15 @@ const fakeDesktop = (page: Page, prerelease = true) => page.addInitScript((prere
         return;
       }
       if (cmd === 'plugin:process|restart') w.calls.push('restart');
+      if (cmd === 'plugin:webview|create_webview_window') w.calls.push('home window');
+      if (cmd.includes('|get_all_')) return [];
       if (cmd.includes('is_visible')) return true;
       return null;
     },
   };
 }, prerelease);
 const finish = (page: Page) => page.evaluate(() => (window as any).finishDownload());
-const calls = (page: Page) => page.evaluate(() => (window as any).calls as string[]);
+const calls = (page: Page) => page.evaluate(() => ((window as any).calls as string[]).filter((c) => c !== 'home window'));
 const rename = (page: Page, name: string) => page.evaluate((n) => (window as any).__pjx.app.store.commit('Rename', (d: any) => { d.name = n; }), name);
 
 test('a new pre-release shows a button that saves edits made during the download, installs and restarts', async ({ page }) => {
@@ -50,9 +52,23 @@ test('a new pre-release shows a button that saves edits made during the download
   await button.click();
   await expect(page.locator('.topbar')).toContainText('Downloading 45 %…');
   await rename(page, 'Edited while downloading');
+  const wall = await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.actions.addSurface('wall');
+    app.vp.applyView({ kind: 'persp', position: [7, 8, 9], target: [0, 1, 0], up: [0, 1, 0], zoom: 1 });
+    return app.store.project.value.surfaces[0].id;
+  });
   await finish(page);
   await expect.poll(() => calls(page)).toEqual(['download', 'install', 'restart']);
   expect(await page.evaluate(() => (window as any).savedAtInstall)).toContain('Edited while downloading');
+
+  // the restart: the same project (never saved to a file), camera, selection and undo, without Home; the next start is a normal one
+  const state = () => page.evaluate(() => { const { app, overlay } = (window as any).__pjx ?? {}; return app && { name: app.store.project.value.name, undo: app.store.canUndo.value, selection: app.store.selection.value, camera: app.vp.camera.position.toArray().map((n: number) => +n.toFixed(3)), overlay: overlay.value }; });
+  await page.reload();
+  await expect.poll(async () => (await state())?.camera).toEqual([7, 8, 9]);
+  expect(await state()).toMatchObject({ name: 'Edited while downloading', undo: true, selection: [wall], overlay: null });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => (window as any).calls)).toContain('home window');
 });
 
 test('work that cannot be saved stops the update', async ({ page }) => {

@@ -463,7 +463,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.open': { name: 'Open a project file', tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save, for example from another computer.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: 'F1', desc: 'How to use every part of PJX Sim, from a first plan to the report and sprinkles.' },
   'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
-  'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts. The browser version is always the latest after a reload.' },
+  'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts with the same project open where you left it. The browser version is always the latest after a reload.' },
   'home.continue': { name: 'Continue', tip: 'Open your latest project', desc: 'Picks up the project you worked on last, where you left it.' },
   'home.search': { name: 'Search projects', tip: 'Find a recent project by name' },
   'guide.search': { name: 'Search the guide', tip: 'Search every chapter' },

@@ -1,16 +1,15 @@
 // The desktop app's updater: signed builds from the public PJXSim-releases repo. It looks for a new build by itself and
-// shows a button (title bar, Home, Settings) that downloads it, saves the project, installs and restarts.
+// shows a button (title bar, Home, Settings) that downloads it, saves the project, installs and restarts where the person was.
 import { signal } from '@preact/signals';
 import type { Update } from '@tauri-apps/plugin-updater';
 import { app } from './app-parts';
 import { isDesktop, toast } from '../actions';
-import { saveInMain } from './home-window';
 import { IconRefresh } from './icons';
 
 export const updateState = signal(''), version = signal('');
 const found = signal<Update | null>(null); // a newer build, waiting for a press
 const busy = () => updateState.value.endsWith('…');
-// "pre-release" comes from latest.json (.github/workflows/desktop.yml copies it from the GitHub release)
+// "pre-release" comes from latest.json (ticked when the build is started: .github/workflows/desktop.yml)
 const label = (u: Update) => `${u.version}${u.rawJson?.prerelease ? ' (pre-release)' : ''}`;
 
 async function look() {
@@ -25,7 +24,8 @@ if (isDesktop) {
 }
 
 const saveWork = async () => {
-  if (!await (app ? app.flushAutosave() : saveInMain())) throw new Error('your last changes could not be kept. Save the project to a file, then try again');
+  const { saveForRestart, saveInMain } = await import('./home-window');
+  if (!await (app ? saveForRestart() : saveInMain())) throw new Error('your last changes could not be kept. Save the project to a file, then try again');
 };
 
 export async function update() {
@@ -51,7 +51,7 @@ export async function update() {
     await saveWork(); // Mac: edits made while it installed
     const { relaunch } = await import('@tauri-apps/plugin-process');
     await relaunch();
-  } catch (e) { updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; toast(updateState.value, 12000); }
+  } catch (e) { void import('./home-window').then((m) => m.forgetPlace()); updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; toast(updateState.value, 12000); }
 }
 
 // auto: only there when a new build is out (title bar); otherwise it also checks on a press.

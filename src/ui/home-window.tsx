@@ -2,11 +2,14 @@
 // start-up (the last project loads there) and shows once a project is picked; closing Home without a pick quits.
 import { render } from 'preact';
 import { effect } from '@preact/signals';
+import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast } from '../actions';
 import { StartScreen, runPick, type HomePick } from './StartScreen';
 import { Guide } from './Guide';
 import { Toasts } from './Overlays';
+import { openRecent, loadHistory } from '../store/autosave';
+import type { SavedView } from '../model/types';
 
 const LABEL = 'home';
 let picked = false;
@@ -24,7 +27,7 @@ export async function startHomeWindow(): Promise<boolean> {
     await main.show(); await main.setFocus();
     void runPick(payload);
   });
-  await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await app.flushAutosave()); }); // Home is about to restart the app for an update
+  await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await saveForRestart()); }); // Home is about to restart the app for an update
   // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
   const openWaiting = async () => {
     const files = await invoke<{ name: string; text: string | null; error: string | null }[]>('take_opened');
@@ -68,6 +71,32 @@ export async function showMainWindow() {
   await main.show(); await main.setFocus();
   await (await WebviewWindow.getByLabel(LABEL))?.close();
   await new Promise((r) => setTimeout(r, 300)); // let the 3D view take its size
+}
+
+// An update restarts the app: save the project and note where the person is, so the app opens there again and not on Home.
+// Not when the main window is still hidden behind Home: nothing was open. False: the project could not be saved.
+const PLACE = 'resume';
+interface Place { id: string; view: Omit<SavedView, 'id' | 'name' | 'mode'>; selection: string[] }
+export async function saveForRestart(): Promise<boolean> {
+  const { getCurrentWindow } = await import('@tauri-apps/api/window');
+  if (!await app.flushAutosave()) return false;
+  const { store, vp } = app;
+  if (await getCurrentWindow().isVisible()) await set(PLACE, { id: store.project.value.id, view: vp.currentView() ?? vp.orbitView(), selection: store.selection.value } satisfies Place);
+  return true;
+}
+export const forgetPlace = () => del(PLACE);
+// At start-up, once: true when the project from before the restart is open again.
+export async function resumePlace(): Promise<boolean> {
+  const place: Place | undefined = await get(PLACE);
+  if (!place) return false;
+  await forgetPlace(); // first, so a project that will not open cannot block the next start
+  const { store, vp } = app;
+  try { const p = await openRecent(place.id); store.load(p, await loadHistory(p)); } catch { return false; } // an empty, never edited project: Home
+  store.selection.value = place.selection;
+  const main = (await import('@tauri-apps/api/window')).getCurrentWindow();
+  await main.show(); await main.setFocus();
+  void vp.sync.whenLoaded().then(() => vp.applyView(place.view));
+  return true;
 }
 
 // From the Home window: the main window saves its project. False: it could not.

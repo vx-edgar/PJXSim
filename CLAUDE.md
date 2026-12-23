@@ -19,7 +19,7 @@ Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy
 
 TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. Builds to a static `dist/` (no backend, works offline). Sprinkles stay plain JS in `public/sprinkles/`, loaded at runtime.
 
-Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
+Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. The version is `version` in `package.json` (Edgar's 1.0.0 is the first real one): before a build raise it, 1.0.1 for fixes, 1.1.0 for new features; pre-releases are ticked when starting the build. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
 
 ## Architecture
 

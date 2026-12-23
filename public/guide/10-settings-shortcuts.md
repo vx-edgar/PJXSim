@@ -49,7 +49,7 @@ PJX Sim also comes as a desktop app for Mac and Windows. It is the same app in i
 
 - **Home** opens as a window of its own at start-up; closing it then quits the app.
 - Projects are kept by the app, like the browser keeps them. **Save** writes a project file wherever you choose.
-- **Update to …** appears in the title bar and on Home when a new build is out. The app looks for one when it starts and every four hours. A test build says **(pre-release)**. Press the button once: it downloads the build, saves your work, installs it and restarts. If your work can't be saved, it stops and tells you. **Check for updates** on Home and in Settings looks right away.
+- **Update to …** appears in the title bar and on Home when a new build is out. The app looks for one when it starts and every four hours. A test build says **(pre-release)**. Press the button once: it downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too. If your work can't be saved, it stops and tells you. **Check for updates** on Home and in Settings looks right away.
 - The report opens in your web browser, where you print it or save it as a PDF.
 - Videos on surfaces open again from their place on disk.
 

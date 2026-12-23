@@ -72,7 +72,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
 - Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
-- Desktop app: when a newer build is out, **Update to …** shows in the title bar and on Home, with **(pre-release)** for a test build. Change something, press it: the app installs, restarts, and your change is still there.
+- Desktop app: when a newer build is out, **Update to …** shows in the title bar and on Home, with **(pre-release)** for a test build. Change something, press it: the app installs, restarts with the same project open in the same view, and your change is still there. Try it with a project you never saved to a file.
 
 ## Report and CSV
 - Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
