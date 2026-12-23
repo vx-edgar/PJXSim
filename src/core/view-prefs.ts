@@ -6,7 +6,7 @@ export const showBeams = signal(true); // off: only the selected projector's bea
 export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, number]>>>({});
 export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean }, key: 'pixels' | 'brightness') =>
   (s.autoRange !== false && autoFit.value[key]) || s.ranges[key];
-export const solo = signal<string | null>(null); // id of the only projector that shines, a viewing aid: not saved, and the report ignores it
+export const solo = signal<string | null>(null); // id of the item whose projectors are the only ones that shine: a viewing aid: not saved, and the report ignores it
 export const measureColor = signal('#ffd166'); // dimensions with no colour of their own
 export const structureWire = signal(false); // Wire: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit

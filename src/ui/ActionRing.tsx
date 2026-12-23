@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
+import { soloed, soloName } from '../model/project';
 import { SoloButton } from './Overlays';
 import type { Projector } from '../model/types';
 import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
@@ -27,6 +28,7 @@ export function ActionRing() {
   const { store, actions, vp, refreshHandles } = app;
   const p = store.project.value, sel = store.selection.value;
   const prj = r.targetId ? p.projectors.find((x) => x.id === r.targetId) as Projector | undefined : undefined;
+  const holds = !!r.targetId && soloed(p, r.targetId).length > 0; // a projector, or an effector / group with projectors in it
   const slots: Slot[] = [];
   if (r.targetId) {
     const locked = isLocked(p, r.targetId);
@@ -55,8 +57,8 @@ export function ActionRing() {
   const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
   return (
     <div class="action-ring" role="menu" aria-label="Actions" style={{ left: `${x}px`, top: `${y}px` }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
-      <div class={`ring-name${prj ? ' with-solo' : ''}`} aria-hidden="true">{hot ?? (prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
-      {prj && <SoloButton id={prj.id} after={() => { ring.value = null; }} />}
+      <div class={`ring-name${holds ? ' with-solo' : ''}`} aria-hidden="true">{hot ?? (prj ? prj.name : holds ? soloName(p, r.targetId!) : r.targetId ? 'Actions' : 'Stage')}</div>
+      {holds && <SoloButton id={r.targetId!} after={() => { ring.value = null; }} />}
       {slots.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
         return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}

@@ -1115,4 +1115,11 @@ test('Solo beside the projector name: only that one shines, until it is pressed 
   await solo.click();
   await expect.poll(lit).toEqual(all);
   await expect(page.locator('.solo-banner')).toHaveCount(0);
+  // in an effector it applies to the original and its copies; the wall's other projector stays dark
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Array', (d: any) => d.effectors.push({ id: 'arr', name: 'Array', effect: 'line', sourceIds: [d.projectors[0].id], visible: true, position: [0, 0, 0], count: 3, step: [0, 2, 0], angleDeg: 360, axis: 'x' })); });
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await ring.getByRole('menuitemcheckbox', { name: 'Solo' }).click();
+  await expect.poll(async () => (await lit()).length).toBe(3);
+  expect(await lit()).not.toContain(all[1]);
+  await expect(page.locator('.solo-banner')).toContainText('3 projectors');
 });
