@@ -271,3 +271,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Add a **Dome**, select it and type 180 in **Slice** (inspector, Geometry): half the dome stays, open to the front. 90 leaves a quarter, 360 brings back the whole dome.
 - [ ] Turn the slice with **Rotation Z**: it opens the way you turned it.
 - [ ] Open a project made earlier with a dome: it is still whole and Slice reads 360.
+
+## Add into the selected anchor (23 December)
+
+- [ ] Add an **Anchor**, move it, keep it selected and add a projector: it goes inside the anchor, on the anchor, and its Position reads 0, 0, 0.
+- [ ] Select the anchor again and add a box or import a model: the same.
+- [ ] Move and turn the anchor: everything inside follows and the Position numbers stay the same.
+- [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.

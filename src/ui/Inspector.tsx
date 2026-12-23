@@ -25,7 +25,7 @@ import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
@@ -92,7 +92,7 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
         <button class="btn" onClick={() => actions.explode([x.id])}>Explode</button>
       </div>
     </Group>
-    <Vec label="Position" v={x.position} onCommit={(v) => move(v)} />
+    <Position x={x} onCommit={(v) => move(v)} />
     <Group title="Rotation">
       <RotFields r={x.rotation} onCommit={(r) => move(x.position, r)} />
     </Group>
@@ -171,7 +171,7 @@ function NodeFields({ n }: { n: SceneNode }) {
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
     </Group>
     {models.length > 0 && <ContentFields ss={models} />}
-    <Vec label="Position" v={n.position} onCommit={(v) => move(v)} />
+    <Position x={n} onCommit={(v) => move(v)} />
     <Group title="Rotation">
       <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
     </Group>
@@ -219,12 +219,12 @@ function EffectorFields({ e }: { e: Effector }) {
       <label class="check"><input type="checkbox" checked={e.visible} onChange={() => app.actions.toggleEnabled([e.id])} /> On</label>
     </Group>
     {e.effect === 'line' && <>
-      <Vec label="Position" v={e.position} onCommit={(v) => move(v)} />
+      <Position x={e} onCommit={(v) => move(v)} />
       <Group title="Rotation">
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
     </>}
-    {e.effect !== 'line' && <Vec id="Position" label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <Position x={e} label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
     {e.effect !== 'line' && <Group title="Rotation">
       <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
       <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
@@ -366,6 +366,14 @@ export function Vec({ label, v, onCommit, unit = 'm', id, children }: { label: s
     </Group>
   );
 }
+// An item's position. Inside an anchor it counts from the anchor, along the anchor's own axes; taken out, from the scene again.
+export function Position({ x, label = 'Position', onCommit, children }: { x: { position: Vec3; parentId?: string }; label?: string; onCommit: (v: Vec3) => void; children?: ComponentChildren }) {
+  const n = originAnchor(app.store.project.value, x);
+  return <Vec label={label} id="Position" v={n ? fromAnchor(n, x.position) : x.position} onCommit={(v) => onCommit(n ? toWorld(n, v) : v)}>
+    {n && <p class="muted small">Counted from {n.name}.</p>}
+    {children}
+  </Vec>;
+}
 export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
   const u = rotToUp(r);
   return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(u[i])}
@@ -434,7 +442,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
     </Group>
-    <Vec label="Position" v={p.position} onCommit={(v) => set('Move', { position: v })} />
+    <Position x={p} onCommit={(v) => set('Move', { position: v })} />
     <Group title="Aim / Rotation">
       <div class="xyz">
         <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
@@ -793,13 +801,13 @@ function SurfaceFields({ s }: { s: Surface }) {
     </Group>}
     {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}
-    <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)}>
+    <Position x={s} onCommit={(v) => moveSurface(s.id, v)}>
       <div class="actions">
         <button class="btn" onClick={() => { const b = box(); if (b) moveSurface(s.id, [s.position[0], s.position[1] - b.min.y, s.position[2]]); }}>Put on floor</button>
         <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
         <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
       </div>
-    </Vec>
+    </Position>
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
@@ -831,7 +839,7 @@ function SeatFields({ s }: { s: Seat }) {
       <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
       <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
     </Group>
-    <Vec label="Position" v={s.position} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
+    <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
     <Placement ids={[s.id]} parentId={s.parentId} layers={false} />
     <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this seat</button></div>
   </>;

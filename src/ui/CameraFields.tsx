@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { Group } from './fields';
-import { edit, Placement, RotFields, Vec } from './Inspector';
+import { edit, Placement, Position, RotFields } from './Inspector';
 import { cameraFigures, type CameraFigures } from './camera-figures';
 import { CAMERA_KITS } from '../library/data/cameras';
 import { cameraLens, cameraPicture, fovMismatch, setKit, squarePixelFovV } from '../model/camera';
@@ -37,7 +37,7 @@ export function CameraFields({ c }: { c: CalCamera }) {
       {fovMismatch(c) && <p class="muted small">VIOSO's height angle ({c.fovV.toFixed(1)}°) is taller than {c.resX} × {c.resY} square pixels would give ({squarePixelFovV(c).toFixed(1)}°). The app uses the published angles: leave some room above and below.</p>}
     </Group>
     <SeesGroup c={c} />
-    <Vec label="Position" v={c.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
+    <Position x={c} onCommit={(v) => set('Move', (x) => { x.position = v; })} />
     <Group title="Rotation">
       <RotFields r={c.rotation} onCommit={(r) => set('Rotate', (x) => { x.rotation = r; })} />
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected camera there.</p>

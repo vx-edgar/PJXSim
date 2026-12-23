@@ -382,6 +382,28 @@ export function explodeCopy(p: Project, id: string, newId: (prefix: string) => s
   return kids.map((k) => k.id);
 }
 
+// ---- items nested in an anchor: the anchor is their origin ----
+// The Measurements and Guides folders are anchors too, but only hold lines.
+const isOrigin = (p: Project, n: object): n is SceneNode => isNode(n) && n.type === 'anchor' && !(['Measurements', 'Guides'].includes(n.name) && children(p, n.id).every(isMeasurement));
+export const originAnchor = (p: Project, x: { parentId?: string }) => ancestors(p, x).find((n): n is SceneNode => isOrigin(p, n));
+// Where an anchor stands (at its anchor point) and how it is turned.
+const anchorFrame = (n: SceneNode) => new Matrix4().extractRotation(matrixOf(n)).setPosition(...pivotWorld(n));
+export const fromAnchor = (n: SceneNode, world: Vec3) => new Vector3(...world).applyMatrix4(anchorFrame(n).invert()).toArray() as Vec3;
+export const toWorld = (n: SceneNode, local: Vec3) => new Vector3(...local).applyMatrix4(anchorFrame(n)).toArray() as Vec3;
+// The anchor new items go into: the one selected on its own.
+export function anchorForNew(p: Project, selection: string[]): SceneNode | undefined {
+  const n = selection.length === 1 ? p.nodes.find((x) => x.id === selection[0]) : undefined;
+  return n && isOrigin(p, n) ? n : undefined;
+}
+// Puts a new item (with what it holds), made at the scene's origin, into an anchor: the anchor becomes its origin.
+export function nestNew(p: Project, anchorId: string | undefined, id: string) {
+  const n = p.nodes.find((x) => x.id === anchorId), x = findPosed(p, id);
+  if (!n || !x) return;
+  const f = anchorFrame(n);
+  for (const y of [x, ...descendants(p, id)]) setPose(y, f.clone().multiply(matrixOf(y)));
+  x.parentId = n.id;
+}
+
 // ---- anchor point (pivot) ----
 // World position of the anchor point, and the pose that puts the anchor point at `at` with rotation `rot`.
 export function pivotWorld(x: Posed): Vec3 {

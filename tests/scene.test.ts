@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import { emptyProject, createSurface, litProjectors } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd } from '../src/model/scene';
+import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
 import type { Effector, Measurement, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -427,4 +427,32 @@ test('a moved dimension between two surfaces stays put when one of them lets go'
   untieEnd(p, m, 'aAt');
   expect(m.aAt).toBeUndefined();
   close(measureOffset(p, m), [0, 0, 3]);
+});
+
+test('a new item goes into the selected anchor with the anchor as its origin, and carries what it holds', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'a', position: [5, 1, 2], rotation: [0, Math.PI / 2, 0], pivot: [1, 0, 0] }), node({ id: 'g', type: 'group' }));
+  expect(anchorForNew(p, ['a'])?.id).toBe('a');
+  expect(anchorForNew(p, ['g'])).toBeUndefined(); // a group doesn't take new items
+  expect(anchorForNew(p, ['a', 'g'])).toBeUndefined();
+  const s = createSurface('box', { id: 's', parentId: 'g', position: [0, 0, 3] });
+  p.surfaces.push(s);
+  nestNew(p, 'a', 'g');
+  const a = p.nodes[0], g = p.nodes[1];
+  close(g.position, pivotWorld(a)); // on the anchor point, where its handle shows
+  close(g.position, [5, 1, 1]);
+  close(g.rotation, [0, Math.PI / 2, 0]);
+  close(s.position, [8, 1, 1]); // 3 m along the anchor's own axis
+  expect(originAnchor(p, s)?.id).toBe('a');
+  close(fromAnchor(a, s.position), [0, 0, 3]);
+  close(toWorld(a, [0, 0, 3]), s.position);
+  moveNode(p, 'a', [0, 0, 0], [0, 0, 0]);
+  close(fromAnchor(a, s.position), [0, 0, 3]); // the numbers stay when the anchor moves
+});
+
+test('the Measurements folder is not a home for new items', () => {
+  const p = emptyProject();
+  p.nodes.push(node({ id: 'm', name: 'Measurements' }));
+  p.measurements.push({ id: 'x', a: [0, 0, 0], b: [1, 0, 0], parentId: 'm' });
+  expect(anchorForNew(p, ['m'])).toBeUndefined();
 });
