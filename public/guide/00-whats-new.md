@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Wire shows surfaces as X-ray:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
 - **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See Surfaces and models › A room.
 - **Room door:** tick **Door** in the room's inspector for a door standing open at 45°. Choose its wall, place, size and angle right there. It cuts a real opening, so light passes through.
 - **Accepts light:** a tick on every surface, and one per wall in a room. Unticked, the wall takes no projected light and is left out of the figures.

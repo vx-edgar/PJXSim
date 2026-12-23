@@ -34,6 +34,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string } | null;
 
+const XRAY = 0.4; // how solid surfaces look in Wire
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
   const shadows = createShadowMaps(renderer);
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
@@ -86,6 +87,27 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
 
+  // Wire, like SketchUp's X-ray: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
+  function xray(m: THREE.Material) {
+    const on = structureWire.value;
+    m.transparent = on; m.opacity = on ? XRAY : 1; m.depthWrite = !on; m.forceSinglePass = true; m.needsUpdate = true;
+  }
+  const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), edgeLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.75 });
+  function xrayEdges(root: THREE.Object3D) {
+    const meshes: THREE.Mesh[] = [], on = structureWire.value;
+    root.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.material !== structMat) meshes.push(m); });
+    for (const m of meshes) {
+      const old = m.userData.edges as THREE.LineSegments | undefined;
+      if (old) old.visible = on;
+      if (old || !on) continue;
+      let g = edgeCache.get(m.geometry);
+      if (!g) edgeCache.set(m.geometry, g = new THREE.EdgesGeometry(m.geometry, 20));
+      const l = m.userData.edges = new THREE.LineSegments(g, edgeLine);
+      l.raycast = () => {}; // clicks and snaps go to the surface
+      m.add(l);
+    }
+  }
+
   // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
   // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
   const contentMaterials = new Map<string, THREE.Material>();
@@ -101,7 +123,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       patternContent.set(k, { s, size, canvas, t });
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
-      contentMaterials.set(k, m);
+      contentMaterials.set(k, m); xray(m);
     }
     if (!m) {
       const a = s.image ? store.project.value.assets[s.image] : undefined;
@@ -109,7 +131,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
-      contentMaterials.set(k, m);
+      contentMaterials.set(k, m); xray(m);
     }
     return m;
   }
@@ -202,6 +224,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           inner.add(copy);
           useAnalysis(inner, s);
           entry.root.add(inner);
+          xrayEdges(entry.root);
           shadowsDirty = true;
           entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
@@ -222,6 +245,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           m.layers.set(SURFACE_LAYER); m.userData.structure = true;
           e.root.add(m);
         }
+        xrayEdges(e.root);
       }
     }
     e.root.position.fromArray(s.position);
@@ -233,7 +257,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
   let darkMat: THREE.Material | null = null;
-  const darkMaterial = () => (darkMat ??= shadedMaterial(0x4a4d52));
+  const darkMaterial = () => { if (!darkMat) xray(darkMat = shadedMaterial(0x4a4d52)); return darkMat!; };
   let structMat: THREE.MeshMatcapMaterial | null = null;
   function structureMaterial() {
     if (!structMat) {
@@ -485,6 +509,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   store.subscribe(syncAll);
   effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { const on = structureWire.value; untracked(() => {
+    for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
+    if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on ? XRAY : 1; // shared by the content materials
+    for (const e of surfaces.values()) xrayEdges(e.root);
+    onRedraw?.();
+  }); });
   effect(() => { void proxyBodies.value; void structureWire.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
   syncAll(store.project.value);
 

@@ -71,6 +71,12 @@ test('Wire draws projector bodies and lenses as wireframe too', async ({ page })
   await page.getByRole('button', { name: 'Wireframe' }).click();
   await page.waitForTimeout(200);
   expect(await wire()).toEqual([true, true]);
+  // surfaces turn see-through, with their edges, and back
+  const xray = () => page.evaluate(() => { const out: any[] = []; (window as any).__pjx.app.vp.sync.surfaceRoots()[0].traverse((m: any) => { if (m.isMesh) out.push([m.material.transparent, m.material.depthWrite, !!m.userData.edges?.visible]); }); return out[0]; });
+  expect(await xray()).toEqual([true, false, true]);
+  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.waitForTimeout(200);
+  expect(await xray()).toEqual([false, true, false]);
 });
 
 test('middle drag pans the view', async ({ page }) => {
