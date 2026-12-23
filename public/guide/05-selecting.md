@@ -1,0 +1,85 @@
+# Selecting and the Scene list
+
+Pick what you want to work on, in the view or in the list.
+
+## Select in the view
+
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue.
+
+**How to use it**
+
+1. Click an item. Clicking only selects; things move only with the [handles](06-moving.md), so nothing shifts by accident.
+2. In the Scene list, **Shift-click** selects a range and **Ctrl/⌘-click** adds or removes one item.
+3. Press **Esc** to select nothing.
+
+A click on a member of a **group** picks the whole group; a member of an **anchor** can be picked on its own. Locked items can only be picked in the Scene list.
+
+## Select every item of a type
+
+**What it is for:** changing all projectors at once, or picking a projector that stands behind a wall.
+
+**How to use it**
+
+1. In the tool bar under the view, change **Everything** to a type, such as **Projectors**. Every projector is selected at once, except hidden and locked ones.
+2. Clicks in the view now select only that type, even through a wall or inside a group.
+3. Press **All** to select them all again. Go back to **Everything** when you are done; what is selected stays selected.
+
+![Projectors chosen in the selection dropdown](img/05-dropdown.jpg)
+
+With several projectors selected, one change goes to all of them: see [Several projectors at once](14-projector-settings.md#several-projectors-at-once). **Effectors** and **Anchors and groups** have no body of their own: click anything that belongs to one. Parts of a component stay protected; double-click the component first.
+
+## The Scene list
+
+**What it is for:** finding, grouping, hiding and locking anything in the project.
+
+**How to use it**
+
+1. Open the **Scene** tab on the left and click a row to select it. Double-click it to zoom to it.
+2. Type in **Filter by name** (1), or show only one type (2) or one folder.
+3. Drag a row onto a group, anchor, array or truss to put it inside.
+
+![The Scene list](img/05-scene-list.jpg)
+
+- The **arrow** (3) opens or closes a group.
+- The **dot** (4) puts the item on a [display layer](24-layers-and-options.md#display-layers).
+- The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
+- The **lock** (6) shows on a locked item; click it to unlock.
+
+## The action ring
+
+**What it is for:** the most common actions, right where your mouse is.
+
+**How to use it**
+
+1. Right-click an item, a spot on a surface or empty space, without dragging.
+2. Click a round button. Hold the mouse over one to read its name.
+
+![The action ring on a projector](img/05-ring.jpg)
+
+| Button | What it does |
+|---|---|
+| **Lock / Unlock** | Stop clicks in the view from picking it |
+| **Frame** | Zoom to it |
+| **Duplicate** | Copy it in place |
+| **Delete** | Delete it |
+| **View from projector / seat / person** | Look from there |
+| **SOLO** | Only this projector shines |
+| **Aim point…** | Aim the selected projector at this spot |
+| **Add projector** | Add a projector aimed at this spot |
+| **More…** | The full menu: lock all, unlock all, aim lock and more |
+
+The **+** beside a projector in the view opens the same ring for it.
+
+## Solo a projector
+
+**What it is for:** checking one projector's light on its own, without switching the others off one by one.
+
+**How to use it**
+
+1. Right-click the projector and press **SOLO** under its name.
+2. Look at the coverage, the hover figures and the surface stats: they count only that projector.
+3. Press **Turn off solo** at the top of the view, or SOLO again.
+
+![Solo on PJ 1](img/05-solo.jpg)
+
+The other projectors stay in place and still cast shadows. It works on a single copy inside a live array too. Solo is not saved with the project, and the report always counts every projector.

@@ -1,0 +1,56 @@
+# Settings and the desktop app
+
+Press **Settings** (the gear in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
+
+![Settings](img/28-settings.jpg)
+
+## Units and view
+
+**What it is for:** working in the unit of your drawings.
+
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, set the **Dimension colour** new measurements start with, and whether all **Projector beams** show.
+
+## Graphics
+
+**What it is for:** a smoother view on a slow computer.
+
+**How to use it**
+
+- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer.
+- **Plain projector bodies while moving** draws library projectors as boxes only while something moves.
+- **Renderer**: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer. **Restart the 3D view now** switches.
+
+The first line names the graphics chip in use. If a Windows laptop with two chips still names the built-in one, plug it in and update its graphics driver.
+
+## Order of the inspector
+
+**What it is for:** the order of the inspector's sections, for each kind of item.
+
+**How to use it**
+
+1. Choose the kind under **Sections for**.
+2. Drag the rows into the order you want. Untick **Open** for sections that should start folded.
+3. **Reset these sections** goes back to the built-in order.
+
+![The order of the inspector sections](img/28-inspector.jpg)
+
+## Snapping
+
+**What it is for:** the steps new projects start with.
+
+**How to use it:** set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
+
+## Claude
+
+**Let Claude use PJX Sim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
+
+## The desktop app
+
+**What it is for:** PJX Sim in its own window on Mac or Windows, without internet.
+
+- **Save** writes the project file wherever you choose, and a double-click on a `.pjx` file opens it.
+- **Check for updates** on Home, or **Update** in Settings, installs the newest build, saves your work and restarts.
+- Reports open in your web browser, where you print them or save a PDF.
+- Videos on surfaces open again from their place on disk.
+
+The browser version needs no install and is always the newest build after a reload.

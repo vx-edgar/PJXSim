@@ -1,0 +1,110 @@
+# Moving, turning and scaling
+
+The tool bar under the view holds the tools. Each has a key.
+
+![The tool bar](img/06-toolbar.jpg)
+
+| Tool | Key | What it is for |
+|---|---|---|
+| **Move** | M | Put an item somewhere else |
+| **Rotate** | R | Turn it |
+| **Scale** | E | Make a surface or model bigger or smaller |
+| **Anchor point** | P | Choose the point it turns around |
+| **Select only** | V | Click without any handles in the way |
+| **Measure** | T | [Dimensions](07-measuring.md) |
+| **Tape** | ⇧ T | [Dotted guides](07-measuring.md#tape-and-guides) |
+
+**World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
+
+## Move
+
+**What it is for:** placing anything by eye, or by an exact distance.
+
+**How to use it**
+
+1. Select the item and press **M**.
+2. Drag an **arrow** to move along one axis, or a **square** to move in a plane.
+3. For an exact distance, type a number and press **Enter**, during the drag or just after it. It moves by that much in the direction you dragged.
+
+![The Move handles](img/06-move.jpg)
+
+![Typing an exact distance](img/06-type.jpg)
+
+## Rotate
+
+**What it is for:** turning an item around its anchor point.
+
+**How to use it:** press **R** and drag a ring. Red turns around X, green around Y, blue around Z. Type an angle and press **Enter** to be exact.
+
+![The Rotate handles](img/06-rotate.jpg)
+
+## Scale
+
+**What it is for:** resizing a wall, a shape or an imported model by hand.
+
+**How to use it**
+
+1. Select one surface or model and press **E**.
+2. Drag the box at the end of an arm to change that direction only. Drag the middle box, or hold **Shift**, to resize all of it.
+3. Type a percentage and press **Enter** to be exact.
+
+![The Scale handles, with the percentage by the cursor](img/06-scale.jpg)
+
+- It grows from its **anchor point**, which stays where it is.
+- It works on one surface at a time. If it is in a group, pick it in the Scene list.
+- Structures, motorized screens, doors and people have set sizes in the inspector instead.
+
+## Exact values in the inspector
+
+**What it is for:** typing positions, angles and sizes from a drawing.
+
+**How to use it**
+
+1. Select the item and open **Position** or **Rotation** in the inspector.
+2. Type a value and press **Enter**. Or use the arrow keys, the mouse wheel over the field, or drag the field's label sideways. **Shift** steps by 10, **Ctrl/⌘** by 0.1.
+
+![Position, anchor point and duplicate fields](img/06-fields.jpg)
+
+**Put on floor** rests its bottom on the floor. **Centre** moves it to the middle of the floor. Inside an anchor, Position counts from the anchor: see [Groups and anchors](21-groups-and-anchors.md#add-into-an-anchor).
+
+## Anchor point
+
+**What it is for:** choosing the point an item turns and scales around, for example the hinge side of a wall.
+
+**How to use it**
+
+1. Select the item and press **P**, or **Drag it** under **Anchor point** in the inspector.
+2. Drag a **square** or the middle: the point jumps onto the nearest corner, edge, middle of a side, projector or guide. A green cross shows when it has caught one.
+3. Or drag an **arrow**, let go, type the exact distance and press **Enter**.
+
+![The anchor point caught on the corner of a wall](img/06-anchor.jpg)
+
+The item itself doesn't move. **To centre** puts the point in the middle; **Reset** puts it back. A projector's anchor point is its lens nodal point, where the beam starts.
+
+## Snap
+
+**What it is for:** clean, round positions.
+
+**How to use it:** press **Snap** (N) and type the move step and the angle step beside it. Moves and turns go in those steps, and scaling in steps of 5 %. [Settings](28-settings.md#snapping) sets what new projects start with.
+
+## Duplicate, copy and paste
+
+**What it is for:** making more of the same.
+
+**How to use it**
+
+- **Ctrl/⌘ D** copies in place.
+- Hold **Alt (⌥)** as you start dragging a handle: a copy stays behind and you carry on with the original.
+- The **Duplicate 1 m along** buttons in the inspector copy along an axis. Press Ctrl/⌘ D again and again to continue the row.
+- **Ctrl/⌘ C**, **X** and **V** copy, cut and paste.
+
+When the projector sits in an anchor, group, structure or array, a window asks where its copy goes. **Keep inside** makes it part of the same one; **Place in the scene** leaves it on its own.
+
+![Where does the copy go?](img/06-ask.jpg)
+
+For copies that keep following the original, use [components](22-components.md) or [live copies](23-live-copies.md).
+
+## Switch off and delete
+
+- **H** switches the selection on or off. Off means no light, no shadow, and left out of the figures and the report.
+- **Delete** or **Backspace** deletes it. Undo brings it back.

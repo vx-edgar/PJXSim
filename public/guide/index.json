@@ -1,70 +1,36 @@
 [
-  {
-    "file": "00-whats-new.md",
-    "title": "What's new"
-  },
-  {
-    "file": "01-getting-started.md",
-    "title": "Getting started"
-  },
-  {
-    "file": "02-projects.md",
-    "title": "Home and projects"
-  },
-  {
-    "file": "03-the-view.md",
-    "title": "Moving around the view"
-  },
-  {
-    "file": "04-surfaces-and-models.md",
-    "title": "Surfaces and models"
-  },
-  {
-    "file": "05-projectors.md",
-    "title": "Projectors and lenses"
-  },
-  {
-    "file": "05b-projector-library.md",
-    "title": "The projector library"
-  },
-  {
-    "file": "06-placing.md",
-    "title": "Moving, turning and measuring"
-  },
-  {
-    "file": "07-analysis.md",
-    "title": "Analysis modes"
-  },
-  {
-    "file": "07b-cameras.md",
-    "title": "Calibration cameras"
-  },
-  {
-    "file": "08-organising.md",
-    "title": "Groups, copies, layers and options"
-  },
-  {
-    "file": "09-report.md",
-    "title": "Report and CSV"
-  },
-  {
-    "file": "10-settings-shortcuts.md",
-    "title": "Settings and shortcuts"
-  },
-  {
-    "file": "12-questions.md",
-    "title": "Questions and fixes"
-  },
-  {
-    "file": "13-glossary.md",
-    "title": "Glossary"
-  },
-  {
-    "file": "11-sprinkles.md",
-    "title": "Writing sprinkles"
-  },
-  {
-    "file": "14-claude-connector.md",
-    "title": "Claude connector"
-  }
+  {"part": "Start", "file": "00-whats-new.md", "title": "What's new"},
+  {"part": "Start", "file": "01-getting-started.md", "title": "Getting started"},
+  {"part": "Start", "file": "02-all-features.md", "title": "All features"},
+  {"part": "Start", "file": "03-home-and-projects.md", "title": "Home and projects"},
+  {"part": "The 3D view", "file": "04-moving-around.md", "title": "Moving around the view"},
+  {"part": "The 3D view", "file": "05-selecting.md", "title": "Selecting and the Scene list"},
+  {"part": "The 3D view", "file": "06-moving.md", "title": "Moving, turning and scaling"},
+  {"part": "The 3D view", "file": "07-measuring.md", "title": "Measuring and guides"},
+  {"part": "Build the stage", "file": "08-surfaces.md", "title": "Surfaces, rooms and screens"},
+  {"part": "Build the stage", "file": "09-models.md", "title": "3D models"},
+  {"part": "Build the stage", "file": "10-content.md", "title": "Content on surfaces"},
+  {"part": "Build the stage", "file": "11-people-and-seats.md", "title": "People and seats"},
+  {"part": "Build the stage", "file": "12-truss-and-scaffold.md", "title": "Truss and scaffold"},
+  {"part": "Projectors", "file": "13-adding-projectors.md", "title": "Adding projectors"},
+  {"part": "Projectors", "file": "14-projector-settings.md", "title": "Projector and lens settings"},
+  {"part": "Projectors", "file": "15-test-patterns.md", "title": "Test patterns"},
+  {"part": "Projectors", "file": "16-stacks-mirrors-clearance.md", "title": "Stacks, fold mirrors and clearance"},
+  {"part": "Projectors", "file": "17-own-projectors.md", "title": "Your own projector models"},
+  {"part": "Check the plan", "file": "18-analysis.md", "title": "Analysis modes"},
+  {"part": "Check the plan", "file": "19-ambient-and-blend.md", "title": "Ambient light, contrast and blend"},
+  {"part": "Check the plan", "file": "20-calibration-cameras.md", "title": "Calibration cameras"},
+  {"part": "Organise", "file": "21-groups-and-anchors.md", "title": "Groups and anchors"},
+  {"part": "Organise", "file": "22-components.md", "title": "Components"},
+  {"part": "Organise", "file": "23-live-copies.md", "title": "Live copies"},
+  {"part": "Organise", "file": "24-layers-and-options.md", "title": "Layers and design options"},
+  {"part": "Share", "file": "25-reports.md", "title": "Reports"},
+  {"part": "Share", "file": "26-share-preview.md", "title": "Share preview"},
+  {"part": "Share", "file": "27-csv-and-3d-export.md", "title": "CSV and 3D export"},
+  {"part": "Reference", "file": "28-settings.md", "title": "Settings and the desktop app"},
+  {"part": "Reference", "file": "29-shortcuts.md", "title": "Shortcuts"},
+  {"part": "Reference", "file": "30-questions.md", "title": "Questions and fixes"},
+  {"part": "Reference", "file": "31-glossary.md", "title": "Glossary"},
+  {"part": "Reference", "file": "32-claude-connector.md", "title": "Claude connector"},
+  {"part": "Reference", "file": "33-sprinkles.md", "title": "Writing sprinkles"}
 ]
