@@ -1,12 +1,12 @@
-// Mouse and keyboard in the 3D view: click to select, handles move / rotate (M / R), V select only, T measure, P anchor point, N snap, WASD to fly, G grid,
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only, T measure, P anchor point, N snap, WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
-import { signal, effect } from '@preact/signals';
+import { signal, effect, untracked } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
-import { duplicateAsk, type Actions } from '../actions';
-import type { MeasureAnchor, Vec3 } from '../model/types';
+import { duplicateAsk, toast, type Actions } from '../actions';
+import type { MeasureAnchor, Surface, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, closestOnAxis, boxSnapPoints } from './measure-math';
@@ -16,19 +16,19 @@ import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
+import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
-export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
+export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 import { toggleBeams } from '../store/defaults';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const pickFilter = signal<Kind>('all'); // the tool bar's selection filter: the only kind of item a click in the view selects
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
-// While a handle is dragged: the distance or angle so far, shown by the cursor.
-export const transformLive = signal<{ kind: 'move' | 'rotate'; value: number; x: number; y: number } | null>(null);
+// While a handle is dragged: the distance, angle or scale so far, shown by the cursor.
+export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: number; x: number; y: number } | null>(null);
 // After a drag, or a click on a handle: type an exact distance / angle. Positive goes the way it was dragged (SketchUp-style).
 // open: the box shows, focused, after every drag or handle click
-export const typeBox = signal<{ kind: 'move' | 'rotate'; x: number; y: number; open: boolean; apply: (v: number) => void } | null>(null);
+export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale'; x: number; y: number; open: boolean; apply: (v: number) => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; aim?: boolean } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
@@ -81,23 +81,25 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const handles = new TransformControls(vp.camera, dom);
   handles.setSize(0.85);
   handles.setColors(0xff0000, 0x2f6bff, 0x00d000, 0xffff00); // Z up for the person: the vertical handle is blue (Z), depth green (Y)
+  // scaling: one axis, or all from the middle; no plane squares (three.js's showXY = false would hide the middle handle too)
+  for (const part of ['gizmo', 'picker']) for (const o of [...(handles as any)._gizmo[part].scale.children]) if (/^(XY|YZ|XZ)$/.test(o.name)) o.removeFromParent();
   const helper = handles.getHelper();
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
-  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) store.endMerge(); });
+  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
   let cursor = { x: 0, y: 0 };
   dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; });
-  let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string } | null = null;
+  let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string; x: number; y: number; surface?: Surface } | null = null; // surface: as it was, for the scale handles
   // Alt held when a move or rotate drag starts: leave a copy where it was and carry on dragging (Edgar)
   let altDown = false, altCopied = false;
   let altAsk: { holders: string[]; dragged: string[]; standIn: Record<string, string> } | null = null; // asked once the drag ends
   dom.addEventListener('pointerdown', (e) => { altDown = e.altKey; }, { capture: true });
   handles.addEventListener('mouseDown', () => {
     typeBox.value = null;
-    if (altDown && tool.value !== 'pivot' && store.selection.value.length) {
+    if (altDown && tool.value !== 'pivot' && tool.value !== 'scale' && store.selection.value.length) {
       const clip = collectClip(store.project.value, store.selection.value);
       const holders = holdersOf(store.project.value, clip), dragged = [...store.selection.value];
       let left: string[] = [];
@@ -105,12 +107,31 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (holders.length) altAsk = { holders, dragged, standIn: Object.fromEntries(dragged.map((id, i) => [id, left[i]])) };
       altCopied = true;
     }
-    start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space };
+    start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space, ...cursor,
+      surface: tool.value === 'scale' ? structuredClone(find(store.selection.value[0])) : undefined };
   });
+  // ---- scale handles: X / Y / Z set that axis, the middle one all three ----
+  const SCALE_STEP = 0.05; // shortcut: Snap steps a scale by 5 %, add a field to the tool bar if Edgar wants to choose it
+  const scaleAxis = (axis: string) => (axis.length === 1 ? 'XYZ'.indexOf(axis) as 0 | 1 | 2 : null);
+  const setScale = (from: Surface, axis: string, v: number) =>
+    store.commit('Scale', (d) => { const x = d.surfaces.find((y) => y.id === from.id); if (x) scaleSurface(x, from, scaleAxis(axis), v); }, { merge: `handle:${from.id}:scale` });
+  function dragScale(s: NonNullable<typeof start>) {
+    const a = scaleAxis(s.axis), step = store.project.value.settings.snap.on ? SCALE_STEP : 0;
+    // the middle handle: right / up grows, left / down shrinks (three.js measures from the centre, which jumps on so small a handle)
+    const raw = a === null ? (s.surface!.scale?.[0] ?? 1) * 2 ** ((cursor.x - s.x + s.y - cursor.y) / 150) : proxy.scale.getComponent(a);
+    const v = Math.max(step || 0.01, snapValue(raw, step));
+    setScale(s.surface!, s.axis, v);
+    transformLive.value = { kind: 'scale', value: v * 100, x: cursor.x, y: cursor.y };
+  }
   handles.addEventListener('mouseUp', () => {
     const s = start, live = transformLive.value, ask = altAsk; altAsk = null;
     transformLive.value = null; start = null;
     if (!s || tool.value === 'pivot') return;
+    if (s.surface) {
+      const from = s.surface;
+      typeBox.value = { kind: 'scale', x: cursor.x, y: cursor.y, open: true, apply: (v) => { if (v > 0) setScale(from, s.axis, v / 100); store.endMerge(); typeBox.value = null; } };
+      return;
+    }
     const rotate = handles.mode === 'rotate', moved = proxy.position.distanceTo(s.pos);
     const unitAxis = (a: string) => { const v = new THREE.Vector3(a === 'X' ? 1 : 0, a === 'Y' ? 1 : 0, a === 'Z' ? 1 : 0); return s.space === 'local' ? v.applyQuaternion(s.q) : v; };
     let set: (v: number) => void;
@@ -138,6 +159,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     } };
   });
   handles.addEventListener('objectChange', () => {
+    if (tool.value === 'scale') { if (start?.surface) dragScale(start); return; }
     if (handles.dragging && start && tool.value !== 'pivot') {
       const rotate = handles.mode === 'rotate';
       const value = rotate ? THREE.MathUtils.radToDeg((handles as any).rotationAngle) : proxy.position.distanceTo(start.pos);
@@ -182,10 +204,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const s = store.project.value.settings.snap;
     const canRotate = item && ('pan' in item || 'rotation' in item || 'effect' in item);
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
-    const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
+    const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'scale' && canScale(item)) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
     if (!want || isLocked(store.project.value, ids[0])) { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
-    handles.setMode(tool.value === 'rotate' ? 'rotate' : 'translate');
+    handles.setMode(tool.value === 'rotate' || tool.value === 'scale' ? tool.value : 'translate');
     handles.setSpace(gizmoSpace.value);
     handles.setTranslationSnap(s.on ? s.move : null);
     handles.setRotationSnap(s.on ? THREE.MathUtils.degToRad(s.rotateDeg) : null);
@@ -194,12 +216,19 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if ('pan' in item) proxy.rotation.set(item.tilt, item.pan, item.roll, 'YXZ');
       else if ('rotation' in item) proxy.rotation.set(...((item.rotation as Vec3 | undefined) ?? [0, 0, 0]), 'XYZ');
       else proxy.rotation.set(0, 0, 0);
+      proxy.scale.fromArray(tool.value === 'scale' ? (item as Surface).scale ?? [1, 1, 1] : [1, 1, 1]);
       proxy.updateMatrixWorld();
     }
     if (handles.object !== proxy) handles.attach(proxy);
   }
   store.subscribe(syncHandles);
   effect(() => { void gizmoSpace.value; syncHandles(); });
+  effect(() => { // say why no scale handles show
+    const ids = store.selection.value;
+    if (tool.value === 'scale') untracked(() => {
+      if (ids.length && !(ids.length === 1 && canScale(find(ids[0])))) toast('Scale works on one surface or model at a time. If it is in a group, pick it in the Scene list.');
+    });
+  });
   vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
   // split view: each pane draws the handles at its own scale; none in lens and seat views
   vp.onPane((camera, view) => { handles.camera = camera; handles.getHelper().visible = !!handles.object && typeof view !== 'object'; });
@@ -544,6 +573,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
     else if (k === 'm') { tool.value = 'move'; reHandles(); }
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
+    else if (k === 'e') { tool.value = 'scale'; reHandles(); }
     else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
     else if (k === 'b') toggleBeams();

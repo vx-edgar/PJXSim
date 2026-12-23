@@ -16,7 +16,7 @@ import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio } from '../model/photometry';
-import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor, IconBlend } from './icons';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconMagnet, IconAnchor, IconBlend } from './icons';
 import type { SurfaceKind } from '../model/types';
 
 export function Readout() {
@@ -118,7 +118,7 @@ export function Toasts() {
 }
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
+  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['scale', 'Scale', 'E', IconScale], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler]];
 
 const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', surface: 'Surface' };
 function MeasureOptions() {
@@ -157,7 +157,7 @@ export function ToolBar() {
           title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
       </div>
       <div class="seg" role="group" aria-label="Snapping">
-        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving and rotating (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
+        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving, rotating and scaling (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
         <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
@@ -173,33 +173,33 @@ export function ToolBar() {
   );
 }
 
-// Distance or angle so far, by the cursor while a handle is dragged.
+// Distance, angle or scale so far, by the cursor while a handle is dragged.
 export function TransformTag() {
   const t = transformLive.value;
   if (!t) return null;
   return <div class="cursor-tag" style={{ left: `${t.x + 18}px`, top: `${t.y + 18}px` }} aria-live="off">
-    {t.kind === 'rotate' ? `${t.value.toFixed(1)}°` : fmtLen(t.value)}</div>;
+    {t.kind === 'scale' ? `${t.value.toFixed(1)} %` : t.kind === 'rotate' ? `${t.value.toFixed(1)}°` : fmtLen(t.value)}</div>;
 }
 
-// Type an exact distance / angle: after a drag (opens on the first digit) or a click on a handle.
+// Type an exact distance / angle / scale: after a drag (opens on the first digit) or a click on a handle.
 export function TypeBox() {
   const b = typeBox.value;
   if (!b?.open) return null;
-  const rotate = b.kind === 'rotate';
+  const [name, unit] = b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
   const go = (el: HTMLInputElement) => {
     const v = parseFloat(el.value.replace(',', '.'));
     if (!Number.isFinite(v)) { typeBox.value = null; return; }
-    b.apply(rotate ? v : v / lenFactor());
+    b.apply(b.kind === 'move' ? v / lenFactor() : v);
     app.refreshHandles();
   };
   return <div class="cursor-tag type-box" style={{ left: `${b.x + 18}px`, top: `${b.y + 18}px` }} onPointerDown={(e) => e.stopPropagation()}>
-    <input class="field tiny" autoFocus aria-label={rotate ? 'Rotate by (degrees)' : `Move by (${lenLabel()})`} defaultValue=''
+    <input class="field tiny" autoFocus aria-label={name} defaultValue=''
       ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }} // autoFocus only works once per page
       onKeyDown={(e) => {
         if (/^[a-z]$/i.test(e.key) && !e.metaKey && !e.ctrlKey) { e.currentTarget.blur(); return; } // a letter is a shortcut (R rotate, M move…): close and let it through
         e.stopPropagation(); if (e.key === 'Enter') go(e.currentTarget); if (e.key === 'Escape') typeBox.value = null; }}
       onBlur={() => { typeBox.value = null; }} />
-    <span class="muted">{rotate ? '°' : lenLabel()}</span>
+    <span class="muted">{unit}</span>
   </div>;
 }
 

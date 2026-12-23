@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import { emptyProject, createSurface, litProjectors } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget } from '../src/model/scene';
+import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale } from '../src/model/scene';
 import type { Effector, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
@@ -380,4 +380,15 @@ test('solo: only that projector shines; one that is gone or switched off is no s
   expect(names(p, b.id)).toEqual(['B']);
   expect(names(p, 'deleted')).toEqual(['A', 'B']);
   expect(names({ ...p, projectors: [a, { ...b, visible: false }] }, b.id)).toEqual(['A']);
+});
+
+test('scale handles: one axis or all, about the anchor point, which stays put', () => {
+  const from = createSurface('box', { id: 's', position: [1, 0, 0], rotation: [0, 0.7, 0], pivot: [0.5, 1, 0], scale: [1, 2, 1] });
+  const linked = structuredClone(from), free = { ...structuredClone(from), unlinked: true }, all = structuredClone(free);
+  scaleSurface(linked, from, 0, 1.5); close(linked.scale!, [1.5, 3, 1.5]);
+  scaleSurface(free, { ...from, unlinked: true }, 1, 3); close(free.scale!, [1, 3, 1]); close(free.pivot!, [0.5, 1.5, 0]);
+  scaleSurface(all, { ...from, unlinked: true }, null, 0.5); close(all.scale!, [0.5, 1, 0.5]);
+  for (const x of [linked, free, all]) close(pivotWorld(x), pivotWorld(from));
+  expect(canScale(from)).toBe(true);
+  for (const kind of ['person', 'door', 'screen', 'truss-line'] as const) expect(canScale({ ...from, kind })).toBe(false);
 });

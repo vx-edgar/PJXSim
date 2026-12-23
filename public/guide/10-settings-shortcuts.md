@@ -30,7 +30,7 @@
 | Ctrl/⌘ G, Ctrl/⌘ ⇧ G | Group, ungroup |
 | Delete / Backspace | Delete the selection |
 | Esc | Clear the selection |
-| M, R, P, V, T | Move, rotate, anchor point, select only, measure |
+| M, R, E, P, V, T | Move, rotate, scale, anchor point, select only, measure |
 | ⇧ V | Save the current view to Views |
 | N | Snap on / off |
 | F | Frame the selection |

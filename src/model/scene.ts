@@ -359,6 +359,18 @@ export function originForPivot(x: Posed, at: Vec3, rot: Quaternion): Vec3 {
   const piv = new Vector3(...('pivot' in x && x.pivot ? x.pivot : [0, 0, 0])).applyQuaternion(rot);
   return new Vector3(...at).sub(piv).toArray() as Vec3;
 }
+// Surfaces with free sizes: structures, screens and doors come in set sizes, a person has a height.
+export const canScale = (x: Posed | null | undefined): x is Surface => !!x && isSurface(x) && !isStructure(x.kind) && !['person', 'door', 'screen'].includes(x.kind);
+// Sets one axis of a surface's scale, measured from how it was (`from`); the anchor point stays where it is.
+// With Keep proportions, or no axis (the middle handle), the other axes follow. Mutates x.
+export function scaleSurface(x: Surface, from: Surface, axis: 0 | 1 | 2 | null, value: number) {
+  const was = from.scale ?? [1, 1, 1], r = Math.max(1e-4, value) / was[axis ?? 0];
+  const k = was.map((v, i) => (axis === null || !from.unlinked || i === axis ? v * r : v)) as Vec3;
+  x.scale = k;
+  if (!from.pivot) return;
+  x.pivot = from.pivot.map((v, i) => (v * k[i]) / was[i]) as Vec3;
+  x.position = originForPivot(x, pivotWorld(from), new Quaternion().setFromRotationMatrix(matrixOf(from)));
+}
 // New rotation that turns about the anchor point (which stays where it is). Mutates x; returns the new origin.
 export function turnAboutPivot(x: Posed, set: (x: Posed) => void): Vec3 {
   const at = pivotWorld(x);

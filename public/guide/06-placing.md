@@ -49,11 +49,24 @@ The tool bar under the view holds the tools, each with a key.
 |---|---|---|
 | **Move** | M | Arrows move along one axis, squares move in a plane. |
 | **Rotate** | R | Rings turn around one axis. |
+| **Scale** | E | Boxes at the ends resize a surface along one axis; the middle one resizes all of it. |
 | **Anchor point** | P | Moves the point the item turns around, without moving the item. |
 | **Select only** | V | Clicks select without showing handles. |
 | **Measure** | T | Click two points to measure. |
 
 Clicking only selects; things move only with the handles, so nothing shifts by accident.
+
+### Scale a surface
+
+![Scale handles on a wall](img/06-scale.jpg)
+
+Select a wall, a shape or an imported model and press **E**. Red is X, green is Y, blue is Z, always along the surface's own axes. The middle box grows the surface when you drag right or up, and shrinks it when you drag left or down.
+
+- With **Keep proportions** ticked under **Geometry** in the inspector (the default), every handle resizes the whole surface. Untick it to change one side only.
+- The surface grows from its **anchor point**, which stays where it is.
+- A label shows the scale in percent, the same number as **Scale X / Y / Z** in the inspector. After the drag, type a percentage and press **Enter**.
+- With **Snap** on, the scale steps by 5 %.
+- It works on one surface at a time. If the surface is in a group, pick it in the Scene list. Structures, motorized screens, doors and people have set sizes in the inspector instead.
 
 ### What clicks select
 
@@ -69,7 +82,7 @@ The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Pr
 
 ## Exact values
 
-- While dragging a handle, a label by the cursor shows the distance or angle. Type a number and press **Enter** to move or turn by exactly that much, in the direction you dragged (like SketchUp).
+- While dragging a handle, a label by the cursor shows the distance, angle or scale. Type a number and press **Enter** to move or turn by exactly that much, in the direction you dragged (like SketchUp).
 - In the inspector, type a value and press Enter, use the arrow keys, turn the mouse wheel over the field, or drag a field's label sideways. Hold Shift for steps of 10, Ctrl/⌘ for steps of 0.1.
 - The wheel over a number field changes only that value; the panel stays still. To scroll the panel, start the wheel over a label or empty space: it keeps scrolling even when fields pass under the mouse.
 - **Position** and **Rotation** are in metres and degrees, Z up.
@@ -80,7 +93,7 @@ Every item turns around its anchor point. Press **P** (or **Drag it** in the ins
 
 ## Snap
 
-**Snap** (N) makes moves step by the snap distance and turns step by the snap angle. Type the steps in the two fields next to it. Hold **Shift** to flip snapping for one drag. Set the steps new projects start with in **Settings**.
+**Snap** (N) makes moves step by the snap distance and turns step by the snap angle; scaling steps by 5 %. Type the steps in the two fields next to it. Hold **Shift** to flip snapping for one drag. Set the steps new projects start with in **Settings**.
 
 ## Duplicate, copy and paste
 

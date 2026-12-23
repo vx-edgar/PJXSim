@@ -90,6 +90,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- tool bar (bottom of the view)
   Move: { tip: 'Move with handles', key: 'M', desc: 'Drag the arrows to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },
   Rotate: { tip: 'Rotate with handles', key: 'R', desc: 'Drag a ring to turn around that axis. Snap steps by the snap angle when snap is on.' },
+  Scale: { tip: 'Scale a surface with handles', key: 'E', desc: 'Drag the red, green or blue handle, or the middle one for the whole surface. With Keep proportions ticked in the inspector, every handle scales all sides together. Snap steps by 5 %.' },
   'Anchor point': { tip: 'Move the anchor point', key: 'P', desc: 'Moves the point an item turns around, without moving the item. For projectors it is the lens nodal point.' },
   'Keep inside': { tip: 'The copy stays in the same group, anchor or array', desc: 'The copy joins what holds the original: it moves with it, and an array repeats it too.' },
   'Place in the scene': { tip: 'The copy stands on its own', desc: 'The copy is left out of the anchor, group, structure or array that holds the original, so it moves by itself and is not repeated.' },
@@ -100,7 +101,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Measure: { tip: 'Measure a distance', key: 'T', desc: 'Click two points. Snaps to projector lenses and bodies first, then corners, edges and image edges. The measurement stays in the scene and in the report.' },
   'Handle axes': { tip: 'World or local handles' },
   World: { tip: 'Handles follow world X / Y / Z' }, Object: { tip: 'Handles follow the object\'s own axes' },
-  Snap: { tip: 'Snap moves and turns', key: 'N', desc: 'Moves step by the snap distance and turns by the snap angle. Hold Shift to flip it for one drag.' },
+  Snap: { tip: 'Snap moves and turns', key: 'N', desc: 'Moves step by the snap distance and turns by the snap angle, scales by 5 %. Hold Shift to flip it for one drag.' },
   'Snap distance': { tip: 'Move step when snapping' },
   'Snap angle in degrees': { name: 'Snap angle', tip: 'Turn step when snapping, in degrees' },
   Corners: { tip: 'Measure snaps to corners and bounding boxes', desc: 'Snaps to mesh corners and to the corners, edge middles and side middles of each model\'s and surface\'s bounding box.' }, 'Object edges': { tip: 'Measure snaps to edges' }, 'Image edges': { tip: 'Measure snaps to projected image edges' },

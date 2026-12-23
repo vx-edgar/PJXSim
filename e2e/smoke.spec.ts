@@ -158,6 +158,45 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   await expect.poll(state).not.toBe(r0);
 });
 
+test('scale handles: drag and typed value, Keep proportions, one undo step', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await page.keyboard.press('e');
+  await expect(page.getByRole('radio', { name: 'Scale' })).toHaveAttribute('aria-checked', 'true');
+  const scale = () => page.evaluate(() => { const { app } = (window as any).__pjx, id = app.store.selection.value[0]; return app.store.project.value.surfaces.find((s: any) => s.id === id).scale ?? [1, 1, 1]; });
+  const drag = async () => { const p = await handlePoint(page, 'X', [1, 0, 0]); await page.mouse.down(); await page.mouse.move(p.x + 40, p.y, { steps: 8 }); await page.mouse.up(); };
+  await drag();
+  const k = await scale();
+  expect(k[0]).toBeGreaterThan(1.05); expect(k[1]).toBeCloseTo(k[0], 6); expect(k[2]).toBeCloseTo(k[0], 6); // linked by default
+  await page.keyboard.press('Escape'); // shuts the type box
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await scale()).toEqual([1, 1, 1]);
+  await page.locator('.inspector').getByLabel('Keep proportions').uncheck();
+  await page.locator('.inspector').getByLabel('Keep proportions').blur();
+  await drag();
+  expect((await scale())[0]).toBeGreaterThan(1.05); expect((await scale()).slice(1)).toEqual([1, 1]);
+  await page.getByLabel('Scale to (%)').fill('150'); await page.keyboard.press('Enter');
+  expect((await scale())[0]).toBeCloseTo(1.5, 6);
+  await drag(); // a second drag starts from where the last one ended
+  expect((await scale())[0]).toBeGreaterThan(1.5);
+  // the middle handle: all sides, and only as far as the mouse goes
+  await page.keyboard.press('Escape');
+  const at = await page.evaluate(() => { const { app, THREE, handles } = (window as any).__pjx, v = handles.object.getWorldPosition(new THREE.Vector3()).project(app.vp.camera), r = app.vp.renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height }; });
+  const was = await scale();
+  await page.mouse.move(at.x, at.y);
+  expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBe('XYZ');
+  await page.mouse.down(); await page.mouse.move(at.x + 75, at.y, { steps: 8 }); await page.mouse.up();
+  const now = await scale(), r = now[0] / was[0];
+  expect(r).toBeGreaterThan(1.3); expect(r).toBeLessThan(1.5); expect(now[1] / was[1]).toBeCloseTo(r, 6);
+  // a projector has no scale: no handles, and a note says why
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); app.refreshHandles(); });
+  expect(await page.evaluate(() => !!(window as any).__pjx.handles.object)).toBe(false);
+  await expect(page.locator('.toast', { hasText: 'Scale works on one surface' })).toBeVisible();
+});
+
 test('Alt held on the handles leaves a copy where it was (move and rotate)', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);

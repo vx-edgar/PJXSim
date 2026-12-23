@@ -228,3 +228,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 - [ ] Right-click a projector and press **Solo** under its name: only that one lights the surfaces, and a note at the top of the view says so.
 - [ ] Right-click it again and press **Solo**, or press **Turn off solo**: the others shine again.
+
+## Scale handles (23 December)
+
+- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag one: the whole wall grows and a label shows the percentage.
+- [ ] Untick **Keep proportions** and drag the red handle: only the width changes. Type 150 and press Enter: it becomes 150 %.

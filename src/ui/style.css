@@ -398,6 +398,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
   .viewbar, .toolbar { flex-wrap: nowrap; padding: 5px 8px; gap: 6px; }
   .viewbar .seg { flex-wrap: nowrap; }
   .seg.pick .field { max-width: 112px; }
+  .toolbar .seg > button { padding: 0 7px; } /* six tools on a laptop */
   .viewbar .seg > button, .viewbar .seg .menu > .btn { padding: 0 7px; }
   .viewbar kbd, .toolbar kbd, .toolbar .hint { display: none; }
   .viewbar { overflow-x: auto; }
