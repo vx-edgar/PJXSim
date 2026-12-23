@@ -17,6 +17,12 @@ test.describe('laptop layout (1366 × 700)', () => {
     await expect(bar.getByRole('button', { name: 'Component' })).toBeInViewport();
   });
 
+  test('tool bar under the view fits in one row', async ({ page }) => {
+    await freshPreset(page);
+    const { scroll, client, h } = await page.locator('.toolbar').evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth, h: el.clientHeight }));
+    expect(scroll).toBeLessThanOrEqual(client); expect(h).toBeLessThanOrEqual(44);
+  });
+
   test('the 3D view is the biggest part of the window', async ({ page }) => {
     await freshPreset(page);
     const v = (await page.locator('.viewport').boundingBox())!;

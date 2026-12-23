@@ -1,4 +1,4 @@
-// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only, T measure, P anchor point, N snap, WASD to fly, G grid,
+// Mouse and keyboard in the 3D view: click to select, handles move / rotate / scale (M / R / E), V select only, T measure, Shift + T tape, P anchor point, N snap, WASD to fly, G grid,
 // snapping, Alt-click to aim, right-click menu, Delete key, measure tool, hover readout.
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
@@ -6,10 +6,11 @@ import { signal, effect, untracked } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
-import type { MeasureAnchor, Surface, Vec3 } from '../model/types';
+import type { MeasureAnchor, Measurement, Surface, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
-import { nearestVertex, nearestOnSegments, closestOnAxis, boxSnapPoints } from './measure-math';
+import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
+import { createGuideGizmo } from './gizmos';
 import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
@@ -18,17 +19,19 @@ import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
-export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
+export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import { toggleBeams } from '../store/defaults';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
+export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the tool bar's selection filter: the only kind of item a click in the view selects
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 // While a handle is dragged: the distance, angle or scale so far, shown by the cursor.
 export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: number; x: number; y: number } | null>(null);
 // After a drag, or a click on a handle: type an exact distance / angle. Positive goes the way it was dragged (SketchUp-style).
 // open: the box shows, focused, after every drag or handle click
-export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale'; x: number; y: number; open: boolean; apply: (v: number) => void } | null>(null);
+// 'tape' values are metres; its box follows the cursor, hint is the length so far and cancel drops the pull.
+export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: number; y: number; open: boolean; apply: (v: number) => void; hint?: number; cancel?: () => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; aim?: boolean } | null>(null);
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string } | null>(null);
@@ -42,7 +45,7 @@ export type MeasureSnap = { vertex: boolean; edge: boolean; bounds: boolean; axi
 const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:measureSnap') ?? ''); } catch { return null; } })();
 export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
-export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'surface' | null>(null);
+export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'guide' | 'free' | 'surface' | null>(null);
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
 const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
@@ -294,7 +297,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (h) actions.aimPointTo(aimDrag.id, h.point, `aim:${aimDrag.id}`);
       return;
     }
-    if (e.buttons || tool.value === 'measure' || handles.axis) return;
+    if (e.buttons || measuring() || handles.axis) return;
     edgeHover = findEdge(e);
     aimHover = edgeHover ? null : findAim(e);
     vp.sync.setAimHover(aimHover);
@@ -330,7 +333,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (e.button !== 0 || handles.axis) return; // a handle is under the mouse: let it work
     const v = vp.view.value;
     if (typeof v === 'object' && 'seat' in v) { seatClick = { x: e.clientX, y: e.clientY }; return; } // a click in a seat view leaves it (pointerup)
-    if (tool.value === 'measure') return;
+    if (measuring()) return;
     if (e.altKey) return;
     if (edgeHover) { edgeDrag = edgeHover; vp.orbit.enabled = false; dom.setPointerCapture(e.pointerId); down = null; return; }
     aimPop.value = null;
@@ -369,7 +372,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     store.endMerge();
     if (e.button !== 0) return;
     const moved = d ? Math.hypot(e.clientX - d.x, e.clientY - d.y) > 4 : false;
-    if (tool.value === 'measure' && !handles.axis) return measureClick(e);
+    if (measuring() && !handles.axis) return measureClick(e);
     if (altCopied) { altCopied = false; return; } // an Alt-drag on the handles made a copy: not an Alt-click aim
     if (e.altKey) { const h = surfaceHit(e); if (h) actions.aimSelectedAt(h.point); return; }
     if (d && !d.id && !moved && !handles.axis) { if (store.open.value) actions.closeComponent(); actions.select([]); reHandles(); }
@@ -379,7 +382,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // Right drag orbits, so the ring opens on release, and only when the mouse stayed put (Mac fires contextmenu on press).
   // double-click a component copy to edit it in place: every copy changes with it (like SketchUp)
   dom.addEventListener('dblclick', (e) => {
-    if (tool.value === 'measure' || e.altKey) return;
+    if (measuring() || e.altKey) return;
     const id = pickId(e);
     if (id && componentOf(store.project.value, id) && id !== store.open.value) { actions.openComponent(id); reHandles(); }
   });
@@ -435,7 +438,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, depthTest: false, color: 0xffffff }));
   const band = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.1, gapSize: 0.06, depthTest: false }));
   for (const o of [marker, band]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; vp.scene.add(o); }
-  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, box: 0x4fd1ff, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, surface: 0xffffff };
+  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, box: 0x4fd1ff, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, guide: 0xffffff, free: 0xffffff, surface: 0xffffff };
 
   const screenOf = (w: Vec3): [number, number] => {
     const r = dom.getBoundingClientRect(), s = new THREE.Vector3(...w).project(vp.camera);
@@ -489,36 +492,106 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const l = nearestVertex(lens, cursor, 12); if (l) return { p: l, kind: 'lens' };
     const b = nearestVertex(body, cursor, 12); return b ? { p: b, kind: 'body' } : null;
   }
-  function measurePoint(e: { clientX: number; clientY: number }): { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D } | null {
+  // The corner or object edge near the cursor, on the triangle that was hit.
+  function cornerOrEdge(h: ReturnType<typeof surfaceHit>, cursor: [number, number]): Snapped | null {
+    const o = measureSnap.value, mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
+    if (!h || !pos || !h.hit.face) return null;
+    const vs = [h.hit.face.a, h.hit.face.b, h.hit.face.c].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh!.matrixWorld));
+    const pt = (v: THREE.Vector3) => ({ world: v.toArray() as Vec3, screen: screenOf(v.toArray() as Vec3) });
+    if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12); if (v) return { p: v, kind: 'vertex', o: mesh, normal: h.normal }; }
+    if (!o.edge) return null;
+    const n = new THREE.Vector3(...h.normal);
+    const segs = [[0, 1], [1, 2], [2, 0]].filter(([i, j]) => isRealEdge(h.hit, vs[i], vs[j], n)).map(([i, j]) => [pt(vs[i]), pt(vs[j])] as [ReturnType<typeof pt>, ReturnType<typeof pt>]);
+    const q = nearestSegment(segs, cursor, 10);
+    return q && { ...q, kind: 'edge', o: mesh, normal: h.normal };
+  }
+  type Snapped = { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2 }; // dir: along the edge or guide it is on
+  function measurePoint(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
     const a = measureStart.value;
     if (a && o.axis !== 'free') { // hold the second point on a line through the first
       const r = ray(e).ray;
-      return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, ({ x: 0, y: 1, z: 2 } as const)[o.axis]), kind: 'axis' };
+      return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, ({ x: 0, y: 1, z: 2 } as const)[o.axis]), kind: 'axis', axis: ({ x: 0, y: 1, z: 2 } as const)[o.axis] };
     }
     const pj = projectorPoint(cursor); if (pj) return pj;
     // the + where each image centre lands (Edgar)
     const plus = nearestVertex(actions.activeProjectors().map((x) => vp.sync.centreOf(x.id)?.point).filter((w): w is Vec3 => !!w).map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12);
     if (plus) return { p: plus, kind: 'centre' };
-    const h = surfaceHit(e);
-    const mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
-    if (h && pos && h.hit.face) {
-      const vs = [h.hit.face.a, h.hit.face.b, h.hit.face.c].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh!.matrixWorld));
-      const pt = (v: THREE.Vector3) => ({ world: v.toArray() as Vec3, screen: screenOf(v.toArray() as Vec3) });
-      if (o.vertex) { const v = nearestVertex(vs.map(pt), cursor, 12); if (v) return { p: v, kind: 'vertex', o: mesh }; }
-      if (o.edge) {
-        const n = new THREE.Vector3(...h.normal);
-        const segs = [[0, 1], [1, 2], [2, 0]].filter(([i, j]) => isRealEdge(h.hit, vs[i], vs[j], n)).map(([i, j]) => [pt(vs[i]), pt(vs[j])] as [ReturnType<typeof pt>, ReturnType<typeof pt>]);
-        const q = nearestOnSegments(segs, cursor, 10); if (q) return { p: q, kind: 'edge', o: mesh };
-      }
+    // tape guides: the ends of the dotted ones; the endless ones anywhere along them, below
+    const shown = store.project.value.measurements.filter((x) => x.guide && vp.sync.objectFor(x.id)?.visible);
+    const end = nearestVertex(shown.filter((x) => x.guide === 'point').map((x) => ({ world: x.b, screen: screenOf(x.b) })), cursor, 12);
+    if (end) return { p: end, kind: 'guide' };
+    const h = surfaceHit(e), normal = h?.normal;
+    const mesh = h?.hit.object as THREE.Mesh | undefined;
+    const on = cornerOrEdge(h, cursor); if (on) return on;
+    // a few pixels outside an edge still counts as on it: look for the surface just beside the cursor
+    if (o.vertex || o.edge) for (const [x, y] of [[7, 0], [-7, 0], [0, 7], [0, -7]]) {
+      const q = cornerOrEdge(surfaceHit({ clientX: e.clientX + x, clientY: e.clientY + y }), cursor); if (q) return q;
     }
     // corners and edge / side middles of each model's bounding box (Edgar), with the Corners switch
-    if (o.vertex) { const q = nearestVertex(modelBoxPoints().map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12); if (q) return { p: q, kind: 'box' }; }
-    if (o.bounds) {
-      const q = nearestOnSegments(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
-      if (q) return { p: q, kind: 'bounds' };
+    if (o.vertex) { const q = nearestVertex(modelBoxPoints().map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12); if (q) return { p: q, kind: 'box', normal }; }
+    const r = ray(e).ray, from = r.origin.toArray() as Vec3, way = r.direction.toArray() as Vec3;
+    for (const x of shown) if (x.dir) {
+      const q = closestOnLine(from, way, x.b, x.dir), s = screenOf(q);
+      if (Math.hypot(s[0] - cursor[0], s[1] - cursor[1]) < 10) return { p: q, kind: 'guide', dir: x.dir, normal };
     }
-    return h ? { p: h.point, kind: 'surface', o: mesh } : null;
+    if (o.bounds) {
+      const q = nearestSegment(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
+      if (q) return { ...q, kind: 'bounds', o: mesh, normal };
+    }
+    return h ? { p: h.point, kind: 'surface', o: mesh, normal } : null;
+  }
+
+  // ---- tape: pull from an edge for an endless dotted guide beside it, or from a point for a dotted line to where it ends,
+  // like SketchUp's. Click or type the length; it works in empty space too. ----
+  let pull: Snapped | null = null, pullTo: Vec3 | null = null; // where the tape started, and where it ends now
+  let preview: THREE.Group | null = null;
+  const AXIS_COLOUR = ['#ff4040', '#4f8bff', '#2fd02f']; // data X, Y, Z in the colours the person sees (Z up)
+  const planeHit = (e: { clientX: number; clientY: number }, at: Vec3, n: Vec3): Vec3 | null =>
+    ray(e).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...n), new THREE.Vector3(...at)), new THREE.Vector3())?.toArray() as Vec3 ?? null;
+  function tapePoint(e: { clientX: number; clientY: number }): Snapped | null {
+    const a = measureStart.value, m = measurePoint(e);
+    if (!a || !pull) { const p = m ? null : planeHit(e, [0, 0, 0], [0, 1, 0]); return m ?? (p && { p, kind: 'free' }); } // nothing there: the floor
+    if (m && m.kind !== 'surface') return m;
+    // straight along X, Y or Z when the cursor is close to that line
+    const r = ray(e).ray, from = r.origin.toArray() as Vec3, way = r.direction.toArray() as Vec3;
+    let near: Snapped | null = null, best = 9;
+    for (const k of [0, 1, 2] as const) {
+      const q = closestOnAxis(from, way, a, k), s = screenOf(q), d = Math.hypot(s[0] - e.clientX, s[1] - e.clientY);
+      if (d < best && Math.hypot(q[0] - a[0], q[1] - a[1], q[2] - a[2]) > 1e-3 && !(pull.dir && Math.abs(pull.dir[k]) > 0.999)) { best = d; near = { p: q, kind: 'axis', axis: k }; }
+    }
+    if (near) return near;
+    if (m && (!pull.dir || m.o === pull.o)) return m; // a guide beside an edge stays on the face it was pulled from
+    const n = pull.normal ?? [0, 1, 0], view = vp.camera.getWorldDirection(new THREE.Vector3());
+    const edgeOn = Math.abs(r.direction.dot(new THREE.Vector3(...n))) < 0.05;
+    const p = (!edgeOn && planeHit(e, a, n)) || planeHit(e, a, view.toArray() as Vec3);
+    return p && { p, kind: 'free' };
+  }
+  const guideOf = (id: string, a: Vec3, b: Vec3): Measurement => ({ id, a, b, guide: pull?.dir ? 'line' : 'point', ...(pull?.dir && { dir: pull.dir }) });
+  function showPull(m: Snapped | null) {
+    if (preview) { preview.traverse((o) => { const x = o as THREE.Mesh; x.geometry?.dispose(); (x.material as THREE.Material | undefined)?.dispose(); }); preview.removeFromParent(); preview = null; }
+    const a = tool.value === 'tape' ? measureStart.value : null;
+    if (!a || !pull) { pull = null; pullTo = null; return; }
+    if (m) pullTo = tapeEnd(a, m.p, pull.dir);
+    if (!pullTo || Math.hypot(pullTo[0] - a[0], pullTo[1] - a[1], pullTo[2] - a[2]) < 1e-6) return;
+    preview = createGuideGizmo({ ...guideOf('', a, pullTo), ...(m?.axis !== undefined && { color: AXIS_COLOUR[m.axis] }) });
+    delete preview.userData.pickId;
+    vp.scene.add(preview);
+  }
+  const dropPull = () => { measureStart.value = null; measureLive.value = null; band.visible = false; showPull(null); vp.invalidate(); };
+  // The box to type a length in: open as soon as the tape starts, and again after it ends to correct it.
+  function tapeBox(e: { clientX: number; clientY: number }) {
+    const done = (b: Vec3 | null) => { if (b) finishTape(b); else toast('Move the mouse to show the direction, then type the length.'); };
+    typeBox.value = { kind: 'tape', x: e.clientX, y: e.clientY, open: true, hint: measureLive.value ?? undefined, cancel: dropPull,
+      apply: (v) => { const a = measureStart.value; if (a && v) done(pullTo && atLength(a, pullTo, v)); } };
+  }
+  function finishTape(b: Vec3, e?: { clientX: number; clientY: number }) {
+    const a = measureStart.value!, id = newId('gde');
+    if (!atLength(a, b, 1)) return; // no length yet
+    addMeasure('Tape guide', 'Guides', guideOf(id, a, b), `tape:${id}`);
+    dropPull(); typeBox.value = null;
+    if (e) typeBox.value = { kind: 'tape', x: e.clientX, y: e.clientY, open: true, hint: Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+      apply: (v) => { const to = v ? atLength(a, b, v) : null; if (to) store.commit('Tape guide', (d) => { const x = d.measurements.find((y) => y.id === id); if (x) x.b = to; }, { merge: `tape:${id}` }); store.endMerge(); typeBox.value = null; } };
   }
   // AutoCAD-like crosshair, small (Edgar chose option A): it jumps onto the snapped point; no dot or circle on top.
   const cross = document.createElement('div');
@@ -526,25 +599,43 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   cross.innerHTML = '<svg width="56" height="56" viewBox="-28 -28 56 56"><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="#fff" stroke-width="1"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#fff" stroke-width="1"/></svg>';
   document.body.append(cross);
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
-    const m = e && tool.value === 'measure' ? measurePoint(e) : null;
+    const tape = tool.value === 'tape', m = e && measuring() ? (tape ? tapePoint(e) : measurePoint(e)) : null;
     measureSnapKind.value = m?.kind ?? null;
     marker.visible = false;
-    const on = !!e && tool.value === 'measure', [cx, cy] = m && m.kind !== 'surface' ? screenOf(m.p) : [e?.clientX ?? 0, e?.clientY ?? 0];
-    cross.classList.toggle('snap', !!m && m.kind !== 'surface'); // bright green while snapped (Edgar)
+    const snapped = !!m && m.kind !== 'surface' && m.kind !== 'free', on = !!e && measuring(), [cx, cy] = snapped ? screenOf(m.p) : [e?.clientX ?? 0, e?.clientY ?? 0];
+    cross.classList.toggle('snap', snapped); // bright green while snapped (Edgar)
     cross.style.display = on ? 'block' : 'none'; cross.style.transform = `translate(${cx}px, ${cy}px)`;
-    dom.style.cursor = tool.value === 'measure' ? 'none' : '';
+    dom.style.cursor = measuring() ? 'none' : '';
     if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }
     const a = measureStart.value;
-    band.visible = !!(m && a);
-    if (m && a) { band.geometry.setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...m.p)]); band.computeLineDistances(); }
-    measureLive.value = m && a ? Math.hypot(m.p[0] - a[0], m.p[1] - a[1], m.p[2] - a[2]) : null;
+    showPull(m);
+    const b = tape ? a && pullTo : m?.p;
+    band.visible = !!(m && a && b) && (!tape || !!pull?.dir); // the tape's own dotted line runs from the start when there is no edge
+    if (a && b) { band.geometry.setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]); band.computeLineDistances(); }
+    measureLive.value = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) : null;
+    if (e && tape && a) tapeBox(e);
     vp.invalidate();
   }
-  dom.addEventListener('pointermove', (e) => { if (tool.value === 'measure' && !e.buttons) showMeasureCursor(e); });
-  effect(() => { if (tool.value !== 'measure') showMeasureCursor(null); });
+  dom.addEventListener('pointermove', (e) => { if (measuring() && !e.buttons) showMeasureCursor(e); });
+  effect(() => { void tool.value; untracked(() => { dropPull(); if (typeBox.value?.kind === 'tape') typeBox.value = null; showMeasureCursor(null); }); });
 
   let startAt: MeasureAnchor | undefined;
+  // Adds a measurement or guide to its own folder in the scene list.
+  function addMeasure(label: string, folderName: string, m: Measurement, merge?: string) {
+    const folder = store.project.value.nodes.find((n) => n.name === folderName && n.type === 'anchor'), fid = folder?.id ?? newId('anc');
+    store.commit(label, (d) => {
+      if (!folder) d.nodes.push({ id: fid, name: folderName, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true });
+      d.measurements.push({ ...m, parentId: fid });
+    }, { merge });
+  }
   function measureClick(e: PointerEvent) {
+    if (tool.value === 'tape') {
+      const m = tapePoint(e);
+      if (!m) return;
+      if (!measureStart.value) { pull = m; pullTo = null; measureStart.value = m.p; showMeasureCursor(e); return; }
+      finishTape(tapeEnd(measureStart.value, m.p, pull?.dir), e);
+      return;
+    }
     const m = measurePoint(e);
     if (!m) return;
     const at = m.o && vp.sync.anchorAt(m.o, m.p); // the end remembers the surface it is on, and follows it
@@ -552,13 +643,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const a = measureStart.value;
     measureStart.value = null;
     showMeasureCursor(e);
-    const p = store.project.value;
-    const folder = p.nodes.find((n) => n.name === 'Measurements' && n.type === 'anchor');
-    const id = newId('msr'), fid = folder?.id ?? newId('anc');
-    store.commit('Measure', (d) => {
-      if (!folder) d.nodes.push({ id: fid, name: 'Measurements', type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true });
-      d.measurements.push({ id, a, b: m.p, parentId: fid, ...(startAt && { aAt: startAt }), ...(at && { bAt: at }) });
-    });
+    addMeasure('Measure', 'Measurements', { id: newId('msr'), a, b: m.p, ...(startAt && { aAt: startAt }), ...(at && { bAt: at }) });
   }
 
   // ---- keyboard ----
@@ -576,7 +661,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
     else if (k === 'escape' && store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
-    else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = tool.value === 'measure' ? 'move' : tool.value; reHandles(); }
+    else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
     else if (k === 'm') { tool.value = 'move'; reHandles(); }
     else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
     else if (k === 'e') { tool.value = 'scale'; reHandles(); }
@@ -585,6 +670,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'b') toggleBeams();
     else if (k === 'v' && e.shiftKey) { if (!e.repeat) actions.saveView(); }
     else if (k === 'v') { tool.value = 'select'; reHandles(); }
+    else if (k === 't' && e.shiftKey) { tool.value = 'tape'; dropPull(); reHandles(); }
     else if (k === 't') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
     else if (k === 'n') store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' });
     else if (k === 'f') actions.frameSelection();

@@ -377,6 +377,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 /* value by the cursor while moving / rotating, and the box to type an exact one */
 .cursor-tag { position: fixed; z-index: 35; pointer-events: none; padding: 3px 8px; background: rgba(29, 29, 29, .95); border: 1px solid var(--line); border-radius: var(--r-m); font-variant-numeric: tabular-nums; font-weight: 600; }
 .cursor-tag.type-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
+.cursor-tag.type-box.tape { pointer-events: none; } /* it follows the cursor: never in the way of a click */
 .cursor-tag.type-box input { width: 84px; }
 /* tool strip, view bar and bottom bar 1.25x (Edgar, round 8) on wide screens (1700 px+, where the labelled tool strip fits); plain size on a laptop so the 3D view keeps its room */
 @media (min-width: 1700px) {
@@ -399,7 +400,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
   .viewbar, .toolbar { flex-wrap: nowrap; padding: 5px 8px; gap: 6px; }
   .viewbar .seg { flex-wrap: nowrap; }
   .seg.pick .field { max-width: 112px; }
-  .toolbar .seg > button { padding: 0 7px; } /* six tools on a laptop */
+  .toolbar .seg > button { padding: 0 6px; } .toolbar .field.tiny { width: 54px; } /* seven tools on a laptop */
   .viewbar .seg > button, .viewbar .seg .menu > .btn { padding: 0 7px; }
   .viewbar kbd, .toolbar kbd, .toolbar .hint { display: none; }
   .viewbar { overflow-x: auto; }

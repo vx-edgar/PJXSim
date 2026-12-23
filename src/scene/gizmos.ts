@@ -9,8 +9,8 @@ import { stackOffsets } from '../model/stack';
 import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
-import { formatDistance } from './measure-math';
-import { showBeams, measureColor, proxyBodies, structureWire } from '../core/view-prefs';
+import { closestOnLine, formatDistance } from './measure-math';
+import { showBeams, measureColor, GUIDE_COLOR, proxyBodies, structureWire } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { hardwareGeometry, shadedMaterial } from './projector-mesh';
@@ -265,23 +265,80 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
   return sprite;
 }
 
+// Metres per screen pixel at a place in the scene (`at` is overwritten).
+function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
+  const hpx = camera.userData.height || renderer.domElement.clientHeight || 1; // the pane's height
+  const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
+  return cam.isPerspectiveCamera
+    ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx
+    : (cam.top - cam.bottom) / cam.zoom / hpx;
+}
+
 // Rescale a label (made with size 1) before each draw so its letters stay `px` pixels tall on screen.
 function screenSized(sprite: THREE.Sprite, px: number) {
   const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
   sprite.onBeforeRender = (renderer: any, _s, camera) => {
-    const hpx = camera.userData.height || renderer.domElement.clientHeight || 1; // the pane's height
-    const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
-    const perPx = cam.isPerspectiveCamera
-      ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx
-      : (cam.top - cam.bottom) / cam.zoom / hpx;
-    const h = px * (64 / 34) * perPx; // the label's canvas is 64 px tall for 34 px letters
+    const h = px * (64 / 34) * perPixel(renderer, camera, at.setFromMatrixPosition(sprite.matrixWorld)); // the label's canvas is 64 px tall for 34 px letters
     sprite.scale.set(h * aspect, h, 1);
     sprite.updateMatrixWorld();
   };
   return sprite;
 }
 
+// What the tape leaves behind, drawn like a CAD guide: thin dashes that stay the same size on screen. A 'line' guide runs
+// on past everything, a 'point' guide goes from a to a small + at b.
+const FAR = 1000; // metres each way: longer than any stage, inside the camera's range
+let plusMap: THREE.CanvasTexture | null = null;
+function plusTexture() {
+  if (plusMap) return plusMap;
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d')!;
+  for (const [w, colour] of [[18, 'rgba(0,0,0,0.6)'], [9, '#fff']] as const) { ctx.strokeStyle = colour; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(32, 4); ctx.lineTo(32, 60); ctx.moveTo(4, 32); ctx.lineTo(60, 32); ctx.stroke(); }
+  return (plusMap = new THREE.CanvasTexture(c));
+}
+export function createGuideGizmo(m: Measurement) {
+  const g = new THREE.Group(), a = new THREE.Vector3(...m.a), b = new THREE.Vector3(...m.b), endless = m.guide === 'line' && !!m.dir;
+  const u = endless ? new THREE.Vector3(...m.dir!) : b.clone().sub(a).normalize();
+  // in 1 m pieces: some graphics drop a long line whole when one end lies behind the camera
+  const along = endless ? Array.from({ length: 2 * FAR + 1 }, (_, i) => i - FAR) : [0, a.distanceTo(b)], from = endless ? b : a;
+  const pts = along.map((d) => from.clone().addScaledVector(u, d));
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  geo.setAttribute('lineDistance', new THREE.Float32BufferAttribute(along, 1)); // counted from b, so the dashes stand still there
+  if (endless) geo.boundingBox = new THREE.Box3().setFromCenterAndSize(b, new THREE.Vector3(2, 2, 2)); // Frame looks at the marked place, not at 2 km of line
+  const colour = m.color ?? GUIDE_COLOR;
+  const under = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.55, depthTest: false })); // fills the gaps: the dashes show on a white surface too
+  const mat = new THREE.LineDashedMaterial({ color: colour, transparent: true, depthTest: false }), dashes = new THREE.Line(geo, mat);
+  const eye = new THREE.Vector3(), look = new THREE.Vector3(), at = new THREE.Vector3();
+  dashes.onBeforeRender = (renderer, _s, camera) => { // dash size: right where the line passes nearest the middle of the picture
+    eye.setFromMatrixPosition(camera.matrixWorld); camera.getWorldDirection(look);
+    if (endless) at.fromArray(closestOnLine(eye.toArray() as Vec3, look.toArray() as Vec3, m.b, u.toArray() as Vec3)); else at.copy(a).add(b).multiplyScalar(0.5);
+    const px = Math.max(1e-4, Math.abs(perPixel(renderer, camera, at)));
+    mat.dashSize = 6 * px; mat.gapSize = 4 * px;
+  };
+  // easy to click however far away: within a few pixels of the line
+  dashes.raycast = (rc, hits) => {
+    const on = new THREE.Vector3(), onRay = new THREE.Vector3(), cam = rc.camera as THREE.OrthographicCamera | undefined;
+    const d = Math.sqrt(rc.ray.distanceSqToSegment(pts[0], pts[pts.length - 1], onRay, on)), distance = rc.ray.origin.distanceTo(onRay);
+    const reach = 0.008 * (cam?.isOrthographicCamera ? (cam.top - cam.bottom) / cam.zoom : distance);
+    if (d < reach) hits.push({ distance: Math.max(0, distance - reach), point: on, object: dashes }); // ahead of the surface it lies on
+  };
+  under.raycast = () => {};
+  const picked = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x3fb7ff, transparent: true, depthTest: false })); // solid blue while selected
+  picked.name = 'measure-shaft'; picked.visible = false; picked.raycast = () => {};
+  g.add(under, dashes, picked);
+  for (const l of [under, dashes, picked]) { l.renderOrder = 9; l.frustumCulled = false; }
+  picked.renderOrder = 10;
+  if (!endless) {
+    const plus = new THREE.Sprite(new THREE.SpriteMaterial({ map: plusTexture(), color: colour, depthTest: false }));
+    plus.position.copy(b); plus.renderOrder = 10;
+    g.add(screenSized(plus, 7));
+  }
+  g.userData.pickId = m.id;
+  return onHelperLayer(g) as THREE.Group;
+}
+
 export function createMeasureGizmo(m: Measurement) {
+  if (m.guide) return createGuideGizmo(m);
   const g = new THREE.Group();
   const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...m.a), new THREE.Vector3(...m.b)]),
     new THREE.LineBasicMaterial({ color: m.color ?? measureColor.value, depthTest: false }));

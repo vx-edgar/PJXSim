@@ -242,3 +242,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
 - [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
 - [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.
+
+## Tape and guides (23 December)
+
+- [ ] Press **Shift + T**, click the side edge of a wall, move across the wall, type 2.5 and press Enter: an endless dotted line stands 2.5 m from that edge.
+- [ ] Click a corner, move away into empty space and click: a dotted line ends in a small +. Type 4 and press Enter: it becomes 4 m long.
+- [ ] Type a unit, such as 250cm: it is read as 2.5 m.
+- [ ] Press **T** and move over a guide: Measure snaps to it.
+- [ ] Scene list > Guides: the eye hides them all; deleting the folder removes them.

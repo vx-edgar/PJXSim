@@ -6,7 +6,7 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
@@ -19,14 +19,14 @@ const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isS
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
-const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x.a, x.b) : x.name);
+const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
   if ('params' in x) return x.kind === 'person' ? <IconPerson size={14} /> : <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
   if (isCamera(x)) return <span style={{ color: x.color, display: 'inline-flex' }}><IconCamera /></span>;
-  if ('a' in x) return <IconRuler />;
+  if ('a' in x) return x.guide ? <IconTape /> : <IconRuler />;
   if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master
   if ('effect' in x) return <IconRepeat size={14} />;
   if (x.component) return <IconComponent size={14} />;
