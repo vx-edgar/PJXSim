@@ -2,7 +2,7 @@
 import { AMBIENT_PRESETS } from '../model/photometry';
 
 export const STOPS = [...new Set(AMBIENT_PRESETS.map((x) => x.lux))].sort((a, b) => a - b)
-  .map((lux) => ({ lux, names: AMBIENT_PRESETS.filter((x) => x.lux === lux).map((x) => x.name) }));
+  .map((lux) => ({ lux, names: AMBIENT_PRESETS.filter((x) => x.lux === lux).map((x) => x.name), example: AMBIENT_PRESETS.filter((x) => x.lux === lux).at(-1)!.example }));
 const END = STOPS.length - 1;
 
 // Slider place (0 to the last stop) to lux and back. More than the last stop sits at the end.

@@ -120,7 +120,7 @@ async function boot() {
     return <div class="v-ambient" style={{ '--n': STOPS.length }} role="group" aria-label="Ambient light">
       <div><b>Ambient light</b><span>{a} lux · {place}</span>{d.lux > 0 && a > 0 && <span>{contrast(d.lux)}</span>}</div>
       <input type="range" min={0} max={STOPS.length - 1} step={0.05} value={stopOfLux(a)} aria-label="Ambient light" aria-valuetext={`${a} lux, ${place}`} onInput={(e) => to(luxAtStop(+e.currentTarget.value))} />
-      <div class="v-stops">{STOPS.map((s) => <button key={s.lux} aria-pressed={near.lux === a && s.lux === a} title={`${s.lux} lux`} onClick={() => to(s.lux)}>{s.names.join(' / ')}</button>)}</div>
+      <div class="v-stops">{STOPS.map((s) => <button key={s.lux} aria-pressed={near.lux === a && s.lux === a} title={`${s.lux} lux: ${s.example}`} onClick={() => to(s.lux)}>{s.names.join(' / ')}<small>{s.example}</small></button>)}</div>
     </div>;
   }
   function Tooltip() {

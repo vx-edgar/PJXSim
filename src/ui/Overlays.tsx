@@ -15,7 +15,7 @@ import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
-import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio } from '../model/photometry';
+import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio, contrastWord } from '../model/photometry';
 import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend } from './icons';
 import type { SurfaceKind } from '../model/types';
 
@@ -38,9 +38,8 @@ export function Readout() {
           <span>{(nits ? nitsFromLux(r.lux) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
       ))}
       {!dark && rows.length > 1 && <div class="readout-row total">Together<span>{(rows.reduce((a, r) => a + r.lux, 0) / (nits ? Math.PI : 1)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
-      {!dark && (s.ambient ?? 0) > 0 && rows.length > 0 && (() => { const A = s.ambient!, sum = rows.reduce((a, r) => a + r.lux, 0); return <>
-        <div class="readout-row"><i style={{ background: 'transparent' }} />Ambient<span>{(nits ? nitsFromLux(A) : A).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>
-        <div class="readout-row total">With ambient<span>{(nits ? nitsFromLux(sum + A) : sum + A).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>contrast {contrastRatio(sum, A).toFixed(1)}:1</span></div></>; })()}
+      {!dark && (s.ambient ?? 0) > 0 && rows.length > 0 && (() => { const c = contrastRatio(rows.reduce((a, r) => a + r.lux, 0), s.ambient!); return (
+        <div class="readout-row total">Contrast in {s.ambient} lx ambient<span>{c.toFixed(1)}:1</span><span>{contrastWord(c)}</span></div>); })()}
       {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.litProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
       <div class="est">Brightness is an estimate</div>
     </div>

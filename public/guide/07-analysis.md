@@ -50,9 +50,26 @@ The light already on the surfaces (room lights, street lights) washes the image 
 | **Auditorium** | 500 | EN 12464-1 |
 | **Retail / mall** | 750 | EN 12464-1 (supermarkets) |
 
-The ambient light is added to the brightness map, the legend, the surface stats and the hover readout, as a light meter on site would read it. The readout and stats also show the **contrast**: (projector + ambient) ÷ ambient. As a rough guide, 5:1 reads, 10:1 or more looks rich, and below 3:1 the image looks washed out.
+Lux and nits are always the **projector light only**: ambient light is never added to them. What a bright room takes away is **contrast**: (projector + ambient) ÷ ambient. It shows in the hover readout and the surface stats, and it falls as the room gets brighter. With 300 lx from the projectors:
 
-![Office lighting (500 lx): the readout shows the ambient light and the contrast](img/07-ambient.jpg)
+| Ambient | Contrast | The image looks |
+|---|---|---|
+| 15 lx | 21:1 | strong (10:1 or more) |
+| 50 lx | 7:1 | readable (5:1 to 10:1) |
+| 100 lx | 4:1 | weak (3:1 to 5:1) |
+| 300 lx | 2:1 | washed out (under 3:1) |
+
+Press **contrast** at the top of the legend to colour the surfaces by contrast. Its scale is fixed, so you can switch between venues and see the map get weaker.
+
+![The contrast map in a mall](img/07-contrast.jpg)
+
+In **Coverage**, test patterns and surface content wash out too: the brighter the room, the more the picture fades into the bare wall. It is a guide to the look, not a photo: the eye and the camera both adapt.
+
+![The same picture on a street at night and in a mall](img/07-washout.jpg)
+
+On site a light meter reads projector and room light together. To compare it with PJX Sim, take a reading with the projectors off and subtract it.
+
+![Office lighting (500 lx): lux stays the projector's own, the contrast drops](img/07-ambient.jpg)
 
 ## Blend
 
@@ -78,7 +95,7 @@ In Pixel size and Brightness a legend appears in the corner of the view. It uses
 
 ![The legend in Pixel size](img/07-legend.jpg)
 
-- **mm / px/m** or **lux / nits** switch the unit.
+- **mm / px/m** or **lux / nits / contrast** switch the unit.
 - **from** and **to** (Range low / high) set the scale. **Auto** follows the lit surfaces as you work; **Fit** sets the range to the current values once.
 - **steps** (Colour steps) sets the number of bands.
 
@@ -101,4 +118,4 @@ A **seat** is a viewer's eye point. Add one with **Seat** in the tool strip, the
 
 ## About the estimates
 
-Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle at which the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected; 0.85 is a typical planning value. Surface gain and lamp ageing are not included; ambient light is only what you set under Ambient light. Treat every lux and nits figure as a **planning estimate**, not a site measurement.
+Brightness is worked out as lumens × optical efficiency, spread over the image area and adjusted for the angle at which the light meets the surface. Set the **Optical efficiency** in the inspector when nothing is selected; 0.85 is a typical planning value. Surface gain and lamp ageing are not included; ambient light is never added, it only sets the contrast. Treat every lux and nits figure as a **planning estimate**, not a site measurement.

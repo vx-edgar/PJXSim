@@ -36,6 +36,40 @@ test('brightness colour matches luxAt within 1 %', async ({ page }) => {
   expect(b2).toBeGreaterThan(r2); // 5 % above: clamps to the blue low end
 });
 
+test('ambient light leaves lux alone and weakens the contrast map', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('radio', { name: 'Brightness' }).click();
+  const c = await viewportCentre(page), legend = page.locator('.legend');
+  // colour at the centre of the view, and the readout there
+  const look = async () => {
+    await page.mouse.move(c.x + 1, c.y); await page.mouse.move(c.x, c.y);
+    await page.waitForTimeout(700);
+    const text = await page.locator('.readout').innerText();
+    const rgb = await page.evaluate(async ([x, y]) => {
+      const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, r = cv.getBoundingClientRect();
+      const img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
+      const s = document.createElement('canvas'); s.width = 1; s.height = 1;
+      const g = s.getContext('2d')!; g.drawImage(img, ((x - r.left) / r.width) * cv.width, ((y - r.top) / r.height) * cv.height, 1, 1, 0, 0, 1, 1);
+      return [...g.getImageData(0, 0, 1, 1).data.slice(0, 3)].join();
+    }, [c.x, c.y]);
+    return { rgb, lux: text.match(/(\d+) lx/)?.[1], contrast: Number(text.match(/([\d.]+):1/)?.[1] ?? Infinity) };
+  };
+  const ambient = async (v: string) => { await legend.getByLabel('Ambient lux').fill(v); await legend.getByLabel('Ambient lux').press('Enter'); };
+  const dark = await look(); await ambient('750'); const mall = await look();
+  expect(mall.lux).toBe(dark.lux); expect(mall.rgb).toBe(dark.rgb);
+  await legend.getByRole('radio', { name: 'contrast' }).click();
+  const mallMap = await look(); await ambient('15'); const street = await look();
+  expect(street.contrast).toBeGreaterThan(mallMap.contrast);
+  expect(street.rgb).not.toBe(mallMap.rgb); // the map gets weaker in the brighter room
+  await expect(legend.getByLabel('Range low')).toHaveCount(0); // fixed scale
+  // Coverage: a white test picture fades towards the bare wall
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 0; d.settings.mode = 'coverage'; for (const x of d.projectors) x.pattern = 'white'; }));
+  const red = async () => Number((await look()).rgb.split(',')[0]);
+  const clear = await red();
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('y', (d: any) => { d.settings.ambient = 5000; }));
+  expect(await red()).toBeLessThan(clear - 20);
+});
+
 test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'timing logged once');
   await page.goto('/');

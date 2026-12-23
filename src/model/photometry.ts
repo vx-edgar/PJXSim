@@ -1,6 +1,6 @@
 // Brightness and pixel maths on a surface point. ESTIMATES for planning, not site measurements.
 // Lux = (lumens x efficiency) / A(z) x cos(incidence) / cos(off-axis), where A(z) is the image area on a plane
-// square to the lens axis at the point's depth z. No surface gain or ambient light (phase 2).
+// square to the lens axis at the point's depth z. Projector light only: ambient light is kept out and lowers the contrast instead.
 // The analysis shader (src/analysis/shader.ts) mirrors these formulas: keep them in step.
 import type { Projector, Vec3 } from './types';
 import { basis } from './projector';
@@ -35,18 +35,20 @@ export const nitsFromLux = (lux: number) => lux / Math.PI;
 // Typical ambient light on a projection surface, lux: planning values, not site measurements. Indoor values are the
 // maintained illuminances of EN 12464-1 (via engineeringtoolbox.com/light-level-rooms-d_708.html); street: EN 13201
 // pedestrian classes (P1 15 lx average); dark venues and night sites: typical, no standard sets them.
-export const AMBIENT_PRESETS: { id: string; name: string; lux: number }[] = [
-  { id: 'blackout', name: 'Blackout', lux: 0 },
-  { id: 'night', name: 'Outdoor night', lux: 1 },
-  { id: 'show', name: 'Show (house dark)', lux: 5 },
-  { id: 'street', name: 'Street at night', lux: 15 },
-  { id: 'theatre', name: 'Theatre (house lights)', lux: 150 },
-  { id: 'office', name: 'Office', lux: 500 },
-  { id: 'auditorium', name: 'Auditorium', lux: 500 },
-  { id: 'retail', name: 'Retail / mall', lux: 750 },
+export const AMBIENT_PRESETS: { id: string; name: string; example: string; lux: number }[] = [
+  { id: 'blackout', name: 'Blackout', example: 'no light at all', lux: 0 },
+  { id: 'night', name: 'Outdoor night', example: 'field or dark site, no street lamps', lux: 1 },
+  { id: 'show', name: 'Show (house dark)', example: 'only exit and aisle lights on', lux: 5 },
+  { id: 'street', name: 'Street at night', example: 'street with lamps', lux: 15 },
+  { id: 'theatre', name: 'Theatre (house lights)', example: 'audience walking in', lux: 150 },
+  { id: 'office', name: 'Office', example: 'desks under ceiling lights', lux: 500 },
+  { id: 'auditorium', name: 'Auditorium', example: 'lecture with the lights on', lux: 500 },
+  { id: 'retail', name: 'Retail / mall', example: 'bright shops, supermarket', lux: 750 },
 ];
 // How the image stands out from the ambient light: (projected + ambient) / ambient; Infinity in the dark.
 export const contrastRatio = (lux: number, ambient: number) => (ambient > 0 ? (lux + ambient) / ambient : Infinity);
+export const CONTRAST_RANGE: [number, number] = [0, 16]; // the contrast map's scale: fixed, so a brighter room looks worse
+export const contrastWord = (c: number) => (c < 3 ? 'washed out' : c < 5 ? 'weak' : c < 10 ? 'readable' : 'strong');
 
 // Square root of one projector pixel's footprint on the surface, in mm.
 export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3, o = optics(p)): number | null {
