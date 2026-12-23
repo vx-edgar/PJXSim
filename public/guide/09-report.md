@@ -55,7 +55,7 @@ In the claude.ai preview installed as an app, the report opens in your default b
 They see what you see on the stage, with images and videos playing, and can only look: drag to look around, right-drag to slide, scroll to zoom. Nothing can be moved or changed. Their buttons:
 
 - **Views**: your saved views, each with its own look. **Reset view** returns to the view with the star (see *Moving around the view*). With no star, it is the view you had when you saved the file.
-- **Lux**, **Contrast** and **Pixel density**: the colour scales. Point at a surface to read its brightness, its contrast ratio (with a word for it, from washed out to strong) or its pixel pitch there.
+- **Lux**, **Contrast** and **Pixel density**: the colour scales. Point at a surface to read its brightness, its contrast ratio (with a word for it, from washed out to strong) or its pixel pitch there. The scale has the same histogram as in PJX Sim: how much of the lit surface sits at each value.
 - **Ambient light**: opens a slider with example places, from a blackout to a shopping mall. Slide to a brighter place and the picture washes out, as it would there. The contrast beside it drops, while the lux stays the projector's own light. It starts at the ambient light of your project.
 - **Edge blending**, **Beams**, **Wireframe**: on or off.
 - **Equipment**: every projector model and lens with its quantity, and the total.

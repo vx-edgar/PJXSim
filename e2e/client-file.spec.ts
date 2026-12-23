@@ -174,6 +174,11 @@ test.describe('the file', () => {
 
     await btn(page, 'Lux').click();
     await expect(page.getByRole('group', { name: 'Brightness scale' })).toContainText('estimate'); expect(await page.locator('.legend input, .legend select, .legend button').count()).toBe(0);
+    await expect(page.locator('.legend .hist-plot svg')).toBeVisible();
+    const share = async () => (await page.locator('.legend .pct').allInnerTexts()).map((x) => parseInt(x)), sum = (await share()).reduce((a, b) => a + b, 0);
+    expect(sum).toBeGreaterThanOrEqual(97); expect(sum).toBeLessThanOrEqual(103);
+    const curve = () => page.locator('.legend .hist-plot path').first().getAttribute('d'), blended = await curve();
+    await btn(page, 'Edge blending').click(); expect(await curve()).not.toBe(blended); await btn(page, 'Edge blending').click(); // the overlap is brighter without it
     const values: number[] = [];
     for (const p of [[-2, 0.9, 0], [0.4, 3.2, 0], [2, 1, 0]]) { // one projector, the overlap, one projector
       const { text, x, y } = await read(p), v = Number(text.match(/^(\d+) lux/)![1]); values.push(v);

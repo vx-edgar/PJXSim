@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, it, expect } from 'vitest';
-import { clientHtml, pack, unpack, type ClientData } from '../src/share/payload';
+import { thinLit, clientHtml, pack, unpack, type ClientData } from '../src/share/payload';
 
 const page = '<html><title>PJX Sim</title><body><!--pjx-client-data--></body></html>';
 describe('client file', () => {
@@ -14,4 +14,13 @@ describe('client file', () => {
     expect(html.match(/data-video="&#34;&#62;&#60;script&#62;\.mp4"/g)!.length).toBe(2); expect(html).toContain('id="pjx-data">AAAA</script>');
   });
   it('says so when the page is not in this build', () => { expect(() => clientHtml('<html></html>', { title: '', poster: '', data: '', videos: [] })).toThrow('The client page is missing from this build'); });
+});
+
+describe('thinLit', () => {
+  it('puts like samples together and keeps area and average', () => {
+    const lit = Array.from({ length: 5000 }, (_, i) => ({ lux: 100 + (i % 50), pix: 4 + (i % 7) / 10, area: 0.01 })), t = thinLit(lit);
+    const area = (a: typeof lit) => a.reduce((s, x) => s + x.area, 0), avg = (a: typeof lit) => a.reduce((s, x) => s + x.lux * x.area, 0) / area(a);
+    expect(t.length).toBeLessThan(400); expect(area(t)).toBeCloseTo(50, 1); expect(Math.abs(avg(t) / avg(lit) - 1)).toBeLessThan(0.01);
+    expect(thinLit([])).toEqual([]);
+  });
 });

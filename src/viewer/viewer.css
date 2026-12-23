@@ -6,8 +6,8 @@
 .v-app header div { min-width: 0; } .v-app h1 { margin: 0; font-size: 18px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-app header p { margin: 2px 0 0; color: #a9a9a9; }
 .v-app header > span { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; flex: none; color: var(--muted); font-size: 11.5px; } .v-app header svg { height: 18px; }
-.v-app > .legend { z-index: 3; inset: 76px 22px auto auto; width: auto; }
-.v-app .legend.scale .bands li { grid-template-columns: 18px auto; }
+.v-app > .legend { z-index: 3; inset: 76px 22px auto auto; width: 320px; max-width: calc(100% - 44px); }
+@media (max-width: 700px) { .v-app .legend.scale .bands, .v-app .legend.scale > p { display: none; } }
 .v-app footer { position: absolute; z-index: 3; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 12px 16px; background: linear-gradient(#1110, #111c); pointer-events: none; }
 .v-app footer p { margin: 0; color: var(--muted); font-size: 11.5px; }
 .v-bar { display: flex; gap: 4px; align-items: center; max-width: 100%; overflow-x: auto; padding: 5px; background: #1d1d1df2; border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }

@@ -1,6 +1,6 @@
 // Client file: the stage as it is now, in one HTML page a client opens in a browser without PJX Sim (built from src/viewer/).
 import { app } from '../ui/app-parts';
-import { computeStats } from '../ui/StatsPanel';
+import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
 import { reportHtml } from '../report/report';
 import { fitRange } from '../analysis/stats';
@@ -14,7 +14,7 @@ import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
 import type { Project, VideoRef } from '../model/types';
 import { clientProject, clientVideos, openingView } from './client-project';
-import { base64, clientHtml, pack, type ClientVideo } from './payload';
+import { base64, clientHtml, pack, thinLit, type ClientVideo } from './payload';
 
 const SLICE = 48 << 20; // a multiple of 3, so the slices' texts join up
 const TYPES: Record<string, string> = { webm: 'video/webm', mkv: 'video/x-matroska' }; // the rest play as mp4, .mov included
@@ -27,17 +27,19 @@ async function packVideo({ name, ref }: { name: string; ref: VideoRef }): Promis
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 
 // The client's scale is in lux and mm, fitted to what is lit now, so it opens right without measuring anything there.
-async function fixedRanges(p: Project): Promise<{ settings: Project['settings']; lux: number }> {
+async function litNow(p: Project, blend: boolean): Promise<LitSample[]> {
+  const roots = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => app.vp.sync.objectFor(x.id)).filter((o) => !!o);
+  return thinLit(await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), new Set(roots), p.settings.efficiency, 256, blend));
+}
+function fixedRanges(p: Project, lit: LitSample[]): Project['settings'] {
   const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: 'lux' as const, autoRange: false, ranges: { pixels: [0, 6] as [number, number], brightness: [0, 1500] as [number, number] } };
   const keep = { pixels: s.pixelUnit === 'mm', brightness: s.brightnessUnit === 'lux' }; // a range typed in another unit can't be carried over
-  const lit = (await computeStats(resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => x.id)))?.stats.lit ?? [];
   for (const key of ['pixels', 'brightness'] as const) {
     if (keep[key]) out.ranges[key] = s.ranges[key];
     if (s.autoRange === false && keep[key]) continue;
     out.ranges[key] = fitRange(lit.map((x) => ({ v: valueOf(out, key, x), area: x.area }))) ?? out.ranges[key];
   }
-  const area = lit.reduce((a, x) => a + x.area, 0);
-  return { settings: out, lux: area ? lit.reduce((a, x) => a + x.lux * x.area, 0) / area : 0 };
+  return out;
 }
 
 let busy = false;
@@ -55,8 +57,8 @@ export async function saveClientFile(): Promise<void> {
 
     const project = clientProject(p), look = vp.orbitView().look!;
     const view = openingView(project, { ...vp.orbitView(), mode: p.settings.mode });
-    const { settings, lux } = await fixedRanges(p);
-    project.settings = { ...settings, blend: view.look?.blend ?? p.settings.blend, mode: view.mode };
+    const lit = { blend: await litNow(p, true), plain: await litNow(p, false) };
+    project.settings = { ...fixedRanges(p, p.settings.blend ? lit.blend : lit.plain), blend: view.look?.blend ?? p.settings.blend, mode: view.mode };
     const poster = vp.snapshot(view, 1400, 900, 'lux'), only = solo.value;
     let report: string;
     solo.value = null; // like Open report: the figures are for the whole show
@@ -67,7 +69,7 @@ export async function saveClientFile(): Promise<void> {
     await Promise.all([...new Set(project.surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
       files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
     }));
-    const data = await pack({ project, view, look, lux, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    const data = await pack({ project, view, look, lit, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       meshes: packedMeshes(new Set(bodies)), files });
     const html = clientHtml(page, { title: p.name, poster, data, videos }), mb = html.size / 1e6;
     const saved = await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');

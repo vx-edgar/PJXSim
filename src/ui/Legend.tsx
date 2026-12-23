@@ -4,19 +4,20 @@ import { useEffect, useState } from 'preact/hooks';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
+import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
 
-// readOnly: the scale alone, for a client file. Its range is fixed when the file is made, so it needs no figures.
-export function Legend({ readOnly = false }: { readOnly?: boolean }) {
+// readOnly: the scale without its controls, for a client file; its range and its samples (`lit`) come with the file.
+export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: LitSample[] }) {
   const { store } = app;
   const s = store.project.value.settings;
-  const [stats, setStats] = useState<SurfaceStats | null>(null);
+  const [live, setStats] = useState<Pick<SurfaceStats, 'lit'> | null>(null), stats = lit ? { lit } : live;
   const ramped = s.mode === 'pixels' || s.mode === 'brightness';
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
-    if (!stats || !ramped || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
+    if (!stats || !ramped || readOnly || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
@@ -87,8 +88,8 @@ export function Legend({ readOnly = false }: { readOnly?: boolean }) {
             <li key={i}>
               <i class="sw" style={{ background: bandCss(i, steps) }} />
               <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : `${label(edge(i))} – ${label(edge(i + 1))}`}</span>
-              {!readOnly && <><span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
-              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span></>}
+              <span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
+              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
             </li>
           ))}
         </ol>

@@ -286,6 +286,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Turn off the internet and open it again: it still works.
 - [ ] Drag, right-drag and scroll: the view moves. Click things and press Delete: nothing changes.
 - [ ] Press **Lux** and point at a surface: the lux shows by the cursor. Press **Pixel density**: the pixel pitch shows.
+- [ ] The **Lux**, **Contrast** and **Pixel density** scales each show a histogram and the share of each step.
 - [ ] Press **Contrast** and point at a surface: the ratio shows (such as 7.8:1, readable). Move the ambient light slider: it changes.
 - [ ] Press **Ambient light** and drag the slider from Blackout to Retail / mall: the picture washes out and the contrast drops; the lux under the pointer stays the same. Click a place name: the slider jumps there.
 - [ ] Press **Edge blending**, **Beams** and **Wireframe**: each goes on and off.

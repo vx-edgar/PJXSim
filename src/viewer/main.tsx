@@ -116,11 +116,13 @@ async function boot() {
   const ambient = () => store.project.value.settings.ambient ?? 0;
   const ratio = (c: number) => (c < 10 ? c.toFixed(1) : `${Math.round(c)}`);
   const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${ratio(c)}:1, ${contrastWord(c)}` : 'estimate · dark room'; };
+  const lit = () => (store.project.value.settings.blend ? d.lit.blend : d.lit.plain);
   function AmbientSlider() {
+    const lights = lit(), lux = lights.reduce((a, x) => a + x.lux * x.area, 0) / (lights.reduce((a, x) => a + x.area, 0) || 1);
     const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
     const place = near.lux === a ? name : `near ${name}`;
     return <div class="v-ambient" style={{ '--n': STOPS.length }} role="group" aria-label="Ambient light">
-      <div><b>Ambient light</b><span>{a} lux · {place}</span>{d.lux > 0 && a > 0 && <span>{contrast(d.lux)}</span>}</div>
+      <div><b>Ambient light</b><span>{a} lux · {place}</span>{lux > 0 && a > 0 && <span>average {contrast(lux)}</span>}</div>
       <input type="range" min={0} max={STOPS.length - 1} step={0.05} value={stopOfLux(a)} aria-label="Ambient light" aria-valuetext={`${a} lux, ${place}`} onInput={(e) => to(luxAtStop(+e.currentTarget.value))} />
       <div class="v-stops">{STOPS.map((s) => <button key={s.lux} aria-pressed={near.lux === a && s.lux === a} title={`${s.lux} lux: ${s.example}`} onClick={() => to(s.lux)}>{s.names.join(' / ')}<small>{s.example}</small></button>)}</div>
     </div>;
@@ -151,7 +153,7 @@ async function boot() {
     return <div class="v-app">
       <div class="v-stage" ref={(e) => { if (e && host.parentElement !== e) e.append(host); }} />
       <header>{logo && <img src={`data:${logo.format};base64,${logo.data}`} alt="" />}<div><h1>{p.name}</h1><p>{d.date} · planning estimate</p></div><span><AppLogo />PJX Sim</span></header>
-      {s.mode !== 'coverage' && <Legend readOnly />}
+      {s.mode !== 'coverage' && <Legend readOnly lit={lit()} />}
       {equipment.value && <Equipment />}
       <Tooltip />
       <footer>

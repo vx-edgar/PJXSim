@@ -1,4 +1,5 @@
 // What travels inside a client file, squeezed into text a page can hold.
+import type { LitSample } from '../analysis/lit-samples';
 import type { Packed } from '../library/meshes';
 import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
@@ -6,9 +7,19 @@ import type { OpeningView } from './client-project';
 
 export interface ClientData {
   project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
-  lux: number; // average on the lit surfaces, an estimate: the contrast beside the ambient slider
+  lit: { blend: LitSample[]; plain: LitSample[] }; // for the scale's histogram and the average contrast, with edge blending on and off
   report: string; solo: string | null; units: LengthUnit; measureColor: string; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
+}
+
+// Samples alike to half a percent put together: 16 projectors make a million of them, a histogram needs a few thousand.
+export function thinLit(lit: LitSample[]): LitSample[] {
+  const cells = new Map<string, LitSample>(), near = (v: number) => Math.round(Math.log(v) * 100);
+  for (const x of lit) {
+    const k = `${near(x.lux)}/${near(x.pix)}`, c = cells.get(k);
+    if (c) c.area += x.area; else cells.set(k, { lux: +x.lux.toPrecision(4), pix: +x.pix.toPrecision(4), area: x.area });
+  }
+  return [...cells.values()].map((c) => ({ ...c, area: +c.area.toPrecision(4) }));
 }
 
 export function base64(b: Blob): Promise<string> {
