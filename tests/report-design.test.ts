@@ -1,5 +1,5 @@
+import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
-import { needsPlate } from '../src/report/plate';
 import { resolveDesign, stacks, planFrame, scaleSteps, scaleAt, range, textOf, PRES_PAGES } from '../src/report/design';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
@@ -56,11 +56,16 @@ test('the logo shows unless switched off, in the project or in the saved default
   expect(resolveDesign(undefined, { logo: false }).logo).toBe(false);
 });
 
-test('a see-through logo gets a plate only on a page of its own colour', () => {
-  const clear = [0, 0, 0, 0], black = [10, 10, 10, 255], white = [255, 255, 255, 255];
-  expect(needsPlate([...clear, ...black], true)).toBe(true);
-  expect(needsPlate([...clear, ...black], false)).toBe(false);
-  expect(needsPlate([...clear, ...white], false)).toBe(true);
-  expect(needsPlate([...clear, ...white], true)).toBe(false);
-  expect(needsPlate([...black, ...black], true)).toBe(false); // a solid picture is its own background
+test('on a dark page: a plate for black see-through logos, rounded corners for white backgrounds, nothing for the rest', () => {
+  const C: Record<string, number[]> = { '.': [0, 0, 0, 0], k: [10, 10, 10, 255], w: [255, 255, 255, 255], j: [250, 252, 247, 255], r: [255, 0, 0, 255], b: [0, 0, 255, 255] };
+  const look = (...rows: string[]) => onDarkPage(rows.flatMap((r) => [...r].flatMap((c) => C[c])), rows[0].length, rows.length);
+  expect(look('........', '.kk.kk..', '........')).toBe('plate');
+  expect(look('rrrr....', 'rrrr.k.k', 'rrrr....')).toBe('plate'); // small black lettering beside a big coloured mark
+  expect(look('........', '.ww.ww..', '........')).toBe('');
+  expect(look('........', '.rr.bb..', '........')).toBe(''); // pure colours are not black
+  expect(look('wwwwwwww', 'w......w', 'w.ww.w.w', 'w......w', 'wwwwwwww')).toBe(''); // a white frame is not a white background
+  expect(look('.wwwwww.', 'wwwwwwww', 'wwkwkwkw', 'wwwwwwww', '.wwwwww.')).toBe(''); // black inside its own white badge
+  expect(look('........', '.kkkkkk.', '.kkkkkk.', '........')).toBe('plate'); // a plain black block
+  expect(look('jjjjjjjj', 'jjkjkjjj', 'jjjjjjjj')).toBe('round'); // JPG white
+  expect(look('kkkkkkkk', 'kkwkwkkk', 'kkkkkkkk')).toBe(''); // solid black background: as it is
 });

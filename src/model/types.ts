@@ -126,8 +126,9 @@ export interface Effector {
   spread?: 'start' | 'centre'; // line / circle: copies go on from the source (none), or balance on it (odd: source in the middle; even: it moves half a step to #n/2)
 }
 // A distance between two points; lives in a folder like any element. label replaces the shown distance; note is a second line.
-// A measurement end tied to a surface: f is its place as a fraction of the surface's own box, so it follows moves, turns and resizes.
-export interface MeasureAnchor { id: string; f: Vec3; }
+// A measurement end tied to a surface: f is its place as a fraction of the surface's own box, so it follows moves, turns and resizes
+// (0.5 + metres on an axis where the surface is flat). On a projector: f is in metres in its own axes, or the + of its image centre.
+export interface MeasureAnchor { id: string; f: Vec3; plus?: boolean; }
 // offset: how far the drawn line was moved off the points it measures, in the axes of the surface it is tied to (measureOffset() gives it in the world).
 export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; offset?: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; // color: none = the Settings default
   guide?: 'line' | 'point'; dir?: Vec3; } // left by the tape: 'line' runs endlessly through b along dir, 'point' is a dotted line from a to b. Its ends don't follow surfaces.

@@ -37,7 +37,7 @@ With **Place projectors for me** ticked, choose the **Projector**, its **Lens**,
 
 Your work is kept in this browser (or the desktop app) automatically, a moment after every change. That is what the **Recent** list on Home shows. Nothing is sent to a server.
 
-To move a project to another computer, or to keep a copy, press **Save** (Ctrl/⌘ S). It downloads one `.pjx` file with everything in it, imported models and images included. Older `.pjx.json` files open too. With the desktop app installed, `.pjx` files show the PJX Sim icon and open with a double-click. **Open** (or **Open a project file** on Home) brings it back. Opening a file replaces what is on screen; the project you were working on stays in the Recent list.
+To move a project to another computer, or to keep a copy, press **Save** (Ctrl/⌘ S). It downloads one `.pjx` file with everything in it, imported models and images included. Older `.pjx.json` files open too. In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files; in the preview inside Claude it can only save `.pjx.json`, which opens the same. With the desktop app installed, `.pjx` files show the PJX Sim icon and open with a double-click. **Open** (or **Open a project file** on Home) brings it back. Opening a file replaces what is on screen; the project you were working on stays in the Recent list.
 
 Videos are not stored in the file, only linked (see *Content on a surface*).
 

@@ -188,7 +188,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
 .sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
 .sheet > section { flex: 1; min-height: 0; }
 header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 2mm; margin-bottom: 3mm; }
-header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; } header .logo.plate { background: #1a1a1a; padding: .8mm 1.5mm; border-radius: 1mm; }
+header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; }
 .sheet:first-of-type header .logo { height: 14mm; } header h1 { flex: 1; } header:has(.logo) { align-items: center; } /* larger on page 1, which has room to spare */
 h1 { font-size: 15pt; margin: 0; } h2 { font-size: 11pt; margin: 0 0 2mm; }
 img { width: 100%; display: block; border-radius: 1.5mm; background: #1a1a1a; object-fit: cover; }

@@ -68,6 +68,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Project → New or recent…. Expect your project in Recent projects with a picture.
 - Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
 - ⌘S. Expect a .pjx file downloaded. Open it with Project → Open file…. Expect the same project.
+- Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
 - Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
 
@@ -258,3 +259,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Type a unit, such as 250cm: it is read as 2.5 m.
 - [ ] Press **T** and move over a guide: Measure snaps to it.
 - [ ] Scene list > Guides: the eye hides them all; deleting the folder removes them.
+
+## Dimensions stay linked (23 December)
+
+- [ ] Measure the width of a box from corner to corner (**T**), move the dimension above it (**M**): both ends move, the line stays straight.
+- [ ] Change the box's width, then its height: the dimension grows and shrinks with it at both ends.
+- [ ] Lock the second point to **X** and measure to another object: the line stops level with the corner under the cursor and follows both objects.

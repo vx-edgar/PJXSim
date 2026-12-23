@@ -1110,6 +1110,25 @@ test('Alt-drag of a projector in an array asks at the end; in the scene, the arr
   expect((await state()).all.length).toBe(before.all.length);
 });
 
+test('the preview installed as an app saves a real .pjx in Downloads and never replaces one; not allowed, it uses the save prompt', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as any; w.files = {}; w.allowed = true;
+    const ask = () => { if (!w.allowed) throw new Error('EPERM: no'); };
+    const fs = { exists: async (p: string) => { ask(); return p in w.files; }, writeFile: async (p: string, d: string) => { ask(); w.files[p] = d; } };
+    w.claude = { use: async (n: string) => (n === 'desktop' ? { fs } : { save: async (r: any) => { w.saved = r.filename; return { status: 'saved' }; } }) };
+  });
+  await freshPreset(page);
+  const names = () => page.evaluate(() => Object.keys((window as any).files).map((f) => f.replace(/^.*\//, '')));
+  await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(1);
+  await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(2);
+  const [a, b] = await names();
+  expect(a).toMatch(/^[\w-]+\.pjx$/); expect(b).toBe(a.replace('.pjx', ' (2).pjx'));
+  expect(await page.evaluate(() => JSON.parse(Object.values((window as any).files)[0] as string).schemaVersion)).toBe(2);
+  await page.evaluate(() => { (window as any).allowed = false; });
+  await page.keyboard.press('Control+s');
+  await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe(`${a}.json`);
+});
+
 test('in the browser preview, Save goes through the page\'s own save prompt as .pjx.json', async ({ page }) => {
   await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).saved = r; return { status: 'saved' }; } } : null) }; });
   await freshPreset(page);

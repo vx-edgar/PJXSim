@@ -119,8 +119,8 @@ The measure snaps to everything on the stage. Projectors come first: the **lens 
 
 ![A measurement on the wall](img/06-measure.jpg)
 
-- While measuring, the tool bar shows what the measure snaps to: **Corners**, **Object edges** and **Image edges** (the edges of projected images). The **second point** can be **Free** or locked to an axis.
-- An end clicked on a surface or model stays on it: move, turn or resize that object and the dimension follows (in the same undo step). Typing a Start or End point frees that end.
+- While measuring, the tool bar shows what the measure snaps to: **Corners**, **Object edges** and **Image edges** (the edges of projected images). The **second point** can be **Free** or locked to X, Y or Z. Locked, it stops level with the corner, edge or lens under the cursor.
+- Each end remembers the point it was clicked on: a surface, a model, a projector or the **+** of an image centre. Move, turn or resize that object and the dimension grows, shrinks and follows at both ends (in the same undo step). An end in empty space or on a tape guide stays where it is. Typing a Start or End point frees that end.
 - Move a measurement with the handles (**M**) to pull the whole line clear of the object. Both ends move together, the length stays the same, and the line keeps that distance while it follows the points it measures.
 - Select a measurement to change it in the inspector: **Start** and **End** points, a **Text** (empty shows the distance), a **Note** on a second line, the **Text size** and the **Dimension colour** (**Use default** goes back to the colour set in Settings). A selected measurement draws thicker.
 

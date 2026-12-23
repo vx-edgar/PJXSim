@@ -83,8 +83,11 @@ export const pickTarget = (p: Project, id: string, open?: string | null) => {
 export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);
 
-// What a measurement is tied to: the surface at its first tied end (for an array's or component's copy, the item that makes the copies).
-const measuredItem = (p: Project, m: Measurement) => { const id = (m.aAt ?? m.bAt)?.id; return id ? findPosed(p, effectorOfCopy(id) ?? id) : undefined; };
+// What a measurement is tied to: the surface at its first tied end, or else a projector (for an array's or component's copy, the item that makes the copies).
+const measuredItem = (p: Project, m: Measurement) => {
+  const on = [m.aAt, m.bAt].map((t) => t && findPosed(p, effectorOfCopy(t.id) ?? t.id)).filter((x) => !!x);
+  return on.find((x) => !isProjector(x)) ?? on[0];
+};
 // How far a measurement's line stands off the points it measures, in the world. Turns with the surface.
 export function measureOffset(p: Project, m: Measurement): Vec3 {
   const ref = m.offset && measuredItem(p, m), o = new Vector3(...(m.offset ?? [0, 0, 0]));
