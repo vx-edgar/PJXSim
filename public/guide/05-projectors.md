@@ -31,7 +31,7 @@ Model import (and drag and drop) also reads a projector table, the .csv or .txt 
 
 ## A projector in the inspector
 
-Select a projector to see its settings. The sections from top to bottom are **Projector** (name, model, lens), **Lens** (zoom and shift), **Aim**, **Image centre**, **Light**, **Stack**, **Fold mirror**, **Test pattern**, **Anchor point** and **Placement**. Each section title folds its section away; click it again to open it.
+Select a projector to see its settings. The sections from top to bottom are **Projector** (name, model, lens), **Lens** (zoom and shift), **Aim / Rotation**, **Image centre**, **Light**, **Stack**, **Fold mirror**, **Test pattern**, **Anchor point** and **Placement**. Each section title folds its section away; click it again to open it.
 
 ![A projector in the inspector](img/05-inspector.jpg)
 

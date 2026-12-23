@@ -14,7 +14,6 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
-import { putInWall } from './model/room';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
@@ -141,8 +140,6 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       s.position = [0, 0, 0]; // new elements always start at the origin
       if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
       if (kind === 'screen') s.position = [0, 1, 0];
-      const wall = kind === 'door' ? store.project.value.surfaces.find((x) => x.kind === 'wall' && x.id === sel()[0]) : undefined;
-      if (wall) { putInWall(s, wall); s.parentId = wall.parentId; s.layerId = wall.layerId; } // a door goes straight into the selected wall
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
     },

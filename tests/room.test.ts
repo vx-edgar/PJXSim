@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { emptyProject, createSurface } from '../src/model/project';
 import { buildPreset, presetAnchor, PRESET_DIMS } from '../src/presets/presets';
 import { resolveScene, moveNode } from '../src/model/scene';
-import { hostWall, putInWall, resizeRoom, alongWall } from '../src/model/room';
+import { hostWall, putInWall, resizeRoom, alongWall, setRoomDoor, roomDoor } from '../src/model/room';
 import { buildSurfaceGeometry } from '../src/scene/primitives';
 import { SCREENS, screenParams, screenById } from '../src/library/data/screens';
 import { near } from './helpers';
@@ -38,6 +38,19 @@ test('a door opens only the wall it stands in, and goes along when the room is r
   part(p, 'right').position.forEach((v, i) => near(v, c.toArray()[i], 1e-6));
   resizeRoom(p, p.nodes[0].id, { depth: 3 }); // no room for 2 m off the middle any more
   near(alongWall(door, part(p, 'right'))[0], 1.05, 1e-6);
+});
+
+test('the room door: on puts it open at 45° in the front wall, off closes the wall and keeps its settings', () => {
+  const p = room(), id = p.nodes[0].id, cut = () => resolveScene({ ...p }).surfaces.filter((s) => s.holes).map((s) => s.name);
+  setRoomDoor(p, id, true);
+  expect(cut()).toEqual(['Front wall']);
+  expect(roomDoor(p, id)).toMatchObject({ name: 'Door', params: { angleDeg: 45 } });
+  putInWall(roomDoor(p, id)!, part(p, 'left'), 1);
+  setRoomDoor(p, id, false);
+  expect(cut()).toEqual([]);
+  setRoomDoor(p, id, true);
+  expect(cut()).toEqual(['Left wall']);
+  expect(p.surfaces.filter((s) => s.kind === 'door')).toHaveLength(1);
 });
 
 test('a door hinged or opening the other way stays a proper solid', () => {

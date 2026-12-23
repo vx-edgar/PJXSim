@@ -14,7 +14,7 @@ import { signal } from '@preact/signals';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
 
-const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['door', 'Door'], ['screen', 'Motorized screen'],
+const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
   ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']];
 
 export function TopBar() {

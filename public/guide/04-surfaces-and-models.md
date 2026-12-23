@@ -15,7 +15,6 @@ Surfaces are what the light lands on: walls, floors, screens, domes, buildings a
 | **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
 | **Dome** | A half sphere, seen from inside | Radius |
 | **Sphere** | A full ball resting on the floor, seen from outside | Radius |
-| **Door** | A door in its frame, open at 45° | Width, height, how far it is open |
 | **Motorized screen** | A roll-up screen with its border and case | Catalogue sizes |
 
 ![The Surface menu](img/04-surface-menu.jpg)
@@ -30,11 +29,9 @@ Click **Room** under Ready-made sets in the Library. The four walls and the floo
 
 **Accepts light** has a tick for each wall and the floor. Untick one for a wall that shouldn't be projected on, such as a black drape or glass. No light or shadow shows on it, it turns plain dark, and the coverage, brightness and pixel figures and the report leave it out. It still blocks light. Every other surface has the same tick under its name.
 
-### Doors
+### The door
 
-**Door** stands open at 45°, 0.9 × 2.1 m. Select a wall first and the door goes into that wall. Otherwise it comes in at 0, 0, 0 and you drag it where you want it. A door standing in a flat wall cuts its opening there, and light passes through it; drag it out and the wall closes again. **In wall** moves it to another wall and **From the wall's middle** slides it along. **Open** is the angle of the leaf; two ticks swap the hinge side and the side it opens to. A door stays in its wall when the room changes size.
-
-Doors open the app's own walls. An imported model keeps its walls whole.
+Tick **Door** in the room's inspector and a door stands open at 45° in the front wall, 0.9 × 2.1 m. It cuts a real opening, and light passes through it. Its properties are right below the tick: **In wall** moves it to another wall, **From the wall's middle** slides it along, and **Open by** is the angle of the leaf. Two ticks swap the hinge side and the side it opens to. You can also drag the door in the view. Untick **Door** to close the wall again; its settings are kept. The door stays in its wall when the room changes size.
 
 ## Motorized screens
 

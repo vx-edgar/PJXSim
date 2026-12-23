@@ -38,18 +38,24 @@ test('a room from the Library: sizes, a door in its wall, and a wall that takes 
   expect(p.surfaces.find((s: any) => s.roomPart === 'back').noLight).toBe(true);
   expect(await stats(page)).toBeLessThan(lit / 2);
 
-  // a door goes into the selected wall and light passes through its opening
-  const right = p.surfaces.find((s: any) => s.roomPart === 'right').id;
-  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), right);
-  await lib.getByRole('button', { name: /^Door/ }).click();
-  await expect(page.locator('.inspector').getByLabel('In wall')).toHaveValue(right);
-  await expect(page.locator('.inspector').getByLabel(/^Open( °)?$/)).toHaveValue('45');
+  // the door is a tick in the room: in the front wall at first, then moved to the right wall; light passes through its opening
+  await expect(lib.getByRole('button', { name: /^Door/ })).toHaveCount(0);
+  const right = p.surfaces.find((s: any) => s.roomPart === 'right').id, insp = page.locator('.inspector');
+  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), p.nodes[0].id);
+  await insp.getByRole('checkbox', { name: 'Door', exact: true }).check();
+  await expect(insp.getByLabel('In wall')).toHaveValue(p.surfaces.find((s: any) => s.roomPart === 'front').id);
+  await insp.getByLabel('In wall').selectOption(right);
+  await expect(insp.getByLabel(/^Open by/)).toHaveValue('45');
   expect(await noHelp(page)).toEqual([]);
   const ray = () => page.evaluate(() => (window as any).__pjx.app.vp.sync.probe([0, 1, 0.3], [1, 0, 0])?.point[0] ?? null);
   expect(await ray()).toBeNull(); // the ray goes out through the doorway, past the leaf's open side
   await type(page, "From the wall's middle", '2.5');
   expect(await ray()).toBeCloseTo(7, 3); // the wall closed behind it
-  await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), p.nodes[0].id);
+  await type(page, "From the wall's middle", '0');
+  await insp.getByRole('checkbox', { name: 'Door', exact: true }).uncheck();
+  expect(await ray()).toBeCloseTo(7, 3); // no door: a whole wall
+  await insp.getByRole('checkbox', { name: 'Door', exact: true }).check();
+  expect(await ray()).toBeNull();
   await type(page, 'Length', '10');
   expect((await project(page)).surfaces.find((s: any) => s.kind === 'door').position[0]).toBeCloseTo(5, 5);
   expect(errors).toEqual([]);

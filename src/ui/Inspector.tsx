@@ -27,7 +27,7 @@ import { contentTargets, moveNode, editSpread, descendants, setPivotWorld, turnA
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
 import { pickFiles, toast } from '../actions';
-import { ROOM_PARTS, PART_NAME, resizeRoom, hostWall, putInWall, alongWall } from '../model/room';
+import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { SCREENS, screenById, screenParams } from '../library/data/screens';
 import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -138,15 +138,17 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
   );
 }
 
-// A ready-made room: its inside sizes (doors stay in their walls) and which of its surfaces take light.
+// A ready-made room: its inside sizes, which of its surfaces take light, and its door.
 const ROOM_SIZES = [['width', 'Length'], ['depth', 'Depth'], ['height', 'Wall height']] as const;
 function RoomFields({ n }: { n: SceneNode }) {
   const inside = descendants(app.store.project.value, n.id);
-  const parts = ROOM_PARTS.map((k) => inside.find((x): x is Surface => 'params' in x && x.roomPart === k)).filter((x) => !!x);
+  const parts = ROOM_PARTS.map((k) => inside.find((x): x is Surface => 'params' in x && x.roomPart === k)).filter((x) => !!x), door = roomDoor(app.store.project.value, n.id);
   return <>
     <div class="xyz">{ROOM_SIZES.map(([k, label]) => <Num key={k} label={label} unit="m" min={0.1} value={n.room![k]} onCommit={(v) => app.store.commit('Room size', (d) => resizeRoom(d, n.id, { [k]: v }))} />)}</div>
     {parts.length > 0 && <div class="f" role="group" aria-label="Accepts light"><span>Accepts light</span>
       <div class="light-parts">{parts.map((s) => <LightCheck key={s.id} s={s} label={PART_NAME[s.roomPart!]} />)}</div></div>}
+    <label class="check"><input type="checkbox" checked={!!door?.visible} onChange={(e) => { const on = e.currentTarget.checked; app.store.commit(on ? 'Door on' : 'Door off', (d) => setRoomDoor(d, n.id, on)); }} /> Door</label>
+    {door?.visible && <div class="door-fields"><DoorFields s={door} walls={parts.filter((s) => s.kind === 'wall')} /><LightCheck s={door} label="Door accepts light" /></div>}
   </>;
 }
 // Off: no projected light on it, plain dark in every view and left out of the numbers. It still blocks light.
@@ -433,7 +435,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </dl>
     </Group>
     <Vec label="Position" v={p.position} onCommit={(v) => set('Move', { position: v })} />
-    <Group title="Aim">
+    <Group title="Aim / Rotation">
       <div class="xyz">
         <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
         <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
@@ -545,22 +547,22 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
 // Sizes and scale factor of any surface or model. Linked (the default): changing one changes the others in proportion.
 // Shown Z up: W = data x, D = data z, H = data y.
 const UP_AXIS = [0, 2, 1];
-function DoorFields({ s }: { s: Surface }) {
-  const all = app.store.project.value.surfaces, walls = all.filter((x) => x.kind === 'wall'), wall = hostWall(all, s), p = s.params;
+function DoorFields({ s, walls }: { s: Surface; walls: Surface[] }) {
+  const wall = hostWall(walls, s), p = s.params;
   const set = (label: string, k: string, v: number) => edit<Surface>(s.id, label, (x) => { x.params[k] = v; });
   const place = (label: string, id: string, x = 0, y = 0) => app.store.commit(label, (d) => { const w = d.surfaces.find((q) => q.id === id), me = d.surfaces.find((q) => q.id === s.id); if (w && me) putInWall(me, w, x, y); });
   const at = wall && alongWall(s, wall);
-  return <Group title="Geometry">
-    <div class="xyz"><Num label="Width" unit="m" min={0.2} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
-      <Num label="Height" unit="m" min={0.2} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
-      <Num label="Open" unit="°" digits={0} step={5} min={0} max={180} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
+  return <>
+    <div class="xyz"><Num label="Door width" unit="m" min={0.2} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
+      <Num label="Door height" unit="m" min={0.2} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
+      <Num label="Open by" unit="°" digits={0} step={5} min={0} max={180} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
     <label class="f"><span>In wall</span><select class="field" value={wall?.id ?? ''} onChange={(e) => place('Door in wall', e.currentTarget.value)}>
       {!wall && <option value="">Free-standing</option>}{walls.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
     {wall && at && <Num label="From the wall's middle" unit="m" value={at[0]} onCommit={(v) => place('Move door', wall.id, v, at[1])} />}
     <label class="check"><input type="checkbox" checked={!!p.hinge} onChange={(e) => set('Hinge side', 'hinge', e.currentTarget.checked ? 1 : 0)} /> Hinge on the other side</label>
     <label class="check"><input type="checkbox" checked={!!p.swing} onChange={(e) => set('Opening side', 'swing', e.currentTarget.checked ? 1 : 0)} /> Opens the other way</label>
-    <p class="muted small">{wall ? `Cuts its opening in ${wall.name}. Drag it anywhere; near another wall it cuts that one.` : 'Move it onto a wall, or pick one, and it cuts its opening there.'}</p>
-  </Group>;
+    {!wall && <p class="muted small">Not in a wall. Pick one, or drag the door onto it, and it cuts its opening there.</p>}
+  </>;
 }
 function ScreenFields({ s }: { s: Surface }) {
   const p = s.params, m = (v: number) => fmtLen(v);
@@ -788,7 +790,7 @@ function SurfaceFields({ s }: { s: Surface }) {
       </>}
       {!isStructure(s.kind) && <LightCheck s={s} />}
     </Group>
-    {isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <DoorFields s={s} /> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
+    {isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}
     <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
     <Group title="Rotation">

@@ -195,6 +195,6 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 - [ ] Library > Surfaces > Room: type Length, Depth and Wall height; the walls and floor stay joined.
 - [ ] Untick a wall under Accepts light: no light shows on it and the figures leave it out.
-- [ ] Select a wall > Door: it stands in that wall, open at 45°, with a real opening. Drag it to another wall: the opening follows.
+- [ ] Select the room > tick Door: it stands open at 45° with a real opening. Change its wall, place, size and angle in the room's inspector; untick it and the wall is whole again.
 - [ ] Library > Motorized screens: pick a size; only the white area takes light.
 - [ ] Import a model with a UV map, select its group > Content > Choose an image: the picture follows your UV map on every part.
