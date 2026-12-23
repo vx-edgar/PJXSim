@@ -38,6 +38,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler2DArray;
+uniform float uOpacity; // below 1 in Wire: see-through
 layout(location = 0) out vec4 fragColor;
 uniform int uCount;
 uniform int uMode;
@@ -166,7 +167,7 @@ void main() {
   }
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   if (count > 0) col = mix(base, col, cover);
-  fragColor = vec4(col * uDim, 1.0);
+  fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
 }`;
 
@@ -179,7 +180,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
-      uContent: { value: null }, uHasContent: { value: 0 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uOpacity: { value: 1 },
     },
   });
 }
