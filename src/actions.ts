@@ -464,7 +464,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       vp.applyView(v);
       commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
-    deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); }); },
+    deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); if (d.defaultViewId === id) delete d.defaultViewId; }); },
+    setDefaultView(id: string) { commit('Default view', (d) => { if (d.defaultViewId === id) delete d.defaultViewId; else d.defaultViewId = id; }); }, // pressing the star again clears it
     bake(id: string) {
       let g: string | null = null;
       commit('Bake', (d) => { g = bakeEffector(d, id, newId); });

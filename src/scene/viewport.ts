@@ -385,6 +385,15 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
     return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom, look: currentLook() };
   }
+  // The 3D camera to look round from, whatever is on screen: this view, or the perspective pane of a split, or the last 3D one. Changes nothing.
+  function orbitView(): Omit<SavedView, 'id' | 'name' | 'mode'> {
+    const is3d = (q: typeof P) => q.view === 'persp' || q.view === 'iso';
+    const q = !is3d(P) && layout.value !== 'one' && is3d(panes[3]) ? panes[3] : P;
+    if (is3d(q)) { const c = q.camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+      return { kind: q.view as 'persp' | 'iso', position: c.position.toArray() as Vec3, target: q.target.toArray() as Vec3, up: c.up.toArray() as Vec3, zoom: c.zoom, look: currentLook() }; }
+    const at = q.lastPersp ?? { pos: q.persp.position, target: q.target };
+    return { kind: 'persp', position: at.pos.toArray() as Vec3, target: at.target.toArray() as Vec3, up: [0, 1, 0], zoom: 1, look: currentLook() };
+  }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
     if (s.look) applyLook(s.look);
     if (s.kind === 'seat') {
@@ -435,7 +444,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     probe: sync.probe,
     onPane(fn: (camera: THREE.Camera, view: ViewKind) => void) { paneHooks.add(fn); },

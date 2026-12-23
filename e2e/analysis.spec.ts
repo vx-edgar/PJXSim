@@ -159,3 +159,42 @@ test("a projector's real case and lens (from the library) cast a shadow too", as
   expect(await shadow(false)).toBeLessThan(0.5);
   expect(await shadow(true)).toBeGreaterThan(1);
 });
+
+test('a video on a surface has the same colour as an image of it', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => (window as any).__pjx);
+  const seen = await page.evaluate(async () => {
+    const { app, overlay } = (window as any).__pjx, { store, vp } = app;
+    overlay.value = null;
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), x = c.getContext('2d')!;
+    const paint = () => { x.fillStyle = 'rgb(120,40,160)'; x.fillRect(0, 0, 64, 64); };
+    paint();
+    const png = c.toDataURL('image/png').split(',')[1];
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm' }), parts: Blob[] = [];
+    rec.ondataavailable = (e) => parts.push(e.data);
+    const done = new Promise((r) => { rec.onstop = r; });
+    rec.start(); const t = setInterval(paint, 30);
+    await new Promise((r) => setTimeout(r, 1000)); rec.stop(); clearInterval(t); await done;
+    await new Promise<void>((r, no) => { const q = indexedDB.open('keyval-store'); q.onupgradeneeded = () => q.result.createObjectStore('keyval'); q.onerror = no;
+      q.onsuccess = () => { const tx = q.result.transaction('keyval', 'readwrite'); tx.objectStore('keyval').put(new Blob(parts, { type: 'video/webm' }), 'pjx:video:v.webm'); tx.oncomplete = () => r(); }; });
+    app.actions.addSurface('wall'); app.actions.addProjector();
+    const show = (content: object) => store.commit('content', (d: any) => {
+      const s = d.surfaces[0], p = d.projectors[0];
+      Object.assign(s, { position: [0, 0, 0], rotation: [0, 0, 0], params: { width: 4, height: 3 } }); delete s.image; delete s.video; Object.assign(s, content);
+      Object.assign(p, { position: [0, 1.5, 6], pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.5, pattern: 'surface' });
+      d.assets.i1 = { format: 'image/png', fileName: 'i.png', data: png };
+    });
+    const pixel = async () => {
+      vp.applyView({ kind: 'persp', position: [0.5, 1.9, 1.2], target: [0.5, 1.9, 0], up: [0, 1, 0], zoom: 1 });
+      await new Promise((r) => setTimeout(r, 1500));
+      const im = new Image(); im.src = vp.screenshot(); await im.decode();
+      const k = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }), g = k.getContext('2d')!; g.drawImage(im, 0, 0);
+      return [...g.getImageData(im.width / 2, im.height / 2, 1, 1).data];
+    };
+    show({ image: 'i1' }); const image = await pixel();
+    show({ video: { name: 'v.webm' } }); const video = await pixel();
+    return { image, video };
+  });
+  expect(seen.image[2], JSON.stringify(seen)).toBeGreaterThan(100); // the content is really on the wall
+  for (const i of [0, 1, 2]) expect(Math.abs(seen.video[i] - seen.image[i]), JSON.stringify(seen)).toBeLessThanOrEqual(6);
+});

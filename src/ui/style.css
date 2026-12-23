@@ -542,3 +542,4 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .person-row { display: flex; gap: 6px; } .people-lib .person-row .model-add { flex: 1; min-width: 0; align-items: center; padding: 6px; }
 .people-lib img { width: 78px; height: 102px; }
 .comp-banner + .solo-banner { top: 56px; } .solo-banner { border-color: var(--lamp); }
+.btn.star { color: var(--muted); font-size: 15px; } .btn.star.on { color: #ffd166; }

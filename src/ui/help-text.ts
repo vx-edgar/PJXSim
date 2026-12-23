@@ -64,6 +64,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'view.scale': { name: 'Scale reference', tip: 'Person, box or car for scale', desc: 'Stands a reference object beside the selected model, so a wrong unit shows at a glance.' },
   'Saved views': { tip: 'Saved camera views', desc: 'Save the current camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale and Blend) under a name. The report lays out the views you tick.' },
   'view.go': { name: 'Saved view', tip: 'Go to this view', desc: 'Brings back its camera, analysis mode and look. A view saved before looks were kept leaves the display as it is; press Update to add it.' },
+  'view.default': { name: 'Default view', tip: 'Open the client file on this view', desc: 'The client file opens on the starred view, and its Reset view button goes back to it. Press the star again to clear it: the file then opens on the 3D view you have on screen.' },
   'view.update': { name: 'Update view', tip: 'Replace it with the current view', desc: 'Stores the camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale, Blend) you have now under the same name. Its place in the report stays. Undo brings the old view back.' },
   'view.rename': { name: 'Rename view', tip: 'Rename this saved view', desc: 'Type the new name and press Enter. Escape keeps the old one.' },
   'View name': { tip: 'New name for this view' },

@@ -55,7 +55,7 @@ uniform vec3 uEye;
 uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
-uniform int uHasContent;
+uniform int uHasContent;     // 1 = image, 2 = video: three.js decodes a video's colours only in its own materials
 uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
 uniform int uHasSkin;
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
@@ -131,7 +131,9 @@ void main() {
     if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
       patterns++;
       vec4 ov = texture(uPatterns, vec3(uv, t.z));
-      pv = mix(uHasContent == 1 ? texture(uContent, vUv).rgb : vec3(0.0), ov.rgb, ov.a);
+      vec4 own = uHasContent == 0 ? vec4(0.0) : texture(uContent, vUv);
+      if (uHasContent == 2) own = sRGBTransferEOTF(own);
+      pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
     patternSum += pv; patternW += w * pv;
@@ -193,7 +195,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
 // The same material for a surface with its own content: every other uniform is shared by reference, so it updates with the base.
 export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) {
   const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
-    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: 1 } } });
+    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: (content as THREE.VideoTexture).isVideoTexture ? 2 : 1 } } });
   return m;
 }
 
