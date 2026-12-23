@@ -102,7 +102,7 @@ async function boot() {
   const show = (mode: AnalysisMode) => { set((s) => { s.mode = s.mode === mode ? 'coverage' : mode; }); hide(); };
 
   // ---- page ----
-  const equipment = signal(false), report = signal(false), touch = matchMedia('(pointer: coarse)').matches;
+  const equipment = signal(false), room = signal(false), report = signal(false), touch = matchMedia('(pointer: coarse)').matches;
   const count = <T,>(items: T[], name: (x: T) => string) => { const n = new Map<string, number>(); for (const x of items) n.set(name(x), (n.get(name(x)) ?? 0) + 1); return [...n]; };
   const more: [string, [string, number][]][] = [
     ['Calibration cameras', count(p.cameras, (c) => `${c.model}, ${c.lens}`)],
@@ -141,7 +141,7 @@ async function boot() {
     return <div class="v-report" role="dialog" aria-label="Technical report"><div><b>Technical report</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { report.value = false; }}>Close</button></div>
       <iframe title="Technical report" srcdoc={d.report} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
   }
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = false; equipment.value = false; } } };
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = false; equipment.value = false; room.value = false; } } };
   addEventListener('keydown', esc);
 
   function Page() {
@@ -154,12 +154,13 @@ async function boot() {
       <Tooltip />
       <footer>
         {list.value && <div class="v-list" role="group" aria-label="Saved views">{p.views.map((v: SavedView) => <button key={v.id} class={now.value === v.id ? 'v-b now' : 'v-b'} onClick={() => go(v, v.id)}>{v.name}{v.id === p.defaultViewId && <span title="Opening view"> ★</span>}</button>)}</div>}
-        <AmbientSlider />
+        {room.value && <AmbientSlider />}
         <div class="v-bar" role="group" aria-label="Show">
           {p.views.length > 0 && <><button class={list.value ? 'v-b on' : 'v-b'} aria-expanded={list.value} onClick={() => { list.value = !list.value; }}>Views</button><i /></>}
           <B on={s.mode === 'brightness'} go={() => show('brightness')}>Lux</B>
           <B on={s.mode === 'pixels'} go={() => show('pixels')}>Pixel density</B>
           <B on={!!s.blend} go={() => { set((x) => { x.blend = !x.blend; }); hide(); }}>Edge blending</B>
+          <B on={room.value} go={() => { room.value = !room.value; }}>Ambient light</B>
           <B on={defaults.value.beams} go={toggleBeams}>Beams</B>
           <B on={structureWire.value} go={() => { structureWire.value = !structureWire.value; }}>Wireframe</B><i />
           <B on={equipment.value} go={() => { equipment.value = !equipment.value; }}>Equipment</B>

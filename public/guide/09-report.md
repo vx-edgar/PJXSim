@@ -52,11 +52,13 @@ They see what you see on the stage, with images and videos playing, and can only
 
 - **Views**: your saved views, each with its own look. **Reset view** returns to the view with the star (see *Moving around the view*). With no star, it is the view you had when you saved the file.
 - **Lux** and **Pixel density**: the colour scales. Point at a surface to read its brightness or pixel pitch there.
-- **Ambient light**: a slider with example places, from a blackout to a shopping mall. Slide to a brighter place and the picture washes out, as it would there. The contrast beside it drops, while the lux stays the projector's own light. It starts at the ambient light of your project.
+- **Ambient light**: opens a slider with example places, from a blackout to a shopping mall. Slide to a brighter place and the picture washes out, as it would there. The contrast beside it drops, while the lux stays the projector's own light. It starts at the ambient light of your project.
 - **Edge blending**, **Beams**, **Wireframe**: on or off.
 - **Equipment**: every projector model and lens with its quantity, and the total.
 - **Report**: the Technical report, with your logo.
 - **Play / Pause**: only when the stage has a video.
+
+![The ambient light slider in the client file](img/09-client-ambient.jpg)
 
 Before you send it:
 

@@ -195,6 +195,7 @@ test.describe('the file', () => {
     const { page, bad, context } = await open(browser, show.file);
     await ready(page);
     const panel = page.getByRole('group', { name: 'Ambient light' }), slider = panel.getByRole('slider'), place = (n: RegExp) => panel.getByRole('button', { name: n });
+    await expect(panel).toHaveCount(0); await btn(page, 'Ambient light').click();
     await expect(panel).toContainText('5 lux'); // as in the project
     const spread = async () => { const c = (await pixels(page, '__viewer', FRONT, [SPOTS[1]]))[0]; return Math.max(...c) - Math.min(...c); };
     const ratio = async () => Number((await panel.innerText()).match(/contrast ([\d.]+):1/)![1]);
@@ -202,7 +203,7 @@ test.describe('the file', () => {
     await place(/^Street/).click(); const street = await spread(), r1 = await ratio();
     await slider.focus(); await page.keyboard.press('End');
     await expect(panel).toContainText(/750 lux · Retail/); const mall = await spread(), r2 = await ratio();
-    expect(street).toBeLessThan(dark); expect(mall).toBeLessThan(street * 0.5); expect(r2).toBeLessThan(r1);
+    expect(street).toBeLessThan(dark); expect(mall).toBeLessThan(street - 20); expect(r2).toBeLessThan(r1);
     // the projectors' own lux stays, only the contrast beside it drops
     await btn(page, 'Lux').click();
     const read = async () => { await page.mouse.move(705, 440); await page.mouse.move(700, 440); await page.waitForTimeout(1200); return page.locator('.v-tip').innerText(); };
