@@ -72,10 +72,11 @@ Select a wall, a shape or an imported model and press **E**. Red is X, green is 
 
 ### What clicks select
 
-The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Projectors**, and clicks in the view select only that type, even when a wall stands in front of it or it sits in a group. A line under the dropdown shows that a type is chosen.
+The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Projectors**, and every projector is selected at once, in the view and in the Scene list, except hidden and locked ones. After that, clicks in the view select only that type, even when a wall stands in front of it or it sits in a group. A line under the dropdown shows that a type is chosen.
 
 - **Effectors** and **Anchors and groups** have no body of their own: click anything that belongs to one.
-- **All** selects every item of the chosen type, except hidden and locked ones.
+- **All** selects every item of the chosen type again, after you selected something else.
+- Back to **Everything** keeps what is selected and lets clicks select anything again.
 - Parts of a component stay protected: double-click the component first to select inside it.
 
 **World** handles follow the world axes; **Object** handles follow the item's own axes, which is easier for a turned projector.

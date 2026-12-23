@@ -1032,7 +1032,7 @@ test('test pattern panel: thumbnails follow the selection, UV maps, radar in its
   expect(errors).toEqual([]);
 });
 
-test('selection dropdown: clicks pick only the chosen type, All selects every one', async ({ page }) => {
+test('selection dropdown: a type selects every one, then clicks pick only that type', async ({ page }) => {
   await freshPreset(page);
   const sel = () => page.evaluate(() => [...(window as any).__pjx.app.store.selection.value]);
   const kind = page.getByLabel('What clicks select');
@@ -1050,11 +1050,15 @@ test('selection dropdown: clicks pick only the chosen type, All selects every on
   await click();
   expect(await sel()).toEqual(['block']);
   await kind.selectOption('projector');
+  const all = await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors.map((x: any) => x.id));
+  expect(all.length).toBeGreaterThan(1);
+  expect(await sel()).toEqual(all);
   await click();
   expect(await sel()).toEqual([at.id]);
   await page.getByRole('button', { name: 'Select all of this type' }).click();
-  expect((await sel()).length).toBe(await count(page, 'Projectors'));
+  expect(await sel()).toEqual(all);
   await kind.selectOption('all');
+  expect(await sel()).toEqual(all); // Everything keeps the selection
   await click();
   expect(await sel()).toEqual(['block']);
 });
@@ -1227,4 +1231,44 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   await expect(pos).not.toContainText('Counted from');
   await toolBtn(page, 'Projector').click(); // no anchor selected: the scene's origin, as before
   expect((await P(page)).projectors[1].position).toEqual([0, 0, 0]);
+});
+
+test('several projectors: one edit in the inspector reaches all, Mixed where they differ', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => {
+    d.nodes.push({ id: 'rig', name: 'Rig', type: 'anchor', position: [1, 1, 0], rotation: [0, 0, 0], visible: true });
+    d.projectors[0].lumens = 1000; d.projectors[0].pan = 0.3; d.projectors[0].parentId = 'rig'; }); });
+  await page.getByLabel('What clicks select').selectOption('projector');
+  const ins = page.locator('.inspector'), get = (k: string) => page.evaluate((k) => (window as any).__pjx.app.store.project.value.projectors.map((x: any) => x[k]), k);
+  const before = await get('lumens'), pos = await get('position');
+  const lumens = ins.getByLabel('Lumens');
+  await expect(lumens).toHaveValue('');
+  await expect(lumens).toHaveAttribute('placeholder', 'Mixed');
+  await expect(ins.getByLabel('Child of')).toHaveValue('mixed');
+  await lumens.focus(); await page.keyboard.press('ArrowUp'); await page.keyboard.press('Tab');
+  expect(await get('lumens')).toEqual(before); // nothing to step from, nothing changed
+  await lumens.fill('20000'); await lumens.press('Enter');
+  expect(new Set(await get('lumens'))).toEqual(new Set([20000]));
+  await expect(lumens).toHaveValue('20000');
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await get('lumens')).toEqual(before);
+  await pickPattern(page, 'Grid');
+  expect(new Set(await get('pattern'))).toEqual(new Set(['grid']));
+  // one axis of the position; inside an anchor it counts from the anchor, the other axes stay
+  const z = ins.locator('[data-section="Position"]').getByLabel('Z');
+  await z.fill('3'); await z.press('Enter');
+  const now = await get('position');
+  expect(now[0][1]).toBeCloseTo(4); expect(now[1][1]).toBeCloseTo(3);
+  now.forEach((v: number[], i: number) => { expect(v[0]).toBeCloseTo(pos[i][0]); expect(v[2]).toBeCloseTo(pos[i][2]); });
+  // out of the lens range: each stays inside its own, with a note
+  const thr = ins.locator('[data-section="Lens"]').getByLabel('Throw');
+  await thr.fill('90'); await thr.press('Enter');
+  await expect(ins.getByRole('status')).toContainText('Kept inside the lens range');
+  // another model for all: the old one's specs are gone
+  const model = ins.getByRole('combobox', { name: 'Model' });
+  await model.click(); await model.fill('mz882'); await model.press('Enter');
+  expect(new Set(await get('model')).size).toBe(1);
+  expect((await get('model'))[0]).toContain('MZ882');
+  await ins.getByText('Mirror in front of the lens').click();
+  expect((await get('mirror')).every((m: any) => m.on)).toBe(true);
 });

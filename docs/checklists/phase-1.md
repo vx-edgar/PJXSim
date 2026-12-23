@@ -281,6 +281,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Move and turn the anchor: everything inside follows and the Position numbers stay the same.
 - [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.
 
+## Select and edit together
+- Tool bar → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
+- With them selected, change Test pattern. Expect the pattern on all of them.
+- Give two projectors different Lumens, select both. Expect "Mixed"; type 20000. Expect 20,000 on both, and one ⌘Z brings both old values back.
+
 ## Share preview (23 December)
 
 - [ ] Put an image on one surface and a video on another, press **Share preview** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.

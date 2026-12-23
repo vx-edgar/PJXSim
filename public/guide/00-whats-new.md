@@ -31,7 +31,8 @@
 - **Library › Surfaces folds:** click Shapes, Motorized screens, Structures or Ready-made sets to close or open that part.
 - **Split view:** two views or four at once, like a CAD program, from the first button of the view bar. Choose what each pane shows from the list in its corner. See Moving around the view › Split view.
 - **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
-- **Selection dropdown in the tool bar:** choose what clicks in the view select: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects every one of that type. See Placing things › What clicks select.
+- **Edit several projectors at once:** select them and the inspector shows every setting they share, from test pattern to lens, lumens and height. Change one field and all of them follow; **Mixed** marks a value that differs. See Projectors and lenses › Several projectors at once.
+- **Selection dropdown in the tool bar:** pick a type to select every item of it at once; clicks in the view then select only that type: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects them all again. See Placing things › What clicks select.
 - **Wire shows surfaces as X-ray:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
 - **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See Surfaces and models › A room.
 - **Room door:** tick **Door** in the room's inspector for a door standing open at 45°. Choose its wall, place, size and angle right there. It cuts a real opening, so light passes through.

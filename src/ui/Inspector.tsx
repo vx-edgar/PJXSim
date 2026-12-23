@@ -27,6 +27,7 @@ import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts }
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
+import { ProjectorsFields, shared, same } from './ProjectorsFields';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
 import { pickFiles, pickImage, toast } from '../actions';
@@ -114,22 +115,30 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
 export function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
   const p = app.store.project.value, { actions } = app;
+  // several items: the value they share, or "Mixed"
+  const items = ids.map((id) => findPosed(p, id) as { viewLayerId?: string; layerId?: string; parentId?: string } | undefined).filter((x) => !!x);
+  const all = (k: 'viewLayerId' | 'layerId' | 'parentId', one?: string) => (items.length < 2 ? one ?? '' : same(items, (x) => x[k] || '') ? items[0][k] ?? '' : 'mixed');
+  const vl = all('viewLayerId', items[0]?.viewLayerId), opt = all('layerId', layerId), parent = all('parentId', parentId);
+  const mixed = (v: string) => v === 'mixed' && <option value="mixed" disabled>Mixed</option>;
   const blocked = new Set(ids.flatMap((id) => [id, ...descendants(p, id).map((x) => x.id)]));
   return (
     <Group title="Placement">
       <div class="xyz two">
         <label class="f"><span>Layer</span>
-          <select class="field" aria-label="Layer" value={(findPosed(p, ids[0]) as { viewLayerId?: string } | undefined)?.viewLayerId ?? ''} onChange={(e) => actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+          <select class="field" aria-label="Layer" value={vl} onChange={(e) => actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+            {mixed(vl)}
             <option value="">Default</option>
             {(p.viewLayers ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>
         {layers && <label class="f"><span>Option</span>
-          <select class="field" aria-label="Option" value={layerId ?? ''} onChange={(e) => actions.setLayerOf(ids, e.currentTarget.value || undefined)}>
+          <select class="field" aria-label="Option" value={opt} onChange={(e) => actions.setLayerOf(ids, e.currentTarget.value || undefined)}>
+            {mixed(opt)}
             <option value="">Every option</option>
             {p.layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>}
         <label class="f"><span>Child of</span>
-          <select class="field" value={parentId ?? ''} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
+          <select class="field" value={parent} onChange={(e) => actions.setParent(ids, e.currentTarget.value || undefined)}>
+            {mixed(parent)}
             <option value="">None</option>
             {[...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))].filter((n) => !blocked.has(n.id)).map((n) => <option key={n.id} value={n.id}>{n.name}</option>)}
           </select></label>
@@ -276,15 +285,20 @@ function MultiFields({ ids }: { ids: string[] }) {
   const prj = p.projectors.filter((x) => ids.includes(x.id));
   return <>
     <SelectionActions ids={ids} />
+    {prj.length > 1 && <ProjectorsFields list={prj} />}
     {prj.length > 0 && <StackFields ids={prj.map((x) => x.id)} />}
+    {prj.length > 1 && <MirrorFields list={prj} />}
     {prj.length > 0 && <PatternPicker ids={prj.map((x) => x.id)} value={prj.every((x) => x.pattern === prj[0].pattern) ? prj[0].pattern ?? '' : 'mixed'} />}
     <Placement ids={ids} />
   </>;
 }
 
 function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
-  const p = app.store.project.value, first = p.projectors.find((x) => ids.includes(x.id));
+  const p = app.store.project.value, list = p.projectors.filter((x) => ids.includes(x.id)), first = list[0];
   const o = first ? patternOptions(first) : DEFAULT_PATTERN;
+  // several projectors: ticked when all have it, a dash when only some do; numbers show Mixed
+  const tick = (k: 'circle' | 'cross' | 'showId' | 'showLogo' | 'border') => { const n = list.filter((x) => patternOptions(x)[k]).length; return { checked: n > 0 && n === list.length, indeterminate: n > 0 && n < list.length }; };
+  const num = (k: 'cellsX' | 'cellsY' | 'lineWidth' | 'borderWidth') => shared(list, (x) => patternOptions(x)[k] ?? 0);
   const set = (label: string, patch: Partial<PatternOptions>, merge?: string) => app.store.commit(label, (d) => {
     for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, ...patch };
   }, merge ? { merge } : undefined);
@@ -304,9 +318,9 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
       {value === 'video' && <VideoPick v={o.video} onPick={(video) => set('Projector video', { video })} />}
       {value && <>
         {grid && <div class="xyz">
-          <Num label="Cells across" digits={0} min={1} value={o.cellsX} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
-          <Num label="Cells down" digits={0} min={0} value={o.cellsY ?? 0} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
-          {value === 'grid' && <Num label="Line width" unit="px" digits={0} min={1} value={o.lineWidth} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
+          <Num label="Cells across" digits={0} min={1} {...num('cellsX')} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
+          <Num label="Cells down" digits={0} min={0} {...num('cellsY')} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
+          {value === 'grid' && <Num label="Line width" unit="px" digits={0} min={1} {...num('lineWidth')} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
         </div>}
         {grid && <div class="xyz">
           <label class="f"><span>Lines</span><input type="color" class="swatch" value={o.line} onChange={(e) => set('Pattern colour', { line: e.currentTarget.value })} /></label>
@@ -314,19 +328,19 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
         </div>}
         {grid && <p class="muted small">Cells down 0 keeps the cells square.</p>}
         {value === 'grid' && <div class="marks">
-          <label class="check"><input type="checkbox" checked={o.circle} onChange={(e) => set('Pattern circle', { circle: e.currentTarget.checked })} /> Circle</label>
-          <label class="check"><input type="checkbox" checked={o.cross} onChange={(e) => set('Pattern cross', { cross: e.currentTarget.checked })} /> Centre cross</label></div>}
-        <label class="check"><input type="checkbox" checked={o.showId} onChange={(e) => set('Projector ID', { showId: e.currentTarget.checked })} /> Show projector ID</label>
-        {o.showId && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
-        <label class="check"><input type="checkbox" checked={o.showLogo} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
-        {o.showLogo && <div class="actions wrap">
+          <label class="check"><input type="checkbox" {...tick('circle')} onChange={(e) => set('Pattern circle', { circle: e.currentTarget.checked })} /> Circle</label>
+          <label class="check"><input type="checkbox" {...tick('cross')} onChange={(e) => set('Pattern cross', { cross: e.currentTarget.checked })} /> Centre cross</label></div>}
+        <label class="check"><input type="checkbox" {...tick('showId')} onChange={(e) => set('Projector ID', { showId: e.currentTarget.checked })} /> Show projector ID</label>
+        {tick('showId').checked && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
+        <label class="check"><input type="checkbox" {...tick('showLogo')} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
+        {tick('showLogo').checked && <div class="actions wrap">
           <button class="btn" onClick={app.actions.pickLogo}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
           {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector and the report)</span>}
         </div>}
-        <label class="check"><input type="checkbox" checked={o.border} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
-        {o.border && <div class="xyz">
+        <label class="check"><input type="checkbox" {...tick('border')} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
+        {tick('border').checked && <div class="xyz">
           <label class="f"><span>Border colour</span><input type="color" class="swatch" value={o.borderColor} onChange={(e) => set('Pattern border', { borderColor: e.currentTarget.value })} /></label>
-          <Num label="Border width" unit="px" digits={0} min={1} value={o.borderWidth} onCommit={(v) => set('Pattern border', { borderWidth: Math.max(1, v) }, 'pbw')} />
+          <Num label="Border width" unit="px" digits={0} min={1} {...num('borderWidth')} onCommit={(v) => set('Pattern border', { borderWidth: Math.max(1, v) }, 'pbw')} />
         </div>}
       </>}
     </Group>
@@ -335,7 +349,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
 
 const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius' };
 // A custom lens: any zoom and any shift (planning what a lens would need), with library lenses that can do it.
-const CUSTOM_LIMITS = { throwMin: 0.05, throwMax: 20, shiftHMin: -500, shiftHMax: 500, shiftVMin: -500, shiftVMax: 500 };
+export const CUSTOM_LIMITS = { throwMin: 0.05, throwMax: 20, shiftHMin: -500, shiftHMax: 500, shiftVMin: -500, shiftVMax: 500 };
 function LensSuggestions({ p }: { p: Projector }) {
   const list = suggestLenses(p);
   return <div class="suggest">
@@ -347,7 +361,7 @@ function LensSuggestions({ p }: { p: Projector }) {
   </div>;
 }
 
-const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
+export const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
 export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T, d: Project) => void, merge?: string) {
   app.store.commit(label, (d) => {
@@ -466,7 +480,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       </div>
     </Group>
     <StackFields ids={[p.id]} image={img} />
-    <MirrorFields p={p} />
+    <MirrorFields list={[p]} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
     <NodalFields p={p} />
     <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
@@ -479,7 +493,7 @@ function ProjectorFields({ p }: { p: Projector }) {
 
 // Stack (model/stack.ts): more of the same projector on this image. Several selected: each becomes a stack of its own.
 function StackFields({ ids, image }: { ids: string[]; image?: { width: number; height: number } | null }) {
-  const list = app.store.project.value.projectors.filter((x) => ids.includes(x.id)), p = list[0], s = p.stack, least = minGap(p);
+  const list = app.store.project.value.projectors.filter((x) => ids.includes(x.id)), p = list[0], s = list.every((x) => x.stack) ? p.stack : undefined, least = minGap(p), oneSide = same(list, (x) => x.stack?.side);
   const set = (label: string, patch: Partial<ProjectorStack>) => app.store.commit(label, (d) => {
     for (const x of d.projectors) if (ids.includes(x.id)) { const n = { ...(x.stack ?? DEFAULT_STACK), ...patch }; if (n.units > 1) x.stack = n; else { delete x.stack; continue; }
       x.clearance ??= clearanceOf(x); // older files: from the library
@@ -489,11 +503,11 @@ function StackFields({ ids, image }: { ids: string[]; image?: { width: number; h
   const pct = (v: number) => `${(+v.toFixed(0) || 0)} %`; // || 0: no "-0"
   return <Group title={list.length > 1 ? `Stack (${list.length} projectors)` : 'Stack'}>
     <div class="xyz two">
-      <Num label="Projectors in the stack" digits={0} step={1} min={1} value={s?.units ?? 1} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
-      {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} value={stackGap(p)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
+      <Num label="Projectors in the stack" digits={0} step={1} min={1} {...shared(list, (x) => x.stack?.units ?? 1)} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
+      {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} {...shared(list, stackGap)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
     </div>
     {s && <div class="f"><span>Others go</span><div class="seg" role="radiogroup" aria-label="Others go">
-      {STACK_SIDES.map((k) => <button key={k} role="radio" aria-checked={s.side === k} class={s.side === k ? 'on' : ''} onClick={() => set('Stack side', { side: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}
+      {STACK_SIDES.map((k) => <button key={k} role="radio" aria-checked={oneSide && s.side === k} class={oneSide && s.side === k ? 'on' : ''} onClick={() => set('Stack side', { side: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}
     </div></div>}
     {s && <p class="muted small">{least === null ? 'No clearance published for these sides: check the maker\'s manual for the gap.' : <>Clearance needs at least {fmtLen(least)} between the cases, so the gap never goes below it.</>}</p>}
     {s && list.length === 1 && <p class="muted small">{s.units} × {p.lumens.toLocaleString()} = <b>{totalLumens(p).toLocaleString()} lm</b> on one image.</p>}
@@ -506,24 +520,27 @@ function StackFields({ ids, image }: { ids: string[]; image?: { width: number; h
 }
 
 // Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.
-function MirrorFields({ p }: { p: Projector }) {
-  const m = p.mirror, set = (label: string, patch: Partial<FoldMirror>) => edit<Projector>(p.id, label, (x) => { x.mirror = { ...(x.mirror ?? DEFAULT_MIRROR), ...patch }; });
-  const on = beamOnPlate(p), fit = () => { const f = fitPlate(p); if (f) set('Fit plate to beam', f); };
-  return <Group title="Fold mirror">
-    <label class="check"><input type="checkbox" checked={!!m?.on} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
-    {m?.on && <>
+function MirrorFields({ list }: { list: Projector[] }) {
+  const every = (label: string, patch: (x: Projector) => Partial<FoldMirror> | null) => app.store.commit(label, (d) => {
+    for (const x of d.projectors) if (list.some((y) => y.id === x.id)) { const n = patch(x); if (n) x.mirror = { ...(x.mirror ?? DEFAULT_MIRROR), ...n }; }
+  });
+  const set = (label: string, patch: Partial<FoldMirror>) => every(label, () => patch), of = (get: (m: FoldMirror) => number) => shared(list, (x) => get(x.mirror!));
+  const all = list.every((x) => x.mirror?.on), some = list.some((x) => x.mirror?.on), past = all ? list.filter((x) => beamOnPlate(x)?.ok === false).length : 0;
+  return <Group title={list.length > 1 ? `Fold mirror (${list.length} projectors)` : 'Fold mirror'}>
+    <label class="check"><input type="checkbox" checked={all} indeterminate={some && !all} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
+    {all && <>
       <div class="xyz">
-        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} value={m.distance} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
-        <Num label="Mirror tilt" unit="°" digits={1} step={1} value={deg(m.tilt)} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
-        <Num label="Mirror turn" unit="°" digits={1} step={1} value={deg(m.turn)} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
+        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} {...of((m) => m.distance)} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
+        <Num label="Mirror tilt" unit="°" digits={1} step={1} {...of((m) => deg(m.tilt))} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
+        <Num label="Mirror turn" unit="°" digits={1} step={1} {...of((m) => deg(m.turn))} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
       </div>
       <div class="xyz">
-        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} value={m.width * 1000} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
-        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} value={m.height * 1000} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
-        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} value={m.reflect * 100} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
+        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} {...of((m) => m.width * 1000)} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
+        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} {...of((m) => m.height * 1000)} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
+        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} {...of((m) => m.reflect * 100)} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
       </div>
-      {on && !on.ok && <p class="warn small">The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
-      <div class="actions"><button class="btn" onClick={fit}>Fit plate to beam</button></div>
+      {past > 0 && <p class="warn small">{list.length > 1 && `On ${past} of ${list.length}: `}The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
+      <div class="actions"><button class="btn" onClick={() => every('Fit plate to beam', fitPlate)}>Fit plate to beam</button></div>
       <p class="muted small">45° tilt folds the beam 90°. Brightness drops by the reflectivity (an estimate). Light lands only past the mirror and through the plate. The image comes off the mirror reversed: set the projector to rear / mirror mode on site.</p>
     </>}
   </Group>;
@@ -908,7 +925,7 @@ const modelMatch = (m: { brand: string; model: string; lumens?: number }, q: str
 };
 
 // Model: one box. Typing filters a list under it at once (any part of the name, e.g. "cmz"); click or Enter picks.
-function ModelPicker({ value, currentId, onPick }: { value: string; currentId?: string; onPick: (m: ProjectorModel) => void }) {
+export function ModelPicker({ value, currentId, onPick }: { value: string; currentId?: string; onPick: (m: ProjectorModel) => void }) {
   const [q, setQ] = useState<string | null>(null), [hi, setHi] = useState(0); // q null = closed, showing the model in use
   const list = q === null ? [] : allModels().filter((m) => modelMatch(m, q)).slice(0, 200);
   const pick = (m?: ProjectorModel) => { if (m && m.id !== currentId) onPick(m); setQ(null); };

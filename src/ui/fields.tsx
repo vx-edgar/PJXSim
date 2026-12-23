@@ -25,14 +25,15 @@ export function Num(props: Parameters<typeof NumRaw>[0]) {
   return <NumRaw {...props} unit={lenLabel()} value={props.value * f} min={sc(props.min)} max={sc(props.max)} reset={sc(props.reset)}
     digits={Math.max(lenDigits(), (props.digits ?? 2) - Math.round(Math.log10(f)))} onCommit={(v) => props.onCommit(v / f)} />;
 }
-function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, unit, disabled, reset }: {
+function NumRaw({ label, value, mixed, onCommit, step = 0.01, min, max, digits = 2, unit, disabled, reset }: {
   label: string; value: number; onCommit: (v: number) => void; step?: number; min?: number; max?: number; digits?: number; unit?: string; disabled?: boolean;
   reset?: number; // right-click sets this value
+  mixed?: boolean; // several items with different values: the field is empty until a number is typed for all of them
 }) {
-  const shown = Number.isFinite(value) ? +value.toFixed(digits) : 0;
+  const shown = mixed ? '' : Number.isFinite(value) ? +value.toFixed(digits) : 0;
   const ref = useRef<HTMLInputElement>(null);
   const key = useRef(`num:${Math.random()}`).current;
-  const latest = useRef(shown);
+  const latest = useRef<number | string>(shown);
   const wheel = useRef(0), wheelRest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   latest.current = shown;
   useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el && !wheelRest.current) el.value = String(shown); }); // not mid-wheel: the field leads
@@ -52,13 +53,14 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   const done = () => requestAnimationFrame(() => { app.store.endMerge(); const el = ref.current; if (el && document.activeElement !== el) el.value = String(latest.current); }); // after the pending edit
   const stepBy = (el: HTMLInputElement, dir: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
     const cur = parseFloat(el.value);
+    if (mixed && !Number.isFinite(cur)) return; // nothing to step from
     const v = clampV(+((Number.isFinite(cur) ? cur : value) + dir * increment(e)).toFixed(Math.max(digits, 3)));
     el.value = String(+v.toFixed(digits));
     live(v);
   };
   // Drag the label left / right to scrub the value: one increment per 6 pixels (see increment()).
   const scrub = (e: PointerEvent) => {
-    if (disabled || e.button !== 0) return;
+    if (disabled || mixed || e.button !== 0) return;
     e.preventDefault();
     const x0 = e.clientX, v0 = value, el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
@@ -69,7 +71,7 @@ function NumRaw({ label, value, onCommit, step = 0.01, min, max, digits = 2, uni
   return (
     <label class="f">
       <span class="scrub" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
-      <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} disabled={disabled}
+      <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} placeholder={mixed ? 'Mixed' : undefined} disabled={disabled}
         onContextMenu={reset == null || disabled ? undefined : (e) => { e.preventDefault(); apply(clampV(reset)); done(); }}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}
