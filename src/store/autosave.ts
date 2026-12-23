@@ -50,6 +50,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
   let timer: ReturnType<typeof setTimeout> | undefined;
   let pending: { p: Project; label: string } | null = null;
   let queue = Promise.resolve();
+  let kept = true; // the last write worked
   let pictureTimer: ReturnType<typeof setTimeout> | undefined, pictureOf: string | null = null; // project with edits its picture doesn't show yet
   const picture = () => {
     clearTimeout(pictureTimer);
@@ -64,11 +65,15 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
       pending = null;
       const h = store.history();
       // One save at a time, so two saves never race on the same project's index.
-      queue = queue.then(() => save(p, label, h)).catch((e) => onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`));
+      queue = queue.then(() => save(p, label, h)).then(() => { kept = true; }, (e) => {
+        kept = false;
+        pending ??= { p, label }; // the next flush tries again
+        onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`);
+      });
     }
     return queue;
   };
-  const flush = () => { void write(); picture(); return queue; };
+  const flush = () => { void write(); picture(); return queue.then(() => kept); }; // false: the last changes are not kept
   const unsub = store.subscribe((p, label) => {
     if (pending && pending.p.id !== p.id) void write(); // another project opened: keep the last edit of this one
     pending = { p, label };

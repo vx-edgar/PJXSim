@@ -1,0 +1,64 @@
+// The desktop app's updater: signed builds from the PJXSim repo's public releases. It looks for a new build by itself and
+// shows a button (title bar, Home, Settings) that downloads it, saves the project, installs and restarts where the person was.
+import { signal } from '@preact/signals';
+import type { Update } from '@tauri-apps/plugin-updater';
+import { app } from './app-parts';
+import { isDesktop, toast } from '../actions';
+import { IconRefresh } from './icons';
+
+export const updateState = signal(''), version = signal('');
+const found = signal<Update | null>(null); // a newer build, waiting for a press
+const busy = () => updateState.value.endsWith('…');
+// "pre-release" comes from latest.json (ticked when the build is started: .github/workflows/desktop.yml)
+const label = (u: Update) => `${u.version}${u.rawJson?.prerelease ? ' (pre-release)' : ''}`;
+
+const NO_ANSWER = 'Could not look for updates. Check your internet connection, or try again later.';
+async function look() {
+  const { check } = await import('@tauri-apps/plugin-updater');
+  found.value = await check();
+}
+if (isDesktop) {
+  void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
+  const quietly = () => { if (!busy() && !found.value) look().catch(() => {}); }; // offline is fine: Check for updates says why
+  quietly();
+  setInterval(quietly, 4 * 3600_000);
+}
+
+const saveWork = async () => {
+  const { saveForRestart, saveInMain } = await import('./home-window');
+  if (!await (app ? saveForRestart() : saveInMain())) throw new Error('your last changes could not be kept. Save the project to a file, then try again');
+};
+
+export async function update() {
+  if (!isDesktop) { updateState.value = 'The browser version is always the latest build: reload the page to get it.'; return; }
+  if (busy()) return;
+  try {
+    if (!found.value) {
+      updateState.value = 'Checking…';
+      try { await look(); } catch (e) { console.warn('update check', e); updateState.value = NO_ANSWER; return; }
+      updateState.value = found.value ? '' : 'You have the latest build.';
+      return;
+    }
+    const u = found.value;
+    let size = 0, got = 0;
+    updateState.value = 'Downloading…';
+    await u.download((e) => {
+      if (e.event === 'Started') size = e.data.contentLength ?? 0;
+      else if (e.event === 'Progress' && size) updateState.value = `Downloading ${Math.min(100, Math.round((got += e.data.chunkLength) / size * 100))} %…`;
+    });
+    updateState.value = 'Installing…';
+    await saveWork(); // after the download, so edits made meanwhile are in. Windows closes the app inside install()
+    await u.install();
+    await saveWork(); // Mac: edits made while it installed
+    const { relaunch } = await import('@tauri-apps/plugin-process');
+    await relaunch();
+  } catch (e) { void import('./home-window').then((m) => m.forgetPlace()); updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; toast(updateState.value, 12000); }
+}
+
+// auto: only there when a new build is out (title bar); otherwise it also checks on a press.
+export function UpdateButton({ auto, class: cls = '' }: { auto?: boolean; class?: string }) {
+  const u = found.value;
+  if (auto && !u) return null;
+  return <button class={`btn ${cls} ${u ? 'primary' : ''}`} data-help="home.update" disabled={busy()} onClick={update}>
+    <IconRefresh size={15} />{u ? (busy() ? updateState.value : `Update to ${label(u)}`) : 'Check for updates'}</button>;
+}

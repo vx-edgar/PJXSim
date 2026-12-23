@@ -11,6 +11,7 @@ import { pickFiles, toast, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
 import { FORMATS_3D } from '../export/formats';
 import { signal } from '@preact/signals';
+import { UpdateButton } from './update';
 import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
@@ -28,6 +29,7 @@ export function TopBar() {
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <div class="spacer" />
+      <UpdateButton auto class="small" />
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { overlay.value = 'defaults'; }}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
       <div class="group" role="group" aria-label="History">

@@ -22,10 +22,9 @@ import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';
 import { ring } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
-import { bootHomeWindow, startHomeWindow } from './ui/home-window';
 
 async function boot() {
-  if (location.hash === '#home') { installHelp(); return bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
+  if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
   const store = createStore(emptyProject(), applyAimLocks);
   const host = document.createElement('div');
@@ -44,10 +43,11 @@ async function boot() {
 
   // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
   // On the desktop Home is its own window and this one stays hidden until a project is picked.
-  const fromFile = isDesktop && await startHomeWindow().catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); return false; });
-  if (!fromFile) overlay.value = 'start';
+  const fromFile = isDesktop && await import('./ui/home-window').then((m) => m.startHomeWindow()).catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); return false; });
+  const resumed = isDesktop && !fromFile && await (await import('./ui/home-window')).resumePlace(); // restarted by an update: straight back to the project, no Home
+  if (!fromFile && !resumed) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
-  const [last] = fromFile || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
+  const [last] = fromFile || resumed || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
   if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 

@@ -51,7 +51,7 @@ const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, 
 export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
 export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx.json)
 
-export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<void> = async () => {}) {
+export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<unknown> = async () => {}) {
   const commit = store.commit;
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
@@ -118,7 +118,6 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
   }
 
   const actions = {
-    saveNow, // finish any pending autosave (before an update restarts the app)
     async pickLogo() { // one logo for the report and for test patterns with "Show logo"
       const asset = await pickImage(), id = newId('logo');
       if (asset) store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; });

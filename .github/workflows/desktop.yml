@@ -1,32 +1,48 @@
 name: desktop
-# Builds the desktop app (Tauri) for Mac and Windows and puts the installers on the pre-release "desktop-latest".
-# With the RELEASES_TOKEN secret the release lives in the public repo PJXSim-releases, where the app's
-# Settings → Update reads latest.json; without it, in this repo (installers only, no in-app update).
+# Builds the desktop app (Tauri) for Mac and Windows and publishes them as one release per version (v1.0.2) in this repo.
+# The repo has "immutable releases" on: a published release can never change. So the builds go into a draft, which is
+# published at the end with whatever was built; a system whose build failed gets its installer with the next version.
+# The app's update button reads latest-darwin.json or latest-windows.json from the newest release (address in
+# src-tauri/tauri.conf.json), so every release carries both and the repo must stay public.
 # Release files don't count against the Actions storage quota.
+# The version is the one in package.json: raise it before each build (1.0.1 for fixes, 1.1.0 for new features).
 # Builds only when Edgar asks: run it by hand (Actions → desktop → Run workflow) or push a commit whose message has [build].
 on:
   workflow_dispatch:
+    inputs:
+      prerelease: { type: boolean, default: false, description: 'Test build: the update button says (pre-release)' }
   push:
     paths: ['src-tauri/**', 'src/**', 'public/**', 'package*.json', '.github/workflows/desktop.yml']
 permissions:
   contents: write
 env:
-  GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
-  GH_REPO: ${{ secrets.RELEASES_TOKEN && 'vx-edgar/PJXSim-releases' || github.repository }}
-  VERSION: 2.1.${{ github.run_number }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  PRERELEASE: ${{ inputs.prerelease || false }}
 jobs:
-  release: # one job makes the release so the two builds don't race to create it
+  release: # one job makes the draft so the two builds don't race to create it
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[build]')
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
     steps:
-      - run: gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --prerelease --title "PJX Sim desktop (latest build)" --notes "Unsigned test builds, replaced on every push."
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version=$(jq -r .version package.json)
+          draft=$(gh release view "v$version" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [ "$draft" = false ]; then
+            echo "::error::$version is already published and can't change. Raise the version in package.json."; exit 1
+          fi
+          [ "$draft" = true ] || gh release create "v$version" --draft --target "$GITHUB_SHA" --title "PJX Sim $version" --notes "Installers for Mac and Windows."
+          echo "version=$version" >> "$GITHUB_OUTPUT"
   build:
     needs: release
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15 # not macos-latest: twice on 23 December 2026 it got no machine within 15 minutes
             args: --target universal-apple-darwin
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             bundle: src-tauri/target/universal-apple-darwin/release/bundle
@@ -35,6 +51,8 @@ jobs:
             targets: ''
             bundle: src-tauri/target/release/bundle
     runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,7 +69,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         run: |
           signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
-          npx tauri build ${{ matrix.args }} --config "{\"version\":\"$VERSION\",\"bundle\":{\"createUpdaterArtifacts\":$signed}}"
+          npx tauri build ${{ matrix.args }} --config "{\"bundle\":{\"createUpdaterArtifacts\":$signed}}"
       - name: Upload to the release
         shell: bash
         run: |
@@ -64,21 +82,30 @@ jobs:
             for f in "$b"/nsis/*-setup.exe*; do cp "$f" "out/PJXSim-windows-setup.exe${f##*-setup.exe}"; done
             cp "$b"/msi/*.msi out/PJXSim-windows.msi
           fi
-          ls out && gh release upload desktop-latest out/* --clobber
-  update-manifest: # latest.json: what Settings → Update reads
-    needs: build
+          ls out && gh release upload "v$VERSION" out/* --clobber
+  publish:
+    needs: [release, build]
+    if: ${{ !cancelled() && needs.release.result == 'success' }} # also when one of the two builds failed
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
     steps:
       - run: |
-          gh release download desktop-latest -p '*.sig' -D sigs || true
-          [ -f sigs/PJXSim-mac.app.tar.gz.sig ] && [ -f sigs/PJXSim-windows-setup.exe.sig ] || { echo "no signatures: set TAURI_SIGNING_PRIVATE_KEY"; exit 0; }
-          url="https://github.com/$GH_REPO/releases/download/desktop-latest"
-          mac=$(cat sigs/PJXSim-mac.app.tar.gz.sig) win=$(cat sigs/PJXSim-windows-setup.exe.sig)
-          jq -n --arg v "$VERSION" --arg u "$url" --arg mac "$mac" --arg win "$win" --arg d "$(date -u +%FT%TZ)" '{
-            version: $v, notes: "Latest build", pub_date: $d,
-            platforms: {
-              "darwin-aarch64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
-              "darwin-x86_64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
-              "windows-x86_64": { url: "\($u)/PJXSim-windows-setup.exe", signature: $win }
-            } }' > latest.json
-          cat latest.json && gh release upload desktop-latest latest.json --clobber
+          url="https://github.com/$GH_REPO/releases"
+          gh release download "v$VERSION" -p '*.sig' || { echo "::error::nothing was built and signed"; exit 1; }
+          offer() { # system, installer, platform names
+            if [ -f "$2.sig" ]; then
+              jq -n --arg v "$VERSION" --argjson pre "$PRERELEASE" --arg u "$url/download/v$VERSION/$2" --arg s "$(cat "$2.sig")" --arg d "$(date -u +%FT%TZ)" --arg p "$3" '{
+                version: $v, prerelease: $pre, notes: "PJX Sim \($v)", pub_date: $d,
+                platforms: ($p | split(" ") | map({ (.): { url: $u, signature: $s } }) | add) }' > "latest-$1.json"
+            else # not built this time: keep offering the version before
+              curl -sfL "$url/latest/download/latest-$1.json" -o "latest-$1.json" || echo "::warning::no $1 version to offer yet"
+            fi
+          }
+          offer darwin PJXSim-mac.app.tar.gz 'darwin-aarch64 darwin-x86_64'
+          offer windows PJXSim-windows-setup.exe windows-x86_64
+          cat latest-*.json
+          gh release upload "v$VERSION" latest-*.json --clobber
+          # not GitHub's own pre-release mark: such a release is never "latest", so no app would be offered it
+          title="PJX Sim $VERSION"; [ "$PRERELEASE" = false ] || title="$title (pre-release)"
+          gh release edit "v$VERSION" --title "$title" --draft=false --latest
