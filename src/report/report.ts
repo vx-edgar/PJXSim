@@ -179,7 +179,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
   // 7 through-lens views, six to a page
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);
 
-  const total = pages.length, logo = await logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo, false);
+  const total = pages.length, logo = logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo);
   const head = (i: number) => `<header>${logo}<h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
   const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Brightness maps include ${s.ambient} lx of ambient light; the lux per projector is its own light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
@@ -188,7 +188,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
 .sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
 .sheet > section { flex: 1; min-height: 0; }
 header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 2mm; margin-bottom: 3mm; }
-header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; } header .logo.plate { background: #1a1a1a; padding: .8mm 1.5mm; border-radius: 1mm; }
+header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; }
 .sheet:first-of-type header .logo { height: 14mm; } header h1 { flex: 1; } header:has(.logo) { align-items: center; } /* larger on page 1, which has room to spare */
 h1 { font-size: 15pt; margin: 0; } h2 { font-size: 11pt; margin: 0 0 2mm; }
 img { width: 100%; display: block; border-radius: 1.5mm; background: #1a1a1a; object-fit: cover; }

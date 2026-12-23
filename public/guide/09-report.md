@@ -8,7 +8,7 @@ Press **Add a logo…** under the layout and choose a PNG, SVG or JPG. It goes o
 
 - Untick **Show logo** to make a report without it. **Replace logo…** picks another.
 - The logo is saved in the project file. Test patterns with **Show logo** use the same one.
-- A see-through logo that would be hard to see on the page, such as black on the dark Presentation, gets a white or dark plate behind it by itself.
+- The logo is used as it is, see-through parts included. Technical pages are white and Presentation pages are dark, so pick a version that reads on the one you send.
 
 ## Technical report
 
