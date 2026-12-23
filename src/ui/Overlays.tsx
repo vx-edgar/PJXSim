@@ -10,7 +10,7 @@ import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, m
 import { KINDS, allOfKind, type Kind } from '../model/pick';
 import { toasts } from '../actions';
 import { componentName, resolveScene } from '../model/scene';
-import { soloed, soloName, soloScope } from '../model/project';
+import { soloed } from '../model/project';
 import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
@@ -57,17 +57,14 @@ function CameraReadout({ h }: { h: NonNullable<typeof hover.value> }) {
   </div>;
 }
 
-// Solo, beside the item's name: only its projectors shine until it is pressed again. Nothing for an item without projectors.
+// Solo, beside a projector's name: only this one shines until it is pressed again.
 export function SoloButton({ id, after }: { id: string; after: () => void }) {
-  const p = app.store.project.value;
-  if (!soloed(p, id).length) return null;
-  const on = !!solo.value && soloScope(p, solo.value) === soloScope(p, id);
+  const on = soloed(app.store.project.value, solo.value)?.id === id;
   return <button class={`btn small solo-btn${on ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={on} aria-label="Solo" onClick={() => { solo.value = on ? null : id; after(); }}>SOLO</button>;
 }
 export function SoloBanner() {
-  const p = app.store.project.value, n = soloed(p, solo.value).length;
-  if (!n) return null;
-  return <div class="comp-banner solo-banner" role="status"><span>Solo: only <b>{soloName(p, solo.value!)}</b> is shining{n > 1 ? ` (${n} projectors)` : ''}</span><button class="btn small" onClick={() => { solo.value = null; }}>Turn off solo</button></div>;
+  const x = soloed(app.store.project.value, solo.value);
+  return x ? <div class="comp-banner solo-banner" role="status"><span>Solo: only <b>{x.name}</b> is shining</span><button class="btn small" onClick={() => { solo.value = null; }}>Turn off solo</button></div> : null;
 }
 
 export function ContextMenu() {
@@ -85,6 +82,7 @@ export function ContextMenu() {
   const viewer = sel.length === 1 ? viewers(store.project.value).find((s) => s.id === sel[0]) : undefined;
   const cam = sel.length === 1 ? store.project.value.cameras.find((x) => x.id === sel[0]) : undefined;
   const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
+  const alone = soloed(store.project.value, m.projectorId); // the projector that was clicked
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
     <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
@@ -93,7 +91,7 @@ export function ContextMenu() {
   return (
     <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${m.y}px` }} ref={(el) => { if (el) el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
-        {sel.length === 1 && soloed(store.project.value, sel[0]).length > 0 && <><div class="menu-head"><b>{prj?.name ?? soloName(store.project.value, sel[0])}</b><SoloButton id={sel[0]} after={close} /></div><hr /></>}
+        {alone && <><div class="menu-head"><b>{alone.name}</b><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}

@@ -382,16 +382,9 @@ test('solo: only that projector shines; one that is gone or switched off is no s
   expect(names({ ...p, projectors: [a, { ...b, visible: false }] }, b.id)).toEqual(['A']);
 });
 
-test('solo in an effector lights all its projectors, copies and nested effectors included', () => {
-  const p = emptyProject(), a = createProjector({ name: 'A' }), b = createProjector({ name: 'B' }), c = createProjector({ name: 'C', parentId: 'eff' });
-  p.projectors.push(a, b, c); p.effectors.push(eff({ sourceIds: [a.id] }));
-  const lit = (q: typeof p, id: string) => litProjectors(q, id).map((x) => x.name.split(' ')[0]).sort().join('');
-  for (const id of [a.id, c.id, 'eff', `eff~1~${a.id}`]) expect(lit(p, id)).toBe('AAACCC');
-  expect(lit(p, b.id)).toBe('B');
-  const outer = { ...p, effectors: [...p.effectors, eff({ id: 'out', count: 2, step: [0, 5, 0], sourceIds: ['eff'] })] };
-  expect(lit(outer, a.id)).toBe(resolveScene(outer).projectors.filter((x) => x.name[0] !== 'B').map((x) => x.name[0]).sort().join('')); // every one but B
-  expect(lit(outer, 'eff')).toBe(lit(outer, a.id));
-  const grouped = { ...p, effectors: [], nodes: [node({ id: 'g', type: 'group' })], projectors: [{ ...a, parentId: 'g' }, b] };
-  expect(lit(grouped, 'g')).toBe('A');
-  expect(lit(grouped, a.id)).toBe('A');
+test('solo isolates one effector copy or the original, not the whole effector', () => {
+  const p = emptyProject(), a = createProjector({ name: 'A' }), b = createProjector({ name: 'B' });
+  p.projectors.push(a, b); p.effectors.push(eff({ sourceIds: [a.id] }));
+  for (const id of [a.id, `eff~1~${a.id}`, `eff~2~${a.id}`]) expect(litProjectors(p, id).map((x) => x.id)).toEqual([id]);
+  expect(litProjectors(p, 'eff')).toHaveLength(4);
 });
