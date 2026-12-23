@@ -63,7 +63,7 @@ The preview shows the case, the lens, the beam start (orange dot) and the beam d
 - The **shift pad** above them draws the shift this lens allows on this projector, from its data sheet, with a dot for the current shift. Drag the dot or use the arrow keys (Shift for 5 % steps). Right-click the pad, a shift slider or a shift field to centre the shift again (0 %). Some lenses only shift one way (the ET-D3QW200 on a PT-RQ50K: vertical −8 % to +50 %, horizontal 0 to +17 %), and some lose part of their vertical shift when shifted sideways: the pad then has cut corners. At the edge the dot and the image outline turn orange. Under the pad you see the shift in metres on the surface.
 - The sliders stop at the lens limits. Type exact values in the fields below them.
 
-## Aim
+## Aim / Rotation
 
 **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens axis) turn the projector, in degrees. Hold **Alt (⌥)** and click a surface to aim the selected projector at that spot. You can also right-click a spot and pick **Aim point…** in the action ring.
 
