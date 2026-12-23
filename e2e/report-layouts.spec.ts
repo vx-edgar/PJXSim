@@ -46,12 +46,12 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
   const tech = await open();
   await expect(tech.locator('header .logo')).toHaveCount(await tech.locator('.sheet').count());
   const bg = (t: typeof tech) => t.locator('.logo').first().evaluate((e) => getComputedStyle(e).backgroundColor);
-  expect(await bg(tech)).toBe('rgba(0, 0, 0, 0)'); // a see-through logo is used as it is
+  expect(await bg(tech)).toBe('rgba(0, 0, 0, 0)'); // as it is on white pages
   await toolBtn(page, 'Report').click();
   await page.getByRole('radio', { name: /Presentation/ }).click();
   const pres = await open();
   await expect(pres.locator('.cover .logo')).toBeVisible();
-  expect(await bg(pres)).toBe('rgba(0, 0, 0, 0)');
+  expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
   await expect(pres.locator('.pg:not(.bare) > .logo')).toHaveCount(await pres.locator('.pg:not(.bare)').count());
   await toolBtn(page, 'Report').click();
   await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();

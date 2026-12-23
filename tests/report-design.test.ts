@@ -1,3 +1,4 @@
+import { isBlackLogo } from '../src/report/plate';
 import { test, expect } from 'vitest';
 import { resolveDesign, stacks, planFrame, scaleSteps, scaleAt, range, textOf, PRES_PAGES } from '../src/report/design';
 
@@ -53,4 +54,13 @@ test('the logo shows unless switched off, in the project or in the saved default
   expect(resolveDesign({ layout: 'technical' }).logo).toBe(true);
   expect(resolveDesign({ logo: false }).logo).toBe(false);
   expect(resolveDesign(undefined, { logo: false }).logo).toBe(false);
+});
+
+test('only a see-through black logo counts as black', () => {
+  const clear = [0, 0, 0, 0], black = [10, 10, 10, 255], white = [255, 255, 255, 255], red = [229, 52, 43, 255];
+  expect(isBlackLogo([...clear, ...black])).toBe(true);
+  expect(isBlackLogo([...clear, ...red, ...black])).toBe(true); // black lettering beside a coloured mark
+  expect(isBlackLogo([...clear, ...white])).toBe(false);
+  expect(isBlackLogo([...clear, ...red])).toBe(false);
+  expect(isBlackLogo([...black, ...black])).toBe(false); // a solid picture is its own background
 });
