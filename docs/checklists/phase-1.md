@@ -280,9 +280,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Move and turn the anchor: everything inside follows and the Position numbers stay the same.
 - [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.
 
-## Client file (23 December)
+## Share preview (23 December)
 
-- [ ] Put an image on one surface and a video on another, press **Client file** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
+- [ ] Put an image on one surface and a video on another, press **Share preview** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
 - [ ] Turn off the internet and open it again: it still works.
 - [ ] Drag, right-drag and scroll: the view moves. Click things and press Delete: nothing changes.
 - [ ] Press **Lux** and point at a surface: the lux shows by the cursor. Press **Pixel density**: the pixel pitch shows.

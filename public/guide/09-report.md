@@ -46,11 +46,11 @@ Press **Add a logo…** under the layout and choose a PNG, SVG or JPG. It goes o
 
 In the claude.ai preview installed as an app, the report opens in your default browser too. Claude first asks you to allow the app access to this computer, and asks again after an update of the preview. If you don't allow it, or when you use the preview inside Claude, **Open report** saves the report as an `.html` file instead: double-click it to open it in your browser, then press *Print or save as PDF*.
 
-## Send a client file
+## Send a share preview
 
-**Client file** in the tool bar saves `<project>.pjxV.html`: the stage in one file, for someone who does not have PJX Sim. Send it like any other file. The client double-clicks it and it opens in their browser: no installation, no sign-in, no internet.
+**Share preview** in the tool bar saves `<project>.pjxV.html`: the stage in one file, for someone who does not have PJX Sim. Send it like any other file. The client double-clicks it and it opens in their browser: no installation, no sign-in, no internet.
 
-![The client file open in a browser](img/09-client-file.jpg)
+![The share preview open in a browser](img/09-client-file.jpg)
 
 They see what you see on the stage, with images and videos playing, and can only look: drag to look around, right-drag to slide, scroll to zoom. Nothing can be moved or changed. Their buttons:
 
@@ -62,7 +62,7 @@ They see what you see on the stage, with images and videos playing, and can only
 - **Report**: the Technical report, with your logo.
 - **Play / Pause**: only when the stage has a video.
 
-![Contrast and the ambient light slider in the client file](img/09-client-ambient.jpg)
+![Contrast and the ambient light slider in the share preview](img/09-client-ambient.jpg)
 
 Before you send it:
 

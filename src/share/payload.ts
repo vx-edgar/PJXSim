@@ -1,4 +1,4 @@
-// What travels inside a client file, squeezed into text a page can hold.
+// What travels inside a share preview, squeezed into text a page can hold.
 import type { LitSample } from '../analysis/lit-samples';
 import type { Packed } from '../library/meshes';
 import type { LengthUnit } from '../core/length';
@@ -42,7 +42,7 @@ const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJX Sim</title>';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export interface ClientVideo { name: string; type: string; b64: string[] } // b64: one text per slice, so a big video never hits the browser's limit on one text
 
-// The client file: the viewer page with the show's data in it. Data stays inert text until the viewer reads it.
+// The share preview: the viewer page with the show's data in it. Data stays inert text until the viewer reads it.
 export function clientHtml(page: string, x: { title: string; poster: string; data: string; videos: ClientVideo[] }): Blob {
   if (page.split(MARK).length !== 2 || !page.includes(TITLE)) throw new Error('The client page is missing from this build');
   const [head, tail] = page.replace(TITLE, () => `<title>${esc(x.title)}</title>`).split(MARK), end = '</script>\n';

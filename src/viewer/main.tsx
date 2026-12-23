@@ -1,4 +1,4 @@
-// The client's page: the live stage from a client file, for looking only. No editing code is imported here
+// The client's page: the live stage from a share preview, for looking only. No editing code is imported here
 // (actions.ts, interact.ts): the buttons change what is shown, nothing is saved.
 import './no-storage';
 import { render } from 'preact';

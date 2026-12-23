@@ -2,8 +2,8 @@
 
 ## 23 December 2026
 
-- **Client file:** press **Client file** in the tool bar to save the stage as one small file. Your client double-clicks it and looks around in their own browser, with your images and videos playing and nothing to install. They can look, not edit. See Report and CSV › Send a client file.
-- **Default view:** press the star beside a saved view. The client file opens on it, and its **Reset view** button returns to it. See Moving around the view.
+- **Share preview:** press **Share preview** in the tool bar to save the stage as one small file. Your client double-clicks it and looks around in their own browser, with your images and videos playing and nothing to install. They can look, not edit. See Report and CSV › Send a share preview.
+- **Default view:** press the star beside a saved view. The share preview opens on it, and its **Reset view** button returns to it. See Moving around the view.
 - **Fixed: videos looked too pale:** a video on a surface now shows its true colours.
 - **Contrast in the reports:** set an ambient light in the Brightness legend and both reports get a contrast page. The Technical tables, the Presentation summary and the CSV show the figure too. Each view has its own average lux and contrast in small text. See Report and CSV.
 - **Ambient light no longer adds to lux:** lux and nits are now the projector light only, in the view and the reports. A bright room lowers the **contrast** instead: read it when you hover a surface, or press **contrast** in the Brightness legend to see the map get weaker. Test patterns and surface content in Coverage wash out as well. See Analysis › Ambient light.
