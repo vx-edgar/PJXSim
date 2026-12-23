@@ -6,7 +6,7 @@ import { cameraLens } from '../model/camera';
 import type { CameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { resolveScene } from '../model/scene';
-import { stackGap, unitsOf } from '../model/stack';
+import { modelTotals, stackGap, unitsOf } from '../model/stack';
 import { structureReport } from '../model/structures';
 
 const cell = (v: string | number) => { const s = String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -31,9 +31,7 @@ export function equipmentCsv(project: Project, layerId: string, facts?: (p: Proj
       f(x?.distance, 3), f(x?.imageW, 3), f(x?.imageH, 3), f(x?.pixelMm, 2), f(x?.lux, 0), parent(p.parentId), p.pattern ?? '', p.color,
       ...(m ? [m.distance.toFixed(3), toDeg(m.tilt).toFixed(1), toDeg(m.turn).toFixed(1), Math.round(m.width * 1000), Math.round(m.height * 1000), Math.round(m.reflect * 100)] : ['', '', '', '', '', '']), unitsOf(p), p.stack?.side ?? '', p.stack ? stackGap(p).toFixed(3) : '']));
   }
-  const qty = new Map<string, { b: string; m: string; l: string; n: number }>();
-  for (const p of list) { const k = `${p.brand}|${p.model}|${p.lensName}`; const e = qty.get(k) ?? { b: p.brand, m: p.model, l: p.lensName, n: 0 }; e.n += unitsOf(p); qty.set(k, e); }
-  lines.push('', row(['brand', 'model', 'lens', 'quantity']), ...[...qty.values()].map((e) => row([e.b, e.m, e.l, e.n])));
+  lines.push('', row(['brand', 'model', 'lens', 'quantity']), ...modelTotals(list).map(({ x, n }) => row([x.brand, x.model, x.lensName, n])));
   return lines.join('\n') + '\n';
 }
 

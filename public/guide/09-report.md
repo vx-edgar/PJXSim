@@ -8,6 +8,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 
 ![The Technical report window](img/09-report.jpg)
 
+- **First page**: the main view, the key figures, and **Projectors used**: how many of each projector and lens, their lumens, and the overall total. The figures of each single projector are in the projector schedule.
 - **Views**: tick the saved views to lay out. With no saved views the report uses a standard set: 3D, plan and elevation. Save your own with **Saved views** above the 3D view (see *Moving around the view*).
 - **Photometric pages**: brightness and pixel size, each with a stepped colour scale. The brightness page also has the **histogram** (share of the lit surface at each value), as in the legend.
 - **Surface table**: size, area, and lit share per surface.

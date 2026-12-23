@@ -3,6 +3,7 @@
 ## 23 December 2026
 
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.
+- **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See Report and CSV.
 - **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle. **Keep proportions** in the inspector decides whether the whole surface follows. See Placing things › Scale a surface.
 - **Solo a projector:** right-click it and press **SOLO** by its name. Only that projector shines until you press it again. It works on every projector, also on a single copy inside an effector. See Placing things › The action ring.
 - **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
