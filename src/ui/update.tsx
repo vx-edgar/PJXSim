@@ -1,4 +1,4 @@
-// The desktop app's updater: signed builds from the public PJXSim-releases repo. It looks for a new build by itself and
+// The desktop app's updater: signed builds from the PJXSim repo's public releases. It looks for a new build by itself and
 // shows a button (title bar, Home, Settings) that downloads it, saves the project, installs and restarts where the person was.
 import { signal } from '@preact/signals';
 import type { Update } from '@tauri-apps/plugin-updater';

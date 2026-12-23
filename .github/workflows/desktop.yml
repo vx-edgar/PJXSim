@@ -1,7 +1,6 @@
 name: desktop
-# Builds the desktop app (Tauri) for Mac and Windows and puts the installers on the pre-release "desktop-latest".
-# With the RELEASES_TOKEN secret the release lives in the public repo PJXSim-releases, where the app's
-# Settings → Update reads latest.json; without it, in this repo (installers only, no in-app update).
+# Builds the desktop app (Tauri) for Mac and Windows and puts the installers on this repo's release "desktop-latest",
+# where the app's update button reads latest.json (the address is in src-tauri/tauri.conf.json; the repo must stay public).
 # Release files don't count against the Actions storage quota.
 # The version is the one in package.json: raise it before each build (1.0.1 for fixes, 1.1.0 for new features).
 # Builds only when Edgar asks: run it by hand (Actions → desktop → Run workflow) or push a commit whose message has [build].
@@ -14,8 +13,8 @@ on:
 permissions:
   contents: write
 env:
-  GH_TOKEN: ${{ secrets.RELEASES_TOKEN || github.token }}
-  GH_REPO: ${{ secrets.RELEASES_TOKEN && 'vx-edgar/PJXSim-releases' || github.repository }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
   PRERELEASE: ${{ inputs.prerelease || false }}
 jobs:
   release: # one job makes the release so the two builds don't race to create it
