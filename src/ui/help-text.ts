@@ -408,7 +408,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Structure › Deck width': { name: 'Deck width', tip: 'Layher deck: 0.32 or 0.61 m', desc: 'Width of each deck board. As many as fit across the tower depth are laid on every platform.' },
   'Place projectors for me': { tip: 'Lay out projectors to cover it', desc: 'Places and blends the projectors for the size you typed. Untick to start with the surface only.' },
   Projector: { tip: 'Projector model to place' }, Lens: { tip: 'Lens to fit' }, Arrangement: { tip: 'How the projectors are laid out' },
-  'Photometric pages: brightness and pixel size with stepped scales': { name: 'Photometric pages', tip: 'Brightness and pixel size pages' },
+  'Photometric pages: brightness, contrast and pixel size with stepped scales': { name: 'Photometric pages', tip: 'Brightness, contrast and pixel size pages', desc: 'One page each. The contrast page needs an ambient light above 0 lx, set in the Brightness legend.' },
   'Surface table': { tip: 'Size, area and stats per surface' },
   'Projector schedule with every parameter': { name: 'Projector schedule', tip: 'Every projector and lens setting' },
   'Projectors and lenses list': { tip: 'Bill of projectors and lenses' }, 'Through each lens': { tip: 'A view through every lens' },

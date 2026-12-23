@@ -115,7 +115,7 @@ async function boot() {
 
   const ambient = () => store.project.value.settings.ambient ?? 0;
   const ratio = (c: number) => (c < 10 ? c.toFixed(1) : `${Math.round(c)}`);
-  const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${ratio(c)}:1, ${contrastWord(c)}` : 'estimate'; };
+  const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${ratio(c)}:1, ${contrastWord(c)}` : 'estimate · dark room'; };
   function AmbientSlider() {
     const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
     const place = near.lux === a ? name : `near ${name}`;
@@ -129,7 +129,7 @@ async function boot() {
     const t = tip.value, lux = showing('brightness'), c = t?.value && showing('brightness', 'contrast') ? contrastRatio(t.value.lux, ambient()) : null;
     if (!t) return null;
     return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 300)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
-      {!t.value ? <b>No projection here</b> : c !== null ? <><b>{c < Infinity ? `${ratio(c)}:1` : 'Full contrast'}</b><span>{c < Infinity ? `${contrastWord(c)} · estimate, ${Math.round(t.value.lux)} lux in ${ambient()} lux ambient` : 'no ambient light'}</span></> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
+      {!t.value ? <b>No projection here</b> : c !== null ? <><b>{c < Infinity ? `${ratio(c)}:1` : 'Full contrast'}</b><span>{c < Infinity ? `${contrastWord(c)} · estimate, ${Math.round(t.value.lux)} lux in ${ambient()} lux ambient` : 'dark room, no ambient light'}</span></> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
   }
   function Equipment() {
     return <aside class="v-eq" aria-label="Equipment"><h2>Equipment</h2>

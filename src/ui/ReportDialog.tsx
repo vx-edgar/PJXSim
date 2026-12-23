@@ -53,7 +53,7 @@ export function ReportDialog() {
               onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
           )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
           <h4>Pages {allNone((v) => setO({ ...o, ...Object.fromEntries(PAGE_TICKS.map((k) => [k, v])) }))}</h4>
-          {tick('photometric', 'Photometric pages: brightness and pixel size with stepped scales')}
+          {tick('photometric', 'Photometric pages: brightness, contrast and pixel size with stepped scales')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
           {tick('lenses', 'Projectors and lenses list')}

@@ -1,6 +1,6 @@
 // Presentation layout: picked and filled in the Report dialog, kept with the project, opens as dark 16:9 pages with saved views.
 import { test, expect } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, toolBtn, viewportCentre } from './helpers';
 
 test('presentation report', async ({ page, context }) => {
   await freshPreset(page);
@@ -93,4 +93,33 @@ test('claude.ai preview installed as an app: the report opens in the default bro
   await page.evaluate(() => { (window as any).__deny = true; (window as any).__calls = []; });
   await open();
   await expect.poll(calls, { timeout: 30_000 }).toEqual([['save', expect.stringMatching(/-report\.html$/)]]);
+});
+
+test('contrast: a page in both reports and a cursor line, only with an ambient light set', async ({ page, context }) => {
+  await freshPreset(page);
+  const open = async (layout: RegExp) => {
+    await toolBtn(page, 'Report').click();
+    await page.getByRole('radio', { name: layout }).click();
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await tab.waitForLoadState();
+    if (await page.getByRole('button', { name: 'Open report' }).count()) await page.keyboard.press('Escape');
+    return tab;
+  };
+  const c = await viewportCentre(page);
+  await page.mouse.move(c.x, c.y);
+  await expect(page.locator('.readout')).toContainText('dark room');
+  let tab = await open(/Technical/);
+  await expect(tab.getByRole('heading', { name: /^Contrast/ })).toHaveCount(0);
+  await tab.close();
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 500; d.settings.brightnessUnit = 'contrast'; }));
+  tab = await open(/Technical/);
+  await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1);
+  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/]); // lux keeps its own page
+  await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  await tab.close();
+  tab = await open(/Presentation/);
+  await expect(tab.locator('.pg', { hasText: 'On-target contrast' })).toHaveCount(1);
+  await tab.close();
+  await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y);
+  await expect(page.locator('.readout')).toContainText(/Contrast in 500 lx ambient\s*[\d.]+:1/);
 });

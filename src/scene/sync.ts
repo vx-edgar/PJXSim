@@ -539,10 +539,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
+  let unitOverride: Project['settings']['brightnessUnit'] | undefined;
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
     const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value);
-    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
+    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, brightnessUnit: unitOverride ?? p0.settings.brightnessUnit, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
@@ -579,10 +580,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       return o?.userData.pickId;
     },
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
-    setModeOverride: (m: Project['settings']['mode'] | null) => {
+    setModeOverride: (m: Project['settings']['mode'] | null, unit?: Project['settings']['brightnessUnit']) => {
       const now = store.project.value.settings.mode;
       if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) shadowsDirty = true; // the maps hold the other set of lenses
-      modeOverride = m;
+      modeOverride = m; unitOverride = unit;
     },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },

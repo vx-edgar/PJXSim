@@ -184,9 +184,9 @@ test.describe('the file', () => {
     const dim = await read([0.36, 1, 0]); expect(Number(dim.text.match(/^(\d+) lux/)![1])).toBeLessThan(values[1] * 0.8);
     expect((await read([-2.5, 3.8, 0])).text).toBe('No projection here');
     // just off the wall: the thin shadow the picture shows is a shadow for the number too
-    const camera = (p: number[], t: number[]) => page.evaluate(([p, t]) => (window as any).__viewer.vp.applyView({ kind: 'persp', position: p, target: t, up: [0, 1, 0], zoom: 1 }), [p, t]);
+    const camera = (p: number[], t: number[]) => page.evaluate(([p, t]) => (window as any).__viewer.vp.applyView({ kind: 'persp', position: p, target: t, up: [0, 1, 0], zoom: 1 }), [p, t]).then(() => page.waitForTimeout(400)); // drawn once, so places on screen are true
     await camera([3.1, 2.4, 1.2], [2.9, 2.4, 0]);
-    const thin = await read([2.914, 2.4, 0]), lit = await read([3.05, 2.4, 0]);
+    const thin = await read([2.914, 2.4, 0]), lit = await read([2.96, 2.4, 0]);
     expect(near(await colour(thin.x, thin.y), await colour(lit.x, lit.y))).toBeGreaterThan(40); expect(lit.text).toMatch(/^\d+ lux/); expect(thin.text).toBe('No projection here');
     await camera([3, 2, 13], [3, 2, 0]);
     await btn(page, 'Pixel density').click();
@@ -199,7 +199,7 @@ test.describe('the file', () => {
     const place = (n: RegExp) => page.getByRole('group', { name: 'Ambient light' }).getByRole('button', { name: n }), at11 = async () => (await read([0.4, 3.2, 0])).text;
     const show5 = await at11(), n = Number(show5.match(/^([\d.]+):1/)![1]); expect(Math.abs(n - (values[1] + 5) / 5)).toBeLessThan(1); expect(show5).toContain('strong');
     await place(/^Retail/).click(); expect(Number((await at11()).match(/^([\d.]+):1/)![1])).toBeLessThan(n / 2);
-    await place(/^Blackout/).click(); expect(await at11()).toContain('Full contrast');
+    await place(/^Blackout/).click(); expect(await at11()).toContain('dark room');
     await btn(page, 'Lux').click(); expect(await at11()).toMatch(/^\d+ lux/); await btn(page, 'Lux').click();
     await page.evaluate(() => (window as any).__viewer.store.commit('m', (d: any) => { d.settings.mode = 'acuity'; })); // a look with nothing to judge from asks a client for nothing
     await expect(page.locator('.legend')).toBeVisible(); await expect(page.locator('.legend')).not.toContainText('Add a'); await page.evaluate(() => (window as any).__viewer.store.commit('m', (d: any) => { d.settings.mode = 'coverage'; }));

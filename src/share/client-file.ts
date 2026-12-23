@@ -57,7 +57,7 @@ export async function saveClientFile(): Promise<void> {
     const view = openingView(project, { ...vp.orbitView(), mode: p.settings.mode });
     const { settings, lux } = await fixedRanges(p);
     project.settings = { ...settings, blend: view.look?.blend ?? p.settings.blend, mode: view.mode };
-    const poster = vp.snapshot(view, 1400, 900), only = solo.value;
+    const poster = vp.snapshot(view, 1400, 900, 'lux'), only = solo.value;
     let report: string;
     solo.value = null; // like Open report: the figures are for the whole show
     try { report = await reportHtml(); } finally { solo.value = only; }

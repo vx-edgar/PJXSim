@@ -5,7 +5,7 @@ import type { Project, ReportDesign, Vec3 } from '../model/types';
 export const PRES_PAGES = [
   ['cover', 'Cover'], ['overview', 'Project overview'], ['system', 'Projection system overview'], ['equipment', 'Projector and lens'],
   ['positioning', 'Projector positioning (plan)'], ['mounting', 'Mounting and projection angles'], ['coverage', 'Projection coverage'],
-  ['illuminance', 'Projected illuminance'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'],
+  ['illuminance', 'Projected illuminance'], ['contrast', 'Contrast in ambient light'], ['uniformity', 'Brightness and uniformity'], ['pixels', 'Pixel density'],
   ['views', 'Views (standard and saved)'], ['audience', 'Audience perspective'], ['summary', 'Technical summary'],
   ['conclusion', 'Conclusion'], ['thanks', 'Thank you'],
 ] as const;
