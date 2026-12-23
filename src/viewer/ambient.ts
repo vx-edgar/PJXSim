@@ -1,4 +1,4 @@
-// The client file's ambient light slider: evenly spaced stops, one per labelled light level of the app.
+// The share preview's ambient light slider: evenly spaced stops, one per labelled light level of the app.
 import { AMBIENT_PRESETS } from '../model/photometry';
 
 export const STOPS = [...new Set(AMBIENT_PRESETS.map((x) => x.lux))].sort((a, b) => a - b)

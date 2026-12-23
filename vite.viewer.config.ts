@@ -1,4 +1,4 @@
-// Builds the client file's page (viewer.html) into dist/client-page.json: one HTML text with its code and style inside.
+// Builds the share preview's page (viewer.html) into dist/client-page.json: one HTML text with its code and style inside.
 // JSON, not .html, so no server rewrites it on the way. src/share/client-file.ts adds the show's data.
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';

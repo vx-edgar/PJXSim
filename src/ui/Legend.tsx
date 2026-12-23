@@ -10,7 +10,7 @@ import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
 
-// readOnly: the scale without its controls, for a client file; its range and its samples (`lit`) come with the file.
+// readOnly: the scale without its controls, for a share preview; its range and its samples (`lit`) come with the file.
 export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: LitSample[] }) {
   const { store } = app;
   const s = store.project.value.settings;

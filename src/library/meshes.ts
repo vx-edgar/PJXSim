@@ -11,7 +11,7 @@ const bytes = (b64: string) => { const s = atob(b64), a = new Uint8Array(s.lengt
 
 export function addMeshes(list: Record<string, Packed>) { for (const [k, v] of Object.entries(list)) packed.set(k, v); }
 
-// The stored form of these meshes, to put in a client file. Unknown keys are skipped.
+// The stored form of these meshes, to put in a share preview. Unknown keys are skipped.
 export const packedMeshes = (keys: Iterable<string>) => Object.fromEntries([...keys].flatMap((k) => { const m = packed.get(k); return m ? [[k, m]] : []; })) as Record<string, Packed>;
 
 export async function loadMeshes(files = ['panasonic']) {

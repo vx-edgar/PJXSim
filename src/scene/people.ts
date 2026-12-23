@@ -7,7 +7,7 @@ interface Figure { g: THREE.BufferGeometry; m: THREE.Material }
 interface Person { mesh: THREE.Mesh; who: PersonId; id: string }
 const LOWER: Record<Detail, Detail[]> = { near: ['near', 'mid', 'far'], mid: ['mid', 'far'], far: ['far'] };
 
-// A client file carries its figures as data: addresses, by the path they have in the app. The near ones are left out (0.8 MB each): mid stays.
+// A share preview carries its figures as data: addresses, by the path they have in the app. The near ones are left out (0.8 MB each): mid stays.
 let own: Record<string, string> | null = null;
 export const useFiles = (files: Record<string, string>) => { own = files; };
 export const personFiles = (who: PersonId) => (['mid', 'far'] as const).flatMap((d) => [`library/people/${d}/${who}.glb`, `library/people/${d}/${who}.jpg`]);

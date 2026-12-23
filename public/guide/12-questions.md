@@ -26,11 +26,11 @@ Videos are linked, not stored in the project file. Pick the video again with **R
 
 ## My client sees only a still picture
 
-An iPhone or iPad does not run a file opened from Mail or Files, so the client file shows its picture and a line of help there. The same happens in the preview of a mail program. Save the file on a computer and double-click it.
+An iPhone or iPad does not run a file opened from Mail or Files, so the share preview shows its picture and a line of help there. The same happens in the preview of a mail program. Save the file on a computer and double-click it.
 
-## A video is black in the client file
+## A video is black in the share preview
 
-The client's browser can't play that kind of video. **H.264 MP4** plays everywhere; ProRes, HAP and some H.265 files don't. Convert the video, pick it again on the surface, and save a new client file.
+The client's browser can't play that kind of video. **H.264 MP4** plays everywhere; ProRes, HAP and some H.265 files don't. Convert the video, pick it again on the surface, and save a new share preview.
 
 ## The view is slow
 
