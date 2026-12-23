@@ -27,7 +27,7 @@ async function packVideo({ name, ref }: { name: string; ref: VideoRef }): Promis
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 
 // The client's scale is in lux and mm, fitted to what is lit now, so it opens right without measuring anything there.
-async function fixedRanges(p: Project): Promise<Project['settings']> {
+async function fixedRanges(p: Project): Promise<{ settings: Project['settings']; lux: number }> {
   const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: 'lux' as const, autoRange: false, ranges: { pixels: [0, 6] as [number, number], brightness: [0, 1500] as [number, number] } };
   const keep = { pixels: s.pixelUnit === 'mm', brightness: s.brightnessUnit === 'lux' }; // a range typed in another unit can't be carried over
   const lit = (await computeStats(resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => x.id)))?.stats.lit ?? [];
@@ -36,7 +36,8 @@ async function fixedRanges(p: Project): Promise<Project['settings']> {
     if (s.autoRange === false && keep[key]) continue;
     out.ranges[key] = fitRange(lit.map((x) => ({ v: valueOf(out, key, x), area: x.area }))) ?? out.ranges[key];
   }
-  return out;
+  const area = lit.reduce((a, x) => a + x.area, 0);
+  return { settings: out, lux: area ? lit.reduce((a, x) => a + x.lux * x.area, 0) / area : 0 };
 }
 
 let busy = false;
@@ -54,7 +55,8 @@ export async function saveClientFile(): Promise<void> {
 
     const project = clientProject(p), look = vp.orbitView().look!;
     const view = openingView(project, { ...vp.orbitView(), mode: p.settings.mode });
-    project.settings = { ...await fixedRanges(p), blend: view.look?.blend ?? p.settings.blend, mode: view.mode };
+    const { settings, lux } = await fixedRanges(p);
+    project.settings = { ...settings, blend: view.look?.blend ?? p.settings.blend, mode: view.mode };
     const poster = vp.snapshot(view, 1400, 900), only = solo.value;
     let report: string;
     solo.value = null; // like Open report: the figures are for the whole show
@@ -65,7 +67,7 @@ export async function saveClientFile(): Promise<void> {
     await Promise.all([...new Set(project.surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
       files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
     }));
-    const data = await pack({ project, view, look, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    const data = await pack({ project, view, look, lux, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       meshes: packedMeshes(new Set(bodies)), files });
     const html = clientHtml(page, { title: p.name, poster, data, videos }), mb = html.size / 1e6;
     await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');

@@ -26,7 +26,9 @@ import { AppLogo, IconPlay, IconPause } from '../ui/icons';
 import type { AnalysisMode, SavedView, Vec3, VideoRef } from '../model/types';
 import { bytes, unpack } from '../share/payload';
 import type { OpeningView } from '../share/client-project';
+import { contrastRatio, contrastWord } from '../model/photometry';
 import { hoverValue } from './hover';
+import { STOPS, luxAtStop, nearestStop, stopOfLux } from './ambient';
 
 type Tip = { x: number; y: number; value: { lux: number; pitch: number } | null };
 
@@ -110,11 +112,22 @@ async function boot() {
   const logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   const B = ({ on, go, children }: { on: boolean; go: () => void; children: ComponentChildren }) => <button class={on ? 'v-b on' : 'v-b'} aria-pressed={on} onClick={go}>{children}</button>;
 
+  const ambient = () => store.project.value.settings.ambient ?? 0;
+  const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${c < 10 ? c.toFixed(1) : Math.round(c)}:1, ${contrastWord(c)}` : 'estimate'; };
+  function AmbientSlider() {
+    const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
+    const place = near.lux === a ? name : `near ${name}`;
+    return <div class="v-ambient" style={{ '--n': STOPS.length }} role="group" aria-label="Ambient light">
+      <div><b>Ambient light</b><span>{a} lux · {place}</span>{d.lux > 0 && a > 0 && <span>{contrast(d.lux)}</span>}</div>
+      <input type="range" min={0} max={STOPS.length - 1} step={0.05} value={stopOfLux(a)} aria-label="Ambient light" aria-valuetext={`${a} lux, ${place}`} onInput={(e) => to(luxAtStop(+e.currentTarget.value))} />
+      <div class="v-stops">{STOPS.map((s) => <button key={s.lux} aria-pressed={near.lux === a && s.lux === a} title={`${s.lux} lux`} onClick={() => to(s.lux)}>{s.names.join(' / ')}</button>)}</div>
+    </div>;
+  }
   function Tooltip() {
     const t = tip.value, lux = store.project.value.settings.mode === 'brightness';
     if (!t) return null;
-    return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 190)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
-      {!t.value ? <b>No projection here</b> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>estimate</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
+    return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 270)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
+      {!t.value ? <b>No projection here</b> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
   }
   function Equipment() {
     return <aside class="v-eq" aria-label="Equipment"><h2>Equipment</h2>
@@ -141,6 +154,7 @@ async function boot() {
       <Tooltip />
       <footer>
         {list.value && <div class="v-list" role="group" aria-label="Saved views">{p.views.map((v: SavedView) => <button key={v.id} class={now.value === v.id ? 'v-b now' : 'v-b'} onClick={() => go(v, v.id)}>{v.name}{v.id === p.defaultViewId && <span title="Opening view"> ★</span>}</button>)}</div>}
+        <AmbientSlider />
         <div class="v-bar" role="group" aria-label="Show">
           {p.views.length > 0 && <><button class={list.value ? 'v-b on' : 'v-b'} aria-expanded={list.value} onClick={() => { list.value = !list.value; }}>Views</button><i /></>}
           <B on={s.mode === 'brightness'} go={() => show('brightness')}>Lux</B>

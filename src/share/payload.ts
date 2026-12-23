@@ -6,6 +6,7 @@ import type { OpeningView } from './client-project';
 
 export interface ClientData {
   project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
+  lux: number; // average on the lit surfaces, an estimate: the contrast beside the ambient slider
   report: string; solo: string | null; units: LengthUnit; measureColor: string; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }

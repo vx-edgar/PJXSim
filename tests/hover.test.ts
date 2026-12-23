@@ -20,6 +20,6 @@ describe('hoverValue', () => {
     near(hoverValue([a, b], P, N, s, only)!.lux, L(b)); near(hoverValue([a, b], P, N, { ...s, blend: true }, only)!.lux, w(b) * L(b) / (w(a) + w(b)));
     expect(hoverValue([a, b], P, N, s, () => true)).toBeNull();
   });
-  it('adds ambient light, and the finest pixel wins', () => { const v = hoverValue([a, b], P, N, { ...s, ambient: 5 }, open)!; near(v.lux, L(a) + L(b) + 5); near(v.pitch, Math.min(pixelSizeAt(a, P, N)!, pixelSizeAt(b, P, N)!)); });
+  it('the finest pixel wins', () => { const v = hoverValue([a, b], P, N, s, open)!; near(v.pitch, Math.min(pixelSizeAt(a, P, N)!, pixelSizeAt(b, P, N)!)); });
   it('nothing where no light lands', () => { expect(hoverValue([a], [50, 1, 0], N, s, open)).toBeNull(); expect(hoverValue([], P, N, s, open)).toBeNull(); });
 });

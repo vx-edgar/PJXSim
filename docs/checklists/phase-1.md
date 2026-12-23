@@ -286,6 +286,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Turn off the internet and open it again: it still works.
 - [ ] Drag, right-drag and scroll: the view moves. Click things and press Delete: nothing changes.
 - [ ] Press **Lux** and point at a surface: the lux shows by the cursor. Press **Pixel density**: the pixel pitch shows.
+- [ ] Drag **Ambient light** from Blackout to Retail / mall: the picture washes out and the contrast drops; the lux under the pointer stays the same. Click a place name: the slider jumps there.
 - [ ] Press **Edge blending**, **Beams** and **Wireframe**: each goes on and off.
 - [ ] Press **Views**: your saved views are there, and each opens as you saved it.
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
