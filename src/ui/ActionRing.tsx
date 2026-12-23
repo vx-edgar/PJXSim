@@ -1,5 +1,6 @@
 // The action ring: round buttons around the cursor (right-click in the view, or a click on a projector's "+").
 // The hovered action's name shows in the middle; "More" opens the full right-click menu.
+import { viewers } from '../model/people';
 import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
@@ -34,9 +35,9 @@ export function ActionRing() {
       slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconCrosshair, on: !!prj.aimLock, run: () => setAimLock(prj, !prj.aimLock) });
       slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
     }
-    const seat = p.seats.find((x) => x.id === r.targetId);
-    if (seat) slots.push({ name: 'View from seat', icon: IconEye, run: () => vp.setView({ seat: seat.id }) });
     if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
+    const viewer = viewers(p).find((x) => x.id === r.targetId);
+    if (viewer) slots.push({ name: `View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, icon: IconEye, run: () => vp.setView({ seat: viewer.id }) });
     slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
     if (!r.aim) {
       slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });

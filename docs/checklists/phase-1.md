@@ -211,3 +211,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] View bar > Cameras: each camera's colour shows what it sees, stripes where two do, red stripes behind an obstacle.
 - [ ] Inspector > Projector images it sees: the share seen goes down when you put a column in the way.
 - [ ] Report and Cameras CSV list the cameras and what they see.
+
+## People (23 December)
+
+- [ ] Library > People > Man, standing: he appears at 0, 0, 0 in a dark suit. Move him into a beam: his shadow falls on the screen behind.
+- [ ] Inspector > Figure, Pose, Height: change him to a woman or a child, seated, taller or shorter.
+- [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
+- [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
+- [ ] Tool bar > selection dropdown > People: clicks pick only people.

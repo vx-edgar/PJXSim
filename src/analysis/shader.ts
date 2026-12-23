@@ -56,6 +56,8 @@ uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
 uniform int uHasContent;
+uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
+uniform int uHasSkin;
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 in vec3 vWorld;
@@ -76,6 +78,7 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
   vec3 base = vec3(0.34) * shade;
+  if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
 
   // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
   // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
@@ -168,6 +171,7 @@ void main() {
   }
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   if (count > 0) col = mix(base, col, cover);
+  if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
   fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
 }`;
@@ -181,7 +185,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
-      uContent: { value: null }, uHasContent: { value: 0 }, uOpacity: { value: 1 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
     },
   });
 }
@@ -192,6 +196,10 @@ export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) 
     uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: 1 } } });
   return m;
 }
+
+// The same for a person with their own colours; solid in Wire too.
+export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uSkin: { value: skin }, uHasSkin: { value: 1 }, uOpacity: { value: 1 } } });
 
 const tmp = new THREE.Color();
 

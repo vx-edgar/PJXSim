@@ -29,6 +29,7 @@ import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
 import { pickFiles, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
+import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
 import { SCREENS, screenById, screenParams } from '../library/data/screens';
 import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -771,7 +772,7 @@ function SurfaceFields({ s }: { s: Surface }) {
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
   const box = () => { const o = vp.sync.objectFor(s.id); return o ? new THREE.Box3().setFromObject(o) : null; };
   return <>
-    <Group title={s.kind === 'model' ? 'Model' : 'Surface'}>
+    {s.kind === 'person' ? <PersonFields s={s} /> : <Group title={s.kind === 'model' ? 'Model' : 'Surface'}>
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       {s.model && <>
         <p class="muted small">{project.assets[s.model.assetId]?.fileName}{s.model.part ? ` · ${s.model.part}` : ''}</p>
@@ -790,8 +791,8 @@ function SurfaceFields({ s }: { s: Surface }) {
         <ModelSize s={s} box={box} />
       </>}
       {!isStructure(s.kind) && <LightCheck s={s} />}
-    </Group>
-    {isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
+    </Group>}
+    {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}
     <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
     <Group title="Rotation">
@@ -805,6 +806,21 @@ function SurfaceFields({ s }: { s: Surface }) {
     <PivotFields id={s.id} pivot={s.pivot} />
     <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
   </>;
+}
+
+// A person: which figure, how tall, and the view from their eyes.
+function PersonFields({ s }: { s: Surface }) {
+  const [who, pose] = s.person!.split('-'), k = s.scale?.[1] ?? 1, f = PEOPLE[s.person!];
+  const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  const pick = (id: string) => set('Change person', (x) => { x.person = id as PersonId; });
+  return <Group title="Person">
+    <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
+    {([['Figure', WHO, who, (v: string) => `${v}-${pose}`], ['Pose', POSES, pose, (v: string) => `${who}-${v}`]] as const).map(([label, list, now, id]) => <div key={label} class="f"><span>{label}</span>
+      <div class="seg" role="radiogroup" aria-label={label}>{list.map(([v, n]) => <button key={v} role="radio" data-help={`person.${label.toLowerCase()}`} aria-checked={now === v} class={now === v ? 'on' : ''} onClick={() => pick(id(v))}>{n}</button>)}</div></div>)}
+    <Num label="Height" unit="m" min={0.3} max={3} value={f.height * k} reset={f.height} onCommit={(v) => set('Height', (x) => { const r = Math.max(0.3, v) / f.height; x.scale = [r, r, r]; })} />
+    <p class="muted small">Eyes {fmtLen(f.eye[0] * k)} above the floor{f.seat ? `, seat ${fmtLen(f.seat * k)} high` : ''}. Casts shadows; not counted as a surface to project on.</p>
+    <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this person</button></div>
+  </Group>;
 }
 
 function SeatFields({ s }: { s: Seat }) {

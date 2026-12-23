@@ -17,7 +17,7 @@ import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
-import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, ANIMATED } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
@@ -26,6 +26,7 @@ import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
 import { cameraLens, cameraLenses } from '../model/camera';
+import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -87,6 +88,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);
+
+  const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
+  // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
+  scene.onBeforeRender = (r, _s, camera) => {
+    for (const b of selectionBoxes.children) b.visible = !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
+  };
 
   // Wire, like SketchUp's X-ray: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
   function xray(m: THREE.Material) {
@@ -199,7 +207,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function syncSurface(project: Project, s: Surface) {
-    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
       + `|${!!s.noLight}|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
@@ -232,6 +240,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
           followMeasures();
         }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
+        loading.add(job);
+      } else if (s.kind === 'person') {
+        const entry = e, job = people.add(root, s.person!, s.id, () => surfaces.get(s.id) === entry).then((on) => {
+          if (!on) return;
+          shadowsDirty = true; entry.root.updateMatrixWorld(true); updateSelection(); followMeasures(); onRedraw?.();
+        }).catch((err) => onModelError(`${s.name}: ${err.message}`)).finally(() => loading.delete(job));
+        root.userData.person = true;
         loading.add(job);
       } else if (isStructure(s.kind)) { // plain grey, not coloured by the analysis; still blocks light and can be clicked
         const m = new THREE.Mesh(buildSurfaceGeometry(s), structureMaterial());
@@ -269,7 +284,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function dispose(o: THREE.Object3D) {
-    o.traverse((c) => (c as THREE.Mesh).geometry?.dispose());
+    if (!o.userData.person) o.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // people share theirs
     o.removeFromParent();
   }
 
@@ -331,10 +346,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     (o.line.material as THREE.LineBasicMaterial).color.set(atLimit(x) ? 0xff9f43 : 0xffffff);
   }
+  // Where light lands. People don't stop it: someone walking through the beam must not move the + or the throw distance.
   const probe: Probe = (origin, dir) => {
     raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize());
     raycaster.far = Infinity;
-    const hit = raycaster.intersectObjects(surfaceRoots(), true)[0];
+    const hit = raycaster.intersectObjects(surfaceRoots().filter((r) => !r.userData.person), true)[0];
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
   // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
@@ -346,7 +362,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // projectors of the active layer: gizmos, image-centre marks, outlines of the selected ones
   function syncProjectors(p: Project, r = resolveScene(p)) {
-    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible)) + modelsIn;
+    const surfacesKey = JSON.stringify(r.surfaces.filter((x) => x.visible && x.kind !== 'person')) + modelsIn;
     const list = activeProjectors(p), sel = new Set(withContents(p, store.selection.value)); // a selected group selects its projectors too
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
@@ -487,11 +503,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
       const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
-      h.layers.set(HELPER_LAYER);
+      h.layers.set(HELPER_LAYER); h.userData.of = id;
       selectionBoxes.add(h);
       // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
       for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) e.root.traverse((m) => {
-        if (!(m instanceof THREE.Mesh)) return;
+        if (!(m instanceof THREE.Mesh) || m.userData.person) return; // a person shows by the box alone
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, selectTint);
         t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
@@ -536,7 +552,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
     probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt,
-    exportRoots: () => ({ surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
+    peopleDetails: people.details,
+    exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],

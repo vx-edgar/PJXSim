@@ -3,10 +3,10 @@ import { ancestors, findPosed, isLocked, isMeasurement, isCamera, isNode, isEffe
 import { isStructure } from './structures';
 import type { Project } from './types';
 
-export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'structure' | 'seat' | 'camera' | 'effector' | 'folder' | 'instance' | 'measure';
-export const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['structure', 'Structures'], ['seat', 'Seats'], ['camera', 'Cameras'],
+export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'structure' | 'person' | 'seat' | 'camera' | 'effector' | 'folder' | 'instance' | 'measure';
+export const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['structure', 'Structures'], ['person', 'People'], ['seat', 'Seats'], ['camera', 'Cameras'],
   ['effector', 'Effectors'], ['folder', 'Anchors and groups'], ['instance', 'Components'], ['measure', 'Measurements']];
-export const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : isStructure(x.kind) ? 'structure' : 'surface') : 'eyeHeight' in x ? 'seat' : isCamera(x) ? 'camera'
+export const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' || x.kind === 'person' ? x.kind : isStructure(x.kind) ? 'structure' : 'surface') : 'eyeHeight' in x ? 'seat' : isCamera(x) ? 'camera'
   : isMeasurement(x) ? 'measure' : 'componentId' in x || (isNode(x) && x.component) ? 'instance' : isEffector(x) ? 'effector' : 'folder');
 
 // The component an item is a part of, unless that one is open for editing: its parts can't be picked from outside.

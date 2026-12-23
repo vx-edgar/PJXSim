@@ -510,3 +510,5 @@ body.home-window { overflow: hidden; }
 .cam-frame span { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); white-space: nowrap; background: rgba(29, 29, 29, .92); padding: 3px 8px; border-radius: 4px; font-size: 12px; }
 .cam-sees .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
 .cam-kit .model-name b { white-space: nowrap; }
+.person-row { display: flex; gap: 6px; } .people-lib .person-row .model-add { flex: 1; min-width: 0; align-items: center; padding: 6px; }
+.people-lib img { width: 78px; height: 102px; }

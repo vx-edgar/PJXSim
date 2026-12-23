@@ -10,6 +10,7 @@ import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { createPacer } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
+import { eyesOf } from '../model/people';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
@@ -210,16 +211,19 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if ('lens' in v) {
       const r = resolveScene(p), prj = r.projectors.find((x) => x.id === v.lens), c = prj ? undefined : r.cameras.find((x) => x.id === v.lens);
       if (!prj && !c) return gone();
+      cam.userData.eyesOf = null;
       placeCamera(cam, prj ?? fitLens(cameraLens(c!), aspect)); // a calibration camera's picture keeps its shape
       cam.layers.disable(HELPER_LAYER);
     } else {
-      const seat = p.seats.find((s) => s.id === v.seat);
-      if (!seat) return gone();
+      const from = eyesOf(p, v.seat);
+      if (!from) return gone();
+      cam.userData.eyesOf = v.seat; // a person doesn't see their own figure (people.ts)
       const r = rectOf(i);
       cam.layers.enable(HELPER_LAYER);
       cam.fov = 60; cam.aspect = r.w / r.h;
-      cam.position.set(seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]);
+      cam.position.fromArray(from.eye);
       cam.up.set(0, 1, 0);
+      if (!q.seatDir && from.dir) q.seatDir = new THREE.Vector3(...from.dir);
       if (!q.seatDir) { const box = sceneBox(); q.seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(cam.position).normalize(); }
       cam.lookAt(cam.position.clone().add(q.seatDir));
       cam.updateProjectionMatrix();
@@ -230,7 +234,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
     // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
-    return seat ? [seat.position[0], seat.position[1] + seat.eyeHeight, seat.position[2]] : camera.position.toArray() as Vec3;
+    return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
   const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
@@ -374,7 +378,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
     if (s.kind === 'seat') {
-      if (!s.seatId || !store.project.value.seats.some((x) => x.id === s.seatId)) return setView('persp');
+      if (!s.seatId || !eyesOf(store.project.value, s.seatId)) return setView('persp');
       setView({ seat: s.seatId });
       P.seatDir = new THREE.Vector3().fromArray(s.target).sub(new THREE.Vector3().fromArray(s.position)).normalize();
       return;

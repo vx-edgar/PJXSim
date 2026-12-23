@@ -64,7 +64,7 @@ export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, 
 // Surfaces that content (image, video, pattern) goes on: the selected ones, or every part of the imported models in a selected group.
 export const contentTargets = (p: Project, ids: string[]) => {
   const inside = new Set(p.nodes.filter((n) => ids.includes(n.id)).flatMap((n) => descendants(p, n.id).map((d) => d.id)));
-  return p.surfaces.filter((s) => !isStructure(s.kind) && (ids.includes(s.id) || (s.kind === 'model' && inside.has(s.id))));
+  return p.surfaces.filter((s) => !isStructure(s.kind) && s.kind !== 'person' && (ids.includes(s.id) || (s.kind === 'model' && inside.has(s.id))));
 };
 export const ancestors = (p: Project, x: { parentId?: string }) => {
   const out: (SceneNode | Effector | Surface)[] = [];
