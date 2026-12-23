@@ -3,6 +3,7 @@ import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
 import { folded } from './fold';
+import { DEFAULT_SCREEN, screenById, screenParams } from '../library/data/screens';
 
 export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   wall: { width: 6, height: 3.5 },
@@ -13,6 +14,8 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   dome: { radius: 5 },
   sphere: { radius: 1 },
   model: {},
+  door: { width: 0.9, height: 2.1, angleDeg: 45, hinge: 0, swing: 0 }, // hinge 1 = on the other side, swing 1 = opens to the other side of the wall
+  screen: screenParams(screenById(DEFAULT_SCREEN)!),
   'truss-line': { length: 6 },
   'truss-corner': { right: 2, front: 2, left: 0, back: 0 },
   'truss-square': { width: 4.08, depth: 4.08 },
@@ -22,14 +25,14 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   'scaffold-tower': { width: 2.07, depth: 2.07, height: 3, deck: 0.61 },
 };
 
-const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model',
+const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model', door: 'Door', screen: 'Motorized screen',
   'truss-line': 'Truss line', 'truss-corner': 'Corner block', 'truss-square': 'Square truss', 'truss-circle': 'Truss circle', 'truss-tower': 'Truss tower', 'goal-post': 'Goal post', 'scaffold-tower': 'Layher tower' };
 let count = 0;
 
 export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}): Surface {
   count++;
   return { id: newId('srf'), name: `${LABEL[kind]} ${count}`, kind, visible: true, position: [0, 0, 0], rotation: [0, 0, 0],
-    ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
+    ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...(kind === 'screen' ? { screen: DEFAULT_SCREEN } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
 }
 
 export const createLayer = (name: string): Layer => ({ id: newId('lay'), name });

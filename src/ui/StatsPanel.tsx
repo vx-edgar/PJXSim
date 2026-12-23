@@ -5,7 +5,7 @@ import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
-import { isStructure } from '../model/structures';
+import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
 
@@ -17,7 +17,7 @@ function samplesFor(ids: string[]): Sample[] {
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
     root?.updateMatrixWorld(true);
-    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible) meshes.push(m); });
+    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push(m); });
   }
   const max = Math.max(2000, Math.round(60000 / meshes.length));
   return meshes.flatMap((m) => {
@@ -48,7 +48,7 @@ export function computeStats(ids?: string[]) {
 async function compute(ids?: string[], stale: () => boolean = () => false): Promise<{ stats: SurfaceStats; scope: string } | null | undefined> {
   const p = app.store.project.value;
   const sel = new Set(app.store.selection.value);
-  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible && !isStructure(s.kind)); // truss and scaffold are not lit area
+  const surfaces = resolveScene(p).surfaces.filter((s) => s.visible && takesLight(s)); // not truss, scaffold or surfaces set to take no light
   const targets = new Set(surfaces.map((s) => s.id));
   const chosen = (ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id)).filter((id) => targets.has(id));
   if (!chosen.length) return null;

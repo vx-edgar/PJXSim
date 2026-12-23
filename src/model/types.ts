@@ -73,7 +73,7 @@ export interface Projector {
   brand: string; model: string; lensName: string; // copied specs, so a file stays self-contained
   limits: LensLimits; ref: LensRef;
 }
-export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model'
+export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model' | 'door' | 'screen'
   | 'truss-line' | 'truss-corner' | 'truss-square' | 'truss-circle' | 'truss-tower' | 'goal-post' | 'scaffold-tower'; // structures: src/model/structures.ts
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
 // The file itself lives once in project.assets (base64); several part-surfaces can point at it.
@@ -89,15 +89,22 @@ export interface Surface {
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
   flip?: Vec3; // local scale signs: a symmetry copy is a true mirror image, e.g. [-1, 1, 1]
   video?: VideoRef; // content: shows only where a projector set to the 'surface' pattern lights it
+  screen?: string; // motorized screen: the catalogue size it was set to (library/data/screens.ts); its measures are in params
+  noLight?: boolean; // takes no projected light: drawn plain dark, left out of the numbers; still blocks light
+  roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)
+  holes?: [number, number, number, number][]; // only on the resolved copy: openings cut by doors standing in this wall
   levels?: number[]; // scaffold-tower: platform heights above the floor (m)
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
   patternColor?: string; // colour of a Scan grid, Diagonal scan or Radar shown as content
   pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
 }
+export type RoomPart = 'floor' | 'back' | 'front' | 'left' | 'right';
+export interface RoomSize { width: number; depth: number; height: number; } // width shows as Length
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
 export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3;
+  room?: RoomSize; // a ready-made room's anchor
   component?: boolean; componentName?: string; scale?: Vec3; } // component: the copy that holds the component's real members; scale: that copy's own scale (component only)
 // Another copy of a component, placed elsewhere: the component's members moved from the component's pose (and scale) to this one.
 // Every copy is equal for the person (like SketchUp): any copy can be edited, scaled or flipped (a negative scale axis is a flip).

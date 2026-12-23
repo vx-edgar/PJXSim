@@ -64,7 +64,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
       const w = max(1e-6, min(uv.x, uv.x.oneMinus()).mul(min(uv.y, uv.y.oneMinus())));
       wSum.addAssign(w);
-      const s = shadowTex.sample(uv).depth(i).r.toVar();
+      const s = shadowTex.sample(vec2(uv.x, uv.y.oneMinus())).depth(i).r.toVar(); // three.js reads a drawn texture from its top row
       const occluder = select(s.greaterThan(0), float(1).div(s).sub(1), float(1e9));
       const bias = float(0.02).add(dist.mul(0.004).div(max(cosT, 0.15)));
       If(occluder.lessThan(dist.sub(bias)), () => { shadowed.assign(1); Continue(); });

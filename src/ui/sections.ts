@@ -6,7 +6,7 @@ import { defaults } from '../store/defaults';
 export const SECTIONS = {
   projector: ['Projector', 'Lens', 'Position', 'Aim', 'Image centre', 'Light', 'Stack', 'Fold mirror', 'Test pattern', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
   surface: ['Surface', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
-  group: ['Group', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Component', 'Duplicate'],
+  group: ['Group', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Component', 'Duplicate'],
   component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Anchor point', 'Placement', 'Duplicate'],
   effector: ['Effector', 'Position', 'Rotation', 'Placement', 'Repeat this effector', 'Duplicate'],
   seat: ['Selection', 'Seat', 'Position', 'Placement', 'Duplicate'],

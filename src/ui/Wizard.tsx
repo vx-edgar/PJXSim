@@ -1,7 +1,7 @@
 // New from preset: pick a target shape and size, optionally let it place projectors.
 import { useMemo, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
-import { PRESET_DIMS, buildPreset, type PresetKind } from '../presets/presets';
+import { PRESET_DIMS, buildPreset, presetAnchor, type PresetKind } from '../presets/presets';
 import { placeProjectors } from '../presets/placement';
 import { allModels, findModel } from '../library/library';
 import { newProject } from '../store/defaults';
@@ -38,6 +38,7 @@ export function Wizard() {
     const p = newProject();
     p.name = KINDS.find((k) => k.kind === kind)!.name;
     p.surfaces = buildPreset(kind, dims);
+    if (kind === 'room') p.nodes = [presetAnchor(kind, dims, p.surfaces)]; // its sizes stay editable
     if (placed) p.projectors = placed.projectors.map((x) => ({ ...x, layerId: p.activeLayerId }));
     store.load(p);
     overlay.value = null;

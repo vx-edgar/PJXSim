@@ -3,7 +3,13 @@
 ## 23 December 2026
 
 - **Arrange the inspector your way:** drag its sections by their titles. **Settings › Inspector** holds the order for each kind of item, which sections start folded, and a reset.
+- **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See Surfaces and models › A room.
+- **Door:** a door standing open at 45°, for any wall or on its own. It cuts its opening in the wall it stands in, so light passes through.
+- **Accepts light:** a tick on every surface, and one per wall in a room. Unticked, the wall takes no projected light and is left out of the figures.
+- **Motorized screens** in the Library › Surfaces: roll-up screens at the sizes Projecta, Elite Screens and Da-Lite publish, 1.8 to 9.1 m wide, with their black border and case.
+- **UV maps of imported models:** select the model's group and choose one image, video or test pattern for all its parts. It follows the UV map made for the model, and UVs beyond 0 to 1 repeat. Unpainted SketchUp models no longer repeat the picture every inch.
 - **Projector stacks:** put two or more of the same projector on one image. Under **Stack** in the inspector, choose how many and where they go: top, bottom, left or right of the original. The gap follows the maker's clearance, the lumens add up, and the report counts every projector. See Projectors and lenses › Projector stacks.
+- **Fixed in the WebGPU renderer (beta):** shadows were drawn upside down, so a wall could show shadow where there was none.
 
 ## 22 December 2026
 

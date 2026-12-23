@@ -15,10 +15,38 @@ Surfaces are what the light lands on: walls, floors, screens, domes, buildings a
 | **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
 | **Dome** | A half sphere, seen from inside | Radius |
 | **Sphere** | A full ball resting on the floor, seen from outside | Radius |
+| **Door** | A door in its frame, open at 45° | Width, height, how far it is open |
+| **Motorized screen** | A roll-up screen with its border and case | Catalogue sizes |
 
 ![The Surface menu](img/04-surface-menu.jpg)
 
 The **Surfaces** tab of the **Library** has the same shapes plus **ready-made sets**: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room (four walls and a floor) and a building block. Click one to add it.
+
+## A room
+
+Click **Room** under Ready-made sets in the Library. The four walls and the floor hang from one anchor; with that anchor selected, the inspector shows the room's **Length**, **Depth** and **Wall height**. Type a new size at any time: the floor and walls resize and stay joined, wherever the room stands and however it is turned.
+
+![A room with an open door, its sizes in the inspector](img/04-room.jpg)
+
+**Accepts light** has a tick for each wall and the floor. Untick one for a wall that shouldn't be projected on, such as a black drape or glass. No light or shadow shows on it, it turns plain dark, and the coverage, brightness and pixel figures and the report leave it out. It still blocks light. Every other surface has the same tick under its name.
+
+### Doors
+
+**Door** stands open at 45°, 0.9 × 2.1 m. Select a wall first and the door goes into that wall. Otherwise it comes in at 0, 0, 0 and you drag it where you want it. A door standing in a flat wall cuts its opening there, and light passes through it; drag it out and the wall closes again. **In wall** moves it to another wall and **From the wall's middle** slides it along. **Open** is the angle of the leaf; two ticks swap the hinge side and the side it opens to. A door stays in its wall when the room changes size.
+
+Doors open the app's own walls. An imported model keeps its walls whole.
+
+## Motorized screens
+
+Under **Motorized screens** in the Library, open a maker and click a size:
+
+- **Projecta Elpro Concept**: 1.8 to 4 m wide, and **Elpro Large Electrol**: 4 to 5 m wide.
+- **Elite Screens Saker Tab-Tension**: 84″ to 180″, with the black drop on top.
+- **Da-Lite Motorized Scenic Roller**: 4.3 to 9.1 m wide, for stages.
+
+![Motorized screens in the Library](img/04-screens.jpg)
+
+The screen comes in lowered, 1 m above the floor, with its black border, case and bottom bar. Only the white area takes light and counts in the figures. **Screen size** in the inspector switches to any other size, and the text under it gives the image area, the case length and the height of the case. Sizes come from the makers' sheets, linked under each list. Da-Lite doesn't publish the thickness of the roller, so it is drawn at 25 cm. Check the current sheet before you order.
 
 ## Importing a 3D model
 
@@ -73,7 +101,9 @@ Select a surface or a model to see it in the inspector.
 
 ## Content on a surface
 
-Under **Content**, pick a video (**Choose a video…**) or an image (**Choose an image…**) for the surface: your show content, placed by the model's own texture coordinates. A model without texture coordinates gets a flat mapping over its two largest sides.
+Under **Content**, pick a video (**Choose a video…**) or an image (**Choose an image…**) for the surface: your show content, placed by the UV map made for the model in your 3D app. OBJ, GLB / glTF, DAE and FBX files bring their UVs along. A SketchUp face brings them when it is painted with a texture; position that texture in SketchUp to lay out the map. UVs beyond 0 to 1 repeat the picture. A model with no UV map gets a flat mapping over its two largest sides.
+
+To put one picture on a whole model, select the model's group and use **Content** there: every part takes the same image, video or pattern, each part showing its own piece of the UV map.
 
 Content shows only where a projector set to the **Surface content** test pattern lights the surface, in **Coverage** mode, with shadows. Everywhere else the surface looks as usual. That way you see your real content as the audience would: cut by shadows, and only where light reaches.
 

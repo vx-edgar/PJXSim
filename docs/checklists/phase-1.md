@@ -190,3 +190,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
 - [ ] Lens shift needed: one line per projector, orange when the lens can't do it.
 - [ ] Report and equipment list count all the projectors in the stack.
+
+## Room, doors, screens and UV maps (23 December)
+
+- [ ] Library > Surfaces > Room: type Length, Depth and Wall height; the walls and floor stay joined.
+- [ ] Untick a wall under Accepts light: no light shows on it and the figures leave it out.
+- [ ] Select a wall > Door: it stands in that wall, open at 45°, with a real opening. Drag it to another wall: the opening follows.
+- [ ] Library > Motorized screens: pick a size; only the white area takes light.
+- [ ] Import a model with a UV map, select its group > Content > Choose an image: the picture follows your UV map on every part.

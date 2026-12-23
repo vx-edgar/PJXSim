@@ -116,6 +116,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
 }
 
 function isCounted(m: THREE.Object3D, counted: Set<THREE.Object3D>) {
+  if (m.userData.structure) return false; // a screen's case and black border, a door's frame
   for (let o: THREE.Object3D | null = m; o; o = o.parent) if (counted.has(o)) return true;
   return false;
 }
