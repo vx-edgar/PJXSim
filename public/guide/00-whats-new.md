@@ -2,7 +2,7 @@
 
 ## 23 December 2026
 
-- **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle. **Keep proportions** in the inspector decides whether the whole surface follows. See Placing things › Scale a surface.
+- **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle to change that direction only. Hold **Shift** to keep the proportions. See Placing things › Scale a surface.
 - **Solo a projector:** right-click it and press **SOLO** by its name. Only that projector shines until you press it again. It works on every projector, also on a single copy inside an effector. See Placing things › The action ring.
 - **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
 - **People in the Library:** a man, a woman and a child, standing or seated, at real size. They cast projector shadows, and **View from this person** shows the scene through their eyes. Close up you see every detail; far away the app draws them lighter by itself, so a crowd stays quick. See Surfaces and models › People.

@@ -158,7 +158,7 @@ export function ToolBar() {
           title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
       </div>
       <div class="seg" role="group" aria-label="Snapping">
-        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving, rotating and scaling (N; hold Shift to flip)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
+        <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving, rotating and scaling (N)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>
         <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>

@@ -232,5 +232,5 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Scale handles (23 December)
 
-- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag one: the whole wall grows and a label shows the percentage.
-- [ ] Untick **Keep proportions** and drag the red handle: only the width changes. Type 150 and press Enter: it becomes 150 %.
+- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag the red one: only the width changes and a label shows the percentage. Type 150 and press Enter: it becomes 150 %.
+- [ ] Hold **Shift** while dragging: the whole wall grows. Let go of Shift during the drag: only that direction is changed again.

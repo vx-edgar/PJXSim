@@ -96,8 +96,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
   handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
-  let cursor = { x: 0, y: 0 };
-  dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; });
+  let cursor = { x: 0, y: 0 }, shift = false;
+  dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; shift = e.shiftKey; });
   let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string; x: number; y: number; surface?: Surface } | null = null; // surface: as it was, for the scale handles
   // Alt held when a move or rotate drag starts: leave a copy where it was and carry on dragging (Edgar)
   let altDown = false, altCopied = false;
@@ -116,26 +116,29 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space, ...cursor,
       surface: tool.value === 'scale' ? structuredClone(find(store.selection.value[0])) : undefined };
   });
-  // ---- scale handles: X / Y / Z set that axis, the middle one all three ----
+  // ---- scale handles: X / Y / Z set that axis, all three with Shift or from the middle (Edgar; Keep proportions is for typed sizes) ----
   const SCALE_STEP = 0.05; // shortcut: Snap steps a scale by 5 %, add a field to the tool bar if Edgar wants to choose it
-  const scaleAxis = (axis: string) => (axis.length === 1 ? 'XYZ'.indexOf(axis) as 0 | 1 | 2 : null);
-  const setScale = (from: Surface, axis: string, v: number) =>
-    store.commit('Scale', (d) => { const x = d.surfaces.find((y) => y.id === from.id); if (x) scaleSurface(x, from, scaleAxis(axis), v); }, { merge: `handle:${from.id}:scale` });
+  const setScale = (from: Surface, axis: string, v: number, all: boolean) =>
+    store.commit('Scale', (d) => { const x = d.surfaces.find((y) => y.id === from.id); if (x) scaleSurface(x, from, Math.max(0, 'XYZ'.indexOf(axis)) as 0 | 1 | 2, v, all || axis === 'XYZ'); }, { merge: `handle:${from.id}:scale` });
   function dragScale(s: NonNullable<typeof start>) {
-    const a = scaleAxis(s.axis), step = store.project.value.settings.snap.on ? SCALE_STEP : 0;
+    const step = store.project.value.settings.snap.on ? SCALE_STEP : 0;
     // the middle handle: right / up grows, left / down shrinks (three.js measures from the centre, which jumps on so small a handle)
-    const raw = a === null ? (s.surface!.scale?.[0] ?? 1) * 2 ** ((cursor.x - s.x + s.y - cursor.y) / 150) : proxy.scale.getComponent(a);
+    const raw = s.axis === 'XYZ' ? (s.surface!.scale?.[0] ?? 1) * 2 ** ((cursor.x - s.x + s.y - cursor.y) / 150) : proxy.scale.getComponent('XYZ'.indexOf(s.axis));
     const v = Math.max(step || 0.01, snapValue(raw, step));
-    setScale(s.surface!, s.axis, v);
+    setScale(s.surface!, s.axis, v, shift);
     transformLive.value = { kind: 'scale', value: v * 100, x: cursor.x, y: cursor.y };
   }
+  for (const type of ['keydown', 'keyup'] as const) window.addEventListener(type, (e) => { // Shift pressed or let go mid-drag: no need to move the mouse
+    if (e.key !== 'Shift' || !start?.surface || !transformLive.value) return;
+    shift = e.shiftKey; dragScale(start);
+  });
   handles.addEventListener('mouseUp', () => {
     const s = start, live = transformLive.value, ask = altAsk; altAsk = null;
     transformLive.value = null; start = null;
     if (!s || tool.value === 'pivot') return;
     if (s.surface) {
-      const from = s.surface;
-      typeBox.value = { kind: 'scale', x: cursor.x, y: cursor.y, open: true, apply: (v) => { if (v > 0) setScale(from, s.axis, v / 100); store.endMerge(); typeBox.value = null; } };
+      const from = s.surface, all = shift; // a typed value scales the way the drag did
+      typeBox.value = { kind: 'scale', x: cursor.x, y: cursor.y, open: true, apply: (v) => { if (v > 0) setScale(from, s.axis, v / 100, all); store.endMerge(); typeBox.value = null; } };
       return;
     }
     const rotate = handles.mode === 'rotate', moved = proxy.position.distanceTo(s.pos);

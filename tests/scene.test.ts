@@ -384,11 +384,10 @@ test('solo: only that projector shines; one that is gone or switched off is no s
 
 test('scale handles: one axis or all, about the anchor point, which stays put', () => {
   const from = createSurface('box', { id: 's', position: [1, 0, 0], rotation: [0, 0.7, 0], pivot: [0.5, 1, 0], scale: [1, 2, 1] });
-  const linked = structuredClone(from), free = { ...structuredClone(from), unlinked: true }, all = structuredClone(free);
-  scaleSurface(linked, from, 0, 1.5); close(linked.scale!, [1.5, 3, 1.5]);
-  scaleSurface(free, { ...from, unlinked: true }, 1, 3); close(free.scale!, [1, 3, 1]); close(free.pivot!, [0.5, 1.5, 0]);
-  scaleSurface(all, { ...from, unlinked: true }, null, 0.5); close(all.scale!, [0.5, 1, 0.5]);
-  for (const x of [linked, free, all]) close(pivotWorld(x), pivotWorld(from));
+  const all = structuredClone(from), one = structuredClone(from);
+  scaleSurface(all, from, 0, 1.5, true); close(all.scale!, [1.5, 3, 1.5]);
+  scaleSurface(one, from, 1, 3, false); close(one.scale!, [1, 3, 1]); close(one.pivot!, [0.5, 1.5, 0]);
+  for (const x of [all, one]) close(pivotWorld(x), pivotWorld(from));
   expect(canScale(from)).toBe(true);
   for (const kind of ['person', 'door', 'screen', 'truss-line'] as const) expect(canScale({ ...from, kind })).toBe(false);
 });
