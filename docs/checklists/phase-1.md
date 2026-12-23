@@ -74,7 +74,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Report and CSV
 - Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
 - Press Shift+V. Expect "Saved View n in Views" and the view in the Views list.
-- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary, your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
+- Project → Report (PDF) and CSV… → Open report. Expect A4 landscape pages: summary (with **Projectors used**: quantity per model and lens, and the total), your views, brightness and pixel-size pages with stepped scales, surfaces, projector schedule, lenses, and each lens view. "Print or save as PDF" gives one PDF page per sheet.
 - In the same dialog, Download CSV. Expect every projector and lens parameter, plus throw distance, image size, pixel size and lux (estimate) at the image centre.
 
 ## Sprinkles

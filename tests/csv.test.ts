@@ -2,6 +2,7 @@ import { test, expect } from 'vitest';
 import { equipmentCsv } from '../src/report/csv';
 import { emptyProject } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
+import { modelTotals } from '../src/model/stack';
 
 const p = emptyProject();
 const L = p.activeLayerId;
@@ -30,6 +31,12 @@ test('only the chosen layer, then a quantity summary', () => {
   const i = lines.indexOf('brand,model,lens,quantity');
   expect(i).toBeGreaterThan(0);
   expect(lines[i + 1]).toBe('Panasonic,PT-RQ35K2,ET-D3LES20,2');
+});
+
+test('model totals: one line per model and lens, stacked units and their lumens counted', () => {
+  const a = { brand: 'Panasonic', model: 'PT-MZ682L', lensName: 'ET-ELU20', lumens: 6500 };
+  const t = modelTotals([createProjector(a), createProjector({ ...a, stack: { units: 2, side: 'top' } }), createProjector({ ...a, lensName: 'ET-ELW22' })]);
+  expect(t.map((e) => [e.x.lensName, e.n, e.lumens])).toEqual([['ET-ELU20', 3, 19500], ['ET-ELW22', 1, 6500]]);
 });
 
 test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m wide image', async () => {

@@ -69,6 +69,7 @@ test('full journey', async ({ page, context }) => {
   await expect(rep.locator('h1').first()).toBeVisible();
   const sheets = await rep.locator('.sheet').count();
   expect(sheets).toBeGreaterThanOrEqual(5); // summary, views, 2 photometric, schedule, lenses, lens views...
+  await expect(rep.locator('table.used tr.total')).toContainText('Total');
   await expect(rep.locator('table.scale')).toHaveCount(2);
   if (test.info().project.name === 'chromium') {
     const pdf = await rep.pdf({ preferCSSPageSize: true });

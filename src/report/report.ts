@@ -7,7 +7,7 @@ import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
-import { countUnits, totalLumens, unitsOf } from '../model/stack';
+import { countUnits, modelTotals, totalLumens } from '../model/stack';
 import { aspect } from '../model/projector';
 import { cameraAspect, cameraLens } from '../model/camera';
 import { cameraFigures } from '../ui/camera-figures';
@@ -102,6 +102,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
+  const used = modelTotals(prj);
   const pages: string[] = [];
 
   // 1 summary
@@ -109,8 +110,9 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 <div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${all ? `<div><b>${all.coveredPct.toFixed(0)}%</b>of surfaces lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
 <div><b>${b(all.lux.avg)}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div><div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>
-<h2>Projectors</h2><table><tr><th>Name</th><th>Model · lens</th><th class="n">Lumens</th><th class="n">Throw</th><th class="n">Distance m</th><th class="n">Image m</th></tr>
-${prj.map((x) => { const f = facts.get(x.id)!; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)} · ${esc(x.lensName)}${x.mirror?.on ? ' · fold mirror' : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.throwRatio.toFixed(2)}:1</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td></tr>`; }).join('')}</table>
+<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
+${used.map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
+<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>
 ${extra}</div></section>`);
 
   // 2 views, four to a page
@@ -143,10 +145,8 @@ ${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; re
 
   // 6 lenses
   if (opts.lenses && prj.length) {
-    const q = new Map<string, { x: typeof prj[number]; n: number }>();
-    for (const x of prj) { const k = `${x.brand}|${x.model}|${x.lensName}`; const e = q.get(k) ?? { x, n: 0 }; e.n += unitsOf(x); q.set(k, e); }
     pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
-${[...q.values()].map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
+${used.map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
   }
 
   // 6b structures: rental pull list (totals) and what each structure is built from
@@ -190,6 +190,7 @@ img { width: 100%; display: block; border-radius: 1.5mm; background: #1a1a1a; ob
 table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; } th, td { text-align: left; padding: .7mm 1.4mm; border-bottom: .4pt solid #d6d6d6; font-variant-numeric: tabular-nums; vertical-align: top; }
 td.n, th.n { text-align: right; } .b { font-weight: 600; } td:first-child { white-space: nowrap; } i.sw { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 50%; margin-right: 1.4mm; }
 table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margin: 1mm 0; }
+.total td { font-weight: 600; border-top: .8pt solid #1a1a1a; border-bottom: 0; }
 .summary { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .summary .hero img { height: 100mm; }
 .kpis { display: flex; flex-wrap: wrap; gap: 3mm 6mm; margin: 0 0 3mm; } .kpis div b { display: block; font-size: 13pt; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
