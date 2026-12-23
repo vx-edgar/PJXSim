@@ -3,7 +3,7 @@
 // the full projector schedule, the lens list and the through-lens views.
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats } from '../ui/StatsPanel';
+import { computeStats, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
@@ -23,7 +23,7 @@ import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
-import type { AnalysisMode, Project, SavedView } from '../model/types';
+import type { AnalysisMode, Project, SavedView, Settings } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat', cameras: 'What the cameras see' };
@@ -33,7 +33,7 @@ const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinit
 export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; structures?: boolean; cameras?: boolean; }
 export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, structures: true, cameras: true });
 
-type Shot = { title: string; sub: string; img: string; mode: AnalysisMode };
+type Shot = { title: string; sub: string; img: string; mode: AnalysisMode; light: string };
 
 // When no views are saved: the current 3D view in coverage, top and front, plus the two photometric looks.
 export function standardViews(): Omit<SavedView, 'id'>[] {
@@ -89,6 +89,9 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
 export const inLight = (p: Project): Project => p.settings.brightnessUnit === 'contrast' ? { ...p, settings: { ...p.settings, brightnessUnit: 'lux' } } : p;
 export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
 export const ratio = (lux: number, ambient: number) => `${contrastRatio(lux, ambient).toFixed(1)}:1`;
+// Small print under a view: average light and contrast on the surfaces that picture shows.
+export const viewLight = (lux: number | null, s: Settings) => lux == null ? 'No lit surface faces this view'
+  : `Avg ${s.brightnessUnit === 'nits' ? `${nitsFromLux(lux).toFixed(0)} nits` : `${lux.toFixed(0)} lux`}${s.ambient ? ` · contrast ${ratio(lux, s.ambient)} in ${s.ambient} lx ambient` : ''} (estimate)`;
 const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
 
 export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
@@ -103,7 +106,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const shots: Shot[] = views.map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img: vp.snapshot(v, 1400, 900, s.brightnessUnit) }));
+  const meter = await lightMeter(shown.map((x) => x.id));
+  const shots: Shot[] = views.map((v) => { const img = vp.snapshot(v, 1400, 900, s.brightnessUnit); return { title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img, light: viewLight(meter(vp.shotCamera), s) }; });
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
   const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p]] as ['brightness' | 'pixels', Project][])
     .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: vp.snapshot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit) })) : [];
@@ -126,7 +130,7 @@ ${used.map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td
 ${extra}</div></section>`);
 
   // 2 views, four to a page
-  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
+  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
 
   // 3 photometric pages
   for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? 'Pixel size' : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
@@ -206,7 +210,7 @@ table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margi
 .summary { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .summary .hero img { height: 100mm; }
 .kpis { display: flex; flex-wrap: wrap; gap: 3mm 6mm; margin: 0 0 3mm; } .kpis div b { display: block; font-size: 13pt; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
-.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 68mm; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 64mm; }
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
 figure { margin: 0; } figcaption { margin-top: 1mm; }
 .pgrid { display: grid; grid-template-columns: 170mm 1fr; gap: 6mm; } .pgrid img { height: 110mm; }

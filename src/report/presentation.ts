@@ -2,7 +2,7 @@
 // Which pages and the editable text come from project.report (src/report/design.ts).
 import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats } from '../ui/StatsPanel';
+import { computeStats, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
@@ -10,7 +10,7 @@ import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
-import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio } from './report';
+import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, viewLight } from './report';
 import { rangeFor } from '../core/view-prefs';
 import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
@@ -41,10 +41,10 @@ export async function presentationHtml(): Promise<string> {
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), persp = std[0], front = std[2];
-  const cache = new Map<string, string>();
+  const cache = new Map<string, string>(), light = new Map<string, string>(), meter = await lightMeter(shown.map((x) => x.id)); // light: small print per picture
   const shot = (v: View, mode = v.mode, w = W, h = H, unit = s.brightnessUnit) => {
     const k = JSON.stringify([v, mode, w, h, unit]);
-    if (!cache.has(k)) cache.set(k, vp.snapshot({ ...v, mode }, w, h, unit));
+    if (!cache.has(k)) { cache.set(k, vp.snapshot({ ...v, mode }, w, h, unit)); light.set(cache.get(k)!, viewLight(meter(vp.shotCamera), s)); }
     return cache.get(k)!;
   };
   const side = (() => { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage' as const, ...v }; })();
@@ -141,11 +141,12 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
       for (let i = 0; i < vs.length; i += 4) {
         const chunk = vs.slice(i, i + 4);
         add(id, `<div class="vgrid"><div class="g4">${chunk.map((v, j) => `<figure><b class="acc">${i + j + 1}</b>${img(shot(v), 'v')}</figure>`).join('')}</div>
-<div class="vlist">${chunk.map((v, j) => `<div><h5><span class="acc">${i + j + 1}</span> ${esc(v.name)}</h5><p class="muted small">${MODE_NAME[v.mode]} · ${legendLine(v.mode)}</p></div>`).join('')}</div></div>`);
+<div class="vlist">${chunk.map((v, j) => `<div><h5><span class="acc">${i + j + 1}</span> ${esc(v.name)}</h5><p class="muted small">${MODE_NAME[v.mode]} · ${legendLine(v.mode)}</p><p class="small">${light.get(shot(v))}</p></div>`).join('')}</div></div>`);
       }
     } else if (id === 'audience') {
       const v: View = p.views.find((x) => x.kind === 'seat') ?? p.views[0] ?? persp;
-      add(id, `<div class="hero"><img src="${shot(v, v.mode, 1920, 1080)}" alt=""><div class="hb2"><div class="kick">{{n}} · Audience perspective</div><div class="row"><b>${esc(v.name)} · ${MODE_NAME[v.mode]}</b>${chip('Simulated')}</div></div></div>`, true);
+      const pic = shot(v, v.mode, 1920, 1080);
+      add(id, `<div class="hero"><img src="${pic}" alt=""><div class="hb2"><div class="kick">{{n}} · Audience perspective</div><div class="row"><b>${esc(v.name)} · ${MODE_NAME[v.mode]}</b>${chip('Simulated')}</div><p class="muted small">${light.get(pic)}</p></div></div>`, true);
     } else if (id === 'summary') {
       const rows: [string, string, string][] = [
         ['Projectors', `${units} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
