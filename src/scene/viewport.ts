@@ -224,7 +224,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       cam.position.fromArray(from.eye);
       cam.up.set(0, 1, 0);
       if (!q.seatDir && from.dir) q.seatDir = new THREE.Vector3(...from.dir);
-      if (!q.seatDir) { const box = sceneBox(); q.seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(cam.position).normalize(); }
+      if (!q.seatDir) { const box = sceneBox(); q.seatDir = (box.isEmpty() ? new THREE.Vector3(0, 1.5, 0) : box.getCenter(new THREE.Vector3())).sub(cam.position).normalize();
+        if (Math.hypot(q.seatDir.x, q.seatDir.z) < 0.01) q.seatDir.set(0, 0, -1); } // right under the centre (a new seat at 0,0,0): look level, not straight up, or A / D can't turn
       cam.lookAt(cam.position.clone().add(q.seatDir));
       cam.updateProjectionMatrix();
     }
