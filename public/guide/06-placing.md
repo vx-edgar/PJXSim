@@ -30,12 +30,12 @@ Right-click in the view (without dragging) to open the action ring at the cursor
 | **Duplicate** | Copy it in place (Ctrl/⌘ D) |
 | **Delete** | Delete it |
 | **View from projector** / **View from seat** / **View from person** | Look through that projector, from that seat, or through that person's eyes |
-| **Solo**, under a projector's name | Only this projector shines; press it again to bring the others back |
+| **SOLO**, under a projector's name | Only this projector shines; press it again to bring the others back |
 | **Aim point…** | Aim the selected projector at this spot |
 | **Add projector** | Add a projector aimed at this spot (on empty space or a surface) |
 | **More…** | The full menu: lock all, unlock all, aim lock and more |
 
-**Solo** is also beside the projector's name at the top of the **More…** menu. While it is on, a note at the top of the view names the projector, with **Turn off solo**. Solo another projector to switch to it. The view, the hover readout and the surface stats then count only that projector; the others stay in place and still cast shadows. Solo is not saved with the project, and the report always counts every projector.
+**SOLO** is also beside the projector's name at the top of the **More…** menu. While it is on, a note at the top of the view names the projector, with **Turn off solo**. Solo another projector to switch to it. The view, the hover readout and the surface stats then count only that projector; the others stay in place and still cast shadows. Solo is not saved with the project, and the report always counts every projector.
 
 The **+** next to a projector in the view opens the same ring for it.
 

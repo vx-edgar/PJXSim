@@ -226,5 +226,5 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Solo (23 December)
 
-- [ ] Right-click a projector and press **Solo** under its name: only that one lights the surfaces, and a note at the top of the view says so.
-- [ ] Right-click it again and press **Solo**, or press **Turn off solo**: the others shine again.
+- [ ] Right-click a projector and press **SOLO** under its name: only that one lights the surfaces, and a note at the top of the view says so.
+- [ ] Right-click it again and press **SOLO**, or press **Turn off solo**: the others shine again.

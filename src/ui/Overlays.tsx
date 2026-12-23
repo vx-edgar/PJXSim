@@ -60,7 +60,7 @@ function CameraReadout({ h }: { h: NonNullable<typeof hover.value> }) {
 // Solo, beside a projector's name: only this one shines until it is pressed again.
 export function SoloButton({ id, after }: { id: string; after: () => void }) {
   const on = soloed(app.store.project.value, solo.value)?.id === id;
-  return <button class={`btn small solo-btn${on ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={on} aria-label="Solo" onClick={() => { solo.value = on ? null : id; after(); }}>Solo</button>;
+  return <button class={`btn small solo-btn${on ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={on} aria-label="Solo" onClick={() => { solo.value = on ? null : id; after(); }}>SOLO</button>;
 }
 export function SoloBanner() {
   const x = soloed(app.store.project.value, solo.value);
