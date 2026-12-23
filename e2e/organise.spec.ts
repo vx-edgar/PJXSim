@@ -1115,11 +1115,21 @@ test('Solo beside the projector name: only that one shines, until it is pressed 
   await solo.click();
   await expect.poll(lit).toEqual(all);
   await expect(page.locator('.solo-banner')).toHaveCount(0);
-  // in an effector it applies to the original and its copies; the wall's other projector stays dark
+  // in an effector it isolates the one that was clicked: the original, then a single copy; a grouped projector too
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Array', (d: any) => d.effectors.push({ id: 'arr', name: 'Array', effect: 'line', sourceIds: [d.projectors[0].id], visible: true, position: [0, 0, 0], count: 3, step: [0, 2, 0], angleDeg: 360, axis: 'x' })); });
-  await page.mouse.click(at.x, at.y, { button: 'right' });
-  await ring.getByRole('menuitemcheckbox', { name: 'Solo' }).click();
-  await expect.poll(async () => (await lit()).length).toBe(3);
-  expect(await lit()).not.toContain(all[1]);
-  await expect(page.locator('.solo-banner')).toContainText('3 projectors');
+  const ids = () => page.evaluate(() => (window as any).__pjx.app.actions.litProjectors().map((x: any) => x.id));
+  expect(await ids()).toHaveLength(4);
+  const pid = (await ids())[0], bodyAt = (id: string) => page.evaluate((id) => { const { app, THREE } = (window as any).__pjx, vp = app.vp;
+    const v = new THREE.Box3().setFromObject(vp.sync.objectFor(id)).getCenter(new THREE.Vector3()).project(vp.camera), r = document.querySelector('.viewport canvas')!.getBoundingClientRect();
+    return { x: r.x + (v.x + 1) / 2 * r.width, y: r.y + (1 - v.y) / 2 * r.height }; }, id);
+  const soloAt = async (id: string) => {
+    const q = await bodyAt(id);
+    await page.mouse.click(q.x, q.y, { button: 'right' });
+    await ring.getByRole('menuitemcheckbox', { name: 'Solo' }).click();
+    await expect.poll(ids).toEqual([id]);
+  };
+  await soloAt(pid);
+  await soloAt(`arr~1~${pid}`);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Group', (d: any) => { d.effectors = []; d.nodes.push({ id: 'grp', name: 'G', type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true }); d.projectors.forEach((x: any) => { x.parentId = 'grp'; }); }); });
+  await soloAt(pid);
 });

@@ -30,8 +30,8 @@ export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: 
 // open: the box shows, focused, after every drag or handle click
 export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale'; x: number; y: number; open: boolean; apply: (v: number) => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
-export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; aim?: boolean } | null>(null);
-export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string } | null>(null);
+export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; aim?: boolean } | null>(null);
+export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string } | null>(null);
 export const measureStart = signal<Vec3 | null>(null);
 export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
 // Handles follow the world axes or the selected object's own axes.
@@ -68,6 +68,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const id = under[0];
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
+  }
+  // The very projector under the cursor, for Solo: one inside a group or a single effector copy too, where pickId gives the group.
+  function projectorUnder(e: PointerEvent) {
+    ray(e).layers.enableAll();
+    const id = raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).find((x) => !!x);
+    return actions.activeProjectors().find((x) => x.id === id)?.id;
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
     ray(e).layers.set(SURFACE_LAYER);
@@ -354,7 +360,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (edgeDrag) { edgeDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge(); return; }
     if (aimDrag) {
       const a = aimDrag; aimDrag = null; vp.orbit.enabled = typeof vp.view.value !== 'object'; store.endMerge();
-      if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, aim: true }; }
+      if (!a.moved) { actions.select([a.id]); reHandles(); ring.value = { x: e.clientX, y: e.clientY, point: null, targetId: a.id, projectorId: a.id, aim: true }; }
       return;
     }
     if (seatClick) { const c = seatClick; seatClick = null; if (e.button === 0 && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= 4) vp.leaveSeat(); return; }
@@ -420,7 +426,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
     if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
     const h = surfaceHit(e);
-    ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id };
+    ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, projectorId: id && projectorUnder(e) };
   }
 
   // ---- measure tool: two clicks. The cursor snaps to a vertex, an object edge or a projected image edge
