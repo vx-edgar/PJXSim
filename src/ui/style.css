@@ -416,7 +416,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 /* action ring: round buttons around the cursor */
 .action-ring { position: fixed; z-index: 46; width: 1px; height: 1px; }
 .action-ring .ring-name { position: absolute; transform: translate(-50%, -50%); padding: 4px 9px; border-radius: 999px; background: rgba(29, 29, 29, .96); border: 1px solid var(--line); white-space: nowrap; font-size: 12px; pointer-events: none; }
-.action-ring .ring-name.with-solo { top: -12px; }
+.action-ring .ring-name.with-solo { top: 2px; transform: translate(-50%, -100%); width: max-content; max-width: 92px; white-space: normal; text-align: center; line-height: 1.25; border-radius: 12px; }
 .action-ring .solo-btn { position: absolute; top: 21px; transform: translate(-50%, -50%); border-radius: 999px; }
 .ring-btn { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(36, 36, 36, .97); color: var(--text); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); cursor: pointer; animation: ring-in .12s ease-out; }
 .ring-btn:hover, .ring-btn:focus-visible { background: var(--hover); border-color: var(--text); outline: none; }

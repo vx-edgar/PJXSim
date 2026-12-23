@@ -1,7 +1,7 @@
 // Factories for project data. Surface params are metres; curved angleDeg is degrees.
-import type { Layer, Project, Projector, Seat, Surface, SurfaceKind } from './types';
+import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
-import { ancestors, effectorOfCopy, findPosed, resolveScene, withContents } from './scene';
+import { resolveScene } from './scene';
 import { folded } from './fold';
 import { DEFAULT_SCREEN, screenById, screenParams } from '../library/data/screens';
 
@@ -63,23 +63,6 @@ export function emptyProject(): Project {
 // Projectors that shine: on the active layer (or on every layer), switched on, effector copies included.
 export const activeProjectors = (p: Project) => resolveScene(p).projectors;
 // What the light does: a projector with a fold mirror shines as its mirror image (model/fold.ts). Analysis reads these.
-// Solo lights one item's projectors. Anything in an effector solos as the whole effector (the outermost one), copies included.
-export function soloScope(p: Project, id: string): string {
-  const maker = effectorOfCopy(id); // a live copy: solo the effector or component that makes it
-  if (maker) return soloScope(p, maker);
-  const up = [id, ...ancestors(p, findPosed(p, id) ?? {}).map((n) => n.id)];
-  const e = p.effectors.find((x) => x.id !== id && (up.includes(x.id) || x.sourceIds.some((s) => up.includes(s))));
-  return e ? soloScope(p, e.id) : id;
-}
-export const soloName = (p: Project, id: string) => (findPosed(p, soloScope(p, id)) as { name?: string } | undefined)?.name ?? '';
-// The projectors a solo leaves shining. None (deleted, switched off, or an item that holds no projector) counts as no solo.
-export function soloed(p: Project, solo: string | null): Projector[] {
-  if (!solo) return [];
-  let ids = new Set([soloScope(p, solo)]);
-  for (let n = 0; n !== ids.size;) { // what it holds, the sources of its effectors, what those hold, and so on
-    n = ids.size;
-    ids = new Set(withContents(p, [...ids, ...p.effectors.filter((e) => ids.has(e.id)).flatMap((e) => e.sourceIds)]));
-  }
-  return activeProjectors(p).filter((x) => ids.has(x.id) || ids.has(effectorOfCopy(x.id) ?? ''));
-}
-export const litProjectors = (p: Project, solo: string | null = null) => { const some = soloed(p, solo); return (some.length ? some : activeProjectors(p)).map(folded); };
+// Solo isolates one projector, a single effector copy included. One that is gone or switched off counts as no solo.
+export const soloed = (p: Project, solo: string | null | undefined) => (solo ? activeProjectors(p).find((x) => x.id === solo) : undefined);
+export const litProjectors = (p: Project, solo: string | null = null) => { const one = soloed(p, solo); return (one ? [one] : activeProjectors(p)).map(folded); };
