@@ -116,6 +116,13 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1);
   await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/]); // lux keeps its own page
   await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  const cap = tab.locator('.grid4 figcaption');
+  await expect(cap.filter({ hasText: 'Plan' })).toContainText('No lit surface faces this view'); // the wall is edge-on
+  await tab.emulateMedia({ media: 'print' });
+  expect(await tab.locator('.sheet:has(.grid4)').evaluateAll((l) => l.map((x) => x.querySelector('.grid4')!.getBoundingClientRect().bottom - x.querySelector('footer')!.getBoundingClientRect().top).every((d) => d < 0))).toBe(true); // captions clear the footer
+  const facing = cap.filter({ hasNotText: 'Plan' });
+  expect(await facing.count()).toBeGreaterThan(1);
+  for (const c of await facing.all()) await expect(c).toContainText(/Avg \d+ lux · contrast [\d.]+:1 in 500 lx ambient \(estimate\)/);
   await tab.close();
   tab = await open(/Presentation/);
   await expect(tab.locator('.pg', { hasText: 'On-target contrast' })).toHaveCount(1);

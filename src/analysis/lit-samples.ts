@@ -33,10 +33,10 @@ function materials(renderer: AnyRenderer) {
   return c;
 }
 
-export interface LitSample { lux: number; pix: number; area: number; }
+export interface LitSample { lux: number; pix: number; area: number; point?: Vec3; normal?: Vec3; } // point and normal (turned to the lens) only when asked: they are heavy to keep
 
 // `counted`: the meshes whose lit area is wanted (all others still cast shadows). `stale`: checked now and then; true ends the run early.
-export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256, blend = false, stale: () => boolean = () => false): Promise<LitSample[]> {
+export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256, blend = false, stale: () => boolean = () => false, where = false): Promise<LitSample[]> {
   if (!projectors.length) return [];
   const { lens, mats } = materials(renderer);
   const camera = new THREE.PerspectiveCamera();
@@ -109,7 +109,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
       // texel footprint on the surface, capped at 20x for faces almost edge-on; shared by the k projectors lighting it
       const d = [pa.position[0] - point[0], pa.position[1] - point[1], pa.position[2] - point[2]];
       const cosT = (normal[0] * d[0] + normal[1] * d[1] + normal[2] * d[2]) / Math.hypot(d[0], d[1], d[2]);
-      out.push({ lux, pix, area: ((own / 1000) ** 2 * texels * Math.min(1, (cosT * cosT) / 0.0025)) / k });
+      out.push({ lux, pix, area: ((own / 1000) ** 2 * texels * Math.min(1, (cosT * cosT) / 0.0025)) / k, ...(where ? { point, normal } : {}) });
     }
   }
   return out;

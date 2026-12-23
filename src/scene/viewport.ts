@@ -410,6 +410,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     cam.position.fromArray(s.position); cam.up.fromArray(s.up); orbit.target.fromArray(s.target);
     cam.zoom = s.zoom; cam.lookAt(orbit.target); cam.updateProjectionMatrix(); orbit.update();
   }
+  let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
   function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit']): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
@@ -422,6 +423,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
     sync.beforeRender(eye());
     renderer.render(scene, camera);
+    shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
     sync.setModeOverride(null);
     if (before.cv) applyView(before.cv); else setView(before.view);
@@ -449,6 +451,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   return {
     scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
+    get shotCamera() { return shotCamera; },
     probe: sync.probe,
     onPane(fn: (camera: THREE.Camera, view: ViewKind) => void) { paneHooks.add(fn); },
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

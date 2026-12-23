@@ -9,6 +9,7 @@ import { solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
+import { averageInView } from '../analysis/view-light';
 
 // Samples depend only on the mesh and where it stands, so they are kept until either changes
 // (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
@@ -43,6 +44,13 @@ export function computeStats(ids?: string[]) {
     run.res = compute(ids, ids ? undefined : () => last.live !== mine || app.store.project.value !== p);
   }
   return run.res;
+}
+
+// For the report: gives the average lux on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen.
+export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => number | null> {
+  const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
+  return (camera) => averageInView(camera, lit, app.vp.probe);
 }
 
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.

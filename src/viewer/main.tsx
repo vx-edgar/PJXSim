@@ -122,7 +122,7 @@ async function boot() {
     const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
     const place = near.lux === a ? name : `near ${name}`;
     return <div class="v-ambient" style={{ '--n': STOPS.length }} role="group" aria-label="Ambient light">
-      <div><b>Ambient light</b><span>{a} lux · {place}</span>{lux > 0 && a > 0 && <span>average {contrast(lux)}</span>}</div>
+      <div><b>Ambient light</b><span>{a} lux · {place}</span>{lux > 0 && a > 0 && <span>average {contrast(lux).split(' · ')[1]} · estimate</span>}</div>
       <input type="range" min={0} max={STOPS.length - 1} step={0.05} value={stopOfLux(a)} aria-label="Ambient light" aria-valuetext={`${a} lux, ${place}`} onInput={(e) => to(luxAtStop(+e.currentTarget.value))} />
       <div class="v-stops">{STOPS.map((s) => <button key={s.lux} aria-pressed={near.lux === a && s.lux === a} title={`${s.lux} lux: ${s.example}`} onClick={() => to(s.lux)}>{s.names.join(' / ')}<small>{s.example}</small></button>)}</div>
     </div>;
