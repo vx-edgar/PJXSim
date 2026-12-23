@@ -1,12 +1,13 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, fastView, quickBodies } from '../core/view-prefs';
+import { showBeams, measureColor, fastView, quickBodies, structureWire } from '../core/view-prefs';
+import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
-import type { SavedView, Vec3 } from '../model/types';
+import type { SavedView, Vec3, ViewLook } from '../model/types';
 import { createSync } from './sync';
 import { createPacer } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
@@ -365,19 +366,27 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     invalidate();
   }
 
-  // Current camera as a savable preset (perspective, a flat view or a seat with its look direction).
+  const currentLook = (): ViewLook => ({ grid: showGrid.value, beams: defaults.value.beams, proxy: defaults.value.proxy, wire: structureWire.value, scale: scaleRef.value, blend: !!store.project.value.settings.blend });
+  // Blend is a project setting that also changes the figures, so goToView commits it; report pictures keep the project's.
+  function applyLook(l: ViewLook) {
+    showGrid.value = l.grid; structureWire.value = l.wire; scaleRef.value = l.scale;
+    if (defaults.value.beams !== l.beams || defaults.value.proxy !== l.proxy) defaults.value = { ...defaults.value, beams: l.beams, proxy: l.proxy };
+    scaleRefs.box(); // stands them in place now: a report picture is drawn before the next frame
+  }
+  // Current camera and look as a savable preset (perspective, a flat view or a seat with its look direction).
   function currentView(): Omit<SavedView, 'id' | 'name' | 'mode'> | null {
     const v = view.value;
     if (typeof v === 'object' && 'seat' in v) {
       updateFixedCamera();
       const t = fixed.position.clone().add(P.seatDir ?? new THREE.Vector3(0, 0, -1));
-      return { kind: 'seat', seatId: v.seat, position: fixed.position.toArray() as Vec3, target: t.toArray() as Vec3, up: [0, 1, 0], zoom: 1 };
+      return { kind: 'seat', seatId: v.seat, position: fixed.position.toArray() as Vec3, target: t.toArray() as Vec3, up: [0, 1, 0], zoom: 1, look: currentLook() };
     }
     if (typeof v === 'object') return null;
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
-    return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom };
+    return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom, look: currentLook() };
   }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
+    if (s.look) applyLook(s.look);
     if (s.kind === 'seat') {
       if (!s.seatId || !eyesOf(store.project.value, s.seatId)) return setView('persp');
       setView({ seat: s.seatId });
@@ -391,7 +400,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
   function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900): string {
-    const before = { view: view.value, cv: currentView() };
+    const before = { view: view.value, cv: currentView(), look: currentLook() };
     sync.setModeOverride(s.mode);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
@@ -404,6 +413,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
     sync.setModeOverride(null);
     if (before.cv) applyView(before.cv); else setView(before.view);
+    applyLook(before.look); // a lens view has no preset to bring it back
     resize();
     return url;
   }

@@ -143,8 +143,11 @@ export interface Settings {
   blend?: boolean; // simulate edge blending: overlapping images fade into each other (no hotspot)
   ambient?: number; // ambient light already on the surfaces, lux (none = 0): added to brightness, sets the contrast
 }
-// A named camera preset saved from the stage, with the analysis it shows (used by the report).
-export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; }
+export type ScaleRef = 'off' | 'person' | 'cube' | 'car' | 'all';
+// How the scene is drawn: the switches of the view bar, plus Blend.
+export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire: boolean; scale: ScaleRef; blend: boolean; }
+// A named camera preset saved from the stage, with the analysis it shows (used by the report). No look (saved by an older version): the display stays as it is.
+export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
 // Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
 export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; }
 export interface Project {

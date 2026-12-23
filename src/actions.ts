@@ -407,7 +407,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       select(fresh);
     },
     makeMaster(id: string) { commit('Make master', (d) => makeMaster(d, id)); },
-    // Camera presets for the report: the current view and analysis, by name.
+    // Camera presets for the report: the current view, analysis and look (grid, beams, wire…), by name.
     saveView(name?: string) {
       const v = vp.currentView();
       if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
@@ -431,7 +431,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const v = store.project.value.views.find((x) => x.id === id);
       if (!v) return;
       vp.applyView(v);
-      commit('Analysis mode', (d) => { d.settings.mode = v.mode; }, { merge: 'mode' });
+      commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
     deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); }); },
     bake(id: string) {

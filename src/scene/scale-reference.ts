@@ -5,8 +5,8 @@ import { signal, effect } from '@preact/signals';
 import { HELPER_LAYER } from '../analysis/shadowmaps';
 import { label } from './gizmos';
 import type { Store } from '../store/store';
+import type { ScaleRef } from '../model/types';
 
-export type ScaleRef = 'off' | 'person' | 'cube' | 'car' | 'all';
 export const SCALE_REFS: [ScaleRef, string][] = [['off', 'None'], ['person', 'Person 1.75 m'], ['cube', 'Cube 1 m'], ['car', 'Car 4.5 m'], ['all', 'All three']];
 
 const fill = new THREE.MeshBasicMaterial({ color: 0xbdbdbd, transparent: true, opacity: 0.35, depthWrite: false });

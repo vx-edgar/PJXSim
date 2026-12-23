@@ -239,3 +239,6 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 - [ ] View bar > Views: go to a saved view, move the camera or change the analysis mode, then press **Update** beside it. Click the view later: it opens as you left it. Undo brings the old one back.
 - [ ] Press **Rename** beside a saved view, type a name and press Enter: the list and the report use the new name. Escape keeps the old one.
+- [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
+- [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
+- [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.

@@ -457,3 +457,35 @@ test('split view: a move handle dragged in the top pane moves the wall', async (
   expect(after[0]).not.toBeCloseTo(before[0], 2);
   expect(after[2]).toBeCloseTo(before[2], 5);
 });
+
+test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older ones leave it alone; report pictures follow and put it back', async ({ page }) => {
+  await freshPreset(page);
+  const bar = page.locator('.viewbar'), press = (n: string) => bar.getByRole('button', { name: n, exact: true }).click();
+  const look = () => page.evaluate(() => (window as any).__pjx.app.vp.currentView().look);
+  const go = async (n: string) => { await press('Saved views'); await page.getByRole('menuitem', { name: new RegExp(n) }).click(); };
+  const plain = await look();
+  await page.keyboard.press('Shift+V');
+  for (const n of ['Grid', 'Beams', 'Proxy', 'Wireframe']) await press(n);
+  await bar.getByRole('button', { name: /^Scale/ }).click(); await page.getByRole('menuitem', { name: 'Person' }).click();
+  await page.getByRole('button', { name: 'Simulate blend' }).click();
+  await page.keyboard.press('Shift+V');
+  const busy = { grid: !plain.grid, beams: !plain.beams, proxy: !plain.proxy, wire: !plain.wire, scale: 'person', blend: !plain.blend };
+  expect(await look()).toEqual(busy);
+  await go('View 1');
+  expect(await look()).toEqual(plain);
+  await expect(bar.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'false');
+  // a picture of the other view has its own look, and the screen keeps this one, also from a lens view
+  const shots = await page.evaluate(() => {
+    const { app } = (window as any).__pjx, [a, b] = app.store.project.value.views, pic = (v: any) => app.vp.snapshot(v, 400, 300);
+    const one = pic(a), two = pic(b), after = app.vp.currentView().look, again = pic(a);
+    app.vp.setView({ lens: app.store.project.value.projectors[0].id }); pic(b); app.vp.setView('persp');
+    return { differ: one !== two, same: one === again, after, afterLens: app.vp.currentView().look };
+  });
+  expect(shots).toEqual({ differ: true, same: true, after: plain, afterLens: plain });
+  await go('View 2');
+  expect(await look()).toEqual(busy);
+  // a view from an older version has no look
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('x', (d: any) => { delete d.views[0].look; }); });
+  await go('View 1');
+  expect(await look()).toEqual(busy);
+});
