@@ -6,7 +6,7 @@ import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
-import { collectClip, pasteClip, type Clip } from './model/clipboard';
+import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
@@ -33,7 +33,7 @@ export function toast(text: string, ms = 4000) {
 
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
-let clipboard: Clip | null = null;
+let clipboard: Clip | null = null, wasCut = false;
 
 // Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
 export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
@@ -44,6 +44,14 @@ export async function download(name: string, text: string | Uint8Array, type = '
     const ext = name.slice(name.lastIndexOf('.') + 1);
     const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
     if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
+    return;
+  }
+  // Inside a claude.ai page (the browser preview) plain downloads are blocked: its own save prompt does it. It takes no .pjx,
+  // so projects go out as .pjx.json, which every version of the app opens.
+  const saver = await (globalThis as any).claude?.use?.('downloads');
+  if (saver) {
+    try { await saver.save({ filename: name.endsWith('.pjx') ? `${name}.json` : name, data: text }); toast(`Saved ${name}`); }
+    catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
     return;
   }
   const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
@@ -75,6 +83,9 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
 }
 
 // The model just imported, waiting for its units to be confirmed against the size references.
+// The question when a projector inside an anchor, group, structure or array is duplicated: does the copy stay inside?
+// No cancel: the copy is already made (Alt-drag), so Esc keeps it inside.
+export const duplicateAsk = signal<{ holders: string[]; pick: (place: 'inside' | 'outside') => void; cancel?: boolean } | null>(null);
 export const importCheck = signal<{ assetId: string; fileName: string; ids: string[]; groupId: string } | null>(null);
 const everyPosed = (d: Project) => [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances];
 export const IMPORT_ACCEPT = [...MODEL_EXTENSIONS, '.csv', '.txt'].join(','); // .csv / .txt = projector table
@@ -95,6 +106,16 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
   }
 
   let lastDuplicate: Vec3 = [1, 0, 0];
+  // Adds the copy and selects it; asks first where it goes when its projectors sit inside something.
+  function place(label: string, clip: Clip, offset: Vec3, quiet = false) {
+    const add = (where?: 'inside' | 'outside') => {
+      let fresh: string[] = [];
+      commit(label, (d) => { fresh = pasteClip(d, clip, offset, where); });
+      select(fresh);
+    };
+    const holders = quiet ? [] : holdersOf(store.project.value, clip);
+    if (holders.length) duplicateAsk.value = { holders, pick: add, cancel: true }; else add();
+  }
   // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
   // members to their own parent.
   function deleteIds(chosen: string[], withGroupContents: boolean) {
@@ -178,26 +199,21 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (!sel().length) return;
       if (offset) lastDuplicate = offset;
       const clip = collectClip(store.project.value, sel());
-      let fresh: string[] = [];
-      commit('Duplicate', (d) => { fresh = pasteClip(d, clip, lastDuplicate); });
-      select(fresh);
+      place('Duplicate', clip, lastDuplicate);
     },
     copySelection() {
       if (!sel().length) return toast('Select something to copy');
-      clipboard = collectClip(store.project.value, sel());
+      clipboard = collectClip(store.project.value, sel()); wasCut = false;
       toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel(), true);
+      clipboard = collectClip(store.project.value, sel(), true); wasCut = true;
       actions.deleteSelection();
     },
     paste() {
       if (!clipboard) return toast('Nothing copied yet');
-      const clip = clipboard;
-      let fresh: string[] = [];
-      commit('Paste', (d) => { fresh = pasteClip(d, clip, [0.5, 0, 0.5]); });
-      select(fresh);
+      place('Paste', clipboard, [0.5, 0, 0.5], wasCut);
     },
     // On / off: a switched-off projector gives no light; a switched-off surface, node or effector disappears.
     toggleEnabled(ids = sel()) {

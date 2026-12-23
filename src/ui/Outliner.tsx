@@ -11,6 +11,7 @@ import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
+import { KINDS, kindOf, type Kind } from '../model/pick';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
@@ -19,12 +20,6 @@ const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const onLayer = (p: Project, x: Posed) => !('layerId' in x) || !x.layerId || x.layerId === p.activeLayerId;
 const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || formatDistance(x.a, x.b) : x.name);
-
-export type Kind = 'all' | 'projector' | 'surface' | 'model' | 'seat' | 'measure' | 'folder' | 'effector' | 'instance';
-const KINDS: [Kind, string][] = [['all', 'Everything'], ['projector', 'Projectors'], ['surface', 'Surfaces'], ['model', 'Imported models'], ['seat', 'Seats'],
-  ['measure', 'Measurements'], ['folder', 'Anchors and groups'], ['effector', 'Effectors'], ['instance', 'Components']];
-const kindOf = (x: Posed): Kind => ('pan' in x ? 'projector' : 'params' in x ? (x.kind === 'model' ? 'model' : 'surface') : 'eyeHeight' in x ? 'seat'
-  : 'a' in x ? 'measure' : 'componentId' in x || ('type' in x && x.component) ? 'instance' : 'effect' in x ? 'effector' : 'folder');
 
 function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;

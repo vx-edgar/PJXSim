@@ -2,6 +2,8 @@
 
 ## 23 December 2026
 
+- **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
+- **Selection dropdown in the tool bar:** choose what clicks in the view select: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects every one of that type. See Placing things › What clicks select.
 - **Wire shows surfaces as X-ray:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
 - **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See Surfaces and models › A room.
 - **Room door:** tick **Door** in the room's inspector for a door standing open at 45°. Choose its wall, place, size and angle right there. It cuts a real opening, so light passes through.

@@ -1001,3 +1001,89 @@ test('test pattern panel: thumbnails follow the selection, UV maps, radar in its
   [128, 64, 32].forEach((want, i) => expect(Math.abs(rgb[i] - want)).toBeLessThan(6));
   expect(errors).toEqual([]);
 });
+
+test('selection dropdown: clicks pick only the chosen type, All selects every one', async ({ page }) => {
+  await freshPreset(page);
+  const sel = () => page.evaluate(() => [...(window as any).__pjx.app.store.selection.value]);
+  const kind = page.getByLabel('What clicks select');
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.frame([app.store.project.value.projectors[0].id]); });
+  await page.waitForTimeout(500);
+  // a wall right in front of the first projector, as the camera sees it
+  const at = await page.evaluate(() => {
+    const { app } = (window as any).__pjx, cam = app.vp.camera, pj = app.store.project.value.projectors[0];
+    const e = cam.position, v = pj.position.map((x: number, i: number) => e.getComponent(i) + (x - e.getComponent(i)) * 0.7);
+    app.store.commit('t', (d: any) => { d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), id: 'block', name: 'Block', parentId: undefined, kind: 'box', params: { width: 1.5, height: 1.5, depth: 1.5 }, position: v, rotation: [0, 0, 0], visible: true }); });
+    const s = cam.position.clone().fromArray(pj.position).project(cam), r = app.vp.renderer.domElement.getBoundingClientRect();
+    return { id: pj.id, x: r.left + ((s.x + 1) / 2) * r.width, y: r.top + ((1 - s.y) / 2) * r.height };
+  });
+  const click = async () => { await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([]); app.refreshHandles(); }); await page.waitForTimeout(300); await page.mouse.click(at.x, at.y); };
+  await click();
+  expect(await sel()).toEqual(['block']);
+  await kind.selectOption('projector');
+  await click();
+  expect(await sel()).toEqual([at.id]);
+  await page.getByRole('button', { name: 'Select all of this type' }).click();
+  expect((await sel()).length).toBe(await count(page, 'Projectors'));
+  await kind.selectOption('all');
+  await click();
+  expect(await sel()).toEqual(['block']);
+});
+
+test('duplicating a projector inside an anchor asks: keep inside or place in the scene', async ({ page }) => {
+  await freshPreset(page);
+  const id = await page.evaluate(() => { const { app } = (window as any).__pjx, id = app.store.project.value.projectors[0].id;
+    app.store.commit('t', (d: any) => { d.nodes.push({ id: 'rig', name: 'Rig', type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true }); d.projectors[0].parentId = 'rig'; }); app.actions.select([id]); return id; });
+  const parent = () => page.evaluate(() => { const { store } = (window as any).__pjx.app; return store.project.value.projectors.find((x: any) => x.id === store.selection.value[0]).parentId ?? null; });
+  const n = await count(page, 'Projectors'), ask = page.getByRole('dialog', { name: 'Where does the copy go?' });
+  const again = () => page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), id);
+  await page.keyboard.press('ControlOrMeta+d');
+  await expect(ask).toContainText('Rig');
+  await page.keyboard.press('Escape');
+  await expect(ask).toHaveCount(0);
+  expect(await count(page, 'Projectors')).toBe(n);
+  await page.keyboard.press('ControlOrMeta+d');
+  await page.keyboard.press('Enter');
+  expect(await count(page, 'Projectors')).toBe(n + 1);
+  expect(await parent()).toBe('rig');
+  await again(); await page.keyboard.press('ControlOrMeta+c'); await page.keyboard.press('ControlOrMeta+v');
+  await ask.getByRole('button', { name: 'Place in the scene' }).click();
+  expect(await count(page, 'Projectors')).toBe(n + 2);
+  expect(await parent()).toBeNull();
+  await page.keyboard.press('ControlOrMeta+d'); // a free one doesn't ask
+  await expect(ask).toHaveCount(0);
+  expect(await count(page, 'Projectors')).toBe(n + 3);
+});
+
+test('Alt-drag of a projector in an array asks at the end; in the scene, the array stays as it was', async ({ page }) => {
+  await freshPreset(page);
+  const id = await page.evaluate(() => { const { app } = (window as any).__pjx, id = app.store.project.value.projectors[0].id; app.actions.select([id]); app.actions.addEffector('line'); app.actions.select([id]); app.vp.frame([id]); app.refreshHandles(); return id; });
+  await page.waitForTimeout(500);
+  const state = () => page.evaluate((id) => { const { store } = (window as any).__pjx.app, p = store.project.value, x = p.projectors.find((y: any) => y.id === id); return { parent: x.parentId ?? null, src: p.effectors[0].sourceIds, pos: x.position.join(), all: p.projectors.map((y: any) => y.position.join()) }; }, id);
+  const before = await state();
+  // walk out along the X arrow until the handle lights up
+  const pts = await page.evaluate((id) => { const { app } = (window as any).__pjx, cam = app.vp.camera, pj = app.store.project.value.projectors.find((x: any) => x.id === id), r = app.vp.renderer.domElement.getBoundingClientRect();
+    return Array.from({ length: 60 }, (_, i) => { const s = cam.position.clone().fromArray([pj.position[0] + (i + 1) * 0.05, pj.position[1], pj.position[2]]).project(cam); return [r.left + ((s.x + 1) / 2) * r.width, r.top + ((1 - s.y) / 2) * r.height]; }); }, id);
+  let at = { x: 0, y: 0 };
+  for (const [x, y] of pts.reverse()) { await page.mouse.move(x, y); at = { x, y }; if (await page.evaluate(() => (window as any).__pjx.handles.axis === 'X')) break; }
+  await page.keyboard.down('Alt'); await page.mouse.down(); await page.keyboard.up('Alt');
+  await page.mouse.move(at.x + 60, at.y, { steps: 8 }); await page.mouse.up();
+  await page.getByRole('dialog', { name: 'Where does the copy go?' }).getByRole('button', { name: 'Place in the scene' }).click();
+  const after = await state();
+  expect(after.parent).toBeNull();
+  expect(after.src).not.toContain(id);
+  expect(after.pos).not.toBe(before.pos);
+  expect(after.all).toContain(before.pos); // the copy left behind holds its place in the array
+  await expect(page.getByLabel(/Move by/)).toBeFocused(); // and a distance can still be typed
+  await page.keyboard.press('Escape'); await page.keyboard.press('ControlOrMeta+z');
+  expect((await state()).parent).toBe(before.parent);
+  await page.keyboard.press('ControlOrMeta+z'); // the drag, then the copy
+  expect((await state()).all.length).toBe(before.all.length);
+});
+
+test('in the browser preview, Save goes through the page\'s own save prompt as .pjx.json', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).saved = r; return { status: 'saved' }; } } : null) }; });
+  await freshPreset(page);
+  await page.keyboard.press('ControlOrMeta+s');
+  await expect.poll(() => page.evaluate(() => (window as any).saved?.filename)).toMatch(/\.pjx\.json$/);
+  expect(JSON.parse(await page.evaluate(() => (window as any).saved.data)).project ?? true).toBeTruthy();
+});

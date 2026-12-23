@@ -52,6 +52,14 @@ The tool bar under the view holds the tools, each with a key.
 
 Clicking only selects; things move only with the handles, so nothing shifts by accident.
 
+### What clicks select
+
+The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Projectors**, and clicks in the view select only that type, even when a wall stands in front of it or it sits in a group. A line under the dropdown shows that a type is chosen.
+
+- **Effectors** and **Anchors and groups** have no body of their own: click anything that belongs to one.
+- **All** selects every item of the chosen type, except hidden and locked ones.
+- Parts of a component stay protected: double-click the component first to select inside it.
+
 **World** handles follow the world axes; **Object** handles follow the item's own axes, which is easier for a turned projector.
 
 **Blend** simulates edge blending in Brightness (see *Analysis modes › Blend*). **Clearance** checks the free space round every projector against its spec sheet (see *Projectors and lenses › Clearance check*).
@@ -74,6 +82,7 @@ Every item turns around its anchor point. Press **P** (or **Drag it** in the ins
 ## Duplicate, copy and paste
 
 - Hold **Alt (⌥)** as you start dragging a move or rotate handle: a copy stays where it was and you carry on moving or turning the original.
+- **A projector inside an anchor, group, structure or array:** a pop-up asks where its copy goes. **Keep inside** makes it part of the same one, so an array repeats it too. **Place in the scene** leaves it on its own. It asks for Duplicate, copy and paste, and at the end of an Alt-drag.
 - **Ctrl/⌘ D** duplicates in place. The **Duplicate 1 m along** buttons in the inspector (+X, −X, +Y, −Y, +Z, −Z) copy 1 m along an axis, and Ctrl/⌘ D repeats the last one: press it again and again to make a row.
 - **Ctrl/⌘ C**, **X** and **V** copy, cut and paste.
 - **H** switches the selection on or off. Items switched off give no light, cast no shadow and are left out of stats and the report.

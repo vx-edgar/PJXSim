@@ -5,7 +5,7 @@ import { TransformControls } from 'three/examples/jsm/controls/TransformControls
 import { signal, effect } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
-import type { Actions } from '../actions';
+import { duplicateAsk, type Actions } from '../actions';
 import type { MeasureAnchor, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
@@ -14,13 +14,15 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
-import { collectClip, pasteClip } from '../model/clipboard';
+import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'pivot' | 'measure'; // pivot: move the anchor point, not the element
 import { toggleBeams } from '../store/defaults';
+import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
+export const pickFilter = signal<Kind>('all'); // the tool bar's selection filter: the only kind of item a click in the view selects
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 // While a handle is dragged: the distance or angle so far, shown by the cursor.
 export const transformLive = signal<{ kind: 'move' | 'rotate'; value: number; x: number; y: number } | null>(null);
@@ -61,7 +63,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
   function pickId(e: PointerEvent | MouseEvent, anyLock = false) {
     ray(e).layers.enableAll();
-    const id = vp.sync.idFor(raycaster.intersectObjects(vp.sync.pickables(), true)[0]?.object ?? null);
+    const under = raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).filter((x) => !!x) as string[];
+    if (pickFilter.value !== 'all') return pickKind(store.project.value, under, pickFilter.value, store.open.value, anyLock);
+    const id = under[0];
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
@@ -89,18 +93,22 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   let start: { pos: THREE.Vector3; q: THREE.Quaternion; axis: string; space: string } | null = null;
   // Alt held when a move or rotate drag starts: leave a copy where it was and carry on dragging (Edgar)
   let altDown = false, altCopied = false;
+  let altAsk: { holders: string[]; dragged: string[]; standIn: Record<string, string> } | null = null; // asked once the drag ends
   dom.addEventListener('pointerdown', (e) => { altDown = e.altKey; }, { capture: true });
   handles.addEventListener('mouseDown', () => {
     typeBox.value = null;
     if (altDown && tool.value !== 'pivot' && store.selection.value.length) {
       const clip = collectClip(store.project.value, store.selection.value);
-      store.commit('Duplicate', (d) => { pasteClip(d, clip, [0, 0, 0]); });
+      const holders = holdersOf(store.project.value, clip), dragged = [...store.selection.value];
+      let left: string[] = [];
+      store.commit('Duplicate', (d) => { left = pasteClip(d, clip, [0, 0, 0], holders.length ? 'inside' : undefined); });
+      if (holders.length) altAsk = { holders, dragged, standIn: Object.fromEntries(dragged.map((id, i) => [id, left[i]])) };
       altCopied = true;
     }
     start = { pos: proxy.position.clone(), q: proxy.quaternion.clone(), axis: String(handles.axis), space: handles.space };
   });
   handles.addEventListener('mouseUp', () => {
-    const s = start, live = transformLive.value;
+    const s = start, live = transformLive.value, ask = altAsk; altAsk = null;
     transformLive.value = null; start = null;
     if (!s || tool.value === 'pivot') return;
     const rotate = handles.mode === 'rotate', moved = proxy.position.distanceTo(s.pos);
@@ -120,8 +128,14 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       if (!dir) return;
       set = (m) => { proxy.position.copy(s.pos).addScaledVector(dir, m); };
     }
-    typeBox.value = { kind: rotate ? 'rotate' : 'move', x: cursor.x, y: cursor.y, open: true, // ready to type at once (Edgar)
-      apply: (v) => { set(v); proxy.updateMatrixWorld(); applyProxy(); store.endMerge(); typeBox.value = null; } };
+    const box = { kind: rotate ? 'rotate' : 'move', x: cursor.x, y: cursor.y, open: true, // ready to type at once (Edgar)
+      apply: (v: number) => { set(v); proxy.updateMatrixWorld(); applyProxy(); store.endMerge(); typeBox.value = null; } } as const;
+    if (!ask) { typeBox.value = box; return; }
+    // the copy left behind takes the original's place inside, so the dragged one can go free
+    duplicateAsk.value = { holders: ask.holders, pick: (where) => {
+      if (where === 'outside') { store.commit('Duplicate', (d) => release(d, ask.dragged, ask.standIn), { amend: true }); reHandles(); }
+      typeBox.value = box;
+    } };
   });
   handles.addEventListener('objectChange', () => {
     if (handles.dragging && start && tool.value !== 'pivot') {
@@ -228,6 +242,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // ---- the "+" where an image centre lands: hover highlights it, drag it over a surface to aim, click for the pop-out
   let aimHover: string | null = null, aimDrag: { id: string; x: number; y: number; moved: boolean } | null = null;
   function findAim(e: PointerEvent) {
+    if (pickFilter.value !== 'all' && pickFilter.value !== 'projector') return null; // clicking a "+" selects its projector
     for (const p of store.project.value.projectors) {
       const c = vp.sync.centreOf(p.id);
       if (c && p.visible !== false) { const s = screenOf(c.point); if (Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 14) return p.id; }

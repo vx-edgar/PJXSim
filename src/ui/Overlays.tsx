@@ -5,7 +5,8 @@ import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
+import { KINDS, allOfKind, type Kind } from '../model/pick';
 import { toasts } from '../actions';
 import { componentName, resolveScene } from '../model/scene';
 import { toUp, axisFromUp } from '../core/axes';
@@ -117,6 +118,11 @@ export function ToolBar() {
       <div class="seg" role="radiogroup" aria-label="Tool">
         {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /><span class="tname">{n}</span><kbd>{key}</kbd></button>)}
+      </div>
+      <div class="seg pick" role="group" aria-label="Selection">
+        <select class={`field${pickFilter.value === 'all' ? '' : ' on'}`} aria-label="What clicks select" value={pickFilter.value} onChange={(e) => { pickFilter.value = e.currentTarget.value as Kind; e.currentTarget.blur(); }}>
+          {KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+        <button aria-label="Select all of this type" onClick={() => { app.actions.select(allOfKind(store.project.value, pickFilter.value, store.open.value)); refreshHandles(); }}>All</button>
       </div>
       <div class="seg" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}

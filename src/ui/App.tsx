@@ -10,6 +10,7 @@ import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
+import { DuplicateAsk } from './DuplicateAsk';
 import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
@@ -103,6 +104,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <TypeBox />
       <ContextMenu />
       <ActionRing />
+      <DuplicateAsk />
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}

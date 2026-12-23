@@ -1,6 +1,6 @@
 // Copy / cut / paste / duplicate payloads. Pure data, unit-tested.
 import type { Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
-import { descendants } from './scene';
+import { descendants, folderOf } from './scene';
 import { newId } from '../core/ids';
 
 // What copy / cut / duplicate carry: elements, nodes with everything under them, effectors whose sources come along.
@@ -27,12 +27,31 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   return c;
 }
 
-// Adds a fresh copy of clip to the draft, shifted by offset; returns the new top-level ids.
-export function pasteClip(d: Project, clip: Clip, offset: Vec3): string[] {
+const itemsOf = (c: Clip) => [...c.surfaces, ...c.projectors, ...c.seats, ...c.nodes, ...c.effectors, ...c.instances];
+// What the clip's projectors sit in and would leave or stay in when copied: anchors, groups, structures and arrays outside the clip.
+export function holdersOf(p: Project, clip: Clip): string[] {
+  if (!clip.projectors.length) return [];
+  const inClip = new Set(itemsOf(clip).map((x) => x.id)), names = new Set<string>();
+  for (const x of itemsOf(clip)) {
+    if (x.parentId && inClip.has(x.parentId)) continue;
+    const f = folderOf(p, x.parentId);
+    for (const h of [...(f ? [f] : []), ...p.effectors.filter((e) => !inClip.has(e.id) && e.sourceIds.includes(x.id))]) names.add(h.name);
+  }
+  return [...names];
+}
+// Takes these items out of whatever holds them. `standIn` (old id → new id) takes their place as an array's source.
+export function release(d: Project, ids: string[], standIn: Record<string, string> = {}) {
+  for (const x of itemsOf(d as Clip)) if (ids.includes(x.id)) delete x.parentId;
+  for (const e of d.effectors) e.sourceIds = e.sourceIds.flatMap((s) => (!ids.includes(s) ? [s] : standIn[s] ? [standIn[s]] : []));
+}
+
+// Adds a fresh copy of clip to the draft, shifted by offset; returns the new top-level ids. `place` is the person's answer
+// about what holds the originals: 'inside' stays in it (arrays too), 'outside' goes to the scene.
+export function pasteClip(d: Project, clip: Clip, offset: Vec3, place?: 'inside' | 'outside'): string[] {
   const map = new Map<string, string>();
-  const all = [...clip.surfaces, ...clip.projectors, ...clip.seats, ...clip.nodes, ...clip.effectors, ...clip.instances];
+  const all = itemsOf(clip);
   for (const x of all) map.set(x.id, newId('cp'));
-  const exists = new Set([...d.nodes.map((n) => n.id)]);
+  const exists = { has: (id: string) => place !== 'outside' && (place === 'inside' ? !!folderOf(d, id) : d.nodes.some((n) => n.id === id)) };
   const fix = <T extends { id: string; parentId?: string; position: Vec3 }>(x: T): T => {
     const y = structuredClone(x);
     y.id = map.get(x.id)!;
@@ -47,6 +66,7 @@ export function pasteClip(d: Project, clip: Clip, offset: Vec3): string[] {
   d.nodes.push(...clip.nodes.map(fix));
   d.instances.push(...clip.instances.filter((i) => d.nodes.some((n) => n.id === i.componentId)).map(fix));
   d.effectors.push(...clip.effectors.map((e) => ({ ...fix(e), sourceIds: e.sourceIds.map((s) => map.get(s)!) })));
+  if (place === 'inside') for (const e of d.effectors) if (!clip.effectors.some((c) => map.get(c.id) === e.id)) e.sourceIds.push(...e.sourceIds.filter((s) => map.has(s)).map((s) => map.get(s)!));
   return all.filter((x) => !x.parentId || !map.has(x.parentId)).map((x) => map.get(x.id)!);
 }
 
