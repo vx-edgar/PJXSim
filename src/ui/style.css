@@ -278,8 +278,9 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .recent-open img, .thumb-empty { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; background: #141414; border-radius: 5px; margin-bottom: 8px; }
 .recent-name, .recent-open .small { padding: 0 2px; }
 .recent-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.forget { position: absolute; top: 6px; right: 6px; background: rgba(22, 22, 22, .8) !important; opacity: 0; }
-.recent li:hover .forget, .forget:focus-visible { opacity: 1; }
+.forget, .duplicate { position: absolute; top: 6px; right: 6px; background: rgba(22, 22, 22, .8) !important; opacity: 0; }
+.duplicate { right: 36px; }
+.recent li:hover :is(.forget, .duplicate), :is(.forget, .duplicate):focus-visible { opacity: 1; }
 .guide-nav { gap: 8px; }
 .guide-title { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 14px; padding: 0 2px 0 8px; margin-bottom: 8px; }
 .guide-nav nav { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; margin-top: 6px; }

@@ -83,5 +83,14 @@ test('full journey', async ({ page, context }) => {
   await expect.poll(() => page.evaluate(() => (window as any).__pjx?.app.store.project.value.measurements.length)).toBe(1);
   await expect(page.locator('.home')).toContainText('Flat wall');
 
+  // duplicate it from Home: the copy comes first and opens as its own project, the original stays listed
+  const originalId = await page.evaluate(() => (window as any).__pjx.app.store.project.value.id);
+  await page.locator('.home').getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await expect(page.locator('.continue-name')).toHaveText('Flat wall copy');
+  await expect(page.locator('.recent-name', { hasText: /^Flat wall$/ })).toHaveCount(1);
+  await page.locator('[data-help="home.continue"]').click();
+  await expect(page.getByLabel('Project name')).toHaveValue('Flat wall copy');
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.id)).not.toBe(originalId);
+
   expect(errors.filter((e) => !/GPU stall|GL Driver/.test(e))).toEqual([]);
 });

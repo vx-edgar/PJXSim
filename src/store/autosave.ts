@@ -5,6 +5,7 @@ import { get, set, del } from 'idb-keyval';
 import type { Project } from '../model/types';
 import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
+import { newId } from '../core/ids';
 
 const DELAY = 800, PICTURE = 10_000, KEEP = 20, RECENT = 'recent';
 export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; }
@@ -106,6 +107,7 @@ export async function restore(id: string, at: number): Promise<Project> {
     const stored = await get(`asset:${k}`);
     if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
     p.assets[k] = stored;
+    storedAssets.add(k);
   }
   return p;
 }
@@ -127,6 +129,18 @@ export async function openRecent(id: string): Promise<Project> {
   const [latest] = await listHistory(id);
   if (!latest) throw new Error('This project is no longer in the browser');
   return restore(id, latest.at);
+}
+
+// A separate project with the same contents as the latest save, listed first. Undo steps and earlier versions stay with the original.
+export async function duplicateRecent(id: string) {
+  const p = await openRecent(id), recent = await listRecent();
+  const base = p.name.replace(/ copy( \d+)?$/, ''), names = new Set(recent.map((r) => r.name));
+  let name = `${base} copy`;
+  for (let n = 2; names.has(name); n++) name = `${base} copy ${n}`;
+  const copy: Project = { ...p, id: newId('prj'), name };
+  await save(copy, 'Duplicate project');
+  const thumb = recent.find((r) => r.id === id)?.thumb;
+  if (thumb) await saveThumb(copy.id, thumb);
 }
 
 // shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
