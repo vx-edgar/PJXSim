@@ -333,7 +333,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   );
 }
 
-const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius', angleDeg: 'Arc' };
+const PARAM_LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius' };
 // A custom lens: any zoom and any shift (planning what a lens would need), with library lenses that can do it.
 const CUSTOM_LIMITS = { throwMin: 0.05, throwMax: 20, shiftHMin: -500, shiftHMax: 500, shiftVMin: -500, shiftVMax: 500 };
 function LensSuggestions({ p }: { p: Projector }) {
@@ -596,8 +596,8 @@ function GeometryFields({ s }: { s: Surface }) {
     if (linked) for (let i = 0; i < 3; i++) c[i] *= r; else c[a] = Math.max(1e-4, v);
     x.scale = c;
   });
-  const resizeParam = (key: string, n: number) => set('Resize', (x) => {
-    n = Math.max(0.01, n);
+  const resizeParam = (key: string, n: number) => set(key === 'angleDeg' && s.kind === 'dome' ? 'Slice' : 'Resize', (x) => {
+    n = key === 'angleDeg' ? Math.min(360, Math.max(1, n)) : Math.max(0.01, n);
     const r = n / x.params[key];
     if (linked && key !== 'angleDeg') for (const j of Object.keys(x.params)) if (j !== 'angleDeg') x.params[j] = Math.max(0.01, x.params[j] * r);
     x.params[key] = n;
@@ -606,8 +606,9 @@ function GeometryFields({ s }: { s: Surface }) {
     {s.model
       ? <div class="xyz">{(['W', 'D', 'H'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={n} unit="m" min={0.001} disabled={!base}
           value={base ? base[a] * k[a] : 0} onCommit={(v) => base && setScale(a, v / base[a])} />; })}</div>
-      : <div class="xyz wrap-params">{Object.entries(s.params).map(([key, v]) => (
-          <Num key={key} label={PARAM_LABEL[key] ?? key} unit={key === 'angleDeg' ? '°' : 'm'} value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
+      : <div class="xyz wrap-params">{Object.entries(s.kind === 'dome' ? { ...s.params, angleDeg: s.params.angleDeg ?? 360 } : s.params).map(([key, v]) => (key === 'angleDeg'
+          ? <Num key={key} label={s.kind === 'dome' ? 'Slice' : 'Arc'} unit="°" digits={1} step={5} value={v} min={1} max={360} onCommit={(n) => resizeParam(key, n)} />
+          : <Num key={key} label={PARAM_LABEL[key] ?? key} unit="m" value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
     <div class="xyz">{(['X', 'Y', 'Z'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={`Scale ${n}`} unit="%" digits={1} step={1} min={0.01}
       value={k[a] * 100} onCommit={(v) => setScale(a, v / 100)} />; })}</div>
     <label class="check"><input type="checkbox" checked={linked} onChange={(e) => set(e.currentTarget.checked ? 'Keep proportions' : 'Unlink proportions', (x) => { x.unlinked = !e.currentTarget.checked || undefined; })} /> Keep proportions</label>

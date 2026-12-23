@@ -2,6 +2,9 @@
 
 ## 23 December 2026
 
+- **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See Surfaces and models › Slice a dome.
+- **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See Placing things › Anchor point.
+- **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See Placing things › Anchor point.
 - **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See Report and CSV › Your logo.
 - **Tape with dotted guides:** press **Shift + T**, click a start, then click the end or type the length. From an edge it leaves an endless dotted line at that distance; from a point, a dotted line to where the tape ends. Measure and Tape snap to the guides. See Placing things › Tape and guides.
 - **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.

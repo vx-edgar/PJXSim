@@ -138,7 +138,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.addEventListener('mouseUp', () => {
     const s = start, live = transformLive.value, ask = altAsk; altAsk = null;
     transformLive.value = null; start = null;
-    if (!s || tool.value === 'pivot') return;
+    if (unsnapped) { unsnapped = null; showCross(null, false); }
+    if (!s) return;
     if (s.surface) {
       const from = s.surface, all = shift; // a typed value scales the way the drag did
       typeBox.value = { kind: 'scale', x: cursor.x, y: cursor.y, open: true, apply: (v) => { if (v > 0) setScale(from, s.axis, v / 100, all); store.endMerge(); typeBox.value = null; } };
@@ -170,9 +171,18 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       typeBox.value = box;
     } };
   });
+  // three.js drags in a plane through the handles, so take them off the snapped object before each move
+  let unsnapped: THREE.Vector3 | null = null;
+  dom.addEventListener('pointermove', () => { if (unsnapped) { proxy.position.copy(unsnapped); proxy.updateMatrixWorld(); helper.updateMatrixWorld(true); } }, { capture: true });
   handles.addEventListener('objectChange', () => {
+    if (tool.value === 'pivot' && handles.dragging && String(handles.axis).length > 1) { // a square or the middle, not an arrow
+      unsnapped = proxy.position.clone();
+      const at = objectSnap(unsnapped.toArray() as Vec3);
+      if (at) proxy.position.fromArray(at);
+      showCross(at && screenOf(at), !!at);
+    }
     if (tool.value === 'scale') { if (start?.surface) dragScale(start); return; }
-    if (handles.dragging && start && tool.value !== 'pivot') {
+    if (handles.dragging && start) {
       const rotate = handles.mode === 'rotate';
       const value = rotate ? THREE.MathUtils.radToDeg((handles as any).rotationAngle) : proxy.position.distanceTo(start.pos);
       transformLive.value = { kind: rotate ? 'rotate' : 'move', value, x: cursor.x, y: cursor.y };
@@ -478,12 +488,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return !probe || probe.distance > 0.1 || new THREE.Vector3(...probe.normal).dot(n) < 0.95;
   }
   // Projectors first (Edgar): the lens centre and nodal point, then the body's corners and the middles of its edges and sides.
-  function projectorPoint(cursor: [number, number]): Snapped | null {
+  function projectorPoint(cursor: [number, number], not?: string): Snapped | null {
     const lens: { screen: [number, number]; world: Vec3; prj: Projector }[] = [], body: typeof lens = [];
     for (const prj of actions.activeProjectors()) {
       const at = (o: THREE.Object3D, v: THREE.Vector3) => { const w = v.applyMatrix4(o.matrixWorld).toArray() as Vec3; return { world: w, screen: screenOf(w), prj }; };
       const g = vp.sync.objectFor(prj.id)?.parent?.userData as { box?: THREE.Mesh; lens?: THREE.Mesh } | undefined;
-      lens.push({ world: prj.position, screen: screenOf(prj.position), prj });
+      if (prj.id !== not) lens.push({ world: prj.position, screen: screenOf(prj.position), prj });
       for (const [m, list] of [[g?.lens, lens], [g?.box, body]] as const) {
         if (!m?.visible) continue;
         m.updateWorldMatrix(true, false);
@@ -497,8 +507,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const b = nearestVertex(body, cursor, 12); return b && { p: b, kind: 'body', prj: owner(body, b) };
   }
   // The corner or object edge near the cursor, on the triangle that was hit.
-  function cornerOrEdge(h: ReturnType<typeof surfaceHit>, cursor: [number, number]): Snapped | null {
-    const o = measureSnap.value, mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
+  function cornerOrEdge(h: ReturnType<typeof surfaceHit>, cursor: [number, number], o = measureSnap.value): Snapped | null {
+    const mesh = h?.hit.object as THREE.Mesh | undefined, pos = mesh?.geometry?.getAttribute('position');
     if (!h || !pos || !h.hit.face) return null;
     const vs = [h.hit.face.a, h.hit.face.b, h.hit.face.c].map((i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(mesh!.matrixWorld));
     const pt = (v: THREE.Vector3) => ({ world: v.toArray() as Vec3, screen: screenOf(v.toArray() as Vec3) });
@@ -510,6 +520,20 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return q && { ...q, kind: 'edge', o: mesh, normal: h.normal };
   }
   type Snapped = { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D; prj?: Projector; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2 }; // o / prj: what it is on; dir: along the edge or guide it is on
+  // The anchor point's squares: the corner, edge, middle, lens or guide the point is dragged onto, as Measure finds them.
+  // Not a plain face (the drag would stick to every wall behind it), nor the projector's own lens point, which is what moves.
+  function objectSnap(at: Vec3): Vec3 | null {
+    const [x, y] = screenOf(at), e = { clientX: x, clientY: y }, cursor: [number, number] = [x, y], all = { ...measureSnap.value, vertex: true, edge: true };
+    const near = (pts: Vec3[]) => nearestVertex(pts.map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12);
+    const first = projectorPoint(cursor, store.selection.value[0])?.p ?? cornerOrEdge(surfaceHit(e), cursor, all)?.p;
+    if (first) return first;
+    for (const [dx, dy] of [[7, 0], [-7, 0], [0, 7], [0, -7]]) { const q = cornerOrEdge(surfaceHit({ clientX: x + dx, clientY: y + dy }), cursor, all); if (q) return q.p; }
+    const guides = store.project.value.measurements.filter((m) => m.guide && vp.sync.objectFor(m.id)?.visible);
+    const point = near([...modelBoxPoints().map((b) => b.world), ...guides.filter((m) => m.guide === 'point').map((m) => m.b)]);
+    if (point) return point;
+    const r = ray(e).ray;
+    return near(guides.filter((m) => m.dir).map((m) => closestOnLine(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, m.b, m.dir!)));
+  }
   function measurePoint(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, a = measureStart.value, on = snapPoint(e);
     if (!a || o.axis === 'free') return on;
@@ -605,13 +629,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   cross.className = 'measure-cross';
   cross.innerHTML = '<svg width="56" height="56" viewBox="-28 -28 56 56"><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><path d="M-26 0H-5M5 0H26M0 -26V-5M0 5V26" stroke="#fff" stroke-width="1"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="rgba(0,0,0,0.75)" stroke-width="3"/><rect x="-4" y="-4" width="8" height="8" fill="none" stroke="#fff" stroke-width="1"/></svg>';
   document.body.append(cross);
+  function showCross(at: [number, number] | null, snapped: boolean) {
+    cross.classList.toggle('snap', snapped); // bright green while snapped (Edgar)
+    cross.style.display = at ? 'block' : 'none';
+    if (at) cross.style.transform = `translate(${at[0]}px, ${at[1]}px)`;
+  }
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
     const tape = tool.value === 'tape', m = e && measuring() ? (tape ? tapePoint(e) : measurePoint(e)) : null;
     measureSnapKind.value = m?.kind ?? null;
     marker.visible = false;
-    const snapped = !!m && m.kind !== 'surface' && m.kind !== 'free', on = !!e && measuring(), [cx, cy] = snapped ? screenOf(m.p) : [e?.clientX ?? 0, e?.clientY ?? 0];
-    cross.classList.toggle('snap', snapped); // bright green while snapped (Edgar)
-    cross.style.display = on ? 'block' : 'none'; cross.style.transform = `translate(${cx}px, ${cy}px)`;
+    const snapped = !!m && m.kind !== 'surface' && m.kind !== 'free', on = !!e && measuring();
+    showCross(on ? (snapped ? screenOf(m.p) : [e.clientX, e.clientY]) : null, snapped);
     dom.style.cursor = measuring() ? 'none' : '';
     if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }
     const a = measureStart.value;

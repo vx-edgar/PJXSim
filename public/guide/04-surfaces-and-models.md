@@ -13,13 +13,19 @@ Surfaces are what the light lands on: walls, floors, screens, domes, buildings a
 | **Box** | A box with six faces | Width, height, depth |
 | **Column** | A round column | Radius, height |
 | **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
-| **Dome** | A half sphere, seen from inside | Radius |
+| **Dome** | A half sphere, seen from inside, whole or a slice of it | Radius, slice |
 | **Sphere** | A full ball resting on the floor, seen from outside | Radius |
 | **Motorized screen** | A roll-up screen with its border and case | Catalogue sizes |
 
 ![The Surface menu](img/04-surface-menu.jpg)
 
 The **Surfaces** tab of the **Library** has the same shapes plus **ready-made sets**: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room (four walls and a floor) and a building block. Click one to add it. Click a red heading, such as **Shapes**, to fold that part away or open it again.
+
+## Slice a dome
+
+Select the dome and type **Slice** in the inspector, under Geometry. It cuts the dome like a pie, seen from above: 360° is the whole dome, 180° half and 90° a quarter. The slice keeps its height and opens to the front; turn it with **Rotation Z**. Pictures and videos on the dome fill the slice that is left. Coverage, shadows, the figures and the report count only that slice.
+
+![A dome sliced to 180°](img/04-dome-slice.jpg)
 
 ## A room
 

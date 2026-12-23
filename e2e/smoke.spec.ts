@@ -226,6 +226,83 @@ test('Alt held on the handles leaves a copy where it was (move and rotate)', asy
   expect((await surfaces()).length).toBe(before.length + 2);
 });
 
+test('moving the anchor point shows the distance and takes a typed one, like Move', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const wall = () => page.evaluate(() => { const s = (window as any).__pjx.app.store.project.value.surfaces[0]; return { position: s.position as number[], x: (s.pivot?.[0] ?? 0) as number }; });
+  const at = (await wall()).position;
+  await page.keyboard.press('p');
+  const box = page.getByLabel(/Move by/);
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x - 60, p.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('m');
+  await page.mouse.up();
+  await expect(box).toBeFocused();
+  await page.keyboard.type('1.5'); await box.press('Enter');
+  await expect.poll(async () => +(await wall()).x.toFixed(3)).toBe(-1.5);
+  // a click on the arrow opens the box too
+  await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await box.fill('0.5'); await box.press('Enter');
+  await expect.poll(async () => +(await wall()).x.toFixed(3)).toBe(-1);
+  expect((await wall()).position).toEqual(at); // the wall itself stayed put
+  // a projector: the lens point moves by the typed distance, the case stays where it is
+  const lens = () => page.evaluate(() => { const x = (window as any).__pjx.app.store.project.value.projectors[0]; return { x: x.position[0] as number, body: x.body as number[] | undefined }; });
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); app.actions.frameSelection(); });
+  const was = await lens();
+  await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await box.fill('0.25'); await box.press('Enter');
+  await expect.poll(async () => +((await lens()).x - was.x).toFixed(3)).toBe(0.25);
+  expect((await lens()).body).toBeTruthy();
+});
+
+test('the squares of the anchor point snap to a corner and let go again', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await page.keyboard.press('p');
+  // screen place of the anchor point and of the wall's top right corner
+  const look = () => page.evaluate(() => {
+    const { app, THREE, handles } = (window as any).__pjx, r = app.vp.renderer.domElement.getBoundingClientRect();
+    const to = (v: any) => { const s = v.clone().project(app.vp.camera); return { x: r.left + ((s.x + 1) / 2) * r.width, y: r.top + ((1 - s.y) / 2) * r.height }; };
+    const root = app.vp.sync.objectFor(app.store.selection.value[0]), bb = new THREE.Box3().setFromObject(root), corner = bb.max.clone();
+    return { at: to(handles.object.position), corner: to(corner), pos: handles.object.position.toArray() as number[], want: corner.toArray() as number[] };
+  });
+  const s = await look();
+  // the XY square: up and to the right of the anchor point
+  let grab: { x: number; y: number } | null = null;
+  for (let d = 8; d < 60 && !grab; d += 3) {
+    await page.mouse.move(s.at.x + d, s.at.y - d);
+    if (await page.evaluate(() => (window as any).__pjx.handles.axis) === 'XY') grab = { x: s.at.x + d, y: s.at.y - d };
+  }
+  expect(grab).toBeTruthy();
+  // perspective: steer the mouse until the free point is about where it should be on screen
+  let m = grab!;
+  const by = async (dx: number, dy: number) => {
+    for (let i = 0; i < 5; i++) {
+      const l = await look(), ex = s.corner.x + dx - l.at.x, ey = s.corner.y + dy - l.at.y;
+      if (Math.hypot(ex, ey) < 7) return;
+      m = { x: m.x + ex, y: m.y + ey }; await page.mouse.move(m.x, m.y, { steps: 6 });
+    }
+  };
+  await page.mouse.down();
+  await by(-5, 4); // near the corner, not on it
+  const cross = page.locator('.measure-cross');
+  await expect(cross).toHaveClass(/snap/);
+  const on = await look();
+  on.pos.forEach((v, i) => expect(v).toBeCloseTo(on.want[i], 2));
+  await by(-120, 90); // pulled away: free again
+  await expect(cross).toBeHidden();
+  await by(-5, 4);
+  await page.mouse.up();
+  await expect(cross).toBeHidden();
+  const done = await look();
+  done.pos.forEach((v, i) => expect(v).toBeCloseTo(done.want[i], 2));
+  await expect(page.getByLabel(/Move by/)).toBeFocused();
+});
+
 test('moving and rotating show the value by the cursor; a typed value goes the way it was dragged (SketchUp-style)', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
@@ -279,4 +356,21 @@ test('number fields keep a typed decimal point (preset wizard, inspector)', asyn
   await w.click({ clickCount: 3 }); await w.pressSequentially('3.25');
   await expect(w).toHaveValue('3.25');
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(3.25);
+});
+
+test('a dome slices by degrees, undoes, and an old dome without an angle reads 360', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
+  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  const slice = page.locator('.inspector').getByLabel('Slice');
+  const angle = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.at(-1).params.angleDeg);
+  await expect(slice).toHaveValue('360');
+  await slice.fill('90'); await slice.press('Enter');
+  await expect.poll(angle).toBe(90);
+  await slice.fill('500'); await slice.press('Enter');
+  await expect.poll(angle).toBe(360);
+  await page.evaluate(() => (window as any).__pjx.app.store.undo());
+  await expect(slice).toHaveValue('90');
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Old file', (p: any) => { delete p.surfaces.at(-1).params.angleDeg; }));
+  await expect(slice).toHaveValue('360');
 });

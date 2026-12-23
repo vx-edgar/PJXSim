@@ -108,6 +108,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector → Test pattern. Expect a floating panel with a thumbnail per pattern; pick UV colour grid, then Radar and change its Colour.
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
+- Press P and drag an arrow. Expect the distance by the cursor, then a number box: type 1.5 and press Enter. The anchor point lands exactly 1.5 m from where it started, the item stays put.
+- Press P and drag a square towards a corner of the wall. Expect the point to jump onto the corner with a green cross, and to let go again when you pull away.
 - Select a group → Make component → Place a copy twice. Expect no "master": every copy looks the same in the scene list and inspector.
 - Double-click any copy in the view (or Edit component). Expect a blue box, a bar "Editing … all 3 copies change", and its parts clickable; change one and every copy follows. Esc or a click outside closes it.
 - On one copy: Scale this copy 150 %, Flip X, then Reset scale. Expect only that copy to change.
@@ -263,3 +265,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Measure the width of a box from corner to corner (**T**), move the dimension above it (**M**): both ends move, the line stays straight.
 - [ ] Change the box's width, then its height: the dimension grows and shrinks with it at both ends.
 - [ ] Lock the second point to **X** and measure to another object: the line stops level with the corner under the cursor and follows both objects.
+
+## Slice a dome (23 December)
+
+- [ ] Add a **Dome**, select it and type 180 in **Slice** (inspector, Geometry): half the dome stays, open to the front. 90 leaves a quarter, 360 brings back the whole dome.
+- [ ] Turn the slice with **Rotation Z**: it opens the way you turned it.
+- [ ] Open a project made earlier with a dome: it is still whole and Slice reads 360.
