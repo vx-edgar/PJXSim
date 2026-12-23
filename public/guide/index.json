@@ -62,5 +62,9 @@
   {
     "file": "11-sprinkles.md",
     "title": "Writing sprinkles"
+  },
+  {
+    "file": "14-claude-connector.md",
+    "title": "Claude connector"
   }
 ]

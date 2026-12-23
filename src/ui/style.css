@@ -543,3 +543,7 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .person-row { display: flex; gap: 6px; } .people-lib .person-row .model-add { flex: 1; min-width: 0; align-items: center; padding: 6px; }
 .people-lib img { width: 78px; height: 102px; }
 .comp-banner + .solo-banner { top: 56px; } .solo-banner { border-color: var(--lamp); }
+/* ---------- Claude connector status */
+.claude-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
+.claude-dot.connected { background: #6fcf97; } .claude-dot.bad-key, .claude-dot.no-key { background: var(--warn); }
+.claude-pill { display: inline-flex; align-items: center; gap: 6px; }

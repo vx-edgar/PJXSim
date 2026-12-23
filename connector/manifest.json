@@ -1,0 +1,127 @@
+{
+  "manifest_version": "0.3",
+  "name": "pjxsim",
+  "display_name": "PJX Sim",
+  "version": "1.0.0",
+  "description": "Lets Claude operate the PJX Sim projection mapping planner on this computer.",
+  "long_description": "Claude can read the open PJX Sim project and change it: add and aim projectors from the library, add surfaces, switch the analysis, read coverage, brightness (estimates) and pixel size, check clearance, take a screenshot, undo, save, and export the report and CSV. Works only on this computer: PJX Sim connects to the connector at 127.0.0.1 with a secret key, and only while Settings > Claude connector is switched on.",
+  "author": {
+    "name": "Edgar"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "server.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/server.mjs"
+      ],
+      "env": {}
+    }
+  },
+  "tools": [
+    {
+      "name": "get_project",
+      "description": "Everything in the open PJX Sim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first."
+    },
+    {
+      "name": "get_stats",
+      "description": "Coverage, blend and shadow share, brightness (lux) and pixel size over the visible surfaces, or the ones given. Brightness figures are planning estimates, not site measurements."
+    },
+    {
+      "name": "search_library",
+      "description": "Find projector models and lenses in the built-in library (makers' spec sheets) and the person's own models."
+    },
+    {
+      "name": "add_projector",
+      "description": "Add a projector. Give a library model_id (and lens_id) for a real one, or none for a generic one."
+    },
+    {
+      "name": "edit_projector",
+      "description": "Change a projector: model, lens, position, aim, zoom, shift, lumens, resolution, on / off."
+    },
+    {
+      "name": "add_surface",
+      "description": "Add a simple surface (wall, floor, box, column, curved screen, dome, sphere)."
+    },
+    {
+      "name": "edit_surface",
+      "description": "Move, turn, resize, rename or hide a surface."
+    },
+    {
+      "name": "add_seat",
+      "description": "Add a viewer position (used by the Sharpness analysis and seat views)."
+    },
+    {
+      "name": "delete_items",
+      "description": "Delete elements by id (a group takes its contents). Undo brings them back."
+    },
+    {
+      "name": "select_items",
+      "description": "Select elements in the app, as a click would, and optionally frame them in the view."
+    },
+    {
+      "name": "set_analysis",
+      "description": "Switch the analysis shown on the surfaces."
+    },
+    {
+      "name": "set_view",
+      "description": "Point the camera: perspective, a flat view, or through a projector's lens; then frame the whole scene or the given ids."
+    },
+    {
+      "name": "screenshot",
+      "description": "A picture of the 3D view as it is on screen now."
+    },
+    {
+      "name": "check_clearance",
+      "description": "Free space round each projector's case against the maker's minimum; lists every side that is too close. show: draw it in the view."
+    },
+    {
+      "name": "undo",
+      "description": "Undo the last edits (yours or the person's)."
+    },
+    {
+      "name": "redo",
+      "description": "Redo what undo took back."
+    },
+    {
+      "name": "new_project",
+      "description": "Start a new, empty project (the current one stays in Recent projects)."
+    },
+    {
+      "name": "rename_project",
+      "description": "Rename the open project."
+    },
+    {
+      "name": "open_project",
+      "description": "Open a saved .pjx.json project file. It replaces what is on screen; the current one stays in Recent projects."
+    },
+    {
+      "name": "save_project",
+      "description": "Save the project as a .pjx.json file (models included)."
+    },
+    {
+      "name": "export_report",
+      "description": "Write the report as an HTML page (open it in a browser to print or save as PDF). layout: technical (default) or presentation."
+    },
+    {
+      "name": "export_csv",
+      "description": "Write the projector schedule with every parameter as CSV."
+    },
+    {
+      "name": "import_model",
+      "description": "Import a 3D model file (OBJ, GLB / glTF, DAE, FBX, SKP) or a projector table (.csv / .txt). A model opens the size check card in the app for the person to confirm the units."
+    }
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  }
+}
