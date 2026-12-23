@@ -406,7 +406,7 @@ test('projector: lock the aim to the image centre, custom lens with suggestions,
     return { ...e, dx: ((e.x - c.x) / len) * 40, dy: ((e.y - c.y) / len) * 40 }; // 40 px further from the image centre
   });
   await page.mouse.move(edge.x, edge.y);
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('ew-resize');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.pad.style.cursor)).toBe('ew-resize');
   await page.mouse.down();
   await page.mouse.move(edge.x, edge.y + 0.5); // grabbing the edge alone barely changes the zoom
   expect(Math.abs((await P(page)).projectors.find((x: any) => x.name === 'PJ 1').throwRatio - before)).toBeLessThan(0.02);
@@ -445,7 +445,7 @@ test('beam rectangle in the air: drag its corner to zoom; a library lens stops a
   const tags = await page.evaluate(() => { const { app } = (window as any).__pjx; let t = ''; app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) t = o.userData.tagText; }); return t; });
   expect(tags).toMatch(new RegExp(`^[\\d.]+ m\\|[\\d.]+ m\\|Throw ${t0.toFixed(2)}:1`));
   await page.mouse.move(k.x, k.y);
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('nwse-resize');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.pad.style.cursor)).toBe('nwse-resize');
   await page.mouse.down();
   await page.mouse.move(k.x + k.ox * 0.5, k.y + k.oy * 0.5, { steps: 4 }); // 50 % bigger image
   await page.mouse.up();
@@ -547,7 +547,7 @@ test('the aim "+" highlights on hover, drags to re-aim, and a click opens the ac
   const pj = () => P(page).then((p) => p.projectors.find((x: any) => x.name === 'PJ 1'));
   const m = await mark();
   await page.mouse.move(m.x, m.y);
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.renderer.domElement.style.cursor)).toBe('grab');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.pad.style.cursor)).toBe('grab');
   // drag it sideways along the wall: the projector turns
   const pan0 = (await pj()).pan;
   await page.mouse.down(); await page.mouse.move(m.x + 60, m.y, { steps: 6 }); await page.mouse.up();
