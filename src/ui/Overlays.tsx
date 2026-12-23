@@ -143,6 +143,7 @@ export function ToolBar() {
   const { store, refreshHandles } = app;
   const snap = store.project.value.settings.snap;
   const setSnap = (fn: (s: typeof snap) => void) => store.commit('Snap', (d) => fn(d.settings.snap), { merge: 'snap' });
+  const selectAll = () => { app.actions.select(allOfKind(store.project.value, pickFilter.value, store.open.value)); refreshHandles(); };
   return (
     <div class="toolbar">
       <div class="seg" role="radiogroup" aria-label="Tool">
@@ -150,9 +151,9 @@ export function ToolBar() {
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /><span class="tname">{n}</span><kbd>{key}</kbd></button>)}
       </div>
       <div class="seg pick" role="group" aria-label="Selection">
-        <select class={`field${pickFilter.value === 'all' ? '' : ' on'}`} aria-label="What clicks select" value={pickFilter.value} onChange={(e) => { pickFilter.value = e.currentTarget.value as Kind; e.currentTarget.blur(); }}>
+        <select class={`field${pickFilter.value === 'all' ? '' : ' on'}`} aria-label="What clicks select" value={pickFilter.value} onChange={(e) => { pickFilter.value = e.currentTarget.value as Kind; e.currentTarget.blur(); if (pickFilter.value !== 'all') selectAll(); }}>
           {KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-        <button aria-label="Select all of this type" onClick={() => { app.actions.select(allOfKind(store.project.value, pickFilter.value, store.open.value)); refreshHandles(); }}>All</button>
+        <button aria-label="Select all of this type" onClick={selectAll}>All</button>
       </div>
       <div class="seg" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}

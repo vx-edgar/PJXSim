@@ -159,4 +159,11 @@ On any pattern you can add **Show projector ID** (the projector's name), **Show 
 
 ## Several projectors at once
 
-Select several projectors (Shift or Ctrl/⌘ click in the Scene list) to change their test pattern together, group them, make arrays from them, or put them on a layer or option. Projectors that stand together and aim the same way are listed as one stack in the Presentation report ("PJ 1 ×2").
+Pick **Projectors** in the tool bar's selection dropdown to select every projector, or Shift or Ctrl/⌘ click some in the Scene list. The inspector then shows the settings they share: **Test pattern**, **Model** and **Lens**, **Throw** and lens shift, **Lumens** and **Colour**, **Position**, **Pan / Tilt / Roll**, **Stack** and **Fold mirror**. A change goes to all of them, as one undo step.
+
+- A field that says **Mixed** has a different value on some of them. Type a value to give all of them the same one, or leave it and nothing changes.
+- A tick box with a dash is on for some of them only.
+- Each projector keeps to its own lens range; a note says when some could not reach the value.
+- **Position** sets one axis at a time, for example Z to put them all at the same height.
+
+You can also group them, make arrays from them, or put them on a layer or option. Projectors that stand together and aim the same way are listed as one stack in the Presentation report ("PJ 1 ×2").
