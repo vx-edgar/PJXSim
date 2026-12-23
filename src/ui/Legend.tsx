@@ -4,23 +4,25 @@ import { useEffect, useState } from 'preact/hooks';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
+import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
 
-export function Legend() {
+// readOnly: the scale without its controls, for a client file; its range and its samples (`lit`) come with the file.
+export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: LitSample[] }) {
   const { store } = app;
   const s = store.project.value.settings;
-  const [stats, setStats] = useState<SurfaceStats | null>(null);
+  const [live, setStats] = useState<Pick<SurfaceStats, 'lit'> | null>(null), stats = lit ? { lit } : live;
   const ramped = s.mode === 'pixels' || s.mode === 'brightness';
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
-    if (!stats || !ramped || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
+    if (!stats || !ramped || readOnly || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
-    if (!ramped) return;
+    if (!ramped || readOnly) return;
     let live = true;
     const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
@@ -39,13 +41,13 @@ export function Legend() {
     <div class="legend"><b>What the cameras see</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />camera colour</span>
       <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
-      {!store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
+      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
   );
   if (s.mode === 'acuity') return (
     <div class="legend"><b>{store.project.value.seats.length ? 'Sharpness from seat' : 'Sharpness from this view'}</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
       <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
-      {!store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
+      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const contrast = !pix && s.brightnessUnit === 'contrast'; // fixed scale: no range controls
@@ -69,7 +71,7 @@ export function Legend() {
         <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : contrast ? 'Contrast' : 'Brightness'}</b>
         {!contrast && <span class="scale-unit">{unit}</span>}
         {!pix && <span class="muted small">estimate</span>}
-        <div class="seg small" role="radiogroup" aria-label="Unit">
+        {!readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
           {(pix ? (['mm', 'px/m'] as const) : (['lux', 'nits', 'contrast'] as const)).map((u) => {
             const on = pix ? s.pixelUnit === u : s.brightnessUnit === u;
             return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
@@ -78,7 +80,7 @@ export function Legend() {
               else { d.brightnessUnit = u as 'lux' | 'nits' | 'contrast'; if (u !== 'contrast') d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; }
             })}>{u}</button>;
           })}
-        </div>
+        </div>}
       </div>
       {steps > 0 ? (
         <ol class="bands" aria-label="Colour steps, highest first">
@@ -95,7 +97,7 @@ export function Legend() {
         <span class="ramp" style={{ background: RAMP_CSS }} />
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
       </>}
-      <div class="scale-range">
+      {!readOnly && <div class="scale-range">
         {!contrast && <><label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
@@ -105,8 +107,8 @@ export function Legend() {
         <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button></>}
         <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
-      </div>
-      {!pix && <Ambient s={s} commit={commit} />}
+      </div>}
+      {!pix && !readOnly && <Ambient s={s} commit={commit} />}
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );

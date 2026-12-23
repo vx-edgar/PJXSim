@@ -46,6 +46,32 @@ Press **Add a logo…** under the layout and choose a PNG, SVG or JPG. It goes o
 
 In the claude.ai preview installed as an app, the report opens in your default browser too. Claude first asks you to allow the app access to this computer, and asks again after an update of the preview. If you don't allow it, or when you use the preview inside Claude, **Open report** saves the report as an `.html` file instead: double-click it to open it in your browser, then press *Print or save as PDF*.
 
+## Send a client file
+
+**Client file** in the tool bar saves `<project>.pjxV.html`: the stage in one file, for someone who does not have PJX Sim. Send it like any other file. The client double-clicks it and it opens in their browser: no installation, no sign-in, no internet.
+
+![The client file open in a browser](img/09-client-file.jpg)
+
+They see what you see on the stage, with images and videos playing, and can only look: drag to look around, right-drag to slide, scroll to zoom. Nothing can be moved or changed. Their buttons:
+
+- **Views**: your saved views, each with its own look. **Reset view** returns to the view with the star (see *Moving around the view*). With no star, it is the view you had when you saved the file.
+- **Lux**, **Contrast** and **Pixel density**: the colour scales. Point at a surface to read its brightness, its contrast ratio (with a word for it, from washed out to strong) or its pixel pitch there. The scale has the same histogram as in PJX Sim: how much of the lit surface sits at each value.
+- **Ambient light**: opens a slider with example places, from a blackout to a shopping mall. Slide to a brighter place and the picture washes out, as it would there. The contrast beside it drops, while the lux stays the projector's own light. It starts at the ambient light of your project.
+- **Edge blending**, **Beams**, **Wireframe**: on or off.
+- **Equipment**: every projector model and lens with its quantity, and the total.
+- **Report**: the Technical report, with your logo.
+- **Play / Pause**: only when the stage has a video.
+
+![Contrast and the ambient light slider in the client file](img/09-client-ambient.jpg)
+
+Before you send it:
+
+- The file is a copy of this moment. After a change, save a new one.
+- Switched-off items, hidden layers and other design options are left out. The equipment, positions and full Technical report are inside for anyone who has the file.
+- Videos travel inside the file, so its size is mostly theirs. PJX Sim shows the size after saving. Mail often stops at about 20 MB: use a file-sharing link above that.
+- If a video has to be picked again first, PJX Sim names it and saves nothing.
+- It needs a computer with Chrome, Edge, Safari or Firefox. See *Questions and fixes* for phones.
+
 ## CSV
 
 **Download CSV** saves one row per switched-on projector of the active design option, array copies included, with every parameter: option, name, brand, model, lens, lumens, resolution, position (x, y, z in metres, Z up), pan, tilt and roll in degrees, throw ratio, lens shift in %, the lens's throw and shift limits, throw distance, image width and height, pixel size and lux at the image centre (an estimate), the group it sits in, its test pattern and colour, the ambient light, and the contrast at the image centre (an estimate, empty at 0 lx ambient). Below the projectors comes a list of how many of each projector and lens. Open it in any spreadsheet, or use it as a hire list.
