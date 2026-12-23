@@ -57,7 +57,7 @@ export function ActionBar() {
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
-        <B icon={<IconClientFile />} label="Client file" title="Save a file your client can open in a browser" onClick={() => void import('../share/client-file').then((m) => m.saveClientFile(), (e) => toast(`Could not make the client file: ${e.message}`))} />
+        <B icon={<IconClientFile />} label="Share preview" title="Save a file your client can open in a browser" onClick={() => void import('../share/client-file').then((m) => m.saveClientFile(), (e) => toast(`Could not make the share preview: ${e.message}`))} />
         <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
           {(close) => <>
             {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}

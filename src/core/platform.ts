@@ -1,5 +1,5 @@
 // What the machine does for us: messages, saving a file and picking one, in the browser, on the desktop and in the claude.ai preview.
-// No editing code here, so the client file's viewer can use it too.
+// No editing code here, so the share preview's viewer can use it too.
 import { signal } from '@preact/signals';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
@@ -16,7 +16,7 @@ export function toast(text: string, ms = 4000) {
 // Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
 export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
 
-const beforeExt = (file: string) => file.search(/(\.pjxV)?\.[^.]*$/); // a client file keeps both endings together
+const beforeExt = (file: string) => file.search(/(\.pjxV)?\.[^.]*$/); // a share preview keeps both endings together
 export async function download(name: string, text: string | Uint8Array, type = 'application/json') {
   if (isDesktop) {
     const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);

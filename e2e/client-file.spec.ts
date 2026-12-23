@@ -1,4 +1,4 @@
-// The client file: one HTML page with the live stage, for looking only (src/share/, src/viewer/).
+// The share preview: one HTML page with the live stage, for looking only (src/share/, src/viewer/).
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { freshPreset } from './helpers';
 
@@ -91,7 +91,7 @@ async function buildShow(page: Page) {
   }, FRONT);
 }
 async function saveFile(page: Page, to: string) {
-  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), page.getByRole('button', { name: 'Client file' }).click()]);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), page.getByRole('button', { name: 'Share preview' }).click()]);
   await d.saveAs(to);
   return d.suggestedFilename();
 }
@@ -114,7 +114,7 @@ test.describe('the file', () => {
     const colours = await pixels(page, '__pjx', FRONT, SPOTS), file = info.outputPath('show.pjxV.html');
     const name = await saveFile(page, file);
     expect(name).toBe('__script__Show & co.pjxV.html');
-    await expect(page.locator('.toast', { hasText: /Client file ready: [\d.]+ MB/ })).toBeVisible();
+    await expect(page.locator('.toast', { hasText: /Share preview ready: [\d.]+ MB/ })).toBeVisible();
     expect((await project(page)).surfaces.some((s: any) => s.name === 'Secret wall')).toBe(true); // the project itself is untouched
     show = { file, colours };
     await page.close();
@@ -305,7 +305,7 @@ test('a video this machine does not have: no file, and its name', async ({ page 
   await buildShow(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('v', (d: any) => { d.surfaces.find((s: any) => s.video).video = { name: 'lost.mp4' }; }));
   let saved = false; page.on('download', () => { saved = true; });
-  await page.getByRole('button', { name: 'Client file' }).click();
+  await page.getByRole('button', { name: 'Share preview' }).click();
   await expect(page.locator('.toast', { hasText: 'pick this video again first: lost.mp4' })).toBeVisible();
   expect(saved).toBe(false);
 });
@@ -313,8 +313,8 @@ test('a video this machine does not have: no file, and its name', async ({ page 
 test('a save that was turned down is not called ready', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => { (window as any).claude = { use: async (k: string) => (k === 'downloads' ? { save: async () => { throw { code: 'declined' }; } } : undefined) }; });
-  await page.getByRole('button', { name: 'Client file' }).click();
-  const making = page.locator('.toast', { hasText: 'Making the client file' });
+  await page.getByRole('button', { name: 'Share preview' }).click();
+  const making = page.locator('.toast', { hasText: 'Making the share preview' });
   await expect(making).toBeVisible(); await expect(making).toHaveCount(0, { timeout: 40_000 });
   expect(await page.locator('.toast').allInnerTexts()).toEqual([]);
 });

@@ -1,4 +1,4 @@
-// Client file: the stage as it is now, in one HTML page a client opens in a browser without PJX Sim (built from src/viewer/).
+// Share preview: the stage as it is now, in one HTML page a client opens in a browser without PJX Sim (built from src/viewer/).
 import { app } from '../ui/app-parts';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
@@ -46,13 +46,13 @@ let busy = false;
 export async function saveClientFile(): Promise<void> {
   if (busy) return;
   busy = true;
-  const close = toast('Making the client file…', 0);
+  const close = toast('Making the share preview…', 0);
   try {
     const { store, vp } = app, p = store.project.value;
     await vp.sync.whenLoaded();
     const videos: ClientVideo[] = [], missing: string[] = [];
     for (const v of clientVideos(p)) await packVideo(v).then((x) => videos.push(x), () => missing.push(v.ref.name));
-    if (missing.length) { toast(`Can’t make the client file: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return; }
+    if (missing.length) { toast(`Can’t make the share preview: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return; }
     const page: string = await asset('client-page.json').then((r) => r.json()).catch(() => { throw new Error('The client page is missing from this build'); });
 
     const project = clientProject(p), look = vp.orbitView().look!;
@@ -73,6 +73,6 @@ export async function saveClientFile(): Promise<void> {
       meshes: packedMeshes(new Set(bodies)), files });
     const html = clientHtml(page, { title: p.name, poster, data, videos }), mb = html.size / 1e6;
     const saved = await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');
-    if (saved) toast(`Client file ready: ${mb.toFixed(1)} MB. It opens in any computer browser.${mb > 25 ? ' It may be too big for email: send it with a file-transfer link.' : ''}`, 8000);
-  } catch (e) { toast(`Could not make the client file: ${(e as Error).message ?? e}`, 8000); } finally { close(); busy = false; }
+    if (saved) toast(`Share preview ready: ${mb.toFixed(1)} MB. It opens in any computer browser.${mb > 25 ? ' It may be too big for email: send it with a file-transfer link.' : ''}`, 8000);
+  } catch (e) { toast(`Could not make the share preview: ${(e as Error).message ?? e}`, 8000); } finally { close(); busy = false; }
 }

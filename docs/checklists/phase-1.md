@@ -72,6 +72,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
 - Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
+- Desktop app: when a newer build is out, **Update to …** shows in the title bar and on Home, with **(pre-release)** for a test build. Change something, press it: the app installs, restarts, and your change is still there.
 
 ## Report and CSV
 - Pick Brightness, then Saved views → type a name → Save current view. Expect it listed; clicking it later brings back the camera and the analysis.
@@ -280,9 +281,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Move and turn the anchor: everything inside follows and the Position numbers stay the same.
 - [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.
 
-## Client file (23 December)
+## Share preview (23 December)
 
-- [ ] Put an image on one surface and a video on another, press **Client file** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
+- [ ] Put an image on one surface and a video on another, press **Share preview** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
 - [ ] Turn off the internet and open it again: it still works.
 - [ ] Drag, right-drag and scroll: the view moves. Click things and press Delete: nothing changes.
 - [ ] Press **Lux** and point at a surface: the lux shows by the cursor. Press **Pixel density**: the pixel pitch shows.
