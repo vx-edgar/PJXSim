@@ -18,6 +18,7 @@ const fakeDesktop = (page: Page, prerelease = true) => page.addInitScript((prere
         if (a.event === 'home:save') for (const h of listeners['home:saved'] ?? []) cbs[h]({ event: 'home:saved', payload: w.mainSaves ?? true });
         return;
       }
+      if (cmd === 'plugin:updater|check' && w.name === 'no answer') throw 'Could not fetch a valid release JSON from the remote';
       if (cmd === 'plugin:updater|check') return { rid: 1, currentVersion: '2.1.1', version: '2.1.999', rawJson: { prerelease } };
       if (cmd === 'plugin:updater|download') {
         w.calls.push('download');
@@ -94,4 +95,13 @@ test('Home updates after the main window has saved, and not when it could not', 
   await page.evaluate(() => { (window as any).mainSaves = true; (window as any).calls = []; });
   await button.click(); await expect(page.locator('.home')).toContainText('Downloading'); await finish(page);
   await expect.poll(() => calls(page)).toEqual(['download', 'home:save', 'install', 'home:save', 'restart']);
+});
+
+test('no update information: a plain message, and the button can be pressed again', async ({ page }) => {
+  await page.addInitScript(() => { window.name = 'no answer'; });
+  await fakeDesktop(page); await page.goto('/#home');
+  const button = page.locator('.home').getByRole('button', { name: 'Check for updates' });
+  await button.click();
+  await expect(page.locator('.home')).toContainText('Could not look for updates. Check your internet connection, or try again later.');
+  await expect(button).toBeEnabled();
 });

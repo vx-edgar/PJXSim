@@ -12,6 +12,7 @@ const busy = () => updateState.value.endsWith('…');
 // "pre-release" comes from latest.json (ticked when the build is started: .github/workflows/desktop.yml)
 const label = (u: Update) => `${u.version}${u.rawJson?.prerelease ? ' (pre-release)' : ''}`;
 
+const NO_ANSWER = 'Could not look for updates. Check your internet connection, or try again later.';
 async function look() {
   const { check } = await import('@tauri-apps/plugin-updater');
   found.value = await check();
@@ -34,7 +35,7 @@ export async function update() {
   try {
     if (!found.value) {
       updateState.value = 'Checking…';
-      await look();
+      try { await look(); } catch (e) { console.warn('update check', e); updateState.value = NO_ANSWER; return; }
       updateState.value = found.value ? '' : 'You have the latest build.';
       return;
     }

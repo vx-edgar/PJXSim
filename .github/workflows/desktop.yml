@@ -1,6 +1,6 @@
 name: desktop
 # Builds the desktop app (Tauri) for Mac and Windows and puts the installers on this repo's release "desktop-latest",
-# where the app's update button reads latest.json (the address is in src-tauri/tauri.conf.json; the repo must stay public).
+# where the app's update button reads latest-darwin.json or latest-windows.json (the address is in src-tauri/tauri.conf.json; the repo must stay public).
 # Release files don't count against the Actions storage quota.
 # The version is the one in package.json: raise it before each build (1.0.1 for fixes, 1.1.0 for new features).
 # Builds only when Edgar asks: run it by hand (Actions → desktop → Run workflow) or push a commit whose message has [build].
@@ -28,8 +28,8 @@ jobs:
         run: |
           version=$(jq -r .version package.json)
           gh release view desktop-latest >/dev/null 2>&1 || gh release create desktop-latest --title "PJX Sim" --notes "Installers, replaced by each new version."
-          gh release download desktop-latest -p latest.json || true
-          if [ -f latest.json ] && [ "$(jq -r .version latest.json)" = "$version" ]; then
+          gh release download desktop-latest -p 'latest-*.json' || true
+          if cat latest-*.json 2>/dev/null | jq -e --arg v "$version" 'select(.version == $v)' >/dev/null; then
             echo "::error::$version is already published, so no app would be offered this build. Raise the version in package.json."; exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -39,7 +39,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
+          - os: macos-15 # not macos-latest: twice on 23 December 2026 it got no machine within 15 minutes
             args: --target universal-apple-darwin
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             bundle: src-tauri/target/universal-apple-darwin/release/bundle
@@ -48,6 +48,8 @@ jobs:
             targets: ''
             bundle: src-tauri/target/release/bundle
     runs-on: ${{ matrix.os }}
+    env:
+      VERSION: ${{ needs.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -78,23 +80,16 @@ jobs:
             cp "$b"/msi/*.msi out/PJXSim-windows.msi
           fi
           ls out && gh release upload desktop-latest out/* --clobber
-  update-manifest: # latest.json: what Settings → Update reads
-    needs: [release, build]
-    runs-on: ubuntu-latest
-    env:
-      VERSION: ${{ needs.release.outputs.version }}
-    steps:
-      - run: |
-          gh release download desktop-latest -p '*.sig' -D sigs || true
-          [ -f sigs/PJXSim-mac.app.tar.gz.sig ] && [ -f sigs/PJXSim-windows-setup.exe.sig ] || { echo "no signatures: set TAURI_SIGNING_PRIVATE_KEY"; exit 0; }
+      - name: Offer it to the apps on this system
+        shell: bash
+        run: | # each system has its own file, so a Mac build that waits or fails never holds up Windows, or the other way round
           url="https://github.com/$GH_REPO/releases/download/desktop-latest"
-          mac=$(cat sigs/PJXSim-mac.app.tar.gz.sig) win=$(cat sigs/PJXSim-windows-setup.exe.sig)
-          jq -n --argjson pre "$PRERELEASE" --arg v "$VERSION" --arg u "$url" --arg mac "$mac" --arg win "$win" --arg d "$(date -u +%FT%TZ)" '{
+          if [ '${{ runner.os }}' = macOS ]; then os=darwin file=PJXSim-mac.app.tar.gz; else os=windows file=PJXSim-windows-setup.exe; fi
+          [ -f "out/$file.sig" ] || { echo "::error::no signature: set TAURI_SIGNING_PRIVATE_KEY"; exit 1; }
+          jq -n --arg os "$os" --arg v "$VERSION" --argjson pre "$PRERELEASE" --arg u "$url/$file" --arg s "$(cat "out/$file.sig")" --arg d "$(date -u +%FT%TZ)" '{
             version: $v, prerelease: $pre, notes: "PJX Sim \($v)", pub_date: $d,
-            platforms: {
-              "darwin-aarch64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
-              "darwin-x86_64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
-              "windows-x86_64": { url: "\($u)/PJXSim-windows-setup.exe", signature: $win }
-            } }' > latest.json
-          cat latest.json && gh release upload desktop-latest latest.json --clobber
+            platforms: (if $os == "darwin" then ["darwin-aarch64", "darwin-x86_64"] else ["windows-x86_64"] end | map({ (.): { url: $u, signature: $s } }) | add) }' > "latest-$os.json"
+          cat "latest-$os.json"
+          [ $os = darwin ] || cp latest-windows.json latest.json # what version 1.0.0 for Windows reads
+          gh release upload desktop-latest latest*.json --clobber
           gh release edit desktop-latest --title "PJX Sim $VERSION" --prerelease="$PRERELEASE" --notes "Installers, replaced by each new version."
