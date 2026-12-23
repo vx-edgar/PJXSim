@@ -167,3 +167,18 @@ test('WebGPU renderer: an empty room has no shadow on its back wall (the shadow 
   });
   expect(rgb[0]).toBeGreaterThan(200); // lit in the projector's colour, not striped
 });
+
+test('Library › Surfaces: each heading folds its part away and stays folded', async ({ page }) => {
+  await empty(page);
+  await page.getByRole('tab', { name: 'Library' }).click();
+  const lib = page.locator('.library'), box = lib.getByRole('button', { name: /^Box/ });
+  await lib.getByRole('tab', { name: 'Surfaces' }).click();
+  await expect(box).toBeVisible();
+  await lib.locator('summary', { hasText: 'Shapes' }).click();
+  await expect(box).toBeHidden();
+  await expect(lib.getByRole('button', { name: /^Room/ })).toBeVisible();
+  await lib.getByRole('tab', { name: 'People' }).click(); await lib.getByRole('tab', { name: 'Surfaces' }).click();
+  await expect(box).toBeHidden();
+  await lib.locator('summary', { hasText: 'Shapes' }).click();
+  await expect(box).toBeVisible();
+});

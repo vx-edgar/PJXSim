@@ -219,3 +219,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
 - [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
 - [ ] Tool bar > selection dropdown > People: clicks pick only people.
+
+## Library (23 December)
+
+- [ ] Library > Surfaces: click Shapes, Motorized screens, Structures or Ready-made sets: that part folds away; click again and it opens.

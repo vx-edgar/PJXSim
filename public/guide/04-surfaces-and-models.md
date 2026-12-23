@@ -19,7 +19,7 @@ Surfaces are what the light lands on: walls, floors, screens, domes, buildings a
 
 ![The Surface menu](img/04-surface-menu.jpg)
 
-The **Surfaces** tab of the **Library** has the same shapes plus **ready-made sets**: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room (four walls and a floor) and a building block. Click one to add it.
+The **Surfaces** tab of the **Library** has the same shapes plus **ready-made sets**: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room (four walls and a floor) and a building block. Click one to add it. Click a red heading, such as **Shapes**, to fold that part away or open it again.
 
 ## A room
 

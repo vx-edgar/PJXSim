@@ -3,6 +3,7 @@
 import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
+import { Group } from './fields';
 import { searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
 import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
@@ -30,19 +31,19 @@ const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curve
 
 function SurfaceList() {
   return <div class="scroll surface-lib">
-    <h4>Shapes</h4>
+    <Group title="Shapes">
     {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.surface" onClick={() => app.actions.addSurface(k)}>
-      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
-    <h4>Motorized screens</h4>
+      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
+    <Group title="Motorized screens">
     {SCREENS.map((x) => <details key={x.name} class="lenses screens"><summary data-help="library.screens"><b>{x.name}</b> <span class="muted small">{x.note}</span></summary>
       {x.sizes.map((z) => <button key={z.id} class="lens" data-help="library.screen" onClick={() => app.actions.addSurface('screen', { name: `Screen ${z.w.toFixed(2)} × ${z.h.toFixed(2)} m`, screen: z.id, params: screenParams(z) })}>{z.label} <span class="muted">{z.aspect}</span></button>)}
-      <p class="small muted">Width × height of the fabric unless it says image. <Src href={x.source} text="size sheet" /></p></details>)}
-    <h4>Structures</h4>
+      <p class="small muted">Width × height of the fabric unless it says image. <Src href={x.source} text="size sheet" /></p></details>)}</Group>
+    <Group title="Structures">
     {STRUCTURES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.structure" onClick={() => app.actions.addSurface(k)}>
-      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}
-    <h4>Ready-made sets</h4>
+      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
+    <Group title="Ready-made sets">
     {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>
-      <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}
+      <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}</Group>
     <p class="muted small">Added at 0, 0, 0. Sets come in an anchor so they move as one.</p>
   </div>;
 }
