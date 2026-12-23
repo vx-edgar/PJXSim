@@ -12,7 +12,7 @@ import type { Store } from '../store/store';
 import { activeProjectors, litProjectors } from '../model/project';
 import { stackOffsets } from '../model/stack';
 import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
-import { buildSurfaceGeometry } from './primitives';
+import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
@@ -98,7 +98,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       for (const [old, c] of patternContent) if (c.s.id === s.id) { patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); } // its earlier pattern or size
       const canvas = document.createElement('canvas');
       drawSurfacePattern(canvas, s, size[0], size[1], store.project.value);
-      const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace;
+      const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       patternContent.set(k, { s, size, canvas, t });
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
       contentMaterials.set(k, m);
@@ -107,19 +107,25 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const a = s.image ? store.project.value.assets[s.image] : undefined;
       const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
-      t.colorSpace = THREE.SRGBColorSpace;
+      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
       contentMaterials.set(k, m);
     }
     return m;
   }
+  // Has it a UV map someone made? Not when every point has the same UV (some exporters), nor on an unpainted SketchUp face
+  // (its UVs just count inches). A painted one is as it was laid out in SketchUp.
+  const hasUv = (m: THREE.Mesh, format?: string) => { const uv = m.geometry?.getAttribute('uv'); if (!uv) return false;
+    if (format === 'skp' && ![m.material].flat().some((x) => (x as THREE.MeshStandardMaterial).map)) return false;
+    for (let i = 1; i < uv.count; i++) if (Math.abs(uv.getX(i) - uv.getX(0)) > 1e-6 || Math.abs(uv.getY(i) - uv.getY(0)) > 1e-6) return true;
+    return false; };
   // Content is placed by the mesh's own UVs, turned so it never shows mirrored or upside down: glTF (and SketchUp, read through glTF) counts V from the top,
   // inward shapes (curved screen, dome) and mirrored copies are seen from the other side. A mesh without UVs gets a flat
   // mapping over its two largest sides, upright and read from the side its faces point to.
-  function contentUv(g: THREE.BufferGeometry, mirrorU: boolean, flipV: boolean) {
+  function contentUv(g: THREE.BufferGeometry, own: boolean, mirrorU: boolean, flipV: boolean) {
     const pos = g.getAttribute('position'); if (!pos) return g;
     g = g.clone();
-    if (!g.getAttribute('uv')) {
+    if (!own) {
       g.computeBoundingBox();
       const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
       const nrm = g.getAttribute('normal'); let facing = 0;
@@ -138,20 +144,23 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function useAnalysis(o: THREE.Object3D, s?: Surface) {
+    const format = s?.kind === 'model' ? store.project.value.assets[s.model!.assetId]?.format.toLowerCase() : undefined;
+    let square = false; // a UV map pattern fills the UV map's own square, whatever the model's shape
+    if (format && s!.pattern?.startsWith('uv-')) o.traverse((c) => { if (hasUv(c as THREE.Mesh, format)) square = true; });
     // the surface's two largest sides (metres): a test pattern is drawn at that size so its cells stay square
     // shortcut: read before the surface's own scale is applied, so a scaled surface keeps its unscaled aspect; fold s.scale in if that matters
     if (!o.parent) o.updateMatrixWorld(true);
-    const b = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).toArray().sort((x, y) => y - x), size: [number, number] = [b[0] || 1, b[1] || b[0] || 1];
+    const b = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3()).toArray().sort((x, y) => y - x), size: [number, number] = square ? [1, 1] : [b[0] || 1, b[1] || b[0] || 1];
     o.traverse((c) => {
       const m = c as THREE.Mesh;
       if (!m.isMesh) return;
       if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
       if (contentKey(s)) {
-        const f = s!.flip ?? [1, 1, 1], gltf = s!.kind === 'model' && /^(gl(b|tf)|skp)$/i.test(store.project.value.assets[s!.model!.assetId]?.format ?? '');
-        m.geometry = contentUv(m.geometry, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
+        const f = s!.flip ?? [1, 1, 1], own = hasUv(m, format), gltf = own && /^(gl(b|tf)|skp)$/.test(format ?? '');
+        m.geometry = contentUv(m.geometry, own, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = contentKey(s) ? contentMaterial(s!, size) : material;
+      m.material = s?.noLight ? darkMaterial() : contentKey(s) ? contentMaterial(s!, size) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -167,8 +176,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function syncSurface(project: Project, s: Surface) {
-    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}:${s.levels ?? ''}`)
-      + `|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+    const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
+      + `|${!!s.noLight}|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
@@ -208,6 +217,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
         useAnalysis(e.root, s);
+        if (s.kind === 'screen' || s.kind === 'door') { // a screen's border and case, a door's frame: plain, and never counted as lit
+          const m = new THREE.Mesh(s.kind === 'door' ? doorFrame(s.params) : screenFrame(s.params), darkMaterial());
+          m.layers.set(SURFACE_LAYER); m.userData.structure = true;
+          e.root.add(m);
+        }
       }
     }
     e.root.position.fromArray(s.position);
@@ -217,6 +231,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     e.root.visible = s.visible;
   }
 
+  // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
+  let darkMat: THREE.Material | null = null;
+  const darkMaterial = () => (darkMat ??= shadedMaterial(0x4a4d52));
   let structMat: THREE.MeshMatcapMaterial | null = null;
   function structureMaterial() {
     if (!structMat) {

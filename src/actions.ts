@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Effector, Instance, Project, Projector, SceneNode, SurfaceKind, Vec3, ViewLayer } from './model/types';
+import type { Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
@@ -14,11 +14,12 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
+import { putInWall } from './model/room';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
 import { isStructure } from './model/structures';
-import { buildPreset, PRESET_DIMS, PRESET_NAMES, type PresetKind } from './presets/presets';
+import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind } from './presets/presets';
 
 export const toasts = signal<{ id: number; text: string }[]>([]);
 let toastId = 0;
@@ -125,7 +126,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...d.surfaces.map((s) => s.model?.assetId), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
+      const used = new Set([...d.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
       for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });
@@ -135,18 +136,20 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
   const actions = {
     saveNow, // finish any pending autosave (before an update restarts the app)
     select,
-    addSurface(kind: SurfaceKind) {
-      const s = createSurface(kind);
+    addSurface(kind: SurfaceKind, fields: Partial<Surface> = {}) {
+      const s = createSurface(kind, fields);
       s.position = [0, 0, 0]; // new elements always start at the origin
       if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
+      if (kind === 'screen') s.position = [0, 1, 0];
+      const wall = kind === 'door' ? store.project.value.surfaces.find((x) => x.kind === 'wall' && x.id === sel()[0]) : undefined;
+      if (wall) { putInWall(s, wall); s.parentId = wall.parentId; s.layerId = wall.layerId; } // a door goes straight into the selected wall
       commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
       select([s.id]);
     },
     // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
     addPresetSurfaces(kind: PresetKind) {
       const ss = buildPreset(kind, PRESET_DIMS[kind]);
-      const n: SceneNode = { id: newId('anc'), name: PRESET_NAMES[kind], type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
-      for (const x of ss) { x.parentId = n.id; x.layerId = undefined; }
+      const n = presetAnchor(kind, PRESET_DIMS[kind], ss);
       commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); });
       select([n.id]);
     },

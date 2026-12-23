@@ -4,7 +4,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { SURFACE_PATTERN_COLOUR, drawPattern, patternOptions } from '../analysis/patterns';
-import { isStructure } from '../model/structures';
+import { contentTargets } from '../model/scene';
 import { pickVideo } from '../core/video';
 import { IconChevron } from './icons';
 import type { Projector, TestPattern } from '../model/types';
@@ -56,14 +56,14 @@ export function PatternPanel() {
   }, [open.value]);
   if (!open.value) return null;
   const { store } = app, project = store.project.value, sel = store.selection.value;
-  const prj = project.projectors.filter((x) => sel.includes(x.id)), s = prj.length ? undefined : project.surfaces.find((x) => x.id === sel[0]);
-  if (!prj.length && (!s || isStructure(s.kind))) return null;
+  const prj = project.projectors.filter((x) => sel.includes(x.id)), ss = prj.length ? [] : contentTargets(project, sel), s = ss.length ? ss[0] : undefined;
+  if (!prj.length && !s) return null;
   const same = prj.every((x) => x.pattern === prj[0].pattern);
   const value = prj.length ? (same ? prj[0].pattern ?? '' : 'mixed') : s!.video || s!.image ? 'own' : s!.pattern ?? '';
   const p = prj[0] ?? asProjector(s!.patternColor ?? SURFACE_PATTERN_COLOUR);
   const pick = (k: Kind) => {
     const ids = prj.map((x) => x.id);
-    if (s) { store.commit('Surface test pattern', (d) => { const x = d.surfaces.find((y) => y.id === s.id)!; if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; }); return; }
+    if (s) { store.commit('Surface test pattern', (d) => { for (const x of d.surfaces) if (ss.some((y) => y.id === x.id)) if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; }); return; }
     // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
     store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
     if (k === 'video' && !patternOptions(prj[0]).video) void pickVideo().then((video) => { if (video) store.commit('Projector video', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, video }; }); });
@@ -76,7 +76,7 @@ export function PatternPanel() {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
   };
   return <div class="pat-panel" role="dialog" aria-label="Test patterns" ref={ref} style={at ? { left: `${at.x}px`, top: `${at.y}px`, right: 'auto' } : undefined}>
-    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={drag}><strong>Test patterns <span class="muted">{s ? s.name : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
+    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={drag}><strong>Test patterns <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
       <button class="btn ghost" aria-label="Close" onClick={() => { open.value = false; }}>×</button></div>
     <div class="pat-list">{SECTIONS.map(([title, list]) => s && title === 'Your content' ? null : <section key={title}><h4>{title}</h4>
       <div class="pat-grid" role="radiogroup" aria-label={title}>{list.map(([k, n, help]) => <button key={k} class={`pat-card ${value === k ? 'on' : ''}`} role="radio" aria-checked={value === k} data-help={help} onClick={() => pick(k)}>

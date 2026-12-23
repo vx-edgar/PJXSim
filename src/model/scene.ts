@@ -3,6 +3,7 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import { aimCentreAt } from './frustum';
 import { isStructure } from './structures';
+import { cutDoors } from './room';
 import { mirrorStack } from './stack';
 import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
@@ -59,6 +60,11 @@ export function descendants(p: Project, id: string): Posed[] {
 }
 // The ids plus everything inside them (group, effector, anchor contents): what a selection covers.
 export const withContents = (p: Project, ids: string[]) => [...new Set([...ids, ...ids.flatMap((id) => descendants(p, id).map((d) => d.id))])];
+// Surfaces that content (image, video, pattern) goes on: the selected ones, or every part of the imported models in a selected group.
+export const contentTargets = (p: Project, ids: string[]) => {
+  const inside = new Set(p.nodes.filter((n) => ids.includes(n.id)).flatMap((n) => descendants(p, n.id).map((d) => d.id)));
+  return p.surfaces.filter((s) => !isStructure(s.kind) && (ids.includes(s.id) || (s.kind === 'model' && inside.has(s.id))));
+};
 export const ancestors = (p: Project, x: { parentId?: string }) => {
   const out: (SceneNode | Effector | Surface)[] = [];
   for (let id = x.parentId; id;) { const n = folderOf(p, id); if (!n || out.includes(n)) break; out.push(n); id = n.parentId; }
@@ -198,10 +204,10 @@ export function resolveScene(p: Project): ResolvedScene {
   const onLayer = (x: { layerId?: string }) => !x.layerId || x.layerId === p.activeLayerId;
   const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
   const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i) && onLayer(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
-  const surfaces = [...p.surfaces, ...copies.filter(isSurface)].map((s) => {
+  const surfaces = cutDoors([...p.surfaces, ...copies.filter(isSurface)].map((s) => {
     const visible = s.visible && onLayer(s) && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
-  });
+  }));
   const projectors = [...p.projectors, ...copies.filter(isProjector)].filter((x) => x.visible !== false && onLayer(x) && nodeOn(x));
   const seats = [...p.seats, ...copies.filter((x): x is Seat => 'eyeHeight' in x)].filter((x) => x.visible !== false && nodeOn(x));
   const r = { surfaces, projectors, seats };

@@ -23,10 +23,12 @@ import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { contentTargets, moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
 import { pickFiles, toast } from '../actions';
+import { ROOM_PARTS, PART_NAME, resizeRoom, hostWall, putInWall, alongWall } from '../model/room';
+import { SCREENS, screenById, screenParams } from '../library/data/screens';
 import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
@@ -78,6 +80,7 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
       <label class="f"><span>Component name</span><input class="field" value={comp ? componentName(comp) : ''} onChange={(e) => { const v = e.currentTarget.value; comp && edit<SceneNode>(comp.id, 'Rename component', (c) => { c.componentName = v; }); }} /></label>
       <label class="f"><span>Copy name</span><input class="field" value={x.name} onChange={(e) => set('Rename', (y) => { y.name = e.currentTarget.value; })} /></label>
       <p class="muted small">{n === 1 ? 'The only copy of ' : `One of ${n} copies of `}<b>{comp ? componentName(comp) : 'a missing component'}</b>. Double-click it in the view, or press Edit component, to change every copy at once.</p>
+      {comp?.room && <RoomFields n={comp} />}
       <label class="check"><input type="checkbox" checked={x.visible} onChange={() => actions.toggleEnabled([x.id])} /> On</label>
       <div class="actions wrap">
         <button class="btn primary" onClick={() => { actions.openComponent(x.id); app.refreshHandles(); }}>Edit component</button>
@@ -135,18 +138,35 @@ function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; l
   );
 }
 
+// A ready-made room: its inside sizes (doors stay in their walls) and which of its surfaces take light.
+const ROOM_SIZES = [['width', 'Length'], ['depth', 'Depth'], ['height', 'Wall height']] as const;
+function RoomFields({ n }: { n: SceneNode }) {
+  const inside = descendants(app.store.project.value, n.id);
+  const parts = ROOM_PARTS.map((k) => inside.find((x): x is Surface => 'params' in x && x.roomPart === k)).filter((x) => !!x);
+  return <>
+    <div class="xyz">{ROOM_SIZES.map(([k, label]) => <Num key={k} label={label} unit="m" min={0.1} value={n.room![k]} onCommit={(v) => app.store.commit('Room size', (d) => resizeRoom(d, n.id, { [k]: v }))} />)}</div>
+    {parts.length > 0 && <div class="f" role="group" aria-label="Accepts light"><span>Accepts light</span>
+      <div class="light-parts">{parts.map((s) => <LightCheck key={s.id} s={s} label={PART_NAME[s.roomPart!]} />)}</div></div>}
+  </>;
+}
+// Off: no projected light on it, plain dark in every view and left out of the numbers. It still blocks light.
+const LightCheck = ({ s, label = 'Accepts light' }: { s: Surface; label?: string }) => <label class="check" data-help="surface.light"><input type="checkbox" data-help="surface.light" checked={!s.noLight}
+  onChange={(e) => { const on = e.currentTarget.checked; edit<Surface>(s.id, on ? 'Accept light' : 'Take no light', (x) => { if (on) delete x.noLight; else x.noLight = true; }); }} /> {label}</label>;
+
 function NodeFields({ n }: { n: SceneNode }) {
   const set = (label: string, fn: (x: SceneNode) => void) => edit<SceneNode>(n.id, label, fn);
   const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
-  const members = descendants(app.store.project.value, n.id).length;
+  const members = descendants(app.store.project.value, n.id).length, models = contentTargets(app.store.project.value, [n.id]);
   return <>
     <Group title={n.type === 'group' ? 'Group' : 'Anchor'}>
       <label class="f"><span>Name</span><input class="field" value={n.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       <label class="f"><span>Kind</span><select class="field" value={n.type} onChange={(e) => set('Change kind', (x) => { x.type = e.currentTarget.value as SceneNode['type']; })}>
         <option value="group">Group: a click on a member picks the group</option><option value="anchor">Anchor: members stay separately clickable</option></select></label>
+      {n.room && <RoomFields n={n} />}
       <p class="muted small">{members} item{members === 1 ? '' : 's'} inside. Moving or turning it carries them along.</p>
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
     </Group>
+    {models.length > 0 && <ContentFields ss={models} />}
     <Vec label="Position" v={n.position} onCommit={(v) => move(v)} />
     <Group title="Rotation">
       <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
@@ -525,6 +545,33 @@ function ModelSize({ s, box }: { s: Surface; box: () => THREE.Box3 | null }) {
 // Sizes and scale factor of any surface or model. Linked (the default): changing one changes the others in proportion.
 // Shown Z up: W = data x, D = data z, H = data y.
 const UP_AXIS = [0, 2, 1];
+function DoorFields({ s }: { s: Surface }) {
+  const all = app.store.project.value.surfaces, walls = all.filter((x) => x.kind === 'wall'), wall = hostWall(all, s), p = s.params;
+  const set = (label: string, k: string, v: number) => edit<Surface>(s.id, label, (x) => { x.params[k] = v; });
+  const place = (label: string, id: string, x = 0, y = 0) => app.store.commit(label, (d) => { const w = d.surfaces.find((q) => q.id === id), me = d.surfaces.find((q) => q.id === s.id); if (w && me) putInWall(me, w, x, y); });
+  const at = wall && alongWall(s, wall);
+  return <Group title="Geometry">
+    <div class="xyz"><Num label="Width" unit="m" min={0.2} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
+      <Num label="Height" unit="m" min={0.2} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
+      <Num label="Open" unit="°" digits={0} step={5} min={0} max={180} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
+    <label class="f"><span>In wall</span><select class="field" value={wall?.id ?? ''} onChange={(e) => place('Door in wall', e.currentTarget.value)}>
+      {!wall && <option value="">Free-standing</option>}{walls.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
+    {wall && at && <Num label="From the wall's middle" unit="m" value={at[0]} onCommit={(v) => place('Move door', wall.id, v, at[1])} />}
+    <label class="check"><input type="checkbox" checked={!!p.hinge} onChange={(e) => set('Hinge side', 'hinge', e.currentTarget.checked ? 1 : 0)} /> Hinge on the other side</label>
+    <label class="check"><input type="checkbox" checked={!!p.swing} onChange={(e) => set('Opening side', 'swing', e.currentTarget.checked ? 1 : 0)} /> Opens the other way</label>
+    <p class="muted small">{wall ? `Cuts its opening in ${wall.name}. Drag it anywhere; near another wall it cuts that one.` : 'Move it onto a wall, or pick one, and it cuts its opening there.'}</p>
+  </Group>;
+}
+function ScreenFields({ s }: { s: Surface }) {
+  const p = s.params, m = (v: number) => fmtLen(v);
+  return <Group title="Geometry">
+    <label class="f"><span>Screen size</span><select class="field" value={s.screen ?? ''} onChange={(e) => { const z = screenById(e.currentTarget.value); if (z) edit<Surface>(s.id, 'Screen size', (x) => { x.screen = z.id; x.params = screenParams(z); }); }}>
+      {!screenById(s.screen) && <option value={s.screen ?? ''}>{s.screen ?? 'Own size'}</option>}
+      {SCREENS.map((x) => <optgroup key={x.name} label={x.name}>{x.sizes.map((z) => <option key={z.id} value={z.id}>{z.label} · {z.aspect}</option>)}</optgroup>)}</select></label>
+    <p class="muted small">Image area {m(p.width)} × {m(p.height)}. Black border: sides {m(p.side)}, top {m(p.top)}, bottom {m(p.bottom)}. Case {m(p.caseLength)} long; its top is {m(s.position[1] + p.height + p.top + p.bottom + p.caseHeight)} above the floor.</p>
+    <p class="muted small">Only the white image area takes light. The maker's sheet is linked in the Library.</p>
+  </Group>;
+}
 function GeometryFields({ s }: { s: Surface }) {
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
   const linked = !s.unlinked, k = s.scale ?? [1, 1, 1];
@@ -689,6 +736,33 @@ function StructureFields({ s }: { s: Surface }) {
   </Group>;
 }
 
+// Content of a surface, or of every part of an imported model at once (its group is selected): one image follows the UV map across all parts.
+function ContentFields({ ss }: { ss: Surface[] }) {
+  const s = ss[0], project = app.store.project.value, ids = new Set(ss.map((x) => x.id));
+  const set = (label: string, fn: (x: Surface) => void) => app.store.commit(label, (d) => { for (const x of d.surfaces) if (ids.has(x.id)) fn(x); });
+  return (
+  <Group title="Content">
+    <p class="muted small">{ss.length > 1 ? `Your projection content on all ${ss.length} parts, placed by the UV map made for the model.` : s.kind === 'model' ? 'Your projection content, placed by the UV map made for the model.' : 'Your projection content, placed on this surface.'} It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
+    <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
+    <div class="actions wrap">
+      <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
+          d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
+          for (const x of d.surfaces) if (ids.has(x.id)) { x.image = id; delete x.video; delete x.pattern; }
+        }); };
+        r.readAsDataURL(f);
+      })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
+      {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
+        <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
+    </div>
+    <PatternButton value={s.video || s.image ? '' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
+    {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
+  </Group>
+  );
+}
+
 function SurfaceFields({ s }: { s: Surface }) {
   const { vp, project } = { vp: app.vp, project: app.store.project.value };
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
@@ -712,27 +786,10 @@ function SurfaceFields({ s }: { s: Surface }) {
         </div>
         <ModelSize s={s} box={box} />
       </>}
+      {!isStructure(s.kind) && <LightCheck s={s} />}
     </Group>
-    {isStructure(s.kind) ? <StructureFields s={s} /> : <><GeometryFields s={s} />
-    <Group title="Content">
-      <p class="muted small">Your projection content, placed on this surface. It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
-      <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
-      <div class="actions wrap">
-        <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
-          if (!f) return;
-          const r = new FileReader();
-          r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
-            d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
-            const x = d.surfaces.find((y) => y.id === s.id); if (x) { x.image = id; delete x.video; delete x.pattern; }
-          }); };
-          r.readAsDataURL(f);
-        })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
-        {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
-          <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
-      </div>
-      <PatternButton value={s.video || s.image ? '' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
-      {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
-    </Group></>}
+    {isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <DoorFields s={s} /> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
+    <ContentFields ss={[s]} /></>}
     <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />

@@ -1,7 +1,7 @@
 // Projection report: A4 landscape pages in a new tab, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
-import { isStructure, structureReport } from '../model/structures';
+import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
@@ -84,7 +84,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
-  const shown = resolveScene(p).surfaces.filter((x) => x.visible && !isStructure(x.kind)); // truss and scaffold are not projection surfaces
+  const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0);
   fitAutoRanges(p, all);

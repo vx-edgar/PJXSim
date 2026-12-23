@@ -1,6 +1,6 @@
 // Client presentation report: dark 16:9 pages, one idea per page, printed to PDF from its tab like the technical report.
 // Which pages and the editable text come from project.report (src/report/design.ts).
-import { isStructure } from '../model/structures';
+import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
@@ -31,7 +31,7 @@ export async function presentationHtml(): Promise<string> {
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const f = (x: Projector) => facts.get(x.id)!;
-  const shown = resolveScene(p).surfaces.filter((x) => x.visible && !isStructure(x.kind)); // truss and scaffold are not projection surfaces
+  const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const bv = (lux: number) => (nits ? nitsFromLux(lux) : lux);
   fitAutoRanges(p, all);
