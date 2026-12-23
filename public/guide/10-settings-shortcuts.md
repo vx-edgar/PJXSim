@@ -15,6 +15,7 @@
 
 - **Snapping**: whether new projects start with **Snap on**, and their **Move step** and **Rotate step**. **Use in this project** applies them to the open project now.
 - **Update** (desktop app): gets the latest build and restarts.
+- **Claude connector**: **Let Claude use PJX Sim** lets Claude Desktop or Claude Code on this computer operate the app, with the **Connector key**. Off by default. See Claude connector.
 
 **Done** closes the window.
 

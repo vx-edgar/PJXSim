@@ -82,6 +82,7 @@
 
 ## 19 December 2026
 
+- **Claude connector:** Claude Desktop or Claude Code on this computer can now operate PJX Sim for you: read the project, add and aim projectors from the library, add surfaces, switch the analysis, read coverage and brightness estimates, check clearance, take a screenshot, undo, save and export. Off until you tick **Let Claude use PJX Sim** in Settings; it only connects on this computer, with a secret key. See Claude connector.
 - **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See Analysis modes › Blend.
 - **Clearance check:** **Clearance** in the bottom tool bar checks the free space round every projector against the minimum on its spec sheet. Projectors too close to a surface or another projector turn red, with the blocked side filled, a list of warnings and a ⚠ in the scene list. See Projectors and lenses › Clearance check.
 - **Fold mirror:** a mirror plate in front of the lens bounces the beam (Fold mirror in the projector inspector). Set its distance, tilt, turn, size and reflectivity; the plate turns red when the beam runs past it, and **Fit plate to beam** sizes it for you. Light, shadows, analysis, report and CSV all follow the bounced beam. See Projectors and lenses › Fold mirror.
