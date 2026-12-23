@@ -158,23 +158,25 @@ test('the move and rotate handles drag with a real mouse', async ({ page }) => {
   await expect.poll(state).not.toBe(r0);
 });
 
-test('scale handles: drag and typed value, Keep proportions, one undo step', async ({ page }) => {
+test('scale handles: one direction, all with Shift, typed value, one undo step', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
   await page.mouse.click(c.x, c.y);
   await page.keyboard.press('e');
   await expect(page.getByRole('radio', { name: 'Scale' })).toHaveAttribute('aria-checked', 'true');
   const scale = () => page.evaluate(() => { const { app } = (window as any).__pjx, id = app.store.selection.value[0]; return app.store.project.value.surfaces.find((s: any) => s.id === id).scale ?? [1, 1, 1]; });
-  const drag = async () => { const p = await handlePoint(page, 'X', [1, 0, 0]); await page.mouse.down(); await page.mouse.move(p.x + 40, p.y, { steps: 8 }); await page.mouse.up(); };
-  await drag();
+  const drag = async (during = async () => {}) => { const p = await handlePoint(page, 'X', [1, 0, 0]); await page.mouse.down(); await page.mouse.move(p.x + 40, p.y, { steps: 8 }); await during(); await page.mouse.up(); };
+  await page.keyboard.down('Shift'); await drag(); await page.keyboard.up('Shift');
   const k = await scale();
-  expect(k[0]).toBeGreaterThan(1.05); expect(k[1]).toBeCloseTo(k[0], 6); expect(k[2]).toBeCloseTo(k[0], 6); // linked by default
+  expect(k[0]).toBeGreaterThan(1.05); expect(k[1]).toBeCloseTo(k[0], 6); expect(k[2]).toBeCloseTo(k[0], 6); // Shift: all together
   await page.keyboard.press('Escape'); // shuts the type box
   await page.keyboard.press('ControlOrMeta+z');
   expect(await scale()).toEqual([1, 1, 1]);
-  await page.locator('.inspector').getByLabel('Keep proportions').uncheck();
-  await page.locator('.inspector').getByLabel('Keep proportions').blur();
-  await drag();
+  await expect(page.locator('.inspector').getByLabel('Keep proportions')).toBeChecked(); // only for typed sizes: a drag ignores it
+  await drag(async () => { // Shift pressed and let go with the mouse still
+    await page.keyboard.down('Shift'); expect((await scale())[1]).toBeGreaterThan(1.05);
+    await page.keyboard.up('Shift'); expect((await scale())[1]).toBe(1);
+  });
   expect((await scale())[0]).toBeGreaterThan(1.05); expect((await scale()).slice(1)).toEqual([1, 1]);
   await page.getByLabel('Scale to (%)').fill('150'); await page.keyboard.press('Enter');
   expect((await scale())[0]).toBeCloseTo(1.5, 6);

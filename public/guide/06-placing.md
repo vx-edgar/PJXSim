@@ -49,7 +49,7 @@ The tool bar under the view holds the tools, each with a key.
 |---|---|---|
 | **Move** | M | Arrows move along one axis, squares move in a plane. |
 | **Rotate** | R | Rings turn around one axis. |
-| **Scale** | E | Boxes at the ends resize a surface along one axis; the middle one resizes all of it. |
+| **Scale** | E | Boxes at the ends resize a surface along one axis (with Shift: all of it); the middle one resizes all of it. |
 | **Anchor point** | P | Moves the point the item turns around, without moving the item. |
 | **Select only** | V | Clicks select without showing handles. |
 | **Measure** | T | Click two points to measure. |
@@ -63,7 +63,8 @@ Clicking only selects; things move only with the handles, so nothing shifts by a
 
 Select a wall, a shape or an imported model and press **E**. Red is X, green is Y, blue is Z, always along the surface's own axes. The middle box grows the surface when you drag right or up, and shrinks it when you drag left or down.
 
-- With **Keep proportions** ticked under **Geometry** in the inspector (the default), every handle resizes the whole surface. Untick it to change one side only.
+- A drag changes only the direction of the handle you hold. Hold **Shift** to keep the proportions: the whole surface resizes. You can press or release Shift during the drag.
+- **Keep proportions** under **Geometry** in the inspector is only for sizes you type there.
 - The surface grows from its **anchor point**, which stays where it is.
 - A label shows the scale in percent, the same number as **Scale X / Y / Z** in the inspector. After the drag, type a percentage and press **Enter**.
 - With **Snap** on, the scale steps by 5 %.
@@ -94,7 +95,7 @@ Every item turns around its anchor point. Press **P** (or **Drag it** in the ins
 
 ## Snap
 
-**Snap** (N) makes moves step by the snap distance and turns step by the snap angle; scaling steps by 5 %. Type the steps in the two fields next to it. Hold **Shift** to flip snapping for one drag. Set the steps new projects start with in **Settings**.
+**Snap** (N) makes moves step by the snap distance and turns step by the snap angle; scaling steps by 5 %. Type the steps in the two fields next to it. Set the steps new projects start with in **Settings**.
 
 ## Duplicate, copy and paste
 

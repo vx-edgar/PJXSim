@@ -233,8 +233,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Scale handles (23 December)
 
-- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag one: the whole wall grows and a label shows the percentage.
-- [ ] Untick **Keep proportions** and drag the red handle: only the width changes. Type 150 and press Enter: it becomes 150 %.
+- [ ] Select a wall and press **E**: red, green and blue handles with a box in the middle. Drag the red one: only the width changes and a label shows the percentage. Type 150 and press Enter: it becomes 150 %.
+- [ ] Hold **Shift** while dragging: the whole wall grows. Let go of Shift during the drag: only that direction is changed again.
 
 ## Saved views (23 December)
 
@@ -257,3 +257,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Type a unit, such as 250cm: it is read as 2.5 m.
 - [ ] Press **T** and move over a guide: Measure snaps to it.
 - [ ] Scene list > Guides: the eye hides them all; deleting the folder removes them.
+
+## Dimensions stay linked (23 December)
+
+- [ ] Measure the width of a box from corner to corner (**T**), move the dimension above it (**M**): both ends move, the line stays straight.
+- [ ] Change the box's width, then its height: the dimension grows and shrinks with it at both ends.
+- [ ] Lock the second point to **X** and measure to another object: the line stops level with the corner under the cursor and follows both objects.
