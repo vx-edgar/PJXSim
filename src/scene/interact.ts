@@ -6,7 +6,7 @@ import { signal, effect, untracked } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
-import type { MeasureAnchor, Measurement, Surface, Vec3 } from '../model/types';
+import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
@@ -460,11 +460,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     return boundsSegs;
   }
-  let boxFor: object | null = null, boxPts: Vec3[] = [];
-  function modelBoxPoints(): Vec3[] {
+  let boxFor: object | null = null, boxPts: { world: Vec3; o: THREE.Object3D }[] = [];
+  function modelBoxPoints() {
     if (boxFor === store.project.value) return boxPts;
     boxFor = store.project.value;
-    return boxPts = vp.sync.surfaceRoots().flatMap((r) => { const bb = new THREE.Box3().setFromObject(r); return bb.isEmpty() ? [] : boxSnapPoints(bb.min.toArray() as Vec3, bb.max.toArray() as Vec3); });
+    return boxPts = vp.sync.surfaceRoots().flatMap((r) => { const bb = new THREE.Box3().setFromObject(r); return bb.isEmpty() ? [] : boxSnapPoints(bb.min.toArray() as Vec3, bb.max.toArray() as Vec3).map((world) => ({ world, o: r })); });
   }
   // an object edge: a face edge where the surface folds or ends (not a flat triangle seam)
   function isRealEdge(hit: THREE.Intersection, a: THREE.Vector3, b: THREE.Vector3, n: THREE.Vector3) {
@@ -475,12 +475,12 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     return !probe || probe.distance > 0.1 || new THREE.Vector3(...probe.normal).dot(n) < 0.95;
   }
   // Projectors first (Edgar): the lens centre and nodal point, then the body's corners and the middles of its edges and sides.
-  function projectorPoint(cursor: [number, number]): { p: Vec3; kind: 'lens' | 'body' } | null {
-    const lens: { screen: [number, number]; world: Vec3 }[] = [], body: typeof lens = [];
-    const at = (o: THREE.Object3D, v: THREE.Vector3) => { const w = v.applyMatrix4(o.matrixWorld).toArray() as Vec3; return { world: w, screen: screenOf(w) }; };
+  function projectorPoint(cursor: [number, number]): Snapped | null {
+    const lens: { screen: [number, number]; world: Vec3; prj: Projector }[] = [], body: typeof lens = [];
     for (const prj of actions.activeProjectors()) {
+      const at = (o: THREE.Object3D, v: THREE.Vector3) => { const w = v.applyMatrix4(o.matrixWorld).toArray() as Vec3; return { world: w, screen: screenOf(w), prj }; };
       const g = vp.sync.objectFor(prj.id)?.parent?.userData as { box?: THREE.Mesh; lens?: THREE.Mesh } | undefined;
-      lens.push({ world: prj.position, screen: screenOf(prj.position) });
+      lens.push({ world: prj.position, screen: screenOf(prj.position), prj });
       for (const [m, list] of [[g?.lens, lens], [g?.box, body]] as const) {
         if (!m?.visible) continue;
         m.updateWorldMatrix(true, false);
@@ -489,8 +489,9 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
         else for (const q of boxSnapPoints(bb.min.toArray() as Vec3, bb.max.toArray() as Vec3)) list.push(at(m, new THREE.Vector3(...q)));
       }
     }
-    const l = nearestVertex(lens, cursor, 12); if (l) return { p: l, kind: 'lens' };
-    const b = nearestVertex(body, cursor, 12); return b ? { p: b, kind: 'body' } : null;
+    const owner = (list: typeof lens, w: Vec3) => list.find((x) => x.world === w)!.prj;
+    const l = nearestVertex(lens, cursor, 12); if (l) return { p: l, kind: 'lens', prj: owner(lens, l) };
+    const b = nearestVertex(body, cursor, 12); return b && { p: b, kind: 'body', prj: owner(body, b) };
   }
   // The corner or object edge near the cursor, on the triangle that was hit.
   function cornerOrEdge(h: ReturnType<typeof surfaceHit>, cursor: [number, number]): Snapped | null {
@@ -505,18 +506,21 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const q = nearestSegment(segs, cursor, 10);
     return q && { ...q, kind: 'edge', o: mesh, normal: h.normal };
   }
-  type Snapped = { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2 }; // dir: along the edge or guide it is on
+  type Snapped = { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D; prj?: Projector; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2 }; // o / prj: what it is on; dir: along the edge or guide it is on
   function measurePoint(e: { clientX: number; clientY: number }): Snapped | null {
+    const o = measureSnap.value, a = measureStart.value, on = snapPoint(e);
+    if (!a || o.axis === 'free') return on;
+    // hold the second point on a line through the first: level with the corner, edge, lens… under the cursor, else where the cursor is
+    const axis = ({ x: 0, y: 1, z: 2 } as const)[o.axis], r = ray(e).ray;
+    if (on && on.kind !== 'surface') return { p: a.map((v, i) => (i === axis ? on.p[i] : v)) as Vec3, kind: 'axis', axis, o: on.o, prj: on.prj };
+    return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, axis), kind: 'axis', axis };
+  }
+  function snapPoint(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
-    const a = measureStart.value;
-    if (a && o.axis !== 'free') { // hold the second point on a line through the first
-      const r = ray(e).ray;
-      return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, ({ x: 0, y: 1, z: 2 } as const)[o.axis]), kind: 'axis', axis: ({ x: 0, y: 1, z: 2 } as const)[o.axis] };
-    }
     const pj = projectorPoint(cursor); if (pj) return pj;
     // the + where each image centre lands (Edgar)
-    const plus = nearestVertex(actions.activeProjectors().map((x) => vp.sync.centreOf(x.id)?.point).filter((w): w is Vec3 => !!w).map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12);
-    if (plus) return { p: plus, kind: 'centre' };
+    const marks = actions.activeProjectors().flatMap((prj) => { const w = vp.sync.centreOf(prj.id)?.point; return w ? [{ world: w, screen: screenOf(w), prj }] : []; }), plus = nearestVertex(marks, cursor, 12);
+    if (plus) return { p: plus, kind: 'centre', prj: marks.find((x) => x.world === plus)!.prj };
     // tape guides: the ends of the dotted ones; the endless ones anywhere along them, below
     const shown = store.project.value.measurements.filter((x) => x.guide && vp.sync.objectFor(x.id)?.visible);
     const end = nearestVertex(shown.filter((x) => x.guide === 'point').map((x) => ({ world: x.b, screen: screenOf(x.b) })), cursor, 12);
@@ -529,7 +533,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       const q = cornerOrEdge(surfaceHit({ clientX: e.clientX + x, clientY: e.clientY + y }), cursor); if (q) return q;
     }
     // corners and edge / side middles of each model's bounding box (Edgar), with the Corners switch
-    if (o.vertex) { const q = nearestVertex(modelBoxPoints().map((w) => ({ world: w, screen: screenOf(w) })), cursor, 12); if (q) return { p: q, kind: 'box', normal }; }
+    if (o.vertex) { const pts = modelBoxPoints(), q = nearestVertex(pts.map(({ world }) => ({ world, screen: screenOf(world) })), cursor, 12); if (q) return { p: q, kind: 'box', o: pts.find((x) => x.world === q)!.o, normal }; }
     const r = ray(e).ray, from = r.origin.toArray() as Vec3, way = r.direction.toArray() as Vec3;
     for (const x of shown) if (x.dir) {
       const q = closestOnLine(from, way, x.b, x.dir), s = screenOf(q);
@@ -537,7 +541,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     if (o.bounds) {
       const q = nearestSegment(imageEdges().map(([x, y]) => [{ world: x, screen: screenOf(x) }, { world: y, screen: screenOf(y) }]), cursor, 10);
-      if (q) return { ...q, kind: 'bounds', o: mesh, normal };
+      if (q) return { ...q, kind: 'bounds', normal };
     }
     return h ? { p: h.point, kind: 'surface', o: mesh, normal } : null;
   }
@@ -638,7 +642,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     }
     const m = measurePoint(e);
     if (!m) return;
-    const at = m.o && vp.sync.anchorAt(m.o, m.p); // the end remembers the surface it is on, and follows it
+    // the end remembers the surface or projector it is on, and follows it
+    const at = m.kind === 'centre' ? { id: m.prj!.id, f: [0, 0, 0] as Vec3, plus: true } : m.prj ? vp.sync.anchorOnProjector(m.prj, m.p) : m.o ? vp.sync.anchorAt(m.o, m.p) : vp.sync.anchorNear(m.p);
     if (!measureStart.value) { measureStart.value = m.p; startAt = at; return; }
     const a = measureStart.value;
     measureStart.value = null;

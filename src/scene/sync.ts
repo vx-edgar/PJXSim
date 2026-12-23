@@ -11,7 +11,7 @@ import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
-import { resolveScene, measureOffset, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
+import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -69,14 +69,29 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     for (; o; o = o.parent) for (const [id, e] of surfaces) if (e.root === o) {
       const box = localBox(o); if (!box) return;
       const l = new THREE.Vector3(...point).applyMatrix4(o.matrixWorld.clone().invert()), s = box.getSize(new THREE.Vector3());
-      return { id, f: [0, 1, 2].map((i) => (s.getComponent(i) > 1e-9 ? (l.getComponent(i) - box.min.getComponent(i)) / s.getComponent(i) : 0.5)) as Vec3 };
+      return { id, f: [0, 1, 2].map((i) => (s.getComponent(i) > 1e-9 ? (l.getComponent(i) - box.min.getComponent(i)) / s.getComponent(i) : 0.5 + l.getComponent(i) - box.min.getComponent(i))) as Vec3 };
     }
   }
+  // A point that no object was picked for (an image edge, a guide, a point held on an axis): the smallest surface it touches.
+  function anchorNear(point: Vec3): MeasureAnchor | undefined {
+    let best: THREE.Object3D | null = null, size = Infinity;
+    for (const root of surfaceRoots()) {
+      const box = localBox(root), k = root.getWorldScale(new THREE.Vector3());
+      if (!box) continue;
+      const near = box.clone().expandByVector(new THREE.Vector3(0.01 / Math.abs(k.x), 0.01 / Math.abs(k.y), 0.01 / Math.abs(k.z))), d = box.getSize(new THREE.Vector3()).multiply(k).length(); // within 1 cm
+      if (d < size && near.containsPoint(new THREE.Vector3(...point).applyMatrix4(root.matrixWorld.clone().invert()))) { best = root; size = d; }
+    }
+    return anchorAt(best, point);
+  }
+  const anchorOnProjector = (x: Projector, point: Vec3): MeasureAnchor => ({ id: x.id, f: new THREE.Vector3(...point).applyMatrix4(matrixOf(x).invert()).toArray() as Vec3 });
   function anchorPoint(a: MeasureAnchor): Vec3 | null {
+    if (a.plus) return reachCache.get(a.id)?.hit?.point ?? null;
+    const prj = activeProjectors(store.project.value).find((x) => x.id === a.id);
+    if (prj) return new THREE.Vector3(...a.f).applyMatrix4(matrixOf(prj)).toArray() as Vec3;
     const root = surfaces.get(a.id)?.root, box = root && localBox(root);
     if (!root || !box) return null;
     const s = box.getSize(new THREE.Vector3());
-    return new THREE.Vector3(...a.f).multiply(s).add(box.min).applyMatrix4(root.matrixWorld).toArray() as Vec3;
+    return new THREE.Vector3(...a.f.map((f, i) => (s.getComponent(i) > 1e-9 ? f * s.getComponent(i) : f - 0.5))).add(box.min).applyMatrix4(root.matrixWorld).toArray() as Vec3;
   }
   function followMeasures() {
     const moves: [string, 'a' | 'b', Vec3][] = [];
@@ -553,7 +568,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
-    probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt,
+    probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
