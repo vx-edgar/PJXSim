@@ -64,7 +64,8 @@ test('on a dark page: a plate for black see-through logos, rounded corners for w
   expect(look('........', '.ww.ww..', '........')).toBe('');
   expect(look('........', '.rr.bb..', '........')).toBe(''); // pure colours are not black
   expect(look('wwwwwwww', 'w......w', 'w.ww.w.w', 'w......w', 'wwwwwwww')).toBe(''); // a white frame is not a white background
-  expect(look('.wwwwww.', 'wwwwwwww', 'wwkwkwkw', 'wwwwwwww', '.wwwwww.')).toBe('round'); // black inside its own white
+  expect(look('.wwwwww.', 'wwwwwwww', 'wwkwkwkw', 'wwwwwwww', '.wwwwww.')).toBe(''); // black inside its own white badge
+  expect(look('........', '.kkkkkk.', '.kkkkkk.', '........')).toBe('plate'); // a plain black block
   expect(look('jjjjjjjj', 'jjkjkjjj', 'jjjjjjjj')).toBe('round'); // JPG white
   expect(look('kkkkkkkk', 'kkwkwkkk', 'kkkkkkkk')).toBe(''); // solid black background: as it is
 });

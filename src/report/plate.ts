@@ -24,7 +24,8 @@ export function onDarkPage(px: ArrayLike<number>, w: number, h: number): 'plate'
       edge++;
       if (Math.min(px[i], px[i + 1], px[i + 2]) >= 230) white++;
     }
-    return white >= edge * 0.7 ? 'round' : ''; // some of the logo may run to the edge
+    if (white >= edge * 0.7) return 'round'; // some of the logo may run to the edge
   }
+  if (count === w * h) return ''; // solid black or coloured background: as it is
   return black >= outline * 0.15 ? 'plate' : '';
 }
