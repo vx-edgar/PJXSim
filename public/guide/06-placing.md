@@ -93,6 +93,8 @@ The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Pr
 
 Every item turns around its anchor point. Press **P** (or **Drag it** in the inspector) and drag the handles to move the point without moving the item, or type it under **Anchor point**.
 
+![The anchor point caught on the corner of a wall](img/06-anchor.jpg)
+
 - **The squares snap to objects:** drag a square, or the middle of the handles, and the point jumps onto the nearest corner, edge, middle of a side, projector body or lens, or tape guide. A green cross shows when it has caught one. The arrows stay on their own axis.
 - **Exact distance:** as with Move, the distance shows by the cursor while you drag; let go (or just click an arrow), type the exact distance and press Enter.
 
