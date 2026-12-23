@@ -135,7 +135,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.addEventListener('mouseUp', () => {
     const s = start, live = transformLive.value, ask = altAsk; altAsk = null;
     transformLive.value = null; start = null;
-    if (!s || tool.value === 'pivot') return;
+    if (!s) return;
     if (s.surface) {
       const from = s.surface;
       typeBox.value = { kind: 'scale', x: cursor.x, y: cursor.y, open: true, apply: (v) => { if (v > 0) setScale(from, s.axis, v / 100); store.endMerge(); typeBox.value = null; } };
@@ -169,7 +169,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
   handles.addEventListener('objectChange', () => {
     if (tool.value === 'scale') { if (start?.surface) dragScale(start); return; }
-    if (handles.dragging && start && tool.value !== 'pivot') {
+    if (handles.dragging && start) {
       const rotate = handles.mode === 'rotate';
       const value = rotate ? THREE.MathUtils.radToDeg((handles as any).rotationAngle) : proxy.position.distanceTo(start.pos);
       transformLive.value = { kind: rotate ? 'rotate' : 'move', value, x: cursor.x, y: cursor.y };

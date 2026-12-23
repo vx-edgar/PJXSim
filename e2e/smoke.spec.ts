@@ -224,6 +224,38 @@ test('Alt held on the handles leaves a copy where it was (move and rotate)', asy
   expect((await surfaces()).length).toBe(before.length + 2);
 });
 
+test('moving the anchor point shows the distance and takes a typed one, like Move', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  const wall = () => page.evaluate(() => { const s = (window as any).__pjx.app.store.project.value.surfaces[0]; return { position: s.position as number[], x: (s.pivot?.[0] ?? 0) as number }; });
+  const at = (await wall()).position;
+  await page.keyboard.press('p');
+  const box = page.getByLabel(/Move by/);
+  const p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x - 60, p.y, { steps: 8 });
+  await expect(page.locator('.cursor-tag')).toContainText('m');
+  await page.mouse.up();
+  await expect(box).toBeFocused();
+  await page.keyboard.type('1.5'); await box.press('Enter');
+  await expect.poll(async () => +(await wall()).x.toFixed(3)).toBe(-1.5);
+  // a click on the arrow opens the box too
+  await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await box.fill('0.5'); await box.press('Enter');
+  await expect.poll(async () => +(await wall()).x.toFixed(3)).toBe(-1);
+  expect((await wall()).position).toEqual(at); // the wall itself stayed put
+  // a projector: the lens point moves by the typed distance, the case stays where it is
+  const lens = () => page.evaluate(() => { const x = (window as any).__pjx.app.store.project.value.projectors[0]; return { x: x.position[0] as number, body: x.body as number[] | undefined }; });
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+  const was = await lens();
+  await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.up();
+  await box.fill('0.25'); await box.press('Enter');
+  await expect.poll(async () => +((await lens()).x - was.x).toFixed(3)).toBe(0.25);
+  expect((await lens()).body).toBeTruthy();
+});
+
 test('moving and rotating show the value by the cursor; a typed value goes the way it was dragged (SketchUp-style)', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);

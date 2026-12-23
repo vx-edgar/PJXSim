@@ -90,7 +90,7 @@ The dropdown in the tool bar is set to **Everything**. Pick a type, such as **Pr
 
 ## Anchor point
 
-Every item turns around its anchor point. Press **P** (or **Drag it** in the inspector) and drag the handles to move the point without moving the item, or type it under **Anchor point**. **To centre** puts it in the middle of the item; **Reset** puts it back. A projector's anchor point is its lens nodal point, and **Reset** puts it back on the nodal point from the projector's model data (lens and body), for every projector.
+Every item turns around its anchor point. Press **P** (or **Drag it** in the inspector) and drag the handles to move the point without moving the item, or type it under **Anchor point**. As with Move, the distance shows by the cursor while you drag; let go (or just click an arrow), type the exact distance and press Enter. **To centre** puts it in the middle of the item; **Reset** puts it back. A projector's anchor point is its lens nodal point, and **Reset** puts it back on the nodal point from the projector's model data (lens and body), for every projector.
 
 ## Snap
 

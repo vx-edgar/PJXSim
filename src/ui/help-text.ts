@@ -94,7 +94,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Move: { tip: 'Move with handles', key: 'M', desc: 'Drag the arrows to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },
   Rotate: { tip: 'Rotate with handles', key: 'R', desc: 'Drag a ring to turn around that axis. Snap steps by the snap angle when snap is on.' },
   Scale: { tip: 'Scale a surface with handles', key: 'E', desc: 'Drag the red, green or blue handle, or the middle one for the whole surface. With Keep proportions ticked in the inspector, every handle scales all sides together. Snap steps by 5 %.' },
-  'Anchor point': { tip: 'Move the anchor point', key: 'P', desc: 'Moves the point an item turns around, without moving the item. For projectors it is the lens nodal point.' },
+  'Anchor point': { tip: 'Move the anchor point', key: 'P', desc: 'Moves the point an item turns around, without moving the item. After a drag, type the exact distance and press Enter. For projectors it is the lens nodal point.' },
   'Keep inside': { tip: 'The copy stays in the same group, anchor or array', desc: 'The copy joins what holds the original: it moves with it, and an array repeats it too.' },
   'Place in the scene': { tip: 'The copy stands on its own', desc: 'The copy is left out of the anchor, group, structure or array that holds the original, so it moves by itself and is not repeated.' },
   'Cancel the copy': { tip: 'No copy is made' },
