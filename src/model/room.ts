@@ -1,6 +1,7 @@
 // The ready-made room (floor + four walls hanging from an anchor that knows its sizes) and doors that open a wall.
 import { Matrix4, Vector3 } from 'three';
 import { copyMatrix, matrixOf, descendants, setPose } from './scene';
+import { createSurface } from './project';
 import type { Project, RoomPart, RoomSize, Surface, Vec3 } from './types';
 
 export const ROOM_PARTS: RoomPart[] = ['floor', 'back', 'front', 'left', 'right'];
@@ -51,6 +52,18 @@ export function putInWall(door: Surface, wall: Surface, x = 0, y = 0) {
 export function alongWall(door: Surface, wall: Surface): [number, number] {
   const v = new Vector3(...door.position).applyMatrix4(matrixOf(wall).invert()), k = wall.scale ?? [1, 1, 1];
   return [v.x / k[0], v.y / k[1]];
+}
+
+// The room's own door. Off hides it and keeps its settings; the first time, one comes in the middle of the front wall. Mutates the draft.
+export const roomDoor = (p: Project, nodeId: string) => descendants(p, nodeId).find((x): x is Surface => 'params' in x && x.kind === 'door');
+export function setRoomDoor(p: Project, nodeId: string, on: boolean) {
+  const door = roomDoor(p, nodeId);
+  if (door) { p.surfaces.find((s) => s.id === door.id)!.visible = on; return; }
+  const walls = descendants(p, nodeId).filter((x): x is Surface => 'params' in x && x.kind === 'wall'), wall = walls.find((w) => w.roomPart === 'front') ?? walls[0];
+  if (!on || !wall) return;
+  const d = createSurface('door', { name: 'Door', parentId: wall.parentId, layerId: wall.layerId });
+  putInWall(d, wall);
+  p.surfaces.push(d);
 }
 
 // New sizes for a room: its floor and walls are resized and put back in place, and a door goes along with its wall. Mutates the draft.

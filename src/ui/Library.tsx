@@ -19,12 +19,11 @@ import { parsePanasonicText } from '../importers/panasonic-pdf';
 import { applyPdf } from '../library/from-pdf';
 
 const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
-  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside'], ['sphere', 'Sphere', 'A ball, seen from outside'],
-  ['door', 'Door', 'Open at 45°; cuts its opening in the wall it stands in']];
+  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside'], ['sphere', 'Sphere', 'A ball, seen from outside']];
 const STRUCTURES: [SurfaceKind, string, string][] = [['truss-line', 'Truss line', 'Horizontal hang, 30 cm square truss'], ['truss-corner', 'Corner block', 'Box corner, truss in up to 4 directions'], ['truss-square', 'Square truss', 'Rectangle of truss, 4 corner blocks'],
   ['truss-circle', 'Truss circle', 'Round hang, 2 to 10 m'],
   ['truss-tower', 'Truss tower', 'Upright on a base plate'], ['goal-post', 'Goal post', 'Two towers and a beam'], ['scaffold-tower', 'Layher tower', 'Scaffold tower with platform']];
-const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls and a floor'], ['building', 'A block seen from outside']];
+const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls, a floor and a door you can turn on'], ['building', 'A block seen from outside']];
 
 function SurfaceList() {
   return <div class="scroll surface-lib">

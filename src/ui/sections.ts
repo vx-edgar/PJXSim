@@ -4,7 +4,7 @@ import { defaults } from '../store/defaults';
 
 // Every section title in its built-in order. A new inspector section needs a line here to be draggable.
 export const SECTIONS = {
-  projector: ['Projector', 'Lens', 'Position', 'Aim', 'Image centre', 'Light', 'Stack', 'Fold mirror', 'Test pattern', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
+  projector: ['Projector', 'Lens', 'Position', 'Aim / Rotation', 'Image centre', 'Light', 'Stack', 'Fold mirror', 'Test pattern', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
   surface: ['Surface', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
   group: ['Group', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Component', 'Duplicate'],
   component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Anchor point', 'Placement', 'Duplicate'],

@@ -2,7 +2,7 @@
 // them and follows the selection: the selected projectors' pattern, or the selected surface's content.
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { app } from './app-parts';
+import { app, overlay } from './app-parts';
 import { SURFACE_PATTERN_COLOUR, drawPattern, patternOptions } from '../analysis/patterns';
 import { contentTargets } from '../model/scene';
 import { pickVideo } from '../core/video';
@@ -50,7 +50,7 @@ export function PatternPanel() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open.value) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); open.value = false; } }; // Esc shuts the panel and keeps the selection
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape' && !overlay.value) { e.stopImmediatePropagation(); open.value = false; } }; // Esc shuts the panel and keeps the selection
     window.addEventListener('keydown', esc, true);
     return () => window.removeEventListener('keydown', esc, true);
   }, [open.value]);
