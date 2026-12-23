@@ -44,12 +44,12 @@ The bar above the view holds the camera buttons on the left and the analysis mod
 - **Proxy**: draws every library projector as a plain box and lens of the same size as the real ones, instead of the maker's detailed model. Use it when moving around a big rig feels slow; beams, throw and shadows stay the same.
 - **Wire**: see through everything, like X-ray in SketchUp. Surfaces and models turn see-through with their edges drawn, and truss, scaffold and every projector body and lens become wireframe. Light, shadows and all figures stay the same.
 - **Scale**: stand a **Person**, **Box** or **Car** beside the selected model, so a model drawn in the wrong units shows at a glance.
-- **Views** (Saved views): type a name and press **Save current view** to keep the camera position, the analysis mode and how the scene looks: **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off. Pick a saved view to bring all of it back. A view saved before 23 December 2026 has no look stored, so it leaves the display as it is; press **Update** to add it. **Update** beside it replaces it with the camera, analysis mode and look you have now, under the same name; undo brings the old one back. **Rename** changes its name: type and press Enter. The **×** deletes it. **Shift V** saves the current view at once, named View 1, View 2 and so on. The report can lay out the views you save.
+- **Views** (Saved views): type a name and press **Save current view** to keep the camera position, the analysis mode and how the scene looks: **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off. Pick a saved view to bring all of it back. A view saved before 23 December 2026 has no look stored, so it leaves the display as it is; press **Update** to add it. **Update** beside it replaces it with the camera, analysis mode and look you have now, under the same name; undo brings the old one back. **Rename** changes its name: type and press Enter. The **star** makes it the default view: the client file opens on it and returns to it with **Reset view** (see *Report and CSV › Send a client file*). One view at a time has the star; press it again to have none. The **×** deletes it. **Shift V** saves the current view at once, named View 1, View 2 and so on. The report can lay out the views you save.
 - **Seat** (From seat): put the camera at a seat's eye height, as that person in the audience sees the show, or at the eyes of a person from the Library. Click anywhere in the view to go back to where you were.
 
 ![Looking through a projector's lens](img/03-lens-view.jpg)
 
-![The saved views list, with Update and Rename on each view](img/03-saved-views.jpg)
+![The saved views list, with the star, Update and Rename on each view](img/03-saved-views.jpg)
 
 ## View cube
 
