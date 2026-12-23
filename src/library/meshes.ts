@@ -3,13 +3,16 @@
 // Body meshes: case centre at the origin, lens towards -Z. Lens meshes: origin on the axis at the lens front.
 import * as THREE from 'three';
 
-interface Packed { q: number; p: string; i: string; i32?: boolean }
+export interface Packed { q: number; p: string; i: string; i32?: boolean }
 const packed = new Map<string, Packed>();
 const built = new Map<string, THREE.BufferGeometry>();
 
 const bytes = (b64: string) => { const s = atob(b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer; };
 
 export function addMeshes(list: Record<string, Packed>) { for (const [k, v] of Object.entries(list)) packed.set(k, v); }
+
+// The stored form of these meshes, to put in a client file. Unknown keys are skipped.
+export const packedMeshes = (keys: Iterable<string>) => Object.fromEntries([...keys].flatMap((k) => { const m = packed.get(k); return m ? [[k, m]] : []; })) as Record<string, Packed>;
 
 export async function loadMeshes(files = ['panasonic']) {
   await Promise.all(files.map(async (f) => {

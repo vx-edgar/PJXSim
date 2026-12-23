@@ -7,6 +7,12 @@ interface Figure { g: THREE.BufferGeometry; m: THREE.Material }
 interface Person { mesh: THREE.Mesh; who: PersonId; id: string }
 const LOWER: Record<Detail, Detail[]> = { near: ['near', 'mid', 'far'], mid: ['mid', 'far'], far: ['far'] };
 
+// A client file carries its figures as data: addresses, by the path they have in the app. The near ones are left out (0.8 MB each): mid stays.
+let own: Record<string, string> | null = null;
+export const useFiles = (files: Record<string, string>) => { own = files; };
+export const personFiles = (who: PersonId) => (['mid', 'far'] as const).flatMap((d) => [`library/people/${d}/${who}.glb`, `library/people/${d}/${who}.jpg`]);
+const at = (path: string) => { if (own && !own[path]) throw new Error(`${path} is not in this file`); return own?.[path] ?? `${import.meta.env.BASE_URL}${path}`; };
+
 export function createPeople(materialFor: (picture: THREE.Texture) => THREE.Material, redraw: () => void) {
   const jobs = new Map<string, Promise<Figure>>(), ready = new Map<string, Figure>(), people = new Set<Person>();
 
@@ -14,9 +20,9 @@ export function createPeople(materialFor: (picture: THREE.Texture) => THREE.Mate
     const key = `${d}/${who}`;
     let job = jobs.get(key);
     if (!job) jobs.set(key, job = (async () => {
-      const base = `${import.meta.env.BASE_URL}library/people/${key}`;
+      const base = `library/people/${key}`, glb = at(`${base}.glb`), picture = at(`${base}.${d === 'near' ? 'webp' : 'jpg'}`);
       const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
-      const [r, t] = await Promise.all([fetch(`${base}.glb`), new THREE.TextureLoader().loadAsync(`${base}.${d === 'near' ? 'webp' : 'jpg'}`)]);
+      const [r, t] = await Promise.all([fetch(glb), new THREE.TextureLoader().loadAsync(picture)]);
       if (!r.ok) throw new Error(`figure not found (${r.status})`);
       let g!: THREE.BufferGeometry;
       (await new GLTFLoader().parseAsync(await r.arrayBuffer(), '')).scene.traverse((c) => { if ((c as THREE.Mesh).isMesh) g = (c as THREE.Mesh).geometry; });
@@ -43,7 +49,7 @@ export function createPeople(materialFor: (picture: THREE.Texture) => THREE.Mate
     return true;
   }
 
-  const at = new THREE.Vector3(), eye = new THREE.Vector3();
+  const middle = new THREE.Vector3(), eye = new THREE.Vector3();
   // `camera`: the view about to be drawn; null: a lens (shadows) or an export.
   function show(camera: THREE.Camera | null, height = 0) {
     for (const p of people) {
@@ -52,7 +58,7 @@ export function createPeople(materialFor: (picture: THREE.Texture) => THREE.Mate
       let want: Detail = 'far';
       if (camera) {
         const up = p.mesh.matrixWorld.elements, tall = PEOPLE[p.who].height * Math.hypot(up[4], up[5], up[6]);
-        const dist = (camera as THREE.PerspectiveCamera).isPerspectiveCamera ? Math.max(0.1, eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(at.set(0, PEOPLE[p.who].height / 2, 0).applyMatrix4(p.mesh.matrixWorld))) : 1;
+        const dist = (camera as THREE.PerspectiveCamera).isPerspectiveCamera ? Math.max(0.1, eye.setFromMatrixPosition(camera.matrixWorld).distanceTo(middle.set(0, PEOPLE[p.who].height / 2, 0).applyMatrix4(p.mesh.matrixWorld))) : 1;
         want = detailFor(tall * camera.projectionMatrix.elements[5] / dist * height / 2);
         if (!jobs.has(`${want}/${p.who}`)) load(p.who, want).catch(() => {}); // until it is in (or if it can't be), the lighter one stays
       }

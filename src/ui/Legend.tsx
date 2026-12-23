@@ -9,7 +9,8 @@ import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
 
-export function Legend() {
+// readOnly: the scale alone, for a client file. Its range is fixed when the file is made, so it needs no figures.
+export function Legend({ readOnly = false }: { readOnly?: boolean }) {
   const { store } = app;
   const s = store.project.value.settings;
   const [stats, setStats] = useState<SurfaceStats | null>(null);
@@ -20,7 +21,7 @@ export function Legend() {
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
-    if (!ramped) return;
+    if (!ramped || readOnly) return;
     let live = true;
     const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
@@ -68,7 +69,7 @@ export function Legend() {
         <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : 'Brightness'}</b>
         <span class="scale-unit">{unit}</span>
         {!pix && <span class="muted small">estimate</span>}
-        <div class="seg small" role="radiogroup" aria-label="Unit">
+        {!readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
           {(pix ? (['mm', 'px/m'] as const) : (['lux', 'nits'] as const)).map((u) => {
             const on = pix ? s.pixelUnit === u : s.brightnessUnit === u;
             return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
@@ -77,7 +78,7 @@ export function Legend() {
               else { d.brightnessUnit = u as 'lux' | 'nits'; d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; }
             })}>{u}</button>;
           })}
-        </div>
+        </div>}
       </div>
       {steps > 0 ? (
         <ol class="bands" aria-label="Colour steps, highest first">
@@ -85,8 +86,8 @@ export function Legend() {
             <li key={i}>
               <i class="sw" style={{ background: bandCss(i, steps) }} />
               <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : `${label(edge(i))} – ${label(edge(i + 1))}`}</span>
-              <span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
-              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
+              {!readOnly && <><span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
+              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span></>}
             </li>
           ))}
         </ol>
@@ -94,7 +95,7 @@ export function Legend() {
         <span class="ramp" style={{ background: RAMP_CSS }} />
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
       </>}
-      <div class="scale-range">
+      {!readOnly && <div class="scale-range">
         <label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
@@ -104,8 +105,9 @@ export function Legend() {
         <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button>
         <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
-      </div>
-      {!pix && <Ambient s={s} commit={commit} />}
+      </div>}
+      {!pix && !readOnly && <Ambient s={s} commit={commit} />}
+      {!pix && readOnly && (s.ambient ?? 0) > 0 && <p class="muted small">Includes {s.ambient} lx of ambient light</p>}
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );

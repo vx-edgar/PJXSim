@@ -17,6 +17,8 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
+import { toast, pickFiles, download } from './core/platform';
+export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
@@ -24,82 +26,10 @@ import { WHO, type PersonId } from './model/people';
 import { isStructure } from './model/structures';
 import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind } from './presets/presets';
 
-export const toasts = signal<{ id: number; text: string }[]>([]);
-let toastId = 0;
-// ms 0 keeps the toast until the returned function is called.
-export function toast(text: string, ms = 4000) {
-  const id = toastId++;
-  toasts.value = [...toasts.value, { id, text }];
-  const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
-  if (ms > 0) setTimeout(close, ms);
-  return close;
-}
-
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
 let clipboard: Clip | null = null, wasCut = false;
 
-// Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
-export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
-
-export async function download(name: string, text: string | Uint8Array, type = 'application/json') {
-  if (isDesktop) {
-    const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
-    const ext = name.slice(name.lastIndexOf('.') + 1);
-    const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
-    return;
-  }
-  const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
-  if (claude?.use) {
-    // Installed as an app and allowed to use files: write the real file (any type) into Downloads, never over another one.
-    const desktop = await claude.use('desktop');
-    if (desktop?.fs) try {
-      const file = name.replace(/[\\/:*?"<>|]/g, '_'), dot = file.lastIndexOf('.');
-      let free = file;
-      for (let n = 2; await desktop.fs.exists(`~/Downloads/${free}`); n++) free = `${file.slice(0, dot)} (${n})${file.slice(dot)}`;
-      await desktop.fs.writeFile(`~/Downloads/${free}`, text);
-      toast(`Saved ${free} in your Downloads folder`);
-      return true;
-    } catch { /* not allowed, or no such folder: the page's own save prompt below */ }
-    // That prompt takes no .pjx, so there projects go out as .pjx.json, which every version of the app opens.
-    const saver = await claude.use('downloads'), asJson = name.endsWith('.pjx'), file = asJson ? `${name}.json` : name;
-    if (saver) {
-      try {
-        await saver.save({ filename: file, data: text });
-        toast(asJson ? `Saved ${file}. Claude only allows .pjx when the preview is installed as an app and may use files; this file opens the same` : `Saved ${file}`, asJson ? 9000 : undefined);
-        return true;
-      } catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
-      return;
-    }
-  }
-  const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
-  const a = document.createElement('a');
-  a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
-export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
-  // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
-  if (isDesktop) {
-    const [{ open }, { readFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
-    const extensions = accept.split(',').flatMap((a) => a.trim() === 'image/*' ? IMAGE_EXTS : a.trim().startsWith('.') ? [a.trim().slice(1)] : []);
-    const picked = await open({ multiple, filters: extensions.length ? [{ name: 'Files', extensions }] : undefined });
-    const paths = picked == null ? [] : Array.isArray(picked) ? picked : [picked];
-    return Promise.all(paths.map(async (path) => {
-      const name = path.split(/[\\/]/).pop()!, ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
-      const type = IMAGE_EXTS.includes(ext) ? `image/${ext === 'jpg' ? 'jpeg' : ext === 'svg' ? 'svg+xml' : ext}` : '';
-      return new File([await readFile(path)], name, { type });
-    }));
-  }
-  return new Promise((resolve) => {
-    const input = document.createElement('input');
-    input.type = 'file'; input.accept = accept; input.multiple = multiple;
-    input.onchange = () => resolve([...(input.files ?? [])]);
-    input.click();
-  });
-}
 // An image chosen by the person, ready to keep in project.assets; null when they cancel.
 export async function pickImage(): Promise<Asset | null> {
   const [f] = await pickFiles('image/*');
