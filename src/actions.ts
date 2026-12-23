@@ -47,13 +47,28 @@ export async function download(name: string, text: string | Uint8Array, type = '
     if (path) await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)).catch((e) => toast(`Could not save: ${e}`));
     return;
   }
-  // Inside a claude.ai page (the browser preview) plain downloads are blocked: its own save prompt does it. It takes no .pjx,
-  // so projects go out as .pjx.json, which every version of the app opens.
-  const saver = await (globalThis as any).claude?.use?.('downloads');
-  if (saver) {
-    try { await saver.save({ filename: name.endsWith('.pjx') ? `${name}.json` : name, data: text }); toast(`Saved ${name}`); }
-    catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
-    return;
+  const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
+  if (claude?.use) {
+    // Installed as an app and allowed to use files: write the real file (any type) into Downloads, never over another one.
+    const desktop = await claude.use('desktop');
+    if (desktop?.fs) try {
+      const file = name.replace(/[\\/:*?"<>|]/g, '_'), dot = file.lastIndexOf('.');
+      let free = file;
+      for (let n = 2; await desktop.fs.exists(`~/Downloads/${free}`); n++) free = `${file.slice(0, dot)} (${n})${file.slice(dot)}`;
+      await desktop.fs.writeFile(`~/Downloads/${free}`, text);
+      toast(`Saved ${free} in your Downloads folder`);
+      return true;
+    } catch { /* not allowed, or no such folder: the page's own save prompt below */ }
+    // That prompt takes no .pjx, so there projects go out as .pjx.json, which every version of the app opens.
+    const saver = await claude.use('downloads'), asJson = name.endsWith('.pjx'), file = asJson ? `${name}.json` : name;
+    if (saver) {
+      try {
+        await saver.save({ filename: file, data: text });
+        toast(asJson ? `Saved ${file}. Claude only allows .pjx when the preview is installed as an app and may use files; this file opens the same` : `Saved ${file}`, asJson ? 9000 : undefined);
+        return true;
+      } catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
+      return;
+    }
   }
   const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
   const a = document.createElement('a');

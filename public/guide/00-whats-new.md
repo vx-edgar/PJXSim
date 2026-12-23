@@ -3,6 +3,7 @@
 ## 23 December 2026
 
 - **People in the Library:** a man, a woman and a child, standing or seated, at real size. They cast projector shadows, and **View from this person** shows the scene through their eyes. Close up you see every detail; far away the app draws them lighter by itself, so a crowd stays quick. See Surfaces and models › People.
+- **The installed preview saves real `.pjx` files:** allow it to use files once, and Save puts the project in your Downloads folder. An earlier file is never replaced.
 - **Library › Surfaces folds:** click Shapes, Motorized screens, Structures or Ready-made sets to close or open that part.
 - **Split view:** two views or four at once, like a CAD program, from the first button of the view bar. Choose what each pane shows from the list in its corner. See Moving around the view › Split view.
 - **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
