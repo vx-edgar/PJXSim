@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Arrange the inspector your way:** drag its sections by their titles. **Settings › Inspector** holds the order for each kind of item, which sections start folded, and a reset.
 - **Projector stacks:** put two or more of the same projector on one image. Under **Stack** in the inspector, choose how many and where they go: top, bottom, left or right of the original. The gap follows the maker's clearance, the lumens add up, and the report counts every projector. See Projectors and lenses › Projector stacks.
 
 ## 22 December 2026
