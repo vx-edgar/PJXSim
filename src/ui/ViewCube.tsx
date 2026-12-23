@@ -34,7 +34,7 @@ export function ViewCube() {
   const at = vp.layout.value === 'one' ? undefined : vp.paneRects().find((r) => r.i === vp.activePane.value); // split view: over the active pane
   const v = vp.view.value, none = !app.store.selection.value.length;
   // every visible surface, projector and seat (live copies too), seen from the current angle
-  const fitAll = () => { const r = resolveScene(app.store.project.value); vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats].map((x) => x.id), true); };
+  const fitAll = () => { const r = resolveScene(app.store.project.value); vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats, ...r.cameras].map((x) => x.id), true); };
   const zoom = (k: number) => { vp.orbit.dollyIn(k); vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;

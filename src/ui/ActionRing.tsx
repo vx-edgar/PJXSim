@@ -36,13 +36,14 @@ export function ActionRing() {
     }
     const seat = p.seats.find((x) => x.id === r.targetId);
     if (seat) slots.push({ name: 'View from seat', icon: IconEye, run: () => vp.setView({ seat: seat.id }) });
+    if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
     slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
     if (!r.aim) {
       slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });
       slots.push({ name: 'Delete', icon: IconTrash, run: actions.deleteSelection });
     }
   } else {
-    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
+    const anyLocked = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances].some((x) => x.locked);
     slots.push({ name: 'Lock all', icon: IconLock, run: () => actions.setLocked(true, []) });
     if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
     slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });

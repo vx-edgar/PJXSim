@@ -5,11 +5,12 @@ import { aimCentreAt } from './frustum';
 import { isStructure } from './structures';
 import { cutDoors } from './room';
 import { mirrorStack } from './stack';
-import type { Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
+import type { CalCamera, Effector, Instance, Measurement, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 
-export type Posed = Surface | Projector | Seat | SceneNode | Effector | Instance | Measurement;
-export type Element = Surface | Projector | Seat;
+export type Posed = Surface | Projector | Seat | CalCamera | SceneNode | Effector | Instance | Measurement;
+export type Element = Surface | Projector | Seat | CalCamera;
 export const isProjector = (x: object): x is Projector => 'pan' in x;
+export const isCamera = (x: object): x is CalCamera => 'fovH' in x;
 export const isSurface = (x: object): x is Surface => 'params' in x;
 export const isNode = (x: object): x is SceneNode => 'type' in x && !('params' in x);
 export const isInstance = (x: object): x is Instance => 'componentId' in x;
@@ -38,7 +39,7 @@ export function setPose(x: Posed, m: Matrix4) {
 }
 
 // ---- hierarchy ----
-const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.measurements];
+const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.cameras, p.measurements];
 // Folders: anchors, groups and effectors can hold other items.
 // Folders: anchors, groups, effectors, and truss / scaffold structures (projectors and other structures hang from them).
 export const folderOf = (p: Project, id?: string) => (id ? p.nodes.find((n) => n.id === id) ?? p.effectors.find((e) => e.id === id) ?? p.surfaces.find((s) => s.id === id && isStructure(s.kind)) : undefined);
@@ -90,7 +91,7 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
   if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
   const delta = matrixOf(n).multiply(before.invert());
   const carried = new Set(descendants(p, id));
-  if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
+  if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
   for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
 }
 
@@ -139,7 +140,7 @@ export function editSpread(p: Project, id: string, fn: (e: Effector) => void) {
   const m = sourceOffset(e).multiply(before.invert());
   if (m.equals(new Matrix4())) return;
   const carried = new Set<Posed>(descendants(p, id));
-  for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
+  for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
   for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x)));
 }
 
@@ -170,7 +171,7 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
   const inside = new Set([e.id, ...e.sourceIds, ...[e.id, ...e.sourceIds].flatMap((id) => descendants(p, id).map((d) => d.id))]);
   const inner = p.effectors.filter((x) => x.id !== e.id && x.visible && inside.has(x.id)).flatMap((x) => effectorCopies(p, x, busy));
   busy.delete(e.id);
-  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
+  const sources = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...inner].filter((x) => inside.has(x.id) || inner.includes(x));
   const out: Element[] = [];
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
@@ -195,7 +196,7 @@ export const isLocked = (p: Project, id: string): boolean => {
 };
 
 // ---- the resolved scene ----
-export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; }
+export interface ResolvedScene { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; cameras: CalCamera[]; }
 const cache = new WeakMap<Project, ResolvedScene>();
 export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
@@ -209,8 +210,9 @@ export function resolveScene(p: Project): ResolvedScene {
     return visible === s.visible ? s : { ...s, visible };
   }));
   const projectors = [...p.projectors, ...copies.filter(isProjector)].filter((x) => x.visible !== false && onLayer(x) && nodeOn(x));
+  const cameras = [...p.cameras, ...copies.filter(isCamera)].filter((x) => x.visible !== false && nodeOn(x));
   const seats = [...p.seats, ...copies.filter((x): x is Seat => 'eyeHeight' in x)].filter((x) => x.visible !== false && nodeOn(x));
-  const r = { surfaces, projectors, seats };
+  const r = { surfaces, projectors, seats, cameras };
   cache.set(p, r);
   return r;
 }
@@ -259,7 +261,7 @@ export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] 
   if (!comp) return [];
   const delta = copyMatrix(inst).multiply(copyMatrix(comp).invert());
   const inside = (x: Element) => ancestors(p, x).includes(comp);
-  return [...p.surfaces, ...p.projectors, ...p.seats, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
+  return [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
     .map((x) => {
       const y = structuredClone(x);
       placeScaled(y, delta.clone().multiply(matrixOf(x)));
@@ -278,7 +280,7 @@ export function detachInstance(p: Project, id: string, newId: (prefix: string) =
   const effCopies = p.effectors.flatMap((e) => effectorCopies(p, e));
   for (const c of instanceCopies(p, inst, effCopies)) {
     const y = { ...c, id: newId('inst'), parentId: group.id };
-    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else p.seats.push(y as Seat);
+    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
   }
   p.instances = p.instances.filter((x) => x !== inst);
   return group.id;
@@ -341,7 +343,7 @@ export function explodeCopy(p: Project, id: string, newId: (prefix: string) => s
   const g = ins ? detachInstance(p, ins, newId) : p.nodes.find((n) => n.id === id && n.component)?.id;
   const n = g && p.nodes.find((x) => x.id === g);
   if (!n) return [];
-  const kids = [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements].filter((x) => x.parentId === n.id);
+  const kids = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements].filter((x) => x.parentId === n.id);
   for (const k of kids) k.parentId = n.parentId;
   p.nodes = p.nodes.filter((x) => x !== n);
   return kids.map((k) => k.id);
@@ -389,9 +391,9 @@ export function bakeEffector(p: Project, effId: string, newId: (prefix: string) 
   p.nodes.push(group);
   for (const c of effectorCopies(p, e)) {
     const y = { ...c, id: newId('bake'), parentId: group.id };
-    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else p.seats.push(y as Seat);
+    if (isProjector(y)) p.projectors.push(y); else if (isSurface(y)) p.surfaces.push(y); else if (isCamera(y)) p.cameras.push(y); else p.seats.push(y as Seat);
   }
-  for (const x of [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements]) if (e.sourceIds.includes(x.id) || x.parentId === e.id) x.parentId = group.id;
+  for (const x of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors, ...p.instances, ...p.measurements]) if (e.sourceIds.includes(x.id) || x.parentId === e.id) x.parentId = group.id;
   p.effectors = p.effectors.filter((x) => x !== e);
   return group.id;
 }

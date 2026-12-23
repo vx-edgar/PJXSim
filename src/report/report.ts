@@ -9,6 +9,8 @@ import { nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { countUnits, totalLumens, unitsOf } from '../model/stack';
 import { aspect } from '../model/projector';
+import { cameraAspect, cameraLens } from '../model/camera';
+import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
@@ -21,12 +23,12 @@ import { toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat' };
+export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat', cameras: 'What the cameras see' };
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; structures?: boolean; }
-export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, structures: true });
+export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; structures?: boolean; cameras?: boolean; }
+export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, structures: true, cameras: true });
 
 type Shot = { title: string; sub: string; img: string; mode: AnalysisMode };
 
@@ -67,6 +69,7 @@ export const legendLine = (mode: AnalysisMode) => ({
   coverage: 'Colour = projector · striped = blend · dark red = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
   acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
+  cameras: 'Colour = camera · striped = 2 or more · dark red = hidden from them',
   pixels: 'Stepped scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
 }[mode]);
 
@@ -153,6 +156,22 @@ ${[...q.values()].map(({ x, n: c }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.
 ${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
 ${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
 <p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
+
+  // 6c calibration cameras: what each one is, where it stands and what it sees
+  const cams = opts.cameras !== false ? resolveScene(p).cameras : [];
+  if (cams.length) {
+    const figs = await cameraFigures(), share = (v?: number) => (v == null ? '–' : `${v > 99.5 ? 100 : Math.floor(v)}%`);
+    for (let i = 0; i < cams.length; i += 16) pages.push(`<section class="page"><h2>Calibration cameras</h2><table>
+<tr><th>Name</th><th>Kit</th><th class="n">Field of view</th><th>Sensor</th><th class="n">Pixels</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Images fully seen</th></tr>
+${cams.slice(i, i + 16).map((c) => { const l = cameraLens(c), full = figs?.rows.filter((r) => (r.each.get(c.id)?.seen ?? 0) > 99.5).length; return `<tr><td><i class="sw" style="background:${esc(c.color)}"></i>${esc(c.name)}</td><td>${esc(c.model)}</td><td class="n">${c.fovH.toFixed(1)}° × ${c.fovV.toFixed(1)}°</td><td>${esc(c.sensor)}</td><td class="n">${c.resX} × ${c.resY}</td><td class="n">${toUp(c.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${[l.pan, l.tilt, l.roll].map((v) => deg(v).replace(/^-0\.0$/, '0.0')).join(' / ')}</td><td class="n">${full == null ? '–' : `${full} of ${figs!.rows.length}`}</td></tr>`; }).join('')}</table>
+<p class="note">Kit figures as VIOSO publishes them. Lens distortion is not published and not included.</p></section>`);
+    for (let i = 0; figs && i < figs.rows.length; i += 28) pages.push(`<section class="page"><h2>What the cameras see</h2><table>
+<tr><th>Projector</th><th class="n">Seen by the cameras</th><th class="n">Hidden from them</th><th>Seen by</th><th class="n">Camera px per projector px, lowest</th><th class="n">average</th></tr>
+${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
+<p class="note">Share of each projector's image on the surfaces that the cameras have in their picture with nothing in the way.</p></section>`);
+    const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * cameraAspect(c)), 600) }));
+    for (let i = 0; i < pics.length; i += 6) pages.push(`<section class="page"><h2>Through each camera</h2><div class="grid6">${pics.slice(i, i + 6).map(({ c, img }) => `<figure><img src="${img}" alt="" style="width:auto;max-width:100%"><figcaption><i class="sw" style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b> · ${esc(c.model)} · ${esc(c.lens)}</figcaption></figure>`).join('')}</div></section>`);
+  }
 
   // 7 through-lens views, six to a page
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);

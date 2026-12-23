@@ -15,7 +15,7 @@ import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, vie
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
-import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createMeasureGizmo } from './gizmos';
+import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
@@ -25,6 +25,7 @@ import { basis } from '../model/projector';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
+import { cameraLens, cameraLenses } from '../model/camera';
 import { atShiftEdge } from '../model/shift';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -44,7 +45,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   let onRedraw: (() => void) | undefined;
   const surfaces = new Map<string, { root: THREE.Group; key: string }>();
   const gizmos = new Map<string, THREE.Group>();
-  const seats = new Map<string, THREE.Group>();
+  const seats = new Map<string, THREE.Group>(), cams = new Map<string, THREE.Group>();
   const measures = new Map<string, { g: THREE.Group; key: string }>();
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
@@ -54,7 +55,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   let shadowsDirty: true | Set<string> | false = true, settle: ReturnType<typeof setTimeout> | undefined;
-  let lastSurfaces = new Map<string, string>(), lastProjectors = new Map<string, string>();
+  let lastSurfaces = new Map<string, string>(), lastProjectors = new Map<string, string>(), lastCases = '';
 
   // Measurement ends tied to a surface follow it: the end is kept as a fraction of the surface's own (local) box.
   function localBox(root: THREE.Object3D) {
@@ -366,6 +367,17 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       updateCentreMark(x, reach.hit);
       updateOutline(fx, key, sel.has(x.id));
     }
+    // cameras: their picture's edge where the middle of it lands
+    const cids = new Set(r.cameras.map((x) => x.id));
+    for (const [id, g] of cams) if (!cids.has(id)) { dispose(g); cams.delete(id); }
+    for (const c of r.cameras) {
+      let g = cams.get(c.id);
+      if (!g) { g = createCameraGizmo(c); cams.set(c.id, g); scene.add(g); }
+      const key = JSON.stringify([c.position, c.rotation]) + surfacesKey, lens = cameraLens(c);
+      let reach = reachCache.get(c.id);
+      if (reach?.key !== key) { const hit = probe(c.position, basis(lens).forward); reachCache.set(c.id, reach = { key, depth: hit?.distance ?? 6, hit }); }
+      updateCameraGizmo(g, c, cornersAt(lens, reach.depth), sel.has(c.id));
+    }
     for (const [id, m] of centreMarks) if (!pids.has(id)) { dispose(m); centreMarks.delete(id); }
     for (const [id, o] of outlines) if (!pids.has(id) || !sel.has(id)) { dispose(o.line); outlines.delete(id); }
   }
@@ -424,13 +436,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
 
     // which shadow maps need redrawing
-    const list = litProjectors(p);
+    const seen = p.settings.mode === 'cameras', list = seen ? cameraLenses(p) : litProjectors(p);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.stack ? stackOffsets(x) : 0, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
     const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 5)); // a moved or turned case (or a changed stack) shadows the others' light: redraw them all
     const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
-    if (!sameSurfaces || !sameSet || changed.length > 1) shadowsDirty = true;
+    const cases = seen ? JSON.stringify(r.projectors.map((x) => [x.id, x.position, x.pan, x.tilt, x.roll, x.body, x.stack ? stackOffsets(x) : 0])) : ''; // a projector's case can stand in a camera's way
+    if (!sameSurfaces || !sameSet || changed.length > 1 || cases !== lastCases) shadowsDirty = true;
     else if (shadowsDirty !== true && touched.length) {
       const dirty: Set<string> = shadowsDirty || new Set();
       shadowsDirty = dirty;
@@ -441,7 +454,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       // its case also shadows the others' light: redraw theirs once it stops moving, not on every drag step
       if (moved && list.length > 1) { clearTimeout(settle); settle = setTimeout(() => { shadowsDirty = true; onRedraw?.(); }, 200); }
     }
-    lastSurfaces = surfKeys; lastProjectors = projKeys;
+    lastSurfaces = surfKeys; lastProjectors = projKeys; lastCases = cases;
 
     updateSelection(true);
     followMeasures();
@@ -468,7 +481,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (measures.has(id)) continue; // a selected dimension draws thicker instead of boxed
       // a group, anchor, effector or instance shows one box round everything it holds (its live copies too)
       const own = [id, ...descendants(p, id).map((d) => d.id)];
-      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
+      const objs = [...own.map(objectFor), ...[...surfaces.keys(), ...gizmos.keys(), ...cams.keys()].filter((k) => own.some((o) => k.startsWith(`${o}~`))).map(objectFor)]
         .filter((o): o is THREE.Object3D => !!o && !(o instanceof THREE.AxesHelper && own.length > 1));
       const box = new THREE.Box3();
       objs.forEach((o) => box.expandByObject(o));
@@ -488,14 +501,15 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   function objectFor(id: string): THREE.Object3D | undefined {
-    return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g ?? markers.get(id);
+    return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? cams.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g ?? markers.get(id);
   }
 
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   function beforeRender(eye: Vec3 | null) {
-    const p0 = store.project.value, list = litProjectors(p0);
-    const p = modeOverride ? { ...p0, settings: { ...p0.settings, mode: modeOverride } } : p0;
+    const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
+    const list = seen ? cameraLenses(p0) : litProjectors(p0);
+    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
@@ -521,17 +535,21 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   return {
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
-    probe, objectFor, surfaceRoots, anchorAt,
+    probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt,
     exportRoots: () => ({ surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
-    pickables: () => [...surfaceRoots(), ...[...gizmos.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
+    pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;
       return o?.userData.pickId;
     },
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
-    setModeOverride: (m: Project['settings']['mode'] | null) => { modeOverride = m; },
+    setModeOverride: (m: Project['settings']['mode'] | null) => {
+      const now = store.project.value.settings.mode;
+      if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) shadowsDirty = true; // the maps hold the other set of lenses
+      modeOverride = m;
+    },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
   };

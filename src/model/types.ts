@@ -101,6 +101,11 @@ export interface Surface {
 export type RoomPart = 'floor' | 'back' | 'front' | 'left' | 'right';
 export interface RoomSize { width: number; depth: number; height: number; } // width shows as Length
 export interface Seat { id: string; name: string; position: Vec3; eyeHeight: number; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; }
+// A calibration camera (library/data/cameras.ts): its specs are copied from the kit, so a file stays self-contained. Data axes:
+// rotation 0 looks along -Z, like a projector. Angles of view in degrees, as the maker prints them.
+export interface CalCamera { id: string; name: string; color: string; position: Vec3; rotation: Vec3;
+  model: string; lens: string; sensor: string; resX: number; resY: number; fps?: number; fovH: number; fovV: number; multicam: boolean; source: string;
+  parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; pivot?: Vec3; }
 // Anchor (a pivot that elements hang from) or group (same, but a click on a member picks the whole group).
 // Members keep world coordinates; moving or turning the node carries them along.
 export interface SceneNode { id: string; name: string; type: 'anchor' | 'group'; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3;
@@ -126,7 +131,7 @@ export interface Layer { id: string; name: string; } // a design option (top rig
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.
 export interface ViewLayer { id: string; name: string; color: string; visible: boolean; locked: boolean; }
-export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity';
+export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
 export interface Settings {
   mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits';
   ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
@@ -142,7 +147,7 @@ export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | '
 export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; }
 export interface Project {
   schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
-  seats: Seat[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+  seats: Seat[]; cameras: CalCamera[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
   logoAssetId?: string; // image shown on test patterns that ask for the logo

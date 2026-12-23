@@ -503,3 +503,10 @@ body.home-window { overflow: hidden; }
 .stack-shifts th { font-weight: 400; color: var(--muted); text-align: left; }
 .stack-shifts td, .stack-shifts th { padding: 2px 0; }
 .stack-shifts :is(td, th):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* calibration cameras: the picture's edge while looking through one */
+.cam-view { position: absolute; overflow: hidden; pointer-events: none; display: grid; place-items: center; }
+.cam-frame { position: relative; border: 2px solid; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .55); }
+.cam-frame span { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); white-space: nowrap; background: rgba(29, 29, 29, .92); padding: 3px 8px; border-radius: 4px; font-size: 12px; }
+.cam-sees .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.cam-kit .model-name b { white-space: nowrap; }

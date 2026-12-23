@@ -5,7 +5,8 @@ import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
 import { resolveDesign, PRES_PAGES, TEXT_FIELDS, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
-import { equipmentCsv, structuresCsv } from '../report/csv';
+import { cameraFigures } from './camera-figures';
+import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
 import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
 import { download, toast } from '../actions';
@@ -23,7 +24,7 @@ export function ReportDialog() {
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
-  const PAGE_TICKS = ['photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures'] as const;
+  const PAGE_TICKS = ['photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures', 'cameras'] as const;
   const allNone = (on: (v: boolean) => void) => <span class="all-none">
     <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
@@ -52,6 +53,7 @@ export function ReportDialog() {
           {tick('lenses', 'Projectors and lenses list')}
           {tick('lensViews', 'Through each lens')}
           {tick('structures', 'Structures: truss and scaffold pieces')}
+          {tick('cameras', 'Calibration cameras')}
         </>}
         {pres && <div class="report-pres">
           <div>
@@ -80,6 +82,7 @@ export function ReportDialog() {
             onClick={() => { saveDefaultDesign(d); toast('Saved as your default for new projects'); }}>Save as my default</button>}
           <button class="btn" onClick={() => download(`${p.name}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
           <button class="btn" onClick={() => download(`${p.name}-structures.csv`, structuresCsv(p, p.activeLayerId), 'text/csv')}>Structures CSV</button>
+          {p.cameras.length > 0 && <button class="btn" onClick={async () => download(`${p.name}-cameras.csv`, camerasCsv(p, await cameraFigures()), 'text/csv')}>Cameras CSV</button>}
           <button class="btn primary" onClick={() => { openReport(o, d.layout); close(); }}>Open report</button>
         </div>
       </div>

@@ -10,6 +10,7 @@ import { KINDS, allOfKind, type Kind } from '../model/pick';
 import { toasts } from '../actions';
 import { componentName, resolveScene } from '../model/scene';
 import { toUp, axisFromUp } from '../core/axes';
+import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio } from '../model/photometry';
 import { IconMove, IconRotate, IconPointer, IconRuler, IconMagnet, IconAnchor, IconBlend } from './icons';
@@ -18,6 +19,7 @@ import type { SurfaceKind } from '../model/types';
 export function Readout() {
   const h = hover.value;
   if (!h || contextMenu.value || transformLive.value) return null;
+  if (app.store.project.value.settings.mode === 'cameras') return <CameraReadout h={h} />;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
   const rows = app.actions.litProjectors().map((x) => {
     const lux = luxAt(x, h.point, h.normal, s.efficiency);
@@ -42,6 +44,16 @@ export function Readout() {
   );
 }
 
+// Cameras mode: which cameras have this spot in their picture, and the size of one camera pixel there.
+function CameraReadout({ h }: { h: NonNullable<typeof hover.value> }) {
+  const rows = resolveScene(app.store.project.value).cameras.map((c) => ({ c, mm: cameraPixelAt(c, h.point, h.normal) })).filter((r) => r.mm !== null);
+  return <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
+    <div class="muted small">{fmtLens(toUp(h.point), ', ')}</div>
+    {rows.length ? rows.map(({ c, mm }) => <div key={c.id} class="readout-row"><i style={{ background: c.color }} />{c.name}<span>{mm!.toFixed(1)} mm</span><span /></div>) : <div class="muted">Outside every camera's picture</div>}
+    {rows.length > 0 && <div class="est">Size of one camera pixel here</div>}
+  </div>;
+}
+
 export function ContextMenu() {
   const m = contextMenu.value;
   useEffect(() => {
@@ -53,8 +65,9 @@ export function ContextMenu() {
   if (!m) return null;
   const { actions, store, refreshHandles } = app;
   const sel = store.selection.value;
-  const hasPrj = sel.some((id) => store.project.value.projectors.some((p) => p.id === id));
+  const canAim = sel.some((id) => [...store.project.value.projectors, ...store.project.value.cameras].some((p) => p.id === id));
   const seat = sel.length === 1 ? store.project.value.seats.find((s) => s.id === sel[0]) : undefined;
+  const cam = sel.length === 1 ? store.project.value.cameras.find((x) => x.id === sel[0]) : undefined;
   const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
@@ -66,6 +79,7 @@ export function ContextMenu() {
       {sel.length > 0 && <>
         {seat && item('View from seat', () => app.vp.setView({ seat: seat.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
+        {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
         {item('Cut', actions.cutSelection, '⌘X')}
@@ -77,7 +91,7 @@ export function ContextMenu() {
         <hr />
       </>}
       {item('Paste', actions.paste, '⌘V')}
-      {m.point && item('Aim selected projector here', () => actions.aimSelectedAt(m.point!), '⌥ click', !hasPrj)}
+      {m.point && item('Aim selected here', () => actions.aimSelectedAt(m.point!), '⌥ click', !canAim)}
       {item('Add projector', () => actions.addProjector())}
       {item('Add wall here', () => addHere('wall'))}
       {item('Add seat', actions.addSeat)}

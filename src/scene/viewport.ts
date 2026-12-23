@@ -9,6 +9,7 @@ import type { Store } from '../store/store';
 import type { SavedView, Vec3 } from '../model/types';
 import { createSync } from './sync';
 import { createPacer } from './pacer';
+import { cameraLens, fitLens } from '../model/camera';
 import { resolveScene } from '../model/scene';
 import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
@@ -202,14 +203,14 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   // Lens and seat views follow the project every frame.
-  function updateFixedCamera(i = activePane.value) {
+  function updateFixedCamera(i = activePane.value, aspect = rectOf(i).w / rectOf(i).h) {
     const q = panes[i], v = q.view, p = store.project.value, cam = q.fixed;
     if (typeof v !== 'object') return;
     const gone = () => { if (i === activePane.value) setView('persp'); else { q.view = 'persp'; q.camera = q.persp; paneViews.value = panes.map((x) => x.view); } };
     if ('lens' in v) {
-      const prj = resolveScene(p).projectors.find((x) => x.id === v.lens);
-      if (!prj) return gone();
-      placeCamera(cam, prj);
+      const r = resolveScene(p), prj = r.projectors.find((x) => x.id === v.lens), c = prj ? undefined : r.cameras.find((x) => x.id === v.lens);
+      if (!prj && !c) return gone();
+      placeCamera(cam, prj ?? fitLens(cameraLens(c!), aspect)); // a calibration camera's picture keeps its shape
       cam.layers.disable(HELPER_LAYER);
     } else {
       const seat = p.seats.find((s) => s.id === v.seat);
@@ -333,7 +334,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function fitFlat() {
     if (camera !== ortho) return;
     const all = resolveScene(store.project.value), box = new THREE.Box3();
-    for (const x of [...all.surfaces.filter((s) => s.visible), ...all.projectors, ...all.seats]) { const o = sync.objectFor(x.id); if (o) box.expandByObject(o); }
+    for (const x of [...all.surfaces.filter((s) => s.visible), ...all.projectors, ...all.seats, ...all.cameras]) { const o = sync.objectFor(x.id); if (o) box.expandByObject(o); }
     if (box.isEmpty()) return;
     const c = box.getCenter(new THREE.Vector3()), flat = new THREE.Box3(), turn = ortho.quaternion.clone().invert();
     for (let k = 0; k < 8; k++) flat.expandByPoint(new THREE.Vector3(k & 1 ? box.max.x : box.min.x, k & 2 ? box.max.y : box.min.y, k & 4 ? box.max.z : box.min.z).sub(c).applyQuaternion(turn));
@@ -392,7 +393,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
-    if ('lens' in s) updateFixedCamera(); // the lens view keeps the projector's own aspect: pass w / h to match
+    if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
     sync.beforeRender(eye());
     renderer.render(scene, camera);
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);

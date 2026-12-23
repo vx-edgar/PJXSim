@@ -8,6 +8,7 @@ export interface Projector {
 export interface Surface { id: string; name: string; kind: string; visible: boolean; position: Vec3; rotation: Vec3; params: Record<string, number>; }
 export interface Project {
   id: string; name: string; surfaces: Surface[]; projectors: Projector[]; seats: { id: string; name: string; position: Vec3; eyeHeight: number }[];
+  cameras: { id: string; name: string; position: Vec3; rotation: Vec3; model: string; lens: string; resX: number; resY: number; fovH: number; fovV: number }[]; // calibration cameras
   layers: { id: string; name: string }[]; activeLayerId: string; settings: Record<string, any>; sprinkles: Record<string, any>;
 }
 export interface LensSpec { id: string; name: string; throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number; }

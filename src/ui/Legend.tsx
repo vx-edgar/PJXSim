@@ -35,6 +35,12 @@ export function Legend() {
     <div class="legend"><b>Overlap</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />1</span><span class="key"><i style={{ background: '#f2d43a' }} />2</span><span class="key"><i style={{ background: '#e8452c' }} />3+</span></div>
   );
+  if (s.mode === 'cameras') return (
+    <div class="legend"><b>What the cameras see</b>
+      <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />camera colour</span>
+      <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
+      {!store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
+  );
   if (s.mode === 'acuity') return (
     <div class="legend"><b>{store.project.value.seats.length ? 'Sharpness from seat' : 'Sharpness from this view'}</b>
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>

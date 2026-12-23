@@ -1,16 +1,16 @@
 // Copy / cut / paste / duplicate payloads. Pure data, unit-tested.
-import type { Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
+import type { CalCamera, Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 import { descendants, folderOf } from './scene';
 import { newId } from '../core/ids';
 
 // What copy / cut / duplicate carry: elements, nodes with everything under them, effectors whose sources come along.
-export interface Clip { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; assets: Project['assets']; }
+export interface Clip { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; cameras: CalCamera[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; assets: Project['assets']; }
 // Copying a component copy gives another linked copy, like SketchUp. Cut (cut = true) moves the component itself
 // when no copy of it stays behind, so nothing is lost.
 export function collectClip(p: Project, ids: string[], cut = false): Clip {
   const take = new Set(ids);
   for (const id of ids) for (const d of descendants(p, id)) take.add(d.id);
-  const c: Clip = { surfaces: [], projectors: [], seats: [], nodes: [], effectors: [], instances: [], assets: {} };
+  const c: Clip = { surfaces: [], projectors: [], seats: [], cameras: [], nodes: [], effectors: [], instances: [], assets: {} };
   const linked = p.nodes.filter((n) => n.component && take.has(n.id) && (!cut || p.instances.some((i) => i.componentId === n.id && !take.has(i.id))));
   for (const n of linked) {
     for (const x of [n, ...descendants(p, n.id)]) take.delete(x.id);
@@ -20,6 +20,7 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   c.surfaces = structuredClone(p.surfaces.filter((x) => take.has(x.id)));
   c.projectors = structuredClone(p.projectors.filter((x) => take.has(x.id)));
   c.seats = structuredClone(p.seats.filter((x) => take.has(x.id)));
+  c.cameras = structuredClone(p.cameras.filter((x) => take.has(x.id)));
   c.nodes = structuredClone(p.nodes.filter((x) => take.has(x.id)));
   c.effectors = structuredClone(p.effectors.filter((x) => take.has(x.id) && x.sourceIds.every((s) => take.has(s))));
   c.instances.push(...structuredClone(p.instances.filter((x) => take.has(x.id)))); // pasted copies stay linked to the same component
@@ -27,7 +28,7 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   return c;
 }
 
-const itemsOf = (c: Clip) => [...c.surfaces, ...c.projectors, ...c.seats, ...c.nodes, ...c.effectors, ...c.instances];
+const itemsOf = (c: Clip) => [...c.surfaces, ...c.projectors, ...c.seats, ...c.cameras, ...c.nodes, ...c.effectors, ...c.instances];
 // What the clip's projectors sit in and would leave or stay in when copied: anchors, groups, structures and arrays outside the clip.
 export function holdersOf(p: Project, clip: Clip): string[] {
   if (!clip.projectors.length) return [];
@@ -63,6 +64,7 @@ export function pasteClip(d: Project, clip: Clip, offset: Vec3, place?: 'inside'
   d.surfaces.push(...clip.surfaces.map(fix));
   d.projectors.push(...clip.projectors.map(fix));
   d.seats.push(...clip.seats.map(fix));
+  d.cameras.push(...clip.cameras.map(fix));
   d.nodes.push(...clip.nodes.map(fix));
   d.instances.push(...clip.instances.filter((i) => d.nodes.some((n) => n.id === i.componentId)).map(fix));
   d.effectors.push(...clip.effectors.map((e) => ({ ...fix(e), sourceIds: e.sourceIds.map((s) => map.get(s)!) })));

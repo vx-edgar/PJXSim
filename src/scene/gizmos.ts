@@ -2,7 +2,7 @@
 // All on HELPER_LAYER, so they never cast shadows or get analysed.
 import { throwDistance } from '../model/hardware';
 import * as THREE from 'three';
-import type { Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
+import type { CalCamera, Measurement, Plate, Projector, Seat, Vec3 } from '../model/types';
 import { beamOnPlate, onPlate } from '../model/fold';
 import { basis } from '../model/projector';
 import { stackOffsets } from '../model/stack';
@@ -219,6 +219,31 @@ export function updateSeatGizmo(g: THREE.Group, s: Seat) {
   g.position.fromArray(s.position);
   g.userData.stem.scale.y = s.eyeHeight;
   g.userData.head.position.y = s.eyeHeight;
+}
+
+// A calibration camera: a plain symbol (VIOSO's pages give no body size) and the edges of what it sees.
+export function createCameraGizmo(c: CalCamera) {
+  const group = new THREE.Group(), body = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.22).translate(0, 0, 0.17), new THREE.MeshBasicMaterial({ color: c.color }));
+  const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.08, 0.06, 20).rotateX(-Math.PI / 2).translate(0, 0, 0.03), new THREE.MeshBasicMaterial({ color: 0x111111 }));
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: 0x111111 }));
+  edges.raycast = () => {};
+  body.add(box, lens, edges);
+  body.userData.pickId = c.id;
+  const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ transparent: true }));
+  lines.raycast = () => {};
+  group.add(body, lines);
+  group.userData = { body, box, lines };
+  return onHelperLayer(group) as THREE.Group;
+}
+export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[], selected: boolean) {
+  const { body, box, lines } = g.userData;
+  body.position.fromArray(c.position); body.rotation.set(...c.rotation);
+  box.material.color.set(c.color); lines.material.color.set(c.color);
+  lines.material.opacity = selected ? 0.95 : 0.4;
+  lines.visible = selected || showBeams.value;
+  lines.geometry.setFromPoints(corners.flatMap((q, i) => [c.position, q, q, corners[(i + 1) % 4]]).map((v) => new THREE.Vector3(...v)));
+  lines.geometry.computeBoundingSphere();
 }
 
 // A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.

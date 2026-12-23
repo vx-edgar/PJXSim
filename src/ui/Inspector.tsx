@@ -23,7 +23,8 @@ import { pickVideo, videoMissing } from '../core/video';
 import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { contentTargets, moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { contentTargets, isCamera, moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { CameraFields } from './CameraFields';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
 import { pickFiles, toast } from '../actions';
@@ -110,7 +111,7 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
 
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
-function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
+export function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
   const p = app.store.project.value, { actions } = app;
   const blocked = new Set(ids.flatMap((id) => [id, ...descendants(p, id).map((x) => x.id)]));
   return (
@@ -188,7 +189,7 @@ function EffectorFields({ e }: { e: Effector }) {
   const p = app.store.project.value;
   const set = (label: string, fn: (x: Effector) => void) => edit<Effector>(e.id, label, fn);
   const arc = (label: string, fn: (x: Effector) => void) => app.store.commit(label, (d) => editSpread(d, e.id, fn)); // keeps the arc on its middle line
-  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
+  const names = e.sourceIds.map((id) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors].find((x) => x.id === id)?.name).filter(Boolean);
   const full = Math.abs(e.angleDeg) === 360;
   const rot = e.rotation ?? [0, 0, 0];
   // a line array is an anchor for its row: position and rotation carry the sources and turn the row
@@ -350,9 +351,9 @@ function LensSuggestions({ p }: { p: Projector }) {
 
 const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
-function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
+export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
   app.store.commit(label, (d) => {
-    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
+    const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
     if (x) fn(x);
   }, merge ? { merge } : undefined);
 }
@@ -905,8 +906,9 @@ export function Inspector() {
         {item && (('type' in item && (item as SceneNode).component) || 'componentId' in item) && <CopyFields key={item.id} x={item as SceneNode | Instance} />}
         {item && 'effect' in item && <EffectorFields key={item.id} e={item as Effector} />}
         {ids.length > 1 && <MultiFields ids={ids} />}
-        {item && ('params' in item || 'pan' in item || 'eyeHeight' in item) && <SelectionActions ids={ids} />}
+        {item && ('params' in item || 'pan' in item || 'eyeHeight' in item || isCamera(item)) && <SelectionActions ids={ids} />}
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
+        {item && isCamera(item) && <CameraFields key={item.id} c={item} />}
         {item && 'a' in item && <MeasureFields m={item as Measurement} />}
         {ids.length > 0 && <Group title="Duplicate 1 m along">
           <DuplicateButtons />

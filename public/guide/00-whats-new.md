@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
 - **Split view:** two views or four at once, like a CAD program, from the first button of the view bar. Choose what each pane shows from the list in its corner. See Moving around the view › Split view.
 - **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
 - **Selection dropdown in the tool bar:** choose what clicks in the view select: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects every one of that type. See Placing things › What clicks select.

@@ -202,3 +202,12 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Tool bar > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
 - [ ] Duplicate a projector that is inside an anchor or an array (Ctrl/⌘ D, paste or Alt-drag): a pop-up asks Keep inside or Place in the scene, and the copy goes there.
 - [ ] View bar > layout button > Four views: Top, Front, Right and Perspective show together. Change a pane's view from its list, then click, zoom and drag handles in each pane.
+
+## Calibration cameras (23 December)
+
+- [ ] Library > Cameras lists the nine VIOSO kits with the same figures as VIOSO's table; CK_QXX-4 has six lenses.
+- [ ] Add one, move it, hold Alt and click a wall: it aims there. Child of a truss: it moves with the truss.
+- [ ] Look through camera: the frame is its true field of view, whatever the window's shape.
+- [ ] View bar > Cameras: each camera's colour shows what it sees, stripes where two do, red stripes behind an obstacle.
+- [ ] Inspector > Projector images it sees: the share seen goes down when you put a column in the way.
+- [ ] Report and Cameras CSV list the cameras and what they see.

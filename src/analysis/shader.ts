@@ -7,7 +7,8 @@ import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
 
-export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4 };
+// Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
+export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
 // The analysis ramp, low to high: strong, clearly different hues so stepped bands read apart. sRGB hex; the shader
 // gets the same stops in linear light (built below), so view, legend and report agree.
 const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];

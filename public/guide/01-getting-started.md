@@ -46,7 +46,7 @@ PJX Sim plans projection mapping before you go on site. You build the venue in 3
 1. **Title bar**: the project name (click to rename it), undo / redo, and the design **Option** menu on the right.
 2. **Tool strip**: Home, Open, Save, Versions, Report, Settings and Guide on the left (icons; hover one for its name). Then everything you can add (Model, Surface, Projector, Seat, Library), organise (Anchor, Group, Component) and copy (Line, Circle, Symmetry).
 3. **Left panel**: the **Scene** list of everything in the project, the **Layers** tab and the **Library** tab. Drag its right edge to make it wider; double-click the edge to reset.
-4. **View bar**: the camera views (3D, Lens, Grid, Beams, Scale, Views, Seat) and the five **analysis modes**.
+4. **View bar**: the camera views (3D, Lens, Grid, Beams, Scale, Views, Seat) and the six **analysis modes**.
 5. **3D view**: the scene, the view cube in the top right corner and the legend in the bottom right.
 6. **Tool bar**: the tools (Move, Rotate, Anchor point, Select only, Measure), what clicks select, World / Object handles and Snap.
 7. **Right panel**: the **Inspector** for whatever is selected, **Surface stats** and the **Info** panel. Drag its left edge to resize it.

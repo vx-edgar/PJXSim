@@ -10,7 +10,7 @@ import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
-import { Panes } from './Panes';
+import { CameraFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
 import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
@@ -91,7 +91,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><Panes /><ViewCube /><Legend /><ComponentBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">

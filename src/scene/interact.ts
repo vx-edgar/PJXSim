@@ -172,7 +172,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   function commit(id: string, fn: (x: any) => void, merge: string) {
     store.commit('Move', (d) => {
-      const x = [...d.surfaces, ...d.projectors, ...d.seats].find((y) => y.id === id);
+      const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras].find((y) => y.id === id);
       if (x) fn(x);
     }, { merge });
   }

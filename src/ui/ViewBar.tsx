@@ -5,6 +5,7 @@ import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import { LayoutMenu } from './Panes';
 import type { AnalysisMode } from '../model/types';
+import { resolveScene } from '../model/scene';
 import { nextViewName } from '../model/project';
 import { SCALE_REFS } from '../scene/scale-reference';
 
@@ -15,6 +16,7 @@ const MODES: [AnalysisMode, string, string][] = [
   ['pixels', 'Pixel size', 'Size of one pixel on the surface'],
   ['brightness', 'Brightness', 'Estimated light on the surface'],
   ['acuity', 'Sharpness', 'Whether a seat can see single pixels'],
+  ['cameras', 'Cameras', 'What the calibration cameras see'],
 ];
 
 // Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
@@ -23,15 +25,15 @@ const L = (long: string, short: string) => <><span class="long">{long}</span><sp
 export function ViewBar() {
   const { store, vp } = app;
   const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
-  const prj = app.actions.activeProjectors();
+  const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
       <div class="seg" role="group" aria-label="View">
         <LayoutMenu />
         {VIEWS.map(([k, n]) => <button key={k} class={`${v === k ? 'on' : ''} view-${k}`} aria-label={n} aria-pressed={v === k} onClick={() => vp.setView(k)}>{k === 'persp' ? L(n, '3D') : n}</button>)}
-        <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
-          {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}
+        <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${[...prj, ...cams].find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
+          {(close) => prj.length + cams.length ? [...prj, ...cams].map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors or cameras yet</p>}
         </Menu>
         <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
         <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>

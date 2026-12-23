@@ -2,6 +2,8 @@
 import type { Project, Projector } from '../model/types';
 import type { ProjectorFacts } from './facts';
 import { toDeg } from '../core/vec';
+import { cameraLens } from '../model/camera';
+import type { CameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { resolveScene } from '../model/scene';
 import { stackGap, unitsOf } from '../model/stack';
@@ -40,4 +42,14 @@ export function structuresCsv(project: Project, layerId: string): string {
   const st = structureReport(resolveScene({ ...project, activeLayerId: layerId }).surfaces.filter((s) => s.visible));
   return [row(['piece', 'quantity']), ...st.totals.map((x) => row([x.name, x.count])), '',
     row(['structure', 'piece', 'quantity']), ...st.rows.flatMap((r) => r.pieces.map((x) => row([r.name, x.name, x.count])))].join('\n') + '\n';
+}
+
+// Calibration cameras as CSV: kit figures and pose, then how much of each projector's image they see.
+export function camerasCsv(project: Project, figs?: CameraFigures): string {
+  const cams = resolveScene(project).cameras, pct = (v?: number) => (v == null ? '' : v.toFixed(1)), r = (v?: number) => (v == null ? '' : v.toFixed(2));
+  return [row(['name', 'kit', 'fov_h_deg', 'fov_v_deg', 'sensor', 'resX', 'resY', 'fps', 'multicam_ready', 'x_m', 'y_m', 'z_m', 'pan_deg', 'tilt_deg', 'roll_deg', 'source']),
+    ...cams.map((c) => { const l = cameraLens(c); return row([c.name, c.model, c.fovH, c.fovV, c.sensor, c.resX, c.resY, c.fps ?? '', c.multicam ? 'yes' : 'no', ...toUp(c.position).map((v) => v.toFixed(3)), ...[l.pan, l.tilt, l.roll].map((v) => toDeg(v).toFixed(1).replace(/^-0\.0$/, '0.0')), c.source]); }), '',
+    row(['projector', 'camera', 'seen_pct', 'hidden_pct', 'camera_px_per_projector_px_min', 'camera_px_per_projector_px_avg']),
+    ...(figs?.rows ?? []).flatMap((x) => [...cams.map((c) => [c.name, x.each.get(c.id)] as const), ['All cameras', x.all] as const]
+      .map(([name, v]) => row([x.projector.name, name, pct(v?.seen), pct(v?.hidden), r(v?.ratio?.min), r(v?.ratio?.avg)])))].join('\n') + '\n';
 }

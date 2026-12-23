@@ -6,10 +6,10 @@ import { useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconCamera, SurfaceGlyph, IconRuler, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
-import { sortedChildren, withContents, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
 import { KINDS, kindOf, type Kind } from '../model/pick';
 import type { ComponentChildren } from 'preact';
@@ -25,6 +25,7 @@ function icon(x: Posed, p: Project) {
   if ('pan' in x) return <Beam color={x.color} />;
   if ('params' in x) return <SurfaceGlyph />;
   if ('eyeHeight' in x) return <IconSeat />;
+  if (isCamera(x)) return <span style={{ color: x.color, display: 'inline-flex' }}><IconCamera /></span>;
   if ('a' in x) return <IconRuler />;
   if ('componentId' in x) return <IconComponent size={14} />; // every copy looks the same: there is no master
   if ('effect' in x) return <IconRepeat size={14} />;
@@ -35,6 +36,7 @@ function icon(x: Posed, p: Project) {
 }
 function extra(x: Posed) {
   if ('pan' in x) return <span class="muted small lm">{x.stack ? `${x.stack.units} × ` : ''}{(x.lumens / 1000).toFixed(1)}k lm</span>;
+  if (isCamera(x)) return <span class="muted small lm">{x.fovH.toFixed(0)}°</span>;
   if ('effect' in x) return <span class="muted small lm">×{x.effect === 'mirror' ? 2 : x.count}</span>;
   return null;
 }
@@ -63,7 +65,7 @@ export function Outliner() {
 function LayerList() {
   const { store, actions, refreshHandles } = app;
   const p = store.project.value;
-  const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
+  const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
   const on = (id?: string) => all.filter((x) => ((x as { viewLayerId?: string }).viewLayerId ?? undefined) === id);
   const pick = (id?: string) => { actions.select(on(id).map((x) => x.id)); refreshHandles(); };
   return <>

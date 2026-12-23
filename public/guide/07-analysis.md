@@ -9,6 +9,7 @@ The analysis modes colour the surfaces to show what the projectors do. Pick a mo
 | **Pixel size** | The size of one pixel on the surface | Check resolution |
 | **Brightness** | Light on the surface in lux, or nits | Check the image is bright enough and even |
 | **Sharpness** | Whether a seat can see single pixels | Check resolution from the audience |
+| **Cameras** | What the calibration cameras see | Place cameras for VIOSO calibration (see *Calibration cameras*) |
 
 ## Coverage
 

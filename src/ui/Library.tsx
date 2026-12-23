@@ -9,7 +9,8 @@ import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
 import { SCREENS, screenParams } from '../library/data/screens';
-import { IconPlus, SurfaceGlyph, IconComponent } from './icons';
+import { CAMERA_KITS } from '../library/data/cameras';
+import { IconPlus, IconCamera, SurfaceGlyph, IconComponent } from './icons';
 import { componentOf, componentName, copiesOf } from '../model/scene';
 import type { SurfaceKind } from '../model/types';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
@@ -62,6 +63,26 @@ function ComponentList() {
   </div>;
 }
 
+// VIOSO's calibration cameras, with every lens each kit comes in.
+function CameraList() {
+  return <div class="scroll surface-lib">
+    <h4>VIOSO calibration cameras</h4>
+    {CAMERA_KITS.map((k) => <div key={k.model} class="cam-kit">
+      <button class="model-add" data-help="library.camera" onClick={() => { app.actions.addCamera(k); app.refreshHandles(); }}>
+        <span class="model-name"><IconCamera /> <b>{k.model}</b><span class="muted small">{k.type}</span></span>
+        <span class="muted small">{k.lenses.length > 1 ? `${k.lenses.length} lenses, ${k.lenses[0].fovH}° to ${k.lenses.at(-1)!.fovH}° wide` : `sees ${k.lenses[0].id}`} · {k.resX}×{k.resY}</span></button>
+      <details class="lenses"><summary data-help="library.cameraFacts">{k.lenses.length > 1 ? 'Lenses and specs' : 'Specs'}</summary>
+        {k.lenses.length > 1 && k.lenses.map((l) => <button key={l.id} class="lens" data-help="library.cameraLens" onClick={() => { app.actions.addCamera(k, l); app.refreshHandles(); }}>{l.id}</button>)}
+        <div class="lens-facts"><dl>
+          <dt>Sensor</dt><dd>{k.sensor}</dd><dt>Pixels</dt><dd>{k.resX} × {k.resY}</dd>
+          <dt>Frame rate</dt><dd>{k.fps ? `${k.fps} fps` : 'not published'}</dd>
+          <dt>Several cameras</dt><dd>{k.multicam ? 'multicam ready' : 'not listed as multicam ready'}</dd></dl>
+          <p class="small"><Src href={k.source} text="VIOSO kit page" /></p></div>
+      </details></div>)}
+    <p class="muted small">Added at 0, 0, 0. Angles are what the camera sees, width × height.</p>
+  </div>;
+}
+
 export const libVersion = signal(0); // bump after the custom list changes
 export const editing = signal<ProjectorModel | null>(null);
 const bump = () => { libVersion.value++; };
@@ -69,10 +90,10 @@ const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` 
 
 export function Library() {
   libVersion.value; // re-render on custom list changes
-  const [tab, setTab] = useState<'all' | 'mine' | 'surfaces' | 'components'>('all');
+  const [tab, setTab] = useState<'all' | 'mine' | 'cameras' | 'surfaces' | 'components'>('all');
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
-  const list = tab === 'surfaces' || tab === 'components' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
+  const list = tab === 'cameras' || tab === 'surfaces' || tab === 'components' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
   const add = (m: ProjectorModel, lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
 
   return (
@@ -80,10 +101,11 @@ export function Library() {
       <div class="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Projectors</button>
         <button role="tab" aria-selected={tab === 'mine'} class={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My projectors</button>
+        <button role="tab" aria-selected={tab === 'cameras'} class={tab === 'cameras' ? 'on' : ''} onClick={() => setTab('cameras')}>Cameras</button>
         <button role="tab" aria-selected={tab === 'surfaces'} class={tab === 'surfaces' ? 'on' : ''} onClick={() => setTab('surfaces')}>Surfaces</button>
         <button role="tab" aria-selected={tab === 'components'} class={tab === 'components' ? 'on' : ''} onClick={() => setTab('components')}>Components</button>
       </div>
-      {tab === 'components' ? <ComponentList /> : tab === 'surfaces' ? <SurfaceList /> : <>
+      {tab === 'components' ? <ComponentList /> : tab === 'cameras' ? <CameraList /> : tab === 'surfaces' ? <SurfaceList /> : <>
       <div class="lib-filters">
         <input class="field" type="search" placeholder="Search" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
         {tab === 'all' && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>
