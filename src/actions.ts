@@ -54,7 +54,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
   // so projects go out as .pjx.json, which every version of the app opens.
   const saver = await (globalThis as any).claude?.use?.('downloads');
   if (saver) {
-    try { await saver.save({ filename: name.endsWith('.pjx') ? `${name}.json` : name, data: text }); toast(`Saved ${name}`); }
+    try { await saver.save({ filename: name.endsWith('.pjx') ? `${name}.json` : name, data: text }); toast(`Saved ${name}`); return true; }
     catch (e: any) { if (e?.code !== 'declined') toast(e?.code === 'rejected_extension' ? `The browser preview can't save .${name.split('.').pop()} files; use the desktop app` : `Could not save: ${e?.message ?? e}`, 8000); }
     return;
   }

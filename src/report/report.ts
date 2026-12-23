@@ -19,7 +19,7 @@ import { projectorFacts } from './facts';
 import { presentationHtml } from './presentation';
 import { valueOf } from '../ui/Legend';
 import { autoFit, solo } from '../core/view-prefs';
-import { toast, isDesktop } from '../actions';
+import { download, toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -221,6 +221,15 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
       const { invoke } = await import('@tauri-apps/api/core');
       await invoke('open_report', { name: app.store.project.value.name, html: await make() });
     } catch (e) { toast(`Could not open the report: ${e}`); }
+    finally { close(); }
+    return;
+  }
+  if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing: save the report as a page to open in a browser
+    const close = toast('Making the report…', 0);
+    try {
+      const saved = await download(`${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`, await make(), 'text/html');
+      if (saved) toast('Open the saved report file in your browser, then press “Print or save as PDF”', 10000);
+    } catch (e) { toast(`Could not make the report: ${e}`, 8000); }
     finally { close(); }
     return;
   }

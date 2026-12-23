@@ -32,6 +32,8 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 
 **Open report** opens the pages in a new tab. Use *Print or save as PDF* there to save a PDF or print it. In the desktop app the report opens in your web browser.
 
+In the claude.ai preview, which blocks pop-ups and printing, **Open report** saves the report as an `.html` file instead. Double-click that file to open it in your browser, then press *Print or save as PDF*.
+
 ## CSV
 
 **Download CSV** saves one row per switched-on projector of the active design option, array copies included, with every parameter: option, name, brand, model, lens, lumens, resolution, position (x, y, z in metres, Z up), pan, tilt and roll in degrees, throw ratio, lens shift in %, the lens's throw and shift limits, throw distance, image width and height, pixel size and lux at the image centre (an estimate), the group it sits in, its test pattern and colour. Below the projectors comes a list of how many of each projector and lens. Open it in any spreadsheet, or use it as a hire list.

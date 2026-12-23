@@ -31,3 +31,16 @@ test('presentation report', async ({ page, context }) => {
     expect((pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(await tab.locator('.pg').count());
   }
 });
+
+test('claude.ai preview: no pop-up, the report is saved as a page', async ({ page }) => {
+  await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).__saved = r; return { status: 'saved' }; } } : null) }; window.open = () => null; });
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('button', { name: 'Open report' }).click();
+  await expect(page.locator('.toast').filter({ hasText: 'Open the saved report file' })).toBeVisible({ timeout: 30_000 });
+  const f = await page.evaluate(() => (window as any).__saved);
+  expect(f.filename).toMatch(/-report\.html$/);
+  await page.setContent(f.data); // the saved file stands on its own
+  await expect(page.locator('table.used tr.total')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
+});

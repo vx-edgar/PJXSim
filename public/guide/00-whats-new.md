@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Report from the claude.ai preview:** pop-ups are blocked there, so **Open report** now saves the report as a file. Open it in your browser and press *Print or save as PDF*. See Report and CSV.
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.
 - **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See Report and CSV.
 - **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle. **Keep proportions** in the inspector decides whether the whole surface follows. See Placing things › Scale a surface.
