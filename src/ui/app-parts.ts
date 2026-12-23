@@ -4,7 +4,7 @@ import type { Store } from '../store/store';
 import type { Viewport } from '../scene/viewport';
 import type { Actions } from '../actions';
 
-export interface App { store: Store; vp: Viewport; actions: Actions; refreshHandles: () => void; flushAutosave: () => Promise<void>; }
+export interface App { store: Store; vp: Viewport; actions: Actions; refreshHandles: () => void; flushAutosave: () => Promise<boolean>; }
 export let app: App;
 export const setApp = (a: App) => { app = a; };
 

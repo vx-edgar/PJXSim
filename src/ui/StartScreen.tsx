@@ -6,9 +6,9 @@ import { listRecent, openRecent, forgetRecent, duplicateRecent, loadHistory, typ
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
-import { checkUpdate, updateState, version } from './Defaults';
+import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconBook, IconClose, IconCopy, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark, IconRefresh } from './icons';
+import { IconBook, IconClose, IconCopy, IconCube, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark } from './icons';
 
 const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -65,7 +65,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         <div class="spacer" />
         {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
         <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
-        <button class="btn ghost" data-help="home.update" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}><IconRefresh size={15} />Check for updates</button>
+        <UpdateButton class="ghost" />
         <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
       </header>
       <div class={`home-hero${last ? '' : ' solo'}`}>

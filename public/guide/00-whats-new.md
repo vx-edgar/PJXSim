@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Update button (desktop app):** when a new build is out, **Update to …** appears in the title bar and on Home, and says when it is a **pre-release**. One press downloads it, saves your work, installs it and restarts. See Settings and shortcuts › The desktop app.
 - **Client file:** press **Client file** in the tool bar to save the stage as one small file. Your client double-clicks it and looks around in their own browser, with your images and videos playing and nothing to install. They can look, not edit. See Report and CSV › Send a client file.
 - **Default view:** press the star beside a saved view. The client file opens on it, and its **Reset view** button returns to it. See Moving around the view.
 - **Fixed: videos looked too pale:** a video on a surface now shows its true colours.

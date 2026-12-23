@@ -14,7 +14,7 @@ let picked = false;
 // In the main window: open Home whenever the app asks for it (start-up, the Home button, Back from the wizard).
 // True: the app was started by double-clicking a .pjx file, which is open now, so no Home and no last project.
 export async function startHomeWindow(): Promise<boolean> {
-  const [{ WebviewWindow }, { getCurrentWindow }, { listen }] = await Promise.all([
+  const [{ WebviewWindow }, { getCurrentWindow }, { listen, emitTo }] = await Promise.all([
     import('@tauri-apps/api/webviewWindow'), import('@tauri-apps/api/window'), import('@tauri-apps/api/event'),
   ]);
   const { invoke } = await import('@tauri-apps/api/core');
@@ -24,6 +24,7 @@ export async function startHomeWindow(): Promise<boolean> {
     await main.show(); await main.setFocus();
     void runPick(payload);
   });
+  await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await app.flushAutosave()); }); // Home is about to restart the app for an update
   // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
   const openWaiting = async () => {
     const files = await invoke<{ name: string; text: string | null; error: string | null }[]>('take_opened');
@@ -67,6 +68,15 @@ export async function showMainWindow() {
   await main.show(); await main.setFocus();
   await (await WebviewWindow.getByLabel(LABEL))?.close();
   await new Promise((r) => setTimeout(r, 300)); // let the 3D view take its size
+}
+
+// From the Home window: the main window saves its project. False: it could not.
+export async function saveInMain(): Promise<boolean> {
+  const { once, emitTo } = await import('@tauri-apps/api/event');
+  return new Promise((resolve, reject) => {
+    once<boolean>('home:saved', (e) => resolve(e.payload)).then(() => emitTo('main', 'home:save')).catch(reject);
+    setTimeout(() => resolve(false), 20_000);
+  });
 }
 
 // In the Home window itself (index.html#home): just Home and the guide; a pick goes to the main window.

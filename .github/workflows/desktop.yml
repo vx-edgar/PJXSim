@@ -74,8 +74,9 @@ jobs:
           [ -f sigs/PJXSim-mac.app.tar.gz.sig ] && [ -f sigs/PJXSim-windows-setup.exe.sig ] || { echo "no signatures: set TAURI_SIGNING_PRIVATE_KEY"; exit 0; }
           url="https://github.com/$GH_REPO/releases/download/desktop-latest"
           mac=$(cat sigs/PJXSim-mac.app.tar.gz.sig) win=$(cat sigs/PJXSim-windows-setup.exe.sig)
-          jq -n --arg v "$VERSION" --arg u "$url" --arg mac "$mac" --arg win "$win" --arg d "$(date -u +%FT%TZ)" '{
-            version: $v, notes: "Latest build", pub_date: $d,
+          pre=$(gh release view desktop-latest --json isPrerelease -q .isPrerelease) # the app's update button says so
+          jq -n --argjson pre "$pre" --arg v "$VERSION" --arg u "$url" --arg mac "$mac" --arg win "$win" --arg d "$(date -u +%FT%TZ)" '{
+            version: $v, prerelease: $pre, notes: "Latest build", pub_date: $d,
             platforms: {
               "darwin-aarch64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
               "darwin-x86_64": { url: "\($u)/PJXSim-mac.app.tar.gz", signature: $mac },
