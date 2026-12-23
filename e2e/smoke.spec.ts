@@ -280,3 +280,20 @@ test('number fields keep a typed decimal point (preset wizard, inspector)', asyn
   await expect(w).toHaveValue('3.25');
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width)).toBe(3.25);
 });
+
+test('a dome slices by degrees, undoes, and an old dome without an angle reads 360', async ({ page }) => {
+  await freshPreset(page);
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
+  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  const slice = page.locator('.inspector').getByLabel('Slice');
+  const angle = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.at(-1).params.angleDeg);
+  await expect(slice).toHaveValue('360');
+  await slice.fill('90'); await slice.press('Enter');
+  await expect.poll(angle).toBe(90);
+  await slice.fill('500'); await slice.press('Enter');
+  await expect.poll(angle).toBe(360);
+  await page.evaluate(() => (window as any).__pjx.app.store.undo());
+  await expect(slice).toHaveValue('90');
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Old file', (p: any) => { delete p.surfaces.at(-1).params.angleDeg; }));
+  await expect(slice).toHaveValue('360');
+});

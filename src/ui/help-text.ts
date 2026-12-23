@@ -274,6 +274,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Hinge on the other side': { tip: 'Swap the hinge side' }, 'Opens the other way': { tip: 'Open to the other side of the wall' },
   'Screen size': { tip: 'Pick a catalogue size', desc: 'Every size the makers publish for these motorized screens. The black border, drop and case change with it.' },
   'Geometry › Arc': { name: 'Arc', tip: 'Arc angle in degrees' },
+  'Geometry › Slice': { name: 'Slice', tip: 'How much of the dome is left, in degrees', desc: 'Cuts the dome like a pie, seen from above: 360 is the whole dome, 180 half, 90 a quarter. The slice opens to the front; turn it with Rotation Z.' },
   'Geometry › W': { name: 'Width', tip: 'Model width in metres' }, 'Geometry › D': { name: 'Depth', tip: 'Model depth in metres' }, 'Geometry › H': { name: 'Height', tip: 'Model height in metres' },
   'Scale X': { tip: 'Scale along X, %' }, 'Scale Y': { tip: 'Scale along Y, %' }, 'Scale Z': { tip: 'Scale along Z, %' },
   'Keep proportions': { tip: 'Change all sizes together' },

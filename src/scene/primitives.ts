@@ -21,8 +21,11 @@ export function buildSurfaceGeometry(s: Surface): THREE.BufferGeometry {
       const g = new THREE.CylinderGeometry(p.radius, p.radius, p.height, Math.max(8, Math.round(p.angleDeg / 2)), 1, true, Math.PI - a / 2, a);
       return flipInward(g).translate(0, p.height / 2, 0);
     }
-    case 'dome':
-      return flipInward(new THREE.SphereGeometry(p.radius, 64, 32, 0, Math.PI * 2, 0, Math.PI / 2));
+    case 'dome': {
+      // A slice is centred on -Z like the curved screen, so it opens towards +Z. A full dome keeps its seam (and content) where it always was.
+      const deg = p.angleDeg ?? 360, a = THREE.MathUtils.degToRad(deg); // projects from before slicing have no angle
+      return flipInward(new THREE.SphereGeometry(p.radius, Math.max(8, Math.round(deg / 360 * 64)), 32, deg >= 360 ? 0 : Math.PI * 1.5 - a / 2, a, 0, Math.PI / 2));
+    }
     case 'sphere': return new THREE.SphereGeometry(p.radius, 64, 32).translate(0, p.radius, 0); // a ball seen from outside, resting on its base
     default: return isStructure(s.kind) ? buildStructure(s) : new THREE.BufferGeometry();
   }

@@ -28,6 +28,15 @@ test('dome of radius 5 is 5 m tall and faces inward', () => {
   expect(new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i)).dot(new THREE.Vector3(nor.getX(i), nor.getY(i), nor.getZ(i)))).toBeLessThan(0);
 });
 
+test('a dome slices by degrees, centred on -Z; a dome without an angle stays whole', () => {
+  const box = (params: Record<string, number>) => { const s = createSurface('dome'); s.params = params; const g = buildSurfaceGeometry(s); g.computeBoundingBox(); return g.boundingBox!; };
+  const half = box({ radius: 5, angleDeg: 180 });
+  near(half.min.z, -5); near(half.max.z, 0); near(half.min.x, -5); near(half.max.x, 5); near(half.max.y, 5);
+  const quarter = box({ radius: 5, angleDeg: 90 });
+  near(quarter.min.x, -5 * Math.SQRT1_2); near(quarter.max.x, 5 * Math.SQRT1_2); near(quarter.min.z, -5);
+  for (const b of [box({ radius: 5 }), box({ radius: 5, angleDeg: 360 })]) { near(b.min.z, -5); near(b.max.z, 5); near(b.min.x, -5); near(b.max.x, 5); }
+});
+
 test('floor 10 x 8 lies flat facing up', () => {
   const g = buildSurfaceGeometry(createSurface('floor', { params: { width: 10, depth: 8 } }));
   const s = size(g); near(s.x, 10); near(s.y, 0); near(s.z, 8);

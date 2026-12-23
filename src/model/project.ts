@@ -1,4 +1,4 @@
-// Factories for project data. Surface params are metres; curved angleDeg is degrees.
+// Factories for project data. Surface params are metres; angleDeg (curved arc, dome slice) is degrees.
 import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
@@ -11,7 +11,7 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   box: { width: 1, height: 1, depth: 1 },
   column: { radius: 0.3, height: 3.5 },
   curved: { radius: 6, angleDeg: 90, height: 3 },
-  dome: { radius: 5 },
+  dome: { radius: 5, angleDeg: 360 },
   sphere: { radius: 1 },
   model: {},
   door: { width: 0.9, height: 2.1, angleDeg: 45, hinge: 0, swing: 0 }, // hinge 1 = on the other side, swing 1 = opens to the other side of the wall

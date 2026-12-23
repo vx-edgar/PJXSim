@@ -263,3 +263,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Measure the width of a box from corner to corner (**T**), move the dimension above it (**M**): both ends move, the line stays straight.
 - [ ] Change the box's width, then its height: the dimension grows and shrinks with it at both ends.
 - [ ] Lock the second point to **X** and measure to another object: the line stops level with the corner under the cursor and follows both objects.
+
+## Slice a dome (23 December)
+
+- [ ] Add a **Dome**, select it and type 180 in **Slice** (inspector, Geometry): half the dome stays, open to the front. 90 leaves a quarter, 360 brings back the whole dome.
+- [ ] Turn the slice with **Rotation Z**: it opens the way you turned it.
+- [ ] Open a project made earlier with a dome: it is still whole and Slice reads 360.
