@@ -49,9 +49,9 @@ export function togglePlay(v: VideoRef) { const e = playerFor(v); if (e.paused) 
 export const isPlaying = (v: VideoRef) => { void videoState.value; return !playerFor(v).paused; };
 export const anyVideoPlaying = () => [...players.values()].some((e) => !e.paused && e.readyState >= 2);
 
-// A video that came inside a client file, under the name its project uses.
+// A video that came inside a share preview, under the name its project uses.
 export const addVideo = (name: string, file: Blob) => { picked.set(name, URL.createObjectURL(file)); };
-// The file itself, to put in a client file. Rejects when this machine doesn't have it.
+// The file itself, to put in a share preview. Rejects when this machine doesn't have it.
 export async function videoBlob(v: VideoRef): Promise<Blob> {
   if (v.path && isDesktop) {
     const bytes = await import('@tauri-apps/plugin-fs').then((m) => m.readFile(v.path!)).then((b) => new Blob([b])).catch(() => null);

@@ -1,4 +1,4 @@
-// The number under the pointer in a client file: the same light the shader draws there (blend and shadows counted), the projectors' own, without the ambient light.
+// The number under the pointer in a share preview: the same light the shader draws there (blend and shadows counted), the projectors' own, without the ambient light.
 import { blendWeight, luxAt, pixelSizeAt } from '../model/photometry';
 import type { Projector, Settings, Vec3 } from '../model/types';
 

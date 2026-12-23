@@ -28,7 +28,7 @@ Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: Web
 - Maths with no DOM or scene access lives in `src/model`, `src/presets`, `src/analysis/stats.ts`, `src/report/csv.ts`, and is unit-tested. Keep the shader and `src/model/photometry.ts` in step (an e2e test checks they agree).
 - Imported models are stored once in `project.assets` (base64); surfaces point at them, optionally at one part.
 - Elements keep world coordinates. Anchors / groups (`project.nodes`), effectors and component instances are resolved by `resolveScene()` in `src/model/scene.ts`: the view, stats, lens views, report and CSV all read it, never `project.projectors` directly (use `activeProjectors()`). Moving a node goes through `moveNode()`, which carries its members.
-- Client file (`.pjxV.html`): `src/share/` packs the visible scene, `src/viewer/` is the client's look-only page, built second (`vite.viewer.config.ts`) into `dist/client-page.json`. The viewer never imports `src/actions.ts`; new project fields that a client must not see are left out in `src/share/client-project.ts`.
+- Share preview (`.pjxV.html`): `src/share/` packs the visible scene, `src/viewer/` is the client's look-only page, built second (`vite.viewer.config.ts`) into `dist/client-page.json`. The viewer never imports `src/actions.ts`; new project fields that a client must not see are left out in `src/share/client-project.ts`.
 - Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
 ## Help and the user guide

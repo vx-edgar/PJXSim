@@ -1,4 +1,4 @@
-// The scene as a client file shows it: a plain project with only what is on the stage now. No folders, live copies,
+// The scene as a share preview shows it: a plain project with only what is on the stage now. No folders, live copies,
 // hidden items or other design options, so nothing Edgar's client shouldn't see is in the file.
 import { resolveScene, ancestors, measureOffset, viewLayerOn } from '../model/scene';
 import { eyesOf } from '../model/people';
@@ -7,7 +7,7 @@ import type { Asset, Project, SavedView, Vec3, VideoRef } from '../model/types';
 
 export type OpeningView = Omit<SavedView, 'id' | 'name'>;
 
-// The view a client file opens on, and Reset view goes back to: the starred one, else the camera on screen.
+// The view a share preview opens on, and Reset view goes back to: the starred one, else the camera on screen.
 export function openingView(p: Project, current: OpeningView): OpeningView {
   const v = p.views.find((x) => x.id === p.defaultViewId);
   if (!v) return current;

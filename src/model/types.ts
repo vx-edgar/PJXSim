@@ -158,7 +158,7 @@ export interface Project {
   seats: Seat[]; cameras: CalCamera[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
-  defaultViewId?: string; // the saved view a client file opens on, and goes back to with Reset view
+  defaultViewId?: string; // the saved view a share preview opens on, and goes back to with Reset view
   logoAssetId?: string; // image shown on the report, and on test patterns that ask for the logo
   report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default
 }
