@@ -366,7 +366,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const list = activeProjectors(p), sel = new Set(withContents(p, store.selection.value)); // a selected group selects its projectors too
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
-    const one = soloed(p, solo.value);
+    const alone = new Set(soloed(p, solo.value).map((x) => x.id));
     for (const x of list) {
       let g = gizmos.get(x.id);
       if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
@@ -380,7 +380,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
-      if (one && one !== x && !sel.has(x.id)) g.userData.lines.visible = false; // a dark projector has no beam
+      if (alone.size && !alone.has(x.id) && !sel.has(x.id)) g.userData.lines.visible = false; // a dark projector has no beam
       frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(fx, key, sel.has(x.id));

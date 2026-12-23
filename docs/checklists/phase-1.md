@@ -228,3 +228,4 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 - [ ] Right-click a projector and press **SOLO** under its name: only that one lights the surfaces, and a note at the top of the view says so.
 - [ ] Right-click it again and press **SOLO**, or press **Turn off solo**: the others shine again.
+- [ ] Make a line or circle array of projectors and press **SOLO** on any of them: every projector of the array shines, everything else is dark.
