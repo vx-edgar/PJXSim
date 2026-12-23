@@ -4,11 +4,13 @@ import { measureColor } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
 import { openSpread } from './SpreadPicker';
-import { Num, Slider, Group } from './fields';
+import { Num, Slider, Group, SectionKind } from './fields';
+import { kindOf } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
 import type { ProjectorModel } from '../library/types';
@@ -39,13 +41,12 @@ function NodalFields({ p }: { p: Projector }) {
     const x = d.projectors.find((y) => y.id === p.id); if (!x) return;
     setPivotWorld(x, new THREE.Vector3(...offset).applyEuler(new THREE.Euler(x.tilt, x.pan, x.roll, 'YXZ')).add(new THREE.Vector3(...projectorBodyWorld(x))).toArray() as Vec3);
   });
-  return <>
-    <Vec label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)} />
+  return <Vec label="Anchor point = lens nodal point (offset from the case)" id="Anchor point" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
     </div>
-  </>;
+  </Vec>;
 }
 
 // Anchor point: the spot the handles move and turn the item about, as an offset from its origin.
@@ -57,14 +58,13 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
     const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).toArray() as Vec3;
     app.store.commit('Anchor point to centre', (d) => { const x = [...d.surfaces, ...d.projectors, ...d.nodes, ...d.instances].find((y) => y.id === id); if (x) setPivotWorld(x, c); });
   };
-  return <>
-    <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })} />
+  return <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" onClick={centre}>To centre</button>
       <button class="btn" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
     </div>
-  </>;
+  </Vec>;
 }
 
 // A component copy: the component node and its instances look and work the same, like SketchUp (no master).
@@ -162,7 +162,7 @@ function NodeFields({ n }: { n: SceneNode }) {
   const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
   const members = descendants(app.store.project.value, n.id).length, models = contentTargets(app.store.project.value, [n.id]);
   return <>
-    <Group title={n.type === 'group' ? 'Group' : 'Anchor'}>
+    <Group id="Group" title={n.type === 'group' ? 'Group' : 'Anchor'}>
       <label class="f"><span>Name</span><input class="field" value={n.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       <label class="f"><span>Kind</span><select class="field" value={n.type} onChange={(e) => set('Change kind', (x) => { x.type = e.currentTarget.value as SceneNode['type']; })}>
         <option value="group">Group: a click on a member picks the group</option><option value="anchor">Anchor: members stay separately clickable</option></select></label>
@@ -224,13 +224,13 @@ function EffectorFields({ e }: { e: Effector }) {
         <RotFields r={rot} onCommit={(r) => move(e.position, r)} />
       </Group>
     </>}
-    {e.effect !== 'line' && <Vec label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
+    {e.effect !== 'line' && <Vec id="Position" label={e.effect === 'circle' ? 'Centre' : 'Mirror plane through'} v={e.position} onCommit={(v) => set('Move', (x) => { x.position = v; })} />}
     {e.effect !== 'line' && <Group title="Rotation">
       <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
       <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
+      <p class="muted small">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>
+      {e.effect === 'mirror' && <p class="muted small">Imported models are turned to face the other way, not flipped inside out.</p>}
     </Group>}
-    {e.effect !== 'line' && <p class="muted small pad">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>}
-    {e.effect === 'mirror' && <p class="muted small pad">Imported models are turned to face the other way, not flipped inside out.</p>}
     <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
     <Group title="Repeat this effector">
       <div class="actions wrap">
@@ -360,11 +360,12 @@ export function edit<T extends { id: string }>(id: string, label: string, fn: (x
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-export function Vec({ label, v, onCommit, unit = 'm' }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string }) {
+export function Vec({ label, v, onCommit, unit = 'm', id, children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; id?: string; children?: ComponentChildren }) {
   const u = toUp(v);
   return (
-    <Group title={label}>
+    <Group title={label} id={id}>
       <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
+      {children}
     </Group>
   );
 }
@@ -772,7 +773,7 @@ function SurfaceFields({ s }: { s: Surface }) {
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
   const box = () => { const o = vp.sync.objectFor(s.id); return o ? new THREE.Box3().setFromObject(o) : null; };
   return <>
-    {s.kind === 'person' ? <PersonFields s={s} /> : <Group title={s.kind === 'model' ? 'Model' : 'Surface'}>
+    {s.kind === 'person' ? <PersonFields s={s} /> : <Group id="Surface" title={s.kind === 'model' ? 'Model' : 'Surface'}>
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       {s.model && <>
         <p class="muted small">{project.assets[s.model.assetId]?.fileName}{s.model.part ? ` · ${s.model.part}` : ''}</p>
@@ -794,15 +795,16 @@ function SurfaceFields({ s }: { s: Surface }) {
     </Group>}
     {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}
-    <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)} />
+    <Vec label="Position" v={s.position} onCommit={(v) => moveSurface(s.id, v)}>
+      <div class="actions">
+        <button class="btn" onClick={() => { const b = box(); if (b) moveSurface(s.id, [s.position[0], s.position[1] - b.min.y, s.position[2]]); }}>Put on floor</button>
+        <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
+        <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
+      </div>
+    </Vec>
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
-    <div class="actions">
-      <button class="btn" onClick={() => { const b = box(); if (b) moveSurface(s.id, [s.position[0], s.position[1] - b.min.y, s.position[2]]); }}>Put on floor</button>
-      <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
-      <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
-    </div>
     <PivotFields id={s.id} pivot={s.pivot} />
     <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
   </>;
@@ -914,7 +916,7 @@ export function Inspector() {
   return (
     <section class="panel inspector" aria-label="Inspector">
       <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
-      <div class="scroll">
+      <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll">
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}
@@ -926,14 +928,14 @@ export function Inspector() {
         {item && 'eyeHeight' in item && <SeatFields key={item.id} s={item as Seat} />}
         {item && isCamera(item) && <CameraFields key={item.id} c={item} />}
         {item && 'a' in item && <MeasureFields m={item as Measurement} />}
-        {ids.length > 0 && <Group title="Duplicate 1 m along">
+        {ids.length > 0 && <Group id="Duplicate" title="Duplicate 1 m along">
           <DuplicateButtons />
         </Group>}
         {ids.length > 0 && <div class="actions">
           <button class="btn" onClick={actions.frameSelection}><IconFrame size={14} />Frame <kbd>F</kbd></button>
           <button class="btn danger" onClick={actions.deleteSelection}><IconTrash size={14} />Delete <kbd>⌫</kbd></button>
         </div>}
-      </div>
+      </div></SectionKind.Provider>
     </section>
   );
 }

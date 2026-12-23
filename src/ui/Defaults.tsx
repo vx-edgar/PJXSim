@@ -2,8 +2,11 @@
 import { app, overlay } from './app-parts';
 import { defaults, resetDefaults } from '../store/defaults';
 import { Group } from './fields';
+import { IconGrip } from './icons';
+import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { signal } from '@preact/signals';
+import { useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
 
 // Settings → Update (desktop only): signed builds from the public PJXSim-releases repo, installed and relaunched.
@@ -36,6 +39,25 @@ const gpuName = () => {
   return `${r.isWebGPURenderer ? 'WebGL 2 (WebGPU not available here)' : 'WebGL 2'} · ${String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))}`;
 };
 
+// Settings → Inspector: the order of its sections and which start open, per kind of item. Opens on the kind that is selected.
+function InspectorLayout() {
+  const [kind, setKind] = useState<Kind>(() => {
+    const ids = app.store.selection.value, item = ids.length === 1 && app.actions.allItems().find((x) => x.id === ids[0]);
+    return ids.length > 1 ? 'multi' : (item && kindOf(item)) || 'projector';
+  });
+  const drag = dragProps(kind);
+  return <Group title="Inspector">
+    <p class="muted small">Drag the sections into the order you want and untick the ones that should start folded. You can also drag them by their titles in the inspector itself. Used in every project.</p>
+    <label class="f"><span>Sections for</span><select class="field" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
+      {Object.entries(KIND_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
+    <ul class="section-list">{sectionOrder(kind).map((s) => <li key={s} data-section={s} data-help="settings.section" tabIndex={0} {...drag}>
+      <span class="grip"><IconGrip size={12} /></span><span class="name">{s}</span>
+      <label class="check" data-help="settings.sectionOpen"><input type="checkbox" aria-label={`${s} starts open`} data-help="settings.sectionOpen" checked={startsOpen(kind, s)} onChange={(e) => setStartsOpen(kind, s, e.currentTarget.checked)} /> Open</label>
+    </li>)}</ul>
+    <button class="btn small" onClick={() => resetSections(kind)}>Reset these sections</button>
+  </Group>;
+}
+
 export function DefaultsPage() {
   const d = defaults.value, close = () => { overlay.value = null; };
   const setSnap = (patch: Partial<typeof d.snap>) => { defaults.value = { ...d, snap: { ...d.snap, ...patch } }; };
@@ -65,6 +87,7 @@ export function DefaultsPage() {
           <label class="check"><input type="checkbox" checked={d.quickBodies} onChange={(e) => { defaults.value = { ...d, quickBodies: e.currentTarget.checked }; }} /> Plain projector bodies while moving</label>
           <p class="muted small">The desktop app asks Windows for the fast graphics chip. If the line above still names a built-in chip (Intel, AMD Radeon Graphics) or Microsoft Basic Render, plug the laptop in and update its graphics driver.</p>
         </Group>
+        <InspectorLayout />
         {isDesktop && <Group title="Update">
           <p class="small"><button class="btn small" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}>Update</button> <span class="muted">{updateState.value || `Version ${version.value}. Gets the latest build, then restarts.`}</span></p>
         </Group>}

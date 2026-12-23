@@ -15,6 +15,7 @@ export const IconTrash = I('M3 4h10M6 4V2.5h4V4M4.5 4l.7 9.5h5.6l.7-9.5');
 export const IconPlay = I('M5 3v10l8-5z');
 export const IconPause = I('M5 3v10M11 3v10');
 export const IconPlus = I('M8 3v10M3 8h10');
+export const IconGrip = I('M6 3.5v.01M10 3.5v.01M6 8v.01M10 8v.01M6 12.5v.01M10 12.5v.01');
 export const IconChevron = I('m4 6 4 4 4-4');
 export const IconClose = I('m4 4 8 8M12 4l-8 8');
 export const IconPerson = I('M8 1.8a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4zM5 6.8h6v4.2h-1v3.5H6V11H5z');

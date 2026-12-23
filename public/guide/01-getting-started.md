@@ -51,6 +51,12 @@ PJX Sim plans projection mapping before you go on site. You build the venue in 3
 6. **Tool bar**: the tools (Move, Rotate, Anchor point, Select only, Measure), what clicks select, World / Object handles and Snap.
 7. **Right panel**: the **Inspector** for whatever is selected, **Surface stats** and the **Info** panel. Drag its left edge to resize it.
 
+### Arrange the inspector
+
+Drag a section of the inspector by its title to put it higher or lower; a line shows where it will land. Click the title to fold the section. Each kind of item (projectors, surfaces, groups and so on) keeps its own order, in every project. Set the order and which sections start folded in **Settings › Inspector**, where you can also reset it.
+
+![Dragging a section of the inspector](img/01-inspector-drag.jpg)
+
 On a laptop screen the tool strip shows the file tools as icons and the view bar uses short names. On screens 1700 pixels wide and more, the bars are bigger and show full names.
 
 ## Help while you work

@@ -441,10 +441,29 @@ body.home-window { overflow: hidden; }
 :root { --brand: #ff4040; }
 .group-block > summary { list-style: none; cursor: pointer; }
 .group-block > summary::-webkit-details-marker { display: none; }
-.group-block > summary > h4 { color: var(--brand); }
+.group-block > summary > h4 { color: var(--brand); display: flex; gap: 6px; }
 .group-block > summary > h4::before { content: ''; width: 0; height: 0; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; align-self: center; transition: transform .12s; }
 .group-block:not([open]) > summary > h4::before { transform: rotate(-90deg); }
 .group-block:not([open]) { padding-bottom: 2px; }
+/* inspector sections can be dragged by their title (ui/sections.ts): CSS order places them; loose button rows stay last */
+.inspector .scroll { display: flex; flex-direction: column; }
+.inspector .scroll > * { flex: none; }
+.inspector .scroll > :not(.group-block) { order: 999; }
+.inspector .scroll > .group-block { border-bottom: 1px solid var(--line); }
+[data-section] > summary { display: flex; align-items: center; user-select: none; -webkit-user-select: none; }
+[data-section] > summary > h4 { flex: 1; }
+[data-section] > summary > .grip { margin-top: 6px; }
+.grip { display: grid; place-items: center; padding: 4px 2px; color: var(--muted); opacity: .6; cursor: grab; touch-action: none; }
+[data-section]:hover > .grip, summary:hover > .grip, summary:focus-visible > .grip { opacity: 1; }
+.dragged { opacity: .45; }
+.drop-before { box-shadow: 0 -2px 0 var(--lamp); } .drop-after { box-shadow: 0 2px 0 var(--lamp); }
+body.section-drag, body.section-drag * { cursor: grabbing !important; user-select: none; }
+.section-list { list-style: none; margin: 6px 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); }
+.section-list li { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 6px; cursor: grab; }
+.section-list li + li { border-top: 1px solid var(--line); }
+.section-list li:hover { background: var(--raise); }
+.section-list li:focus-visible { outline: 2px solid var(--lamp); outline-offset: -2px; }
+.section-list .name { flex: 1; } .section-list .check { margin: 4px 0; }
 /* tool bar icons in the app icon's red; menu chevrons stay grey */
 .actionbar button svg, .toolbar button svg { color: var(--brand); }
 .actionbar .menu > .btn > svg:last-child, .toolbar .menu > .btn > svg:last-child { color: var(--muted); }

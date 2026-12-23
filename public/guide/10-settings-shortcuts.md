@@ -9,6 +9,10 @@
 - **Units**: show lengths in mm, cm, m or inches. Files always store metres.
 - **View**: the **Dimension colour** new measurements start with, and **Projector beams** for all projectors (off shows only the selected projector's beam).
 - **Graphics**: the line under the title names the graphics chip in use. Choose the renderer: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer; **Restart the 3D view now** switches. **Fast view** draws one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer. **Plain projector bodies while moving** draws library projectors as plain boxes and lenses while you orbit, pan or drag, and brings the real models back when you stop. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.
+- **Inspector**: the order of the inspector's sections. Choose the kind of item under **Sections for**, drag the rows into the order you want, and untick **Open** for sections that should start folded. **Reset these sections** goes back to the built-in order for that kind. The order is used in every project.
+
+![The order of the inspector sections in Settings](img/10-inspector-sections.jpg)
+
 - **Snapping**: whether new projects start with **Snap on**, and their **Move step** and **Rotate step**. **Use in this project** applies them to the open project now.
 - **Update** (desktop app): gets the latest build and restarts.
 
@@ -34,6 +38,7 @@
 | G | Floor grid |
 | B | Beams |
 | W A S D | Fly (Shift: faster) |
+| Alt/⌥ ↑, ↓ | Move the focused inspector section up or down |
 | Alt/⌥ click | Aim the selected projector at a surface |
 
 ## The desktop app

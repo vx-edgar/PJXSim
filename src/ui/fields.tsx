@@ -1,8 +1,10 @@
 // Small form controls shared by the inspector.
 import { lenFactor, lenDigits, lenLabel } from '../core/length';
-import type { ComponentChildren } from 'preact';
-import { useRef, useLayoutEffect } from 'preact/hooks';
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useRef, useLayoutEffect } from 'preact/hooks';
 import { app } from './app-parts';
+import { IconGrip } from './icons';
+import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
 // While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.
@@ -105,10 +107,14 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format, 
   );
 }
 
-// A section that folds open / shut by its title; which titles are shut is remembered for the session.
-const shut = new Set<string>();
-export const Group = ({ title, children }: { title: string; children: ComponentChildren }) => (
-  <details class="group-block" open={!shut.has(title)} onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) shut.delete(title); else shut.add(title); }}>
-    <summary><h4>{title}</h4></summary>{children}
-  </details>
-);
+// A section that folds open / shut by its title. In the inspector (SectionKind set) it can also be dragged by its title;
+// the order and which sections start shut are in Settings. A fold by hand lasts for the session.
+export const SectionKind = createContext<Kind | null>(null);
+export const Group = ({ title, id = title.replace(/ \(.*\)$/, ''), children }: { title: string; id?: string; children: ComponentChildren }) => {
+  const kind = useContext(SectionKind), open = isOpen(kind, id);
+  return <details class="group-block" open={open} data-section={kind ? id : undefined} style={kind ? { order: orderOf(kind, id) } : undefined}
+    onToggle={(e) => { const now = (e.currentTarget as HTMLDetailsElement).open; if (now !== isOpen(kind, id)) setOpen(kind, id, now); }}>
+    <summary {...(kind ? dragProps(kind) : {})}><h4>{title}</h4>{kind && <span class="grip" data-help="inspector.section"><IconGrip size={12} /></span>}</summary>
+    <SectionKind.Provider value={null}>{children}</SectionKind.Provider>
+  </details>;
+};
