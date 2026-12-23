@@ -121,7 +121,7 @@ test('dimensions across a room follow its new sizes', async ({ page }) => {
   for (const m of rooms) expect(m.aAt && m.bAt).toBeTruthy();
   await page.evaluate((id) => (window as any).__pjx.app.actions.select([id]), room.id);
   const size = page.locator('.inspector');
-  for (const [name, v] of [['Length', w + 4], ['Wall height', h + 2]] as const) { const f = size.getByRole('spinbutton', { name, exact: true }).first(); await f.fill(String(v)); await f.press('Enter'); }
+  for (const [name, v] of [['Length', w + 4], ['Wall height', h + 2]] as const) { const f = size.getByLabel(new RegExp(`^${name}( m)?$`)).first(); await f.fill(String(v)); await f.press('Enter'); }
   await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(w + 4, 2);
   expect(len((await P(page)).measurements[1])).toBeCloseTo(h + 2, 2);
 });

@@ -16,6 +16,7 @@
 - **Solo a projector:** right-click it and press **SOLO** by its name. Only that projector shines until you press it again. It works on every projector, also on a single copy inside an effector. See Placing things › The action ring.
 - **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
 - **People in the Library:** a man, a woman and a child, standing or seated, at real size. They cast projector shadows, and **View from this person** shows the scene through their eyes. Close up you see every detail; far away the app draws them lighter by itself, so a crowd stays quick. See Surfaces and models › People.
+- **The installed preview saves real `.pjx` files:** allow it to use files once, and Save puts the project in your Downloads folder. An earlier file is never replaced.
 - **Library › Surfaces folds:** click Shapes, Motorized screens, Structures or Ready-made sets to close or open that part.
 - **Split view:** two views or four at once, like a CAD program, from the first button of the view bar. Choose what each pane shows from the list in its corner. See Moving around the view › Split view.
 - **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See Placing things › Duplicate, copy and paste.
