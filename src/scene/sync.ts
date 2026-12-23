@@ -11,7 +11,7 @@ import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
-import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
+import { resolveScene, measureOffset, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded, partName } from '../importers/load';
 import { unitScale, upAxisRotation } from '../importers/helper';
@@ -81,7 +81,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function followMeasures() {
     const moves: [string, 'a' | 'b', Vec3][] = [];
     for (const m of store.project.value.measurements) for (const k of ['a', 'b'] as const) {
-      const at = m[`${k}At`], q = at && anchorPoint(at);
+      const at = m[`${k}At`], on = at && anchorPoint(at), off = on && measureOffset(store.project.value, m), q = on && off && on.map((v, i) => v + off[i]) as Vec3; // a moved dimension stays where it was put, off its points
       if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
     }
     if (moves.length) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));

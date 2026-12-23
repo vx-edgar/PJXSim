@@ -5,6 +5,7 @@
 - **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See Report and CSV › Your logo.
 - **Tape with dotted guides:** press **Shift + T**, click a start, then click the end or type the length. From an edge it leaves an endless dotted line at that distance; from a point, a dotted line to where the tape ends. Measure and Tape snap to the guides. See Placing things › Tape and guides.
 - **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.
+- **Move a dimension off the object:** both ends now move together and the line stays where you put it. It is still linked: move, turn or resize the object and the dimension follows at the same distance.
 - **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See Moving around the view.
 - **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See Report and CSV.
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.

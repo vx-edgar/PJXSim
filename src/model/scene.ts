@@ -83,18 +83,46 @@ export const pickTarget = (p: Project, id: string, open?: string | null) => {
 export const isInside = (p: Project, id: string, compId: string) => id === compId || ancestors(p, findPosed(p, id) ?? {}).some((n) => n.id === compId);
 export const findPosed = (p: Project, id: string) => posedLists(p).flat().find((x) => x.id === id);
 
+// What a measurement is tied to: the surface at its first tied end (for an array's or component's copy, the item that makes the copies).
+const measuredItem = (p: Project, m: Measurement) => { const id = (m.aAt ?? m.bAt)?.id; return id ? findPosed(p, effectorOfCopy(id) ?? id) : undefined; };
+// How far a measurement's line stands off the points it measures, in the world. Turns with the surface.
+export function measureOffset(p: Project, m: Measurement): Vec3 {
+  const ref = m.offset && measuredItem(p, m), o = new Vector3(...(m.offset ?? [0, 0, 0]));
+  return (ref ? o.applyMatrix4(new Matrix4().extractRotation(matrixOf(ref))) : o).toArray() as Vec3;
+}
+function setMeasureOffset(p: Project, m: Measurement, world: Vector3) {
+  const ref = measuredItem(p, m);
+  m.offset = (ref ? world.applyMatrix4(new Matrix4().extractRotation(matrixOf(ref)).invert()) : world).toArray() as Vec3;
+}
+// Lets one end go of its surface. The line stays put, even when the other end is on a surface turned another way.
+export function untieEnd(p: Project, m: Measurement, end: 'aAt' | 'bAt') {
+  const off = measureOffset(p, m);
+  delete m[end];
+  if (m.offset) setMeasureOffset(p, m, new Vector3(...off));
+}
+// Runs a move of these items; tied measurements among them keep the distance they moved away from their surface.
+function withOffsets(p: Project, items: Iterable<Posed>, move: () => void) {
+  const was = [...items].filter(isMeasurement).map((m) => ({ m, ref: measuredItem(p, m), at: mid(m) })).filter((x) => x.ref).map((x) => ({ ...x, pose: matrixOf(x.ref!) }));
+  move();
+  for (const { m, ref, at, pose } of was) {
+    const off = mid(m).sub(at.applyMatrix4(matrixOf(ref!).multiply(pose.invert()))); // beyond what the surface itself moved
+    if (off.lengthSq() > 1e-18) setMeasureOffset(p, m, off.add(new Vector3(...measureOffset(p, m))));
+  }
+}
+
 // Moves / turns a node (or effector) to a new pose and carries everything hanging from it. Mutates the draft.
 export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3) {
   const n = findPosed(p, id);
   if (!n) return;
-  const before = matrixOf(n);
-  if (isMeasurement(n)) return setPose(n, new Matrix4().setPosition(...position)); // a measurement holds nothing
-  n.position = position;
-  if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
-  const delta = matrixOf(n).multiply(before.invert());
-  const carried = new Set(descendants(p, id));
+  if (isMeasurement(n)) return withOffsets(p, [n], () => setPose(n, new Matrix4().setPosition(...position))); // a measurement holds nothing
+  const before = matrixOf(n), carried = new Set(descendants(p, id));
   if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
-  for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
+  withOffsets(p, carried, () => {
+    n.position = position;
+    if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
+    const delta = matrixOf(n).multiply(before.invert());
+    for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
+  });
 }
 
 // ---- effectors ----
@@ -143,7 +171,7 @@ export function editSpread(p: Project, id: string, fn: (e: Effector) => void) {
   if (m.equals(new Matrix4())) return;
   const carried = new Set<Posed>(descendants(p, id));
   for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
-  for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x)));
+  withOffsets(p, carried, () => { for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x))); });
 }
 
 // Mirror image of a pose across the plane through c with normal X, Y or Z of the effector's own axes (turn): reflect the

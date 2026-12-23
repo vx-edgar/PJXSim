@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { solo } from './core/view-prefs';
@@ -152,6 +152,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       }
       // removed nodes and structures hand their members to their own parent; effectors lose deleted sources
       for (const n of [...d.nodes, ...d.effectors, ...d.surfaces.filter((s) => isStructure(s.kind))].filter((x) => ids.has(x.id))) for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances, ...d.measurements]) if (x.parentId === n.id) x.parentId = n.parentId;
+      for (const m of d.measurements) for (const k of ['aAt', 'bAt'] as const) if (m[k] && ids.has(m[k].id)) untieEnd(d, m, k);
       d.surfaces = d.surfaces.filter((x) => !ids.has(x.id));
       d.projectors = d.projectors.filter((x) => !ids.has(x.id));
       d.seats = d.seats.filter((x) => !ids.has(x.id)); d.cameras = d.cameras.filter((x) => !ids.has(x.id));

@@ -892,6 +892,36 @@ test('a measurement on a surface follows it when it moves or is resized', async 
   await expect.poll(async () => len((await P(page)).measurements[0])).toBeCloseTo(before.len, 4);
 });
 
+test('a moved dimension keeps both ends off the surface, and still follows it', async ({ page }) => {
+  await freshPreset(page);
+  const b = (await page.locator('.viewport canvas').boundingBox())!;
+  await page.keyboard.press('t');
+  for (const dx of [-60, 60]) { await page.mouse.move(b.x + b.width / 2 + dx, b.y + b.height / 2); await page.mouse.click(b.x + b.width / 2 + dx, b.y + b.height / 2); }
+  // one dimension tied at both ends, one tied at its start only (Edgar's picture)
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('t', (d: any) => { const { bAt, ...m } = structuredClone(d.measurements[0]); d.measurements.push({ ...m, id: 'half' }); }));
+  const ends = async () => (await P(page)).measurements.map((m: any) => [...m.a, ...m.b]);
+  const near = (got: number[][], want: number[][]) => got.flat().forEach((v, i) => expect(v).toBeCloseTo(want.flat()[i], 4));
+  const drawn = await ends(), wallId = (await P(page)).measurements[0].aAt.id;
+  await page.keyboard.press('m');
+  for (const i of [0, 1]) { // drag with the real move handle: up
+    await page.evaluate((k) => { const { app } = (window as any).__pjx; app.store.selection.value = [app.store.project.value.measurements[k].id]; }, i);
+    const at = await page.evaluate(() => { const { app } = (window as any).__pjx, vp = app.vp, m = app.store.project.value.measurements.find((x: any) => x.id === app.store.selection.value[0]);
+      const r = vp.renderer.domElement.getBoundingClientRect(), px = (y: number) => { const v = vp.camera.position.clone().set((m.a[0] + m.b[0]) / 2, (m.a[1] + m.b[1]) / 2 + y, (m.a[2] + m.b[2]) / 2).project(vp.camera); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
+      const o = px(0), u = px(0.1), l = Math.hypot(u[0] - o[0], u[1] - o[1]); return { x: o[0], y: o[1], ux: (u[0] - o[0]) / l, uy: (u[1] - o[1]) / l }; });
+    let r = 0; // find the up arrow
+    for (r = 40; r < 160; r += 4) { await page.mouse.move(at.x + at.ux * r, at.y + at.uy * r); if (await page.evaluate(() => (window as any).__pjx.handles.axis) === 'Y') break; }
+    await page.mouse.down(); await page.mouse.move(at.x + at.ux * (r + 60), at.y + at.uy * (r + 60), { steps: 5 }); await page.mouse.up();
+    await page.keyboard.press('Escape');
+  }
+  await page.waitForTimeout(300);
+  const moved = await ends(), up = moved.map((m: number[], i: number) => m[1] - drawn[i][1]);
+  for (const u of up) expect(Math.abs(u)).toBeGreaterThan(0.1);
+  near(moved, drawn.map((m: number[], i: number) => m.map((v, k) => v + (k % 3 === 1 ? up[i] : 0)))); // both ends went, the line is not slanted
+  await page.evaluate((id) => (window as any).__pjx.app.store.commit('t', (d: any) => { d.surfaces.find((x: any) => x.id === id).position[0] += 1; }), wallId);
+  await expect.poll(async () => (await ends())[0][0]).toBeCloseTo(moved[0][0] + 1, 4);
+  near(await ends(), moved.map((m: number[], i: number) => m.map((v, k) => v + (k === 0 || (k === 3 && i === 0) ? 1 : 0)))); // tied ends follow, the free one stays
+});
+
 test('measure: crosshair cursor, snaps to the image centre + and to a surface bounding box corner', async ({ page }) => {
   await freshPreset(page);
   await page.keyboard.press('t');

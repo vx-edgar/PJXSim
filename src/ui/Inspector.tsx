@@ -22,10 +22,10 @@ import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { VideoRef, PatternOptions, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
+import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { contentTargets, isCamera, moveNode, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
@@ -349,10 +349,10 @@ function LensSuggestions({ p }: { p: Projector }) {
 
 const CLAMP_TEXT = { throw: 'zoom', shiftH: 'horizontal shift', shiftV: 'vertical shift' };
 
-export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T) => void, merge?: string) {
+export function edit<T extends { id: string }>(id: string, label: string, fn: (x: T, d: Project) => void, merge?: string) {
   app.store.commit(label, (d) => {
     const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.measurements, ...d.nodes, ...d.effectors, ...d.instances].find((y) => y.id === id) as unknown as T | undefined;
-    if (x) fn(x);
+    if (x) fn(x, d);
   }, merge ? { merge } : undefined);
 }
 
@@ -854,7 +854,7 @@ function GuideFields({ m }: { m: Measurement }) {
 }
 
 function MeasureFields({ m }: { m: Measurement }) {
-  const set = (label: string, fn: (x: Measurement) => void) => edit<Measurement>(m.id, label, fn);
+  const set = (label: string, fn: (x: Measurement, d: Project) => void) => edit<Measurement>(m.id, label, fn);
   return <>
     <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
@@ -863,9 +863,9 @@ function MeasureFields({ m }: { m: Measurement }) {
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
-      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M).</p></Group>
-    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; delete x.aAt; })} />
-    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; delete x.bAt; })} />
+      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M): it still follows the points it measures.</p></Group>
+    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
+    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }

@@ -1,8 +1,8 @@
 import { test, expect } from 'vitest';
 import { emptyProject, createSurface, litProjectors } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale } from '../src/model/scene';
-import type { Effector, SceneNode, Vec3 } from '../src/model/types';
+import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd } from '../src/model/scene';
+import type { Effector, Measurement, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
 const eff = (f: Partial<Effector>): Effector => ({ id: 'eff', name: 'Array', effect: 'line', sourceIds: [], visible: true, position: [0, 0, 0], count: 3, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...f });
@@ -398,4 +398,34 @@ test('solo isolates one effector copy or the original, not the whole effector', 
   p.projectors.push(a, b); p.effectors.push(eff({ sourceIds: [a.id] }));
   for (const id of [a.id, `eff~1~${a.id}`, `eff~2~${a.id}`]) expect(litProjectors(p, id).map((x) => x.id)).toEqual([id]);
   expect(litProjectors(p, 'eff')).toHaveLength(4);
+});
+
+test('a moved dimension remembers how far it stands off the surface it measures', () => {
+  const p = emptyProject(), w = createSurface('wall', { id: 'w', position: [0, 0, 0] });
+  const m: Measurement = { id: 'm', a: [-1, 0, 0], b: [1, 0, 0], aAt: { id: 'w', f: [0, 0, 0] }, bAt: { id: 'w', f: [1, 0, 0] }, parentId: 'dims' };
+  p.surfaces.push(w); p.measurements.push(m);
+  p.nodes.push(node({ id: 'dims', parentId: 'all' }), node({ id: 'all' }));
+  moveNode(p, 'm', [0, 0, 2]);
+  close(m.a, [-1, 0, 2]); close(m.b, [1, 0, 2]);
+  close(measureOffset(p, m), [0, 0, 2]);
+  w.rotation = [0, Math.PI / 2, 0]; // it turns with the surface
+  close(measureOffset(p, m), [2, 0, 0]);
+  w.rotation = [0, 0, 0];
+  moveNode(p, 'dims', [0, 1, 0]); // its own folder moves, the wall stays
+  close(measureOffset(p, m), [0, 1, 2]);
+  w.parentId = 'all';
+  moveNode(p, 'all', [5, 0, 0], [0, Math.PI / 2, 0]); // both go together: still the same place off the wall
+  close(measureOffset(p, m), [2, 1, 0]);
+  close(m.a, [7, 1, 1]);
+});
+
+test('a moved dimension between two surfaces stays put when one of them lets go', () => {
+  const p = emptyProject();
+  p.surfaces.push(createSurface('wall', { id: 'w', rotation: [0, Math.PI / 2, 0] }), createSurface('wall', { id: 'v' }));
+  const m: Measurement = { id: 'm', a: [0, 0, 0], b: [4, 0, 0], aAt: { id: 'w', f: [0, 0, 0] }, bAt: { id: 'v', f: [1, 0, 0] } };
+  p.measurements.push(m);
+  moveNode(p, 'm', [2, 0, 3]);
+  untieEnd(p, m, 'aAt');
+  expect(m.aAt).toBeUndefined();
+  close(measureOffset(p, m), [0, 0, 3]);
 });
