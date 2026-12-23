@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See Placing things › Anchor point.
 - **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See Placing things › Anchor point.
 - **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See Report and CSV › Your logo.
 - **Tape with dotted guides:** press **Shift + T**, click a start, then click the end or type the length. From an edge it leaves an endless dotted line at that distance; from a point, a dotted line to where the tape ends. Measure and Tape snap to the guides. See Placing things › Tape and guides.
@@ -12,7 +13,7 @@
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.
 - **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See Report and CSV.
 - **Fixed: looking from a new seat:** a seat just added under the middle of the wall looked straight up, and **A** and **D** did nothing. It now looks level.
-- **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle. **Keep proportions** in the inspector decides whether the whole surface follows. See Placing things › Scale a surface.
+- **Scale handles on surfaces:** select a wall, shape or imported model and press **E** (or **Scale** in the tool bar), then drag a handle to change that direction only. Hold **Shift** to keep the proportions. See Placing things › Scale a surface.
 - **Solo a projector:** right-click it and press **SOLO** by its name. Only that projector shines until you press it again. It works on every projector, also on a single copy inside an effector. See Placing things › The action ring.
 - **Calibration cameras:** the nine VIOSO Calibration Kit v4 cameras are in the Library › Cameras, with every lens option. Place one, aim it, look through it at its true field of view, and see how much of each projector's image it sees. The new **Cameras** button in the view bar colours what they see. See Calibration cameras.
 - **People in the Library:** a man, a woman and a child, standing or seated, at real size. They cast projector shadows, and **View from this person** shows the scene through their eyes. Close up you see every detail; far away the app draws them lighter by itself, so a crowd stays quick. See Surfaces and models › People.
