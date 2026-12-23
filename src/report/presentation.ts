@@ -14,6 +14,7 @@ import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges } from './repo
 import { rangeFor } from '../core/view-prefs';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
+import { logoHtml } from './logo';
 import type { Projector, SavedView, Vec3 } from '../model/types';
 
 const W = 1600, H = 900;
@@ -25,6 +26,7 @@ type View = Omit<SavedView, 'id'>;
 export async function presentationHtml(): Promise<string> {
   const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
+  const logo = await logoHtml(p, d.logo, true);
   const raw = (k: TextKey) => textOf(d, k);
   const title = raw('title') || p.name, kicker = raw('kicker'), rev = raw('revision');
   const date = raw('date') || reportDate(); // the day the report is made, unless a date is typed
@@ -64,8 +66,7 @@ export async function presentationHtml(): Promise<string> {
 
   for (const { id } of d.pages.filter((x) => x.on)) {
     if (id === 'cover') {
-      const logo = p.logoAssetId && p.assets[p.logoAssetId];
-      add(id, `<div class="cover"><div class="cl">${logo ? `<img class="logo" src="data:${logo.format};base64,${logo.data}" alt="">` : '<div class="logo"></div>'}
+      add(id, `<div class="cover"><div class="cl">${logo}
 <div class="kick">${esc(kicker)}</div><h1>${esc(title)}</h1>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}${raw('client') ? `<p class="sub">Prepared for ${esc(raw('client'))}</p>` : ''}
 ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy') && `Prepared by ${raw('preparedBy')}`].filter(Boolean).map(esc).join(' · ')}</p></div>
 <div class="cr"><img src="${shot(persp)}" alt=""></div></div>`, true);
@@ -157,7 +158,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
       add(id, `<div class="two"><div><h4>Assessment</h4>${bullets(lines(raw('assessment')).length ? lines(raw('assessment')) : auto)}<h4>Disclaimer</h4><p class="muted small">${esc(raw('disclaimer'))}</p></div>
 <div class="card"><h4>Outstanding requirements</h4>${bullets(lines(raw('outstanding')))}</div></div>`);
     } else if (id === 'thanks') {
-      add(id, `<div class="thanks"><i class="bar"></i><h1>Thank you</h1><p class="sub">${esc(title)} · ${esc(kicker)}</p>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}<div class="kick">${esc(raw('preparedBy'))}</div></div>`, true);
+      add(id, `<div class="thanks">${logo}<i class="bar"></i><h1>Thank you</h1><p class="sub">${esc(title)} · ${esc(kicker)}</p>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}<div class="kick">${esc(raw('preparedBy'))}</div></div>`, true);
     }
   }
   const api = createAppApi(app);
@@ -169,7 +170,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
   const body = pages.map((pg, i) => {
     const num = String(i + 1).padStart(2, '0');
     if (pg.bare) return `<section class="pg bare">${pg.html.replace('{{n}}', num)}</section>`;
-    return `<section class="pg"><div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2><div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
+    return `<section class="pg">${logo}<div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2><div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
   }).join('\n');
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}</style></head><body><button class="print" onclick="print()">Print or save as PDF</button>
 ${body}</body></html>`;
@@ -220,7 +221,8 @@ table.grid { border: .4pt solid var(--line); } table.grid th { font-size: 7pt; l
 .vgrid { display: grid; grid-template-columns: 1.9fr 1fr; gap: 10mm; height: 100%; } .g4 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm 5mm; align-content: start; }
 figure { margin: 0; } figure > b { display: block; margin-bottom: 1mm; } .vlist { display: flex; flex-direction: column; gap: 5mm; }
 .cover { display: grid; grid-template-columns: 45% 55%; height: 100%; } .cl { padding: 16mm; display: flex; flex-direction: column; justify-content: center; position: relative; }
-.cover .logo { position: absolute; top: 14mm; left: 16mm; max-width: 60mm; max-height: 22mm; object-fit: contain; } .cover .sub { color: #c8c8cc; font-size: 13pt; margin: 0 0 1mm; }
+.logo { position: absolute; top: 12mm; right: 16mm; height: 12mm; max-width: 60mm; object-fit: contain; object-position: right; } .logo.plate { background: #fff; padding: 1.5mm 2.5mm; border-radius: 1mm; }
+.cover .logo, .thanks .logo { top: 14mm; left: 16mm; right: auto; height: 22mm; max-width: 80mm; object-position: left; } .cover .sub { color: #c8c8cc; font-size: 13pt; margin: 0 0 1mm; }
 .cover .meta { position: absolute; bottom: 12mm; left: 16mm; color: var(--muted); font-size: 9pt; } .cover .chip { align-self: flex-start; margin-top: 6mm; }
 .cr { position: relative; background: #000; } .cr img { width: 100%; height: 100%; object-fit: cover; } .cr::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #121214, transparent 30%); }
 .hero { position: relative; height: 100%; background: #000; } .hero img { width: 100%; height: 76%; object-fit: cover; display: block; }

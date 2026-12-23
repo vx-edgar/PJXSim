@@ -32,6 +32,31 @@ test('presentation report', async ({ page, context }) => {
   }
 });
 
+test('logo on both layouts, and off again', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Add a logo…' }).click()]);
+  // black on see-through: fine on the white Technical pages, needs a plate on the dark Presentation
+  await chooser.setFiles({ name: 'acme.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect x="20" y="20" width="260" height="60"/></svg>') });
+  await expect(page.getByAltText('acme.svg')).toBeVisible();
+  const open = async () => {
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await expect(tab.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible({ timeout: 30_000 });
+    return tab;
+  };
+  const tech = await open();
+  await expect(tech.locator('header .logo')).toHaveCount(await tech.locator('.sheet').count());
+  await expect(tech.locator('.logo.plate')).toHaveCount(0);
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  const pres = await open();
+  await expect(pres.locator('.cover .logo.plate')).toBeVisible();
+  await expect(pres.locator('.pg:not(.bare) > .logo')).toHaveCount(await pres.locator('.pg:not(.bare)').count());
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
+  await expect((await open()).locator('.logo')).toHaveCount(0);
+});
+
 test('claude.ai preview: no pop-up, the report is saved as a page', async ({ page }) => {
   await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).__saved = r; return { status: 'saved' }; } } : null) }; window.open = () => null; });
   await freshPreset(page);

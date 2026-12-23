@@ -2,6 +2,14 @@
 
 Press **Report** in the tool strip to make a printable report of the plan, or a CSV for a spreadsheet. Choose one of two layouts at the top of the window.
 
+## Your logo
+
+Press **Add a logo…** under the layout and choose a PNG, SVG or JPG. It goes on both layouts: at the top left of every Technical page (larger on the first one), and in the Presentation on the cover, the Thank you page and the top right of the other pages. The full-picture Audience perspective page stays clean.
+
+- Untick **Show logo** to make a report without it. **Replace logo…** picks another.
+- The logo is saved in the project file. Test patterns with **Show logo** use the same one.
+- A see-through logo that would be hard to see on the page, such as black on the dark Presentation, gets a white or dark plate behind it by itself.
+
 ## Technical report
 
 **Technical (A4, full detail)** is for the crew and the integrator: A4 landscape pages with every figure.
@@ -26,7 +34,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 - **Pages**: tick a page to include it, and use the arrows to change the order. The pages are: Cover, Project overview, Projection system overview, Projector and lens, Projector positioning (plan), Mounting and projection angles, Projection coverage, Projected illuminance (with the histogram), Brightness and uniformity, Pixel density, Views (standard and saved), Audience perspective, Technical summary, Conclusion and Thank you.
 - **Text**: study type, title, location, client, prepared by, revision, date, overview, objectives, scope, assessment, outstanding requirements and disclaimer. Leave a field blank to have it written from the project (for example the title, date, overview and assessment).
 - **Save as my default**: new projects start with these pages and your house text (study type, prepared by, objectives, scope, requirements and disclaimer). The job's own title, client and findings are not kept.
-- The cover uses the logo set on a projector's test pattern (**Show logo**). Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
+- Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
 
 ## Opening and saving the report
 

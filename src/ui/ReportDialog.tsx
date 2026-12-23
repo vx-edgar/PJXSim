@@ -30,7 +30,7 @@ export function ReportDialog() {
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
   const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
-  const pres = d.layout === 'presentation';
+  const pres = d.layout === 'presentation', logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   return (
     <div class="overlay" role="dialog" aria-label="Report" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class={`dialog${pres ? ' wide' : ''}`}>
@@ -39,6 +39,12 @@ export function ReportDialog() {
           {([['technical', 'Technical (A4, full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
         </div></div>
+        <div class="report-logo">
+          {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
+          {logo && <img src={`data:${logo.format};base64,${logo.data}`} alt={logo.fileName} class={d.logo ? '' : 'off'} />}
+          <button class="btn small" data-help="report.logoPick" onClick={app.actions.pickLogo}>{logo ? 'Replace logo…' : 'Add a logo…'}</button>
+          <span class="muted small">{logo ? 'Both layouts' : 'Shows on both layouts'}</span>
+        </div>
         {!pres && <>
           <p class="muted">A4 landscape pages. Open it, then use “Print or save as PDF”.</p>
           <h4>Views</h4>
@@ -65,7 +71,7 @@ export function ReportDialog() {
                 <button class="btn small" aria-label={`Move ${pg.id} down`} disabled={i === d.pages.length - 1} onClick={() => move(i, 1)}>↓</button>
               </li>))}
             </ol>
-            <p class="muted small">Views pages hold the standard 3D, plan and elevation views plus every saved view. The cover uses the project logo (Inspector, Test pattern).</p>
+            <p class="muted small">Views pages hold the standard 3D, plan and elevation views plus every saved view.</p>
           </div>
           <div class="pres-text">
             <h4>Text <span class="muted small">blank = automatic</span></h4>

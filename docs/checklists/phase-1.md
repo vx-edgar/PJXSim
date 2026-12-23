@@ -242,3 +242,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
 - [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
 - [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.
+
+## Logo on the report (23 December)
+
+- [ ] Report > **Add a logo…**: pick your logo. Open the Technical report: it is at the top left of every page, larger on page 1.
+- [ ] Switch to Presentation and open it: the logo is on the cover, the Thank you page and the top right of the other pages.
+- [ ] Untick **Show logo** and open either layout: no logo. Save the project and open it again: the logo and the tick are as you left them.

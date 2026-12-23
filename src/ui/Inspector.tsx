@@ -29,7 +29,7 @@ import { contentTargets, isCamera, moveNode, editSpread, descendants, setPivotWo
 import { CameraFields } from './CameraFields';
 import { tool } from '../scene/interact';
 import { clearanceOf } from './Clearance';
-import { pickFiles, toast } from '../actions';
+import { pickFiles, pickImage, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
 import { SCREENS, screenById, screenParams } from '../library/data/screens';
@@ -288,9 +288,6 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   const set = (label: string, patch: Partial<PatternOptions>, merge?: string) => app.store.commit(label, (d) => {
     for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, ...patch };
   }, merge ? { merge } : undefined);
-  const upload = (onData: (asset: { format: string; fileName: string; data: string }) => void) => {
-    pickFiles('image/*').then(([f]) => { if (!f) return; const r = new FileReader(); r.onload = () => { const url = String(r.result); onData({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); }; r.readAsDataURL(f); });
-  };
   const grid = value === 'grid' || value === 'checker';
   return (
     <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
@@ -300,7 +297,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
         {o.color && <button class="btn" data-help="pattern.colourReset" onClick={() => set('Pattern colour', { color: null })}>Projector colour</button>}
       </div>}
       {value === 'image' && <div class="actions wrap">
-        <button class="btn" onClick={() => upload((asset) => { const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
+        <button class="btn" onClick={() => pickImage().then((asset) => { if (!asset) return; const id = newId('img'); app.store.commit('Upload test pattern', (d) => { d.assets[id] = asset; for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, imageAssetId: id }; }); })}>
           {o.imageAssetId ? 'Replace image…' : 'Upload an image…'}</button>
         {o.imageAssetId && <span class="muted small">{p.assets[o.imageAssetId]?.fileName}</span>}
       </div>}
@@ -323,8 +320,8 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
         {o.showId && <label class="f"><span>ID text (empty = the name)</span><input class="field" value={o.idText ?? ''} placeholder={first?.name} onChange={(e) => set('Projector ID', { idText: e.currentTarget.value || null })} /></label>}
         <label class="check"><input type="checkbox" checked={o.showLogo} onChange={(e) => set('Pattern logo', { showLogo: e.currentTarget.checked })} /> Show logo</label>
         {o.showLogo && <div class="actions wrap">
-          <button class="btn" onClick={() => upload((asset) => { const id = newId('logo'); app.store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; }); })}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
-          {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector)</span>}
+          <button class="btn" onClick={app.actions.pickLogo}>{p.logoAssetId ? 'Replace logo…' : 'Upload a logo…'}</button>
+          {p.logoAssetId && <span class="muted small">{p.assets[p.logoAssetId]?.fileName} (used by every projector and the report)</span>}
         </div>}
         <label class="check"><input type="checkbox" checked={o.border} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
         {o.border && <div class="xyz">

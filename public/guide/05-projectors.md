@@ -152,7 +152,7 @@ Click **Test pattern** in the inspector to open the **Test patterns** panel, wit
 
 Scan grid, Diagonal scan and Radar are drawn in the projector's colour. Pick another under **Colour**; **Projector colour** goes back.
 
-On any pattern you can add **Show projector ID** (the projector's name), **Show logo** (your logo, also used on the report cover) and a **Border round the image** with its colour and width. Select several projectors to give them all the same pattern at once.
+On any pattern you can add **Show projector ID** (the projector's name), **Show logo** (your logo, the same one as on the report) and a **Border round the image** with its colour and width. Select several projectors to give them all the same pattern at once.
 
 
 ![Scan grid on PJ 1 and Radar on PJ 2, in Coverage](img/05-animated-patterns.jpg)

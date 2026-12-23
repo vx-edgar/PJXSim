@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See Report and CSV › Your logo.
 - **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See Moving around the view.
 - **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See Report and CSV.
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.

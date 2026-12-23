@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
-import type { Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
+import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
@@ -85,6 +85,17 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
     input.click();
   });
 }
+// An image chosen by the person, ready to keep in project.assets; null when they cancel.
+export async function pickImage(): Promise<Asset | null> {
+  const [f] = await pickFiles('image/*');
+  if (!f) return null;
+  return new Promise((resolve) => {
+    const r = new FileReader();
+    r.onload = () => { const url = String(r.result); resolve({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); };
+    r.onerror = () => { toast(`Could not read ${f.name}`); resolve(null); };
+    r.readAsDataURL(f);
+  });
+}
 
 // The model just imported, waiting for its units to be confirmed against the size references.
 // The question when a projector inside an anchor, group, structure or array is duplicated: does the copy stay inside?
@@ -159,6 +170,10 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
 
   const actions = {
     saveNow, // finish any pending autosave (before an update restarts the app)
+    async pickLogo() { // one logo for the report and for test patterns with "Show logo"
+      const asset = await pickImage(), id = newId('logo');
+      if (asset) store.commit('Logo', (d) => { d.assets[id] = asset; d.logoAssetId = id; });
+    },
     select,
     addSurface(kind: SurfaceKind, fields: Partial<Surface> = {}) {
       const s = createSurface(kind, fields);

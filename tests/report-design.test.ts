@@ -1,4 +1,5 @@
 import { test, expect } from 'vitest';
+import { needsPlate } from '../src/report/plate';
 import { resolveDesign, stacks, planFrame, scaleSteps, scaleAt, range, textOf, PRES_PAGES } from '../src/report/design';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
@@ -46,4 +47,20 @@ test('scale steps top first, values placed on it, ranges', () => {
   expect(range([79, 78.4, NaN])).toBe('78 – 79');
   expect(range([5, 5])).toBe('5');
   expect(range([])).toBe('–');
+});
+
+test('the logo shows unless switched off, in the project or in the saved default', () => {
+  expect(resolveDesign().logo).toBe(true);
+  expect(resolveDesign({ layout: 'technical' }).logo).toBe(true);
+  expect(resolveDesign({ logo: false }).logo).toBe(false);
+  expect(resolveDesign(undefined, { logo: false }).logo).toBe(false);
+});
+
+test('a see-through logo gets a plate only on a page of its own colour', () => {
+  const clear = [0, 0, 0, 0], black = [10, 10, 10, 255], white = [255, 255, 255, 255];
+  expect(needsPlate([...clear, ...black], true)).toBe(true);
+  expect(needsPlate([...clear, ...black], false)).toBe(false);
+  expect(needsPlate([...clear, ...white], false)).toBe(true);
+  expect(needsPlate([...clear, ...white], true)).toBe(false);
+  expect(needsPlate([...black, ...black], true)).toBe(false); // a solid picture is its own background
 });
