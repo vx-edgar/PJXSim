@@ -7,7 +7,7 @@ import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
-import type { SavedView, Vec3, ViewLook } from '../model/types';
+import type { SavedView, Settings, Vec3, ViewLook } from '../model/types';
 import { createSync } from './sync';
 import { createPacer } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
@@ -399,9 +399,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     cam.zoom = s.zoom; cam.lookAt(orbit.target); cam.updateProjectionMatrix(); orbit.update();
   }
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900): string {
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit']): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
-    sync.setModeOverride(s.mode);
+    sync.setModeOverride(s.mode, unit);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     renderer.setSize(w, h, false);

@@ -4,13 +4,13 @@ import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { contrastRatio, nitsFromLux } from '../model/photometry';
+import { contrastRatio, contrastWord, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
-import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges } from './report';
+import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio } from './report';
 import { rangeFor } from '../core/view-prefs';
 import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
@@ -25,7 +25,7 @@ const n1 = (v: number | null | undefined, d = 1) => (v == null || !Number.isFini
 type View = Omit<SavedView, 'id'>;
 
 export async function presentationHtml(): Promise<string> {
-  const p = app.store.project.value, s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
+  const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
   const logo = await logoHtml(p, d.logo, true);
   const raw = (k: TextKey) => textOf(d, k);
@@ -42,9 +42,9 @@ export async function presentationHtml(): Promise<string> {
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), persp = std[0], front = std[2];
   const cache = new Map<string, string>();
-  const shot = (v: View, mode = v.mode, w = W, h = H) => {
-    const k = JSON.stringify([v, mode, w, h]);
-    if (!cache.has(k)) cache.set(k, vp.snapshot({ ...v, mode }, w, h));
+  const shot = (v: View, mode = v.mode, w = W, h = H, unit = s.brightnessUnit) => {
+    const k = JSON.stringify([v, mode, w, h, unit]);
+    if (!cache.has(k)) cache.set(k, vp.snapshot({ ...v, mode }, w, h, unit));
     return cache.get(k)!;
   };
   const side = (() => { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage' as const, ...v }; })();
@@ -57,6 +57,7 @@ export async function presentationHtml(): Promise<string> {
   const units = countUnits(prj); // a stack counts every projector in it
   const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const throws = prj.map((x) => f(x).distance ?? NaN), centreLux = prj.map((x) => (f(x).lux == null ? NaN : bv(f(x).lux!))), centrePix = prj.map((x) => f(x).pixelMm ?? NaN);
+  const luxes = prj.map((x) => f(x).lux ?? NaN).filter(Number.isFinite), onTarget = luxes.length ? luxes.reduce((a, b) => a + b, 0) / luxes.length : NaN; // average lux at the image centres
   const chip = (t: string, k = 'sim') => `<span class="chip ${k}">${t}</span>`;
   const img = (src: string, cls = '') => `<div class="shot ${cls}"><img src="${src}" alt=""></div>`;
   const bullets = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
@@ -110,15 +111,18 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
       const bl = groups.map((g) => { const x = f(g[0]); return `${gName(g)}: ${x.imageW ? `${n1(x.imageW)} × ${n1(x.imageH)} m image` : 'no surface hit'} at ${n1(x.distance)} m`; });
       if (all) bl.push(`${all.coveredPct.toFixed(0)}% of the target surfaces lit, ${all.blendPct.toFixed(0)}% in a blend zone, ${all.shadowPct.toFixed(0)}% in shadow.`);
       add(id, `<div class="two wide">${img(shot(persp, 'coverage'), 'mid')}<div><h4>Coverage</h4>${bullets(bl)}<p class="muted small">${legendLine('coverage')}</p>${chip('Simulated')}</div></div>`);
-    } else if (id === 'illuminance') {
-      const [lo, hi] = rangeFor(s, 'brightness');
-      const con = s.brightnessUnit === 'contrast', su = con ? ':1' : ` ${bu}`; // the map's own unit
+    } else if (id === 'illuminance' || id === 'contrast') {
+      const con = id === 'contrast';
+      if (con && !s.ambient) continue; // no ambient light set: nothing to compare with
+      const S = con ? inContrast(p).settings : s, A = s.ambient ?? 0, lx = (v: number) => (nits ? v * Math.PI : v); // figures back to lux for the contrast
+      const [lo, hi] = rangeFor(S, 'brightness');
+      const su = con ? ':1' : ` ${bu}`; // the map's own unit
       const steps = s.steps || 8, fmt = (v: number) => (hi - lo >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(1)).toString());
       const c = centreLux.filter(Number.isFinite), mid = c.length ? c.reduce((a, b) => a + b, 0) / c.length : NaN;
       const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)}${su}</span></div>`).join('');
-      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(con ? Math.min(contrastRatio(mid, s.ambient ?? 0), hi) : mid, lo, hi) * 100).toFixed(1)}%"><b>${range(c)} ${bu}</b> at image centres</div>` : '';
-      add(id, `<div class="two wide">${img(shot(persp, 'brightness'), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
-<div class="scale">${bands}${mark}</div><p class="muted small">${con ? `Contrast in ${s.ambient ?? 0} lx ambient` : nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: valueOf(s, 'brightness', x), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}${con ? su : ''}</span><span>${fmt(hi)}${su}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}<div class="kpirow">${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}${s.ambient && Number.isFinite(mid) ? kpi(`Contrast in ${s.ambient} lx ambient (estimate)`, `${contrastRatio(mid * (nits ? Math.PI : 1), s.ambient).toFixed(1)}:1`) : ''}</div></div></div>`);
+      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(con ? Math.min(contrastRatio(lx(mid), A), hi) : mid, lo, hi) * 100).toFixed(1)}%"><b>${con ? ratio(lx(mid), A) : `${range(c)} ${bu}`}</b> at image centres</div>` : '';
+      add(id, `<div class="two wide">${img(shot(persp, 'brightness', W, H, S.brightnessUnit), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
+<div class="scale">${bands}${mark}</div><p class="muted small">${con ? `In ${A} lx ambient · under 3:1 washed out, 5:1 readable, 10:1 strong` : `${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view`}</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: valueOf(S, 'brightness', x), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}${con ? su : ''}</span><span>${fmt(hi)}${su}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}${con ? `<div class="kpirow">${Number.isFinite(mid) ? kpi('On-target contrast (estimate)', `${ratio(lx(mid), A)} · ${contrastWord(contrastRatio(lx(mid), A))}`) : ''}</div>` : kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
     } else if (id === 'uniformity') {
       const bl = all ? [`Average ${bv(all.lux.avg).toFixed(0)} ${bu}, from ${bv(all.lux.min).toFixed(0)} to ${bv(all.lux.max).toFixed(0)} ${bu} across the lit surfaces.`,
         `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
@@ -147,6 +151,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
         ['Projectors', `${units} × ${models.join(', ')}`, 'prop'], ['Light output', `${range(prj.map((x) => x.lumens))} lm each, ${totalLm.toLocaleString()} lm total`, 'prop'],
         ['Resolution', [...new Set(prj.map((x) => `${x.resX} × ${x.resY}`))].join(', '), 'prop'], ['Lenses', lensKeys.map((k) => `${countUnits(prj.filter((x) => `${x.lensName} · TR ${x.throwRatio.toFixed(2)}` === k))} × ${k.replace(' · TR ', ' at ')}`).join(', '), 'prop'],
         ['Throw distance', `${range(throws, 1)} m`, 'sim'], [`On-target ${nits ? 'luminance' : 'illuminance'}`, `${range(centreLux)} ${bu} (estimate)`, 'sim'],
+        ...(s.ambient && Number.isFinite(onTarget) ? [[`Contrast in ${s.ambient} lx ambient`, `${ratio(onTarget, s.ambient)}, ${contrastWord(contrastRatio(onTarget, s.ambient))} (estimate)`, 'sim'] as [string, string, string]] : []),
         ['Pixel size on surface', `${range(centrePix, 1)} mm`, 'sim'], ['Projector positions', 'From the 3D model, not surveyed', 'conf']];
       const st: Record<string, string> = { prop: 'Proposed', sim: 'Simulated', conf: 'To confirm', meas: 'Measured' };
       add(id, `<div class="two wide"><table class="grid sum"><tr><th>Parameter</th><th>Value</th><th>Status</th></tr>${rows.map(([a, b, k]) => `<tr><td>${a}</td><td><b>${esc(b)}</b></td><td class="st ${k}">${st[k]}</td></tr>`).join('')}</table>
@@ -156,6 +161,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${chi
       const auto = [`${units} projector${units === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
         out.length ? `${out.length} lens${out.length === 1 ? ' is' : 'es are'} outside the zoom range: ${out.map((x) => x.name).join(', ')}.` : 'All lenses are within their zoom range.',
         `On-target ${nits ? 'luminance' : 'illuminance'} ${range(centreLux)} ${bu} (estimate)${all ? `, ${all.shadowPct.toFixed(0)}% of the surface in shadow` : ''}.`,
+        ...(s.ambient && Number.isFinite(onTarget) ? [`Contrast in ${s.ambient} lx of ambient light ${ratio(onTarget, s.ambient)}: ${contrastWord(contrastRatio(onTarget, s.ambient))} (estimate).`] : []),
         `Pixel size ${range(centrePix, 1)} mm at the image centres.`];
       add(id, `<div class="two"><div><h4>Assessment</h4>${bullets(lines(raw('assessment')).length ? lines(raw('assessment')) : auto)}<h4>Disclaimer</h4><p class="muted small">${esc(raw('disclaimer'))}</p></div>
 <div class="card"><h4>Outstanding requirements</h4>${bullets(lines(raw('outstanding')))}</div></div>`);

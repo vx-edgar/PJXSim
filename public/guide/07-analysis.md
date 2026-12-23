@@ -50,7 +50,7 @@ The light already on the surfaces (room lights, street lights) washes the image 
 | **Auditorium** | 500 | EN 12464-1 |
 | **Retail / mall** | 750 | EN 12464-1 (supermarkets) |
 
-Lux and nits are always the **projector light only**: ambient light is never added to them. What a bright room takes away is **contrast**: (projector + ambient) ÷ ambient. It shows in the hover readout and the surface stats, and it falls as the room gets brighter. With 300 lx from the projectors:
+Lux and nits are always the **projector light only**: ambient light is never added to them. What a bright room takes away is **contrast**: (projector + ambient) ÷ ambient. It shows in the surface stats and beside the cursor when you hover a lit surface, in every analysis mode except Cameras (at 0 lx it says **dark room**), and it falls as the room gets brighter. With 300 lx from the projectors:
 
 | Ambient | Contrast | The image looks |
 |---|---|---|

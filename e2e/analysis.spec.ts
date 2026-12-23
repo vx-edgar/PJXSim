@@ -54,11 +54,11 @@ test('ambient light leaves lux alone and weakens the contrast map', async ({ pag
     }, [c.x, c.y]);
     return { rgb, lux: text.match(/(\d+) lx/)?.[1], contrast: Number(text.match(/([\d.]+):1/)?.[1] ?? Infinity) };
   };
-  const ambient = async (v: string) => { await legend.getByLabel('Ambient lux').fill(v); await legend.getByLabel('Ambient lux').press('Enter'); };
-  const dark = await look(); await ambient('750'); const mall = await look();
+  const ambient = (name: string) => legend.getByRole('radio', { name }).click();
+  const dark = await look(); await ambient('Retail / mall'); const mall = await look();
   expect(mall.lux).toBe(dark.lux); expect(mall.rgb).toBe(dark.rgb);
   await legend.getByRole('radio', { name: 'contrast' }).click();
-  const mallMap = await look(); await ambient('15'); const street = await look();
+  const mallMap = await look(); await ambient('Street at night'); const street = await look();
   expect(street.contrast).toBeGreaterThan(mallMap.contrast);
   expect(street.rgb).not.toBe(mallMap.rgb); // the map gets weaker in the brighter room
   await expect(legend.getByLabel('Range low')).toHaveCount(0); // fixed scale
