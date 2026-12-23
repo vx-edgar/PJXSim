@@ -138,13 +138,13 @@ export interface Layer { id: string; name: string; } // a design option (top rig
 export interface ViewLayer { id: string; name: string; color: string; visible: boolean; locked: boolean; }
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
 export interface Settings {
-  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits';
+  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
   ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
   autoRange?: boolean; // none = on: the legend range follows the lit surfaces
   blend?: boolean; // simulate edge blending: overlapping images fade into each other (no hotspot)
-  ambient?: number; // ambient light already on the surfaces, lux (none = 0): added to brightness, sets the contrast
+  ambient?: number; // ambient light already on the surfaces, lux (none = 0): never part of lux / nits, only sets the contrast and washes out the picture
 }
 export type ScaleRef = 'off' | 'person' | 'cube' | 'car' | 'all';
 // How the scene is drawn: the switches of the view bar, plus Blend.

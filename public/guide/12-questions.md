@@ -38,7 +38,7 @@ Turn on **Fast view** and **Plain projector bodies while moving** in Settings, o
 
 ## How accurate are the brightness figures?
 
-They are planning estimates: lumens × optical efficiency spread over the image area, adjusted for the angle of the light. Surface gain, ambient light and lamp ageing are not included. Check them on site.
+They are planning estimates: lumens × optical efficiency spread over the image area, adjusted for the angle of the light. Surface gain and lamp ageing are not included, and ambient light is never added: it shows as lower contrast. Check them on site.
 
 ## Where are my projects stored?
 

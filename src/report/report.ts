@@ -5,7 +5,7 @@ import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { countUnits, modelTotals, totalLumens } from '../model/stack';
 import { aspect } from '../model/projector';
@@ -21,7 +21,7 @@ import { logoHtml } from './logo';
 import { resolveDesign } from './design';
 import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
-import { autoFit, solo } from '../core/view-prefs';
+import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
@@ -50,12 +50,12 @@ export function standardViews(): Omit<SavedView, 'id'>[] {
 
 // Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
 function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStats | undefined) {
-  const s = p.settings, pix = mode === 'pixels', steps = s.steps || 8;
+  const s = p.settings, pix = mode === 'pixels', con = !pix && s.brightnessUnit === 'contrast', steps = s.steps || 8;
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
-  const value = (x: { lux: number; pix: number }) => (pix ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux);
-  const [lo, hi] = (s.autoRange !== false && stats && fitRange(stats.lit.map((x) => ({ v: value(x), area: x.area })))) || s.ranges[mode];
+  const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
+  const [lo, hi] = (!con && s.autoRange !== false && stats && fitRange(stats.lit.map((x) => ({ v: value(x), area: x.area })))) || (con ? rangeFor(s, mode) : s.ranges[mode]);
   const shares = stats ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : new Array(steps).fill(0);
-  const lab = (v: number) => (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
+  const lab = (v: number) => con ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const top = Math.max(1, ...shares);
   const rows = Array.from({ length: steps }, (_, i) => steps - 1 - i).map((i) => {
@@ -63,8 +63,8 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
     const c = bandCss(i, steps);
     return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
   }).join('');
-  const hist = !pix && stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, '#333')}</div><div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)} ${unit}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>` : '';
-  return `${hist}<table class="scale"><caption>${pix ? 'Pixel size' : 'Brightness'} · ${unit}${pix ? '' : ' · estimate'}</caption>${rows}</table>
+  const hist = !pix && stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, '#333')}</div><div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)}${con ? '' : ` ${unit}`}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>` : '';
+  return `${hist}<table class="scale"><caption>${pix ? 'Pixel size' : con ? `Contrast in ${s.ambient ?? 0} lx ambient` : `Brightness · ${unit}`}${pix ? ` · ${unit}` : ''}${pix ? '' : ' · estimate'}</caption>${rows}</table>
 <p class="note">Bars: share of the lit surface in each step.${pix ? (s.pixelUnit === 'mm' ? ' Smaller is sharper.' : ' Higher is sharper.') : ''}</p>`;
 }
 
@@ -126,7 +126,7 @@ ${extra}</div></section>`);
 <div>${scaleHtml(p, ph.mode, all)}
 ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${ph.mode === 'pixels'
     ? `<tr><th>Pixel mm</th><td class="n">${all.pixelMm.min.toFixed(1)}</td><td class="n">${all.pixelMm.avg.toFixed(1)}</td><td class="n">${all.pixelMm.max.toFixed(1)}</td></tr>`
-    : `<tr><th>${nits ? 'Nits' : 'Lux'}</th><td class="n">${b(all.lux.min)}</td><td class="n">${b(all.lux.avg)}</td><td class="n">${b(all.lux.max)}</td></tr>`}</table>` : ''}
+    : `<tr><th>${nits ? 'Nits' : 'Lux'}</th><td class="n">${b(all.lux.min)}</td><td class="n">${b(all.lux.avg)}</td><td class="n">${b(all.lux.max)}</td></tr>${s.ambient ? `<tr><th>Contrast</th>${[all.lux.min, all.lux.avg, all.lux.max].map((v) => `<td class="n">${contrastRatio(v, s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`}</table>` : ''}
 </div></div></section>`);
 
   // 4 surfaces
@@ -181,7 +181,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
 
   const total = pages.length, logo = await logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo, false);
   const head = (i: number) => `<header>${logo}<h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
-  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Brightness maps include ${s.ambient} lx of ambient light; the lux per projector is its own light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
+  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }

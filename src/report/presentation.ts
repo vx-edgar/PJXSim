@@ -4,7 +4,7 @@ import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { nitsFromLux } from '../model/photometry';
+import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
@@ -12,6 +12,7 @@ import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
 import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges } from './report';
 import { rangeFor } from '../core/view-prefs';
+import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
 import { logoHtml } from './logo';
@@ -111,18 +112,19 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
       add(id, `<div class="two wide">${img(shot(persp, 'coverage'), 'mid')}<div><h4>Coverage</h4>${bullets(bl)}<p class="muted small">${legendLine('coverage')}</p>${chip('Simulated')}</div></div>`);
     } else if (id === 'illuminance') {
       const [lo, hi] = rangeFor(s, 'brightness');
+      const con = s.brightnessUnit === 'contrast', su = con ? ':1' : ` ${bu}`; // the map's own unit
       const steps = s.steps || 8, fmt = (v: number) => (hi - lo >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(1)).toString());
       const c = centreLux.filter(Number.isFinite), mid = c.length ? c.reduce((a, b) => a + b, 0) / c.length : NaN;
-      const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)} ${bu}</span></div>`).join('');
-      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(mid, lo, hi) * 100).toFixed(1)}%"><b>${range(c)} ${bu}</b> at image centres</div>` : '';
+      const bands = scaleSteps(lo, hi, steps).map((b) => `<div class="band" style="background:${bandCss(b.i, steps)}"><span>${b.i === steps - 1 ? '≥ ' : ''}${fmt(b.from)}${su}</span></div>`).join('');
+      const mark = Number.isFinite(mid) ? `<div class="mark" style="bottom:${(scaleAt(con ? Math.min(contrastRatio(mid, s.ambient ?? 0), hi) : mid, lo, hi) * 100).toFixed(1)}%"><b>${range(c)} ${bu}</b> at image centres</div>` : '';
       add(id, `<div class="two wide">${img(shot(persp, 'brightness'), 'mid')}<div><div class="row"><h4>Colour scale</h4>${chip('Simulated')}</div>
-<div class="scale">${bands}${mark}</div><p class="muted small">${nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: bv(x.lux), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}</span><span>${fmt(hi)} ${bu}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div></div>`);
+<div class="scale">${bands}${mark}</div><p class="muted small">${con ? `Contrast in ${s.ambient ?? 0} lx ambient` : nits ? 'Luminance' : 'Illuminance'} · ${steps} steps · same bands as the 3D view</p>${all?.lit.length ? `<div class="hist">${histogramSvg(all.lit.map((x) => ({ v: valueOf(s, 'brightness', x), area: x.area })), lo, hi)}</div><div class="hist-ticks"><span>${fmt(lo)}${con ? su : ''}</span><span>${fmt(hi)}${su}</span></div><p class="muted small">Histogram: share of the lit surface at each value</p>` : ''}<div class="kpirow">${kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}${s.ambient && Number.isFinite(mid) ? kpi(`Contrast in ${s.ambient} lx ambient (estimate)`, `${contrastRatio(mid * (nits ? Math.PI : 1), s.ambient).toFixed(1)}:1`) : ''}</div></div></div>`);
     } else if (id === 'uniformity') {
       const bl = all ? [`Average ${bv(all.lux.avg).toFixed(0)} ${bu}, from ${bv(all.lux.min).toFixed(0)} to ${bv(all.lux.max).toFixed(0)} ${bu} across the lit surfaces.`,
         `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
         `${all.blendPct.toFixed(0)}% of the lit area is in a blend zone, where the light adds up until edge blending evens it out.`] : [];
       bl.push(...groups.map((g) => `${gName(g)}: ${n1(centreLux[prj.indexOf(g[0])] * g.length, 0)} ${bu} at the image centre.`));
-      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain is not included. ${s.ambient ? `Brightness maps include ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
+      bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, `<div class="two wide">${img(shot(front, 'brightness'), 'mid')}<div><h4>Key observations</h4>${bullets(bl)}<p class="muted small">Simulated values only. Not on-site measurements.</p></div></div>`);
     } else if (id === 'pixels') {
       const top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
@@ -195,6 +197,7 @@ footer { position: absolute; left: 16mm; bottom: 7mm; font-size: 7pt; letter-spa
 .shot { background: #000; border-radius: 1.5mm; overflow: hidden; position: relative; aspect-ratio: 16 / 9; width: 100%; } .shot img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
 .kpis4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8mm; margin-bottom: 6mm; }
+.kpirow { display: flex; gap: 8mm; } .kpirow .kpi { flex: 1; }
 .kpis4 + .two { height: auto; }
 .kpi { margin-bottom: 6mm; } .kpi .lab { font-size: 7.5pt; letter-spacing: 2.5pt; text-transform: uppercase; color: var(--muted); margin-bottom: 1mm; }
 .kpi .val { font-size: 21pt; font-weight: 800; line-height: 1.1; } .kpi.acc .val { color: var(--acc); } .kpi.small .val { font-size: 14pt; }

@@ -109,12 +109,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
         col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     }).ElseIf(count.greaterThan(0), () => {
-      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(1), lux.add(u.ambient).div(3.14159265), lux.add(u.ambient)));
+      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
-    If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85))); });
+    If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(mix(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85)), base, u.ambient.div(max(u.ambient.add(lux), 1e-6)))); }); // a bright room washes the picture out (as shader.ts)
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     return vec4(col.mul(u.dim), 1);
@@ -135,7 +135,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
   u.pixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
-  u.brightUnit.value = s.brightnessUnit === 'nits' ? 1 : 0;
+  u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
   u.efficiency.value = s.efficiency;

@@ -2,6 +2,7 @@
 
 ## 23 December 2026
 
+- **Ambient light no longer adds to lux:** lux and nits are now the projector light only, in the view and the reports. A bright room lowers the **contrast** instead: read it when you hover a surface, or press **contrast** in the Brightness legend to see the map get weaker. Test patterns and surface content in Coverage wash out as well. See Analysis › Ambient light.
 - **Add straight into an anchor:** select an anchor, then add a projector, surface, model, seat or camera. It goes inside that anchor and starts exactly on it. Its **Position** counts from the anchor until you take it out. See Groups, copies, layers and options › Add into an anchor.
 - **Duplicate a project on Home:** press **Duplicate** on the big card, or the copy button on a project under **Recent**. The copy is a project of its own; the original stays as it is. See Home and projects.
 - **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See Surfaces and models › Slice a dome.

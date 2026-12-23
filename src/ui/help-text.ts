@@ -75,7 +75,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Coverage: { tip: 'Where each projector lands', desc: 'Colours each surface by the projector that lights it, with shadows where something blocks the beam.' },
   Overlap: { tip: 'How many projectors hit each spot', desc: 'Counts projectors per spot: useful to check blend zones and gaps.' },
   'Pixel size': { tip: 'Size of one pixel on the surface', desc: 'Heatmap of pixel size in mm (or pixels per metre). Smaller is sharper. Overlaps show the smallest pixel.' },
-  Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits, summed over overlapping projectors. A planning estimate, not a site measurement.' },
+  Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits (projector light only, summed over overlapping projectors), or of contrast against the ambient light. A planning estimate, not a site measurement.' },
   Sharpness: { tip: 'Can a seat see single pixels?', desc: 'Compares pixel size with what the eye resolves from the chosen seat: green = pixels too small to see, amber = just visible, red = visible pixels. With no seat it judges from where you are looking now. Only lit areas are coloured.' },
 
   // ---------- view cube
@@ -229,7 +229,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'inspector.section': { name: 'Move this section', tip: 'Drag to move this section', desc: 'Drag a section by its title to put it higher or lower. With the title focused, Alt + ↑ / ↓ does the same. The order is kept for every project; Settings › Inspector shows it too, with which sections start open and a reset.' },
   'inspector.foldAll': { name: 'Collapse all sections', tip: 'Fold all sections shut, or open them all', desc: 'Folds every section of the inspector shut, so only the section titles show; click a title to open just that one. When all are shut, the same button opens them all again.' },
   'legend.histogram': { name: 'Histogram', tip: 'Share of the lit area per value', desc: 'A smooth curve of how much of the lit surface sits at each value, low on the left and high on the right, over the legend range. Peaks show the values most of the surface gets; dips and long tails show uneven areas. Values outside the range pile up at the ends. Brightness is an estimate.' },
-  'legend.ambient': { name: 'Ambient light', tip: 'Light already on the surfaces', desc: 'The light that falls on the surfaces anyway (room lights, street lights, daylight). It is added to the brightness map, stats and readout, as a light meter on site would read it, and sets the contrast: (projector + ambient) ÷ ambient. Presets are typical planning values: Blackout 0 lx, Outdoor night 1 lx, Show with the house dark 5 lx, Street at night 15 lx (EN 13201 pedestrian class P1), Theatre with house lights 150 lx, Office 500 lx, Auditorium 500 lx, Retail / mall 750 lx (EN 12464-1). Measure the real site if you can.' },
+  'legend.ambient': { name: 'Ambient light', tip: 'Light already on the surfaces', desc: 'The light that falls on the surfaces anyway (room lights, street lights, daylight). It is not added to lux or nits, which are projector light only. It lowers the contrast: (projector + ambient) ÷ ambient, shown in the readout, the stats and the contrast map, and washes out test patterns and surface content in Coverage. A light meter on site reads both together: take a reading with the projectors off and subtract it to compare. Presets are typical planning values: Blackout 0 lx, Outdoor night 1 lx, Show with the house dark 5 lx, Street at night 15 lx (EN 13201 pedestrian class P1), Theatre with house lights 150 lx, Office 500 lx, Auditorium 500 lx, Retail / mall 750 lx (EN 12464-1). Measure the real site if you can.' },
   'legend.ambientLux': { name: 'Ambient lux', tip: 'Your own ambient light level, in lux', desc: 'Type the ambient light on the surfaces in lux, for example a light meter reading from the site. 0 = a dark room.' },
   'Ambient presets': { tip: 'Typical ambient light for a kind of venue' },
   'stats.contrast': { name: 'Contrast', tip: 'Image against the ambient light', desc: '(projector lux + ambient lux) ÷ ambient lux, on the lit part of the surfaces. As a rough guide, 5:1 reads, 10:1 or more looks rich; below 3:1 the image looks washed out. A planning estimate.' },
@@ -364,6 +364,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- legend and stats
   mm: { tip: 'Pixel size in millimetres' }, 'px/m': { tip: 'Pixels per metre' }, lux: { tip: 'Illuminance (estimate)' }, nits: { tip: 'Luminance for a matte white surface (estimate)' },
+  contrast: { tip: 'How well the image stands out in this room (estimate)', desc: '(projector lux + ambient lux) ÷ ambient lux. Set the ambient light below: the brighter the room, the weaker the map. The scale is fixed, so you can compare rooms.' },
   'Range low': { tip: 'Bottom of the colour scale' }, 'Range high': { tip: 'Top of the colour scale' },
   Auto: { tip: 'Range follows the lit surfaces' }, Fit: { tip: 'Set the range to the current values once' },
   'Colour steps': { tip: 'Number of colour bands' },

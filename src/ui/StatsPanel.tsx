@@ -79,7 +79,7 @@ export function StatsPanel() {
   }, [p, sel, solo.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
-  const b = (v: number) => (nits ? nitsFromLux(v + A) : v + A).toFixed(0); // with the ambient light, as the map shows it
+  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0); // projector light only, as the map shows it
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
   const { stats: s, scope } = res;
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;

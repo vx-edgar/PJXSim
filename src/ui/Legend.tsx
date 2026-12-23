@@ -4,7 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
-import { nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
+import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
 import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
@@ -15,7 +15,7 @@ export function Legend() {
   const [stats, setStats] = useState<SurfaceStats | null>(null);
   const ramped = s.mode === 'pixels' || s.mode === 'brightness';
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
-    if (!stats || !ramped) return;
+    if (!stats || !ramped || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
@@ -48,13 +48,14 @@ export function Legend() {
       {!store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
+  const contrast = !pix && s.brightnessUnit === 'contrast'; // fixed scale: no range controls
   const auto = s.autoRange !== false;
   const [lo, hi] = rangeFor(s, key);
   // typing a value takes over from Auto, starting from the range on show
   const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [lo, hi] as [number, number]; r[i] = v; d.ranges[key] = r; d.autoRange = false; });
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const steps = s.steps ?? 8;
-  const label = (v: number) => (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
+  const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
   const value = (x: { lux: number; pix: number }) => valueOf(s, key, x);
   const shares = stats && steps ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : null;
@@ -65,16 +66,16 @@ export function Legend() {
     <div class="legend scale" role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
       {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={label} />}
       <div class="scale-head">
-        <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : 'Brightness'}</b>
-        <span class="scale-unit">{unit}</span>
+        <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : contrast ? 'Contrast' : 'Brightness'}</b>
+        {!contrast && <span class="scale-unit">{unit}</span>}
         {!pix && <span class="muted small">estimate</span>}
         <div class="seg small" role="radiogroup" aria-label="Unit">
-          {(pix ? (['mm', 'px/m'] as const) : (['lux', 'nits'] as const)).map((u) => {
+          {(pix ? (['mm', 'px/m'] as const) : (['lux', 'nits', 'contrast'] as const)).map((u) => {
             const on = pix ? s.pixelUnit === u : s.brightnessUnit === u;
             return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
               if (on) return;
               if (pix) { d.pixelUnit = u as 'mm' | 'px/m'; d.ranges.pixels = u === 'mm' ? [0, 6] : [0, 1000]; }
-              else { d.brightnessUnit = u as 'lux' | 'nits'; d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; }
+              else { d.brightnessUnit = u as 'lux' | 'nits' | 'contrast'; if (u !== 'contrast') d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; }
             })}>{u}</button>;
           })}
         </div>
@@ -95,13 +96,13 @@ export function Legend() {
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
       </>}
       <div class="scale-range">
-        <label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
+        {!contrast && <><label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
           const vs = stats.lit.map(value), a = vs.reduce((m, x) => Math.min(m, x), Infinity), b = vs.reduce((m, x) => Math.max(m, x), 0), r = (v: number) => +v.toPrecision(3);
           commit('Fit range', (d) => { d.ranges[key] = [r(a), r(b > a ? b : a + 1)]; d.autoRange = false; });
         }}>Fit</button>}
-        <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button>
+        <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button></>}
         <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
       </div>
@@ -127,15 +128,17 @@ function Ambient({ s, commit }: { s: { ambient?: number }; commit: (label: strin
         onChange={(e) => { const v = Math.max(0, +e.currentTarget.value || 0); commit('Ambient light', (d) => { d.ambient = v; }); }} /> lx</label>
       {!preset && a > 0 && <span class="muted small">custom</span>}</div>
     <div class="seg small wrap" role="radiogroup" aria-label="Ambient presets">
-      {AMBIENT_PRESETS.map((x) => <button key={x.id} role="radio" aria-checked={preset?.id === x.id} class={preset?.id === x.id ? 'on' : ''} title={`${x.lux} lx`}
+      {AMBIENT_PRESETS.map((x) => <button key={x.id} role="radio" aria-checked={preset?.id === x.id} class={preset?.id === x.id ? 'on' : ''} title={`${x.lux} lx: ${x.example}`}
         onClick={() => commit('Ambient light', (d) => { d.ambient = x.lux; })}>{x.name}</button>)}
     </div>
-    {a > 0 && <p class="muted small">Brightness includes {a} lx of ambient light. Contrast = (projector + ambient) ÷ ambient; hover the surface to read it.</p>}
+    {preset && a > 0 && <p class="muted small">{preset.name}, {a} lx: {preset.example}.</p>}
+    {a > 0 && <p class="muted small">Lux and nits are projector light only. Ambient light lowers the contrast: under 3:1 looks washed out, 10:1 or more looks strong.</p>}
   </div>;
 }
 
 // a lit sample in the legend's unit
 export function valueOf(s: { pixelUnit: string; brightnessUnit: string; ambient?: number }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
-  const lux = x.lux + (s.ambient ?? 0); // brightness includes the ambient light, as a meter on site would read it
-  return key === 'pixels' ? (s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix) : s.brightnessUnit === 'nits' ? nitsFromLux(lux) : lux;
+  if (key === 'pixels') return s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix;
+  if (s.brightnessUnit === 'contrast') return Math.min(contrastRatio(x.lux, s.ambient ?? 0), 1e6); // finite in a dark room
+  return s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux; // projector light only
 }
