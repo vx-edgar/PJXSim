@@ -1,0 +1,81 @@
+import { describe, it, expect } from 'vitest';
+import { clientProject, clientVideos, openingView } from '../src/share/client-project';
+import { resolveScene, measureOffset } from '../src/model/scene';
+import { createSeat, createSurface, emptyProject } from '../src/model/project';
+import { createProjector } from '../src/model/projector';
+import type { Asset, Effector, Instance, Project, SavedView, SceneNode } from '../src/model/types';
+
+const node = (id: string, f: Partial<SceneNode> = {}): SceneNode => ({ id, name: id, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true, ...f });
+const view = (id: string, name: string, f: Partial<SavedView> = {}): SavedView => ({ id, name, kind: 'persp', position: [1, 2, 9], target: [0, 1, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage', ...f });
+const asset = (n: string): Asset => ({ format: 'image/png', fileName: n, data: 'AA' });
+
+// A line array, a mirrored component copy and a room wall with a door; content on a surface and through projectors.
+function scene(): Project {
+  const p = emptyProject();
+  p.nodes.push(node('comp', { component: true, position: [4, 0, 0] }), node('room'));
+  p.surfaces.push(
+    createSurface('wall', { id: 'w', name: 'Wall', parentId: 'line', layerId: p.activeLayerId, position: [0, 0, -3], image: 'content' }),
+    createSurface('box', { id: 'b', name: 'Box', parentId: 'comp', position: [4.5, 0, 0], rotation: [0, 0.4, 0] }),
+    createSurface('model', { id: 'm', name: 'Model', model: { assetId: 'model', units: 'm', upAxis: 'y' } }),
+    createSurface('wall', { id: 'rw', name: 'Room wall', parentId: 'room', position: [0, 0, 8] }), createSurface('door', { id: 'd', name: 'Door', parentId: 'room', position: [0, 0, 8] }));
+  p.effectors.push({ id: 'line', name: 'Line', effect: 'line', sourceIds: ['w'], visible: true, position: [0, 0, 0], count: 3, step: [7, 0, 0], angleDeg: 360, axis: 'x' } as Effector);
+  p.instances.push({ id: 'inst', name: 'Copy', componentId: 'comp', position: [-4, 0, 1], rotation: [0, 0, 0], visible: true, scale: [-1, 1, 1] } as Instance);
+  p.projectors.push(createProjector({ id: 'p1', layerId: p.activeLayerId, position: [0, 2, 5], pattern: 'surface' }), createProjector({ id: 'p2', layerId: p.activeLayerId, position: [3, 2, 5], pattern: 'image', patternOptions: { imageAssetId: 'pattern' } }));
+  p.assets = { content: asset('c'), logo: asset('l'), model: asset('m'), pattern: asset('p'), unused: asset('u') };
+  p.logoAssetId = 'logo';
+  p.views.push(view('v1', 'Front'), view('v2', 'Top', { kind: 'top', position: [0, 100, 0] }));
+  p.report = { layout: 'presentation' }; p.sprinkles = { x: 1 };
+  return p;
+}
+
+describe('client project', () => {
+  it('leaves out hidden items and other options', () => {
+    const off = emptyProject().activeLayerId + 'x';
+    for (const f of [{ visible: false }, { viewLayerId: 'vl' }, { layerId: off }, { parentId: 'gone' }]) {
+      const p = scene(); p.viewLayers = [{ id: 'vl', name: 'Secret layer', color: '#fff', visible: false, locked: false }]; p.layers.push({ id: off, name: 'Secret option' });
+      p.nodes.push(node('gone', { visible: false, name: 'Secret group' }));
+      p.surfaces.push(createSurface('wall', { name: 'Secret wall', image: 'unused', ...f }));
+      const text = JSON.stringify(clientProject(p));
+      expect(text).toContain('Room wall'); expect(text).not.toContain('Secret'); expect(Object.keys(clientProject(p).assets)).not.toContain('unused');
+    }
+  });
+  it('flattens live copies', () => {
+    const p = scene(), c = clientProject(p);
+    expect([c.effectors, c.nodes, c.instances]).toEqual([[], [], []]);
+    expect(c.surfaces.length).toBe(resolveScene(p).surfaces.filter((s) => s.visible).length); expect(c.surfaces.length).toBe(8);
+  });
+  it('looks the same when resolved again', () => {
+    const p = scene(), pose = (x: any) => [x.id, x.position, x.rotation, x.scale, x.flip, x.holes, x.params];
+    const was = resolveScene(p), now = resolveScene(clientProject(p));
+    expect(now.surfaces.map(pose)).toEqual(was.surfaces.map(pose));
+    expect(now.surfaces.find((s) => s.id === 'rw')!.holes!.length).toBe(1); expect(now.surfaces.some((s) => s.flip)).toBe(true);
+    expect(now.projectors.map((x) => [x.id, x.position, x.pan])).toEqual(was.projectors.map((x) => [x.id, x.position, x.pan]));
+  });
+  it('keeps only the assets it uses', () => { expect(Object.keys(clientProject(scene()).assets).sort()).toEqual(['content', 'logo', 'model', 'pattern']); });
+  it('leaves content out when no projector shows it', () => { const p = scene(); p.projectors[0].pattern = 'grid'; expect(clientProject(p).assets.content).toBeUndefined(); });
+  it('keeps saved views, drops report settings and sprinkles', () => { const c = clientProject(scene()); expect(c.views.map((v) => v.name)).toEqual(['Front', 'Top']); expect([c.report, c.sprinkles]).toEqual([undefined, {}]); });
+  it('turns a seat view into a 3D camera at the same eyes', () => {
+    const p = scene(); p.seats.push(createSeat({ id: 's', position: [1, 0, 6], eyeHeight: 1.2 })); p.surfaces.push(createSurface('person', { id: 'who', position: [0, 0, 4] }));
+    p.views = [view('a', 'Seat', { kind: 'seat', seatId: 's', position: [1, 1.2, 6], target: [1, 1.2, 5] }), view('b', 'Gone', { kind: 'seat', seatId: 'gone', position: [2, 1, 3], target: [2, 1, 2] }), view('c', 'Person', { kind: 'seat', seatId: 'who', position: [0, 1.68, 4.15], target: [0, 1.68, 5.15] })];
+    const [a, , c] = clientProject(p).views;
+    expect([a.kind, a.seatId, a.position, a.target]).toEqual(['persp', undefined, [1, 1.2, 6], [1, 1.2, 5]]);
+    expect(c.position[2]).toBeCloseTo(4.45); expect(clientProject(p).views[1].kind).toBe('persp');
+  });
+  it('opens on the default view, else the current camera', () => {
+    const p = scene(), now = { ...view('', ''), position: [5, 5, 5] as [number, number, number] };
+    expect(openingView({ ...p, defaultViewId: 'v2' }, now)).toMatchObject({ kind: 'top', position: p.views[1].position }); expect(openingView({ ...p, defaultViewId: 'gone' }, now)).toEqual(now); expect(openingView(p, now)).toEqual(now);
+  });
+  it('videos: no path from this computer, and two files of one name stay two', () => {
+    const p = scene(); p.projectors[1] = { ...p.projectors[1], pattern: 'video', patternOptions: { video: { name: 'a.mp4', path: 'C:\\two\\a.mp4' } } };
+    p.projectors.push(createProjector({ layerId: p.activeLayerId, pattern: 'grid', patternOptions: { video: { name: 'unused.mp4' } } }));
+    p.surfaces[2].video = { name: 'a.mp4', path: 'C:\\one\\a.mp4' };
+    const c = clientProject(p);
+    expect(JSON.stringify(c)).not.toContain('C:'); expect(clientVideos(p).map((v) => [v.name, v.ref.path])).toEqual([['a.mp4', 'C:\\two\\a.mp4'], ['2-a.mp4', 'C:\\one\\a.mp4']]);
+    expect([c.projectors[1].patternOptions!.video, c.surfaces.find((s) => s.id === 'm')!.video]).toEqual([{ name: 'a.mp4' }, { name: '2-a.mp4' }]);
+  });
+  it('a dimension moved off its surface stays where it is drawn', () => {
+    const p = scene(); p.measurements.push({ id: 'q', a: [0, 0, 0], b: [1, 0, 0], aAt: { id: 'b', f: [0, 0, 0] }, offset: [0, 0, 1] });
+    const c = clientProject(p); expect(measureOffset(c, c.measurements[0])).toEqual(measureOffset(p, p.measurements[0])); expect(c.measurements[0].aAt).toBeUndefined();
+  });
+  it('does not change the project it is given', () => { const p = scene(), before = JSON.stringify(p); clientProject(p); expect(JSON.stringify(p)).toBe(before); });
+});

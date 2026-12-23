@@ -32,6 +32,7 @@ export const IconCube = I('M8 1.5 14 4.8v6.4L8 14.5 2 11.2V4.8zM2 4.8 8 8l6-3.2M
 export const IconCircleArray = I('M8 2a1.3 1.3 0 1 0 0 .01M13.2 11a1.3 1.3 0 1 0 0 .01M2.8 11a1.3 1.3 0 1 0 0 .01M4.5 5.5A5 5 0 0 1 11.5 5.5M12.6 8.6l-1.3 3.4M3.4 8.6l1.3 3.4');
 export const IconMirror = I('M8 1.5v13M6 4 2 12h4zM10 4l4 8h-4z');
 export const IconReport = I('M4 1.5h5.5L12.5 4.5V14.5h-8.5zM9 1.5v3.5h3.5M6.5 8.5h4M6.5 11h4');
+export const IconClientFile = I('M1.5 3h13v10h-13zM1.5 5.8h13M6.5 7.6l3.5 1.9-3.5 1.9z');
 export const IconExport = I('M8 10V1.5M5 4.5l3-3 3 3M3 7.5v6.5h10V7.5');
 export const IconSave = I('M2.5 2.5h9l2 2v9h-11zM5 2.5v3.5h5V2.5M5 13.5v-4h6v4');
 export const IconOpen = I('M2 4h4.5l1 1.5H14V13H2zM2 7.5h12');

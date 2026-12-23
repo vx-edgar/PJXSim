@@ -334,6 +334,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.updateProjectionMatrix();
     if (camera === persp) { persp.position.copy(c).addScaledVector(dir, size * 1.2); persp.lookAt(c); }
     else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
+    return size;
   }
 
   // A flat view in a pane of any shape: surfaces, projectors and seats all fit, with a small margin.
@@ -352,7 +353,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // A project opened: every pane on screen shows the whole of it.
   function frameAll() {
     const was = activePane.value;
-    batch(() => { for (const r of rects()) if (typeof panes[r.i].view === 'string') { activate(r.i); frame(); if (layout.value !== 'one') fitFlat(); } activate(was); });
+    batch(() => { for (const r of rects()) if (typeof panes[r.i].view === 'string') { activate(r.i); const size = frame();
+      if (size && P.view !== 'persp') P.lastPersp = { pos: orbit.target.clone().addScaledVector(new THREE.Vector3(0.6, 0.45, 1).normalize(), size * 1.2), target: orbit.target.clone() }; // not the last project's 3D camera
+      if (layout.value !== 'one') fitFlat(); } activate(was); });
     panes.forEach((q, i) => { if (!rects().some((r) => r.i === i)) { q.view = 'persp'; q.camera = q.persp; q.lastPersp = null; } }); // fitted again when the split comes back
   }
 
@@ -384,6 +387,15 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if (typeof v === 'object') return null;
     const cam = camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
     return { kind: v, position: cam.position.toArray() as Vec3, target: orbit.target.toArray() as Vec3, up: cam.up.toArray() as Vec3, zoom: cam.zoom, look: currentLook() };
+  }
+  // The 3D camera to look round from, whatever is on screen: this view, or the perspective pane of a split, or the last 3D one. Changes nothing.
+  function orbitView(): Omit<SavedView, 'id' | 'name' | 'mode'> {
+    const is3d = (q: typeof P) => q.view === 'persp' || q.view === 'iso';
+    const q = !is3d(P) && layout.value !== 'one' && is3d(panes[3]) ? panes[3] : P;
+    if (is3d(q)) { const c = q.camera as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+      return { kind: q.view as 'persp' | 'iso', position: c.position.toArray() as Vec3, target: q.target.toArray() as Vec3, up: c.up.toArray() as Vec3, zoom: c.zoom, look: currentLook() }; }
+    const at = q.lastPersp ?? { pos: q.persp.position, target: q.target };
+    return { kind: 'persp', position: at.pos.toArray() as Vec3, target: at.target.toArray() as Vec3, up: [0, 1, 0], zoom: 1, look: currentLook() };
   }
   function applyView(s: Omit<SavedView, 'id' | 'name' | 'mode'>) {
     if (s.look) applyLook(s.look);
@@ -437,7 +449,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     probe: sync.probe,

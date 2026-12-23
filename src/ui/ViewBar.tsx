@@ -31,7 +31,9 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
   const rename = (name: string) => { actions.renameView(sv.id, name); setRenaming(false); };
   if (renaming) return <div class="menu-row"><input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
     onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; setRenaming(false); /* closing blurs, which saves */ } }} /></div>;
+  const star = app.store.project.value.defaultViewId === sv.id;
   return <div class="menu-row">
+    <button class={`btn icon ghost star${star ? ' on' : ''}`} data-help="view.default" aria-label={`Default view ${sv.name}`} aria-pressed={star} onClick={() => actions.setDefaultView(sv.id)}>{star ? '★' : '☆'}</button>
     <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
     <button class="btn small ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}>Update</button>
     <button class="btn small ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}>Rename</button>
