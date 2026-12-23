@@ -3,6 +3,7 @@ import { app } from './app-parts';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
+import { LayoutMenu } from './Panes';
 import type { AnalysisMode } from '../model/types';
 import { nextViewName } from '../model/project';
 import { SCALE_REFS } from '../scene/scale-reference';
@@ -27,6 +28,7 @@ export function ViewBar() {
   return (
     <div class="viewbar">
       <div class="seg" role="group" aria-label="View">
+        <LayoutMenu />
         {VIEWS.map(([k, n]) => <button key={k} class={`${v === k ? 'on' : ''} view-${k}`} aria-label={n} aria-pressed={v === k} onClick={() => vp.setView(k)}>{k === 'persp' ? L(n, '3D') : n}</button>)}
         <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${prj.find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
           {(close) => prj.length ? prj.map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors yet</p>}

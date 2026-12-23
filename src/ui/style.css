@@ -55,6 +55,10 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .cube-modes button.on { background: var(--lamp); color: var(--lamp-ink); }
 .viewport-host { position: absolute; inset: 0; }
 .viewport-host canvas { display: block; touch-action: none; }
+.view-pad { position: absolute; touch-action: none; }
+.pane { position: absolute; pointer-events: none; border: 1px solid var(--line); }
+.pane.on { border-color: var(--lamp); z-index: 1; }
+.pane .field { pointer-events: auto; position: absolute; top: 8px; left: 8px; width: auto; max-width: calc(100% - 130px); height: 26px; padding-block: 0; background: rgba(29, 29, 29, .92); }
 .spacer { flex: 1; }
 
 .brand { display: flex; align-items: center; gap: 7px; font-weight: 650; letter-spacing: -0.01em; margin-right: 6px; white-space: nowrap; }

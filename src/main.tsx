@@ -46,7 +46,7 @@ async function boot() {
   if (!fromFile) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
   const [last] = fromFile || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
-  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frame()); } catch { /* stays on Home */ } }
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel };

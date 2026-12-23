@@ -201,3 +201,4 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] View bar > Wire: surfaces and models turn see-through with their edges drawn; light, shadows and figures stay the same.
 - [ ] Tool bar > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
 - [ ] Duplicate a projector that is inside an anchor or an array (Ctrl/⌘ D, paste or Alt-drag): a pop-up asks Keep inside or Place in the scene, and the copy goes there.
+- [ ] View bar > layout button > Four views: Top, Front, Right and Perspective show together. Change a pane's view from its list, then click, zoom and drag handles in each pane.

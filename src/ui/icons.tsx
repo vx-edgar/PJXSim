@@ -66,6 +66,11 @@ export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10
 export const IconSpark = I('M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z');
 export const IconRefresh = I('M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3');
 
+export const IconLayoutOne = I('M2 3h12v10H2z');
+export const IconLayoutTwo = I('M2 3h12v10H2zM8 3v10');
+export const IconLayoutStack = I('M2 3h12v10H2zM2 8h12');
+export const IconLayoutFour = I('M2 3h12v10H2zM8 3v10M2 8h12');
+
 /** The app icon (src-tauri/icons/icon.svg) without its rounded square. */
 export const AppLogo = () => (
   <svg width="22" height="18" viewBox="164 244 660 536" aria-hidden="true">

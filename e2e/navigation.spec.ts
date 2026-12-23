@@ -24,7 +24,7 @@ test('typing in a parameter field moves the item in the 3D view before Enter', a
 test('W A S D fly the camera, G hides the grid, middle mouse pans', async ({ page }) => {
   await freshPreset(page);
   const before = await cam(page);
-  await page.locator('.viewport canvas').hover();
+  await page.locator('.viewport .view-pad').hover();
   await page.keyboard.down('w'); await page.waitForTimeout(400); await page.keyboard.up('w');
   const after = await cam(page);
   const d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -101,7 +101,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await page.getByRole('menuitem').first().click();
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
   const l0 = await look();
-  await page.locator('.viewport canvas').hover();
+  await page.locator('.viewport .view-pad').hover();
   await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
   const l1 = await look();
   expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
@@ -378,4 +378,63 @@ test('Ctrl + right click sets the orbit point (no action ring)', async ({ page }
   const after = await target();
   expect(Math.hypot(after[0] - before[0], after[1] - before[1], after[2] - before[2])).toBeGreaterThan(0.5);
   await expect(page.locator('.action-ring')).toHaveCount(0);
+});
+
+test('split view: four panes, each with its own view; clicks, zoom and handles work in the pane under the mouse', async ({ page }) => {
+  await freshPreset(page);
+  const V = () => page.evaluate(() => { const v = (window as any).__pjx.app.vp; return { views: v.paneViews.value, active: v.activePane.value, layout: v.layout.value, pos: v.camera.position.toArray(), zoom: v.camera.zoom }; });
+  const box = (await page.locator('.viewport canvas').boundingBox())!;
+  const at = (x: number, y: number) => ({ x: box.x + box.width * x, y: box.y + box.height * y });
+  await page.getByRole('button', { name: 'Layout: One view' }).click();
+  await page.getByRole('menuitem', { name: 'Four views' }).click();
+  expect(await V()).toMatchObject({ views: ['top', 'front', 'side', 'persp'], active: 3, layout: 'four' });
+  const selects = page.getByLabel(/View in pane/);
+  await expect(selects).toHaveCount(4);
+  // a click in the front pane selects the wall there, and only that pane becomes active
+  const persp = (await V()).pos;
+  await page.mouse.click(at(0.75, 0.27).x, at(0.75, 0.27).y);
+  expect(await V()).toMatchObject({ active: 1 });
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  // the wheel zooms the pane under the mouse, straight away
+  await page.mouse.move(at(0.25, 0.75).x, at(0.25, 0.75).y);
+  await page.mouse.wheel(0, -300);
+  await expect.poll(async () => (await V()).active).toBe(2);
+  // each pane's view is chosen on its own; the others stay
+  await selects.nth(0).selectOption({ label: 'Back' });
+  expect((await V()).views).toEqual(['back', 'front', 'side', 'persp']);
+  await selects.nth(1).selectOption({ label: 'PJ 1' });
+  expect((await V()).views[1]).toHaveProperty('lens');
+  await page.mouse.click(at(0.95, 0.95).x, at(0.95, 0.6).y);
+  expect((await V()).active).toBe(3);
+  (await V()).pos.forEach((p: number, i: number) => expect(p).toBeCloseTo(persp[i], 3)); // the perspective pane never moved
+  // two views, one view, and back: the panes remember
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'Two, side by side' }).click();
+  await expect(selects).toHaveCount(2);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'One view' }).click();
+  await expect(selects).toHaveCount(0);
+  await page.getByRole('button', { name: /^Layout/ }).click(); await page.getByRole('menuitem', { name: 'Four views' }).click();
+  expect((await V()).views.map((v: any) => (typeof v === 'string' ? v : 'lens'))).toEqual(['back', 'lens', 'side', 'persp']);
+});
+
+test('split view: a move handle dragged in the top pane moves the wall', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); app.vp.setLayout('four'); app.vp.setPaneView(0, 'top'); app.vp.setPaneView(3, 'persp'); app.refreshHandles(); });
+  await page.waitForTimeout(500);
+  const pos = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position);
+  const before = await pos();
+  const pts = await page.evaluate(() => { const { app, THREE } = (window as any).__pjx, vp = app.vp; vp.setPaneView(0, 'top'); const r = vp.pad.getBoundingClientRect(), s = app.store.project.value.surfaces[0];
+    const out = Array.from({ length: 80 }, (_, i) => { const v = new THREE.Vector3(s.position[0] + i * 0.05, s.position[1], s.position[2]).project(vp.camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; });
+    vp.setPaneView(3, 'persp'); return out; });
+  let hit = false;
+  for (const [x, y] of pts.slice(5)) { // the pane isn't active yet: the press itself must reach the handle
+    await page.evaluate(() => (window as any).__pjx.app.vp.setPaneView(3, 'persp'));
+    await page.mouse.move(x, y); await page.mouse.down();
+    hit = await page.evaluate(() => (window as any).__pjx.handles.dragging && (window as any).__pjx.handles.axis === 'X');
+    if (hit) { await page.mouse.move(x + 40, y, { steps: 5 }); await page.mouse.up(); break; }
+    await page.mouse.up();
+  }
+  expect(hit).toBe(true);
+  const after = await pos();
+  expect(after[0]).not.toBeCloseTo(before[0], 2);
+  expect(after[2]).toBeCloseTo(before[2], 5);
 });

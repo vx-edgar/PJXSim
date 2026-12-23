@@ -30,7 +30,7 @@ export async function runPick(pick: HomePick) {
   const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
   if (pick.kind === 'recent') {
     if (pick.id === cur.id && hasWork) return close();
-    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frame()); } catch (e) { toast((e as Error).message); }
+    try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch (e) { toast((e as Error).message); }
   } else if (pick.kind === 'new') { store.load(newProject()); close(); }
   else if (pick.kind === 'preset') overlay.value = 'wizard';
   else if (pick.kind === 'import') { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }

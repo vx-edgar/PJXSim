@@ -244,7 +244,7 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
 function screenSized(sprite: THREE.Sprite, px: number) {
   const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
   sprite.onBeforeRender = (renderer: any, _s, camera) => {
-    const hpx = renderer.domElement.clientHeight || 1;
+    const hpx = camera.userData.height || renderer.domElement.clientHeight || 1; // the pane's height
     const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
     const perPx = cam.isPerspectiveCamera
       ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.setFromMatrixPosition(sprite.matrixWorld).applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx

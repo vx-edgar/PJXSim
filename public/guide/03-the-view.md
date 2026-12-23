@@ -15,6 +15,17 @@
 
 Double-click an item in the **Scene** list, or press **F**, to frame the selection: the view zooms to fit it.
 
+## Split view
+
+![Four views at once](img/03-split.jpg)
+
+The first button of the view bar chooses the layout: **One view**, **Two, side by side**, **Two, one above the other** or **Four views**. With four, the panes start as Top, Front, Right and Perspective, with the perspective one bottom right.
+
+- The list in the corner of each pane sets what it shows: perspective, isometric, a flat view, through a projector's lens or from a seat.
+- Click, drag or scroll in any pane and it becomes the active one, with a bright frame. The view bar, the view cube and the zoom buttons work on the active pane.
+- Selecting, handles, aiming and measuring work in every pane, and a change shows in all of them at once.
+- Going back to **One view** shows the active pane large. The split remembers its views until you close the app.
+
 ## Keyboard flying
 
 Hold **W A S D** to fly forward, left, back and right through the scene; hold **Shift** to go faster. It is the quickest way to walk through a room or along a façade. When you look from a seat, W A S D turn your head instead of moving.

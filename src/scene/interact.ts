@@ -48,7 +48,7 @@ export const measureLive = signal<number | null>(null); // distance from the fir
 const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
 
 export function createInteraction(store: Store, vp: Viewport, actions: Actions) {
-  const dom = vp.renderer.domElement;
+  const dom = vp.pad;
   const raycaster = new THREE.Raycaster();
   raycaster.firstHitOnly = true;
   const ndc = new THREE.Vector2();
@@ -201,6 +201,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   store.subscribe(syncHandles);
   effect(() => { void gizmoSpace.value; syncHandles(); });
   vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
+  // split view: each pane draws the handles at its own scale; none in lens and seat views
+  vp.onPane((camera, view) => { handles.camera = camera; handles.getHelper().visible = !!handles.object && typeof view !== 'object'; });
   const reHandles = () => syncHandles();
 
   // ---- pointer: select, measure, aim ----

@@ -31,6 +31,7 @@ export function ViewCube() {
     if (cube.current) cube.current.style.transform = cubeTransform(vp.camera);
   }), []);
 
+  const at = vp.layout.value === 'one' ? undefined : vp.paneRects().find((r) => r.i === vp.activePane.value); // split view: over the active pane
   const v = vp.view.value, none = !app.store.selection.value.length;
   // every visible surface, projector and seat (live copies too), seen from the current angle
   const fitAll = () => { const r = resolveScene(app.store.project.value); vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats].map((x) => x.id), true); };
@@ -60,7 +61,7 @@ export function ViewCube() {
   };
 
   return (
-    <div class="viewcube" role="group" aria-label="View cube">
+    <div class="viewcube" role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
       <div class="cube-stage" onPointerDown={drag} title="Click a face for that view · drag to turn">
         <div class="cube" ref={cube}>
           {FACES.map(([k, n, t]) => <button key={k} data-face={k} class={v === k ? 'face on' : 'face'} style={{ transform: t }}

@@ -492,7 +492,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     async openProjectFile(file: File) {
       try {
         store.load(parseProject(await file.text()));
-        vp.sync.whenLoaded().then(() => vp.frame());
+        vp.sync.whenLoaded().then(() => vp.frameAll());
         toast(`Opened ${file.name}`);
       } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
     },
