@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
 import { createStore } from '../src/store/store';
-import { startAutosave, listRecent, openRecent, listHistory, restore } from '../src/store/autosave';
+import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent } from '../src/store/autosave';
 import { emptyProject } from '../src/model/project';
 
 const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
@@ -68,6 +68,25 @@ test('autosave keeps a model file once, not inside every version', async () => {
   for (const v of history) expect(JSON.stringify(await get(`ver:${p.id}:${v.at}`)).length).toBeLessThan(5_000);
   expect((await restore(p.id, history[2].at)).assets.a1.data).toHaveLength(10_000);
   expect((await openRecent(p.id)).assets.a1.data).toHaveLength(10_000);
+  saver.stop();
+});
+
+test('a duplicate is a project of its own, with its model files and picture', async () => {
+  const p = emptyProject();
+  p.assets.d1 = { format: 'obj', fileName: 'd.obj', data: 'model' };
+  const s = createStore(p);
+  const saver = startAutosave(s, () => 'picture');
+  rename(s, 'Show'); await saver.flush(); await saver.flush();
+  await duplicateRecent(p.id);
+  await duplicateRecent(p.id);
+  const [second, first, original] = await listRecent();
+  expect([second.name, first.name, original.name]).toEqual(['Show copy 2', 'Show copy', 'Show']);
+  expect(first.thumb).toBe('picture');
+  const copy = await openRecent(first.id);
+  expect(copy.id).not.toBe(p.id);
+  expect(copy.assets.d1.data).toBe('model');
+  s.load(copy); rename(s, 'Changed'); await saver.flush();
+  expect((await openRecent(p.id)).name).toBe('Show');
   saver.stop();
 });
 

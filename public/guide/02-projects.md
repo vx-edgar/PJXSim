@@ -8,6 +8,7 @@ The app opens on **Home**, a window sized to 60% of your screen. In the desktop 
 
 - **Continue**: the big card shows the project you worked on last. Press **Open** to pick it up where you left it.
 - **Recent**: your other projects, newest first, each with a picture. Click one to open it. Type in **Search** to find a project by name. The **×** on a project removes it from the list and from this browser's storage; files you saved are not touched.
+- **Duplicate**: on the big card, or the copy button that shows when you point at a project under **Recent**. It makes a separate copy with everything in it, named “… copy” and listed first; change it freely, the original stays as it is. Undo steps and earlier versions stay with the original. Rename the copy at the top of the window once it is open.
 - **Start something new**:
   - **Empty project**: a blank scene in metres. Add surfaces, models and projectors from the tool strip.
   - **From a preset**: a flat wall, curved screen, dome, room or building, with projectors placed and blended for you (see below).

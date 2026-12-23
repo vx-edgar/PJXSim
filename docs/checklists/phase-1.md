@@ -66,6 +66,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Saving
 - Make a change, refresh the page. Expect the project exactly as you left it.
 - Project → New or recent…. Expect your project in Recent projects with a picture.
+- Home: press Duplicate on a project. Expect a “… copy” first in the list with the same picture; edit the copy and the original stays as it was.
 - Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
 - ⌘S. Expect a .pjx file downloaded. Open it with Project → Open file…. Expect the same project.
 - Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".

@@ -6,6 +6,7 @@ import { app, overlay } from './app-parts';
 import { toast } from '../actions';
 import { StartScreen, runPick, type HomePick } from './StartScreen';
 import { Guide } from './Guide';
+import { Toasts } from './Overlays';
 
 const LABEL = 'home';
 
@@ -66,5 +67,5 @@ export async function bootHomeWindow(el: HTMLElement) {
 }
 
 function HomeWindow({ send }: { send: (p: HomePick) => void }) {
-  return <>{overlay.value === 'guide' ? <Guide /> : <StartScreen send={send} />}</>;
+  return <>{overlay.value === 'guide' ? <Guide /> : <StartScreen send={send} />}<Toasts /></>;
 }
