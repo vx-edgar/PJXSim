@@ -62,7 +62,7 @@ They see what you see on the stage, with images and videos playing, and can only
 - **Report**: the Technical report, with your logo.
 - **Play / Pause**: only when the stage has a video.
 
-![The ambient light slider in the client file](img/09-client-ambient.jpg)
+![Contrast and the ambient light slider in the client file](img/09-client-ambient.jpg)
 
 Before you send it:
 
