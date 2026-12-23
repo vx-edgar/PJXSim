@@ -4,7 +4,7 @@ A calibration camera looks at the projected images so that VIOSO's software can 
 
 ## Adding a camera
 
-Open **Library › Cameras** and click a kit. It is added at 0, 0, 0. The CK_QXX-4 comes with six lenses: open **Lenses and specs** and click the one you want.
+Open **Library › Cameras** and click a kit. It is added at 0, 0, 0, or inside the anchor you have selected. The CK_QXX-4 comes with six lenses: open **Lenses and specs** and click the one you want.
 
 | Kit | Sees (width × height) | Pixels | Frames per second | Multicam ready |
 |---|---|---|---|---|

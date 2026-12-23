@@ -1182,3 +1182,49 @@ test('Solo beside the projector name: only that one shines, until it is pressed 
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Group', (d: any) => { d.effectors = []; d.nodes.push({ id: 'grp', name: 'G', type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true }); d.projectors.forEach((x: any) => { x.parentId = 'grp'; }); }); });
   await soloAt(pid);
 });
+
+test('adding with an anchor selected nests the item on the anchor; its Position counts from it until it is taken out', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Empty project' }).click();
+  await toolBtn(page, 'Anchor').click();
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.nodes[0].position = [2, 3, -4]; }); });
+  const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.map((x: any) => +x.value));
+  const pickAnchor = () => row(page, 'Anchor 1').locator('.row-main').click();
+
+  await toolBtn(page, 'Projector').click();
+  const anchor = (await P(page)).nodes[0].id;
+  let prj = (await P(page)).projectors[0];
+  expect([prj.parentId, prj.position]).toEqual([anchor, [2, 3, -4]]);
+  await expect(pos).toContainText('Counted from Anchor 1');
+  expect(await nums()).toEqual([0, 0, 0]);
+  await pos.locator('input').first().fill('1.5'); await pos.locator('input').first().press('Enter');
+  expect((await P(page)).projectors[0].position).toEqual([3.5, 3, -4]);
+
+  // surfaces, structures, sets, seats, cameras, models: every way of adding
+  for (const add of ["addSurface('box')", "addSurface('truss-line')", "addSurface('screen')", "addPerson('man-standing')", "addPresetSurfaces('flat')", 'addSeat()']) {
+    await pickAnchor();
+    const x = await page.evaluate((add) => { const { app } = (window as any).__pjx; new Function('a', `a.${add}`)(app.actions); const id = app.store.selection.value[0], p = app.store.project.value;
+      const y = [...p.surfaces, ...p.seats, ...p.nodes].find((s: any) => s.id === id); return [y.parentId, y.position]; }, add);
+    expect(x, add).toEqual([anchor, [2, 3, -4]]);
+  }
+  await pickAnchor();
+  await page.evaluate(() => (window as any).__pjx.app.actions.importFiles([new File(['v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n'], 'tri.obj')]));
+  const model = (await P(page)).nodes.find((n: any) => n.name === 'tri');
+  expect([model.parentId, model.position]).toEqual([anchor, [2, 3, -4]]);
+  await page.getByRole('button', { name: 'Confirm size' }).click();
+
+  // a component anchor never takes a copy of itself
+  await pickAnchor();
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.makeComponent(); app.actions.addInstance(); });
+  expect((await P(page)).instances[0].parentId).toBeUndefined();
+
+  // taken out: it stays in place and counts from the scene again
+  await row(page, 'PJ 1').locator('.row-main').click();
+  await ins.getByLabel('Child of').selectOption('');
+  prj = (await P(page)).projectors[0];
+  expect([prj.parentId, prj.position]).toEqual([undefined, [3.5, 3, -4]]);
+  expect(await nums()).toEqual([3.5, 4, 3]);
+  await expect(pos).not.toContainText('Counted from');
+  await toolBtn(page, 'Projector').click(); // no anchor selected: the scene's origin, as before
+  expect((await P(page)).projectors[1].position).toEqual([0, 0, 0]);
+});

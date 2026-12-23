@@ -44,7 +44,7 @@ function SurfaceList() {
     <Group title="Ready-made sets">
     {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>
       <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}</Group>
-    <p class="muted small">Added at 0, 0, 0. Sets come in an anchor so they move as one.</p>
+    <p class="muted small">Added at 0, 0, 0, or inside the selected anchor. Sets come in an anchor so they move as one.</p>
   </div>;
 }
 
@@ -55,7 +55,7 @@ function PeopleList() {
       <button key={id} class="model-add" data-help="library.person" aria-label={personName(id)} onClick={() => app.actions.addPerson(id)}>
         <img src={`${import.meta.env.BASE_URL}library/people/${id}.webp`} alt="" width="104" height="136" loading="lazy" />
         <b>{name}</b><span class="muted small">{label}, {fmtLen(PEOPLE[id].height)}</span></button>); })}</div>)}
-    <p class="muted small">Added at 0, 0, 0, facing the front. Select one and press View from this person to see through their eyes.</p>
+    <p class="muted small">Added at 0, 0, 0, facing the front, or inside the selected anchor. Select one and press View from this person to see through their eyes.</p>
   </div>;
 }
 
@@ -93,7 +93,7 @@ function CameraList() {
           <dt>Several cameras</dt><dd>{k.multicam ? 'multicam ready' : 'not listed as multicam ready'}</dd></dl>
           <p class="small"><Src href={k.source} text="VIOSO kit page" /></p></div>
       </details></div>)}
-    <p class="muted small">Added at 0, 0, 0. Angles are what the camera sees, width × height.</p>
+    <p class="muted small">Added at 0, 0, 0, or inside the selected anchor. Angles are what the camera sees, width × height.</p>
   </div>;
 }
 

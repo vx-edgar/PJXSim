@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { solo } from './core/view-prefs';
@@ -65,6 +65,9 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     return { at: [t.x + toCam.x, Math.max(t.y, 1) + 0.6, t.z + toCam.z], target: [t.x, t.y, t.z] };
   }
 
+  // The id of the anchor that is selected on its own: new items go inside it, with the anchor as their origin.
+  const newHome = () => anchorForNew(store.project.value, sel())?.id;
+
   let lastDuplicate: Vec3 = [1, 0, 0];
   // Adds the copy and selects it; asks first where it goes when its projectors sit inside something.
   function place(label: string, clip: Clip, offset: Vec3, quiet = false) {
@@ -122,11 +125,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     select,
     addSurface(kind: SurfaceKind, fields: Partial<Surface> = {}) {
-      const s = createSurface(kind, fields);
+      const s = createSurface(kind, fields), home = newHome();
       s.position = [0, 0, 0]; // new elements always start at the origin
       if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
       if (kind === 'screen') s.position = [0, 1, 0];
-      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); });
+      if (home) s.position = [0, 0, 0]; // no stand-off: the anchor is the origin
+      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); nestNew(d, home, s.id); });
       select([s.id]);
     },
     addPerson(person: PersonId) {
@@ -137,27 +141,27 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     // A ready-made set of surfaces (wall, curved screen, dome, room, building) added to this project, in an anchor.
     addPresetSurfaces(kind: PresetKind) {
       const ss = buildPreset(kind, PRESET_DIMS[kind]);
-      const n = presetAnchor(kind, PRESET_DIMS[kind], ss);
-      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); });
+      const n = presetAnchor(kind, PRESET_DIMS[kind], ss), home = newHome();
+      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); nestNew(d, home, n.id); });
       select([n.id]);
     },
     addProjector(model?: ProjectorModel, lensId?: string) {
       const p0 = store.project.value;
-      const n = p0.projectors.length;
+      const n = p0.projectors.length, home = newHome();
       let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
-      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); });
+      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); nestNew(d, home, prj.id); });
       select([prj.id]);
       return prj;
     },
     addSeat() {
-      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` });
-      commit('Add seat', (d) => { d.seats.push(s); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
+      const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` }), home = newHome();
+      commit('Add seat', (d) => { d.seats.push(s); nestNew(d, home, s.id); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
       select([s.id]);
     },
     addCamera(kit: CameraKit, lens: CameraLens = kit.lenses[0]) {
-      const c = createCamera(kit, lens, store.project.value.cameras.length + 1, { position: [0, 0, 0] });
-      commit(`Add ${c.name}`, (d) => { d.cameras.push(c); });
+      const c = createCamera(kit, lens, store.project.value.cameras.length + 1, { position: [0, 0, 0] }), home = newHome();
+      commit(`Add ${c.name}`, (d) => { d.cameras.push(c); nestNew(d, home, c.id); });
       select([c.id]);
     },
     deleteSelection() { deleteIds(sel(), true); },
@@ -297,14 +301,16 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Make component', (d) => { const n = d.nodes.find((x) => x.id === id)!; n.component = true; if (!/component/i.test(n.name)) n.name = n.name.replace(/^Group/, 'Component'); });
       select([id]);
     },
-    // Another copy of the component, 2 m along X from the copy given (or the selected one); it keeps that copy's scale and flips.
+    // Another copy of the component, 2 m along X from the copy given (or the selected one), or in the selected anchor; it keeps that copy's scale and flips.
     addInstance(copyId?: string) {
       const p = store.project.value, id = copyId ?? sel()[0], c = id ? componentOf(p, id) : undefined;
       if (!c) return toast('Select a component to place a copy of it');
       const from = copiesOf(p, c.id).find((x) => x.id === id) ?? c;
       const inst: Instance = { id: newId('ins'), name: `${componentName(c)} ${copiesOf(p, c.id).length + 1}`, componentId: c.id, position: [from.position[0] + 2, from.position[1], from.position[2]],
         rotation: [...from.rotation], visible: true, pivot: from.pivot, ...(from.scale && { scale: [...from.scale] as Vec3 }), ...(from.parentId && { parentId: from.parentId }) };
-      commit('Place a copy', (d) => { d.instances.push(inst); });
+      const home = newHome(), nest = !!home && !isInside(p, home, c.id); // never inside itself
+      if (nest) Object.assign(inst, { position: [0, 0, 0], rotation: [0, 0, 0] });
+      commit('Place a copy', (d) => { d.instances.push(inst); if (nest) nestNew(d, home, inst.id); });
       select([inst.id]);
     },
     // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
@@ -448,6 +454,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       toast(`${added} projector${added === 1 ? '' : 's'} added${updated ? `, ${updated} updated` : ''}${skipped.length ? `, ${skipped.length} line${skipped.length === 1 ? '' : 's'} skipped (line ${skipped[0].line}: ${skipped[0].reason})` : ''}`, 8000);
     },
     async importFiles(files: File[]) {
+      const home = newHome(); // every file of this import goes into the same anchor
       for (const file of files) {
         const ext = extensionOf(file.name);
         if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
@@ -469,7 +476,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
           const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
           const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
-          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); });
+          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
           select([group.id]);
           await vp.sync.whenLoaded();
           vp.scaleRef.value = 'all'; // a person, box and car beside it show if the units are right

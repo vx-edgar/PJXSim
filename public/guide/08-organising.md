@@ -22,6 +22,19 @@ PJX Sim has several ways to keep a big project tidy and to repeat things without
 
 ![A group in the inspector](img/08-group.jpg)
 
+### Add into an anchor
+
+Select one anchor, then add something: a projector, surface, person, structure, seat, camera, imported model or a copy of a component. It goes inside that anchor, starts exactly on it and is turned the same way.
+
+- The new item is then the one selected. To add another to the same anchor, click the anchor again first.
+- **Position** of anything inside an anchor counts from the anchor, along the anchor's own axes: 0, 0, 0 is on the anchor. The inspector says which anchor it counts from. Moving or turning the anchor doesn't change these numbers.
+- Take the item out (drag it out in the Scene list, or set **Child of** to None) and it stays where it is; its **Position** counts from the scene's 0, 0, 0 again.
+- **Rotation**, **Pan** and **Tilt**, and the positions in the report and CSV, are always those in the scene.
+- A ready-made set, such as a Room, is an anchor too. Click an empty spot first to add something outside it.
+- A projector table (CSV) keeps the positions written in the file.
+
+![A projector added into an anchor: its position counts from the anchor](img/08-anchor.jpg)
+
 ## Components
 
 **Component** in the tool strip (or **Make component** in the inspector) turns the selection into a component. Every copy of a component is equal: there is no master copy, and editing any copy changes them all.

@@ -2,6 +2,8 @@
 
 ## 23 December 2026
 
+- **Add straight into an anchor:** select an anchor, then add a projector, surface, model, seat or camera. It goes inside that anchor and starts exactly on it. Its **Position** counts from the anchor until you take it out. See Groups, copies, layers and options › Add into an anchor.
+- **Duplicate a project on Home:** press **Duplicate** on the big card, or the copy button on a project under **Recent**. The copy is a project of its own; the original stays as it is. See Home and projects.
 - **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See Surfaces and models › Slice a dome.
 - **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See Placing things › Anchor point.
 - **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See Placing things › Anchor point.

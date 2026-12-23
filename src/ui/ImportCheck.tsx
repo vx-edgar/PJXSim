@@ -6,7 +6,7 @@ import { app } from './app-parts';
 import { importCheck } from '../actions';
 import { sizeToUp } from '../core/axes';
 import { findPosed, moveNode, turnAboutPivot } from '../model/scene';
-import { Vec, RotFields } from './Inspector';
+import { Position, RotFields } from './Inspector';
 import { Group } from './fields';
 import type { SceneNode, Units, Vec3 } from '../model/types';
 
@@ -53,7 +53,7 @@ export function ImportCheck() {
           {REFS.map(([k, n]) => <button key={k} role="radio" aria-checked={ref === k} class={ref === k ? 'on' : ''} onClick={() => { vp.scaleRef.value = k; }}>{n}</button>)}
         </div></div>
       {group && <>
-        <Vec label="Position" v={group.position} onCommit={(v) => move(v)} />
+        <Position x={group} onCommit={(v) => move(v)} />
         <Group title="Rotation"><RotFields r={group.rotation} onCommit={(r) => move(group.position, r)} /></Group>
       </>}
       <div class="f"><span>W × D × H</span><strong>{size || '…'}</strong></div>

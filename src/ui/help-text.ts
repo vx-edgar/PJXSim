@@ -3,8 +3,8 @@
 // Keep tips under ~8 words and descriptions to two or three plain sentences.
 import type { HelpEntry } from './help';
 
-const XYZ = (what: string, unit = 'metres'): Record<string, HelpEntry> => Object.fromEntries((['X', 'Y', 'Z'] as const).map((a) => [`${what} › ${a}`,
-  { name: `${what} ${a}`, tip: `${what} along ${a}`, desc: `${a} ${a === 'Z' ? '(up)' : a === 'X' ? '(left / right)' : '(front / back)'} in ${unit}. Z is up, as in the rest of the app.` }]));
+const XYZ = (what: string, unit = 'metres', more = ''): Record<string, HelpEntry> => Object.fromEntries((['X', 'Y', 'Z'] as const).map((a) => [`${what} › ${a}`,
+  { name: `${what} ${a}`, tip: `${what} along ${a}`, desc: `${a} ${a === 'Z' ? '(up)' : a === 'X' ? '(left / right)' : '(front / back)'} in ${unit}. Z is up, as in the rest of the app.${more}` }]));
 const ROT = (what: string): Record<string, HelpEntry> => Object.fromEntries((['X', 'Y', 'Z'] as const).map((a) => [`${what} › ${a}`,
   { name: `Rotation ${a}`, tip: `Turn around ${a}, in degrees`, desc: `Turns the item around its anchor point about the ${a} axis${a === 'Z' ? ' (up), like a turntable' : ''}. Degrees.` }]));
 
@@ -152,7 +152,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'library.lens': { name: 'Lens', tip: 'Add the projector with this lens', desc: 'The numbers are the throw ratio range: distance ÷ image width.' },
   'library.lensFacts': { name: 'Specs and limits', tip: 'What the maker publishes about this lens on this projector', desc: 'Type, optics, zoom and focus, the lens shift this projector allows with it, how far the lens sticks out of the case, where the beam starts (worked out from the maker\'s throw-distance formula), size, weight and limits, with a link to the spec sheet. Anything the sheets don\'t state is marked as not verified.' },
   Cameras: { tip: 'What the calibration cameras see', desc: 'In the Library: VIOSO\'s calibration camera kits, ready to place. In the view bar: colours each surface by the camera that sees it, striped where two or more do, red stripes where something hides it.' },
-  'library.camera': { name: 'Calibration camera', tip: 'Add this camera at 0, 0, 0', desc: 'Adds the kit with VIOSO\'s published field of view and pixels. Move it into place, then hold Alt and click a surface to aim it. Hang it from a truss with Child of.' },
+  'library.camera': { name: 'Calibration camera', tip: 'Add this camera at 0, 0, 0, or in the selected anchor', desc: 'Adds the kit with VIOSO\'s published field of view and pixels. Move it into place, then hold Alt and click a surface to aim it. Hang it from a truss with Child of.' },
   'library.cameraLens': { name: 'Camera lens', tip: 'Add the kit with this lens', desc: 'The angles are what the camera sees with this lens, width × height.' },
   'library.cameraFacts': { name: 'Specs', tip: 'What VIOSO publishes about this kit' },
   'library.surface': { name: 'Surface', tip: 'Add this surface in front of the view' },
@@ -193,7 +193,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Name: { tip: 'Rename', desc: 'Used in the scene list, labels and the report.' },
   'Component name': { tip: 'The name of the component, shared by all its copies' }, 'Copy name': { tip: 'The name of this copy only' },
   Position: { tip: 'Where it is, in metres' },
-  ...XYZ('Position'), ...ROT('Rotation'), ...XYZ('Locked to'), ...XYZ('Start'), ...XYZ('End'), ...XYZ('Centre'), ...XYZ('Mirror plane through'),
+  ...XYZ('Position', 'metres', ' Inside an anchor it counts from the anchor, along its axes.'), ...ROT('Rotation'), ...XYZ('Locked to'), ...XYZ('Start'), ...XYZ('End'), ...XYZ('Centre'), ...XYZ('Mirror plane through'),
   ...XYZ('Step between copies', 'metres, in the array\'s own axes'),
   ...XYZ('Anchor point'), ...XYZ('Anchor point = lens nodal point'),
   'Placement › Layer': { tip: 'Display layer', desc: 'Which display layer the item is on. Hide or lock a whole layer in the Layers tab.' },
@@ -387,7 +387,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Truss tower': { tip: 'Upright truss on a base plate', desc: 'A single upright of 30 cm square truss standing on a square or round base plate.' },
   'Goal post': { tip: 'Two towers and a beam', desc: 'Two truss uprights on base plates, with a 2-way corner block on each and a truss beam across the top.' },
   'Layher tower': { tip: 'Scaffold tower with platforms', desc: 'A Layher Allround tower: four uprights, ledgers, diagonals, base jacks and decks at the platform levels you set.' },
-  'library.structure': { name: 'Structure', tip: 'Add this structure at 0, 0, 0', desc: 'Adds a truss or scaffold structure at catalogue sizes. Its fields accept only stocked sizes. Make a projector or another structure its child (Child of, or drag it onto the structure in the scene list) and it moves with it.' },
+  'library.structure': { name: 'Structure', tip: 'Add this structure at 0, 0, 0, or in the selected anchor', desc: 'Adds a truss or scaffold structure at catalogue sizes. Its fields accept only stocked sizes. Make a projector or another structure its child (Child of, or drag it onto the structure in the scene list) and it moves with it.' },
   Proxy: { tip: 'Simple projector bodies, faster to move', desc: 'Draws every library projector as a plain box the size of its real case, with a plain lens the size of its real lens, instead of the maker\'s detailed 3D model. Moving, orbiting and dragging stay quick in big rigs. The beam, throw and shadows keep the same position and size; turn it off to see the real shapes again.' },
   Wireframe: { tip: 'See through everything: wire lines and X-ray surfaces', desc: 'Surfaces and models turn see-through with their edges drawn, like X-ray in SketchUp, and every truss, scaffold, projector body and lens becomes a wireframe. Light, shadows and all figures stay the same.' },
   'Structure › Length': { name: 'Length', tip: 'Truss length, stocked pieces only', desc: 'Type a length in metres. It snaps to 0.25 m steps and is built from the fewest stocked pieces (4, 3, 2.5, 2, 1.5, 1, 0.5, 0.25 m), listed below.' },
@@ -467,6 +467,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'guide.prev': { name: 'Previous chapter', tip: 'Previous chapter' }, 'guide.next': { name: 'Next chapter', tip: 'Next chapter' },
   'guide.close': { name: 'Close the guide', tip: 'Back to where you were', key: 'Esc' },
   'start.recent': { name: 'Recent project', tip: 'Open this project', desc: 'Projects are kept in this browser while you work. Save a file to move one to another machine.' },
+  'start.duplicate': { name: 'Duplicate project', tip: 'Make a copy of this project', desc: 'Adds a separate copy with everything in it, named “… copy”. The original stays as it is. Undo steps and earlier versions stay with the original.' },
   'start.forget': { name: 'Remove from list', tip: 'Remove from recent projects', desc: 'Only removes it from this list and this browser\'s storage; saved files are not touched.' },
   'New from a preset…': { tip: 'Start from a wall, dome, room…' }, 'Import a 3D model…': { tip: 'Start from a 3D model' },
   'Open a project file…': { tip: 'Open a .pjx file' }, 'Empty project': { tip: 'Start with an empty scene' },
