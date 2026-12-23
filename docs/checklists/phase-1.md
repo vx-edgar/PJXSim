@@ -223,3 +223,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Library (23 December)
 
 - [ ] Library > Surfaces: click Shapes, Motorized screens, Structures or Ready-made sets: that part folds away; click again and it opens.
+
+## Solo (23 December)
+
+- [ ] Right-click a projector and press **Solo** under its name: only that one lights the surfaces, and a note at the top of the view says so.
+- [ ] Right-click it again and press **Solo**, or press **Turn off solo**: the others shine again.

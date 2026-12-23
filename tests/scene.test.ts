@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { emptyProject, createSurface } from '../src/model/project';
+import { emptyProject, createSurface, litProjectors } from '../src/model/project';
 import { createProjector, basis } from '../src/model/projector';
 import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget } from '../src/model/scene';
 import type { Effector, SceneNode, Vec3 } from '../src/model/types';
@@ -370,4 +370,14 @@ test('a component picks as one; inside an open component its parts pick', () => 
   expect(pickTarget(p, 's')).toBe('c');
   expect(pickTarget(p, 's', 'c')).toBe('g');
   expect(pickTarget(p, 't', 'c')).toBe('t');
+});
+
+test('solo: only that projector shines; one that is gone or switched off is no solo', () => {
+  const p = emptyProject(), a = createProjector({ name: 'A' }), b = createProjector({ name: 'B' });
+  p.projectors.push(a, b);
+  const names = (q: typeof p, id: string | null) => litProjectors(q, id).map((x) => x.name);
+  expect(names(p, null)).toEqual(['A', 'B']);
+  expect(names(p, b.id)).toEqual(['B']);
+  expect(names(p, 'deleted')).toEqual(['A', 'B']);
+  expect(names({ ...p, projectors: [a, { ...b, visible: false }] }, b.id)).toEqual(['A']);
 });

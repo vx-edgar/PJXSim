@@ -6,7 +6,7 @@ import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import { nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
-import { autoFit, rangeFor } from '../core/view-prefs';
+import { autoFit, rangeFor, solo } from '../core/view-prefs';
 import { fitRange } from '../analysis/stats';
 
 export function Legend() {
@@ -24,7 +24,7 @@ export function Legend() {
     let live = true;
     const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
-  }, [store.project.value, ramped]);
+  }, [store.project.value, ramped, solo.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
   if (s.mode === 'coverage') return (
     <div class="legend"><b>Coverage</b>

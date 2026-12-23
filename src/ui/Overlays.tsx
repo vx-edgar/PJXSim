@@ -10,6 +10,8 @@ import { hover, contextMenu, tool, measureStart, measureSnap, measureSnapKind, m
 import { KINDS, allOfKind, type Kind } from '../model/pick';
 import { toasts } from '../actions';
 import { componentName, resolveScene } from '../model/scene';
+import { soloed } from '../model/project';
+import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
@@ -55,6 +57,16 @@ function CameraReadout({ h }: { h: NonNullable<typeof hover.value> }) {
   </div>;
 }
 
+// Solo, beside a projector's name: only this one shines until it is pressed again.
+export function SoloButton({ id, after }: { id: string; after: () => void }) {
+  const on = soloed(app.store.project.value, solo.value)?.id === id;
+  return <button class={`btn small solo-btn${on ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={on} aria-label="Solo" onClick={() => { solo.value = on ? null : id; after(); }}>Solo</button>;
+}
+export function SoloBanner() {
+  const x = soloed(app.store.project.value, solo.value);
+  return x ? <div class="comp-banner solo-banner" role="status"><span>Solo: only <b>{x.name}</b> is shining</span><button class="btn small" onClick={() => { solo.value = null; }}>Turn off solo</button></div> : null;
+}
+
 export function ContextMenu() {
   const m = contextMenu.value;
   useEffect(() => {
@@ -76,8 +88,9 @@ export function ContextMenu() {
   );
   const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
   return (
-    <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${Math.min(m.y, innerHeight - 260)}px` }} onPointerDown={(e) => e.stopPropagation()}>
+    <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${m.y}px` }} ref={(el) => { if (el) el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
+        {prj && <><div class="menu-head"><b>{prj.name}</b><SoloButton id={prj.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}

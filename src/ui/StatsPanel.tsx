@@ -5,6 +5,7 @@ import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples } from '../analysis/lit-samples';
@@ -34,7 +35,7 @@ const last: Partial<Record<'live' | 'asked', { p: unknown; ids: string; res: Ret
 export function computeStats(ids?: string[]) {
   const p = app.store.project.value, sel = new Set(app.store.selection.value);
   const chosen = ids ?? (resolveScene(p).surfaces.some((s) => s.visible && sel.has(s.id)) ? [...sel].sort() : ['*']);
-  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded(); // a model that finished loading changes the answer too
+  const key = chosen.join() + '|' + app.vp.sync.modelsLoaded() + '|' + solo.value; // a model that finished loading changes the answer too
   const slot = ids ? 'asked' : 'live';
   let run = last[slot];
   if (run?.p !== p || run.ids !== key) {
@@ -75,7 +76,7 @@ export function StatsPanel() {
     let live = true; // a later edit wins over a slow earlier answer
     const t = setTimeout(() => { setBusy(true); void computeStats().then((r) => { if (live && r !== undefined) { setRes(r); setBusy(false); } }); }, 300); // let drags settle first
     return () => { live = false; clearTimeout(t); };
-  }, [p, sel]);
+  }, [p, sel, solo.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
   const b = (v: number) => (nits ? nitsFromLux(v + A) : v + A).toFixed(0); // with the ambient light, as the map shows it

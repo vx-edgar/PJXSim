@@ -18,7 +18,7 @@ import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
 import { presentationHtml } from './presentation';
 import { valueOf } from '../ui/Legend';
-import { autoFit } from '../core/view-prefs';
+import { autoFit, solo } from '../core/view-prefs';
 import { toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView } from '../model/types';
 
@@ -209,7 +209,11 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 }
 
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical') {
-  const make = () => (layout === 'presentation' ? presentationHtml() : reportHtml(opts));
+  const make = async () => { // the report counts every projector, whatever is soloed on screen
+    const was = solo.value;
+    solo.value = null;
+    try { return await (layout === 'presentation' ? presentationHtml() : reportHtml(opts)); } finally { solo.value = was; }
+  };
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const close = toast('Making the report…', 0);
     try {

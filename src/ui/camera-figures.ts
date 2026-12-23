@@ -4,6 +4,7 @@ import { createOcclusionTester } from '../analysis/shadowmaps';
 import { cameraLens, cameraView, type CameraView, type Spot } from '../model/camera';
 import { pixelSizeAt, optics } from '../model/photometry';
 import { rayDirection } from '../model/frustum';
+import { litProjectors } from '../model/project';
 import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
 import { createSlicer } from '../core/slice';
@@ -22,7 +23,7 @@ export function cameraFigures(): Promise<CameraFigures | undefined> {
 }
 
 async function compute(p: Project): Promise<CameraFigures | undefined> {
-  const r = resolveScene(p), projectors = app.actions.litProjectors(), rows: CameraFigure[] = [];
+  const r = resolveScene(p), projectors = litProjectors(p), rows: CameraFigure[] = [];
   if (!r.cameras.length) return { cameras: [], rows };
   const lit = new Set(r.surfaces.filter((s) => s.visible && takesLight(s)).map((s) => s.id)), slice = createSlicer();
   const blocked = await createOcclusionTester(app.vp.renderer, app.vp.scene, r.cameras.map(cameraLens), 512);

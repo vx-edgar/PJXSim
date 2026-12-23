@@ -1087,3 +1087,32 @@ test('in the browser preview, Save goes through the page\'s own save prompt as .
   await expect.poll(() => page.evaluate(() => (window as any).saved?.filename)).toMatch(/\.pjx\.json$/);
   expect(JSON.parse(await page.evaluate(() => (window as any).saved.data)).project ?? true).toBeTruthy();
 });
+
+test('Solo beside the projector name: only that one shines, until it is pressed again', async ({ page }) => {
+  await freshPreset(page);
+  const lit = () => page.evaluate(() => (window as any).__pjx.app.actions.litProjectors().map((x: any) => x.name));
+  const all = await lit();
+  expect(all.length).toBeGreaterThan(1);
+  const ring = page.locator('.action-ring');
+  // step back so the projector is in view (again if the preset's own framing comes later), then right-click its body
+  let at = { x: 0, y: 0 };
+  await expect(async () => {
+    at = await page.evaluate(() => { const { app, THREE } = (window as any).__pjx, vp = app.vp, id = app.store.project.value.projectors[0].id;
+      vp.camera.position.set(9, 7, 20); vp.orbit.target.set(0, 1.5, 4); vp.orbit.update(); vp.camera.updateMatrixWorld(); vp.invalidate();
+      const v = new THREE.Box3().setFromObject(vp.sync.objectFor(id)).getCenter(new THREE.Vector3()).project(vp.camera), r = document.querySelector('.viewport canvas')!.getBoundingClientRect();
+      return { x: r.x + (v.x + 1) / 2 * r.width, y: r.y + (1 - v.y) / 2 * r.height }; });
+    await page.mouse.click(at.x, at.y, { button: 'right' });
+    await expect(ring).toContainText(all[0], { timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+  await ring.getByRole('menuitemcheckbox', { name: 'Solo' }).click();
+  await expect.poll(lit).toEqual([all[0]]);
+  await expect(page.locator('.solo-banner')).toContainText(all[0]);
+  // the full menu shows it beside the name, pressed; pressing it brings the others back
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  const solo = page.locator('.menu-list.context .menu-head').getByRole('menuitemcheckbox', { name: 'Solo' });
+  await expect(solo).toHaveAttribute('aria-checked', 'true');
+  await solo.click();
+  await expect.poll(lit).toEqual(all);
+  await expect(page.locator('.solo-banner')).toHaveCount(0);
+});

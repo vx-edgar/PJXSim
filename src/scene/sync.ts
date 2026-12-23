@@ -2,14 +2,14 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, structureWire, proxyBodies } from '../core/view-prefs';
+import { solo, showBeams, measureColor, structureWire, proxyBodies } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
 import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
-import { activeProjectors, litProjectors } from '../model/project';
+import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
 import { resolveScene, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
@@ -366,6 +366,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const list = activeProjectors(p), sel = new Set(withContents(p, store.selection.value)); // a selected group selects its projectors too
     const pids = new Set(list.map((x) => x.id));
     for (const [id, g] of gizmos) if (!pids.has(id)) { dispose(g); gizmos.delete(id); }
+    const one = soloed(p, solo.value);
     for (const x of list) {
       let g = gizmos.get(x.id);
       if (!g) { g = createProjectorGizmo(x); gizmos.set(x.id, g); scene.add(g); }
@@ -379,6 +380,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
+      if (one && one !== x && !sel.has(x.id)) g.userData.lines.visible = false; // a dark projector has no beam
       frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(fx, key, sel.has(x.id));
@@ -452,7 +454,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
 
     // which shadow maps need redrawing
-    const seen = p.settings.mode === 'cameras', list = seen ? cameraLenses(p) : litProjectors(p);
+    const seen = p.settings.mode === 'cameras', list = seen ? cameraLenses(p) : litProjectors(p, solo.value);
     const projKeys = new Map(list.map((x) => [x.id, JSON.stringify([x.position, x.pan, x.tilt, x.roll, x.stack ? stackOffsets(x) : 0, x.throwRatio, x.shiftH, x.shiftV, x.resX, x.resY])]));
     const changed = list.filter((x) => lastProjectors.get(x.id) !== projKeys.get(x.id));
     const pose = (k?: string) => k && JSON.stringify(JSON.parse(k).slice(0, 5)); // a moved or turned case (or a changed stack) shadows the others' light: redraw them all
@@ -524,7 +526,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
-    const list = seen ? cameraLenses(p0) : litProjectors(p0);
+    const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value);
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
@@ -538,7 +540,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { void lengthUnit.value; void showBeams.value; void solo.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
   effect(() => { const on = structureWire.value; untracked(() => {
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
     if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on ? XRAY : 1; // shared by the content materials

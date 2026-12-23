@@ -5,6 +5,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
+import { SoloButton } from './Overlays';
 import type { Projector } from '../model/types';
 import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
 
@@ -54,7 +55,8 @@ export function ActionRing() {
   const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
   return (
     <div class="action-ring" role="menu" aria-label="Actions" style={{ left: `${x}px`, top: `${y}px` }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
-      <div class="ring-name" aria-hidden="true">{hot ?? (prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
+      <div class={`ring-name${prj ? ' with-solo' : ''}`} aria-hidden="true">{hot ?? (prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
+      {prj && <SoloButton id={prj.id} after={() => { ring.value = null; }} />}
       {slots.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
         return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}

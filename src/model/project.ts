@@ -63,4 +63,6 @@ export function emptyProject(): Project {
 // Projectors that shine: on the active layer (or on every layer), switched on, effector copies included.
 export const activeProjectors = (p: Project) => resolveScene(p).projectors;
 // What the light does: a projector with a fold mirror shines as its mirror image (model/fold.ts). Analysis reads these.
-export const litProjectors = (p: Project) => activeProjectors(p).map(folded);
+// With a solo id only that projector shines; a solo projector that is gone or switched off counts as no solo.
+export const soloed = (p: Project, solo: string | null) => (solo ? activeProjectors(p).find((x) => x.id === solo) : undefined);
+export const litProjectors = (p: Project, solo: string | null = null) => { const one = soloed(p, solo); return (one ? [one] : activeProjectors(p)).map(folded); };
