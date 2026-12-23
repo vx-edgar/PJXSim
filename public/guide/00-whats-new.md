@@ -2,7 +2,7 @@
 
 ## 23 December 2026
 
-- **Report from the claude.ai preview:** pop-ups are blocked there, so **Open report** now saves the report as a file. Open it in your browser and press *Print or save as PDF*. See Report and CSV.
+- **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See Report and CSV.
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See Moving around the view.
 - **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See Report and CSV.
 - **Fixed: looking from a new seat:** a seat just added under the middle of the wall looked straight up, and **A** and **D** did nothing. It now looks level.

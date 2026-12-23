@@ -32,7 +32,7 @@ Press **Report** in the tool strip to make a printable report of the plan, or a 
 
 **Open report** opens the pages in a new tab. Use *Print or save as PDF* there to save a PDF or print it. In the desktop app the report opens in your web browser.
 
-In the claude.ai preview, which blocks pop-ups and printing, **Open report** saves the report as an `.html` file instead. Double-click that file to open it in your browser, then press *Print or save as PDF*.
+In the claude.ai preview installed as an app, the report opens in your default browser too. Claude first asks you to allow the app access to this computer, and asks again after an update of the preview. If you don't allow it, or when you use the preview inside Claude, **Open report** saves the report as an `.html` file instead: double-click it to open it in your browser, then press *Print or save as PDF*.
 
 ## CSV
 

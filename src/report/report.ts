@@ -224,10 +224,22 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     finally { close(); }
     return;
   }
-  if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing: save the report as a page to open in a browser
+  if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
+    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`;
     const close = toast('Making the report…', 0);
     try {
-      const saved = await download(`${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`, await make(), 'text/html');
+      // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
+      const desktop = await (globalThis as any).claude.use('desktop');
+      let dir = '';
+      if (desktop?.shell) try { dir = await desktop.os.tmpdir(); } catch { /* not allowed: save the file instead */ }
+      const html = await make();
+      if (dir) try {
+        const path = `${dir.replace(/[\\/]$/, '')}${dir.includes('\\') ? '\\' : '/'}${file}`;
+        await desktop.fs.writeFile(path, html, 'utf8');
+        await desktop.shell.openPath(path);
+        return;
+      } catch (e: any) { toast(`Could not open the browser: ${e?.message ?? e}`, 8000); }
+      const saved = await download(file, html, 'text/html');
       if (saved) toast('Open the saved report file in your browser, then press “Print or save as PDF”', 10000);
     } catch (e) { toast(`Could not make the report: ${e}`, 8000); }
     finally { close(); }

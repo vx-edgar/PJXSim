@@ -44,3 +44,27 @@ test('claude.ai preview: no pop-up, the report is saved as a page', async ({ pag
   await expect(page.locator('table.used tr.total')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
 });
+
+test('claude.ai preview installed as an app: the report opens in the default browser, or is saved when not allowed', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as any; w.__calls = [];
+    const desktop = {
+      os: { tmpdir: async () => { if (w.__deny) throw new Error('EPERM: denied'); return 'C:\\Users\\x\\Temp'; } },
+      fs: { writeFile: async (p: string, d: string) => { w.__calls.push(['write', p, d.includes('table class="used"')]); } },
+      shell: { openPath: async (p: string) => { w.__calls.push(['open', p]); } },
+    };
+    w.claude = { use: async (n: string) => (n === 'desktop' ? desktop : n === 'downloads' ? { save: async (r: any) => { w.__calls.push(['save', r.filename]); return { status: 'saved' }; } } : null) };
+  });
+  await freshPreset(page);
+  const open = async () => { await toolBtn(page, 'Report').click(); await page.getByRole('button', { name: 'Open report' }).click(); };
+  const calls = () => page.evaluate(() => (window as any).__calls);
+  await open();
+  await expect.poll(async () => (await calls()).length, { timeout: 30_000 }).toBe(2);
+  const [write, opened] = await calls();
+  expect(write[1]).toMatch(/^C:\\Users\\x\\Temp\\[\w-]+-report\.html$/);
+  expect(write[2]).toBe(true);
+  expect(opened).toEqual(['open', write[1]]);
+  await page.evaluate(() => { (window as any).__deny = true; (window as any).__calls = []; });
+  await open();
+  await expect.poll(calls, { timeout: 30_000 }).toEqual([['save', expect.stringMatching(/-report\.html$/)]]);
+});
