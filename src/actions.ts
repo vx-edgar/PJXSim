@@ -416,6 +416,17 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit('Save view', (d) => { d.views.push(sv); });
       toast(`Saved “${sv.name}” in Views`, 1500);
     },
+    updateView(id: string) { // same name and place in the list, so the report keeps it
+      const v = vp.currentView(), old = store.project.value.views.find((x) => x.id === id);
+      if (!old) return;
+      if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
+      commit('Update view', (d) => { d.views = d.views.map((x) => (x.id === id ? { ...v, id, name: x.name, mode: d.settings.mode } : x)); });
+      toast(`Updated “${old.name}” to the current view`, 1500);
+    },
+    renameView(id: string, name: string) {
+      const v = store.project.value.views.find((x) => x.id === id);
+      if (v && name.trim() && name.trim() !== v.name) commit('Rename view', (d) => { d.views.find((x) => x.id === id)!.name = name.trim(); });
+    },
     goToView(id: string) {
       const v = store.project.value.views.find((x) => x.id === id);
       if (!v) return;

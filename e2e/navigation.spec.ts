@@ -118,6 +118,25 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.deleteView(app.store.project.value.views[1].id); });
   await page.keyboard.press('Shift+V');
   expect(await names()).toEqual(['From the seat', 'View 3', 'View 4']);
+  // Rename (Enter or a click outside keeps it, Escape or an empty name doesn't) and Update to the current camera and analysis
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  const rename = async (from: string, to: string, end: () => Promise<void>) => { await page.getByRole('button', { name: `Rename view ${from}` }).click(); await page.getByLabel('View name', { exact: true }).fill(to); await end(); };
+  await rename('View 3', 'Balcony', () => page.keyboard.press('Enter'));
+  await rename('Balcony', 'No', () => page.keyboard.press('Escape'));
+  await rename('Balcony', ' ', () => page.keyboard.press('Enter'));
+  expect(await names()).toEqual(['From the seat', 'Balcony', 'View 4']);
+  await rename('View 4', 'Stage', () => page.locator('.viewport .view-pad').click({ position: { x: 300, y: 400 } }));
+  expect(await names()).toEqual(['From the seat', 'Balcony', 'Stage']);
+  const saved = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.views[1]);
+  const old = await saved();
+  await cube.getByRole('button', { name: 'Top view' }).click();
+  await page.getByRole('radio', { name: 'Overlap' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  await page.getByRole('button', { name: 'Update view Balcony' }).click();
+  expect(await saved()).toMatchObject({ id: old.id, name: 'Balcony', kind: 'top', mode: 'overlap' });
+  await page.keyboard.press('ControlOrMeta+z');
+  expect(await saved()).toEqual(old);
+  await cube.getByRole('button', { name: '3D' }).click();
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.screenshot({ path: 'test-results/shift-v.png' });
   await page.getByRole('menuitem', { name: /From the seat/ }).click();

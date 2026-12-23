@@ -333,7 +333,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.scale .bands .bar > span { display: block; height: 100%; border-radius: 4px; opacity: .85; }
 .legend.scale .bands .pct { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap > button { white-space: nowrap; }
-.menu-row { display: flex; align-items: center; } .menu-row .menu-item { flex: 1; }
+.menu-row { display: flex; align-items: center; } .menu-row .menu-item, .menu-row .field { flex: 1; }
 .menu-form { display: flex; gap: 6px; padding: 4px; } .menu-form .field { flex: 1; min-width: 120px; }
 /* scene tree */
 .outliner .filter-row { display: flex; gap: 6px; margin: 0 10px 8px; } .outliner .filter-row .field { flex: 1; min-width: 0; }

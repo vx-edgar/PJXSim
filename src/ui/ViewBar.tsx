@@ -1,11 +1,12 @@
 // Views and analysis modes, over the top of the 3D view.
+import { useState } from 'preact/hooks';
 import { viewers } from '../model/people';
 import { app } from './app-parts';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import { LayoutMenu } from './Panes';
-import type { AnalysisMode } from '../model/types';
+import type { AnalysisMode, SavedView } from '../model/types';
 import { resolveScene } from '../model/scene';
 import { nextViewName } from '../model/project';
 import { SCALE_REFS } from '../scene/scale-reference';
@@ -22,6 +23,21 @@ const MODES: [AnalysisMode, string, string][] = [
 
 // Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
 const L = (long: string, short: string) => <><span class="long">{long}</span><span class="short">{short}</span></>;
+
+// One saved view: click its name to go there, or update, rename or delete it.
+function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
+  const { actions } = app;
+  const [renaming, setRenaming] = useState(false);
+  const rename = (name: string) => { actions.renameView(sv.id, name); setRenaming(false); };
+  if (renaming) return <div class="menu-row"><input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
+    onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; setRenaming(false); /* closing blurs, which saves */ } }} /></div>;
+  return <div class="menu-row">
+    <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+    <button class="btn small ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}>Update</button>
+    <button class="btn small ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}>Rename</button>
+    <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => actions.deleteView(sv.id)}>×</button>
+  </div>;
+}
 
 export function ViewBar() {
   const { store, vp } = app;
@@ -48,9 +64,7 @@ export function ViewBar() {
         </Menu>
         <Menu name="Saved views" label={L('Saved views', 'Views')}>
           {(close) => <>
-            {p.views.map((sv) => <div key={sv.id} class="menu-row">
-              <MenuItem help="view.go" onClick={() => { app.actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
-              <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => app.actions.deleteView(sv.id)}>×</button></div>)}
+            {p.views.map((sv) => <SavedViewRow key={sv.id} sv={sv} close={close} />)}
             {!p.views.length && <p class="menu-empty">Save camera views here; the report lays them out.</p>}
             <hr />
             <form class="menu-form" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget.elements.namedItem('vname') as HTMLInputElement; app.actions.saveView(f.value); f.value = ''; close(); }}>
