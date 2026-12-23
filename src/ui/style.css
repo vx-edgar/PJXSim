@@ -23,7 +23,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .act-group:first-child { border-left: 0; padding-left: 4px; }
 .act-name { font-size: 10.5px; color: var(--muted); padding-left: 4px; }
 .act-row { display: flex; gap: 2px; align-items: center; }
-.act, .act-row .menu > .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border: 1px solid transparent; border-radius: var(--r-s); background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
+.act, .act-row .menu > .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--r-s); background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
 .act svg, .act-row .menu > .btn svg { flex: none; }
 .act:hover, .act-row .menu > .btn:hover { background: var(--hover); }
 .act.on { background: var(--raise); border-color: var(--line); }
@@ -380,8 +380,8 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .cursor-tag.type-box { pointer-events: auto; display: flex; align-items: center; gap: 6px; padding: 4px 6px; }
 .cursor-tag.type-box.tape { pointer-events: none; } /* it follows the cursor: never in the way of a click */
 .cursor-tag.type-box input { width: 84px; }
-/* tool strip, view bar and bottom bar 1.25x (Edgar, round 8) on wide screens (1700 px+, where the labelled tool strip fits); plain size on a laptop so the 3D view keeps its room */
-@media (min-width: 1700px) {
+/* tool strip, view bar and bottom bar 1.25x (Edgar, round 8) on wide screens (1720 px+, where the labelled tool strip fits); plain size on a laptop so the 3D view keeps its room */
+@media (min-width: 1720px) {
   .actionbar, .toolbar { zoom: 1.25; }
   /* the view bar matches the bottom tool bar at 1.25x, sized directly: zoom would shift its fixed-position menus */
   .viewbar { font-size: 15.6px; gap: 10px; padding: 9px 12px; }
@@ -394,7 +394,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .viewbar .seg > button, .viewbar .seg .menu > .btn { white-space: nowrap; }
 /* File tools as icons on every screen: their names are in the tooltips; the strip then fits at 1.25x */
 .act-group[aria-label=File] .act > span, .act-group[aria-label=File] .menu > .btn > span { display: none; }
-@media (max-width: 1699px) {
+@media (max-width: 1719px) {
   .act-name { display: none; }
   .actionbar { padding: 3px 4px; }
   .act-group { padding: 0 6px; }
@@ -408,12 +408,12 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
   .viewbar .long, .viewbar .view-top, .viewbar .view-front, .viewbar .view-side { display: none; } /* Top / Front / Side: the view cube has them */
 }
 /* narrower still: tools as icons (names in the tooltips), and bars wrap rather than hide anything */
-@media (max-width: 1320px) { .act > span { display: none; } }
+@media (max-width: 1350px) { .act > span { display: none; } }
 .centre { container-type: inline-size; }
 @container (max-width: 980px) { .toolbar .tname { display: none; } }
 .toolbar:has([aria-label="Measure snapping"]) { flex-wrap: wrap; } /* measuring: its options take a second row rather than run under the side panel */
 @container (max-width: 780px) { .viewbar, .viewbar .seg, .toolbar { flex-wrap: wrap; } }
-@media (min-width: 1700px) { .viewbar .short { display: none; } }
+@media (min-width: 1720px) { .viewbar .short { display: none; } }
 
 /* action ring: round buttons around the cursor */
 .action-ring { position: fixed; z-index: 46; width: 1px; height: 1px; }
@@ -547,3 +547,4 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .claude-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); vertical-align: middle; }
 .claude-dot.connected { background: #6fcf97; } .claude-dot.bad-key, .claude-dot.no-key { background: var(--warn); }
 .claude-pill { display: inline-flex; align-items: center; gap: 6px; }
+.btn.star { color: var(--muted); font-size: 15px; } .btn.star.on { color: #ffd166; }

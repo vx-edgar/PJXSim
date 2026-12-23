@@ -4,7 +4,6 @@
 // (read on the desktop; pasted in the browser). Off by default.
 import { signal, effect } from '@preact/signals';
 import { isDesktop } from '../actions';
-import { runTool } from './handlers';
 import { overlay } from '../ui/app-parts';
 import { showMainWindow } from '../ui/home-window';
 
@@ -53,6 +52,7 @@ async function loop() {
       connectorLast.value = cmd.tool;
       if (overlay.value === 'start') overlay.value = null; // Claude works in the open project, so show it
       if (isDesktop) await showMainWindow().catch(() => {});
+      const { runTool } = await import('./handlers'); // loaded on first use, not at app start
       const out = await runTool(cmd.tool, cmd.args);
       await fetch(`${base}/reply`, { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cmd.id, ...out }) }).catch(() => {});
     }

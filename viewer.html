@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PJX Sim</title>
+  <!--pjx-icon-->
+  <style>
+    body { margin: 0; background: #161616; color: #e4e4e4; font: 15px/1.5 system-ui, sans-serif; }
+    #poster { position: fixed; inset: 0; z-index: 10; background: #161616; }
+    #poster img { width: 100%; height: 100%; object-fit: cover; }
+    #poster p { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); width: max-content; max-width: 86vw; margin: 0; padding: 12px 18px; background: #161616ee; border-radius: 10px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="poster"><p>Open this file in Chrome, Edge, Firefox or Safari on a computer to look around in 3D.</p>
+<!--pjx-client-data-->
+  </div>
+  <script type="module" src="/src/viewer/main.tsx"></script>
+</body>
+</html>

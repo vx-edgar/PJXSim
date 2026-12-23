@@ -284,3 +284,17 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Tool bar → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
 - With them selected, change Test pattern. Expect the pattern on all of them.
 - Give two projectors different Lumens, select both. Expect "Mixed"; type 20000. Expect 20,000 on both, and one ⌘Z brings both old values back.
+## Client file (23 December)
+
+- [ ] Put an image on one surface and a video on another, press **Client file** and double-click the saved `.pjxV.html`: it opens in your browser, both show, and the video plays in its true colours.
+- [ ] Turn off the internet and open it again: it still works.
+- [ ] Drag, right-drag and scroll: the view moves. Click things and press Delete: nothing changes.
+- [ ] Press **Lux** and point at a surface: the lux shows by the cursor. Press **Pixel density**: the pixel pitch shows.
+- [ ] The **Lux**, **Contrast** and **Pixel density** scales each show a histogram and the share of each step.
+- [ ] Press **Contrast** and point at a surface: the ratio shows (such as 7.8:1, readable). Move the ambient light slider: it changes.
+- [ ] Press **Ambient light** and drag the slider from Blackout to Retail / mall: the picture washes out and the contrast drops; the lux under the pointer stays the same. Click a place name: the slider jumps there.
+- [ ] Press **Edge blending**, **Beams** and **Wireframe**: each goes on and off.
+- [ ] Press **Views**: your saved views are there, and each opens as you saved it.
+- [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
+- [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
+- [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).

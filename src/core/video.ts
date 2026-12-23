@@ -4,7 +4,7 @@
 import { signal } from '@preact/signals';
 import { get, set } from 'idb-keyval';
 import type { VideoRef } from '../model/types';
-import { isDesktop, pickFiles } from '../actions';
+import { isDesktop, pickFiles } from './platform';
 
 export const videoState = signal(0); // bumps when a video loads, plays or pauses, so the panel redraws
 const bump = () => { videoState.value++; };
@@ -48,6 +48,23 @@ export const videoMissing = (v: VideoRef) => { void videoState.value; return !(v
 export function togglePlay(v: VideoRef) { const e = playerFor(v); if (e.paused) void e.play().catch(() => {}); else e.pause(); }
 export const isPlaying = (v: VideoRef) => { void videoState.value; return !playerFor(v).paused; };
 export const anyVideoPlaying = () => [...players.values()].some((e) => !e.paused && e.readyState >= 2);
+
+// A video that came inside a client file, under the name its project uses.
+export const addVideo = (name: string, file: Blob) => { picked.set(name, URL.createObjectURL(file)); };
+// The file itself, to put in a client file. Rejects when this machine doesn't have it.
+export async function videoBlob(v: VideoRef): Promise<Blob> {
+  if (v.path && isDesktop) {
+    const bytes = await import('@tauri-apps/plugin-fs').then((m) => m.readFile(v.path!)).then((b) => new Blob([b])).catch(() => null);
+    if (bytes) return bytes;
+    const r = await fetch((await import('@tauri-apps/api/core')).convertFileSrc(v.path)); // picked in an earlier session: only the asset address may read it
+    if (!r.ok) throw new Error(`${v.name}: ${r.status}`);
+    return r.blob();
+  }
+  if (picked.has(v.name)) return (await fetch(picked.get(v.name)!)).blob();
+  const f = await get(stored(v.name));
+  if (!(f instanceof Blob)) throw new Error(`${v.name} is not on this machine`);
+  return f;
+}
 
 export async function pickVideo(): Promise<VideoRef | null> {
   if (isDesktop) {

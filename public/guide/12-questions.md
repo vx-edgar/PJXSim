@@ -24,6 +24,14 @@ Patterns and surface content show only in **Coverage** mode. Surface content als
 
 Videos are linked, not stored in the project file. Pick the video again with **Replace video…** on the surface (or **Video** on the projector). The same browser or the desktop app reopens it by itself.
 
+## My client sees only a still picture
+
+An iPhone or iPad does not run a file opened from Mail or Files, so the client file shows its picture and a line of help there. The same happens in the preview of a mail program. Save the file on a computer and double-click it.
+
+## A video is black in the client file
+
+The client's browser can't play that kind of video. **H.264 MP4** plays everywhere; ProRes, HAP and some H.265 files don't. Convert the video, pick it again on the surface, and save a new client file.
+
 ## The view is slow
 
 Turn on **Fast view** and **Plain projector bodies while moving** in Settings, or **Proxy** in the view bar, hide what you don't need with layers, and keep imported models light. On a slow computer the picture gets softer while it moves and sharp again when you stop. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. Moving a model redraws the shadows of the projectors that can see it. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.

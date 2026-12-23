@@ -24,7 +24,7 @@ test('Claude can read, change, check, undo and save a project through the connec
   try {
     await freshPreset(page);
     // every tool the server offers has a handler in the app
-    expect((await page.evaluate(() => Object.keys((window as any).__pjx.connector.HANDLERS))).sort()).toEqual(TOOLS.map((t) => t.name).sort());
+    expect((await page.evaluate(async () => Object.keys(await (window as any).__pjx.connector.handlers()))).sort()).toEqual(TOOLS.map((t) => t.name).sort());
     // switched on in Settings, with the key pasted (the browser can't read the key file)
     const key = JSON.parse(fs.readFileSync(path.join(home, 'connector.json'), 'utf8'));
     await page.getByRole('button', { name: 'Settings', exact: true }).click();
