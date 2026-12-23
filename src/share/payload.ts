@@ -1,0 +1,40 @@
+// What travels inside a client file, squeezed into text a page can hold.
+import type { Packed } from '../library/meshes';
+import type { LengthUnit } from '../core/length';
+import type { Project, ViewLook } from '../model/types';
+import type { OpeningView } from './client-project';
+
+export interface ClientData {
+  project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
+  report: string; solo: string | null; units: LengthUnit; measureColor: string; date: string;
+  meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
+}
+
+export function base64(b: Blob): Promise<string> {
+  return new Promise((done, fail) => {
+    const r = new FileReader();
+    r.onload = () => { const s = String(r.result); done(s.slice(s.indexOf(',') + 1)); };
+    r.onerror = () => fail(r.error);
+    r.readAsDataURL(b);
+  });
+}
+export function bytes(b64: string): Uint8Array<ArrayBuffer> {
+  const s = atob(b64.trim()), out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+export const pack = async (d: ClientData) => base64(await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
+export const unpack = async (b64: string): Promise<ClientData> => JSON.parse(await new Response(new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+
+const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJX Sim</title>';
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+export interface ClientVideo { name: string; type: string; b64: string[] } // b64: one text per slice, so a big video never hits the browser's limit on one text
+
+// The client file: the viewer page with the show's data in it. Data stays inert text until the viewer reads it.
+export function clientHtml(page: string, x: { title: string; poster: string; data: string; videos: ClientVideo[] }): Blob {
+  if (page.split(MARK).length !== 2 || !page.includes(TITLE)) throw new Error('The client page is missing from this build');
+  const [head, tail] = page.replace(TITLE, () => `<title>${esc(x.title)}</title>`).split(MARK), end = '</script>\n';
+  return new Blob([head, `<img src="${esc(x.poster)}" alt="${esc(x.title)}">\n`,
+    ...x.videos.flatMap((v) => v.b64.flatMap((b) => [`<script type="application/octet-stream" data-video="${esc(v.name)}" data-type="${esc(v.type)}">`, b, end])),
+    '<script type="application/octet-stream" id="pjx-data">', x.data, end, tail], { type: 'text/html' });
+}
