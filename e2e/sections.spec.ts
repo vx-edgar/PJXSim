@@ -42,6 +42,7 @@ test('inspector sections: drag, keep, fold, set in Settings, reset', async ({ pa
   await select(page, 'projectors');
   await toolBtn(page, 'Settings').click();
   const rows = '.section-list [data-section]';
+  await expect(page.locator(rows).first()).toBeVisible(); // the window loads when first opened
   expect((await titles(page, rows)).slice(0, 3)).toEqual(['Projector', 'Light', 'Lens']);
   expect(await page.evaluate(() => [...document.querySelectorAll('.dialog [data-help], .dialog button, .dialog select, .dialog input')].filter((e) => !(window as any).__pjx.helpFor(e)?.known).length)).toBe(0);
   await drag(page, `.section-list [data-section="Placement"]`, `.section-list [data-section="Projector"]`); await page.mouse.up();
