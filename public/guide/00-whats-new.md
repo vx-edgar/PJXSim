@@ -1,5 +1,9 @@
 # What's new
 
+## 24 December 2026
+
+- **Fixed: jerky animated test patterns:** Scan grid, Diagonal scan and Radar now run smoothly, up to about 60 pictures a second, through a projector and on a surface. They used to show only about 2 a second.
+
 ## 23 December 2026
 
 - **Update button (desktop app):** when a new build is out, **Update to …** appears in the title bar and on Home, and says when it is a **pre-release**. One press downloads it, saves your work, installs it and restarts with your project open where you left it. See Settings and shortcuts › The desktop app.

@@ -108,6 +108,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
 - Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
 - Select a projector → Test pattern. Expect a floating panel with a thumbnail per pattern; pick UV colour grid, then Radar and change its Colour.
+- With Scan grid, Diagonal scan or Radar showing in Coverage, keep the mouse still. Expect the pattern to run smoothly by itself; the same as a surface's own test pattern.
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Press P and drag an arrow. Expect the distance by the cursor, then a number box: type 1.5 and press Enter. The anchor point lands exactly 1.5 m from where it started, the item stays put.

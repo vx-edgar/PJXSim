@@ -133,6 +133,27 @@ test('passing the mouse over the view does not redraw it', async ({ page }) => {
   expect(draws).toBeLessThanOrEqual(Math.ceil((Date.now() - t) / 500) + 2); // the twice-a-second safety redraw only
 });
 
+// They used to step only with the twice-a-second safety redraw.
+test('animated test patterns keep moving by themselves, and the view rests without one', async ({ page }) => {
+  await freshPreset(page);
+  const rate = (projector: string, surface?: string, mode = 'coverage') => page.evaluate(async ([projector, surface, mode]) => {
+    const { app } = (window as any).__pjx;
+    app.store.commit('Pattern', (d: any) => { d.settings.mode = mode; d.projectors.forEach((p: any) => { p.pattern = projector; }); d.surfaces.forEach((s: any) => { s.pattern = surface; }); });
+    await new Promise((res) => setTimeout(res, 1000));
+    const R = app.vp.renderer, orig = R.render.bind(R); let n = 0;
+    R.render = (s: any, c: any) => { if (!R.getRenderTarget()) n++; orig(s, c); };
+    await new Promise((res) => setTimeout(res, 2000));
+    R.render = orig;
+    return n / 2;
+  }, [projector, surface, mode] as const);
+  // SwiftShader draws slowly: well above the resting 2 a second is what counts here
+  expect(await rate('scan')).toBeGreaterThan(8);
+  expect(await rate('radar')).toBeGreaterThan(8);
+  expect(await rate('surface', 'diagonal')).toBeGreaterThan(8);
+  expect(await rate('surface', 'grid')).toBeLessThanOrEqual(3);
+  expect(await rate('scan', undefined, 'brightness')).toBeLessThanOrEqual(3);
+});
+
 test('a new edit ends the running surface stats, and the newest edit gets its figures', async ({ page }) => {
   await freshPreset(page);
   const r = await page.evaluate(async () => {

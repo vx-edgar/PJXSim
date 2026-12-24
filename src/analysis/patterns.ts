@@ -71,8 +71,8 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.restore();
 }
 
-// Animated patterns (and video) are redrawn every frame.
-export const ANIMATED = new Set(['video', 'scan', 'diagonal', 'radar']);
+export const MOVING = new Set(['scan', 'diagonal', 'radar']); // drawn from the clock: nothing else tells the view to redraw (sync.ts animating)
+export const ANIMATED = new Set([...MOVING, 'video']);
 export const COLOURED = new Set(['scan', 'diagonal', 'radar']); // drawn in one colour: the projector's, or one picked for the pattern
 const rgba = (hex: string, a: number) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0'); // hex is always #rrggbb
 const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };
@@ -131,30 +131,51 @@ function diagonal(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projec
   tag(ctx, timecode(t), w - 24 * k, h - 28 * k, 15 * k, 'right');
 }
 
+// The parts of an animated pattern that never move, drawn once per size and colour, then copied: a third of Radar's drawing time.
+const backdrops = new Map<string, HTMLCanvasElement>();
+function backdrop(ctx: CanvasRenderingContext2D, key: string, draw: (ctx: CanvasRenderingContext2D) => void) {
+  const { width, height } = ctx.canvas, m = ctx.getTransform(), id = [key, width, height, m.a, m.d, m.f].join();
+  let c = backdrops.get(id);
+  if (!c) {
+    c = Object.assign(document.createElement('canvas'), { width, height });
+    const own = c.getContext('2d', { willReadFrequently: true })!;
+    own.setTransform(m); draw(own);
+    if (backdrops.size >= 32) backdrops.delete(backdrops.keys().next().value!); // the oldest: a colour or size no longer used
+    backdrops.set(id, c);
+  }
+  ctx.save(); ctx.resetTransform(); ctx.drawImage(c, 0, 0); ctx.restore();
+}
+
 // Radar: a scope with rulers, range rings, a turning sweep (4 s) and small moving gauges, all in shades of one colour.
 const mix = (hex: string, to: string, a: number) => { const c = (v: string) => new THREE.Color().setStyle(v, THREE.LinearSRGBColorSpace); return `#${c(hex).lerp(c(to), a).getHexString(THREE.LinearSRGBColorSpace)}`; }; // as seen, not in linear light
 const BLIPS = [[0.62, 20], [0.78, 335], [0.45, 300], [0.55, 205], [0.7, 120], [0.33, 75]]; // [distance from the centre, bearing in degrees]
 function radar(ctx: CanvasRenderingContext2D, w: number, h: number, p: Projector, t: number) {
   const s = Math.min(w, h), k = s / 800, cx = w / 2, cy = h / 2, R = s * 0.385, TAU = Math.PI * 2, sweep = (t / 4) * TAU % TAU;
   const c = p.color, hi = mix(c, '#ffffff', 0.25), glow = mix(c, '#ffffff', 0.7);
-  const line = (width: number, style: string, path: () => void) => { ctx.lineWidth = Math.max(1, width * k); ctx.strokeStyle = style; ctx.beginPath(); path(); ctx.stroke(); };
-  const circle = (r: number, x = cx, y = cy) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); };
-  const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) / 2);
-  bg.addColorStop(0, mix(c, '#000000', 0.35)); bg.addColorStop(0.5, mix(c, '#000000', 0.62)); bg.addColorStop(1, mix(c, '#000000', 0.82));
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-  line(1, rgba(c, 0.18), () => { for (let r = R * 1.12; r < Math.hypot(w, h) / 2; r += R * 0.12) circle(r); });
-  // rulers along the four edges, every fifth and tenth tick longer
-  const m = 14 * k, in0 = 76 * k;
-  line(1.6, rgba(hi, 0.75), () => {
-    for (const [len, across] of [[w, h], [h, w]]) {
-      const n = Math.round((len - 2 * in0) / (9 * k)), put = (a: number, b0: number, b1: number) => { if (len === w && across === h) { ctx.moveTo(a, b0); ctx.lineTo(a, b1); } else { ctx.moveTo(b0, a); ctx.lineTo(b1, a); } };
-      for (let i = 0; i <= n; i++) { const a = in0 + (i / n) * (len - 2 * in0), l = (i % 10 === 0 ? 40 : i % 5 === 0 ? 30 : 20) * k; put(a, m + 6 * k, m + 6 * k + l); put(a, across - m - 6 * k, across - m - 6 * k - l); }
-    }
+  const pen = (ctx: CanvasRenderingContext2D) => ({
+    line: (width: number, style: string, path: () => void) => { ctx.lineWidth = Math.max(1, width * k); ctx.strokeStyle = style; ctx.beginPath(); path(); ctx.stroke(); },
+    circle: (r: number, x = cx, y = cy) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, TAU); },
   });
-  line(2, rgba(hi, 0.8), () => { ctx.rect(m, m, w - 2 * m, h - 2 * m); });
+  const { line, circle } = pen(ctx);
+  backdrop(ctx, `${w} ${h} ${c}`, (ctx) => {
+    const { line, circle } = pen(ctx);
+    const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) / 2);
+    bg.addColorStop(0, mix(c, '#000000', 0.35)); bg.addColorStop(0.5, mix(c, '#000000', 0.62)); bg.addColorStop(1, mix(c, '#000000', 0.82));
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    line(1, rgba(c, 0.18), () => { for (let r = R * 1.12; r < Math.hypot(w, h) / 2; r += R * 0.12) circle(r); });
+    // rulers along the four edges, every fifth and tenth tick longer
+    const m = 14 * k, in0 = 76 * k;
+    line(1.6, rgba(hi, 0.75), () => {
+      for (const [len, across] of [[w, h], [h, w]]) {
+        const n = Math.round((len - 2 * in0) / (9 * k)), put = (a: number, b0: number, b1: number) => { if (len === w && across === h) { ctx.moveTo(a, b0); ctx.lineTo(a, b1); } else { ctx.moveTo(b0, a); ctx.lineTo(b1, a); } };
+        for (let i = 0; i <= n; i++) { const a = in0 + (i / n) * (len - 2 * in0), l = (i % 10 === 0 ? 40 : i % 5 === 0 ? 30 : 20) * k; put(a, m + 6 * k, m + 6 * k + l); put(a, across - m - 6 * k, across - m - 6 * k - l); }
+      }
+    });
+    line(2, rgba(hi, 0.8), () => { ctx.rect(m, m, w - 2 * m, h - 2 * m); });
+    ctx.fillStyle = rgba(c, 0.3); ctx.beginPath(); circle(R); ctx.fill();
+  });
   // the scope: sweep tail first, the lines over it
   const trail = TAU / 3.2, g = ctx.createConicGradient(sweep - trail, cx, cy), e = trail / TAU;
-  ctx.fillStyle = rgba(c, 0.3); ctx.beginPath(); circle(R); ctx.fill();
   for (let i = 0; i <= 8; i++) g.addColorStop(e * i / 8, i < 8 ? rgba(mix(c, glow, (i / 8) ** 3), 0.95 * (i / 8) ** 1.2) : glow);
   g.addColorStop(Math.min(1, e + 0.001), rgba(c, 0));
   ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, sweep - trail, sweep); ctx.closePath(); ctx.fill();
@@ -266,12 +287,12 @@ export function createPatternTextures(onChange: () => void) {
   return {
     get texture() { return texture; },
     // Layer index for each projector id that shows a pattern.
-    // still: animated patterns hold their frame (they only show in Coverage, so nothing moves elsewhere)
-    update(project: Project, projectors: Projector[], still = false): Map<string, number> {
+    // frame: animated patterns are drawn again when it changes; null holds them still (they only show in Coverage, so nothing moves elsewhere)
+    update(project: Project, projectors: Projector[], frame: number | null = null): Map<string, number> {
       const showing = projectors.filter((p) => p.pattern); // for Surface content the layer holds only the overlays (transparent elsewhere)
       const layers = new Map(showing.map((p, i) => [p.id, i]));
       // keep memory sane with many patterned projectors; an animated one is read back every frame, which is 4× quicker at 512
-      const want = showing.length > 12 || (!still && showing.some((p) => ANIMATED.has(p.pattern!))) ? 512 : 1024;
+      const want = showing.length > 12 || (frame !== null && showing.some((p) => ANIMATED.has(p.pattern!))) ? 512 : 1024;
       if (want !== size || texture.image.depth < Math.max(1, showing.length) || texture.image.width === 1) {
         size = want;
         texture.dispose();
@@ -284,7 +305,7 @@ export function createPatternTextures(onChange: () => void) {
       const force = redraw; redraw = false;
       showing.forEach((p, i) => {
         const key = JSON.stringify([p.pattern, p.patternOptions, p.name, p.color, p.resX, p.resY, p.pattern === 'image' ? p.patternOptions?.imageAssetId : 0, project.logoAssetId,
-          ANIMATED.has(p.pattern!) && !still ? Math.floor(performance.now() / (1000 / 30)) : 0]); // animated: 30 frames a second, evenly // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
+          ANIMATED.has(p.pattern!) ? frame : 0]); // shortcut: a video layer is redrawn on every frame through Canvas 2D; a VideoTexture in the shader if this gets slow with many video projectors
         if (!force && keys[i] === key) return;
         keys[i] = key;
         // drawn at the projector's aspect, stretched straight into the square layer (the shader samples it by image uv);
