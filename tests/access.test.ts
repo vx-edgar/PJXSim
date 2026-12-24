@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { accessLine, newCode, readAccessLine, tidyCode } from '../src/access/line';
+import { accessLine, lineTrouble, newCode, readAccessLine, tidyCode } from '../src/access/line';
 
 describe('access codes', () => {
   it('codes are all different, and read back however someone types them', () => {
@@ -11,6 +11,8 @@ describe('access codes', () => {
   it('the access line comes back whole, and a broken one is refused', () => {
     const ids = { webId: 'w', liveUrl: 'https://x.firebasedatabase.app', liveKey: 'k', desktopId: 'd', desktopSecret: 's' };
     expect(readAccessLine(`${accessLine(ids)}\n`)).toEqual(ids);
+    expect(readAccessLine(`PJX_ACCESS = ${accessLine(ids)}`)).toEqual(ids);
+    for (const [x, why] of [[`${newCode()}\n${newCode()}`, 'access codes'], ['PJXDRIVE-abc', 'setup code'], ['hello', 'no PJXACCESS-'], [accessLine(ids).slice(0, -9), 'cut short'], [accessLine({ ...ids, liveKey: '' }), 'empty: live web key']]) expect(lineTrouble(x)).toContain(why);
     for (const x of ['', 'PJXACCESS-', accessLine(ids).slice(0, -9), accessLine({ ...ids, liveKey: '' })]) expect(readAccessLine(x)).toBeNull();
   });
 });
