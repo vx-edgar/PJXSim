@@ -24,7 +24,9 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- tool strip
   'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Opens the Home page with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
-  'File › Save': { tip: 'Save the project as a file', key: 'Ctrl/⌘ S', desc: 'Downloads a .pjx file with everything in it, models included. Work is also kept in this browser automatically.' },
+  'File › Save': { tip: 'Save the project file', key: 'Ctrl/⌘ S', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download.' },
+  'File › Save as': { tip: 'Save to a new file', key: 'Ctrl/⌘ ⇧ S', desc: 'Asks for a name and place. From then on Save writes to that file.' },
+  'project.unsaved': { name: 'Unsaved changes', tip: 'Changes not in the project file yet', desc: 'The amber light is on while the project has changes that are not in its .pjx file. Save turns it off. The app keeps your work by itself either way.' },
   'File › Versions': { tip: 'Go back to an earlier version', desc: 'Lists automatic snapshots of this project. Restoring one keeps the current state as a version too.' },
   'File › Report': { tip: 'Report (PDF) and CSV', desc: 'Builds the printable report: views, photometric pages, surface table and projector schedule, plus a CSV with every parameter.' },
   'File › Share preview': { tip: 'Save a file your client can open in a browser', desc: 'Saves the stage, with its videos, images, saved views and the technical report, as one .pjxV.html file. Your client opens it in a computer browser, without PJX Sim, and can look around, read lux and pixel size, and open the equipment list and the report, but not change anything. Star a saved view to choose where it opens.' },

@@ -199,7 +199,8 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   },
   rename_project(a) { commit('Rename project', (d) => { d.name = String(a.name); }); return { name: project().name }; },
   async open_project(a) {
-    app.store.load(parseProject(a.text));
+    const p = parseProject(a.text);
+    app.store.load(p); app.actions.file.wrote(p); // its path is the connector's, so the app's Save asks where
     await app.vp.sync.whenLoaded(); app.vp.frame();
     toast(`Claude: Opened ${a.name}`, 3000);
     return { opened: a.name, name: project().name, projectors: project().projectors.length, surfaces: project().surfaces.length };

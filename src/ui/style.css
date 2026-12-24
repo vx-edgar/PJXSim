@@ -63,6 +63,8 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 
 .brand { display: flex; align-items: center; gap: 7px; font-weight: 650; letter-spacing: -0.01em; margin-right: 6px; white-space: nowrap; }
 .project-name { background: transparent; border: 1px solid transparent; border-radius: var(--r-s); padding: 4px 6px; width: 200px; font-weight: 500; }
+.unsaved-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; visibility: hidden; }
+.unsaved-dot.on { visibility: visible; background: var(--warn); box-shadow: 0 0 6px var(--warn); }
 .project-name:hover { border-color: var(--line); } .project-name:focus { background: var(--ground); border-color: var(--line); }
 
 /* ---------- controls ---------- */

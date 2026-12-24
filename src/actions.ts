@@ -17,7 +17,8 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
-import { toast, pickFiles, download } from './core/platform';
+import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
+import { createProjectFile } from './store/project-file';
 export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
@@ -53,6 +54,8 @@ export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx
 
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<unknown> = async () => {}) {
   const commit = store.commit;
+  const file = createProjectFile(store);
+  let saving: Promise<unknown> = Promise.resolve();
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
 
@@ -485,16 +488,30 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         finally { busy(); }
       }
     },
-    async openProjectFile(file: File) {
+    async openProjectFile(f: File) {
       try {
-        store.load(parseProject(await file.text()));
+        const p = parseProject(await f.text()), path = filePaths.get(f);
+        store.load(p);
+        file.wrote(p, path, path ? await fileTime(path) : undefined);
         vp.sync.whenLoaded().then(() => vp.frameAll());
-        toast(`Opened ${file.name}`);
-      } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
+        toast(`Opened ${f.name}`);
+      } catch (err) { toast(`Could not open ${f.name}: ${(err as Error).message}`, 8000); }
     },
-    saveProjectFile() {
+    file,
+    // Writes to the project's own file; asks where only the first time, with `as` (Save as), or when that file can't be used.
+    saveProjectFile(as = false) {
       const p = store.project.value;
-      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, serializeProject(p), 'application/octet-stream'); // not JSON's type: some browsers would add .json to the name
+      const save = async () => {
+        const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
+        if (path && !as) {
+          const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
+          if (time && now && now > time + 2000) toast(`${name} was changed outside PJX Sim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
+          else if (await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); toast(`Saved ${name}`, 2000); return; }
+        }
+        const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
+        if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
+      };
+      return (saving = saving.then(save).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000))); // one at a time
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {

@@ -17,12 +17,13 @@ export function toast(text: string, ms = 4000) {
 export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
 
 const beforeExt = (file: string) => file.search(/(\.pjxV)?\.[^.]*$/); // a share preview keeps both endings together
-export async function download(name: string, text: string | Uint8Array, type = 'application/json') {
+// Gives the path of the saved file where we can write to it again (writeAt), else true; nothing when it was not saved.
+export async function download(name: string, text: string | Uint8Array, type = 'application/json', at?: string): Promise<string | true | undefined> {
   if (isDesktop) {
     const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
     const ext = name.slice(name.lastIndexOf('.') + 1);
-    const path = await save({ defaultPath: name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) try { await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)); return true; } catch (e) { toast(`Could not save: ${e}`); }
+    const path = await save({ defaultPath: at ?? name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
+    if (path) try { await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)); return path; } catch (e) { toast(`Could not save: ${e}`); }
     return;
   }
   const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
@@ -35,7 +36,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
       for (let n = 2; await desktop.fs.exists(`~/Downloads/${free}`); n++) free = `${file.slice(0, dot)} (${n})${file.slice(dot)}`;
       await desktop.fs.writeFile(`~/Downloads/${free}`, text);
       toast(`Saved ${free} in your Downloads folder`);
-      return true;
+      return `~/Downloads/${free}`;
     } catch { /* not allowed, or no such folder: the page's own save prompt below */ }
     // That prompt takes no .pjx, so there projects go out as .pjx.json, which every version of the app opens.
     const saver = await claude.use('downloads'), asJson = name.endsWith('.pjx'), file = asJson ? `${name}.json` : name;
@@ -55,6 +56,18 @@ export async function download(name: string, text: string | Uint8Array, type = '
   return true;
 }
 
+// Write a file saved or opened before, without asking. False: not possible (moved drive, no permission), so ask where.
+export async function writeAt(path: string, text: string): Promise<boolean> {
+  try {
+    if (isDesktop) await (await import('@tauri-apps/plugin-fs')).writeTextFile(path, text);
+    else await (await (globalThis as any).claude.use('desktop')).fs.writeFile(path, text);
+    return true;
+  } catch { return false; }
+}
+// When the file was last changed, on the desktop.
+export const fileTime = async (path: string) => (isDesktop ? import('@tauri-apps/plugin-fs').then((m) => m.stat(path)).then((s) => s.mtime?.getTime(), () => undefined) : undefined);
+
+export const filePaths = new WeakMap<File, string>(); // where a picked file is, known on the desktop only
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
 export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
   // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
@@ -66,7 +79,9 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
     return Promise.all(paths.map(async (path) => {
       const name = path.split(/[\\/]/).pop()!, ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
       const type = IMAGE_EXTS.includes(ext) ? `image/${ext === 'jpg' ? 'jpeg' : ext === 'svg' ? 'svg+xml' : ext}` : '';
-      return new File([await readFile(path)], name, { type });
+      const file = new File([await readFile(path)], name, { type });
+      filePaths.set(file, path);
+      return file;
     }));
   }
   return new Promise((resolve) => {
