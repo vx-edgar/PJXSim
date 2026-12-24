@@ -68,7 +68,7 @@ The browser version needs no install and is always the newest build after a relo
 
 **How to use it**
 
-1. The app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and on the **Update** tab of Settings. A test build says **(pre-release)**.
+1. The app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and at the top of the **General** tab of Settings. A test build says **(pre-release)**.
 2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
 
 **Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.
