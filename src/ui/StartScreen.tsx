@@ -8,6 +8,7 @@ import { listRecent, openRecent, forgetRecent, duplicateRecent, loadHistory, typ
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
+import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
 import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark } from './icons';
@@ -48,23 +49,25 @@ export async function runPick(pick: HomePick) {
   else if (pick.kind === 'open') { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }
 }
 
+export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void }
 // standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
 export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
-  const [q, setQ] = useState('');
-  const [shared, setShared] = useState(!!driveConfig.value), [DriveList, setDriveList] = useState<null | ((p: { q: string; go: (p: HomePick) => void }) => ComponentChildren)>(null);
+  const [q, setQ] = useState(''), [f, setF] = useState<HomeFilter>(NO_FILTER);
+  const [shared, setShared] = useState(!!driveConfig.value), [DriveList, setDriveList] = useState<null | ((p: DriveListProps) => ComponentChildren)>(null);
   useEffect(() => { if (driveConfig.value) void import('./DriveParts').then((m) => setDriveList(() => m.DriveList)); }, []);
   useEffect(() => { listRecent().then(setRecent); }, []);
   const close = () => { overlay.value = null; };
   const go = (p: HomePick) => (send ? send(p) : void runPick(p));
-  const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const here = { ...f, author: '' }; // the author of a project on this device isn't known
+  const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()) && passes(here, r.at));
   const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
   const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
   const duplicate = async (r: RecentEntry) => {
     try { await duplicateRecent(r.id); setRecent(await listRecent()); } catch (e) { toast((e as Error).message); }
   };
-  const last = q ? undefined : shown?.[0];
-  const rest = last && !asList.value ? shown!.slice(1) : shown; // the list is complete
+  const last = q ? undefined : recent?.[0];
+  const rest = last && !asList.value && !filtering(here) ? shown!.slice(1) : shown; // the list is complete
   const starts: [string, ComponentChildren, string, string, () => void][] = [
     ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
     ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
@@ -107,9 +110,9 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         </div>
         <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
       </div>
-      {shared ? DriveList && <DriveList q={q} go={go} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p>
-        : !shown.length ? <p class="muted home-empty">No project matches “{q}”.</p> : (
-        <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
+      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
+        <HomeFilters f={here} set={setF} times={recent!.map((r) => r.at)} />
+        {!shown.length ? <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No project matches these filters.'}</p> : <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
           {rest!.map((r) => (
             <li key={r.id}>
               <button class="recent-open" data-help="start.recent" onClick={() => open(r)}>
@@ -122,8 +125,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
               <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
             </li>
           ))}
-        </ul></>
-      )}
+        </ul></>}</>}
     </div>
   );
   return send ? page : <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>{page}</div>;

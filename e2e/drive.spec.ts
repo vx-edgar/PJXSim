@@ -101,6 +101,24 @@ test('Home as thumbnails or a list, with author, date and hour; the choice is re
   await ana.context.close();
 });
 
+test('Home filters by date, year and author', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, now = Date.now(), old = new Date(new Date().getFullYear() - 1, 5, 3, 12);
+  const put = (name: string, at: number, who: string) => drive.put(undefined, { name: `${name}.pjx`, parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: who } }, Buffer.from('{}'), who);
+  put('Opera', now, 'Ana Cruz'); put('Museum', now, 'Ben Lee'); put('Dome', old.getTime(), 'Ben Lee');
+  await signIn(page);
+  const names = page.locator('.drive-list .recent-name'), pick = (n: string) => page.getByLabel(n, { exact: true });
+  await expect(names).toHaveCount(3);
+  expect(await pick('Author').locator('option').allTextContents()).toEqual(['All authors', 'Ana Cruz', 'Ben Lee']);
+  expect(await pick('Year').locator('option').allTextContents()).toEqual(['All years', String(old.getFullYear() + 1), String(old.getFullYear())]);
+  await pick('Author').selectOption('Ben Lee'); await expect(names).toHaveCount(2);
+  await pick('Date').selectOption('today'); await expect(names).toHaveText(['Museum']);
+  await pick('Author').selectOption('Ana Cruz'); await pick('Date').selectOption('Pick a day…'); await pick('Day').fill(`${old.getFullYear()}-06-03`);
+  await expect(page.locator('.home-empty')).toHaveText('No project matches these filters.');
+  await page.getByRole('button', { name: 'Clear', exact: true }).click(); await expect(names).toHaveCount(3);
+  await pick('Year').selectOption(String(old.getFullYear())); await expect(names).toHaveText(['Dome']);
+  await ana.context.close();
+});
+
 test('a page left open during an update says to reload', async ({ page }) => {
   await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
   await toolBtn(page, 'Share preview').click();
