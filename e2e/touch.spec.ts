@@ -63,3 +63,30 @@ for (const [width, height] of [[1194, 790], [1024, 690], [1376, 960], [820, 1106
     expect(v.height).toBeGreaterThan(300); expect(v.width).toBeGreaterThan(450);
   });
 });
+
+for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () => {
+  test.use({ isMobile: touch, hasTouch: touch, viewport: { width: 1194, height: 790 } });
+  test(touch ? 'dragging a handle opens no text field, so no keyboard' : 'with a mouse the box to type a value still opens', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'real touches need Chromium');
+    await freshPreset(page);
+    const p = await page.evaluate(() => { const { app } = (window as any).__pjx, A = app.actions; const x = app.store.project.value.projectors[0]; A.select([x.id]); A.frameSelection(); return x; });
+    await page.waitForTimeout(800);
+    // the X arrow's tip side, found by asking the handles themselves
+    const c = await at(page, p.name);
+    const grab = await page.evaluate(({ x, y }) => { const { app, handles } = (window as any).__pjx, r = app.vp.pad.getBoundingClientRect();
+      for (let d = 20; d < 160; d += 4) for (let a = 0; a < 360; a += 5) { const px = x + d * Math.cos(a * Math.PI / 180), py = y + d * Math.sin(a * Math.PI / 180);
+        handles.pointerHover({ x: (px - r.left) / r.width * 2 - 1, y: -(py - r.top) / r.height * 2 + 1, button: 0 }); if (handles.axis === 'X') { handles.axis = null; return { x: px, y: py }; } }
+      return null; }, c);
+    expect(grab).not.toBeNull();
+    const g = grab!, x = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position[0]), was = await x();
+    if (touch) {
+      const cdp = await page.context().newCDPSession(page), send = (type: string, ...pts: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: pts.map(([px, py]) => ({ x: px, y: py, id: 0 })) });
+      await send('touchStart', [g.x, g.y]); for (let i = 1; i < 9; i++) await send('touchMove', [g.x + i * 6, g.y]); await send('touchEnd');
+    } else { await page.mouse.move(g.x, g.y); await page.mouse.down(); await page.mouse.move(g.x + 48, g.y, { steps: 8 }); await page.mouse.up(); }
+    await page.waitForTimeout(300);
+    expect(Math.abs(await x() - was)).toBeGreaterThan(0.01);
+    await expect(page.locator('.type-box')).toHaveCount(touch ? 0 : 1);
+    expect(await page.evaluate(() => document.activeElement?.tagName)).toBe(touch ? 'BODY' : 'INPUT');
+    if (touch && process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  });
+});

@@ -353,5 +353,6 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Open report on the iPad, from Safari and from the Home Screen icon.
 - [ ] On the iPad, press and hold a projector in the 3D view: the round action buttons open, and stay when you lift the finger. Sliding or pinching still moves the view.
 - [ ] On the iPad, tool bars show icons only, and every button, menu line and field is easy to hit with a finger and with the Pencil.
+- [ ] On the iPad, move, turn and scale something with its handles: no text box, no keyboard.
 - [ ] Turn the iPad upright: the 3D view is on top, the Scene list and the inspector side by side under it.
 - [ ] Scroll the inspector with a finger that starts on a field's label: the value doesn't change.

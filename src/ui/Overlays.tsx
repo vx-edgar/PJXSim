@@ -187,7 +187,7 @@ export function TransformTag() {
 // Type an exact distance / angle / scale: after a drag (opens on the first digit) or a click on a handle.
 export function TypeBox() {
   const b = typeBox.value;
-  if (!b?.open) return null;
+  if (!b?.open || document.documentElement.classList.contains('touch')) return null; // on a tablet it would open the keyboard after every drag (Edgar): exact values go in the inspector
   const tape = b.kind === 'tape';
   const [name, unit] = tape ? [`Tape length (${lenLabel()})`, lenLabel()] : b.kind === 'move' ? [`Move by (${lenLabel()})`, lenLabel()] : b.kind === 'rotate' ? ['Rotate by (degrees)', '°'] : ['Scale to (%)', '%'];
   const go = (el: HTMLInputElement) => {
