@@ -59,6 +59,24 @@ test('an account the folder is not shared with is told so, and keeps its work', 
   await ana.context.close();
 });
 
+test('the sign-in ran out: the save waits, and signing in on Home uploads it', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Museum');
+  await page.route('https://www.googleapis.com/**', (r) => r.fulfill({ status: 401, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+  await rename(page, 'Late wall'); await save(page);
+  await expect(note(page)).toContainText('Waiting: sign in to upload');
+  await page.unroute('https://www.googleapis.com/**');
+  await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.named('Museum.pjx')!.data.toString()).toContain('Late wall');
+  await ana.context.close();
+});
+
+test('a page left open during an update says to reload', async ({ page }) => {
+  await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
+  await toolBtn(page, 'Share preview').click();
+  await expect(page.locator('.toast')).toHaveText('Could not open Share preview: PJX Sim was updated. Reload this page to go on; your project is kept on this device');
+});
+
 test('offline: saved here, uploaded later; changed in two places: both are kept', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   await signIn(page); await saveShared(page, 'Museum');
