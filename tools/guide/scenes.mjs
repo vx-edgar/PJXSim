@@ -3,7 +3,7 @@ import { launch, Shots, here } from './lib.mjs';
 
 const TOWN = here('town-hall.pjx');
 export const VIEW = '.viewport-wrap', DIALOG = '.dialog';
-export const wide = { width: 1700, height: 860 }, bars = { width: 1720, height: 760, panes: { left: 380, right: 520 } }, tall = { width: 1600, height: 1000 };
+export const wide = { width: 1700, height: 860 }, bars = { width: 1780, height: 760, panes: { left: 380, right: 520 } }, tall = { width: 1600, height: 1000 };
 let browser;
 export const start = async () => { browser = await launch(); return browser; };
 export const blank = (size) => Shots.open(browser, size);

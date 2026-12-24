@@ -118,7 +118,7 @@ export default {
     await s.page.locator('.legend').getByRole('button', { name: 'contrast', exact: true }).or(s.page.locator('.legend').getByRole('radio', { name: 'contrast', exact: true })).first().click(); await s.run(({ commit }) => commit((d) => { d.settings.ambient = 15; })); await s.pan(5); await s.wait(1500); await s.shot('19-contrast', { clip: VIEW });
     await goView(s, 'From the square');
     await s.mode('Coverage'); for (const [lux, f] of [[1, 'dark'], [150, 'theatre'], [750, 'mall']]) { await s.run(({ commit }, l) => commit((d) => { d.settings.ambient = l; }), lux); await s.wait(1200); await s.shot(`19-wash-${f}`, { clip: VIEW }); }
-    s = await flat({ width: 1720, height: 860, panes: bars.panes }); await s.mode('Brightness'); await s.cam([4, -19, 3], [3.2, 0, 1.2]); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = false; d.settings.ranges.brightness = [2500, 6500]; })); await s.wait(1200); await s.shot('19-blend-off', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
+    s = await flat({ width: 1780, height: 860, panes: bars.panes }); await s.mode('Brightness'); await s.cam([4, -19, 3], [3.2, 0, 1.2]); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = false; d.settings.ranges.brightness = [2500, 6500]; })); await s.wait(1200); await s.shot('19-blend-off', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
     await s.page.getByRole('button', { name: 'Simulate blend' }).dispatchEvent('click'); await s.wait(1500); await s.shot('19-blend-on', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
   },
   '20': async () => {

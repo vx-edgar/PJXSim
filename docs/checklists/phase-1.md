@@ -339,3 +339,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Library tabs (24 December)
 
 - [ ] Open Library: Projectors, My projectors, Cameras, Surfaces, People and Components sit in two neat rows of three, and the chosen one is filled in. Drag the panel wider: one row of six.
+
+## Tool bars on smaller windows (24 December)
+
+- [ ] Make the window narrower step by step, down to a small laptop size: Coverage to Cameras, Symmetry, Blend and Clearance stay on screen the whole time.

@@ -10,6 +10,7 @@
 - **Save no longer asks every time:** the desktop app asks where the first time, then **Save** (Ctrl/⌘ S) writes to that same file in the background, also after a restart. A project you opened from a file saves back to that file. **Save as** (Ctrl/⌘ ⇧ S) picks a new one. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Amber light for unsaved changes:** it glows beside the project name while the project has changes that are not in its file, and goes off when you save.
 - **Fixed: jerky animated test patterns:** Scan grid, Diagonal scan and Radar now run smoothly, up to about 60 pictures a second, through a projector and on a surface. They used to show only about 2 a second.
+- **Fixed: buttons cut off on smaller windows:** the tool bars show every button at any window size. When there is no room, the analysis modes move to a second row and the tools below the view show icons only.
 - **Tidier Library tabs:** Projectors, My projectors, Cameras, Surfaces, People and Components sit in even rows, and in one row when the left panel is wide.
 
 ## 23 December 2026

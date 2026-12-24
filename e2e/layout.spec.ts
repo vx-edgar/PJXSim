@@ -29,13 +29,13 @@ test.describe('laptop layout (1366 × 700)', () => {
     expect(v.width * v.height).toBeGreaterThanOrEqual(0.4 * 1366 * 700);
   });
 
-  test('view controls and analysis modes share one row', async ({ page }) => {
+  test('view controls and analysis modes: one row when they fit, else one row each', async ({ page }) => {
     await freshPreset(page);
     const bar = page.locator('.viewbar');
     await expect(bar.getByRole('radiogroup', { name: 'Analysis' })).toBeVisible();
-    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(44);
-    const kids = await bar.locator('> *').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
-    expect(new Set(kids.map(Math.round)).size).toBe(1);
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(80);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await expect.poll(async () => (await bar.boundingBox())!.height).toBeLessThanOrEqual(44);
   });
 
   test('wide screen (1920): bigger bars, tool strip still fits', async ({ page }) => {
@@ -83,13 +83,20 @@ test.describe('laptop layout (1366 × 700)', () => {
     expect(await bar.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   });
 
-  for (const width of [1280, 1100]) {
-    test(`smaller window (${width}): no bar hides a control`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 700 });
-      await freshPreset(page);
-      for (const sel of ['.actionbar', '.viewbar', '.toolbar']) {
-        expect(await page.locator(sel).evaluate((el) => el.scrollWidth <= el.clientWidth), sel).toBe(true);
+  test('no bar cuts off a control at any window width', async ({ page }) => {
+    await freshPreset(page);
+    await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+    for (const tool of ['m', 't']) { // Measure adds its own options to the bar
+      await page.keyboard.press(tool);
+      for (const width of [1024, 1100, 1280, 1366, 1440, 1536, 1600, 1680, 1728, 1779, 1780, 1920]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const sel of ['.actionbar', '.viewbar', '.toolbar']) {
+          await expect.poll(() => page.locator(sel).evaluate((el) => {
+            const edge = Math.min(innerWidth, el.getBoundingClientRect().right) + 1;
+            return [...el.querySelectorAll('button, select, input')].filter((c) => c.getBoundingClientRect().right > edge).map((c) => c.getAttribute('aria-label') || c.textContent);
+          }), `${sel} at ${width}, tool ${tool}`).toEqual([]);
+        }
       }
-    });
-  }
+    }
+  });
 });
