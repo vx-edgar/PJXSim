@@ -403,6 +403,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
   .act-name { display: none; }
   .actionbar { padding: 3px 4px; }
   .act-group { padding: 0 6px; }
+  .act-group[aria-label=File] .act { padding: 0 6px; }
   .viewbar, .toolbar { flex-wrap: nowrap; padding: 5px 8px; gap: 6px; }
   .viewbar .seg { flex-wrap: nowrap; }
   .seg.pick .field { max-width: 112px; }

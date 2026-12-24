@@ -25,9 +25,9 @@ export function TopBar() {
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
+      <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
-      <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <div class="spacer" />
       <UpdateButton auto class="small" />

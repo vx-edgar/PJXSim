@@ -1,5 +1,10 @@
 # What's new
 
+## 24 December 2026
+
+- **Save no longer asks every time:** the desktop app asks where the first time, then **Save** (Ctrl/⌘ S) writes to that same file in the background, also after a restart. A project you opened from a file saves back to that file. **Save as** (Ctrl/⌘ ⇧ S) picks a new one. See [Save and open](03-home-and-projects.md#save-and-open).
+- **Amber light for unsaved changes:** it glows beside the project name while the project has changes that are not in its file, and goes off when you save.
+
 ## 23 December 2026
 
 - **New user guide:** every feature has its own short part now, with what it is for, how to use it and a picture. The chapters are grouped, and [All features](02-all-features.md) lists everything on one page.

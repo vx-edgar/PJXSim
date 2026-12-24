@@ -8,6 +8,8 @@ import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
+import { toast } from '../core/platform';
+import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
 import { CameraFrame, Panes } from './Panes';
@@ -26,7 +28,13 @@ import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
 import { DefaultsPage } from './Defaults';
-import { ReportDialog } from './ReportDialog';
+
+// A window loaded the first time it opens (it keeps the app's first download small).
+function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
+  const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
+  useEffect(() => { load().then((p) => setPage(() => p), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
+  return Page && <Page />;
+}
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -110,7 +118,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
       {o === 'defaults' && <DefaultsPage />}
-      {o === 'report' && <ReportDialog />}
+      {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}

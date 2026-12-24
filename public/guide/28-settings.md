@@ -48,7 +48,7 @@ The first line names the graphics chip in use. If a Windows laptop with two chip
 
 **What it is for:** PJX Sim in its own window on Mac or Windows, without internet.
 
-- **Save** writes the project file wherever you choose, and a double-click on a `.pjx` file opens it.
+- **Save** asks where the first time, then writes to that file, and a double-click on a `.pjx` file opens it.
 - Reports open in your web browser, where you print them or save a PDF.
 - Videos on surfaces open again from their place on disk.
 

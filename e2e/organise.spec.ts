@@ -1114,7 +1114,7 @@ test('Alt-drag of a projector in an array asks at the end; in the scene, the arr
   expect((await state()).all.length).toBe(before.all.length);
 });
 
-test('the preview installed as an app saves a real .pjx in Downloads and never replaces one; not allowed, it uses the save prompt', async ({ page }) => {
+test('the preview installed as an app saves a real .pjx in Downloads and Save as never replaces one; not allowed, it uses the save prompt', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as any; w.files = {}; w.allowed = true;
     const ask = () => { if (!w.allowed) throw new Error('EPERM: no'); };
@@ -1124,13 +1124,17 @@ test('the preview installed as an app saves a real .pjx in Downloads and never r
   await freshPreset(page);
   const names = () => page.evaluate(() => Object.keys((window as any).files).map((f) => f.replace(/^.*\//, '')));
   await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(1);
-  await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(2);
+  await page.keyboard.press('Control+Shift+s'); await expect.poll(async () => (await names()).length).toBe(2);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Rename', (d: any) => { d.name = 'Again'; }));
+  await page.keyboard.press('Control+s'); // the same file again, not a third one
+  await expect.poll(() => page.evaluate(() => Object.values((window as any).files).map((f: any) => JSON.parse(f).name))).toEqual(['Flat wall', 'Again']);
+  expect((await names()).length).toBe(2);
   const [a, b] = await names();
   expect(a).toMatch(/^[\w-]+\.pjx$/); expect(b).toBe(a.replace('.pjx', ' (2).pjx'));
   expect(await page.evaluate(() => JSON.parse(Object.values((window as any).files)[0] as string).schemaVersion)).toBe(2);
   await page.evaluate(() => { (window as any).allowed = false; });
   await page.keyboard.press('Control+s');
-  await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe(`${a}.json`);
+  await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe('Again.pjx.json');
 });
 
 test('in the browser preview, Save goes through the page\'s own save prompt as .pjx.json', async ({ page }) => {
