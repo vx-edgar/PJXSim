@@ -80,7 +80,7 @@ export default {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
     await s.shot('14-inspector', { clip: RIGHT });
     await s.sections('Lens'); const l = p('Lens'); await s.shot('14-lens', { clip: l, pad: 14, marks: [[l.locator('input[type=range]').first(), 1], [l.locator('.shift-pad').first(), 2], [l.locator('input[type=range]').nth(1), 3], [l.locator('input[type=number]').first(), 4]] });
-    await s.sections('Aim / Rotation', 'Image centre', 'Light'); await s.shot('14-aim', { clip: [p('Aim / Rotation'), p('Light')], pad: 8 });
+    await s.sections('Aim / Rotation'); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 });
     s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
     await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
     s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1', 'PJ 2'); await s.run(({ commit }) => commit((d) => { d.projectors[1].lumens = 30000; })); await s.cam([4, -17, 6], [0, -4, 1.6]); await s.sections('Lens', 'Position', 'Aim / Rotation', 'Light'); await s.shot('14-several', { clip: ['.centre', RIGHT], marks: [[RIGHT]] });
@@ -93,7 +93,7 @@ export default {
     await setPattern(s, 'PJ 1', 'scan'); await setPattern(s, 'PJ 2', 'diagonal'); await s.wait(1500); await s.shot('15-animated', { clip: VIEW });
   },
   '16': async () => {
-    let s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Stack'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Stack')]] });
+    let s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Projector'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Projector')]] });
     s = await flat(); const p0 = await s.run(({ P }) => P().projectors[0].position); await s.select('PJ 1');
     await s.run(({ commit }) => commit((d) => { const q = d.projectors[0], z = q.position[2]; d.projectors = [q]; Object.assign(q, { position: [0, 0.6, z], pan: 0, tilt: Math.PI / 2, mirror: { on: true, distance: 0.6, tilt: Math.PI / 4, turn: 0, width: 0.9, height: 0.9, reflect: 0.95 } }); })); await s.wait(900);
     await s.sections('Fold mirror'); await s.page.getByRole('button', { name: 'Fit plate to beam' }).click().catch(() => {}); await s.wait(900); await s.cam([6, -p0[2] - 4, 3], [0, -p0[2] + 2.5, 1.5]); await s.shot('16-mirror', { clip: ['.centre', RIGHT], marks: [[s.section('Fold mirror')]] });

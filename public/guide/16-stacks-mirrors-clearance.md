@@ -6,7 +6,7 @@
 
 **How to use it**
 
-1. Select the projector. Under **Stack**, type how many **Projectors in the stack** there are, this one included.
+1. Select the projector. In its **Projector** section, under **Stack**, type how many **Projectors in the stack** there are, this one included.
 2. Choose where the **Others go**: **Top**, **Bottom**, **Left** or **Right** of the original, seen from behind. The original stays where it is; Bottom suits one hung from the ceiling.
 3. Read **Lens shift needed**: the shift each one needs to land on the first image. Orange means more than the lens can do.
 
