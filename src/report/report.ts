@@ -69,7 +69,7 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
 }
 
 export const legendLine = (mode: AnalysisMode) => ({
-  coverage: coverageLook.value === 'projector' ? 'Colour = projector · striped = blend · dark red = shadow' : coverageLook.value === 'halftone' ? 'Dots = lit · bigger dots = blend · dark = shadow' : 'Coloured = lit · brighter = blend · dark = shadow',
+  coverage: coverageLook.value === 'projector' ? 'Colour = projector · striped = blend · dark red = shadow' : coverageLook.value === 'halftone' ? 'Dots = lit · bigger dots = blend · dark = shadow' : 'Coloured = lit · brighter = more light · dark = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
   acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
   cameras: 'Colour = camera · striped = 2 or more · dark red = hidden from them',

@@ -21,7 +21,7 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 
 ## Coverage
 
-**What it is for:** seeing where the projected light lands, where images overlap, and where shadows fall.
+**What it is for:** seeing where the projected light lands, which projector is brighter, where images overlap, and where shadows fall.
 
 **How to use it**
 
@@ -31,6 +31,14 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 ![Coverage](img/18-coverage.jpg)
 
 Light adds up in a blend, so the overlap is about twice as bright until it is faded on site. Turn on [Blend](19-ambient-and-blend.md#blend) to see it faded.
+
+### Which projector is brighter
+
+The projector that puts the most lux on the surface at the centre of its image is drawn at full brightness. The others are dimmer in proportion, so distance, zoom, lumens and angle all show. Two identical projectors with the same throw ratio, one twice as far away: the far one gives a quarter of the light and looks clearly dimmer. Test patterns, images and videos follow the same rule.
+
+- It is a comparison, not a measurement. When you move the brightest projector, the others change too. A projector on its own always shows at full brightness.
+- A very weak projector stays faintly visible, so you can still see what it covers.
+- Press [Brightness](#brightness) for the lux figures (estimates).
 
 ### Change the look
 

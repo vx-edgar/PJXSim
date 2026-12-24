@@ -7,6 +7,7 @@ import { lookUniforms } from './looks';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
+import { DIMMEST, UNLIT } from '../model/photometry';
 
 // Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
@@ -49,6 +50,7 @@ uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
 uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
+uniform float uBrightest;    // Coverage: lux of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
 uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
@@ -76,6 +78,8 @@ vec3 ramp(float t) {
   int i = min(RAMP.length() - 2, int(floor(x)));
   return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
 }
+
+float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
 
 // A line every period metres; px = metres per screen pixel, so it stays smooth and fades out when too fine to draw.
 float rule(float x, float period, float width, float px) {
@@ -109,6 +113,8 @@ void main() {
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
   vec3 base = vec3(0.34) * shade;
   if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
+  vec3 wall = base; // under the room's light
+  if (uBrightest > 0.0 && uHasSkin == 0) base *= mix(${UNLIT}, 1.0, uAmbient / (uAmbient + uBrightest));
 
   // Light and shadow show only on the side of a face that you see AND the lens sees (from the face's true geometry,
   // whatever way the model's normals point): the far side of a wall or the back of a model stays plain.
@@ -171,11 +177,11 @@ void main() {
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
-    patternSum += pv; patternW += w * pv;
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
     lux += l; luxW += w * l;
+    pv *= dimmed(l); patternSum += pv; patternW += w * pv;
     pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
   }
 
@@ -209,8 +215,9 @@ void main() {
   } else if (shadowed) {
     col = base * 0.5;
   }
+  if (uMode == 0 && count > 0) col *= dimmed(lux);
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
-  if (uMode == 0 && patterns > 0) col = mix(col, base, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
+  if (uMode == 0 && patterns > 0) col = mix(col, wall, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
   if (count > 0) col = mix(base, col, cover);
   if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
   fragColor = vec4(col * uDim, uOpacity);
@@ -223,7 +230,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
@@ -246,7 +253,7 @@ export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new
 const tmp = new THREE.Color();
 
 export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
-  patterns?: { texture: THREE.Texture; layers: Map<string, number> }) {
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0) {
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
@@ -256,6 +263,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
   u.uAmbient.value = s.ambient ?? 0;
+  u.uBrightest.value = brightest;
   u.uSteps.value = s.steps ?? 8;
   u.uBlend.value = s.blend ? 1 : 0;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value); // Cameras tells the cameras apart by colour

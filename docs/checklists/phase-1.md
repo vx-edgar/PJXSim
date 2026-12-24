@@ -302,6 +302,13 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
 
+## Relative brightness in Coverage
+
+- [ ] Two projectors of the same model and throw ratio on one wall, one twice as far: in Coverage the closer one is clearly brighter.
+- [ ] Same distance, one with half the lumens: it is dimmer. Raise its lumens: it catches up.
+- [ ] Give both a white test pattern: the same difference shows in the picture.
+- [ ] Move the brightest one closer: the others get dimmer, because they are compared with it.
+
 ## Coverage looks
 
 - [ ] Settings › Coverage look: Aurora is picked. Pick each of the other looks: Coverage and its key change at once.
