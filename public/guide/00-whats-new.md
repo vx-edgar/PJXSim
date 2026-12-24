@@ -5,6 +5,7 @@
 - **Shorter inspector:** **Stack** and **Placement** are now part of the **Projector** section, **Image centre** part of **Aim / Rotation**, and **Anchor point** part of **Position**. A projector's **Test pattern** comes right after Aim / Rotation.
 - **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Claude connector) and the settings of the open tab on the right, in place of one long list. The **Update** button is at the top of **General**. See [Settings](28-settings.md).
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
+- **Bright dimensions:** dimensions are now a bright yellow-green, easy to see on the dark stage. Change it with **Dimension colour** on the **General** tab of Settings.
 
 ## 23 December 2026
 
