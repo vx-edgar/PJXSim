@@ -12,7 +12,8 @@ const b64 = (s: string | Uint8Array) => Buffer.from(s).toString('base64');
 const show = (parts: (string | undefined)[], extra = {}) => ({ ...emptyProject(), surfaces: parts.map((part, i) => ({ id: `s${i}`, kind: 'model', visible: true, model: { assetId: 'a', part, units: 'm', upAxis: 'y' }, ...extra })) }) as any;
 const meshes = (o: THREE.Object3D) => { const out: THREE.Mesh[] = []; o.updateMatrixWorld(true); o.traverse((c) => { if ((c as THREE.Mesh).isMesh) out.push(c as THREE.Mesh); }); return out; };
 const corners = (m: THREE.Mesh) => { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry, p = g.getAttribute('position'), n = g.getAttribute('normal');
-  return Array.from({ length: p.count }, (_, i) => [...new THREE.Vector3().fromBufferAttribute(p as any, i).applyMatrix4(m.matrixWorld).toArray(), n.getX(i), n.getY(i), n.getZ(i)].map((v) => (Math.round(v * 50) / 50 + 0).toFixed(2)).join()).sort(); };
+  return Array.from({ length: p.count }, (_, i) => [...new THREE.Vector3().fromBufferAttribute(p as any, i).applyMatrix4(m.matrixWorld).toArray(), n.getX(i), n.getY(i), n.getZ(i)].map((v) => (Math.round(v * 50) / 50 + 0).toFixed(2)).join()); };
+const triangles = (m: THREE.Mesh) => { const c = corners(m); return Array.from({ length: c.length / 3 }, (_, i) => c.slice(i * 3, i * 3 + 3).sort().join(' ')); };
 
 describe('packed models', () => {
   for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) it(`${f} keeps its shape, names and size`, async () => {
@@ -22,7 +23,7 @@ describe('packed models', () => {
     expect(thinned).toBe(false);
     for (const m of before) if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
     expect(after.map((m) => m.name)).toEqual(before.map((m) => m.name || m.parent?.name || 'Part'));
-    expect(after.flatMap(corners).sort()).toEqual(before.flatMap(corners).sort());
+    expect(after.flatMap(triangles)).toEqual(before.flatMap(triangles)); // in the same order: see-through Wireframe shows it
     expect(new THREE.Box3().setFromObject(now).getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(4))).toEqual(new THREE.Box3().setFromObject(was).getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(4)));
   });
 

@@ -65,7 +65,7 @@ function weld(g: THREE.BufferGeometry, keepUv: boolean, line: boolean): Welded {
 function encode(w: Welded, index: Uint32Array): PackedGeo {
   const base = { box: w.box, uv: w.uv, flat: w.flat, facing: w.facing };
   if (!index.length) return { ...base, n: 0, v: '', ni: 0, i: '' };
-  const own = index.slice(), [to, n] = MeshoptEncoder.reorderMesh(own, !w.line, true), v = new Uint8Array(n * w.stride); // own is renumbered in place
+  const own = index.slice(), [to, n] = MeshoptEncoder.reorderMesh(own, false, true), v = new Uint8Array(n * w.stride); // own is renumbered in place; the triangles keep their order, which see-through Wireframe shows
   for (let q = 0; q < to.length; q++) if (to[q] !== 0xffffffff) v.set(w.data.subarray(q * w.stride, (q + 1) * w.stride), to[q] * w.stride);
   const ib = new Uint8Array(own.buffer);
   return { ...base, n, v: text(MeshoptEncoder.encodeVertexBuffer(v, n, w.stride)), ni: own.length, i: text(w.line ? MeshoptEncoder.encodeIndexSequence(ib, own.length, 4) : MeshoptEncoder.encodeIndexBuffer(ib, own.length, 4)) };
