@@ -49,7 +49,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Press F with something selected. Expect the view to frame it.
 
 ## Analysis
-- Pick Coverage. Expect each projector's colour where it lands, stripes where two blend, dark red where something blocks the light.
+- Pick Coverage. Expect the Aurora look where light lands, brighter where two blend, dark where something blocks the light.
 - Put a box between a projector and the wall. Expect its shadow on the wall and "In shadow" above 0 % in Surface stats.
 - Pick Overlap. Expect green for one projector, yellow for two, red for three or more.
 - Pick Pixel size, switch mm and px/m in the legend and edit the range numbers. Expect the colours to follow.
@@ -69,7 +69,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Home: press Duplicate on a project. Expect a “… copy” first in the list with the same picture; edit the copy and the original stays as it was.
 - Project → Earlier versions…, restore one. Expect the older state; ⌘Z returns to now.
 - ⌘S. Expect a .pjx file downloaded. Open it with Project → Open file…. Expect the same project.
-- Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; save again and expect "name (2).pjx".
+- Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; change something, save again and expect the same file updated. Save as gives "name (2).pjx".
+- Desktop app: ⌘S / Ctrl S asks where the first time. Change something: the amber light by the project name comes on. ⌘S again: no dialog, "Saved …", light off. Quit, open the project again from Home, change it, ⌘S: still no dialog.
+- Desktop app: Save as (⇧⌘S) to a new file. Expect the next ⌘S to write to the new one.
 - Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
 - Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
 - Desktop app: when a newer build is out, **Update to …** shows in the title bar and on Home, with **(pre-release)** for a test build. Change something, press it: the app installs, restarts with the same project open in the same view, and your change is still there. Try it with a project you never saved to a file.
@@ -108,6 +110,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
 - Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
 - Select a projector → Test pattern. Expect a floating panel with a thumbnail per pattern; pick UV colour grid, then Radar and change its Colour.
+- With Scan grid, Diagonal scan or Radar showing in Coverage, keep the mouse still. Expect the pattern to run smoothly by itself; the same as a surface's own test pattern.
 - Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Press P and drag an arrow. Expect the distance by the cursor, then a number box: type 1.5 and press Enter. The anchor point lands exactly 1.5 m from where it started, the item stays put.
@@ -190,7 +193,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Projector stacks (23 December)
 
-- [ ] Select a projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
+- [ ] Select a projector: Stack and Placement are in Projector, Anchor point is in Position, Image centre is in Aim / Rotation, and Test pattern comes right after it.
+- [ ] Select a projector > Projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
 - [ ] Others go: Top, Bottom, Left, Right. The original projector stays where it is.
 - [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
 - [ ] Lens shift needed: one line per projector, orange when the lens can't do it.
@@ -300,3 +304,43 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
 - [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
+- [ ] Save a share preview of a show with a big imported model and no video: the message says less than 10 MB, and the model, its image and the report look as before.
+
+## Relative brightness in Coverage
+
+- [ ] Two projectors of the same model and throw ratio on one wall, one twice as far: in Coverage the closer one is clearly brighter.
+- [ ] Same distance, one with half the lumens: it is dimmer. Raise its lumens: it catches up.
+- [ ] Give both a white test pattern: the same difference shows in the picture.
+- [ ] Move the brightest one closer: the others get dimmer, because they are compared with it.
+
+## Coverage looks
+
+- [ ] Settings › Coverage look: Aurora is picked. Pick each of the other looks: Coverage and its key change at once.
+- [ ] Test patterns panel: the looks are not listed there.
+- [ ] Pick Projector colours: each spot takes the colour of its projector again.
+- [ ] Export a report and a share preview: both show the look you picked.
+
+## Settings with tabs
+
+- [ ] Tool strip → Settings: tabs on the left, the settings of the open tab on the right. Click each tab.
+- [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
+- [ ] Settings › General: the Dimension colour is bright yellow-green, and so is a new measurement on the stage.
+- [ ] Inspector tab: drag a section and switch one off. The inspector follows.
+- [ ] Snapping tab → Use in this project: the snap steps in the tool bar change.
+- [ ] General tab: Update is at the top with its button. In the desktop app it shows the version and Check for updates looks for a new build.
+
+## Active layer
+
+- [ ] Layers tab: add two layers and click one. Its row is marked, and its name shows at the bottom left of the 3D view.
+- [ ] Add a projector, a wall, a room and an imported model: each has that layer's colour on its dot in the Scene tab.
+- [ ] Pick the other layer at the bottom left of the 3D view and add a seat: it goes on that one.
+- [ ] Hide the active layer: the 3D view says **hidden** beside its name.
+- [ ] Duplicate an item from another layer: the copy stays on the layer of the original.
+
+## Library tabs (24 December)
+
+- [ ] Open Library: Projectors, My projectors, Cameras, Surfaces, People and Components sit in two neat rows of three, and the chosen one is filled in. Drag the panel wider: one row of six.
+
+## Tool bars on smaller windows (24 December)
+
+- [ ] Make the window narrower step by step, down to a small laptop size: Coverage to Cameras, Symmetry, Blend and Clearance stay on screen the whole time.

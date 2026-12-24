@@ -1,6 +1,7 @@
 // What travels inside a share preview, squeezed into text a page can hold.
 import type { LitSample } from '../analysis/lit-samples';
 import type { Packed } from '../library/meshes';
+import type { LookId } from '../analysis/looks';
 import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
 import type { OpeningView } from './client-project';
@@ -8,7 +9,7 @@ import type { OpeningView } from './client-project';
 export interface ClientData {
   project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
   lit: { blend: LitSample[]; plain: LitSample[] }; // for the scale's histogram and the average contrast, with edge blending on and off
-  report: string; solo: string | null; units: LengthUnit; measureColor: string; date: string;
+  report: string; pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 
@@ -21,6 +22,15 @@ export function thinLit(lit: LitSample[]): LitSample[] {
   }
   return [...cells.values()].map((c) => ({ ...c, area: +c.area.toPrecision(4) }));
 }
+
+// The report's pictures, each once (it shows some of them twice), with numbered marks in their place.
+const PICTURE = /data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, mark = (i: number) => `pjx-picture-${i}-`;
+export function takePictures(html: string): { report: string; pictures: string[] } {
+  const at = new Map<string, number>();
+  const report = html.replace(PICTURE, (u) => { if (!at.has(u)) at.set(u, at.size); return mark(at.get(u)!); });
+  return { report, pictures: [...at.keys()] };
+}
+export const putPictures = (html: string, pictures: string[]) => html.replace(/pjx-picture-(\d+)-/g, (m, i) => pictures[+i] ?? m);
 
 export function base64(b: Blob): Promise<string> {
   return new Promise((done, fail) => {

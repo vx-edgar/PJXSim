@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { app, deg, rad } from './app-parts';
 import { Num, Group } from './fields';
-import { CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker } from './Inspector';
+import { CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, StackFields } from './Inspector';
 import { findModel } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { fromAnchor, originAnchor, toWorld, turnAboutPivot } from '../model/scene';
@@ -55,6 +55,7 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
           <option value="custom">Custom lens (no limits)</option></select></label>
       {!oneModel && <p class="muted small">Different models: pick one model for all to choose its lens.</p>}
       {warn && <p class="warn" role="status">{warn}</p>}
+      <StackFields ids={list.map((x) => x.id)} />
     </Group>
     <Group title={title('Lens')}>
       <div class="xyz">

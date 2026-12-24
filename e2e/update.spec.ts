@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, openSettings } from './helpers';
 
 // The desktop updater, with Tauri's side faked: calls are recorded in order in window.calls.
 const fakeDesktop = (page: Page, prerelease = true) => page.addInitScript((prerelease) => {
@@ -104,4 +105,12 @@ test('no update information: a plain message, and the button can be pressed agai
   await button.click();
   await expect(page.locator('.home')).toContainText('Could not look for updates. Check your internet connection, or try again later.');
   await expect(button).toBeEnabled();
+});
+
+test('Settings › General has the update button; in the browser it says a reload gets the latest build', async ({ page }) => {
+  await freshPreset(page); await openSettings(page, 'General');
+  const card = page.locator('.set-page .group-block', { has: page.locator('h4', { hasText: 'Update' }) });
+  await expect(card).toContainText('Browser version');
+  await card.getByRole('button', { name: 'Check for updates' }).click();
+  await expect(card).toContainText('always the latest build');
 });

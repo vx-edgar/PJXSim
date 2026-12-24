@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { TOOLS } from '../connector/tools.mjs';
-import { freshPreset } from './helpers';
+import { freshPreset, openSettings } from './helpers';
 
 test('Claude can read, change, check, undo and save a project through the connector', async ({ page }) => {
   test.setTimeout(120_000);
@@ -27,7 +27,7 @@ test('Claude can read, change, check, undo and save a project through the connec
     expect((await page.evaluate(async () => Object.keys(await (window as any).__pjx.connector.handlers()))).sort()).toEqual(TOOLS.map((t) => t.name).sort());
     // switched on in Settings, with the key pasted (the browser can't read the key file)
     const key = JSON.parse(fs.readFileSync(path.join(home, 'connector.json'), 'utf8'));
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await openSettings(page, 'Claude connector');
     await page.getByLabel('Let Claude use PJX Sim').check();
     await page.getByLabel('Connector key').fill(JSON.stringify(key));
     await page.getByLabel('Connector key').blur();
@@ -71,7 +71,7 @@ test('Claude can read, change, check, undo and save a project through the connec
     expect((await call('edit_projector', { id: 'nope' })).isError).toBe(true);
 
     // switching off disconnects at once
-    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await openSettings(page, 'Claude connector');
     await page.getByLabel('Let Claude use PJX Sim').uncheck();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Off: Claude cannot');
     await page.waitForTimeout(8500);

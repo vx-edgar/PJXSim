@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 #[cfg(target_os = "macos")]
 use tauri::Manager;
+use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
 // Project files double-clicked in Finder / Explorer, waiting for the page to take them. Windows and Linux pass the
@@ -11,20 +12,21 @@ use tauri_plugin_opener::OpenerExt;
 struct Opened(Mutex<Vec<PathBuf>>);
 
 #[derive(serde::Serialize)]
-struct OpenedFile { name: String, text: Option<String>, error: Option<String> }
+struct OpenedFile { name: String, path: PathBuf, text: Option<String>, error: Option<String> }
 
 fn is_project(p: &std::path::Path) -> bool {
   p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pjx"))
 }
 
 #[tauri::command]
-async fn take_opened(opened: tauri::State<'_, Opened>) -> Result<Vec<OpenedFile>, ()> {
+async fn take_opened(app: tauri::AppHandle, opened: tauri::State<'_, Opened>) -> Result<Vec<OpenedFile>, ()> {
   let paths = std::mem::take(&mut *opened.0.lock().unwrap());
   Ok(paths.into_iter().map(|p| {
     let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
+    let _ = app.fs_scope().allow_file(&p); // so Save can write back to it, as for a file picked in a dialog
     match std::fs::read_to_string(&p) {
-      Ok(text) => OpenedFile { name, text: Some(text), error: None },
-      Err(e) => OpenedFile { name, text: None, error: Some(e.to_string()) },
+      Ok(text) => OpenedFile { name, path: p, text: Some(text), error: None },
+      Err(e) => OpenedFile { name, path: p, text: None, error: Some(e.to_string()) },
     }
   }).collect())
 }
@@ -44,6 +46,7 @@ pub fn run() {
   tauri::Builder::default()
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
+    .plugin(tauri_plugin_persisted_scope::init()) // after fs: files picked before stay writable after a restart, so Save need not ask again
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from this repo's public releases

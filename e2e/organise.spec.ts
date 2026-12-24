@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, count, viewportCentre, toolBtn, pickPattern } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -200,7 +200,7 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'Snapping');
   const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
@@ -264,7 +264,7 @@ test('blank anchor, drag an element onto it, and turn about a moved anchor point
   expect(p.surfaces.find((s: any) => s.name === 'Screen wall').parentId).toBe(p.nodes[0].id);
   // anchor point via the inspector, then rotate about it: the anchor point stays put
   await row(page, 'Screen wall').locator('.row-main').click();
-  const piv = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: 'Anchor point' }) }).locator('input');
+  const piv = page.locator('.inspector [data-section="Position"]').getByRole('group', { name: 'Anchor point' }).locator('input');
   await piv.first().fill('1'); await piv.first().press('Enter');
   const pw = () => page.evaluate(() => (window as any).__pjx.handles.object.position.toArray().map((v: number) => +v.toFixed(3)));
   const rot = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Rotation$/ }) }).locator('input');
@@ -515,7 +515,7 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await row(page, 'Screen wall').locator('.row-main').click();
   const width = page.locator('.inspector').getByLabel(/^Width/);
   await expect(width).toHaveValue('10');
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'General');
   await page.getByRole('radiogroup', { name: 'Length units' }).getByRole('radio', { name: 'mm' }).click();
   await page.getByRole('checkbox', { name: /Projector beams/ }).uncheck();
   await page.getByRole('button', { name: 'Done' }).click();
@@ -599,6 +599,34 @@ test('layers: add, assign from the list, hide (no light), lock (no click in the 
   expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
 });
 
+test('active layer: new items go on it, copies keep theirs, the view shows and switches it', async ({ page }) => {
+  await freshPreset(page);
+  await expect(page.getByLabel('Active layer')).toHaveCount(0); // no layers yet, no indicator
+  await page.getByRole('tab', { name: 'Layers' }).click();
+  await page.getByRole('button', { name: 'Add layer' }).click();
+  await page.getByRole('button', { name: 'Add layer' }).click();
+  const [one, two] = (await P(page)).viewLayers.map((l: any) => l.id);
+  await page.getByLabel('Layer name').first().click();
+  await expect(page.getByRole('radio', { name: 'Work on Layer 1' })).toBeChecked();
+  await expect(page.getByLabel('Active layer')).toHaveValue(one);
+  const run = (fn: string) => page.evaluate((f) => { new Function('a', f)((window as any).__pjx.app.actions); }, fn);
+  const last = async (k: string) => (await P(page))[k].at(-1);
+  await run('a.select([]); a.addProjector()');
+  expect((await last('projectors')).viewLayerId).toBe(one);
+  await page.getByLabel('Active layer').selectOption(two);
+  await run('a.duplicateSelection()'); // the copy stays with its original
+  expect((await last('projectors')).viewLayerId).toBe(one);
+  await run("a.select([]); a.addSurface('wall')"); expect((await last('surfaces')).viewLayerId).toBe(two);
+  await run('a.select([]); a.addSeat()'); expect((await last('seats')).viewLayerId).toBe(two);
+  await run("a.addNode('group')"); expect((await last('nodes')).viewLayerId).toBeUndefined(); // around an item that exists
+  await run("a.select([]); a.addPresetSurfaces('room')"); expect((await last('nodes')).viewLayerId).toBe(two);
+  await page.getByRole('button', { name: 'Hide Layer 2' }).click();
+  await expect(page.locator('.active-layer')).toContainText('hidden');
+  await page.getByRole('button', { name: 'Delete Layer 2' }).click();
+  await expect(page.getByLabel('Active layer')).toHaveValue('');
+  await run('a.select([]); a.addSeat()'); expect((await last('seats')).viewLayerId).toBeUndefined();
+});
+
 test('a dimension has its own colour, a default in Settings, and shows selection as a thicker line', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => {
@@ -622,8 +650,9 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   expect((await state()).colour).toBe('#00ff00');
   // the default follows Settings when the dimension has no colour of its own
   await page.getByRole('button', { name: 'Use default' }).click();
+  await expect.poll(async () => (await state()).colour).toBe('#c6ff00'); // bright yellow-green out of the box
   await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
-  await page.getByRole('button', { name: /Settings/ }).first().click();
+  await openSettings(page, 'General');
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
   // deselected: thin again
@@ -1114,7 +1143,7 @@ test('Alt-drag of a projector in an array asks at the end; in the scene, the arr
   expect((await state()).all.length).toBe(before.all.length);
 });
 
-test('the preview installed as an app saves a real .pjx in Downloads and never replaces one; not allowed, it uses the save prompt', async ({ page }) => {
+test('the preview installed as an app saves a real .pjx in Downloads and Save as never replaces one; not allowed, it uses the save prompt', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as any; w.files = {}; w.allowed = true;
     const ask = () => { if (!w.allowed) throw new Error('EPERM: no'); };
@@ -1124,13 +1153,17 @@ test('the preview installed as an app saves a real .pjx in Downloads and never r
   await freshPreset(page);
   const names = () => page.evaluate(() => Object.keys((window as any).files).map((f) => f.replace(/^.*\//, '')));
   await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(1);
-  await page.keyboard.press('Control+s'); await expect.poll(async () => (await names()).length).toBe(2);
+  await page.keyboard.press('Control+Shift+s'); await expect.poll(async () => (await names()).length).toBe(2);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Rename', (d: any) => { d.name = 'Again'; }));
+  await page.keyboard.press('Control+s'); // the same file again, not a third one
+  await expect.poll(() => page.evaluate(() => Object.values((window as any).files).map((f: any) => JSON.parse(f).name))).toEqual(['Flat wall', 'Again']);
+  expect((await names()).length).toBe(2);
   const [a, b] = await names();
   expect(a).toMatch(/^[\w-]+\.pjx$/); expect(b).toBe(a.replace('.pjx', ' (2).pjx'));
   expect(await page.evaluate(() => JSON.parse(Object.values((window as any).files)[0] as string).schemaVersion)).toBe(2);
   await page.evaluate(() => { (window as any).allowed = false; });
   await page.keyboard.press('Control+s');
-  await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe(`${a}.json`);
+  await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe('Again.pjx.json');
 });
 
 test('in the browser preview, Save goes through the page\'s own save prompt as .pjx.json', async ({ page }) => {
@@ -1192,7 +1225,7 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   await page.getByRole('button', { name: 'Empty project' }).click();
   await toolBtn(page, 'Anchor').click();
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.nodes[0].position = [2, 3, -4]; }); });
-  const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.map((x: any) => +x.value));
+  const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.slice(0, 3).map((x: any) => +x.value));
   const pickAnchor = () => row(page, 'Anchor 1').locator('.row-main').click();
 
   await toolBtn(page, 'Projector').click();

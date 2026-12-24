@@ -13,15 +13,16 @@ import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
 import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
-import { parseEmbedded, partName } from '../importers/load';
-import { unitScale, upAxisRotation } from '../importers/helper';
+import { parseEmbedded } from '../importers/load';
+import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
-import { createPatternTextures, drawSurfacePattern, ANIMATED } from '../analysis/patterns';
+import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
+import { brightestLux } from '../model/photometry';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
@@ -174,8 +175,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (!own) {
       g.computeBoundingBox();
       const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
-      const nrm = g.getAttribute('normal'); let facing = 0;
-      for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
+      const nrm = g.getAttribute('normal'); let facing = g.userData.facing?.[k] ?? 0; // facing: a packed model's points are merged, so it brings its own sums
+      if (!g.userData.facing) for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
       // v runs up (Y) when Y is one of the two sides, else away (-Z) on a floor; u runs to the viewer's right: up × normal
       const vAx = i === 1 || j === 1 ? 1 : j, uAx = vAx === i ? j : i, vSign = vAx === 1 ? 1 : (vAx === 2 ? -1 : 1);
       const up = [0, 0, 0], n = [0, 0, 0]; up[vAx] = vSign; n[k] = facing < 0 ? -1 : 1;
@@ -307,7 +308,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   raycaster.layers.set(SURFACE_LAYER);
   raycaster.firstHitOnly = true;
   let modelsIn = 0;
-  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
+  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe>; lit?: ReturnType<Probe> }>(); // lit: a spot its light reaches, also when the centre misses
 
   // "+" where each image centre lands; a ring round it when the aim is locked to that point.
   // the "+" colour: the projector colour at full saturation; a white, grey or black projector gets its inverse (Edgar)
@@ -391,7 +392,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       let reach = reachCache.get(x.id);
       if (reach?.key !== key) {
         const dir = rayDirection(fx), hit = probeFrom(fx, dir);
-        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit };
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit, lit: hit };
+        for (const [u, v] of hit ? [] : [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) reach.lit ??= probeFrom(fx, rayDirection(fx, u, v));
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
@@ -537,6 +539,19 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return surfaces.get(id)?.root ?? gizmos.get(id)?.userData.body ?? cams.get(id)?.userData.body ?? seats.get(id) ?? measures.get(id)?.g ?? markers.get(id);
   }
 
+  // Animated test patterns: a new picture each time the view draws, up to about 60 a second. Where drawing them is slow
+  // (many projectors) they step less often, so the rest of the app keeps a third of the time.
+  let animFrame = 0, animAt = 0, animCost = 0;
+  const animDue = () => performance.now() - animAt >= Math.max(12, animCost * 1.5);
+  const animatedSurfaces = () => [...patternContent.values()].filter(({ s }) => { const e = surfaces.get(s.id); return MOVING.has(s.pattern!) && e?.root.visible && e.key.includes(`|${contentKey(s)}|`); }); // not those a surface no longer shows
+  // Is an animated pattern on show and due for its next picture? The render loop asks on every frame.
+  function animating() {
+    const p = store.project.value;
+    if (p.settings.mode !== 'coverage' || !animDue()) return false;
+    const list = litProjectors(p, solo.value);
+    return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && animatedSurfaces().length > 0);
+  }
+
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   let unitOverride: Project['settings']['brightnessUnit'] | undefined;
@@ -548,11 +563,17 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
     }
-    const still = p.settings.mode !== 'coverage';
-    const layers = patterns.update(p0, list, still);
-    if (!still) for (const c of patternContent.values()) if (ANIMATED.has(c.s.pattern!)) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    const still = p.settings.mode !== 'coverage', due = !still && animDue(), t0 = performance.now();
+    if (due) { animFrame++; animAt = t0; }
+    const layers = patterns.update(p0, list, still ? null : animFrame);
+    if (due) {
+      if (list.some((x) => x.pattern === 'surface')) for (const c of animatedSurfaces()) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
+      animCost += (performance.now() - t0 - animCost) * 0.2;
+    }
+    // of every projector, also with one on Solo: it keeps the brightness it has in the show
+    const brightest = still || seen ? 0 : brightestLux(litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
   }
 
   store.subscribe(syncAll);
@@ -567,6 +588,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
+    animating,
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
     probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,

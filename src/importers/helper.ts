@@ -16,3 +16,5 @@ export function placementOffset(box: THREE.Box3, mode: 'floor' | 'centre' | 'non
   const c = box.getCenter(new THREE.Vector3());
   return [-c.x, mode === 'floor' ? -box.min.y : -c.y, -c.z];
 }
+
+export const partName = (o: THREE.Object3D) => o.name || o.parent?.name || 'Part';

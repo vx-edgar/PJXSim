@@ -5,6 +5,7 @@ import { effect } from '@preact/signals';
 import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast } from '../actions';
+import { filePaths } from '../core/platform';
 import { StartScreen, runPick, type HomePick } from './StartScreen';
 import { Guide } from './Guide';
 import { Toasts } from './Overlays';
@@ -30,14 +31,14 @@ export async function startHomeWindow(): Promise<boolean> {
   await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await saveForRestart()); }); // Home is about to restart the app for an update
   // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
   const openWaiting = async () => {
-    const files = await invoke<{ name: string; text: string | null; error: string | null }[]>('take_opened');
+    const files = await invoke<{ name: string; path: string; text: string | null; error: string | null }[]>('take_opened');
     if (!files.length) return false;
     picked = true;
     await main.show(); await main.setFocus();
     void WebviewWindow.getByLabel(LABEL).then((home) => home?.close());
     const f = files[files.length - 1]; // one project at a time: the last one picked
     if (f.text === null) toast(`Could not open ${f.name}: ${f.error}`, 8000);
-    else await app.actions.openProjectFile(new File([f.text], f.name));
+    else { const file = new File([f.text], f.name); filePaths.set(file, f.path); await app.actions.openProjectFile(file); }
     return true;
   };
   await listen('file:opened', () => { void openWaiting(); });

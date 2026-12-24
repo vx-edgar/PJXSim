@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main and Home windows: native open / save dialogs, reading or writing only the files picked there, Update, and Home opening the main window; reading the Claude connector key (~/.pjxsim/connector.json) and nothing else",
+  "description": "Main and Home windows: native open / save dialogs, reading or writing only the files picked there (also after a restart), Update, and Home opening the main window; reading the Claude connector key (~/.pjxsim/connector.json) and nothing else",
   "windows": [
     "main",
     "home"
@@ -13,6 +13,7 @@
     "fs:allow-read-file",
     "fs:allow-write-text-file",
     "fs:allow-write-file",
+    "fs:allow-stat",
     {
       "identifier": "fs:allow-read-text-file",
       "allow": [

@@ -147,7 +147,7 @@ test('an unpainted SketchUp model shows content once per face side, not repeated
 });
 
 test('WebGPU renderer: an empty room has no shadow on its back wall (the shadow map was read upside down)', async ({ page }) => {
-  await page.addInitScript(() => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: 'webgpu' })); });
+  await page.addInitScript(() => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: 'webgpu', look: 'projector' })); });
   await page.goto('/?debug');
   await page.getByRole('button', { name: 'Empty project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);

@@ -1,0 +1,74 @@
+# Settings and the desktop app
+
+Press **Settings** (the gear in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
+
+The tabs are on the left; the settings of the open tab are on the right. With a tab in focus, ↑ and ↓ move to the next one. Settings opens again on the last tab you used, until the app restarts. **Done** closes it; every change counts at once.
+
+![Settings](img/28-settings.jpg)
+
+## Units and view
+
+**What it is for:** working in the unit of your drawings.
+
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, set the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. Both are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJX Sim came; the Claude connector and your projects are not touched.
+
+## Coverage look
+
+**What it is for:** the colours that Coverage paints the light in.
+
+**How to use it:** pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
+
+## Graphics
+
+**What it is for:** a smoother view on a slow computer.
+
+**How to use it**
+
+- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer.
+- **Plain projector bodies while moving** draws library projectors as boxes only while something moves.
+- **Renderer**: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer. **Restart the 3D view now** switches.
+
+**Drawing with** names the graphics chip in use. If a Windows laptop with two chips still names the built-in one, plug it in and update its graphics driver.
+
+## Order of the inspector
+
+**What it is for:** the order of the inspector's sections, for each kind of item.
+
+**How to use it**
+
+1. Open the **Inspector** tab and choose the kind under **Sections for**.
+2. Drag the rows into the order you want. Switch **Open** off for sections that should start folded.
+3. **Reset these sections** goes back to the built-in order.
+
+![The order of the inspector sections](img/28-inspector.jpg)
+
+## Snapping
+
+**What it is for:** the steps new projects start with.
+
+**How to use it:** set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
+
+## Claude
+
+**Let Claude use PJX Sim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
+
+## The desktop app
+
+**What it is for:** PJX Sim in its own window on Mac or Windows, without internet.
+
+- **Save** asks where the first time, then writes to that file, and a double-click on a `.pjx` file opens it.
+- Reports open in your web browser, where you print them or save a PDF.
+- Videos on surfaces open again from their place on disk.
+
+The browser version needs no install and is always the newest build after a reload.
+
+## Updates
+
+**What it is for:** getting the newest build of the desktop app without losing your place.
+
+**How to use it**
+
+1. The app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and at the top of the **General** tab of Settings. A test build says **(pre-release)**.
+2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
+
+**Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.

@@ -21,7 +21,7 @@ import { logoHtml } from './logo';
 import { resolveDesign } from './design';
 import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
-import { autoFit, rangeFor, solo } from '../core/view-prefs';
+import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
 import type { AnalysisMode, Project, SavedView, Settings } from '../model/types';
 
@@ -69,7 +69,7 @@ function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStat
 }
 
 export const legendLine = (mode: AnalysisMode) => ({
-  coverage: 'Colour = projector · striped = blend · dark red = shadow',
+  coverage: coverageLook.value === 'projector' ? 'Colour = projector · striped = blend · dark red = shadow' : coverageLook.value === 'halftone' ? 'Dots = lit · bigger dots = blend · dark = shadow' : 'Coloured = lit · brighter = more light · dark = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
   acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
   cameras: 'Colour = camera · striped = 2 or more · dark red = hidden from them',

@@ -1,0 +1,170 @@
+// Pictures of chapters 08 on. See shots.mjs.
+import { blank, flat, empty, town, plainTown, goView, bars, VIEW, DIALOG } from './scenes.mjs';
+import { here, IMG } from './lib.mjs';
+import { readFileSync } from 'node:fs';
+
+const tab = async (s, name) => { if (!await s.page.locator('.library').count()) await s.page.getByRole('tab', { name: 'Library' }).click(); await s.page.locator('.library').getByRole('tab', { name, exact: true }).click(); await s.wait(400); };
+const LEFT = 'aside.left', RIGHT = 'aside.right';
+// Place things by name: position (Z up), turn in degrees about Z, sizes, plus any other fields.
+const place = (s, list) => s.run(({ commit }, list) => commit((d) => { for (const [name, pos, more = {}, turn] of list) {
+  const x = [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors].find((y) => y.name === name); if (!x) { console.error('no ' + name); continue; }
+  if (pos) x.position = [pos[0], pos[2], -pos[1]]; if (turn !== undefined) { if ('pan' in x) x.pan = turn * Math.PI / 180; else x.rotation = [0, turn * Math.PI / 180, 0]; } if (more.params) Object.assign(x.params, more.params); { const { params: _, ...rest } = more; Object.assign(x, rest); } } }), list);
+const names = (s) => s.run(({ P }) => { const p = P(); return Object.fromEntries(['surfaces', 'projectors', 'nodes', 'effectors', 'seats', 'cameras', 'instances'].map((k) => [k, p[k].map((x) => x.name)])); });
+const rename = (s, from, to) => s.run(({ commit }, [a, b]) => commit((d) => { const x = [...d.surfaces, ...d.nodes, ...d.projectors, ...d.effectors].find((y) => y.name === a); if (x) x.name = b; }), [from, to]);
+const setPattern = (s, name, pattern, o) => s.run(({ commit }, [n, p, o]) => commit((d) => { const x = d.projectors.find((y) => y.name === n); x.pattern = p; x.patternOptions = o; }), [name, pattern, o]);
+
+export default {
+  '08': async () => {
+    let s = await empty();
+    await s.tool('Surface').click(); await s.wait(); await s.shot('08-menu', { clip: [s.tool('Surface'), '.menu-list'], pad: 10 }); await s.page.keyboard.press('Escape');
+    for (const k of ['wall', 'floor', 'box', 'column', 'curved', 'dome', 'sphere']) await s.run(({ A }, k) => A.addSurface(k), k);
+    const n = (await names(s)).surfaces;
+    await place(s, [[n[0], [-12, 0, 0], { params: { width: 4, height: 3 } }], [n[1], [-7, 0, 0], { params: { width: 4, depth: 4 } }], [n[2], [-2.5, 0, 0], { params: { width: 2.5, height: 2.5, depth: 2.5 } }], [n[3], [1, 0, 0], { params: { radius: 0.5, height: 3.5 } }], [n[4], [5, 1, 0], { params: { radius: 2.5, height: 2.5 } }], [n[5], [11, 0, 0], { params: { radius: 2.4 } }], [n[6], [16.5, 0, 0], { params: { radius: 1.6 } }]]);
+    await s.run(({ commit }) => commit((d) => { d.surfaces.forEach((x) => { delete x.parentId; }); }));
+    await s.select(); await s.cam([2, -23, 9], [2, 0, 0.5]); await s.shot('08-shapes', { clip: VIEW });
+    await tab(s, 'Surfaces'); await s.shot('08-library', { clip: LEFT });
+    s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
+    await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
+    s = await blank(); await s.preset('Dome'); await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Geometry');
+    await s.insp().getByLabel('Slice').fill('180'); await s.page.keyboard.press('Enter'); await s.wait(1000); await s.shot('08-dome', { clip: ['.centre', RIGHT], marks: [[s.insp().getByLabel('Slice')]] });
+    s = await empty(); await s.run(({ A }) => A.addPresetSurfaces('room')); await s.wait();
+    await s.run(({ A, P }) => A.select([P().nodes[0].id])); await s.wait(); await s.page.getByLabel('Door', { exact: true }).check(); await s.wait(900);
+    await s.run(({ vp }) => vp.frameAll()); await s.wait(); await s.run(({ A, P }) => A.select([P().nodes[0].id])); await s.wait();
+    const i = s.insp();
+    await s.shot('08-room', { clip: ['.centre', RIGHT], marks: [[i.getByLabel('Length'), 1, 't'], [i.getByLabel('Left wall'), 2], [i.getByLabel('Door', { exact: true }), 3], [i.getByLabel('Open by'), 4, 't']] });
+    s = await empty(); await tab(s, 'Surfaces'); await s.page.locator('.library .group-block', { hasText: 'Shapes' }).locator('summary').first().click();
+    await s.page.locator('.library .screens summary').first().click(); await s.page.locator('.library .lens').nth(6).click(); await s.wait(900); await s.cam([2.5, -7, 2.4], [0, 0, 1.9]); await s.shot('08-screens', { clip: [LEFT, '.centre', RIGHT] });
+  },
+  '09': async () => {
+    const s = await flat({ width: 1900, height: 860 }, { place: false });
+    const obj = JSON.parse(readFileSync(here('town-hall.pjx'), 'utf8')).assets.a1; const text = Buffer.from(obj.data, 'base64').toString();
+    await s.run(({ A }, t) => { A.importFiles([new File([t.replace(/^v ([-\d.e]+) ([-\d.e]+) ([-\d.e]+)/gm, (_, a, b, c) => `v ${a * 100} ${b * 100} ${c * 100}`)], 'town-hall.obj')]); }, text); await s.wait(1500);
+    await s.run(({ commit }) => commit((d) => { d.surfaces = d.surfaces.filter((x) => x.kind === 'model'); }));
+    const c = s.page.locator('.import-check'); await c.getByRole('radio', { name: 'cm', exact: true }).or(c.getByRole('button', { name: 'cm', exact: true })).first().click(); await s.cam([8, -26, 9], [4, 0, 3]); await s.wait(900);
+    await s.shot('09-size-check', { clip: VIEW, marks: [[c.getByText('Import units').or(c.locator('.seg').first()).first(), 1], [c.locator('.seg').nth(1), 2], [c.getByRole('button', { name: 'Confirm size' }), 3]] });
+    await c.getByRole('button', { name: 'Confirm size' }).click(); await s.run(({ A, P }) => A.select([P().surfaces.at(-1).id])); await s.wait(); await s.sections('Geometry'); await s.shot('09-fields', { clip: s.section('Geometry'), pad: 8 });
+  },
+  '10': async () => {
+    let s = await town(); await s.select('Facade'); await s.sections('Content'); await s.shot('10-content', { clip: ['.centre', RIGHT], marks: [[s.section('Content')]] });
+    s = await flat(); await s.run(({ commit }) => commit((d) => { d.surfaces[0].pattern = 'uv-colour'; d.projectors.forEach((p) => { p.pattern = 'surface'; }); d.settings.blend = true; }));
+    await s.select(); await s.cam([2, -11, 3], [0, 0, 2]); await s.wait(1200); await s.shot('10-uv', { clip: VIEW });
+    await s.select('Screen wall'); await s.sections('Content');
+    const [f] = await Promise.all([s.page.waitForEvent('filechooser'), s.page.getByRole('button', { name: 'Choose a video…' }).click()]);
+    await f.setFiles({ name: 'intro.webm', mimeType: 'video/webm', buffer: readFileSync(here('../../e2e/fixtures/red.webm')) }); await s.wait(1500); await s.select(); await s.shot('10-video', { clip: '.mediabar', pad: 40 });
+  },
+  '11': async () => {
+    let s = await town(); await tab(s, 'People'); await s.wait(1200); await s.shot('11-library', { clip: LEFT });
+    await goView(s, 'From the square'); await s.cam([-9, -15, 2.6], [0, -7, 2]); await s.wait(1500); await s.shot('11-people', { clip: VIEW });
+    await s.select('Man 1'); await s.sections('Person', 'Position'); await s.shot('11-person', { clip: s.section('Person'), pad: 8 });
+    await s.page.getByRole('button', { name: 'View from this person' }).click(); await s.wait(1500); await s.shot('11-eyes', { clip: VIEW });
+    s = await flat(); await s.tool('Seat').click(); await s.wait(); const n = (await names(s)).seats[0]; await place(s, [[n, [0, -7, 0]]]); await s.select(n); await s.cam([6, -13, 5], [0, -3, 1.5]); await s.shot('11-seat', { clip: ['.centre', RIGHT] });
+  },
+  '12': async () => {
+    let s = await empty(); const kinds = ['truss-line', 'truss-corner', 'truss-square', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'];
+    for (const k of kinds) await s.run(({ A }, k) => A.addSurface(k), k);
+    const n = (await names(s)).surfaces, x = [[-8, 5], [-9, -1], [0, 5], [8, 5], [-4, -1], [1, -1], [8, -2]];
+    await s.run(({ commit }, x) => commit((d) => { d.surfaces.forEach((q, i) => { q.position = [x[i][0], q.position[1], -x[i][1]]; delete q.parentId; }); }), x); await s.select(); await s.cam([3, -17, 9], [0, 1.5, 2]); await s.wait(); await s.shot('12-structures', { clip: VIEW });
+    s = await flat(); await s.run(({ A }) => A.addSurface('truss-line')); const t = (await names(s)).surfaces.at(-1);
+    await s.run(({ commit }, t) => commit((d) => { const q = d.surfaces.find((y) => y.name === t), z = d.projectors[0].position[2]; q.position = [0, q.position[1], z]; q.params.length = 8; d.projectors.forEach((p) => { p.parentId = q.id; p.position = [p.position[0], q.position[1] + (q.params.hang ?? 0) - 0.9, z]; p.tilt = -0.12; }); }), t);
+    await s.select(t); await s.wait(800); const pos = await s.run(({ P }, t) => { const q = P().surfaces.find((y) => y.name === t); return [...q.position, JSON.stringify(q.params)]; }, t); console.log('  truss', pos.join(' '));
+    await s.cam([7, -17, 5], [0, -7, 2.6]); await s.sections('Structure'); await s.shot('12-hang', { clip: [LEFT, '.centre', RIGHT], marks: [[s.row(t)], [s.section('Structure')]] });
+  },
+  '13': async () => {
+    let s = await flat({ width: 1600, height: 900 }); await tab(s, 'Projectors'); await s.page.getByLabel('Search projectors').fill('RQ35K2'); await s.wait();
+    await s.page.locator('.library .lenses summary').first().click(); await s.wait();
+    await s.shot('13-library', { clip: LEFT, marks: [[s.page.getByLabel('Search projectors'), 1], [s.page.locator('.library .model-add').first(), 2, 'r'], [s.page.locator('.library .lens').first(), 3, 'r'], [s.page.locator('.library .lens-facts summary').first(), 4, 'r']] });
+    await s.page.locator('.library .lens-facts summary').first().click(); await s.wait(); await s.page.locator('.library details.lens-facts').first().scrollIntoViewIfNeeded(); await s.shot('13-specs', { clip: LEFT });
+    s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
+  },
+  '14': async () => {
+    let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
+    await s.shot('14-inspector', { clip: RIGHT });
+    await s.sections('Lens'); const l = p('Lens'); await s.shot('14-lens', { clip: l, pad: 14, marks: [[l.locator('input[type=range]').first(), 1], [l.locator('.shift-pad').first(), 2], [l.locator('input[type=range]').nth(1), 3], [l.locator('input[type=number]').first(), 4]] });
+    await s.sections('Aim / Rotation'); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 });
+    s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
+    await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
+    s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1', 'PJ 2'); await s.run(({ commit }) => commit((d) => { d.projectors[1].lumens = 30000; })); await s.cam([4, -17, 6], [0, -4, 1.6]); await s.sections('Lens', 'Position', 'Aim / Rotation', 'Light'); await s.shot('14-several', { clip: ['.centre', RIGHT], marks: [[RIGHT]] });
+  },
+  '15': async () => {
+    let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); await setPattern(s, 'PJ 1', 'radar', { showId: true }); await setPattern(s, 'PJ 2', 'uv-colour'); await s.cam([2, -11, 3], [0, 0, 2]); await s.select('PJ 1'); await s.sections('Test pattern');
+    await s.section('Test pattern').getByRole('button', { name: 'Test pattern' }).click(); await s.wait(1500); await s.shot('15-panel', { clip: ['.centre', RIGHT], marks: [[s.section('Test pattern').getByRole('button', { name: 'Test pattern' })]] });
+    await s.page.keyboard.press('Escape'); await setPattern(s, 'PJ 1', 'grid', { showId: true, border: true, circle: true, cross: true }); await s.wait(1000); await s.sections('Test pattern'); await s.shot('15-options', { clip: s.section('Test pattern'), pad: 8 });
+    await s.select(); await s.shot('15-grid', { clip: VIEW });
+    await setPattern(s, 'PJ 1', 'scan'); await setPattern(s, 'PJ 2', 'diagonal'); await s.wait(1500); await s.shot('15-animated', { clip: VIEW });
+  },
+  '16': async () => {
+    let s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Projector'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Projector')]] });
+    s = await flat(); const p0 = await s.run(({ P }) => P().projectors[0].position); await s.select('PJ 1');
+    await s.run(({ commit }) => commit((d) => { const q = d.projectors[0], z = q.position[2]; d.projectors = [q]; Object.assign(q, { position: [0, 0.6, z], pan: 0, tilt: Math.PI / 2, mirror: { on: true, distance: 0.6, tilt: Math.PI / 4, turn: 0, width: 0.9, height: 0.9, reflect: 0.95 } }); })); await s.wait(900);
+    await s.sections('Fold mirror'); await s.page.getByRole('button', { name: 'Fit plate to beam' }).click().catch(() => {}); await s.wait(900); await s.cam([6, -p0[2] - 4, 3], [0, -p0[2] + 2.5, 1.5]); await s.shot('16-mirror', { clip: ['.centre', RIGHT], marks: [[s.section('Fold mirror')]] });
+    s = await flat(bars); await s.run(({ commit }) => commit((d) => { const [a, b] = d.projectors; b.position = [a.position[0] + 0.85, a.position[1], a.position[2]]; })); await s.wait(); await s.page.getByRole('button', { name: 'Check clearance' }).dispatchEvent('click'); await s.wait(900); await s.cam([2.5, -15, 4], [-1.5, -9, 1.5]); await s.shot('16-clearance', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Check clearance' })]] });
+  },
+  '17': async () => {
+    const s = await empty({ width: 1600, height: 1400 }); await tab(s, 'My projectors'); await s.page.locator('.library').getByRole('button', { name: 'New' }).click(); await s.wait(); await s.shot('17-editor', { clip: DIALOG, pad: 14 });
+    await s.page.getByRole('button', { name: 'Add body shape' }).click(); await s.wait(900); await s.page.locator('.hw-row').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await s.shot('17-body', { clip: '.hw-row', pad: 4 });
+    await s.page.getByRole('button', { name: 'Save projector' }).click(); await s.wait(); await s.shot('17-mine', { clip: { x: 0, y: 78, width: 268, height: 330 } });
+  },
+  '18': async () => {
+    const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
+    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixel size', 'pixels'], ['Brightness', 'brightness'], ['Sharpness', 'sharpness']]) { await s.mode(m); if (m === 'Pixel size') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
+    await s.tool('Settings').click(); await s.page.getByRole('tab', { name: 'Coverage look' }).click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
+    await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
+    const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
+    await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });
+  },
+  '19': async () => {
+    let s = await town({ width: 1700, height: 900 }); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();
+    await s.shot('19-ambient', { clip: L, pad: 6 });
+    await s.page.locator('.legend').getByRole('button', { name: 'contrast', exact: true }).or(s.page.locator('.legend').getByRole('radio', { name: 'contrast', exact: true })).first().click(); await s.run(({ commit }) => commit((d) => { d.settings.ambient = 15; })); await s.pan(5); await s.wait(1500); await s.shot('19-contrast', { clip: VIEW });
+    await goView(s, 'From the square');
+    await s.mode('Coverage'); for (const [lux, f] of [[1, 'dark'], [150, 'theatre'], [750, 'mall']]) { await s.run(({ commit }, l) => commit((d) => { d.settings.ambient = l; }), lux); await s.wait(1200); await s.shot(`19-wash-${f}`, { clip: VIEW }); }
+    s = await flat({ width: 1780, height: 860, panes: bars.panes }); await s.mode('Brightness'); await s.cam([4, -19, 3], [3.2, 0, 1.2]); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = false; d.settings.ranges.brightness = [2500, 6500]; })); await s.wait(1200); await s.shot('19-blend-off', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
+    await s.page.getByRole('button', { name: 'Simulate blend' }).dispatchEvent('click'); await s.wait(1500); await s.shot('19-blend-on', { clip: '.centre', marks: [[s.page.getByRole('button', { name: 'Simulate blend' })]] });
+  },
+  '20': async () => {
+    const s = await flat(); await tab(s, 'Cameras'); await s.shot('20-library', { clip: LEFT }); await s.page.locator('.library .cam-kit').first().getByRole('button').first().click(); await s.wait();
+    await s.run(({ A }) => A.addSurface('column')); const n = await names(s); await place(s, [[n.surfaces.at(-1), [2.2, -2, 0], { params: { radius: 0.25, height: 2.6 } }], [n.cameras[0], [-1, -7, 2.6]]]); await s.select(n.cameras[0]); await s.run(({ A }) => A.aimSelectedAt([0, 2, 0])); await s.wait();
+    await s.mode('Cameras'); await s.cam([6, -13, 5], [0, -2, 1.6]); await s.wait(2500); await s.shot('20-sees', { clip: ['.centre', RIGHT] });
+    await s.page.getByRole('button', { name: 'Look through camera' }).click(); await s.mode('Coverage'); await s.wait(1500); await s.shot('20-through', { clip: VIEW });
+  },
+  '21': async () => {
+    let s = await flat(); await s.run(({ A, P }) => { A.select(P().projectors.map((x) => x.id)); A.addNode('group'); }); await s.wait(); await s.sections('Group'); await s.shot('21-group', { clip: [LEFT, '.centre', RIGHT], marks: [[s.row('Group 1')], [s.section('Group')]] });
+    s = await flat(); await s.run(({ A }) => { A.select([]); A.addNode('anchor', true); }); await s.wait(); await place(s, [['Anchor 1', [0, -9, 4]]]); await s.select('Anchor 1'); await s.tool('Projector').click(); await s.wait(900); await s.cam([5, -17, 6], [0, -5, 2.5]); await s.sections('Position', 'Placement'); await s.shot('21-anchor', { clip: [LEFT, '.centre', RIGHT], marks: [[s.row('Anchor 1')], [s.section('Position')]] });
+  },
+  '22': async () => {
+    const s = await empty(); await s.run(({ A, P }) => { A.addSurface('box'); A.addProjector(); }); let n = await names(s); await place(s, [[n.surfaces[0], [0, 0, 0], { params: { width: 1.2, height: 2, depth: 1.2 } }], [n.projectors[0], [0, -4, 1], {}, 0]]);
+    await s.run(({ A, P }) => { const p = P(); A.select([p.surfaces[0].id, p.projectors[0].id]); A.makeComponent(); A.addInstance(); A.addInstance(); }); await s.wait();
+    await s.run(({ commit, P }) => commit((d) => { const c = d.nodes[0]; d.instances.forEach((q, i) => { q.position = [c.position[0] + 4 * (i + 1), c.position[1], c.position[2]]; }); })); n = await names(s);
+    await s.run(({ A, P }) => { A.openComponent(P().nodes[0].id); A.select([P().surfaces[0].id]); }); await s.run(({ vp }) => vp.frameAll()); await s.cam([9, -13, 6], [4, -1.5, 0.8]); await s.wait(900); await s.shot('22-edit', { clip: [LEFT, '.centre'], marks: [['.comp-banner']] });
+    await s.run(({ A, P }) => { A.closeComponent(); A.select([P().instances[0].id]); }); await s.wait(); await s.sections('Component', 'Scale this copy'); await s.shot('22-fields', { clip: s.section('Component'), pad: 8 }); await tab(s, 'Components'); await s.shot('22-library', { clip: { x: 0, y: 78, width: 268, height: 260 } });
+  },
+  '23': async () => {
+    let s = await flat({ width: 1600, height: 800 }); await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; d.surfaces[0].params.width = 20; })); await s.select('PJ 1'); await s.tool('Line').click(); await s.wait(); await s.shot('23-spread', { clip: DIALOG });
+    await s.page.locator('.sym-card').first().click(); await s.wait(); const e = (await names(s)).effectors[0];
+    await s.run(({ commit }) => commit((d) => { const q = d.effectors[0]; q.count = 4; q.step = [4.6, 0, 0]; d.projectors[0].position[0] = -6.9; })); await s.select(e); await s.sections('Effector'); await s.run(({ vp }) => vp.frameAll()); await s.cam([10, -24, 11], [0, -4, 1]); await s.shot('23-line', { clip: ['.centre', RIGHT] });
+    s = await empty(); await s.run(({ A }) => { A.addSurface('column'); A.addProjector(); }); const n = await names(s); await place(s, [[n.surfaces[0], [0, 0, 0], { params: { radius: 1.6, height: 4 } }], [n.projectors[0], [0, -7, 1.8], { throwRatio: 1.6 }, 0]]);
+    await s.run(({ A, P, commit }) => { A.select([P().projectors[0].id]); A.addEffector('circle'); commit((d) => { const q = d.effectors[0]; q.position = [0, 0, 0]; q.count = 6; q.angleDeg = 360; }); }); await s.wait(900); await s.sections('Effector'); if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click(); await s.cam([4, -17, 12], [0, 0, 1.2]); await s.shot('23-circle', { clip: ['.centre', RIGHT] });
+    s = await flat(); await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; })); await s.select('PJ 1'); await s.tool('Symmetry').click(); await s.wait(); await s.shot('23-symmetry', { clip: DIALOG });
+  },
+  '24': async () => {
+    let s = await town(); await s.run(({ A, commit, P }) => { A.addViewLayer(); A.addViewLayer(); commit((d) => { d.viewLayers[0].name = 'Audience'; d.viewLayers[1].name = 'Projectors'; d.viewLayers[1].locked = true; d.activeViewLayerId = d.viewLayers[0].id; }); const p = P(); A.setViewLayerOf(p.surfaces.filter((x) => x.kind === 'person').map((x) => x.id), p.viewLayers[0].id); A.setViewLayerOf(p.projectors.map((x) => x.id), p.viewLayers[1].id); }); await s.page.getByRole('tab', { name: 'Layers' }).click(); await s.wait();
+    const r = s.page.locator('.layer-row', { has: s.page.locator('input[value="Audience"]') }).or(s.page.locator('.layer-row').nth(1)).first();
+    await s.shot('24-layers', { clip: { x: 0, y: 78, width: 268, height: 300 } });
+    s = await flat(); await s.run(({ commit }) => commit((d) => { d.layers[0].name = 'Two projectors'; })); await s.page.locator('.topbar .menu .btn').click(); await s.wait(); await s.page.getByRole('menuitem', { name: 'Duplicate this option' }).click(); await s.wait(); if (!await s.page.locator('.menu-list').count()) await s.page.locator('.topbar .menu .btn').click(); await s.wait(); await s.shot('24-options', { clip: { x: 1200, y: 0, width: 400, height: 260 } });
+  },
+  '25': async () => {
+    let s = await town({ width: 1600, height: 1100 });
+    await s.tool('Report').click(); await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
+    const pages = async (list) => { const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1300, height: 950 }); await t.addStyleTag({ content: 'body > button, .print { display: none !important }' }); await t.waitForTimeout(1500);
+      for (const [f, sel, i] of list) { const l = t.locator(sel).nth(i); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `${IMG}/${f}.jpg`, type: 'jpeg', quality: 80 }); console.log(f); } await t.close(); };
+    await pages([['25-tech-first', '.sheet', 0], ['25-tech-light', '.sheet', 2], ['25-tech-schedule', '.sheet', 6]]);
+    if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
+    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
+    await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
+  },
+  '27': async () => { const s = await town(); const b = s.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Export 3D' }); await b.click(); await s.wait(); await s.shot('27-export', { clip: [b, '.menu-list'], pad: 10 }); },
+  '28': async () => {
+    const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
+    await s.page.getByRole('tab', { name: 'Inspector' }).click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
+  },
+};

@@ -9,7 +9,7 @@ import { Library } from './Library';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
-import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, type Posed } from '../model/scene';
+import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
 import { KINDS, kindOf, type Kind } from '../model/pick';
 import type { ComponentChildren } from 'preact';
@@ -67,16 +67,18 @@ function LayerList() {
   const p = store.project.value;
   const all = [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances] as Posed[];
   const on = (id?: string) => all.filter((x) => ((x as { viewLayerId?: string }).viewLayerId ?? undefined) === id);
+  const active = activeViewLayer(p)?.id;
+  const Active = ({ id, name }: { id?: string; name: string }) => <input type="radio" name="active-layer" data-help="layers.active" aria-label={`Work on ${name}`} checked={active === id} onChange={() => actions.setActiveViewLayer(id)} />;
   const pick = (id?: string) => { actions.select(on(id).map((x) => x.id)); refreshHandles(); };
   return <>
     <ul class="scroll layers" aria-label="Layers">
-      <li class="row layer-row"><span class="layer-icon" style="color: var(--muted)"><IconLayers /></span><span class="row-name">Default</span>
+      <li class={`row layer-row ${active ? '' : 'on'}`}><Active name="Default" /><span class="layer-icon" style="color: var(--muted)"><IconLayers /></span><span class="row-name" onClick={() => actions.setActiveViewLayer()}>Default</span>
         <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(undefined)}>{on(undefined).length}</button></li>
       {(p.viewLayers ?? []).map((l) => (
-        <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'}`}>
+        <li key={l.id} class={`row layer-row ${l.visible ? '' : 'off'} ${active === l.id ? 'on' : ''}`}><Active id={l.id} name={l.name} />
           <label class="layer-icon" style={{ color: l.color }} title="Layer colour"><IconLayers />
             <input type="color" aria-label={`Colour of ${l.name}`} value={l.color} onChange={(e) => actions.editViewLayer(l.id, { color: e.currentTarget.value })} /></label>
-          <input class="field row-name" aria-label="Layer name" value={l.name} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
+          <input class="field row-name" aria-label="Layer name" value={l.name} onClick={() => actions.setActiveViewLayer(l.id)} onChange={(e) => actions.editViewLayer(l.id, { name: e.currentTarget.value || l.name })} />
           <button class="btn ghost small" data-help="layers.count" title="Select everything on this layer" onClick={() => pick(l.id)}>{on(l.id).length}</button>
           <button class="btn icon ghost" data-help="layers.lock" aria-label={`${l.locked ? 'Unlock' : 'Lock'} ${l.name}`} title={l.locked ? 'Locked: can\'t be clicked in the view' : 'Lock'} onClick={() => actions.editViewLayer(l.id, { locked: !l.locked })}>{l.locked ? <IconLock /> : <IconUnlock />}</button>
           <button class="btn icon ghost" data-help="layers.hide" aria-label={`${l.visible ? 'Hide' : 'Show'} ${l.name}`} onClick={() => actions.editViewLayer(l.id, { visible: !l.visible })}>{l.visible ? <IconEye /> : <IconEyeOff />}</button>
@@ -84,7 +86,7 @@ function LayerList() {
         </li>))}
     </ul>
     <div class="actions"><button class="btn" onClick={() => actions.addViewLayer()}><IconPlus />Add layer</button></div>
-    <p class="muted small pad">Assign a layer from the dot on each row of the Scene tab. Hidden layers give no light; locked layers can't be clicked in the view.</p>
+    <p class="muted small pad">Click a layer to work on it: new items go there. Assign a layer from the dot on each row of the Scene tab. Hidden layers give no light; locked layers can't be clicked in the view.</p>
   </>;
 }
 
@@ -184,4 +186,15 @@ function LayerDot({ x }: { x: Posed }) {
     <select data-help="scene.layer" aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
       <option value="">Default</option>{(p.viewLayers ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select></label>;
+}
+
+// Bottom left of the 3D view, once the project has layers: the layer being worked on, and a picker to switch it.
+export function ActiveLayer() {
+  const p = app.store.project.value, l = activeViewLayer(p), state = l && (!l.visible ? 'hidden' : l.locked ? 'locked' : '');
+  if (!p.viewLayers?.length) return null;
+  return <label class="active-layer" data-help="layers.active">
+    <span style={{ color: l?.color ?? 'var(--muted)', display: 'inline-flex' }}><IconLayers /></span><span class="muted">Layer</span>
+    <select class="field" aria-label="Active layer" value={l?.id ?? ''} onChange={(e) => app.actions.setActiveViewLayer(e.currentTarget.value || undefined)}>
+      <option value="">Default</option>{p.viewLayers.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
+    </select>{state && <span class="warn-inline">{state}</span>}</label>;
 }

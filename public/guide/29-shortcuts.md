@@ -1,0 +1,48 @@
+# Shortcuts
+
+On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
+
+## Tools
+
+| Key | Action |
+|---|---|
+| M, R, E | Move, rotate, scale |
+| P | Anchor point |
+| V | Select only |
+| T | Measure |
+| ⇧ T | Tape: leave a dotted guide |
+| N | Snap on / off |
+
+## View
+
+| Key | Action |
+|---|---|
+| F | Zoom to the selection |
+| W A S D | Fly (Shift: faster) |
+| G | Floor grid |
+| B | Beams |
+| ⇧ V | Save the current view |
+| Alt/⌥ click | Aim the selected projector at a surface |
+| Ctrl + right click | Look at that spot |
+
+## Edit
+
+| Key | Action |
+|---|---|
+| Ctrl/⌘ Z, Ctrl/⌘ ⇧ Z | Undo, redo |
+| Ctrl/⌘ C, X, V | Copy, cut, paste |
+| Ctrl/⌘ D | Duplicate (repeats the last duplicate) |
+| Alt/⌥ drag a handle | Leave a copy behind |
+| Ctrl/⌘ G, Ctrl/⌘ ⇧ G | Group, ungroup |
+| H | Switch the selection on / off |
+| Delete / Backspace | Delete the selection |
+| Esc | Clear the selection |
+
+## App
+
+| Key | Action |
+|---|---|
+| F1 | User guide |
+| Ctrl/⌘ S | Save project file |
+| Ctrl/⌘ ⇧ S | Save as a new file |
+| Alt/⌥ ↑, ↓ | Move the focused inspector section up or down |

@@ -33,8 +33,14 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.keyboard.press('F1');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toContainText('Your first plan in five minutes');
   await page.getByRole('searchbox', { name: 'Search the guide' }).fill('throw ratio');
-  await page.locator('.guide-hit', { hasText: 'Projectors and lenses' }).click();
-  await expect(page.locator('.guide-page h1')).toHaveText('Projectors and lenses');
+  await page.locator('.guide-hit', { hasText: 'Projector and lens settings' }).click();
+  await expect(page.locator('.guide-page h1')).toHaveText('Projector and lens settings');
+  // a section under the open chapter, and a link to a section of another chapter
+  await page.locator('.guide-sub', { hasText: 'Several projectors at once' }).click();
+  await expect(page.locator('#several-projectors-at-once')).toBeInViewport();
+  await page.locator('.guide-page').getByRole('link', { name: 'selection dropdown' }).click();
+  await expect(page.locator('.guide-page h1')).toHaveText('Selecting and the Scene list');
+  await expect(page.locator('#select-every-item-of-a-type')).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toHaveCount(0);
 
@@ -42,4 +48,24 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await expect(page.locator('.home')).toContainText('Flat wall');
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzz');
   await expect(page.locator('.home-empty')).toContainText('No project matches');
+});
+
+test('Settings: tabs on the left, contents on the right, each with help; it reopens on the last tab', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Settings').click();
+  const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel');
+  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Claude connector']);
+  for (const name of await tabs.allTextContents()) {
+    await tabs.filter({ hasText: name }).click();
+    await expect(panel).toHaveAccessibleName(name);
+    expect(await missing(page), name).toEqual([]);
+  }
+  await page.keyboard.press('ArrowUp'); // from the last tab
+  await expect(tabs.filter({ hasText: 'Snapping' })).toBeFocused();
+  await expect(panel).toContainText('Move step');
+  const [side, main] = await Promise.all([tabs.first().boundingBox(), panel.boundingBox()]);
+  expect(side!.x + side!.width).toBeLessThanOrEqual(main!.x);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await toolBtn(page, 'Settings').click();
+  await expect(panel).toHaveAccessibleName('Snapping');
 });

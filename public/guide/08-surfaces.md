@@ -1,0 +1,94 @@
+# Surfaces, rooms and screens
+
+Surfaces are what the light lands on. Every surface takes part in the analysis and casts shadows on the others.
+
+## Simple shapes
+
+**What it is for:** building a stage fast, without a 3D program.
+
+**How to use it**
+
+1. Press **Surface** in the tool strip and pick a shape. It is added in front of the view. Or click one in **Library › Surfaces**.
+2. Type its sizes under **Geometry** in the inspector.
+3. Move it into place with **M**.
+
+![The Surface menu](img/08-menu.jpg)
+
+![Wall, floor, box, column, curved screen, dome and sphere](img/08-shapes.jpg)
+
+| Shape | What it is | Sizes |
+|---|---|---|
+| **Wall** | A flat vertical rectangle | Width, height |
+| **Floor** | A flat rectangle lying down | Width, depth |
+| **Box** | A box with six faces | Width, height, depth |
+| **Column** | A round column | Radius, height |
+| **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
+| **Dome** | A half sphere, seen from inside, whole or a slice | Radius, slice |
+| **Sphere** | A full ball resting on the floor, seen from outside | Radius |
+
+## Ready-made sets
+
+**What it is for:** a complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block.
+
+**How to use it:** open **Library › Surfaces** and click one under **Ready-made sets**. Click a red heading to fold that part away.
+
+![The Surfaces tab of the Library](img/08-library.jpg)
+
+## Surface settings
+
+**What it is for:** the name, size and use of one surface.
+
+**How to use it:** select the surface and change its sections in the inspector.
+
+![A surface in the inspector](img/08-inspector.jpg)
+
+- **Name**: used in the Scene list, the labels and the report.
+- **Accepts light**: untick it for something that shouldn't be projected on, such as a black drape or glass. It turns plain dark and is left out of the figures and the report, but it still blocks light.
+- **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, one size changes the others with it.
+- **Content**: a picture, video or test pattern on the surface. See [Content on surfaces](10-content.md).
+- **Position** (with the **Anchor point** in it) and **Rotation**: see [Moving, turning and scaling](06-moving.md).
+- **Placement**: its display **Layer**, its design **Option**, and the group, anchor or structure it belongs to (**Child of**).
+- **On**, **Frame**, **Delete** at the bottom: switch it off, zoom to it, or delete it.
+
+## Slice a dome
+
+**What it is for:** half and quarter domes.
+
+**How to use it:** select the dome and type **Slice** under Geometry. 360° is the whole dome, 180° half, 90° a quarter, cut like a pie seen from above.
+
+![A dome sliced to 180°](img/08-dome.jpg)
+
+The slice keeps its height and opens to the front; turn it with **Rotation Z**. Pictures and videos fill the slice that is left, and the figures and report count only that slice.
+
+## Room and door
+
+**What it is for:** immersive rooms: four walls and a floor that stay joined when you change the size.
+
+**How to use it**
+
+1. Click **Room** in **Library › Surfaces**.
+2. Type its **Length** (1), **Depth** and **Wall height** in the inspector.
+3. Untick a wall under **Accepts light** (2) if it won't be projected on.
+4. Tick **Door** (3) to add a door that cuts a real opening, so light passes through. **Open by** (4) is its angle.
+
+![A room with an open door](img/08-room.jpg)
+
+The door starts at 0.9 × 2.1 m in the front wall, open at 45°. **In wall** moves it to another wall and **From the wall's middle** slides it along; you can also drag it in the view. Two ticks swap the hinge side and the side it opens to. Untick **Door** to close the wall again.
+
+## Motorized screens
+
+**What it is for:** real roll-up screens at the sizes the makers publish, with their black border and case.
+
+**How to use it**
+
+1. Open **Library › Surfaces › Motorized screens** and open a maker.
+2. Click a size. The screen comes in lowered, 1 m above the floor.
+3. Change it later with **Screen size** in the inspector.
+
+![A motorized screen from the Library](img/08-screens.jpg)
+
+- **Projecta Elpro Concept**: 1.8 to 4 m wide. **Elpro Large Electrol**: 4 to 5 m wide.
+- **Elite Screens Saker Tab-Tension**: 84″ to 180″, with the black drop on top.
+- **Da-Lite Motorized Scenic Roller**: 4.3 to 9.1 m wide, for stages. Da-Lite doesn't publish the thickness of the roller, so it is drawn at 25 cm.
+
+Only the white area takes light and counts in the figures. Each list links to the maker's sheet; check the current one before you order.

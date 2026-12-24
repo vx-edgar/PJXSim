@@ -24,7 +24,7 @@ export function controlName(c: Element): { id?: string; name: string; group?: st
   if (!name && field) name = text(field.querySelector(':scope > span') ?? field);
   if (!name && c.tagName !== 'SELECT') name = text(c).slice(0, 60);
   if (!name) name = clean(c.getAttribute('title') ?? (c as HTMLElement).dataset?.tip);
-  const group = clean(c.closest('.group-block')?.querySelector('h4')?.textContent ?? c.closest('.act-group')?.querySelector('.act-name')?.textContent).replace(/\s*\(.*\)$/, '') || undefined;
+  const group = clean(c.closest('.sub-block,.group-block')?.querySelector('h4')?.textContent ?? c.closest('.act-group')?.querySelector('.act-name')?.textContent).replace(/\s*\(.*\)$/, '') || undefined;
   return { id, name, group };
 }
 

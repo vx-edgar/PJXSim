@@ -12,6 +12,7 @@ test('a stack goes to the chosen side, keeps the clearance and adds its light', 
   const before = await state();
   await page.locator('.outliner .row', { hasText: 'PJ 1' }).locator('.row-main').click();
   const ins = page.locator('.inspector'), type = async (name: string, v: string) => { const f = ins.getByLabel(name); await f.fill(v); await f.press('Enter'); };
+  await expect(ins.locator('[data-section="Projector"]').getByLabel('Projectors in the stack')).toBeVisible(); // part of the Projector section, not one of its own
   await type('Projectors in the stack', '3');
   let s = await state();
   expect(s.lit).toBeCloseTo(before.lit * 3, 3);

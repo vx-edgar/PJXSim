@@ -1,10 +1,12 @@
-// Defaults page: what every new project starts with.
-import { app, overlay } from './app-parts';
+// Settings: tabs on the left, the open tab's cards on the right. Loaded when first opened, so the tabs' help is registered here, not in help-text.ts.
+import type { ComponentChildren } from 'preact';
+import { app, overlay, settingsTab } from './app-parts';
 import { defaults, resetDefaults } from '../store/defaults';
-import { Group } from './fields';
-import { IconGrip } from './icons';
+import { registerHelp } from './help';
+import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconSpark, IconBlend } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
+import { LOOK_NAMES, lookCss } from '../analysis/looks';
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
@@ -32,80 +34,144 @@ const gpuName = () => {
   return `${r.isWebGPURenderer ? 'WebGL 2 (WebGPU not available here)' : 'WebGL 2'} · ${String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER))}`;
 };
 
-// Settings → Inspector: the order of its sections and which start open, per kind of item. Opens on the kind that is selected.
+// The tabs, in groups. A new one needs a line here and its cards in PAGES.
+const TABS = [
+  [['general', 'General', IconGear, 'Updates, units, dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
+  [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
+  [['claude', 'Claude connector', IconSpark, 'Let Claude operate PJX Sim']],
+] as const;
+for (const [id, name, , tip] of TABS.flat()) registerHelp(`settings.tab.${id}`, { name, tip });
+registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJX Sim came, the inspector order too. The Claude connector and your projects stay as they are.' });
+
+// A rounded card of rows, with its title above and a note below. "group-block" lets the help find "Units › mm".
+const Card = ({ title, note, children }: { title?: string; note?: ComponentChildren; children: ComponentChildren }) => <section class="group-block set-group">
+  {title && <h4>{title}</h4>}<div class="set-card">{children}</div>{note && <p class="muted small">{note}</p>}</section>;
+const Switch = ({ label, on, set }: { label: string; on: boolean; set: (v: boolean) => void }) =>
+  <label class="check set-row"><span>{label}</span><input type="checkbox" checked={on} onChange={(e) => set(e.currentTarget.checked)} /></label>;
+
+const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...defaults.value, ...patch }; };
+
+function General() {
+  const d = defaults.value;
+  return <>
+    <Card title="Update" note={<span role="status">{updateState.value || 'Saves your work, installs the new build and restarts.'}</span>}>
+      <div class="set-row"><span>{version.value ? `Version ${version.value}` : 'Browser version'}</span><UpdateButton class="small" /></div>
+    </Card>
+    <Card title="Units" note="Lengths in fields and readouts. Files and sprinkles keep metres.">
+      <div class="set-row"><span>Length units</span><div class="seg" role="radiogroup" aria-label="Length units">
+        {LENGTH_UNITS.map(([u, n]) => <button key={u} role="radio" aria-checked={d.units === u} class={d.units === u ? 'on' : ''} onClick={() => set({ units: u })}>{n}</button>)}
+      </div></div>
+    </Card>
+    <Card title="View" note="With beams off, only the selected projector shows its beam.">
+      <label class="f set-row"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label>
+      <Switch label="Projector beams" on={d.beams} set={(beams) => set({ beams })} />
+    </Card>
+    <Card note="Settings are kept on this computer, not in the project. The Claude connector is not reset.">
+      <button class="set-row danger" onClick={resetDefaults}>Reset all settings</button>
+    </Card>
+  </>;
+}
+
+const Look = () => <Card note="Used in every project, report and share preview. Each strip shows lit, overlap and shadow.">
+  <div class="looks" role="radiogroup" aria-label="Coverage look" data-help="settings.look">
+    {LOOK_NAMES.map(([k, n]) => { const on = defaults.value.look === k, c = lookCss(k) ?? { light: 'linear-gradient(90deg, #ff6b4a 50%, #3fb6ff 50%)', over: 'repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px)', shadow: 'repeating-linear-gradient(45deg, #b3141b 0 3px, #2a2a2a 3px 6px)' };
+      return <button key={k} role="radio" aria-checked={on} class={on ? 'on' : ''} data-help="settings.look" onClick={() => set({ look: k })}>
+        <span class="strip"><i style={{ background: c.light }} /><i style={{ background: c.over }} /><i style={{ background: c.shadow }} /></span>{n}</button>; })}
+  </div>
+</Card>;
+
+function Graphics() {
+  const d = defaults.value;
+  return <>
+    <Card title="Renderer" note="A change takes effect when the app restarts. The desktop app asks Windows for the fast graphics chip. If a built-in chip (Intel, AMD Radeon Graphics) or Microsoft Basic Render is named here, plug the laptop in and update its graphics driver.">
+      <div class="set-row"><span>Drawing with</span><span class="muted value">{gpuName()}</span></div>
+      <div class="set-row"><span>Renderer</span><div class="seg" role="radiogroup" aria-label="Renderer">
+        {([['webgl', 'WebGL (classic)'], ['webgpu', 'WebGPU (beta)']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={d.renderer === k} class={d.renderer === k ? 'on' : ''}
+          onClick={() => set({ renderer: k })}>{n}</button>)}
+      </div></div>
+      {d.renderer !== ((app.vp.renderer as any).isWebGPURenderer ? 'webgpu' : 'webgl') && <button class="set-row" onClick={() => location.reload()}>Restart the 3D view now</button>}
+    </Card>
+    <Card title="Speed" note="Fast view draws one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer.">
+      <Switch label="Fast view" on={d.fastView} set={(fastView) => set({ fastView })} />
+      <Switch label="Plain projector bodies while moving" on={d.quickBodies} set={(quickBodies) => set({ quickBodies })} />
+    </Card>
+  </>;
+}
+
+// The order of the inspector's sections and which start open, per kind of item. Opens on the kind that is selected.
 function InspectorLayout() {
   const [kind, setKind] = useState<Kind>(() => {
     const ids = app.store.selection.value, item = ids.length === 1 && app.actions.allItems().find((x) => x.id === ids[0]);
     return ids.length > 1 ? 'multi' : (item && kindOf(item)) || 'projector';
   });
   const drag = dragProps(kind);
-  return <Group title="Inspector">
-    <p class="muted small">Drag the sections into the order you want and untick the ones that should start folded. You can also drag them by their titles in the inspector itself. Used in every project.</p>
-    <label class="f"><span>Sections for</span><select class="field" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
-      {Object.entries(KIND_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
-    <ul class="section-list">{sectionOrder(kind).map((s) => <li key={s} data-section={s} data-help="settings.section" tabIndex={0} {...drag}>
-      <span class="grip"><IconGrip size={12} /></span><span class="name">{s}</span>
-      <label class="check" data-help="settings.sectionOpen"><input type="checkbox" aria-label={`${s} starts open`} data-help="settings.sectionOpen" checked={startsOpen(kind, s)} onChange={(e) => setStartsOpen(kind, s, e.currentTarget.checked)} /> Open</label>
-    </li>)}</ul>
-    <button class="btn small" onClick={() => resetSections(kind)}>Reset these sections</button>
-  </Group>;
+  return <>
+    <Card><label class="f set-row"><span>Sections for</span><select class="field" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
+      {Object.entries(KIND_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></Card>
+    <Card title="Order" note="Drag the sections into the order you want and switch off the ones that should start folded. You can also drag them by their titles in the inspector itself. Used in every project.">
+      <ul class="section-list">{sectionOrder(kind).map((s) => <li key={s} class="set-row" data-section={s} data-help="settings.section" tabIndex={0} {...drag}>
+        <span class="grip"><IconGrip size={12} /></span><span class="name">{s}</span>
+        <label class="check" data-help="settings.sectionOpen">Open <input type="checkbox" aria-label={`${s} starts open`} data-help="settings.sectionOpen" checked={startsOpen(kind, s)} onChange={(e) => setStartsOpen(kind, s, e.currentTarget.checked)} /></label>
+      </li>)}</ul>
+    </Card>
+    <Card><button class="set-row" onClick={() => resetSections(kind)}>Reset these sections</button></Card>
+  </>;
 }
 
+function Snapping() {
+  const { snap } = defaults.value, setSnap = (patch: Partial<typeof snap>) => set({ snap: { ...snap, ...patch } });
+  return <>
+    <Card note="New projects start with these.">
+      <Switch label="Snap on" on={snap.on} set={(on) => setSnap({ on })} />
+      <label class="f set-row"><span>Move step <i>{lenLabel()}</i></span><input class="field" type="number" step="any" min="0" aria-label="Default move snap" value={+(snap.move * lenFactor()).toFixed(4)}
+        onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1) })} /></label>
+      <label class="f set-row"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" min="0.1" aria-label="Default rotate snap in degrees" value={snap.rotateDeg}
+        onChange={(e) => setSnap({ rotateDeg: Math.max(0.1, +e.currentTarget.value || 15) })} /></label>
+    </Card>
+    <Card><button class="set-row" onClick={() => app.store.commit('Snap from defaults', (p) => { p.settings.snap = { ...defaults.value.snap }; })}>Use in this project</button></Card>
+  </>;
+}
+
+const Claude = () => <>
+  <Card note="Only this computer can connect (127.0.0.1), and only with the key.">
+    <Switch label="Let Claude use PJX Sim" on={connectorOn.value} set={(on) => { connectorOn.value = on; }} />
+    <p class="set-row" role="status"><span><span class={`claude-dot ${connectorState.value}`} /> {CONNECTOR_TEXT[connectorState.value]}{connectorState.value === 'connected' && connectorLast.value ? ` Last: ${connectorLast.value}.` : ''}</span></p>
+  </Card>
+  <Card note={isDesktop && 'The app reads the key by itself; paste one only to override it.'}>
+    <label class="f set-row"><span>Connector key</span>
+      <input class="field wide" type="password" autocomplete="off" aria-label="Connector key" placeholder="From .pjxsim/connector.json in your home folder" value={connectorKey.value}
+        onChange={(e) => { const v = e.currentTarget.value.trim(); connectorKey.value = !v || parseKey(v) ? v : connectorKey.value; }} /></label>
+    {connectorKey.value && !parseKey(connectorKey.value) && <p class="set-row warn">That is not a connector key.</p>}
+  </Card>
+  <Card><button class="set-row" onClick={() => openGuideAt('32-claude-connector.md')}>How to set up</button></Card>
+</>;
+
+const PAGES = { general: General, look: Look, graphics: Graphics, inspector: InspectorLayout, snapping: Snapping, claude: Claude };
+
 export function DefaultsPage() {
-  const d = defaults.value, close = () => { overlay.value = null; };
-  const setSnap = (patch: Partial<typeof d.snap>) => { defaults.value = { ...d, snap: { ...d.snap, ...patch } }; };
+  const close = () => { overlay.value = null; }, tabs = TABS.flat(), tab = settingsTab.value, Page = PAGES[tab];
+  const onKeyDown = (e: KeyboardEvent) => { // ↑ / ↓ / Home / End move through the tabs
+    const i = tabs.findIndex(([id]) => id === tab), n = tabs.length;
+    const to = { ArrowDown: (i + 1) % n, ArrowUp: (i + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); e.stopPropagation();
+    settingsTab.value = tabs[to][0];
+    (e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[role=tab]')[to].focus();
+  };
   return (
     <div class="overlay" role="dialog" aria-label="Settings" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div class="dialog">
-        <h2>Settings</h2>
-        <p class="muted">Kept in this browser. Snapping is what new projects start with.</p>
-        <Group title="Units">
-          <div class="seg" role="radiogroup" aria-label="Length units">
-            {LENGTH_UNITS.map(([u, n]) => <button key={u} role="radio" aria-checked={d.units === u} class={d.units === u ? 'on' : ''} onClick={() => { defaults.value = { ...d, units: u }; }}>{n}</button>)}
+      <div class="dialog settings">
+        <div class="set-side">
+          <h2>Settings</h2>
+          <div role="tablist" aria-label="Settings" aria-orientation="vertical" onKeyDown={onKeyDown}>
+            {TABS.map((g, i) => <div key={i} class="set-tabs" role="presentation">{g.map(([id, name, Icon]) =>
+              <button key={id} role="tab" id={`set-${id}`} aria-label={name} aria-selected={id === tab} aria-controls="set-page" tabIndex={id === tab ? 0 : -1} data-help={`settings.tab.${id}`}
+                onClick={() => { settingsTab.value = id; }}><i><Icon size={14} /></i><span>{name}</span></button>)}</div>)}
           </div>
-          <p class="muted small">Lengths in fields and readouts. Files and sprinkles keep metres.</p>
-        </Group>
-        <Group title="View">
-          <label class="f inline"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => { defaults.value = { ...d, measureColor: e.currentTarget.value }; }} /></label>
-          <label class="check"><input type="checkbox" checked={d.beams} onChange={(e) => { defaults.value = { ...d, beams: e.currentTarget.checked }; }} /> Projector beams (off: only the selected projector's beam)</label>
-        </Group>
-        <Group title="Graphics">
-          <p class="muted small">Drawing with: {gpuName()}</p>
-          <div class="f"><span>Renderer (takes effect when the app restarts)</span><div class="seg" role="radiogroup" aria-label="Renderer">
-            {([['webgl', 'WebGL (classic)'], ['webgpu', 'WebGPU (beta)']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={d.renderer === k} class={d.renderer === k ? 'on' : ''}
-              onClick={() => { defaults.value = { ...d, renderer: k }; }}>{n}</button>)}
-          </div></div>
-          {d.renderer !== ((app.vp.renderer as any).isWebGPURenderer ? 'webgpu' : 'webgl') && <p class="small"><button class="btn small" onClick={() => location.reload()}>Restart the 3D view now</button></p>}
-          <label class="check"><input type="checkbox" checked={d.fastView} onChange={(e) => { defaults.value = { ...d, fastView: e.currentTarget.checked }; }} /> Fast view (one pixel per screen point: smoother on high-resolution and laptop screens, slightly softer)</label>
-          <label class="check"><input type="checkbox" checked={d.quickBodies} onChange={(e) => { defaults.value = { ...d, quickBodies: e.currentTarget.checked }; }} /> Plain projector bodies while moving</label>
-          <p class="muted small">The desktop app asks Windows for the fast graphics chip. If the line above still names a built-in chip (Intel, AMD Radeon Graphics) or Microsoft Basic Render, plug the laptop in and update its graphics driver.</p>
-        </Group>
-        <InspectorLayout />
-        {isDesktop && <Group title="Update">
-          <p class="small"><UpdateButton class="small" /> <span class="muted">{updateState.value || `Version ${version.value}. Saves your work, installs and restarts.`}</span></p>
-        </Group>}
-        <Group title="Claude connector">
-          <label class="check"><input type="checkbox" checked={connectorOn.value} onChange={(e) => { connectorOn.value = e.currentTarget.checked; }} /> Let Claude use PJX Sim</label>
-          <p class="small" role="status"><span class={`claude-dot ${connectorState.value}`} /> {CONNECTOR_TEXT[connectorState.value]}{connectorState.value === 'connected' && connectorLast.value ? ` Last: ${connectorLast.value}.` : ''}</p>
-          <label class="f"><span>Connector key {isDesktop && <i>(read by itself; paste only to override)</i>}</span>
-            <input class="field" type="password" autocomplete="off" aria-label="Connector key" placeholder="From .pjxsim/connector.json in your home folder" value={connectorKey.value}
-              onChange={(e) => { const v = e.currentTarget.value.trim(); connectorKey.value = !v || parseKey(v) ? v : connectorKey.value; }} /></label>
-          {connectorKey.value && !parseKey(connectorKey.value) && <p class="warn small">That is not a connector key.</p>}
-          <p class="small muted">Only this computer can connect (127.0.0.1), and only with the key. <button class="btn small ghost" onClick={() => openGuideAt('14-claude-connector.md')}>How to set up</button></p>
-        </Group>
-        <Group title="Snapping">
-          <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>
-          <div class="xyz">
-            <label class="f"><span>Move step <i>{lenLabel()}</i></span><input class="field" type="number" step="any" min="0" aria-label="Default move snap" value={+(d.snap.move * lenFactor()).toFixed(4)}
-              onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1) })} /></label>
-            <label class="f"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" min="0.1" aria-label="Default rotate snap in degrees" value={d.snap.rotateDeg}
-              onChange={(e) => setSnap({ rotateDeg: Math.max(0.1, +e.currentTarget.value || 15) })} /></label>
-          </div>
-        </Group>
-        <div class="dialog-foot">
-          <button class="btn ghost" onClick={resetDefaults}>Reset</button>
-          <button class="btn" onClick={() => app.store.commit('Snap from defaults', (p) => { p.settings.snap = { ...defaults.value.snap }; })}>Use in this project</button>
-          <button class="btn primary" onClick={close}>Done</button>
+        </div>
+        <div class="set-main">
+          <header><h3>{tabs.find(([id]) => id === tab)![1]}</h3><button class="btn primary" onClick={close}>Done</button></header>
+          <div class="set-page" key={tab} id="set-page" role="tabpanel" aria-labelledby={`set-${tab}`}><Page /></div>
         </div>
       </div>
     </div>

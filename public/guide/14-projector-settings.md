@@ -1,0 +1,83 @@
+# Projector and lens settings
+
+Select a projector and everything about it is in the inspector, from top to bottom. Click a red title to fold that section.
+
+![A projector in the inspector](img/14-inspector.jpg)
+
+## Model and lens
+
+**What it is for:** choosing the hardware. The model sets the lumens and resolution, the lens sets the zoom and shift range.
+
+**How to use it**
+
+1. Type in **Model** and pick one from the list.
+2. Pick a **Lens**. Each one shows its throw range.
+
+If a new lens can't keep the old zoom or shift, the value moves to its nearest limit and a note tells you. **Custom lens** removes all limits so you can plan what a lens *would need*; the inspector then lists library lenses that can do it.
+
+## Zoom and lens shift
+
+**What it is for:** the size of the image, and sliding it into place without turning the projector, so it stays a clean rectangle.
+
+**How to use it**
+
+1. Drag **Throw ratio** (1). It is distance ÷ image width, so a lower number gives a bigger image from the same place.
+2. Drag the dot on the **shift pad** (2), or the shift sliders (3).
+3. Or type exact values in the fields (4).
+
+![The Lens section](img/14-lens.jpg)
+
+![The same projector, lower and level, with the image shifted up](img/14-shift.jpg)
+
+- The pad draws the real shift range of this lens on this projector. Some lenses shift only one way, and some lose vertical shift when shifted sideways, so the pad has cut corners.
+- At the limit, the dot and the image outline turn **orange**.
+- Right-click the pad, a slider or a field to centre the shift again.
+
+## Aim
+
+**What it is for:** pointing the projector.
+
+**How to use it**
+
+- Hold **Alt (⌥)** and click a surface: the selected projector aims there. Or right-click the spot and press **Aim point…**.
+- Type **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens) in degrees.
+- **Image centre**, at the end of the same section, says where the middle of the picture lands. Press **Lock aim to this point** to keep it pointing at the same spot while you move it. **Unlock aim** stops that.
+
+![Aim and image centre in one section](img/14-aim.jpg)
+
+## Distance and labels
+
+**What it is for:** reading the throw, the image size and the figures at the centre without opening anything.
+
+**How to use it:** select the projector and look at the view. The thin **+** marks the image centre.
+
+![A selected projector and its labels](img/14-labels.jpg)
+
+- **Throw distance** runs from the front of the lens to the surface along the beam, and ends in vertical line with the +. Vertical lens shift moves the + but not this distance.
+- Type a new throw distance in the inspector and the projector slides along its beam, keeping the + where it is.
+- Under the + you see this projector's own lux there (an estimate) and its pixel size.
+- The projector turns around its **lens nodal point**, a little behind the lens front, where the beam starts.
+
+## Light
+
+**What it is for:** planning with a dimmer setting or an older unit, and telling projectors apart.
+
+**How to use it:** type the **Lumens** (the rated output to start with) and pick the **Colour** of its beam and coverage.
+
+Brightness is lumens × the project's **Optical efficiency**, spread over the image. Set the efficiency in the inspector with nothing selected. See [About the estimates](18-analysis.md#about-the-estimates).
+
+## Several projectors at once
+
+**What it is for:** changing the lens, height or test pattern of a whole rig in one go.
+
+**How to use it**
+
+1. Pick **Projectors** in the [selection dropdown](05-selecting.md#select-every-item-of-a-type), or Shift or Ctrl/⌘ click some in the Scene list.
+2. Change a setting. All of them follow, as one undo step.
+
+![Two projectors selected: the inspector shows what they share](img/14-several.jpg)
+
+- A field that says **Mixed** has a different value on some of them. Type a value to give all of them the same one, or leave it and nothing changes.
+- A tick box with a dash is on for some of them only.
+- Each projector keeps to its own lens range; a note says when some could not reach the value.
+- **Position** sets one axis at a time, for example Z to put them all at the same height.

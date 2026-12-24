@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, fastView, quickBodies, structureWire } from '../core/view-prefs';
+import { showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -283,7 +283,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const pacer = createPacer();
   let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
@@ -299,7 +299,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     frameHooks.forEach((f) => f());
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
-    if (anyVideoPlaying()) { dirty = true; onlyActive = false; } // videos on surfaces or through projectors move on their own
+    if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
     const now = performance.now(), moving = now - lastChange < 250;
     if (moving && !wasMoving) { pacer.start(); running = false; }
     wasMoving = moving;

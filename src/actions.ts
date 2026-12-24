@@ -5,7 +5,7 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
 import { solo } from './core/view-prefs';
@@ -17,7 +17,8 @@ import { parseProject, serializeProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
-import { toast, pickFiles, download } from './core/platform';
+import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
+import { createProjectFile } from './store/project-file';
 export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
@@ -53,6 +54,8 @@ export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx
 
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<unknown> = async () => {}) {
   const commit = store.commit;
+  const file = createProjectFile(store);
+  let saving: Promise<unknown> = Promise.resolve();
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
 
@@ -129,7 +132,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (kind === 'truss-line' || kind === 'truss-circle' || kind === 'truss-corner' || kind === 'truss-square') { s.position = [0, 5, 0]; s.pivot = [0, 0.145, 0]; } // hung at 5 m, anchor at the truss centre
       if (kind === 'screen') s.position = [0, 1, 0];
       if (home) s.position = [0, 0, 0]; // no stand-off: the anchor is the origin
-      commit(`Add ${s.name}`, (d) => { d.surfaces.push(s); nestNew(d, home, s.id); });
+      commit(`Add ${s.name}`, (d) => { d.surfaces.push(onActiveLayer(d, s)); nestNew(d, home, s.id); });
       select([s.id]);
     },
     addPerson(person: PersonId) {
@@ -141,7 +144,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     addPresetSurfaces(kind: PresetKind) {
       const ss = buildPreset(kind, PRESET_DIMS[kind]);
       const n = presetAnchor(kind, PRESET_DIMS[kind], ss), home = newHome();
-      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(n); d.surfaces.push(...ss); nestNew(d, home, n.id); });
+      commit(`Add ${PRESET_NAMES[kind].toLowerCase()}`, (d) => { d.nodes.push(onActiveLayer(d, n)); d.surfaces.push(...ss); nestNew(d, home, n.id); });
       select([n.id]);
     },
     addProjector(model?: ProjectorModel, lensId?: string) {
@@ -149,18 +152,18 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const n = p0.projectors.length, home = newHome();
       let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
-      commit(`Add ${prj.name}`, (d) => { d.projectors.push(prj); nestNew(d, home, prj.id); });
+      commit(`Add ${prj.name}`, (d) => { d.projectors.push(onActiveLayer(d, prj)); nestNew(d, home, prj.id); });
       select([prj.id]);
       return prj;
     },
     addSeat() {
       const s = createSeat({ position: [0, 0, 0], name: `Seat ${store.project.value.seats.length + 1}` }), home = newHome();
-      commit('Add seat', (d) => { d.seats.push(s); nestNew(d, home, s.id); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
+      commit('Add seat', (d) => { d.seats.push(onActiveLayer(d, s)); nestNew(d, home, s.id); if (!d.settings.acuitySeatId) d.settings.acuitySeatId = s.id; });
       select([s.id]);
     },
     addCamera(kit: CameraKit, lens: CameraLens = kit.lenses[0]) {
       const c = createCamera(kit, lens, store.project.value.cameras.length + 1, { position: [0, 0, 0] }), home = newHome();
-      commit(`Add ${c.name}`, (d) => { d.cameras.push(c); nestNew(d, home, c.id); });
+      commit(`Add ${c.name}`, (d) => { d.cameras.push(onActiveLayer(d, c)); nestNew(d, home, c.id); });
       select([c.id]);
     },
     deleteSelection() { deleteIds(sel(), true); },
@@ -220,8 +223,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       commit(patch.name != null ? 'Rename layer' : patch.visible != null ? (patch.visible ? 'Show layer' : 'Hide layer') : patch.locked != null ? (patch.locked ? 'Lock layer' : 'Unlock layer') : 'Layer colour',
         (d) => { const l = d.viewLayers?.find((x) => x.id === id); if (l) Object.assign(l, patch); });
     },
+    // The layer to work on (none = Default): new items go on it.
+    setActiveViewLayer(id?: string) {
+      if (id !== store.project.value.activeViewLayerId) commit('Switch layer', (d) => { d.activeViewLayerId = id; }, { merge: 'activeViewLayer' });
+    },
     deleteViewLayer(id: string) { // its elements go back to Default
-      commit('Delete layer', (d) => { d.viewLayers = d.viewLayers?.filter((x) => x.id !== id); for (const x of everyPosed(d)) if (x.viewLayerId === id) delete x.viewLayerId; });
+      commit('Delete layer', (d) => { d.viewLayers = d.viewLayers?.filter((x) => x.id !== id); if (d.activeViewLayerId === id) delete d.activeViewLayerId; for (const x of everyPosed(d)) if (x.viewLayerId === id) delete x.viewLayerId; });
     },
     setViewLayerOf(ids: string[], layerId: string | undefined) {
       commit('Assign layer', (d) => { for (const x of everyPosed(d)) if (ids.includes(x.id)) { if (layerId) x.viewLayerId = layerId; else delete x.viewLayerId; } });
@@ -269,7 +276,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         type, position: c, rotation: [0, 0, 0], visible: true, parentId: parents.size === 1 ? [...parents][0] : undefined };
       if (type === 'group' && !items.length) return toast('Select the elements to group first');
       commit(type === 'group' ? 'Group' : 'Add anchor', (d) => {
-        d.nodes.push(n);
+        d.nodes.push(items.length ? n : onActiveLayer(d, n)); // around items that exist it stays on Default, so they keep to their own layers
         for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors, ...d.instances]) if (ids.includes(x.id)) x.parentId = n.id;
       });
       select([n.id]);
@@ -309,7 +316,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         rotation: [...from.rotation], visible: true, pivot: from.pivot, ...(from.scale && { scale: [...from.scale] as Vec3 }), ...(from.parentId && { parentId: from.parentId }) };
       const home = newHome(), nest = !!home && !isInside(p, home, c.id); // never inside itself
       if (nest) Object.assign(inst, { position: [0, 0, 0], rotation: [0, 0, 0] });
-      commit('Place a copy', (d) => { d.instances.push(inst); if (nest) nestNew(d, home, inst.id); });
+      commit('Place a copy', (d) => { d.instances.push(onActiveLayer(d, inst)); if (nest) nestNew(d, home, inst.id); });
       select([inst.id]);
     },
     // Edit in place (double-click a copy): its parts become clickable and every copy changes with them. Behind the scenes
@@ -445,7 +452,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           prj.limits = limits(prj.limits);
           d.projectors.push(prj); ids.push(prj.id); added++;
         }
-        if (added) d.nodes.push(group);
+        if (added) d.nodes.push(onActiveLayer(d, group));
       });
       select(added ? [group.id] : ids);
       vp.frame(ids);
@@ -475,7 +482,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
           const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
           const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
-          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(group); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
+          commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(onActiveLayer(d, group)); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
           select([group.id]);
           await vp.sync.whenLoaded();
           vp.scaleRef.value = 'all'; // a person, box and car beside it show if the units are right
@@ -485,16 +492,30 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         finally { busy(); }
       }
     },
-    async openProjectFile(file: File) {
+    async openProjectFile(f: File) {
       try {
-        store.load(parseProject(await file.text()));
+        const p = parseProject(await f.text()), path = filePaths.get(f);
+        store.load(p);
+        file.wrote(p, path, path ? await fileTime(path) : undefined);
         vp.sync.whenLoaded().then(() => vp.frameAll());
-        toast(`Opened ${file.name}`);
-      } catch (err) { toast(`Could not open ${file.name}: ${(err as Error).message}`, 8000); }
+        toast(`Opened ${f.name}`);
+      } catch (err) { toast(`Could not open ${f.name}: ${(err as Error).message}`, 8000); }
     },
-    saveProjectFile() {
+    file,
+    // Writes to the project's own file; asks where only the first time, with `as` (Save as), or when that file can't be used.
+    saveProjectFile(as = false) {
       const p = store.project.value;
-      download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, serializeProject(p), 'application/octet-stream'); // not JSON's type: some browsers would add .json to the name
+      const save = async () => {
+        const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
+        if (path && !as) {
+          const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
+          if (time && now && now > time + 2000) toast(`${name} was changed outside PJX Sim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
+          else if (await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); toast(`Saved ${name}`, 2000); return; }
+        }
+        const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
+        if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
+      };
+      return (saving = saving.then(save).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000))); // one at a time
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {

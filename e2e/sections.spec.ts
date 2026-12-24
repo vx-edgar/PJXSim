@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, openSettings } from './helpers';
 
 const titles = (page: Page, list = '.inspector [data-section]') => page.locator(list).evaluateAll((els) => els.filter((e) => e.getClientRects().length)
   .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((e) => (e as HTMLElement).dataset.section));
@@ -40,21 +40,22 @@ test('inspector sections: drag, keep, fold, set in Settings, reset', async ({ pa
 
   // Settings shows the same order; dragging and Open there change the inspector, also after a reload
   await select(page, 'projectors');
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'Inspector');
   const rows = '.section-list [data-section]';
+  await expect(page.locator(rows).first()).toBeVisible(); // the window loads when first opened
   expect((await titles(page, rows)).slice(0, 3)).toEqual(['Projector', 'Light', 'Lens']);
   expect(await page.evaluate(() => [...document.querySelectorAll('.dialog [data-help], .dialog button, .dialog select, .dialog input')].filter((e) => !(window as any).__pjx.helpFor(e)?.known).length)).toBe(0);
-  await drag(page, `.section-list [data-section="Placement"]`, `.section-list [data-section="Projector"]`); await page.mouse.up();
+  await drag(page, `.section-list [data-section="Duplicate"]`, `.section-list [data-section="Projector"]`); await page.mouse.up();
   await page.getByRole('checkbox', { name: 'Lens starts open' }).uncheck();
   await page.waitForTimeout(800); // autosave
   await page.reload();
   await page.locator('.home').locator('[data-help="home.continue"]').click();
   await select(page, 'projectors');
-  expect((await titles(page)).slice(0, 4)).toEqual(['Placement', 'Projector', 'Light', 'Lens']);
+  expect((await titles(page)).slice(0, 4)).toEqual(['Duplicate', 'Projector', 'Light', 'Lens']);
   await expect(page.locator(sec('Lens'))).not.toHaveAttribute('open');
   await expect(page.locator(sec('Light'))).toHaveAttribute('open');
 
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'Inspector');
   await page.getByRole('button', { name: 'Reset these sections' }).click();
   expect(await titles(page, rows)).toEqual(builtIn);
   await page.getByRole('button', { name: 'Done' }).click();

@@ -24,7 +24,7 @@ import { setApp } from '../ui/app-parts';
 import { Legend } from '../ui/Legend';
 import { AppLogo, IconPlay, IconPause } from '../ui/icons';
 import type { AnalysisMode, SavedView, Vec3, VideoRef } from '../model/types';
-import { bytes, unpack } from '../share/payload';
+import { bytes, putPictures, unpack } from '../share/payload';
 import type { OpeningView } from '../share/client-project';
 import { contrastRatio, contrastWord } from '../model/photometry';
 import { hoverValue } from './hover';
@@ -43,7 +43,7 @@ async function boot() {
   for (const [name, v] of parts) addVideo(name, new Blob(v.b, { type: v.type }));
   const videos: VideoRef[] = [...parts.keys()].map((name) => ({ name }));
   addMeshes(d.meshes); useFiles(d.files);
-  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, renderer: 'webgl', fastView: false, quickBodies: false };
+  defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, look: d.coverageLook, renderer: 'webgl', fastView: false, quickBodies: false };
   solo.value = d.solo;
 
   const store = createStore(emptyProject()), host = document.createElement('div');
@@ -143,7 +143,7 @@ async function boot() {
   }
   function Report() {
     return <div class="v-report" role="dialog" aria-label="Technical report"><div><b>Technical report</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { report.value = false; }}>Close</button></div>
-      <iframe title="Technical report" srcdoc={d.report} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
+      <iframe title="Technical report" srcdoc={putPictures(d.report, d.pictures)} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
   }
   const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = false; equipment.value = false; room.value = false; } } };
   addEventListener('keydown', esc);

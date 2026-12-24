@@ -220,6 +220,14 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
 
 // ---- display layers (the Layers tab); no viewLayerId = the Default layer, always shown and unlocked ----
 const viewLayerOf = (p: Project, x: { viewLayerId?: string }) => (x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
+// The layer being worked on: undefined = Default. A new "add" action must pass its item through onActiveLayer. Only the added item
+// itself is put on it: what a new group or anchor holds follows its folder.
+export const activeViewLayer = (p: Project) => viewLayerOf(p, { viewLayerId: p.activeViewLayerId });
+export function onActiveLayer<T extends { viewLayerId?: string }>(p: Project, x: T): T {
+  const l = activeViewLayer(p);
+  if (l) x.viewLayerId = l.id;
+  return x;
+}
 export const viewLayerOn = (p: Project, x: { viewLayerId?: string }) => viewLayerOf(p, x)?.visible !== false;
 export const viewLayerLocked = (p: Project, id: string) => { const x = findPosed(p, id); return !!x && !!viewLayerOf(p, x)?.locked; };
 // Locked: can't be clicked or moved in the view (still listed and editable in the inspector). Locked itself, by a group it sits in, or by its display layer.

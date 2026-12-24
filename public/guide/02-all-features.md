@@ -1,0 +1,158 @@
+# All features
+
+Everything PJX Sim can do, on one page. Click a name to go to where it is explained, with steps and pictures.
+
+## Start
+
+| Feature | What it is for |
+|---|---|
+| [Home](03-home-and-projects.md#home) | Picking up a project or starting a new one |
+| [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
+| [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
+| [Duplicate a project](03-home-and-projects.md#duplicate-a-project) | Trying a big change, or starting the next job from the last one, without touching the original |
+| [Rename a project](03-home-and-projects.md#rename-a-project) | The name shows in Recent, on the report and in the names of saved files |
+| [Undo and redo](03-home-and-projects.md#undo-and-redo) | Taking back a mistake |
+| [Versions](03-home-and-projects.md#versions) | Going further back than undo, for example to this morning |
+
+## The 3D view
+
+| Feature | What it is for |
+|---|---|
+| [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard) | Getting to the angle you need |
+| [The view cube](04-moving-around.md#the-view-cube) | Looking straight at one side, and never losing your direction |
+| [The view bar](04-moving-around.md#the-view-bar) | The camera views and display switches (left), and the analysis modes (right) |
+| [Look through a lens](04-moving-around.md#look-through-a-lens) | Seeing exactly what a projector sees: what its image covers and what blocks it |
+| [Beams](04-moving-around.md#beams) | Seeing where every projector throws, and what stands in the way |
+| [Wireframe](04-moving-around.md#wireframe) | Seeing what stands behind or inside something, like X-ray |
+| [Proxy](04-moving-around.md#proxy) | Keeping the view quick with many projectors |
+| [Scale reference](04-moving-around.md#scale-reference) | Checking that a model has its true size |
+| [Saved views](04-moving-around.md#saved-views) | Coming back to the same picture with one click, laying out the report, and giving your client ready-made views |
+| [From a seat](04-moving-around.md#from-a-seat) | Seeing the show as the audience does |
+| [Split view](04-moving-around.md#split-view) | Working in plan, elevation and 3D at the same time, like a CAD program |
+| [Select in the view](05-selecting.md#select-in-the-view) | Telling the app which item you want to change |
+| [Select every item of a type](05-selecting.md#select-every-item-of-a-type) | Changing all projectors at once, or picking a projector that stands behind a wall |
+| [The Scene list](05-selecting.md#the-scene-list) | Finding, grouping, hiding and locking anything in the project |
+| [The action ring](05-selecting.md#the-action-ring) | The most common actions, right where your mouse is |
+| [Solo a projector](05-selecting.md#solo-a-projector) | Checking one projector's light on its own, without switching the others off one by one |
+| [Move](06-moving.md#move) | Placing anything by eye, or by an exact distance |
+| [Rotate](06-moving.md#rotate) | Turning an item around its anchor point |
+| [Scale](06-moving.md#scale) | Resizing a wall, a shape or an imported model by hand |
+| [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector) | Typing positions, angles and sizes from a drawing |
+| [Anchor point](06-moving.md#anchor-point) | Choosing the point an item turns and scales around, for example the hinge side of a wall |
+| [Snap](06-moving.md#snap) | Clean, round positions |
+| [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same |
+| [Measure](07-measuring.md#measure) | Dimensions that stay on the stage and in the report, and follow the objects they measure |
+| [Tape and guides](07-measuring.md#tape-and-guides) | Marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge" |
+
+## Build the stage
+
+| Feature | What it is for |
+|---|---|
+| [Simple shapes](08-surfaces.md#simple-shapes) | Building a stage fast, without a 3D program |
+| [Ready-made sets](08-surfaces.md#ready-made-sets) | A complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block |
+| [Surface settings](08-surfaces.md#surface-settings) | The name, size and use of one surface |
+| [Slice a dome](08-surfaces.md#slice-a-dome) | Half and quarter domes |
+| [Room and door](08-surfaces.md#room-and-door) | Immersive rooms: four walls and a floor that stay joined when you change the size |
+| [Motorized screens](08-surfaces.md#motorized-screens) | Real roll-up screens at the sizes the makers publish, with their black border and case |
+| [Import a model](09-models.md#import-a-model) | Projecting on your own 3D file: OBJ, GLB / glTF, DAE (Collada), FBX or SKP (SketchUp) |
+| [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, or switching off a part you don't need |
+| [Fix the size or direction later](09-models.md#fix-the-size-or-direction-later) | A model that came in tiny, huge or lying on its side |
+| [Show an image or video](10-content.md#show-an-image-or-video) | Seeing your real show content on the building, cut by shadows and only where the light reaches |
+| [Play videos](10-content.md#play-videos) | Checking movement and timing on the surface |
+| [UV maps](10-content.md#uv-maps) | Checking how a picture wraps around a model before you make the content |
+| [People](11-people-and-seats.md#people) | Real-size figures that show the scale of the stage and the shadows people cast in the beams |
+| [Look through someone's eyes](11-people-and-seats.md#look-through-someone-s-eyes) | Checking the picture from the place where they stand |
+| [Seats](11-people-and-seats.md#seats) | A viewer's eye point without a figure, also used to judge sharpness |
+| [Add a structure](12-truss-and-scaffold.md#add-a-structure) | Showing where projectors really hang or stand, with sizes you can rent |
+| [Hang projectors from a structure](12-truss-and-scaffold.md#hang-projectors-from-a-structure) | Moving the truss with everything on it |
+| [Pull list](12-truss-and-scaffold.md#pull-list) | Ordering the pieces |
+
+## Projectors
+
+| Feature | What it is for |
+|---|---|
+| [The projector library](13-adding-projectors.md#the-projector-library) | Real projectors and lenses, with the zoom, shift and size from the maker's own sheets |
+| [Specs and limits](13-adding-projectors.md#specs-and-limits) | Checking what a lens can do before you choose it |
+| [True size and shape](13-adding-projectors.md#true-size-and-shape) | Knowing if the projector fits, and which shadows it casts |
+| [Projectors from a table](13-adding-projectors.md#projectors-from-a-table) | Bringing in a layout made in another planning tool |
+| [Model and lens](14-projector-settings.md#model-and-lens) | Choosing the hardware |
+| [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift) | The size of the image, and sliding it into place without turning the projector, so it stays a clean rectangle |
+| [Aim](14-projector-settings.md#aim) | Pointing the projector |
+| [Distance and labels](14-projector-settings.md#distance-and-labels) | Reading the throw, the image size and the figures at the centre without opening anything |
+| [Light](14-projector-settings.md#light) | Planning with a dimmer setting or an older unit, and telling projectors apart |
+| [Several projectors at once](14-projector-settings.md#several-projectors-at-once) | Changing the lens, height or test pattern of a whole rig in one go |
+| [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector) | Checking alignment, blend seams and pixel layout exactly where the light lands, cut by shadows |
+| [Pattern options](15-test-patterns.md#pattern-options) | Labelling each projector and matching the pattern to your grid |
+| [Projector stacks](16-stacks-mirrors-clearance.md#projector-stacks) | More light on one image, from two or more of the same projector |
+| [Fold mirror](16-stacks-mirrors-clearance.md#fold-mirror) | Bouncing the beam off a flat mirror, for a projector on the floor or flat under a low ceiling, or to win throw distance in a short room |
+| [Clearance check](16-stacks-mirrors-clearance.md#clearance-check) | Making sure every projector has the free space for air that its maker asks for |
+| [Add your own projector](17-own-projectors.md#add-your-own-projector) | A projector or lens that isn't in the library yet |
+| [Read a spec sheet PDF](17-own-projectors.md#read-a-spec-sheet-pdf) | Filling the editor from a Panasonic PDF instead of typing |
+| [Give your projector a real shape](17-own-projectors.md#give-your-projector-a-real-shape) | The true footprint, height and shadow of your model |
+| [Import and share lists](17-own-projectors.md#import-and-share-lists) | Many models at once, or the same list on another computer |
+
+## Check the plan
+
+| Feature | What it is for |
+|---|---|
+| [Read a value](18-analysis.md#read-a-value) | The exact figures at one spot |
+| [Coverage](18-analysis.md#coverage) | Seeing where the light lands, where images overlap and where shadows fall |
+| [Which projector is brighter](18-analysis.md#which-projector-is-brighter) | Comparing projectors at different distances, zooms or lumens |
+| [Change the look](18-analysis.md#change-the-look) | Ten coverage looks, or projector colours |
+| [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
+| [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
+| [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
+| [Sharpness](18-analysis.md#sharpness) | Checking if people can see single pixels |
+| [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value |
+| [Surface stats](18-analysis.md#surface-stats) | The totals in numbers |
+| [Ambient light](19-ambient-and-blend.md#ambient-light) | Planning for the light that is already there, such as street lamps or room lights, which washes the image out |
+| [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |
+| [See the picture wash out](19-ambient-and-blend.md#see-the-picture-wash-out) | Showing a client why the lights have to go down |
+| [Blend](19-ambient-and-blend.md#blend) | Seeing the stage with edge blending, the fade that the projectors or the media server apply on site |
+| [Add a camera](20-calibration-cameras.md#add-a-camera) | Testing which kit sees the whole screen |
+| [Place and aim a camera](20-calibration-cameras.md#place-and-aim-a-camera) | Finding a spot that sees everything |
+| [Look through a camera](20-calibration-cameras.md#look-through-a-camera) | Checking its picture |
+| [What the cameras see](20-calibration-cameras.md#what-the-cameras-see) | Making sure no part of the image is hidden from all cameras |
+
+## Organise
+
+| Feature | What it is for |
+|---|---|
+| [Group](21-groups-and-anchors.md#group) | Moving or turning several items as one |
+| [Anchor](21-groups-and-anchors.md#anchor) | A point that carries its members while each one can still be clicked and changed on its own |
+| [Add into an anchor](21-groups-and-anchors.md#add-into-an-anchor) | Building a rig around a known point, with positions that count from there |
+| [Make a component](22-components.md#make-a-component) | The same rig in many places |
+| [Edit every copy at once](22-components.md#edit-every-copy-at-once) | A change you make once instead of ten times |
+| [Make one copy different](22-components.md#make-one-copy-different) | The one position that isn't like the rest |
+| [Find and swap copies](22-components.md#find-and-swap-copies) | Seeing every component in the project, and replacing one rig with another |
+| [Line](23-live-copies.md#line) | A row of projectors, screens or people |
+| [Circle](23-live-copies.md#circle) | A ring round a column, a dome or an audience |
+| [Spread](23-live-copies.md#spread) | Choosing where the original ends up in the row |
+| [Symmetry](23-live-copies.md#symmetry) | A mirrored left and right side |
+| [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
+| [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
+
+## Share
+
+| Feature | What it is for |
+|---|---|
+| [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
+| [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
+| [Your logo](25-reports.md#your-logo) | Your company's name on every report |
+| [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
+| [CSV](27-csv-and-3d-export.md#csv) | A hire list, or every projector setting in a spreadsheet |
+| [Export to other 3D apps](27-csv-and-3d-export.md#export-to-other-3d-apps) | Handing the stage to CAD, SketchUp, 3ds Max, Blender, Unreal or Unity |
+
+## Reference
+
+| Feature | What it is for |
+|---|---|
+| [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings |
+| [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
+| [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
+| [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
+| [Snapping](28-settings.md#snapping) | The steps new projects start with |
+| [The desktop app](28-settings.md#the-desktop-app) | PJX Sim in its own window on Mac or Windows, without internet |
+| [Updates](28-settings.md#updates) | Getting the newest build of the desktop app without losing your place |
+| [Claude connector](32-claude-connector.md) | Letting Claude do the clicking |
+| [Writing sprinkles](33-sprinkles.md) | Adding a feature of your own to PJX Sim |

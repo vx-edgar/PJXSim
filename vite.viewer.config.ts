@@ -43,6 +43,9 @@ const oneFile = (): Plugin => ({
 export default defineConfig({
   base: './', publicDir: false,
   plugins: [preact(), oneFile()],
-  resolve: { alias: [{ find: /^.*\/node-parts$/, replacement: here('src/viewer/no-webgpu.ts') }] }, // the client file always uses the classic renderer
+  resolve: { alias: [
+    { find: /^.*\/node-parts$/, replacement: here('src/viewer/no-webgpu.ts') }, // a share preview always uses the classic renderer
+    { find: /^.*\/importers\/load$/, replacement: here('src/viewer/load.ts') }, // its models are packed (src/share/pack-model.ts), so no file readers
+  ] },
   build: { outDir: 'node_modules/.pjx-viewer', emptyOutDir: true, modulePreload: false, chunkSizeWarningLimit: 2000, rollupOptions: { input: here('viewer.html'), output: { codeSplitting: false } } },
 } as any);
