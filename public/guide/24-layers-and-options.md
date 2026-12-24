@@ -9,7 +9,7 @@
 **How to use it**
 
 1. Open the **Layers** tab on the left and press **Add layer**. Type its name; its icon sets its colour.
-2. Put items on it with the **dot** on their row in the Scene list, or with **Layer** under Placement in the inspector.
+2. Put items on it with the **dot** on their row in the Scene list, or with **Layer** in the inspector.
 3. Click a layer to make it **active**. Everything you add from then on goes on it.
 4. Press the **eye** to hide the layer, or the **lock** so its items can't be clicked.
 
