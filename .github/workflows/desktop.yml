@@ -67,6 +67,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+          PJX_ACCESS: ${{ secrets.PJX_ACCESS }} # access codes: see public/guide/35-access-codes.md
         run: |
           signed=$([ -n "$TAURI_SIGNING_PRIVATE_KEY" ] && echo true || echo false)
           npx tauri build ${{ matrix.args }} --config "{\"bundle\":{\"createUpdaterArtifacts\":$signed}}"
@@ -114,3 +115,4 @@ jobs:
     if: ${{ !cancelled() && needs.publish.result == 'success' }} # also when one of the two builds failed
     permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/web.yml
+    secrets: inherit

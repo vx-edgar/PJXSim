@@ -1,9 +1,16 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { accessLine, readAccessLine } from './src/access/line.ts';
+
+// Access codes: with PJX_ACCESS set (a secret in GitHub's settings) the app opens only for people with a code. Without it, for everyone.
+// The desktop's part stays out of the web page, which doesn't need it.
+const line = process.env.PJX_ACCESS?.trim(), ids = line ? readAccessLine(line) : null;
+if (line && !ids) throw new Error('PJX_ACCESS is not a whole access line. Copy it again from Settings → Access codes');
+const access = ids && accessLine(process.env.TAURI_ENV_PLATFORM ? ids : { ...ids, desktopId: '', desktopSecret: '' });
 
 // base './' so dist/ opens from any folder on a simple static server.
 export default defineConfig({
   base: './',
-  plugins: [preact()],
+  plugins: [preact(), { name: 'access', transformIndexHtml: () => access ? [{ tag: 'meta', attrs: { name: 'pjx-access', content: access }, injectTo: 'head' }] : [] }],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 } as any);

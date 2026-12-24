@@ -364,6 +364,14 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Shared so far shows the PIN again. Stop sharing: the link no longer opens.
 - [ ] Live link, with the live cursor set up: the client sees your cursor with your name, and a projector moves on their screen while you drag it. Press Live to pause: nothing moves there any more.
 
+## Access codes (24 December)
+
+- [ ] Settings → Access codes, signed in with the owner's Google account: Make 30 codes shows 30 different codes; Copy the free codes copies them all.
+- [ ] After the lock is on: the web link asks for Google sign-in. The owner gets in without a code.
+- [ ] A second Google account types a code and gets in; the owner's list shows its address. A third account can't use the same code.
+- [ ] The second account signs in on another device: no code asked.
+- [ ] Cancel that code: the second account is locked out the next time PJX Sim starts. Allow again lets it back in.
+
 ## PJX Sim on an iPad (24 December)
 
 - [ ] Open https://vx-edgar.github.io/PJXSim/ in Safari on the iPad: Home opens. From a preset → Create project shows the wall and its projectors.

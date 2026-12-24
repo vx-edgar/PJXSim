@@ -54,6 +54,10 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 
 **How to use it:** paste the setup code from a device that has it already, or follow [Set it up](34-shared-folder.md#set-it-up).
 
+## Access codes
+
+The owner makes codes here for the people who may use PJX Sim. See [Give and cancel codes](35-access-codes.md#give-and-cancel-codes).
+
 ## Claude
 
 **Let Claude use PJX Sim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).

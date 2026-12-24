@@ -148,6 +148,9 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work |
 | [Without internet](34-shared-folder.md#without-internet) | Working on a site with no connection |
 | [The live cursor](34-shared-folder.md#the-live-cursor) | Your client sees your cursor, with your name, as you work |
+| [Opening PJX Sim with a code](35-access-codes.md#opening-pjx-sim-with-a-code) | Only people with a code can use the app |
+| [Give and cancel codes](35-access-codes.md#give-and-cancel-codes) | Seeing who uses PJX Sim, and stopping someone |
+| [Switch the lock on](35-access-codes.md#switch-the-lock-on) | The owner's one-time setup |
 | [CSV](27-csv-and-3d-export.md#csv) | A hire list, or every projector setting in a spreadsheet |
 | [Export to other 3D apps](27-csv-and-3d-export.md#export-to-other-3d-apps) | Handing the stage to CAD, SketchUp, 3ds Max, Blender, Unreal or Unity |
 

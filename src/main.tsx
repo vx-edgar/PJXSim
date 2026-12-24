@@ -28,6 +28,7 @@ import { installHelp, helpFor, controlName } from './ui/help';
 async function boot() {
   if (appleTouch() || matchMedia('(pointer: coarse)').matches) document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
+  if (document.querySelector('meta[name=pjx-access]')) await (await import('./ui/AccessLock')).unlock(document.getElementById('app')!); // builds with access codes
   await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
   const store = createStore(emptyProject(), applyAimLocks);
   const host = document.createElement('div');
@@ -58,6 +59,7 @@ async function boot() {
   installHelp();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
+  if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));
   startConnector(); // Settings → Claude connector (off by default)
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }
