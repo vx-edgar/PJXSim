@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <title>PJX Sim share preview</title>
+  <title>PJxSim share preview</title>
   <style>
     body { margin: 0; height: 100vh; display: grid; place-items: center; background: #161616; color: #e4e4e4; font: 15px/1.5 system-ui, sans-serif; }
     p { max-width: 86vw; text-align: center; }
@@ -15,7 +15,7 @@
   <p role="status">Opening&hellip;</p>
   <script>
     // Shows a share preview kept on Google Drive: view.html#<file id>.<key>. The key only lets this page read files anyone may read.
-    // The file runs in a closed frame (no allow-same-origin), so a stranger's file can't touch what PJX Sim keeps for this site.
+    // The file runs in a closed frame (no allow-same-origin), so a stranger's file can't touch what PJxSim keeps for this site.
     (async function () {
       var says = document.querySelector('p'), m = /^#([\w-]+)\.([\w-]+)$/.exec(location.hash);
       window.onhashchange = function () { location.reload(); };

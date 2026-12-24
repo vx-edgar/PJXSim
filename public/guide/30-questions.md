@@ -2,7 +2,7 @@
 
 ## The model came in tiny, huge or lying down
 
-The file was drawn in other units than PJX Sim guessed. Select the model and change **File units** in the inspector (or pick **Import units** on the size check right after the import), and check it against the **Scale** person, box or car. If it lies on its side, change **Up axis in the file**.
+The file was drawn in other units than PJxSim guessed. Select the model and change **File units** in the inspector (or pick **Import units** on the size check right after the import), and check it against the **Scale** person, box or car. If it lies on its side, change **Up axis in the file**.
 
 ## I can't click something in the view
 
@@ -38,7 +38,7 @@ The window is too narrow for all of them. The last analysis modes (Brightness, S
 
 ## The view is slow
 
-Turn on **Fast view** and **Plain projector bodies while moving** in [Settings](28-settings.md#graphics), or **Proxy** in the view bar, hide what you don't need with layers, and keep imported models light. On a slow computer the picture gets softer while it moves and sharp again when you stop. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. Moving a model redraws the shadows of the projectors that can see it. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJX Sim, so PJX Sim itself uses little memory.
+Turn on **Fast view** and **Plain projector bodies while moving** in [Settings](28-settings.md#graphics), or **Proxy** in the view bar, hide what you don't need with layers, and keep imported models light. On a slow computer the picture gets softer while it moves and sharp again when you stop. During a drag only the moved projector's shadows are redrawn; the rest catch up a moment after you stop. Moving a model redraws the shadows of the projectors that can see it. On a Windows laptop with two graphics chips, the desktop app asks for the fast one by itself; if the Graphics line still names a built-in chip, plug the laptop in and update its graphics driver. In Task Manager, the work shows under the Microsoft Edge WebView2 processes grouped below PJxSim, so PJxSim itself uses little memory.
 
 ## How do I move a project to another computer?
 

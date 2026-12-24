@@ -52,7 +52,7 @@ export class FakeDrive {
 }
 export const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
 
-// Firebase's Realtime Database, as much as PJX Sim uses: write a room, stream it.
+// Firebase's Realtime Database, as much as PJxSim uses: write a room, stream it.
 export class FakeDatabase {
   rooms: Record<string, any> = {}; writes = 0; private heard = new Map<string, Set<ServerResponse>>(); private server!: Server; url = '';
   async start() {

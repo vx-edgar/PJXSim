@@ -28,7 +28,7 @@ test('Claude can read, change, check, undo and save a project through the connec
     // switched on in Settings, with the key pasted (the browser can't read the key file)
     const key = JSON.parse(fs.readFileSync(path.join(home, 'connector.json'), 'utf8'));
     await openSettings(page, 'Claude connector');
-    await page.getByLabel('Let Claude use PJX Sim').check();
+    await page.getByLabel('Let Claude use PJxSim').check();
     await page.getByLabel('Connector key').fill(JSON.stringify(key));
     await page.getByLabel('Connector key').blur();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Connected');
@@ -72,7 +72,7 @@ test('Claude can read, change, check, undo and save a project through the connec
 
     // switching off disconnects at once
     await openSettings(page, 'Claude connector');
-    await page.getByLabel('Let Claude use PJX Sim').uncheck();
+    await page.getByLabel('Let Claude use PJxSim').uncheck();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Off: Claude cannot');
     await page.waitForTimeout(8500);
     expect((await call('get_project')).isError).toBe(true);

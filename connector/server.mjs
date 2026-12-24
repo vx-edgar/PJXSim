@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// PJX Sim connector for Claude: a local MCP server (stdio) that passes tool calls to the open PJX Sim app.
+// PJxSim connector for Claude: a local MCP server (stdio) that passes tool calls to the open PJxSim app.
 // Plain Node, no dependencies. The app connects to it at http://127.0.0.1:<port> (never another address) when
 // Settings → Claude connector is on, and every request must carry the secret key from ~/.pjxsim/connector.json.
 // If another copy already holds the port (Claude Desktop and Claude Code both running), this copy relays to it.
@@ -50,13 +50,13 @@ function toApp(tool, args) {
   return new Promise((resolve) => {
     const id = nextId++;
     const timer = setTimeout(() => { pending.delete(id); const i = queue.findIndex((c) => c.id === id); if (i >= 0) queue.splice(i, 1);
-      resolve({ ok: false, error: lastSeen ? 'PJX Sim did not answer in time (it may be busy, e.g. importing a large model).' : notConnected }); }, CALL_WAIT);
+      resolve({ ok: false, error: lastSeen ? 'PJxSim did not answer in time (it may be busy, e.g. importing a large model).' : notConnected }); }, CALL_WAIT);
     pending.set(id, { resolve, timer });
     queue.push({ id, tool, args });
     deliver();
   });
 }
-const notConnected = 'PJX Sim is not connected. Open PJX Sim, then Settings → Claude connector → switch on "Let Claude use PJX Sim".';
+const notConnected = 'PJxSim is not connected. Open PJxSim, then Settings → Claude connector → switch on "Let Claude use PJxSim".';
 
 function cors(req, res) {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin || '*'); // any page needs the key; the key is the lock
@@ -136,7 +136,7 @@ function relay(tool, args) {
 async function run(tool, args) {
   if (mode === 'relay') {
     try { return await relay(tool, args); }
-    catch { mode = await listen(); if (mode === 'relay') return { ok: false, error: 'Could not reach the other PJX Sim connector.' }; }
+    catch { mode = await listen(); if (mode === 'relay') return { ok: false, error: 'Could not reach the other PJxSim connector.' }; }
   }
   return callApp(tool, args);
 }
@@ -193,7 +193,7 @@ async function handle(m) {
     switch (m.method) {
       case 'initialize':
         return reply({ id: m.id, result: { protocolVersion: m.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} },
-          serverInfo: { name: 'pjxsim', title: 'PJX Sim', version: VERSION }, instructions: INSTRUCTIONS } });
+          serverInfo: { name: 'pjxsim', title: 'PJxSim', version: VERSION }, instructions: INSTRUCTIONS } });
       case 'ping': return reply({ id: m.id, result: {} });
       case 'tools/list': return reply({ id: m.id, result: { tools: TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) } });
       case 'tools/call':

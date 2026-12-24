@@ -192,7 +192,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
 
   const total = pages.length, logo = await logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo, false);
   const head = (i: number) => `<header>${logo}<h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
-  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJX Sim.</footer>`;
+  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. Surface gain is not included. ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }

@@ -49,7 +49,7 @@ export function bytes(b64: string): Uint8Array<ArrayBuffer> {
 export const pack = async (d: ClientData) => base64(await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
 export const unpack = async (b64: string): Promise<ClientData> => JSON.parse(await new Response(new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 
-const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJX Sim</title>';
+const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJxSim</title>';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export interface ClientVideo { name: string; type: string; b64: string[] } // b64: one text per slice, so a big video never hits the browser's limit on one text
 

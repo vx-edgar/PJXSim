@@ -1,4 +1,6 @@
-# PJX Sim
+# PJxSim
+
+The name on screen is **PJxSim** (Edgar, 2026-12-24). The repo (`PJXSim`), the desktop app's file and installer names (`PJX Sim`, `productName` in `tauri.conf.json`) and `pjx:` keys keep the old spelling: updates and saved data depend on them.
 
 An original browser app for planning projection mapping. Inspired by tools such as Mapping Matter and VIOSO Experience Designer, but **not a copy**: our own name, UI, icons, wording, data and code. Never copy their screenshots, layouts, file formats, help text or branding.
 

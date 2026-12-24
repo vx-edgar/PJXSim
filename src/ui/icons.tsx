@@ -1,4 +1,4 @@
-// Inline icons drawn for PJX Sim: 16 px grid, 1.5 px strokes.
+// Inline icons drawn for PJxSim: 16 px grid, 1.5 px strokes.
 const I = (d: string, extra?: any) => (p: { size?: number }) => (
   <svg width={p.size ?? 16} height={p.size ?? 16} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{extra}<path d={d} /></svg>
 );

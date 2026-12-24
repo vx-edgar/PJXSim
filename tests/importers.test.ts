@@ -26,7 +26,7 @@ test('SketchUp files come in as metres, Y-up', async () => {
 });
 
 test('unsupported extension gives a clear message', async () => {
-  await expect(loadModelFile(new File(['x'], 'thing.3ds'))).rejects.toThrow("PJX Sim can't open .3ds files. Use OBJ, GLB, glTF, DAE, FBX or SKP.");
+  await expect(loadModelFile(new File(['x'], 'thing.3ds'))).rejects.toThrow("PJxSim can't open .3ds files. Use OBJ, GLB, glTF, DAE, FBX or SKP.");
 });
 
 test('a broken SketchUp file explains the DAE route', async () => {

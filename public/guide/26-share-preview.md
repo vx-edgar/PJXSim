@@ -27,9 +27,9 @@ Links need the [shared folder on Google Drive](34-shared-folder.md). Whoever has
 Before you send it:
 
 - Switched-off items, hidden layers and options you did not tick are left out. The equipment, positions and the full Technical report are inside for anyone who can open it.
-- Without videos it aims to stay under 10 MB: PJX Sim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
+- Without videos it aims to stay under 10 MB: PJxSim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
 - Videos travel as they are, so a video can still make it bigger. **H.264 MP4** plays everywhere.
-- If a video has to be picked again first, PJX Sim names it and makes nothing.
+- If a video has to be picked again first, PJxSim names it and makes nothing.
 - A file needs a computer with Chrome, Edge, Safari or Firefox: an iPhone or iPad shows only a still picture of it.
 
 ## Choose the options

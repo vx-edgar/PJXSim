@@ -110,6 +110,10 @@ test('Home filters by date, year and author', async ({ browser }) => {
   await expect(names).toHaveCount(3);
   expect(await pick('Author').locator('option').allTextContents()).toEqual(['All authors', 'Ana Cruz', 'Ben Lee']);
   expect(await pick('Year').locator('option').allTextContents()).toEqual(['All years', String(old.getFullYear() + 1), String(old.getFullYear())]);
+  // the search follows every letter, and keeps the cursor though the results move to the top
+  const search = page.getByLabel('Search projects'); await search.click();
+  await page.keyboard.press('e'); await expect(names).toHaveText(['Opera', 'Museum', 'Dome']); await page.keyboard.press('u'); await expect(names).toHaveText(['Museum']);
+  await page.keyboard.press('Backspace'); await expect(names).toHaveCount(3); await page.keyboard.press('Backspace'); await expect(search).toBeFocused();
   await pick('Author').selectOption('Ben Lee'); await expect(names).toHaveCount(2);
   await pick('Date').selectOption('today'); await expect(names).toHaveText(['Museum']);
   await pick('Author').selectOption('Ana Cruz'); await pick('Date').selectOption('Pick a day…'); await pick('Day').fill(`${old.getFullYear()}-06-03`);
@@ -122,7 +126,7 @@ test('Home filters by date, year and author', async ({ browser }) => {
 test('a page left open during an update says to reload', async ({ page }) => {
   await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
   await toolBtn(page, 'Share preview').click();
-  await expect(page.locator('.toast')).toHaveText('Could not open Share preview: PJX Sim was updated. Reload this page to go on; your project is kept on this device');
+  await expect(page.locator('.toast')).toHaveText('Could not open Share preview: PJxSim was updated. Reload this page to go on; your project is kept on this device');
 });
 
 test('offline: saved here, uploaded later; changed in two places: both are kept', async ({ browser }) => {

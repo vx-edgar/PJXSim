@@ -106,8 +106,8 @@ export function writeFbx(meshes: ExportMesh[], names: string[], tree: GroupNode)
   const root: Node[] = [
     N('FBXHeaderExtension', [], [N('FBXHeaderVersion', [1003]), N('FBXVersion', [VERSION]), N('EncryptionType', [0]),
       N('CreationTimeStamp', [], [N('Version', [1000]), ...['Year', 'Month', 'Day', 'Hour', 'Minute', 'Second', 'Millisecond'].map((k) => N(k, [k === 'Year' ? 1970 : k === 'Month' || k === 'Day' ? 1 : 0]))]),
-      N('Creator', ['PJX Sim'])]),
-    N('FileId', [FILE_ID]), N('CreationTime', ['1970-01-01 10:00:00:000']), N('Creator', ['PJX Sim']),
+      N('Creator', ['PJxSim'])]),
+    N('FileId', [FILE_ID]), N('CreationTime', ['1970-01-01 10:00:00:000']), N('Creator', ['PJxSim']),
     N('GlobalSettings', [], [N('Version', [1000]), N('Properties70', [], [
       P('UpAxis', 'int', 'Integer', '', 1), P('UpAxisSign', 'int', 'Integer', '', 1), P('FrontAxis', 'int', 'Integer', '', 2), P('FrontAxisSign', 'int', 'Integer', '', 1),
       P('CoordAxis', 'int', 'Integer', '', 0), P('CoordAxisSign', 'int', 'Integer', '', 1), P('OriginalUpAxis', 'int', 'Integer', '', 1), P('OriginalUpAxisSign', 'int', 'Integer', '', 1),

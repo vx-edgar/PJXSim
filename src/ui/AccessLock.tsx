@@ -8,10 +8,10 @@ import { isDesktop } from '../core/platform';
 import { GoogleMark } from './GoogleMark';
 
 const TEXT: Record<Exclude<Standing, 'ok'>, string> = {
-  signin: 'Sign in with Google to use PJX Sim. The first time, you also need an access code.',
+  signin: 'Sign in with Google to use PJxSim. The first time, you also need an access code.',
   code: 'Type the access code you were given. You need it only once: it then belongs to this Google account.',
   cancelled: 'Your access was stopped. Your projects are still on this device. Type a new code to go on.',
-  offline: 'PJX Sim needs the internet to check your access. Connect, then try again.',
+  offline: 'PJxSim needs the internet to check your access. Connect, then try again.',
 };
 const privacy = 'https://vx-edgar.github.io/PJXSim/privacy.html';
 
@@ -31,15 +31,15 @@ function Lock({ first, open }: { first: Standing; open: () => void }) {
     return standing();
   });
   if (at === 'ok') return null;
-  return <main class="lock"><form class="dialog" aria-label="PJX Sim" onSubmit={(e) => { e.preventDefault(); void send(); }}>
+  return <main class="lock"><form class="dialog" aria-label="PJxSim" onSubmit={(e) => { e.preventDefault(); void send(); }}>
     <img src="./apple-touch-icon.png" alt="" width="56" height="56" />
-    <h1>PJX Sim</h1>
+    <h1>PJxSim</h1>
     <p class="muted" role="status">{TEXT[at]}</p>
     {at === 'signin' && <button type="button" class="btn primary big google" disabled={busy} onClick={signIn}><GoogleMark />{busy ? (isDesktop ? 'Waiting for your browser…' : 'Waiting for Google…') : 'Sign in with Google'}</button>}
     {at === 'offline' && <button type="button" class="btn primary big" disabled={busy} onClick={go(standing)}>Try again</button>}
     {(at === 'code' || at === 'cancelled') && <>
       <input class="field" aria-label="Access code" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck={false} maxLength={12} value={text} onInput={(e) => setText(e.currentTarget.value)} />
-      <button class="btn primary big" disabled={busy || !text.trim()}>{busy ? 'Checking…' : 'Open PJX Sim'}</button>
+      <button class="btn primary big" disabled={busy || !text.trim()}>{busy ? 'Checking…' : 'Open PJxSim'}</button>
       <p class="muted small">Signed in as {kept.value?.email}. <button type="button" class="btn ghost small" onClick={() => { keep(null); setWrong(''); setAt('signin'); }}>Use another account</button></p>
     </>}
     {wrong && <p class="warn" role="alert">{wrong}</p>}

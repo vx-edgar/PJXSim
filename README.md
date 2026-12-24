@@ -1,4 +1,4 @@
-# PJX Sim
+# PJxSim
 
 A browser app for planning projection mapping: put projectors around a 3D scene and see coverage, blends, shadows, pixel size, brightness and sharpness before going on site. Brightness figures are planning estimates, not site measurements.
 

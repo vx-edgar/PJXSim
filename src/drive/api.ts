@@ -1,4 +1,4 @@
-// The few Google Drive calls PJX Sim makes.
+// The few Google Drive calls PJxSim makes.
 import { dropToken, me, NeedSignIn, Offline, token } from './auth';
 
 const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';

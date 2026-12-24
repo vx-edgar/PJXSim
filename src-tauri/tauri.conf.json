@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "PJX Sim",
+        "title": "PJxSim",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
@@ -54,7 +54,7 @@
       {
         "ext": ["pjx"],
         "name": "PJX Sim project",
-        "description": "PJX Sim project",
+        "description": "PJxSim project",
         "role": "Editor",
         "rank": "Owner",
         "mimeType": "application/x-pjxsim",

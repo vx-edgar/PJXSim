@@ -11,7 +11,7 @@ import { openGuide } from './Guide';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPlus, IconPreset, IconSearch, IconSpark } from './icons';
+import { IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPlus, IconPreset, IconSearch } from './icons';
 
 export const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -28,8 +28,6 @@ const VIEW = 'pjx:home-view';
 export const asList = signal(globalThis.localStorage?.getItem(VIEW) === 'list');
 const setAsList = (on: boolean) => { asList.value = on; localStorage.setItem(VIEW, on ? 'list' : 'thumbs'); };
 export const ListHead = ({ second }: { second: string }) => <div class="list-head muted small" aria-hidden="true"><span>Name</span><span>{second}</span><span>Last saved</span></div>;
-// A floating window 60% of the screen's resolution (never larger than the app window).
-const homeSize = () => ({ width: `min(${Math.round(screen.width * 0.6)}px, 100vw - 24px)`, height: `min(${Math.round(screen.height * 0.6)}px, 100vh - 24px)` });
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const contents = (r: RecentEntry) => r.projectors == null ? '' : `${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
 
@@ -72,19 +70,19 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
     ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
     ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
     ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
-    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJX Sim', () => go({ kind: 'open' })],
+    ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJxSim', () => go({ kind: 'open' })],
   ];
   const page = (
-    <div class={`home${send ? ' standalone' : ''}${driveConfig.value && !last ? ' shared-first' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home" style={send ? undefined : homeSize()}>
+    <div class={`home${send ? ' standalone' : ''}${!last && (q || driveConfig.value) ? ' shared-first' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home">
       <header class="home-top">
-        <span class="brand"><AppLogo />PJX Sim{version.value && <span class="muted small">Version {version.value}</span>}</span>
+        <span class="brand"><AppLogo />PJxSim{version.value && <span class="muted small">Version {version.value}</span>}</span>
         <div class="spacer" />
         {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
-        <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
+        <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}>What's new</button>
         <UpdateButton class="ghost" />
-        <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide<kbd>F1</kbd></button>
+        <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}>User guide</button>
       </header>
-      <div class={`home-hero${last ? '' : ' solo'}`}>
+      <div class="home-hero">
         {last && <div class="continue" onClick={() => open(last)}>{/* anywhere on the card; its Open button does it through here too */}
           {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
           <div class="continue-foot">
@@ -93,11 +91,9 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
             <button class="btn primary" data-help="home.continue">Open</button>
           </div>
         </div>}
-        <div class="starts">
-          <h1>Start something new</h1>
+        <div class="starts" role="group" aria-label="Start something new">
           {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
             <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
-          {!send && <p class="muted small">Or drop a model or a .pjx file anywhere on the window.</p>}
         </div>
       </div>
       <div class="home-head">

@@ -69,7 +69,7 @@ export function DriveAsk() {
   </div>;
 }
 for (const [id, name, tip, desc] of [
-  ['drive.signin', 'Sign in with Google', 'Sign in to see the shared folder', 'Opens Google’s own sign-in page. PJX Sim never sees your password. Google warns that it has not verified the app: that is expected, because the registration is your own.'],
+  ['drive.signin', 'Sign in with Google', 'Sign in to see the shared folder', 'Opens Google’s own sign-in page. PJxSim never sees your password. Google warns that it has not verified the app: that is expected, because the registration is your own.'],
   ['drive.project', 'Shared project', 'Open this project', 'Opens the latest version from Google Drive. If someone has it open, you choose between looking and a copy. Projects opened before also open without internet.'],
   ['drive.delete', 'Delete project', 'Delete this project from the shared folder', 'Only on projects your own Google account put in the folder. It asks first, then moves the file to the Bin of your Google Drive, where you can restore it for 30 days.'],
   ['drive.choice', 'Choose', 'Choose this', undefined], ['drive.name', 'Name', 'The name of the project and its file', undefined],

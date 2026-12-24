@@ -31,7 +31,7 @@ export function TopBar() {
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       {driveNote.value && <span class={`drive-note ${driveNote.value.tone}`} data-help="drive.note" role="status">{driveNote.value.text}</span>}
       {liveNote.value && <button class={`live-note ${liveNote.value.tone}`} data-help="live.note" aria-pressed={!livePaused.value} onClick={() => setLivePaused(!livePaused.value)}><i />{liveNote.value.text}</button>}
-      <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
+      <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
       <div class="spacer" />
       <UpdateButton auto class="small" />
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { settingsTab.value = 'claude'; overlay.value = 'defaults'; }}>
