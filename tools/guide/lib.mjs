@@ -13,8 +13,8 @@ export async function launch() {
 
 export class Shots {
   constructor(page) { this.page = page; }
-  static async open(browser, { width = 1600, height = 760, panes } = {}) {
-    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, acceptDownloads: true, locale: 'en-GB' });
+  static async open(browser, { width = 1600, height = 760, panes, touch = false } = {}) {
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, hasTouch: touch, isMobile: touch, acceptDownloads: true, locale: 'en-GB' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.log('  page error:', e.message));
     if (panes) await page.addInitScript((p) => localStorage.setItem('pjx:panes', JSON.stringify(p)), panes); // side panels wide = the bars wrap

@@ -51,7 +51,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 **How to use it**
 
-1. Right-click an item, a spot on a surface or empty space, without dragging.
+1. Right-click an item, a spot on a surface or empty space, without dragging. On an iPad or another touch screen, press and hold the spot for half a second instead.
 2. Click a round button. Hold the mouse over one to read its name.
 
 ![The action ring on a projector](img/05-ring.jpg)

@@ -2,6 +2,8 @@
 
 ## 24 December 2026
 
+- **Made for touch:** on an iPad the buttons, menus and fields are bigger, the tools show icons only, and held upright the 3D view gets the full width. With a mouse nothing changes.
+- **Right-click by touch:** on an iPad, press and hold an item or a spot in the 3D view to open its actions.
 - **PJX Sim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad).
 - **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
 - **Shorter inspector:** **Stack** and **Placement** are now part of the **Projector** section, **Image centre** part of **Aim / Rotation**, and **Anchor point** part of **Position**. A projector's **Test pattern** comes right after Aim / Rotation.

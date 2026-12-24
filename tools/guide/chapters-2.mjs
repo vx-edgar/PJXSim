@@ -166,6 +166,6 @@ export default {
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Inspector' }).click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
-    await s.page.close(); await (await town({ width: 1194, height: 790 })).shot('28-ipad');
+    await s.page.close(); await (await town({ width: 1194, height: 790, touch: true })).shot('28-ipad');
   },
 };

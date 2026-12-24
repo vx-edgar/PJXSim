@@ -74,11 +74,14 @@ The browser version needs no install: see [PJX Sim on an iPad](#pjx-sim-on-an-ip
 2. Press **Share**, then **Add to Home Screen**. PJX Sim gets its own icon and opens full screen.
 3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **Open** and pick it.
 
+- For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
 - The link always has the newest release. Close PJX Sim and open it again to get it.
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
-- The screen is still the one made for a mouse and keyboard, so small buttons are harder to hit by touch.
+- Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Tap one and the **Info** panel says what it does.
+- One finger turns the view; two fingers move it and pinch to zoom.
+- Held upright, the 3D view is on top and the two panels are under it.
 
 ## Updates
 
