@@ -97,6 +97,7 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 |---|---|
 | [Read a value](18-analysis.md#read-a-value) | The exact figures at one spot |
 | [Coverage](18-analysis.md#coverage) | Seeing where the light lands, where images overlap and where shadows fall |
+| [Which projector is brighter](18-analysis.md#which-projector-is-brighter) | Comparing projectors at different distances, zooms or lumens |
 | [Change the look](18-analysis.md#change-the-look) | Ten coverage looks, or projector colours |
 | [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
 | [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
