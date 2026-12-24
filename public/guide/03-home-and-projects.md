@@ -14,7 +14,7 @@ Starting, opening, copying and saving your work.
 
 ![The Home page](img/03-home.jpg)
 
-The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** installs the newest build of the desktop app, and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
+The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** looks for a newer build of the desktop app ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
 In the desktop app Home is a window of its own; closing it at start-up quits the app.
 

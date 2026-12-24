@@ -3,6 +3,7 @@
 ## 23 December 2026
 
 - **New user guide:** every feature has its own short part now, with what it is for, how to use it and a picture. The chapters are grouped, and [All features](02-all-features.md) lists everything on one page.
+- **Update button (desktop app):** when a new build is out, **Update to …** appears in the title bar and on Home, and says when it is a **pre-release**. One press downloads it, saves your work, installs it and restarts with your project open where you left it. See [Updates](28-settings.md#updates).
 - **Share preview:** press **Share preview** in the tool bar to save the stage as one small file. Your client double-clicks it and looks around in their own browser, with your images and videos playing and nothing to install. They can look, not edit. See [Share preview](26-share-preview.md).
 - **Default view:** press the star beside a saved view. The share preview opens on it, and its **Reset view** button returns to it. See [Moving around the view](04-moving-around.md).
 - **Fixed: videos looked too pale:** a video on a surface now shows its true colours.

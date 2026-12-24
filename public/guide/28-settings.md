@@ -49,8 +49,18 @@ The first line names the graphics chip in use. If a Windows laptop with two chip
 **What it is for:** PJX Sim in its own window on Mac or Windows, without internet.
 
 - **Save** writes the project file wherever you choose, and a double-click on a `.pjx` file opens it.
-- **Check for updates** on Home, or **Update** in Settings, installs the newest build, saves your work and restarts.
 - Reports open in your web browser, where you print them or save a PDF.
 - Videos on surfaces open again from their place on disk.
 
 The browser version needs no install and is always the newest build after a reload.
+
+## Updates
+
+**What it is for:** getting the newest build of the desktop app without losing your place.
+
+**How to use it**
+
+1. The app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and in Settings. A test build says **(pre-release)**.
+2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
+
+**Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.

@@ -10,6 +10,7 @@ import { useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
 import { connectorOn, connectorState, connectorKey, connectorLast, parseKey } from '../connector/bridge';
 import { openGuideAt } from './Guide';
+import { UpdateButton, updateState, version } from './update';
 
 export const CONNECTOR_TEXT = {
   off: 'Off: Claude cannot see or change anything in PJX Sim.',
@@ -18,24 +19,6 @@ export const CONNECTOR_TEXT = {
   connected: 'Connected: Claude can use PJX Sim. Every change it makes is an undo step labelled “Claude: …”.',
   'bad-key': 'Claude is running but the key does not match: paste the key from connector.json again.',
 } as const;
-
-// Settings → Update (desktop only): signed builds from the public PJXSim-releases repo, installed and relaunched.
-export const updateState = signal(''), version = signal('');
-if (isDesktop) void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
-export async function checkUpdate() {
-  if (!isDesktop) { updateState.value = 'The browser version is always the latest build: reload the page to get it.'; return; }
-  updateState.value = 'Checking…';
-  try {
-    const { check } = await import('@tauri-apps/plugin-updater');
-    const u = await check();
-    if (!u) { updateState.value = 'You have the latest build.'; return; }
-    updateState.value = `Downloading ${u.version}…`;
-    await app?.actions.saveNow(); // the restart must not lose the last edits (none in the Home window)
-    await u.downloadAndInstall();
-    const { relaunch } = await import('@tauri-apps/plugin-process');
-    await relaunch();
-  } catch (e) { updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; }
-}
 
 // The GPU the 3D view runs on, as the browser reports it (a built-in chip here explains a slow view).
 const gpuName = () => {
@@ -99,7 +82,7 @@ export function DefaultsPage() {
         </Group>
         <InspectorLayout />
         {isDesktop && <Group title="Update">
-          <p class="small"><button class="btn small" disabled={updateState.value.endsWith('…')} onClick={checkUpdate}>Update</button> <span class="muted">{updateState.value || `Version ${version.value}. Gets the latest build, then restarts.`}</span></p>
+          <p class="small"><UpdateButton class="small" /> <span class="muted">{updateState.value || `Version ${version.value}. Saves your work, installs and restarts.`}</span></p>
         </Group>}
         <Group title="Claude connector">
           <label class="check"><input type="checkbox" checked={connectorOn.value} onChange={(e) => { connectorOn.value = e.currentTarget.checked; }} /> Let Claude use PJX Sim</label>

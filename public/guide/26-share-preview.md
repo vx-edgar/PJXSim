@@ -16,7 +16,8 @@ Before you send it:
 
 - The file is a copy of this moment. After a change, save a new one.
 - Switched-off items, hidden layers and other design options are left out. The equipment, positions and the full Technical report are inside for anyone who has the file.
-- Videos travel inside, so the size is mostly theirs. Mail often stops at about 20 MB; use a file-sharing link above that. **H.264 MP4** plays everywhere.
+- Without videos the file aims to stay under 10 MB: PJX Sim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
+- Videos travel as they are, so a video can still make it bigger. Mail often stops at about 20 MB; use a file-sharing link then. **H.264 MP4** plays everywhere.
 - If a video has to be picked again first, PJX Sim names it and saves nothing.
 - It needs a computer with Chrome, Edge, Safari or Firefox. An iPhone or iPad shows only a still picture.
 

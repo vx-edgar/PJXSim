@@ -46,7 +46,7 @@ pub fn run() {
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_opener::init())
     .plugin(tauri_plugin_process::init())
-    .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from the public PJXSim-releases repo
+    .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from this repo's public releases
     .manage(Opened(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).filter(|p| is_project(p)).collect())))
     .invoke_handler(tauri::generate_handler![open_report, take_opened])
     .build(tauri::generate_context!())
