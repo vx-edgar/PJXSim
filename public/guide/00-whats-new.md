@@ -2,6 +2,7 @@
 
 ## 24 December 2026
 
+- **Coverage shows who is brighter:** the projector that puts the most light on the surface is drawn at full brightness and the others dimmer, by their lux. A closer projector, a tighter zoom or more lumens shows brighter, in the coverage looks and in test patterns and content. Walls without light are drawn darker. See [Coverage](18-analysis.md#coverage).
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
 
 ## 23 December 2026

@@ -29,6 +29,13 @@ export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1, o
   return g ? ((p.lumens * efficiency) / g.area) * g.cosT / (g.z / g.r) : 0;
 }
 
+// Coverage dims each projector against the brightest one: the most light any of them puts at its own image centre.
+// `centre`: where that is on the surfaces (null: it hits nothing). Tiny when none lands, 0 without projectors.
+export const brightestLux = (list: Projector[], centre: (id: string) => { point: Vec3; normal: Vec3 } | null, efficiency = 1) =>
+  list.reduce((m, p) => { const h = centre(p.id); return h ? Math.max(m, luxAt(p, h.point, h.normal, efficiency)) : m; }, list.length ? 1e-6 : 0);
+export const DIMMEST = 0.08; // light level (of 1) kept by the weakest projector in Coverage, so what it covers still shows
+export const UNLIT = 0.15; // Coverage draws the bare wall this dark, so weak light still looks like light; ambient light lifts it
+
 // Luminance of a matte (gain 1) surface.
 export const nitsFromLux = (lux: number) => lux / Math.PI;
 

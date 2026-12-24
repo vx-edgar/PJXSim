@@ -22,6 +22,7 @@ import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, ANIMATED } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
+import { brightestLux } from '../model/photometry';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
@@ -307,7 +308,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   raycaster.layers.set(SURFACE_LAYER);
   raycaster.firstHitOnly = true;
   let modelsIn = 0;
-  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe> }>();
+  const reachCache = new Map<string, { key: string; depth: number; hit: ReturnType<Probe>; lit?: ReturnType<Probe> }>(); // lit: a spot its light reaches, also when the centre misses
 
   // "+" where each image centre lands; a ring round it when the aim is locked to that point.
   // the "+" colour: the projector colour at full saturation; a white, grey or black projector gets its inverse (Edgar)
@@ -391,7 +392,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       let reach = reachCache.get(x.id);
       if (reach?.key !== key) {
         const dir = rayDirection(fx), hit = probeFrom(fx, dir);
-        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit };
+        reach = { key, depth: hit ? hit.distance * dot(dir, basis(fx).forward) : 6, hit, lit: hit };
+        for (const [u, v] of hit ? [] : [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) reach.lit ??= probeFrom(fx, rayDirection(fx, u, v));
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
@@ -551,8 +553,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const still = p.settings.mode !== 'coverage';
     const layers = patterns.update(p0, list, still);
     if (!still) for (const c of patternContent.values()) if (ANIMATED.has(c.s.pattern!)) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers });
+    // of every projector, also with one on Solo: it keeps the brightness it has in the show
+    const brightest = still || seen ? 0 : brightestLux(litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
   }
 
   store.subscribe(syncAll);

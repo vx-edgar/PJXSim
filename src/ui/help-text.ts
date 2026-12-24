@@ -74,7 +74,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Save current view': { tip: 'Save the camera as a view', key: '⇧ V', desc: 'Keeps the camera position, analysis mode and look (Grid, Beams, Proxy, Wire, Scale, Blend). Shift V does it at once and names the view View 1, View 2 and so on. It appears in the report dialog.' },
   'From seat': { tip: 'Look from a seat or a person', desc: 'Puts the camera at a seat\'s eye height or a person\'s eyes, as the audience sees it.' },
   'view.seat.pick': { name: 'From seat', tip: 'Look from this seat' },
-  Coverage: { tip: 'Where each projector lands', desc: 'Shows where projected light lands: brighter where images overlap, dark where something blocks the beam. Change the look, or go back to projector colours, in Settings › Coverage look.' },
+  Coverage: { tip: 'Where each projector lands', desc: 'Shows where projected light lands, brighter where there is more of it (estimate): the brightest projector is full, the others dimmer by their lux. Dark = shadow. Looks: Settings › Coverage look.' },
   Overlap: { tip: 'How many projectors hit each spot', desc: 'Counts projectors per spot: useful to check blend zones and gaps.' },
   'Pixel size': { tip: 'Size of one pixel on the surface', desc: 'Heatmap of pixel size in mm (or pixels per metre). Smaller is sharper. Overlaps show the smallest pixel.' },
   Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits (projector light only, summed over overlapping projectors), or of contrast against the ambient light. A planning estimate, not a site measurement.' },

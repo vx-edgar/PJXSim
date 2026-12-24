@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { createProjector } from '../src/model/projector';
-import { contrastRatio, contrastWord, luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
+import { brightestLux, contrastRatio, contrastWord, luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
 import type { Vec3 } from '../src/model/types';
 import { near } from './helpers';
 import { valueOf } from '../src/ui/Legend';
@@ -18,6 +18,16 @@ test('lux estimate = lumens / area on a square-on wall', () => {
   near(luxAt(p, [0, 0, 0], wallN), 10000 / area);
   near(luxAt(p, [2, -1, 0], wallN), 10000 / area);
   near(luxAt(p, [0, 0, 0], wallN, 0.8), 8000 / area);
+});
+
+test('Coverage compares projectors by the lux at their image centre: twice as far is a quarter, half the lumens is half', () => {
+  const far = { ...p, id: 'far', position: [0, 0, 10] as Vec3 }, weak = { ...p, id: 'weak', lumens: 5000 };
+  const wall = () => ({ point: [0, 0, 0] as Vec3, normal: wallN });
+  const top = brightestLux([far, p, weak], wall);
+  near(top, 10000 / area);
+  near(luxAt(far, [0, 0, 0], wallN) / top, 0.25); near(luxAt(weak, [0, 0, 0], wallN) / top, 0.5);
+  near(brightestLux([p, far], (id) => (id === 'far' ? wall() : null)), 10000 / area / 4); // one that misses the surfaces doesn't count
+  expect(brightestLux([], wall)).toBe(0);
 });
 
 test('back face gets no light and no pixels', () => {
