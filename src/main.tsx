@@ -11,6 +11,7 @@ import { createStore } from './store/store';
 import { emptyProject } from './model/project';
 import { createViewport, createRenderer } from './scene/viewport';
 import { defaults } from './store/defaults';
+import { appleTouch } from './core/platform';
 import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
@@ -24,6 +25,7 @@ import { ring } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
 
 async function boot() {
+  if (appleTouch() || matchMedia('(pointer: coarse)').matches) document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
   const store = createStore(emptyProject(), applyAimLocks);

@@ -69,10 +69,11 @@ export const fileTime = async (path: string) => (isDesktop ? import('@tauri-apps
 
 export const filePaths = new WeakMap<File, string>(); // where a picked file is, known on the desktop only
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
-// The iPad and iPhone picker greys out file types they don't know (.pjx, .skp), so there a list of extensions is left out.
 // An iPad calls itself a Mac; a real Mac has no touch points.
-export const pickable = (accept: string, nav: { platform: string; maxTouchPoints: number } = navigator) =>
-  /Mac|iP(ad|hone)/.test(nav.platform) && nav.maxTouchPoints > 1 && accept.includes('.') ? '' : accept;
+type Nav = { platform: string; maxTouchPoints: number };
+export const appleTouch = (nav: Nav = navigator) => /Mac|iP(ad|hone)/.test(nav.platform) && nav.maxTouchPoints > 1;
+// The iPad and iPhone picker greys out file types they don't know (.pjx, .skp), so there a list of extensions is left out.
+export const pickable = (accept: string, nav: Nav = navigator) => appleTouch(nav) && accept.includes('.') ? '' : accept;
 export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
   // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
   if (isDesktop) {

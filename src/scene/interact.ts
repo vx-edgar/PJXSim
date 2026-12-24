@@ -407,6 +407,27 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (Math.hypot(e.clientX - r.x, e.clientY - r.y) > 4) return;
     if (e.ctrlKey) setOrbitPoint(e); else openRing(e);
   });
+  // Touch has no right button: press and hold opens the ring. Moving the finger, a second one or lifting it calls it off.
+  let hold: { x: number; y: number; timer: number } | null = null;
+  const letGo = () => { if (hold) clearTimeout(hold.timer); hold = null; };
+  dom.addEventListener('pointerdown', (e) => {
+    const second = !!hold;
+    letGo();
+    if (e.pointerType === 'mouse' || !e.isPrimary || second || measuring()) return;
+    hold = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
+      hold = null; seatClick = null; // holding in a seat view doesn't leave it
+      // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
+      dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
+      typeBox.value = null; // holding on a handle is not a click on it
+      // lifting the finger still sends a click, to whatever is under it by then: the ring's Solo button
+      const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      window.addEventListener('pointerdown', () => window.removeEventListener('click', eat, true), { capture: true, once: true });
+      openRing(e);
+    }, 500) };
+  });
+  dom.addEventListener('pointermove', (e) => { if (hold && Math.hypot(e.clientX - hold.x, e.clientY - hold.y) > 10) letGo(); });
+  for (const type of ['pointerup', 'pointercancel'] as const) dom.addEventListener(type, letGo);
   // Right drag turns the view about whatever is under the cursor when the drag starts (a surface, else the floor),
   // without moving the camera first (Edgar). OrbitControls only orbits its target, so the turn is done here.
   let pivot: { p: THREE.Vector3; x: number; y: number } | null = null;

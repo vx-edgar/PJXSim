@@ -65,8 +65,8 @@ function NumRaw({ label, value, mixed, onCommit, step = 0.01, min, max, digits =
     const x0 = e.clientX, v0 = value, el = e.currentTarget as HTMLElement;
     el.setPointerCapture(e.pointerId);
     const move = (m: PointerEvent) => live(+(v0 + Math.round((m.clientX - x0) / 6) * increment(m)).toFixed(Math.max(digits, 3)));
-    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); done(); };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up);
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   };
   return (
     <label class="f">

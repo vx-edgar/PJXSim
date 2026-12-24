@@ -483,5 +483,5 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- 3D view and Info panel
   info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
-  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left or middle drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions; Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
+  viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left or middle drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions (on a touch screen, press and hold); Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
 };

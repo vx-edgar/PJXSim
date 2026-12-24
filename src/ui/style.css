@@ -55,7 +55,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .cube-modes button.on { background: var(--lamp); color: var(--lamp-ink); }
 .viewport-host { position: absolute; inset: 0; }
 .viewport-host canvas { display: block; touch-action: none; }
-.view-pad { position: absolute; touch-action: none; }
+.view-pad { position: absolute; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pane { position: absolute; pointer-events: none; border: 1px solid var(--line); }
 .pane.on { border-color: var(--lamp); z-index: 1; }
 .pane .field { pointer-events: auto; position: absolute; top: 8px; left: 8px; width: auto; max-width: calc(100% - 130px); height: 26px; padding-block: 0; background: rgba(29, 29, 29, .92); }
@@ -596,3 +596,43 @@ button.set-row:focus-visible, .section-list li:focus-visible { outline-offset: -
 .settings .check input:checked { background: var(--lamp); } .settings .check input:checked::before { transform: translateX(16px); background: var(--lamp-ink); }
 .settings .looks { padding: 14px; } .settings .section-list { margin: 0; border: 0; } .settings .section-list li { min-height: 32px; padding-block: 3px; cursor: grab; justify-content: flex-start; gap: 8px; } .settings .section-list .check { color: var(--muted); }
 @media (max-width: 700px) { .dialog.settings { grid-template-columns: 54px minmax(0, 1fr); } .set-side { padding: 14px 6px; } .set-side h2, .set-tabs span { display: none; } }
+
+/* ---------- finger and Apple Pencil (html.touch, set in main.tsx): bigger targets, tools as icons. With a mouse nothing here applies ---------- */
+.touch .act > span, .touch .act-row .menu > .btn > span, .touch .toolbar .tname, .touch .act-name { display: none; }
+.touch .act-row .menu > .btn { font-size: 0; } /* Surface: its name is bare text */
+.touch .project-name { height: 38px; }
+.touch .actionbar { flex-wrap: wrap; overflow: visible; padding: 3px 4px; } .touch .act-group { padding: 0 3px; }
+.touch .act, .touch .act-row .menu > .btn, .touch .act-group[aria-label=File] .act { height: 42px; min-width: 40px; padding: 0 8px; justify-content: center; }
+.touch .actionbar svg, .touch .toolbar svg { transform: scale(1.2); }
+.touch .btn, .touch .btn.small { height: 40px; min-width: 40px; } .touch .btn.big { height: 46px; }
+.touch .inspector .actions > .btn { min-height: 40px; }
+.touch .field, .touch .field.tiny, .touch .seg.pick .field, .touch .pane .field, .touch .active-layer .field, .touch .layer-row .field.row-name, .touch .swatch, .touch input[type=color]:not(.dot, .layer-icon input) { height: 40px; }
+.touch :is(input:not([type=checkbox], [type=radio], [type=range], [type=color]), select, textarea) { font-size: 16px; } /* Safari zooms the page into any smaller field */
+.touch .xyz .field { padding: 0 5px; } .touch textarea.field { height: auto; }
+.touch .seg > button, .touch .seg .menu > .btn, .touch .seg.small > button { height: 38px; min-width: 38px; padding: 0 9px; justify-content: center; }
+.touch .viewbar, .touch .toolbar { padding: 4px 6px; gap: 5px; }
+.touch .menu-item { height: 44px; font-size: 14px; } .touch .menu-item kbd { display: none; } .touch .menu-list { max-height: calc(100vh - 16px); overflow-y: auto; }
+.touch .check { min-height: 40px; margin: 0; } .touch :is(.check input, .layer-row input[type=radio]) { width: 20px; height: 20px; } .touch .settings .check input { width: 46px; height: 28px; border-radius: 14px; }
+.touch .settings .check input::before { width: 24px; height: 24px; } .touch .settings .check input:checked::before { transform: translateX(18px); }
+.touch input[type=range] { height: 36px; }
+.touch .scrub { touch-action: pan-y; } /* a finger scrolling the inspector may start on a label */
+.touch .tabs button { min-height: 42px; } .touch .library .tabs button { height: 40px; font-size: 12.5px; }
+.touch .row-main { height: 42px; } .touch .row .btn.icon { width: 36px; height: 42px; min-width: 0; opacity: .8; } .touch .row .twisty { width: 28px; height: 42px; min-width: 0; }
+.touch .layer-dot, .touch .layer-icon { width: 32px; height: 42px; }
+.touch .group-block > summary, .touch .lenses summary { min-height: 42px; display: flex; align-items: center; } .touch .group-block > summary > h4 { margin: 0; }
+.touch .grip, .touch [data-section] > summary > .grip { width: 40px; height: 42px; margin: 0; padding: 0; }
+.touch .inspector h3 .fold-all { width: 40px; height: 40px; }
+.touch .lens { padding-block: 11px; } .touch .model-add { min-height: 44px; justify-content: center; } .touch .lens-facts summary, .touch .lens-shape summary { padding: 10px 0; }
+.touch .combo-list li { padding: 11px 10px; } .touch .info-head { min-height: 42px; } .touch .clearance-panel li button.link { padding: 10px 0; }
+.touch .cube-modes button { min-width: 38px; height: 38px; padding: 0 8px; place-items: center; }
+.touch .cube-stage { width: 104px; height: 104px; } .touch .cube { --h: 34px; width: 68px; height: 68px; }
+.touch .home-search { padding: 0 10px; } .touch .home-search input { height: 40px; }
+.touch :is(.forget, .duplicate) { opacity: 1; } .touch .duplicate { right: 50px; } /* no hover to bring them up */
+.touch .guide-nav nav button { padding-block: 11px; } .touch .set-tabs button { height: 44px; } .touch .settings .section-list li { min-height: 44px; }
+.touch .splitter { width: 24px; touch-action: none; background: none; border: 0; } .touch .splitter.left { left: -12px; } .touch .splitter.right { right: -12px; }
+@media (max-width: 1100px) and (orientation: landscape) { .touch .row .lm { display: none; } } /* the item's name needs the room */
+/* iPad held upright: the view on top, the two panels side by side under it */
+@media (max-width: 900px) and (orientation: portrait) {
+  .touch .app { grid-template: "top top" 44px "tools tools" auto "centre centre" minmax(0, 1fr) "left right" 36% / minmax(0, 1fr) minmax(0, 1fr); }
+  .touch .left, .touch .right { border-top: 1px solid var(--line); } .touch .splitter { display: none; }
+}
