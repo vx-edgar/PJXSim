@@ -2,7 +2,7 @@
 // The file is kept as base64 in project.assets so a saved project is self-contained.
 import * as THREE from 'three';
 import type { Asset, SurfaceModel } from '../model/types';
-import { guessUnits } from './helper';
+import { guessUnits, partName } from './helper';
 
 export const MODEL_EXTENSIONS = ['.obj', '.glb', '.gltf', '.dae', '.fbx', '.skp'];
 export const SKP_HELP = "This SketchUp file couldn't be read. In SketchUp, use File → Export → 3D Model → COLLADA (.dae) and import that.";
@@ -57,7 +57,6 @@ export function listParts(object: THREE.Object3D): string[] {
   object.traverse((o) => { if ((o as THREE.Mesh).isMesh) names.push(partName(o)); });
   return [...new Set(names)];
 }
-export const partName = (o: THREE.Object3D) => o.name || o.parent?.name || 'Part';
 
 export async function loadModelFile(file: File): Promise<ImportedModel> {
   const ext = extensionOf(file.name);

@@ -304,6 +304,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
 - [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
+- [ ] Save a share preview of a show with a big imported model and no video: the message says less than 10 MB, and the model, its image and the report look as before.
 
 ## Relative brightness in Coverage
 

@@ -1,5 +1,6 @@
 // The share preview: one HTML page with the live stage, for looking only (src/share/, src/viewer/).
 import { test, expect, type Browser, type Page } from '@playwright/test';
+import { statSync } from 'node:fs';
 import { freshPreset } from './helpers';
 
 const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
@@ -299,6 +300,24 @@ test('two files keep their own look, in the same browser', async ({ page, browse
   const two = await context.newPage(); await two.goto(`file://${files[1]}`); await ready(two);
   await expect(btn(two, 'Beams')).toHaveAttribute('aria-pressed', 'false'); expect(await two.evaluate(() => (window as any).__viewer.vp.showGrid.value)).toBe(true); expect(await one.evaluate(() => (window as any).__viewer.vp.showGrid.value)).toBe(false);
   await context.close();
+});
+
+test('big pictures are made smaller, and see-through ones stay see-through', async ({ page }, info) => {
+  await buildShow(page);
+  await page.evaluate(() => {
+    const c = Object.assign(document.createElement('canvas'), { width: 3200, height: 1600 }), g = c.getContext('2d')!, d = g.createImageData(1600, 1600);
+    const words = new Uint32Array(d.data.buffer); for (let i = 0; i < words.length; i++) words[i] = 0xff000000 | (Math.random() * 0xffffff);
+    g.putImageData(d, 0, 0); // noise on the left, nothing on the right: about 8 MB as PNG
+    (window as any).__pjx.app.store.commit('big', (p: any) => { p.assets.i1.data = c.toDataURL('image/png').split(',')[1]; });
+  });
+  const file = info.outputPath('big.pjxV.html'); await saveFile(page, file);
+  expect(statSync(file).size).toBeLessThan(10e6);
+  await page.goto(`file://${file}`); await ready(page);
+  expect(await page.evaluate(async () => {
+    const a = (window as any).__viewer.store.project.value.assets.i1, im = new Image(); im.src = `data:${a.format};base64,${a.data}`; await im.decode();
+    const c = Object.assign(document.createElement('canvas'), { width: im.naturalWidth, height: im.naturalHeight }), g = c.getContext('2d')!; g.drawImage(im, 0, 0);
+    return [c.width, c.height, g.getImageData(100, 100, 1, 1).data[3], g.getImageData(c.width - 100, 100, 1, 1).data[3]];
+  })).toEqual([2048, 1024, 255, 0]);
 });
 
 test('a video this machine does not have: no file, and its name', async ({ page }) => {
