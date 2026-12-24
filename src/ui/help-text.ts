@@ -117,7 +117,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- scene list and layers
   Scene: { tip: 'Everything in the project', desc: 'Surfaces, projectors, seats, measurements, groups and arrays. Click to select, Shift or Ctrl/⌘ to add, double-click to frame.' },
   Library: { tip: 'Projector and surface library', desc: 'Projector models and lenses from manufacturers\' data sheets, your own models, and ready-made surfaces. Click one to add it.' },
-  Layers: { tip: 'Display layers', desc: 'Layers hide or lock sets of items. Hidden items give no light and cast no shadow; locked items can\'t be clicked in the view.' },
+  Layers: { tip: 'Display layers', desc: 'Layers hide or lock sets of items. Hidden items give no light and cast no shadow; locked items can\'t be clicked in the view. Click a layer to make it active: new items go on it.' },
   'Filter the scene list': { tip: 'Type to filter by name' },
   'Show only this type': { tip: 'Filter the list by kind' },
   'Show only this folder': { tip: 'Filter the list by folder' },
@@ -126,6 +126,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'scene.hide': { name: 'Show / hide', tip: 'Switch this item on or off', key: 'H', desc: 'An item switched off gives no light, casts no shadow and is left out of stats and the report.' },
   'scene.unlock': { name: 'Unlock', tip: 'Locked: click to unlock', desc: 'Locked items can\'t be picked in the view, only in this list.' },
   'scene.layer': { name: 'Layer', tip: 'Put this item on a layer' },
+  'layers.active': { name: 'Active layer', tip: 'Work on this layer: new items go on it', desc: 'Everything you add goes on the active layer. Copies keep the layer of the original.' },
   'layers.count': { name: 'Layer count', tip: 'Select everything on this layer' },
   'layers.lock': { name: 'Lock layer', tip: 'Lock: not clickable in the view' },
   'layers.hide': { name: 'Show / hide layer', tip: 'Hide: no light, no shadow' },

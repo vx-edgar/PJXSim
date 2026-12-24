@@ -11,7 +11,7 @@ import { app, overlay, sprinklePanels } from './app-parts';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
-import { Outliner } from './Outliner';
+import { ActiveLayer, Outliner } from './Outliner';
 import { CameraFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
 import { ModelEditor } from './Library';
@@ -27,14 +27,14 @@ import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
-import { ReportDialog } from './ReportDialog';
 
-// The Settings window, loaded the first time it opens (it keeps the app's first download small).
-function LazySettings() {
+// A window loaded the first time it opens (it keeps the app's first download small).
+function Lazy({ load, name }: { load: () => Promise<() => ComponentChild>; name: string }) {
   const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
-  useEffect(() => { import('./Defaults').then((m) => setPage(() => m.DefaultsPage), (e) => { overlay.value = null; toast(`Could not open Settings: ${e.message}`); }); }, []);
+  useEffect(() => { load().then((P) => setPage(() => P), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
   return Page && <Page />;
 }
+const loadSettings = () => import('./Defaults').then((m) => m.DefaultsPage), loadReport = () => import('./ReportDialog').then((m) => m.ReportDialog);
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -99,7 +99,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ImportCheck /></div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer /><ImportCheck /></div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">
@@ -117,8 +117,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
-      {o === 'defaults' && <LazySettings />}
-      {o === 'report' && <ReportDialog />}
+      {o === 'defaults' && <Lazy key="settings" name="Settings" load={loadSettings} />}
+      {o === 'report' && <Lazy key="report" name="Report" load={loadReport} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}

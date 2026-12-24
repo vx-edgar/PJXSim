@@ -315,3 +315,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Inspector tab: drag a section and switch one off. The inspector follows.
 - [ ] Snapping tab → Use in this project: the snap steps in the tool bar change.
 - [ ] Desktop app: the Update tab shows the version and Check for updates.
+
+## Active layer
+
+- [ ] Layers tab: add two layers and click one. Its row is marked, and its name shows at the bottom left of the 3D view.
+- [ ] Add a projector, a wall, a room and an imported model: each has that layer's colour on its dot in the Scene tab.
+- [ ] Pick the other layer at the bottom left of the 3D view and add a seat: it goes on that one.
+- [ ] Hide the active layer: the 3D view says **hidden** beside its name.
+- [ ] Duplicate an item from another layer: the copy stays on the layer of the original.

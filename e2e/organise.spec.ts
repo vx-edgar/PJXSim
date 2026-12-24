@@ -599,6 +599,34 @@ test('layers: add, assign from the list, hide (no light), lock (no click in the 
   expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
 });
 
+test('active layer: new items go on it, copies keep theirs, the view shows and switches it', async ({ page }) => {
+  await freshPreset(page);
+  await expect(page.getByLabel('Active layer')).toHaveCount(0); // no layers yet, no indicator
+  await page.getByRole('tab', { name: 'Layers' }).click();
+  await page.getByRole('button', { name: 'Add layer' }).click();
+  await page.getByRole('button', { name: 'Add layer' }).click();
+  const [one, two] = (await P(page)).viewLayers.map((l: any) => l.id);
+  await page.getByLabel('Layer name').first().click();
+  await expect(page.getByRole('radio', { name: 'Work on Layer 1' })).toBeChecked();
+  await expect(page.getByLabel('Active layer')).toHaveValue(one);
+  const run = (fn: string) => page.evaluate((f) => { new Function('a', f)((window as any).__pjx.app.actions); }, fn);
+  const last = async (k: string) => (await P(page))[k].at(-1);
+  await run('a.select([]); a.addProjector()');
+  expect((await last('projectors')).viewLayerId).toBe(one);
+  await page.getByLabel('Active layer').selectOption(two);
+  await run('a.duplicateSelection()'); // the copy stays with its original
+  expect((await last('projectors')).viewLayerId).toBe(one);
+  await run("a.select([]); a.addSurface('wall')"); expect((await last('surfaces')).viewLayerId).toBe(two);
+  await run('a.select([]); a.addSeat()'); expect((await last('seats')).viewLayerId).toBe(two);
+  await run("a.addNode('group')"); expect((await last('nodes')).viewLayerId).toBeUndefined(); // around an item that exists
+  await run("a.select([]); a.addPresetSurfaces('room')"); expect((await last('nodes')).viewLayerId).toBe(two);
+  await page.getByRole('button', { name: 'Hide Layer 2' }).click();
+  await expect(page.locator('.active-layer')).toContainText('hidden');
+  await page.getByRole('button', { name: 'Delete Layer 2' }).click();
+  await expect(page.getByLabel('Active layer')).toHaveValue('');
+  await run('a.select([]); a.addSeat()'); expect((await last('seats')).viewLayerId).toBeUndefined();
+});
+
 test('a dimension has its own colour, a default in Settings, and shows selection as a thicker line', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => {

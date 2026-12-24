@@ -2,6 +2,7 @@
 
 ## 24 December 2026
 
+- **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
 - **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Claude connector) and the settings of the open tab on the right, in place of one long list. See [Settings](28-settings.md).
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
 

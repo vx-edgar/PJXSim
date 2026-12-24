@@ -52,7 +52,7 @@ function build(p: Project): { project: Project; videos: { name: string; ref: Vid
   const loose = <T extends { parentId?: string; viewLayerId?: string }>({ parentId: _, viewLayerId: __, ...x }: T) => x;
 
   const used = new Set([p.logoAssetId, ...surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...projectors.map((x) => x.patternOptions?.imageAssetId)]);
-  const { report: _, ...rest } = p;
+  const { report: _, activeViewLayerId: __, ...rest } = p;
   return { videos: [...videos.values()], project: {
     ...rest, settings: clone(p.settings), layers: p.layers.filter((l) => l.id === p.activeLayerId), viewLayers: [], nodes: [], effectors: [], instances: [], sprinkles: {},
     surfaces, projectors, measurements, seats: r.seats.map(loose), cameras: r.cameras.map(loose), views: p.views.map((v) => fromSeat(p, clone(v))),

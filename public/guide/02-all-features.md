@@ -128,7 +128,7 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | [Circle](23-live-copies.md#circle) | A ring round a column, a dome or an audience |
 | [Spread](23-live-copies.md#spread) | Choosing where the original ends up in the row |
 | [Symmetry](23-live-copies.md#symmetry) | A mirrored left and right side |
-| [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, or freezing the venue while you work on the projectors |
+| [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
 
 ## Share

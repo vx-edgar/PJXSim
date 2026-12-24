@@ -10,9 +10,12 @@
 
 1. Open the **Layers** tab on the left and press **Add layer**. Type its name; its icon sets its colour.
 2. Put items on it with the **dot** on their row in the Scene list, or with **Layer** under Placement in the inspector.
-3. Press the **eye** to hide the layer, or the **lock** so its items can't be clicked.
+3. Click a layer to make it **active**. Everything you add from then on goes on it.
+4. Press the **eye** to hide the layer, or the **lock** so its items can't be clicked.
 
 ![The Layers tab](img/24-layers.jpg)
+
+The active layer shows at the bottom left of the 3D view; pick another one there to switch. It also says when that layer is **hidden** or **locked**. Copies keep the layer of the original, and a group or array made around existing items stays on Default.
 
 Items on a hidden layer give no light and cast no shadow. The **number** selects everything on the layer. The bin deletes the layer and puts its items back on **Default**.
 

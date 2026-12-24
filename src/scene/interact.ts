@@ -17,7 +17,7 @@ import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
-import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf } from '../model/scene';
+import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import { toggleBeams } from '../store/defaults';
@@ -660,7 +660,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const folder = store.project.value.nodes.find((n) => n.name === folderName && n.type === 'anchor'), fid = folder?.id ?? newId('anc');
     store.commit(label, (d) => {
       if (!folder) d.nodes.push({ id: fid, name: folderName, type: 'anchor', position: [0, 0, 0], rotation: [0, 0, 0], visible: true });
-      d.measurements.push({ ...m, parentId: fid });
+      d.measurements.push(onActiveLayer(d, { ...m, parentId: fid }));
     }, { merge });
   }
   function measureClick(e: PointerEvent) {
