@@ -371,6 +371,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A second Google account types a code and gets in; the owner's list shows its address. A third account can't use the same code.
 - [ ] The second account signs in on another device: no code asked.
 - [ ] Cancel that code: the second account is locked out the next time PJX Sim starts. Allow again lets it back in.
+- [ ] Sign in to the shared folder with an account it is not shared with: Home and Save say that this account can't open the folder. Share the folder with it as Editor, press Save again: it saves.
 
 ## PJX Sim on an iPad (24 December)
 

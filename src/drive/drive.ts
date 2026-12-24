@@ -131,6 +131,7 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
     let f: api.DriveFile;
     try { f = await api.meta(r.id); } catch (e) {
       if (!(e instanceof api.Gone)) throw e;
+      await api.find(api.inFolder(driveConfig.value!.folder)); // the whole folder out of reach: say that, and keep the link to the file
       toast('The file is no longer in the shared folder. Choose where to save', 7000);
       files().wrote(p); return save(p, true);
     }
