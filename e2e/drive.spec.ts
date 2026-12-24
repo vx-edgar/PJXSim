@@ -46,6 +46,19 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await ana.context.close(); await ben.context.close();
 });
 
+test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, why = 'ana.cruz@example.com can’t open the shared folder';
+  await signIn(page); await saveShared(page, 'Museum');
+  drive.shut.add('Ana Cruz');
+  await rename(page, 'Kept'); await save(page);
+  await expect(page.locator('.toast', { hasText: why })).toBeVisible(); expect(await wall(page)).toBe('Kept');
+  await toolBtn(page, 'Home').click(); await expect(page.locator('.drive-state')).toContainText(why);
+  // shared again: the same Save goes into the same file
+  drive.shut.clear(); await page.keyboard.press('Escape'); await save(page);
+  await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Kept'); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx'))).toHaveLength(1);
+  await ana.context.close();
+});
+
 test('offline: saved here, uploaded later; changed in two places: both are kept', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   await signIn(page); await saveShared(page, 'Museum');

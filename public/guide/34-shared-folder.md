@@ -46,7 +46,7 @@ You do this once. It takes about fifteen minutes. Google renames its menus now a
 
 **The folder**
 
-1. In Google Drive, make a folder for your projects. Share it with the other person as **Editor**.
+1. In Google Drive, make a folder for your projects. Share it with the other person as **Editor**. Every Google account that signs in here needs this, also a second one of your own; without it PJX Sim says the account can’t open the shared folder.
 2. Right-click it, choose **Share**, then **Copy link**. Keep that link.
 
 **The registration**

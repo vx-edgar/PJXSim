@@ -1,10 +1,13 @@
 // The few Google Drive calls PJX Sim makes.
-import { dropToken, NeedSignIn, Offline, token } from './auth';
+import { dropToken, me, NeedSignIn, Offline, token } from './auth';
 
 const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
 const FIELDS = 'id,name,modifiedTime,headRevisionId,trashed,properties,size,lastModifyingUser(displayName)';
 export interface DriveFile { id: string; name: string; modifiedTime: string; headRevisionId?: string; trashed?: boolean; properties?: Record<string, string>; size?: string; lastModifyingUser?: { displayName?: string } }
 export class Gone extends Error { constructor() { super('This file is no longer in the shared folder'); } }
+// Drive answers 404 both for a folder that is gone and for one this account was never given.
+export class NoFolder extends Error { constructor() { super(`${me.value?.email ?? 'This Google account'} can’t open the shared folder. Its owner has to share it with this account as Editor in Google Drive`); } }
+const inTheFolder = (e: unknown): never => { throw e instanceof Gone ? new NoFolder() : e; };
 
 async function call(url: string, init: RequestInit = {}, again = true): Promise<Response> {
   const t = await token();
@@ -20,7 +23,7 @@ const quoted = (s: string) => `'${s.replace(/[\\']/g, '\\$&')}'`;
 export async function find(q: string): Promise<DriveFile[]> {
   const out: DriveFile[] = [];
   for (let page: string | undefined = ''; page !== undefined;) {
-    const r: { files: DriveFile[]; nextPageToken?: string } = await call(`${API}/files?${new URLSearchParams({ q: `${q} and trashed = false`, fields: `nextPageToken,files(${FIELDS})`, orderBy: 'modifiedTime desc', pageSize: '200', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', ...(page ? { pageToken: page } : {}) })}`).then((x) => x.json());
+    const r: { files: DriveFile[]; nextPageToken?: string } = await call(`${API}/files?${new URLSearchParams({ q: `${q} and trashed = false`, fields: `nextPageToken,files(${FIELDS})`, orderBy: 'modifiedTime desc', pageSize: '200', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true', ...(page ? { pageToken: page } : {}) })}`).then((x) => x.json()).catch(inTheFolder);
     out.push(...r.files); page = r.nextPageToken;
   }
   return out;
@@ -41,7 +44,7 @@ export const remove = (id: string) => call(`${API}/files/${id}?supportsAllDrives
 
 // Writes a file's content, new (id undefined) or over the old one; Drive keeps the old one as an earlier version.
 export async function upload(id: string | undefined, info: object, data: Blob): Promise<DriveFile> {
-  const start = await call(`${UP}/files${id ? `/${id}` : ''}?${new URLSearchParams({ uploadType: 'resumable', supportsAllDrives: 'true', fields: FIELDS })}`, json(id ? 'PATCH' : 'POST', info));
+  const start = await call(`${UP}/files${id ? `/${id}` : ''}?${new URLSearchParams({ uploadType: 'resumable', supportsAllDrives: 'true', fields: FIELDS })}`, json(id ? 'PATCH' : 'POST', info)).catch((e) => (id ? Promise.reject(e) : inTheFolder(e)));
   const to = start.headers.get('Location');
   if (!to) throw new Error('Google Drive did not accept the upload');
   return call(to, { method: 'PUT', body: data }).then((r) => r.json());

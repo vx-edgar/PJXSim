@@ -8,7 +8,7 @@ export const CONFIG = { folder: FOLDER, webId: 'web.test', desktopId: 'desktop.t
 interface File { id: string; name: string; parents: string[]; properties: Record<string, string>; modifiedTime: string; headRevisionId: string; mimeType?: string; data: Buffer; anyone?: boolean; by: string }
 
 export class FakeDrive {
-  files = new Map<string, File>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
+  files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
   named = (name: string) => [...this.files.values()].find((f) => f.name === name);
   put(id: string | undefined, info: any, data: Buffer | null, by: string): File {
     const old = id ? this.files.get(id)! : undefined, props = { ...old?.properties, ...info.properties };
@@ -34,6 +34,7 @@ export class FakeDrive {
       const f = id ? this.files.get(id) : undefined, no = (status: number) => r.fulfill({ status, json: { error: { message: `no ${status}` } }, headers: cors });
       if (u.pathname === '/up') { const p = this.pending.get(u.searchParams.get('to')!)!; return json(r, this.shown(this.put(p.id, p.info, q.postDataBuffer() ?? Buffer.alloc(0), p.by))); }
       if (id && !f) return no(404);
+      if (this.shut.has(who) && (id || u.searchParams.has('q') || method === 'POST')) return no(404);
       if (u.searchParams.get('key')) return f?.anyone && u.searchParams.get('key') === CONFIG.apiKey ? r.fulfill({ body: f.data, headers: cors }) : no(404);
       if (q.headers().authorization !== 'Bearer T') return no(401);
       if (u.pathname.startsWith('/upload/')) { const to = `u${++this.n}`; this.pending.set(to, { id, info: q.postDataJSON(), by: who }); return json(r, {}, { Location: `https://www.googleapis.com/up?to=${to}` }); }
