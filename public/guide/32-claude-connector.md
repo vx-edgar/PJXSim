@@ -9,7 +9,7 @@ The Claude connector lets Claude (in Claude Desktop or Claude Code on the same c
 
 The connector is a small program that Claude starts by itself. PJX Sim talks to it on this computer only (the address 127.0.0.1, never the network), and only with a secret key. Nothing goes through the internet apart from your chat with Claude itself.
 
-- **Off by default.** Claude can do nothing until you tick **Let Claude use PJX Sim** in Settings, and you can untick it at any time.
+- **Off by default.** Claude can do nothing until you switch on **Let Claude use PJX Sim** in Settings, and you can switch it off at any time.
 - **Every change is yours to undo.** Each edit Claude makes is one undo step, labelled "Claude: …" in Versions, with a short message at the bottom of the screen. Undo (Ctrl/⌘ Z) takes it back like any other edit.
 - **Files go only where you ask.** Claude saves, exports or opens a file at the path you give it, and will not replace an existing file unless you say so.
 - **Brightness figures are estimates.** Claude reads the same planning estimates the app shows, not site measurements.
@@ -43,10 +43,10 @@ Claude Desktop and Claude Code can both have it; the second one to start shares 
 
 ## Switch it on in PJX Sim
 
-1. Open **Settings** (tool strip › File › Settings) and find **Claude connector**.
-2. Tick **Let Claude use PJX Sim**.
+1. Open **Settings** (tool strip › File › Settings) and open the **Claude connector** tab on the left.
+2. Switch on **Let Claude use PJX Sim**.
 3. **Desktop app:** the key is read from `.pjxsim/connector.json` by itself. **Browser:** open that file (on a Mac, Finder › Go › Go to Folder… and type `~/.pjxsim`; on Windows, `%USERPROFILE%\.pjxsim`) and paste its text into **Connector key**.
-4. The dot turns green and the line says **Connected**. A **Claude** button appears in the title bar while the connector is on; its dot is green when Claude is connected, grey while waiting for Claude to start, and orange when the key is missing or wrong. Click it to open Settings.
+4. The dot turns green and the line says **Connected**. A **Claude** button appears in the title bar while the connector is on; its dot is green when Claude is connected, grey while waiting for Claude to start, and orange when the key is missing or wrong. Click it to open this tab.
 
 ![Title bar with the Claude button, and a projector Claude added](img/32-claude.jpg)
 

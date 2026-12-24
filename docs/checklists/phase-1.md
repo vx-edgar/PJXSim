@@ -307,3 +307,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Test patterns panel: the looks are not listed there.
 - [ ] Pick Projector colours: each spot takes the colour of its projector again.
 - [ ] Export a report and a share preview: both show the look you picked.
+
+## Settings with tabs
+
+- [ ] Tool strip → Settings: tabs on the left, the settings of the open tab on the right. Click each tab.
+- [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
+- [ ] Inspector tab: drag a section and switch one off. The inspector follows.
+- [ ] Snapping tab → Use in this project: the snap steps in the tool bar change.
+- [ ] Desktop app: the Update tab shows the version and Check for updates.

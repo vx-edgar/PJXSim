@@ -1,4 +1,4 @@
-import { app, overlay } from './app-parts';
+import { app, overlay, settingsTab } from './app-parts';
 import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
@@ -30,7 +30,7 @@ export function TopBar() {
       <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
       <div class="spacer" />
       <UpdateButton auto class="small" />
-      {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { overlay.value = 'defaults'; }}>
+      {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { settingsTab.value = 'claude'; overlay.value = 'defaults'; }}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
       <div class="group" role="group" aria-label="History">
         <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>

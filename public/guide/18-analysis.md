@@ -36,7 +36,7 @@ Light adds up in a blend, so the overlap is about twice as bright until it is fa
 
 **What it is for:** a look that suits your scene or your client.
 
-**How to use it:** open **Settings** and pick one under **Coverage look**: Aurora (the default), Soft light, Ice, Lagoon, Edge glow, Blueprint, Hologram, Halftone, Champagne or Pearl. Blueprint draws a 1 m grid. **Projector colours** paints each spot in the colour of the projector that lights it, with stripes where images overlap, to tell who lights what.
+**How to use it:** open **Settings** and pick one on the **Coverage look** tab: Aurora (the default), Soft light, Ice, Lagoon, Edge glow, Blueprint, Hologram, Halftone, Champagne or Pearl. Blueprint draws a 1 m grid. **Projector colours** paints each spot in the colour of the projector that lights it, with stripes where images overlap, to tell who lights what.
 
 ![The coverage looks in Settings](img/18-looks.jpg)
 

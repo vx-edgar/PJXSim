@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, count, viewportCentre, toolBtn, pickPattern } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -200,7 +200,7 @@ test('any element can become a component; an anchor keeps its kind', async ({ pa
 test('snap defaults apply to new projects', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'Snapping');
   const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
   await page.getByRole('button', { name: 'Done' }).click();
@@ -515,7 +515,7 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await row(page, 'Screen wall').locator('.row-main').click();
   const width = page.locator('.inspector').getByLabel(/^Width/);
   await expect(width).toHaveValue('10');
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'General');
   await page.getByRole('radiogroup', { name: 'Length units' }).getByRole('radio', { name: 'mm' }).click();
   await page.getByRole('checkbox', { name: /Projector beams/ }).uncheck();
   await page.getByRole('button', { name: 'Done' }).click();
@@ -623,7 +623,7 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   // the default follows Settings when the dimension has no colour of its own
   await page.getByRole('button', { name: 'Use default' }).click();
   await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
-  await page.getByRole('button', { name: /Settings/ }).first().click();
+  await openSettings(page, 'General');
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
   // deselected: thin again

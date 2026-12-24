@@ -10,6 +10,8 @@ export const setApp = (a: App) => { app = a; };
 
 // Which overlay is open over the workspace.
 export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide'>(null);
+// The open tab of Settings; it stays on the last one used.
+export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'claude' | 'update'>('general');
 // Panels sprinkles add; rendered in the right column.
 export const sprinklePanels = signal<{ id: string; title: string; render: (el: HTMLElement) => void | (() => void) }[]>([]);
 

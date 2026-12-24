@@ -1,6 +1,6 @@
 // Coverage looks: picked in Settings only, drawn the same by both renderers, and never in the projector's colour.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, openSettings } from './helpers';
 
 const LOOKS = ['aurora', 'soft', 'ice', 'lagoon', 'glow', 'blueprint', 'hologram', 'halftone', 'champagne', 'pearl', 'projector'];
 // Average colour of a patch of wall, lit by one projector.
@@ -16,7 +16,7 @@ const patch = (page: Page) => page.evaluate(async () => {
 test('Settings lists the looks, the pick shows at once and stays; the test pattern panel has none of them', async ({ page }) => {
   await freshPreset(page);
   const first = await patch(page);
-  await toolBtn(page, 'Settings').click();
+  await openSettings(page, 'Coverage look');
   const group = page.getByRole('radiogroup', { name: 'Coverage look' });
   await expect(group.getByRole('radio')).toHaveCount(11);
   await expect(group.getByRole('radio', { name: 'Aurora' })).toHaveAttribute('aria-checked', 'true');
@@ -41,7 +41,7 @@ test('both renderers draw every look alike', async ({ browser }, info) => {
     await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); if (!localStorage.getItem('pjx:defaults')) localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
     await freshPreset(page);
     for (const look of LOOKS) {
-      await toolBtn(page, 'Settings').click();
+      await openSettings(page, 'Coverage look');
       await page.locator('.looks button').nth(LOOKS.indexOf(look)).click();
       await page.getByRole('button', { name: 'Done' }).click();
       out.push(await patch(page));

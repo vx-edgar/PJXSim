@@ -49,3 +49,23 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.getByRole('searchbox', { name: 'Search projects' }).fill('zzz');
   await expect(page.locator('.home-empty')).toContainText('No project matches');
 });
+
+test('Settings: tabs on the left, contents on the right, each with help; it reopens on the last tab', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Settings').click();
+  const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel');
+  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Claude connector']);
+  for (const name of await tabs.allTextContents()) {
+    await tabs.filter({ hasText: name }).click();
+    await expect(panel).toHaveAccessibleName(name);
+    expect(await missing(page), name).toEqual([]);
+  }
+  await page.keyboard.press('ArrowUp'); // from the last tab
+  await expect(tabs.filter({ hasText: 'Snapping' })).toBeFocused();
+  await expect(panel).toContainText('Move step');
+  const [side, main] = await Promise.all([tabs.first().boundingBox(), panel.boundingBox()]);
+  expect(side!.x + side!.width).toBeLessThanOrEqual(main!.x);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await toolBtn(page, 'Settings').click();
+  await expect(panel).toHaveAccessibleName('Snapping');
+});
