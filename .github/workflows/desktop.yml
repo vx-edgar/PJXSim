@@ -109,3 +109,8 @@ jobs:
           # not GitHub's own pre-release mark: such a release is never "latest", so no app would be offered it
           title="PJX Sim $VERSION"; [ "$PRERELEASE" = false ] || title="$title (pre-release)"
           gh release edit "v$VERSION" --title "$title" --draft=false --latest
+  web: # the same version on the web link; separate from the installers, which are already out by now
+    needs: publish
+    if: ${{ !cancelled() && needs.publish.result == 'success' }} # also when one of the two builds failed
+    permissions: { contents: read, pages: write, id-token: write }
+    uses: ./.github/workflows/web.yml

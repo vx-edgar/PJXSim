@@ -21,6 +21,8 @@ TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. 
 
 Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. The version is `version` in `package.json` (Edgar's 1.0.0 is the first real one): before a build raise it, 1.0.1 for fixes, 1.1.0 for new features; pre-releases are ticked when starting the build. Each version is its own GitHub release and can never be changed once published, so a fix always needs a new number. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
 
+Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://vx-edgar.github.io/PJXSim/) after each desktop release, or when run by hand from main. It is public.
+
 ## Architecture
 
 - One project object (plain JSON) in `src/store/store.ts`. **Every edit goes through `store.commit(label, recipe, {merge})`**: that gives undo / redo and autosave. A `merge` key folds a drag or slider into one undo step.

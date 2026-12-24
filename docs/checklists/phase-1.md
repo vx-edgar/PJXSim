@@ -344,3 +344,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Tool bars on smaller windows (24 December)
 
 - [ ] Make the window narrower step by step, down to a small laptop size: Coverage to Cameras, Symmetry, Blend and Clearance stay on screen the whole time.
+
+## PJX Sim on an iPad (24 December)
+
+- [ ] Open https://vx-edgar.github.io/PJXSim/ in Safari on the iPad: Home opens. From a preset → Create project shows the wall and its projectors.
+- [ ] Share → Add to Home Screen: the PJX Sim icon appears, and it opens full screen.
+- [ ] Save a project on the Mac into iCloud Drive and open it on the iPad with Open. Then the same way back.
+- [ ] Open report on the iPad, from Safari and from the Home Screen icon.
