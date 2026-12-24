@@ -27,12 +27,11 @@ import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
-import { ReportDialog } from './ReportDialog';
 
-// The Settings window, loaded the first time it opens (it keeps the app's first download small).
-function LazySettings() {
+// A window loaded the first time it opens (it keeps the app's first download small).
+function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
   const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
-  useEffect(() => { import('./Defaults').then((m) => setPage(() => m.DefaultsPage), (e) => { overlay.value = null; toast(`Could not open Settings: ${e.message}`); }); }, []);
+  useEffect(() => { load().then((p) => setPage(() => p), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
   return Page && <Page />;
 }
 
@@ -117,8 +116,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
-      {o === 'defaults' && <LazySettings />}
-      {o === 'report' && <ReportDialog />}
+      {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
+      {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
