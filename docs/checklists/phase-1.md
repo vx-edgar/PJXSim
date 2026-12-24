@@ -49,7 +49,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Press F with something selected. Expect the view to frame it.
 
 ## Analysis
-- Pick Coverage. Expect each projector's colour where it lands, stripes where two blend, dark red where something blocks the light.
+- Pick Coverage. Expect the Aurora look where light lands, brighter where two blend, dark where something blocks the light.
 - Put a box between a projector and the wall. Expect its shadow on the wall and "In shadow" above 0 % in Surface stats.
 - Pick Overlap. Expect green for one projector, yellow for two, red for three or more.
 - Pick Pixel size, switch mm and px/m in the legend and edit the range numbers. Expect the colours to follow.
@@ -300,3 +300,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
 - [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
+
+## Coverage looks
+
+- [ ] Settings › Coverage look: Aurora is picked. Pick each of the other looks: Coverage and its key change at once.
+- [ ] Test patterns panel: the looks are not listed there.
+- [ ] Pick Projector colours: each spot takes the colour of its projector again.
+- [ ] Export a report and a share preview: both show the look you picked.

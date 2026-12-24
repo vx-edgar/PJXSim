@@ -1,6 +1,7 @@
 // View preferences from the Settings page (kept in this browser, not in the project).
 import { signal } from '@preact/signals';
 import { CONTRAST_RANGE } from '../model/photometry';
+import type { LookId } from '../analysis/looks';
 
 export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn
 // Auto legend range, fitted to the lit surfaces by the legend (not saved: it follows the scene)
@@ -10,6 +11,7 @@ export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, n
 export const solo = signal<string | null>(null); // id of the only projector that shines (an effector copy has its own id): a viewing aid: not saved, and the report ignores it
 export const GUIDE_COLOR = '#f2f2f2'; // tape guides with no colour of their own
 export const measureColor = signal('#ffd166'); // dimensions with no colour of their own
+export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
 export const structureWire = signal(false); // Wire: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
 export const quickBodies = signal(false); // the same plain shapes, only while the view or something in it moves

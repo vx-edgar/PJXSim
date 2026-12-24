@@ -1,6 +1,7 @@
 // What travels inside a share preview, squeezed into text a page can hold.
 import type { LitSample } from '../analysis/lit-samples';
 import type { Packed } from '../library/meshes';
+import type { LookId } from '../analysis/looks';
 import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
 import type { OpeningView } from './client-project';
@@ -8,7 +9,7 @@ import type { OpeningView } from './client-project';
 export interface ClientData {
   project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
   lit: { blend: LitSample[]; plain: LitSample[] }; // for the scale's histogram and the average contrast, with edge blending on and off
-  report: string; solo: string | null; units: LengthUnit; measureColor: string; date: string;
+  report: string; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 

@@ -1,5 +1,9 @@
 # What's new
 
+## 24 December 2026
+
+- **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
+
 ## 23 December 2026
 
 - **New user guide:** every feature has its own short part now, with what it is for, how to use it and a picture. The chapters are grouped, and [All features](02-all-features.md) lists everything on one page.

@@ -107,6 +107,7 @@ export default {
   '18': async () => {
     const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
     for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixel size', 'pixels'], ['Brightness', 'brightness'], ['Sharpness', 'sharpness']]) { await s.mode(m); if (m === 'Pixel size') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
+    await s.tool('Settings').click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
     await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
     const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
     await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });

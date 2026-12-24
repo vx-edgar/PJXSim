@@ -7,7 +7,8 @@ import { bandShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
-import { autoFit, rangeFor, solo } from '../core/view-prefs';
+import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
+import { lookCss } from '../analysis/looks';
 import { fitRange } from '../analysis/stats';
 
 // readOnly: the scale without its controls, for a share preview; its range and its samples (`lit`) come with the file.
@@ -28,6 +29,12 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     return () => { live = false; clearTimeout(t); };
   }, [store.project.value, ramped, solo.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
+  const look = s.mode === 'coverage' && lookCss(coverageLook.value);
+  if (look) return (
+    <div class="legend"><b>Coverage</b>
+      <span class="key"><i class="wide" style={{ background: look.light }} />lit</span>
+      <span class="key" data-help="legend.blend"><i style={{ background: s.blend ? look.light : look.over }} />{s.blend ? 'blend (faded)' : 'blend'}</span><span class="key"><i style={{ background: look.shadow }} />shadow</span></div>
+  );
   if (s.mode === 'coverage') return (
     <div class="legend"><b>Coverage</b>
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour</span>

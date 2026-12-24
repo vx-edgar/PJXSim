@@ -8,6 +8,8 @@ import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
+import { toast } from '../core/platform';
+import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
 import { Outliner } from './Outliner';
 import { CameraFrame, Panes } from './Panes';
@@ -25,8 +27,14 @@ import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
 import { Versions } from './Versions';
-import { DefaultsPage } from './Defaults';
 import { ReportDialog } from './ReportDialog';
+
+// The Settings window, loaded the first time it opens (it keeps the app's first download small).
+function LazySettings() {
+  const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
+  useEffect(() => { import('./Defaults').then((m) => setPage(() => m.DefaultsPage), (e) => { overlay.value = null; toast(`Could not open Settings: ${e.message}`); }); }, []);
+  return Page && <Page />;
+}
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -109,7 +117,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
-      {o === 'defaults' && <DefaultsPage />}
+      {o === 'defaults' && <LazySettings />}
       {o === 'report' && <ReportDialog />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}

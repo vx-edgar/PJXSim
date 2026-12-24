@@ -10,6 +10,12 @@ Press **Settings** (the gear in the tool strip). Settings are kept in this brows
 
 **How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, set the **Dimension colour** new measurements start with, and whether all **Projector beams** show.
 
+## Coverage look
+
+**What it is for:** the colours that Coverage paints the light in.
+
+**How to use it:** pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
+
 ## Graphics
 
 **What it is for:** a smoother view on a slow computer.

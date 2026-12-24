@@ -21,16 +21,26 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 
 ## Coverage
 
-**What it is for:** seeing which projector lights each spot, and where shadows fall.
+**What it is for:** seeing where the projected light lands, where images overlap, and where shadows fall.
 
 **How to use it**
 
-1. Press **Coverage**. Each spot takes the colour of its projector.
-2. Look for **hatched** areas, where two images overlap, and **dark grey with red stripes**, which is shadow.
+1. Press **Coverage**. Lit areas take the coverage look, with a thin line around each image.
+2. Look for the **brighter** areas, where two images overlap, and the **dark** ones, which are shadow. The key at the bottom right shows the colours.
 
 ![Coverage](img/18-coverage.jpg)
 
 Light adds up in a blend, so the overlap is about twice as bright until it is faded on site. Turn on [Blend](19-ambient-and-blend.md#blend) to see it faded.
+
+### Change the look
+
+**What it is for:** a look that suits your scene or your client.
+
+**How to use it:** open **Settings** and pick one under **Coverage look**: Aurora (the default), Soft light, Ice, Lagoon, Edge glow, Blueprint, Hologram, Halftone, Champagne or Pearl. Blueprint draws a 1 m grid. **Projector colours** paints each spot in the colour of the projector that lights it, with stripes where images overlap, to tell who lights what.
+
+![The coverage looks in Settings](img/18-looks.jpg)
+
+The look is used in every project, in the reports and in the share preview.
 
 ## Overlap
 

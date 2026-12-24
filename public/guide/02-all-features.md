@@ -96,7 +96,8 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | Feature | What it is for |
 |---|---|
 | [Read a value](18-analysis.md#read-a-value) | The exact figures at one spot |
-| [Coverage](18-analysis.md#coverage) | Seeing which projector lights each spot, and where shadows fall |
+| [Coverage](18-analysis.md#coverage) | Seeing where the light lands, where images overlap and where shadows fall |
+| [Change the look](18-analysis.md#change-the-look) | Ten coverage looks, or projector colours |
 | [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
 | [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
@@ -146,6 +147,7 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | Feature | What it is for |
 |---|---|
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings |
+| [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
 | [Snapping](28-settings.md#snapping) | The steps new projects start with |

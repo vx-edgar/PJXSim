@@ -10,7 +10,7 @@
 | **Clearance** | The free space round a projector its maker asks for, for air. |
 | **Component** | Items with linked copies. All copies are equal: change one and every copy follows. |
 | **Contrast** | (Projector + ambient light) ÷ ambient light. Under 3:1 looks washed out, 10:1 or more strong. |
-| **Coverage** | Which projector lights each spot. |
+| **Coverage** | Where projected light lands on the surfaces. |
 | **Design option** | One of several alternative projector layouts kept in the same project (A, B, C…). |
 | **Display layer** | A set of items you can hide or lock together. |
 | **Effector** | A live array: Line, Circle or Symmetry copies that follow their source. |

@@ -4,7 +4,7 @@ import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
 import { reportHtml } from '../report/report';
 import { fitRange } from '../analysis/stats';
-import { solo, measureColor } from '../core/view-prefs';
+import { solo, measureColor, coverageLook } from '../core/view-prefs';
 import { lengthUnit } from '../core/length';
 import { download, toast } from '../core/platform';
 import { videoBlob } from '../core/video';
@@ -69,7 +69,7 @@ export async function saveClientFile(): Promise<void> {
     await Promise.all([...new Set(project.surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
       files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
     }));
-    const data = await pack({ project, view, look, lit, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    const data = await pack({ project, view, look, lit, report, solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       meshes: packedMeshes(new Set(bodies)), files });
     const html = clientHtml(page, { title: p.name, poster, data, videos }), mb = html.size / 1e6;
     const saved = await download(`${p.name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`, new Uint8Array(await html.arrayBuffer()), 'text/html');

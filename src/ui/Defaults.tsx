@@ -5,6 +5,7 @@ import { Group } from './fields';
 import { IconGrip } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
+import { LOOK_NAMES, lookCss } from '../analysis/looks';
 import { signal } from '@preact/signals';
 import { useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
@@ -64,6 +65,14 @@ export function DefaultsPage() {
             {LENGTH_UNITS.map(([u, n]) => <button key={u} role="radio" aria-checked={d.units === u} class={d.units === u ? 'on' : ''} onClick={() => { defaults.value = { ...d, units: u }; }}>{n}</button>)}
           </div>
           <p class="muted small">Lengths in fields and readouts. Files and sprinkles keep metres.</p>
+        </Group>
+        <Group title="Coverage look">
+          <p class="muted small">How Coverage paints the light, in every project, report and share preview. Each strip shows lit, overlap and shadow.</p>
+          <div class="looks" role="radiogroup" aria-label="Coverage look" data-help="settings.look">
+            {LOOK_NAMES.map(([k, n]) => { const c = lookCss(k) ?? { light: 'linear-gradient(90deg, #ff6b4a 50%, #3fb6ff 50%)', over: 'repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px)', shadow: 'repeating-linear-gradient(45deg, #b3141b 0 3px, #2a2a2a 3px 6px)' };
+              return <button key={k} role="radio" aria-checked={d.look === k} class={d.look === k ? 'on' : ''} data-help="settings.look" onClick={() => { defaults.value = { ...d, look: k }; }}>
+                <span class="strip"><i style={{ background: c.light }} /><i style={{ background: c.over }} /><i style={{ background: c.shadow }} /></span>{n}</button>; })}
+          </div>
         </Group>
         <Group title="View">
           <label class="f inline"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => { defaults.value = { ...d, measureColor: e.currentTarget.value }; }} /></label>
