@@ -1,7 +1,7 @@
 name: desktop
 # Builds the desktop app (Tauri) for Mac and Windows and publishes them as one release per version (v1.0.2) in this repo.
 # The repo has "immutable releases" on: a published release can never change. So the builds go into a draft, which is
-# published at the end with whatever was built; a system whose build failed gets its installer with the next version.
+# published at the end once both are built; if one fails, run it again.
 # The app's update button reads latest-darwin.json or latest-windows.json from the newest release (address in
 # src-tauri/tauri.conf.json), so every release carries both and the repo must stay public.
 # Release files don't count against the Actions storage quota.
@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15 # not macos-latest: twice on 23 December 2026 it got no machine within 15 minutes
+          - os: macos-15-intel # the Apple Silicon machines were all taken for over an hour on 24 December 2026; the build is universal either way
             args: --target universal-apple-darwin
             targets: aarch64-apple-darwin,x86_64-apple-darwin
             bundle: src-tauri/target/universal-apple-darwin/release/bundle
@@ -86,7 +86,7 @@ jobs:
           ls out && gh release upload "v$VERSION" out/* --clobber
   publish:
     needs: [release, build]
-    if: ${{ !cancelled() && needs.release.result == 'success' }} # also when one of the two builds failed
+    if: ${{ needs.build.result == 'success' }} # only with both: a published release can't get the missing one later. Then run the failed job again
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.release.outputs.version }}
@@ -112,7 +112,7 @@ jobs:
           gh release edit "v$VERSION" --title "$title" --draft=false --latest
   web: # the same version on the web link; separate from the installers, which are already out by now
     needs: publish
-    if: ${{ !cancelled() && needs.publish.result == 'success' }} # also when one of the two builds failed
+    if: ${{ github.ref == 'refs/heads/main' }}
     permissions: { contents: read, pages: write, id-token: write }
     uses: ./.github/workflows/web.yml
     secrets: inherit
