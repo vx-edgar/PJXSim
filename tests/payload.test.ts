@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { thinLit, clientHtml, pack, unpack, type ClientData } from '../src/share/payload';
 
-const page = '<html><title>PJX Sim</title><body><!--pjx-client-data--></body></html>';
+const page = '<html><title>PJxSim</title><body><!--pjx-client-data--></body></html>';
 describe('share preview', () => {
   it('packs and unpacks the show', async () => {
     const d = { project: { name: 'Ü 🎭 </script>' }, report: '<p>x</p>', files: {} } as unknown as ClientData;

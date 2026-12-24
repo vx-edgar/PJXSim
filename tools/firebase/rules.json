@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')"
+      }
+    },
+    "access": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'you@gmail.com'",
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'you@gmail.com'",
+      "codes": {
+        "$code": {
+          ".read": "auth != null && data.child('by/uid').val() === auth.uid",
+          "by": {
+            ".write": "auth != null && auth.token.email_verified === true && !data.exists() && newData.exists() && data.parent().child('made').exists() && !data.parent().child('off').exists()",
+            ".validate": "newData.child('uid').val() === auth.uid && newData.child('email').val() === auth.token.email && newData.child('at').val() === now && newData.child('name').isString() && newData.child('name').val().length <= 100"
+          }
+        }
+      },
+      "people": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.isString() && newData.parent().parent().child('codes').child(newData.val()).child('by/uid').val() === auth.uid"
+        }
+      }
+    }
+  }
+}

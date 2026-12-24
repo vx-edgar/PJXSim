@@ -1,0 +1,298 @@
+// Projects in the shared Google Drive folder, and share previews as links. Google is played by e2e/fake-drive.ts.
+import { test, expect, type Browser, type Page } from '@playwright/test';
+import { freshPreset, openSettings, toolBtn } from './helpers';
+import { CONFIG, FakeDatabase, FakeDrive, FOLDER, project, SITE } from './fake-drive';
+
+const save = (page: Page) => page.keyboard.press('Control+s');
+const note = (page: Page) => page.locator('.drive-note');
+async function person(browser: Browser, drive: FakeDrive, who: string, live = '') {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:4173/', acceptDownloads: true }), page = await context.newPage();
+  await drive.connect(context, who, true, live);
+  return { context, page };
+}
+async function signIn(page: Page) {
+  await page.goto('/'); await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await expect(page.locator('.drive-state')).toContainText('Up to date');
+}
+async function saveShared(page: Page, name: string) { // a new project, into the folder
+  await page.getByRole('button', { name: 'From a preset' }).click(); await page.getByRole('button', { name: 'Create project' }).click();
+  await expect(page.locator('.outliner')).toContainText('Screen wall');
+  await save(page); await page.getByLabel('Name', { exact: true }).fill(name); await page.getByRole('button', { name: 'Shared folder' }).click();
+  await expect(note(page)).toContainText('Saved to Shared folder');
+}
+const rename = (page: Page, name: string) => page.evaluate((n) => (window as any).__pjx.app.store.commit('Rename surface', (d: any) => { d.surfaces[0].name = n; }), name);
+const wall = async (page: Page) => (await project(page)).surfaces[0].name;
+const card = (page: Page, name: string) => page.locator('.drive-list .recent-open', { hasText: name });
+
+test('one person saves, the other sees it, opens it, and is told who has it', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee');
+  await signIn(ana.page); await saveShared(ana.page, 'Opera house');
+  expect(drive.named('Opera house.pjx')!.parents).toEqual([FOLDER]);
+  await rename(ana.page, 'Back wall'); await save(ana.page);
+  await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Back wall');
+  await signIn(ben.page);
+  await expect(card(ben.page, 'Opera house')).toContainText('Open on Ana’s'); await expect(card(ben.page, 'Opera house')).toContainText('Ana Cruz');
+  await expect(card(ben.page, 'Opera house').locator('img')).toBeVisible();
+  await card(ben.page, 'Opera house').click();
+  await expect(ben.page.getByRole('dialog', { name: /Ana Cruz .*has “Opera house” open/ })).toBeVisible();
+  await ben.page.getByRole('button', { name: 'Open to look' }).click();
+  await expect(note(ben.page)).toContainText('Looking only: Ana Cruz has it open'); expect(await wall(ben.page)).toBe('Back wall');
+  const was = drive.named('Opera house.pjx')!.headRevisionId;
+  await rename(ben.page, 'Mine'); await save(ben.page); await expect(ben.page.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
+  expect(drive.named('Opera house.pjx')!.headRevisionId).toBe(was);
+  // Ana moves on to another project: the note goes, Ben can save
+  await toolBtn(ana.page, 'Home').click(); await ana.page.getByRole('button', { name: 'From a preset' }).click(); await ana.page.getByRole('button', { name: 'Create project' }).click(); await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxOpen).toBeUndefined();
+  await save(ben.page); await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Mine');
+  await ana.context.close(); await ben.context.close();
+});
+
+test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, why = 'ana.cruz@example.com can’t open the shared folder';
+  await signIn(page); await saveShared(page, 'Museum');
+  drive.shut.add('Ana Cruz');
+  await rename(page, 'Kept'); await save(page);
+  await expect(page.locator('.toast', { hasText: why })).toBeVisible(); expect(await wall(page)).toBe('Kept');
+  await toolBtn(page, 'Home').click(); await expect(page.locator('.drive-state')).toContainText(why);
+  // shared again: the same Save goes into the same file
+  drive.shut.clear(); await page.keyboard.press('Escape'); await save(page);
+  await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Kept'); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx'))).toHaveLength(1);
+  await ana.context.close();
+});
+
+test('the sign-in ran out: the save waits, and signing in on Home uploads it', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Museum');
+  await page.route('https://www.googleapis.com/**', (r) => r.fulfill({ status: 401, json: {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }));
+  await rename(page, 'Late wall'); await save(page);
+  await expect(note(page)).toContainText('Waiting: sign in to upload');
+  await page.unroute('https://www.googleapis.com/**');
+  await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Sign in with Google' }).click();
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.named('Museum.pjx')!.data.toString()).toContain('Late wall');
+  await ana.context.close();
+});
+
+test('delete from Home: only your own projects, into the Bin; the one on screen says so', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Opera'); await signIn(ben.page); await toolBtn(page, 'Home').click();
+  drive.put(undefined, { name: 'Bens.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
+  await page.reload(); await expect(card(page, 'Bens')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete Opera' })).toBeAttached(); await expect(page.getByRole('button', { name: 'Delete Bens' })).toHaveCount(0);
+  await expect(card(ben.page, 'Opera')).toBeVisible(); await expect(ben.page.getByRole('button', { name: 'Delete Opera' })).toHaveCount(0);
+  await card(page, 'Opera').hover(); await page.getByRole('button', { name: 'Delete Opera' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click(); expect(drive.named('Opera.pjx')!.trashed).toBeFalsy();
+  await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('dialog', { name: 'Delete “Opera”?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(card(page, 'Opera')).toHaveCount(0); expect(drive.named('Opera.pjx')!.trashed).toBe(true); await expect(card(page, 'Bens')).toBeVisible();
+  await expect(note(page)).toContainText('Not in the shared folder any more');
+  await page.keyboard.press('Escape'); await save(page); await page.getByRole('button', { name: 'Shared folder' }).last().click(); // Save puts it back as a new file
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect([...drive.files.values()].filter((f) => f.name === 'Opera.pjx' && !f.trashed)).toHaveLength(1);
+  await ana.context.close(); await ben.context.close();
+});
+
+test('Home as thumbnails or a list, with author, date and hour; the choice is remembered', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, at = new Date(2026, 11, 24, 18, 27).getTime();
+  drive.put(undefined, { name: 'Opera.pjx', parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ben Lee'); // Ben's project, last saved by Ana
+  await signIn(page); const text = await page.evaluate((t) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }), at);
+  await expect(card(page, 'Opera').locator('.when')).toHaveText(`${text} by Ana Cruz`); await expect(card(page, 'Opera').locator('.who-by')).toHaveText('Ben Lee');
+  await expect(page.locator('.home-top .brand')).toContainText(/Version \d+\.\d+\.\d+/);
+  await page.getByRole('radio', { name: 'List' }).click(); await expect(page.locator('.list-head')).toContainText('Author');
+  const row = (await card(page, 'Opera').boundingBox())!; expect(row.height).toBeLessThan(60); expect(row.width).toBeGreaterThan(400);
+  await page.reload(); await expect(page.locator('.recent.list')).toBeVisible();
+  await page.getByRole('radio', { name: 'Thumbnails' }).click(); await expect(page.locator('.recent.list')).toHaveCount(0);
+  await ana.context.close();
+});
+
+test('Home filters by date, year and author', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, now = Date.now(), old = new Date(new Date().getFullYear() - 1, 5, 3, 12);
+  const put = (name: string, at: number, who: string) => drive.put(undefined, { name: `${name}.pjx`, parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: who } }, Buffer.from('{}'), who);
+  put('Opera', now, 'Ana Cruz'); put('Museum', now, 'Ben Lee'); put('Dome', old.getTime(), 'Ben Lee');
+  await signIn(page);
+  const names = page.locator('.drive-list .recent-name'), pick = (n: string) => page.getByLabel(n, { exact: true });
+  await expect(names).toHaveCount(3);
+  expect(await pick('Author').locator('option').allTextContents()).toEqual(['All authors', 'Ana Cruz', 'Ben Lee']);
+  expect(await pick('Year').locator('option').allTextContents()).toEqual(['All years', String(old.getFullYear() + 1), String(old.getFullYear())]);
+  // the search follows every letter, and keeps the cursor though the results move to the top
+  const search = page.getByLabel('Search projects'); await search.click();
+  await page.keyboard.press('e'); await expect(names).toHaveText(['Opera', 'Museum', 'Dome']); await page.keyboard.press('u'); await expect(names).toHaveText(['Museum']);
+  await page.keyboard.press('Backspace'); await expect(names).toHaveCount(3); await page.keyboard.press('Backspace'); await expect(search).toBeFocused();
+  await pick('Author').selectOption('Ben Lee'); await expect(names).toHaveCount(2);
+  await pick('Date').selectOption('today'); await expect(names).toHaveText(['Museum']);
+  await pick('Author').selectOption('Ana Cruz'); await pick('Date').selectOption('Pick a day…'); await pick('Day').fill(`${old.getFullYear()}-06-03`);
+  await expect(page.locator('.home-empty')).toHaveText('No project matches these filters.');
+  await page.getByRole('button', { name: 'Clear', exact: true }).click(); await expect(names).toHaveCount(3);
+  await pick('Year').selectOption(String(old.getFullYear())); await expect(names).toHaveText(['Dome']);
+  await ana.context.close();
+});
+
+test('a page left open during an update says to reload', async ({ page }) => {
+  await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
+  await toolBtn(page, 'Share preview').click();
+  await expect(page.locator('.toast')).toHaveText('Could not open Share preview: PJxSim was updated. Reload this page to go on; your project is kept on this device');
+});
+
+test('offline: saved here, uploaded later; changed in two places: both are kept', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Museum');
+  const file = () => drive.named('Museum.pjx')!;
+  await ana.context.setOffline(true); await page.route('https://www.googleapis.com/**', (r) => r.abort());
+  await rename(page, 'Offline wall'); await save(page);
+  await expect(note(page)).toContainText('Waiting to upload'); expect(file().data.toString()).not.toContain('Offline wall');
+  await page.unroute('https://www.googleapis.com/**'); await ana.context.setOffline(false);
+  await expect.poll(() => file().data.toString()).toContain('Offline wall'); await expect(note(page)).toContainText('Saved to Shared folder');
+  // someone else's version arrives
+  drive.put(file().id, { properties: { pjxOpen: null, pjxBy: 'Ben Lee' } }, Buffer.from(file().data.toString().replace('Offline wall', 'Ben wall')), 'Ben Lee');
+  await rename(page, 'Ana wall'); await save(page);
+  await expect(page.getByRole('dialog', { name: /“Museum” was changed in two places/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Keep both' }).click();
+  await expect.poll(() => drive.named('Museum (Ana).pjx')?.data.toString() ?? '').toContain('Ana wall');
+  expect(file().data.toString()).toContain('Ben wall'); expect((await project(page)).name).toBe('Museum (Ana)');
+  await ana.context.close();
+});
+
+test('every control of the shared folder has help', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  const missing = () => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
+    return [...document.querySelectorAll('[data-help],button,select,input,label.f,[role=tab],[role=radio]')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => controlName(e).name); });
+  await page.goto('/'); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await missing()).toEqual([]);
+  await signIn(page); await saveShared(page, 'Opera'); expect(await missing()).toEqual([]);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.layers.push({ id: 'B', name: 'Option B' }); d.shares = [{ id: 's', project: d.id, name: 'V1', kind: 'live', options: [{ id: 'B', name: 'B' }], at: 1, pin: '1234', fileId: 'f' }]; }));
+  await page.getByRole('button', { name: 'Share preview' }).click(); await expect(page.getByLabel('Link of V1')).not.toHaveValue(''); expect(await missing()).toEqual([]);
+  await page.keyboard.press('Escape'); await openSettings(page, 'Shared folder'); await expect(page.getByText('ana.cruz@example.com')).toBeVisible(); expect(await missing()).toEqual([]);
+  await ana.context.close();
+});
+
+test('settings: a setup code sets up the other device', async ({ page }) => {
+  await freshPreset(page); await openSettings(page, 'Shared folder');
+  await page.getByLabel('Setup code').fill('hello'); await page.getByRole('button', { name: 'Use this code' }).click();
+  await expect(page.locator('.toast', { hasText: 'not a setup code' })).toBeVisible();
+  await page.getByLabel('Folder link').fill('https://drive.google.com/drive/folders/1AbCdEfGhIjKlMn?usp=sharing');
+  await page.getByLabel('Web client ID').fill('web.test'); await page.getByLabel('Desktop client ID').fill('desk.test'); await page.getByLabel('Desktop client secret').fill('x'); await page.getByLabel('API key').fill('KEY');
+  await page.getByRole('button', { name: 'Use this folder' }).click();
+  await expect(page.getByText('Not signed in')).toBeVisible();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:drive')!).folder)).toBe('1AbCdEfGhIjKlMn');
+  await page.getByRole('button', { name: 'Stop using the shared folder here' }).click(); await expect(page.getByLabel('Setup code')).toBeVisible();
+  const code = 'PJXDRIVE-' + Buffer.from(JSON.stringify([CONFIG.folder, 'w', 'd', 's', 'k', '', ''])).toString('base64');
+  await page.getByLabel('Setup code').fill(code); await page.getByRole('button', { name: 'Use this code' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:drive')!).folder)).toBe(CONFIG.folder);
+});
+
+test('share links: a snapshot stays, a live link follows, the client sees only the ticked options, with a PIN', async ({ browser }) => {
+  test.setTimeout(240_000);
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Festival');
+  // options B (two projectors more) and C (secret)
+  const opts = await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.commit('Options', (d: any) => {
+    const p = d.projectors[0]; d.layers.push({ id: 'B', name: 'Option B' }, { id: 'C', name: 'Secret C' });
+    d.projectors.push({ ...structuredClone(p), id: 'b1', name: 'B one', layerId: 'B' }, { ...structuredClone(p), id: 'c1', name: 'Hidden one', layerId: 'C' });
+  }); return store.project.value.activeLayerId; });
+  await save(page); await expect(page.locator('.toast', { hasText: 'Saved Festival' })).toBeVisible();
+  const share = async (way: string, name: string, pin = '', options: string[] = []) => {
+    await page.getByRole('button', { name: 'Share preview' }).click();
+    await page.getByRole('radio', { name: way }).click(); await page.getByLabel('Name of the share').fill(name);
+    for (const o of options) await page.getByRole('checkbox', { name: o }).check();
+    if (pin) { await page.getByLabel('PIN code').fill('12'); await expect(page.getByRole('button', { name: 'Get the link' })).toBeDisabled(); await page.getByLabel('PIN code').fill(pin); }
+    await page.getByRole('button', { name: 'Get the link' }).click();
+    await expect(page.getByRole('heading', { name: 'The link is ready' })).toBeVisible({ timeout: 90_000 });
+    const link = await page.getByLabel(`Link of ${name}`).inputValue(); await page.getByRole('button', { name: 'Done' }).click();
+    return link;
+  };
+  const frozen = await share('Snapshot link', 'First idea', '4821', ['Option B']);
+  expect(frozen).toMatch(new RegExp(`^${SITE.replace(/\./g, '\\.')}view\\.html#[\\w-]+\\.KEY$`));
+  expect((await project(page)).activeLayerId).toBe(opts); expect(await page.locator('#app').getAttribute('inert')).toBeNull();
+  const live = await share('Live link', 'For the client');
+  await page.keyboard.press('Control+z'); expect((await project(page)).shares).toHaveLength(2); // Undo is about the stage
+  const at = (link: string) => drive.files.get(/#([\w-]+)\./.exec(link)![1])!, was = [at(frozen).headRevisionId, at(live).headRevisionId];
+  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString()).not.toMatch(/4821|Festival/);
+  await page.keyboard.press('Control+y'); await rename(page, 'Later wall'); await save(page);
+  await expect.poll(() => at(live).headRevisionId, { timeout: 90_000 }).not.toBe(was[1]); expect(at(frozen).headRevisionId).toBe(was[0]);
+
+  // the client, in a browser that knows nothing
+  const guest = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await drive.connect(guest, 'Nobody', false);
+  const c = await guest.newPage(), f = c.frameLocator('iframe[title="Share preview"]'), names = () => c.frames()[1].evaluate(() => { const p = (window as any).__viewer.store.project.value; return { text: JSON.stringify(p), own: p.projectors.length }; });
+  await c.goto(frozen);
+  await f.getByLabel('PIN').fill('0000'); await f.getByRole('button', { name: 'Open' }).click(); await expect(f.getByText('That PIN is not right')).toBeVisible({ timeout: 20_000 });
+  await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click();
+  await expect(f.getByRole('heading', { name: 'Festival' })).toBeVisible({ timeout: 30_000 }); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 30_000 });
+  const a = await names(); expect(a.text).not.toMatch(/Later wall|Hidden one|Secret C/); expect(a.own).toBeGreaterThan(1);
+  await f.getByRole('button', { name: /^Option: / }).click(); await expect(f.getByRole('group', { name: 'Options' }).getByRole('button')).toHaveCount(2);
+  await f.getByRole('button', { name: 'Option B', exact: true }).click(); const b = await names(); expect(b.own).toBe(1); expect(b.text).toContain('B one');
+  await f.getByRole('button', { name: 'Equipment' }).click(); await expect(f.locator('.v-eq tr.total td').nth(1)).toHaveText('1');
+  await c.goto('about:blank'); await c.goto(live);
+  await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 40_000 }); expect((await names()).text).toContain('Later wall'); await expect(f.getByRole('button', { name: /^Option: / })).toHaveCount(0);
+
+  // the owner looks up the PIN and stops the snapshot
+  await page.getByRole('button', { name: 'Share preview' }).click();
+  const row = page.locator('.shared li', { hasText: 'First idea' }); await expect(row).toContainText('PIN 4821'); await expect(row).toContainText('Option B');
+  await row.getByRole('button', { name: 'Stop sharing' }).click(); await expect(row).toHaveCount(0);
+  await c.goto('about:blank'); await c.goto(frozen); await expect(c.getByText('not shared any more')).toBeVisible();
+  await guest.close(); await ana.context.close();
+});
+
+test('live link: the client sees the editor’s cursor and changes as they happen; paused, nothing passes', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const base = new FakeDatabase(); await base.start();
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz', base.url), page = ana.page;
+  try {
+    await signIn(page); await saveShared(page, 'Harbour');
+    await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('radio', { name: 'Live link' }).click(); await page.getByLabel('Name of the share').fill('Client');
+    await page.getByLabel('PIN code').fill('4821');
+    // a look first: nothing goes out
+    await page.getByRole('button', { name: 'Preview', exact: true }).click();
+    const look = page.frameLocator('iframe[title="What your client will see"]');
+    await expect(look.getByRole('heading', { name: 'Harbour' })).toBeVisible({ timeout: 40_000 }); await expect(look.locator('#poster')).toHaveCount(0, { timeout: 40_000 }); await expect(page.getByText('after typing the PIN 4821')).toBeVisible();
+    expect(drive.named('Harbour - Client.pjxV.html')).toBeUndefined();
+    await page.getByRole('button', { name: 'Get the link' }).click(); await expect(page.getByRole('heading', { name: 'The link is ready' })).toBeVisible({ timeout: 60_000 });
+    const link = await page.getByLabel('Link of Client').inputValue(); await page.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('.live-note')).toHaveText('Live');
+
+    const guest = await browser.newContext({ viewport: { width: 1200, height: 800 } }); await drive.connect(guest, 'Nobody', false);
+    const c = await guest.newPage();
+    const f = c.frameLocator('iframe[title="Share preview"]'), first = () => c.frames()[1].evaluate(() => (window as any).__viewer.store.project.value.projectors[0].position[0]);
+    await c.goto(link); await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click(); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 40_000 });
+    await expect(f.locator('.v-live')).toContainText('Live: Ana Cruz is working on this');
+    // the cursor: at the same spot of the stage, whatever way the client looks
+    const pad = (await page.locator('.view-pad').boundingBox())!, x = pad.x + pad.width / 2, y = pad.y + pad.height / 2;
+    await page.mouse.move(x, y); await page.mouse.move(x + 20, y + 10);
+    await expect(f.locator('.v-cursor')).toBeVisible(); await expect(f.locator('.v-cursor b')).toHaveText('Ana Cruz');
+    const spot = Object.values(base.rooms)[0].cursor.at; await c.waitForTimeout(900);
+    const off = await c.frames()[1].evaluate((s) => { const { vp, THREE } = (window as any).__viewer, v = new THREE.Vector3(...s).project(vp.camera), b = vp.pad.getBoundingClientRect(), h = document.querySelector('.v-cursor')!.getBoundingClientRect(); return Math.hypot(b.left + (v.x + 1) / 2 * b.width - h.left, b.top + (1 - v.y) / 2 * b.height - h.top); }, spot);
+    expect(off).toBeLessThan(3);
+    // a change, not saved
+    const move = (v: number) => page.evaluate((v) => (window as any).__pjx.app.store.commit('Move', (d: any) => { d.projectors[0].position[0] = v; }), v);
+    await move(-3.25); await expect.poll(first).toBe(-3.25); expect(await page.evaluate(() => (window as any).__pjx.app.actions.file.unsaved.value)).toBe(true);
+    // paused: the client's stage stays as it is
+    await page.locator('.live-note').click(); await expect(page.locator('.live-note')).toHaveText('Live paused'); await expect(f.locator('.v-live')).toHaveCount(0); await expect(f.locator('.v-cursor')).toBeHidden();
+    await move(-9); await c.waitForTimeout(800); expect(await first()).toBe(-3.25); expect(base.rooms).toEqual({});
+    await page.locator('.live-note').click(); await expect.poll(first).toBe(-9);
+    // a Save makes the page anew, and the client is offered it
+    await save(page); await expect(f.getByRole('button', { name: 'Load the new save' })).toBeVisible({ timeout: 40_000 });
+    await f.getByRole('button', { name: 'Load the new save' }).click(); await expect(f.getByLabel('PIN')).toBeVisible();
+    await guest.close(); await ana.context.close();
+  } finally { base.stop(); }
+});
+
+test('desktop: signs in through the browser once, then stays signed in by the kept key', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, asked: string[] = [];
+  await ana.context.addInitScript(() => {
+    const w = window as any; w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} }; let id = 0;
+    w.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => ++id, unregisterCallback() {},
+      invoke: async (cmd: string, a: any) => {
+        if (cmd === 'google_sign_in') { w.asked = a.url; return { query: `state=${new URL(a.url).searchParams.get('state')}&code=C`, redirect: 'http://127.0.0.1:5555' }; }
+        if (cmd === 'google_keep') { if (a.secret) localStorage.setItem('keychain', a.secret); else localStorage.removeItem('keychain'); return; }
+        if (cmd === 'google_kept') return localStorage.getItem('keychain');
+        if (cmd === 'take_opened') return []; if (cmd.includes('|get_all_')) return []; if (cmd.includes('is_visible')) return true; return null;
+      } };
+  });
+  await ana.context.route('https://oauth2.googleapis.com/token', (r) => { asked.push(r.request().postData()!); return r.fulfill({ json: { access_token: 'T', expires_in: 3600, ...(asked.length === 1 ? { refresh_token: 'KEEP' } : {}) }, headers: { 'access-control-allow-origin': '*' } }); });
+  const settings = async () => { await page.waitForFunction(() => (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: 'Shared folder', exact: true }).click(); };
+  await page.goto('/'); await settings();
+  await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByText('ana.cruz@example.com')).toBeVisible();
+  const url = new URL(await page.evaluate(() => (window as any).asked)); expect(url.searchParams.get('code_challenge_method')).toBe('S256'); expect(url.searchParams.get('access_type')).toBe('offline');
+  expect(asked[0]).toContain('code_verifier='); expect(asked[0]).toContain(`redirect_uri=${encodeURIComponent('http://127.0.0.1:5555')}`);
+  await page.evaluate(() => sessionStorage.clear()); await page.reload(); await settings();
+  await expect(page.getByRole('button', { name: 'Sign out on this device' })).toBeVisible(); expect(asked[1]).toContain('refresh_token=KEEP');
+  drive.put(undefined, { name: 'Old.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ana Cruz'); // Home is a window of its own there, with its own question
+  const home = await ana.context.newPage(); await home.goto('/#home'); await home.getByRole('button', { name: 'Delete Old' }).click(); await home.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect.poll(() => drive.named('Old.pjx')!.trashed).toBe(true); await home.close();
+  await page.getByRole('button', { name: 'Sign out on this device' }).click(); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('keychain'))).toBeNull();
+  await ana.context.close();
+});

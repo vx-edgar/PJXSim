@@ -49,11 +49,11 @@ export async function startHomeWindow(): Promise<boolean> {
     void WebviewWindow.getByLabel(LABEL).then(async (open) => {
       if (open) return open.setFocus();
       const visible = await main.isVisible();
-      // 60 % of the screen, never smaller than the layout needs (as ShowCaptain's start screen)
-      const w = Math.max(980, Math.min(screen.availWidth, Math.round(screen.availWidth * 0.6)));
-      const h = Math.max(560, Math.min(screen.availHeight, Math.round(screen.availHeight * 0.6)));
+      // four project cards wide, the shape Home has in the browser
+      const w = Math.min(896, screen.availWidth);
+      const h = Math.max(560, Math.round(screen.availHeight * 0.92));
       const home = new WebviewWindow(LABEL, {
-        url: 'index.html#home', title: 'PJX Sim', width: w, height: h, center: true,
+        url: 'index.html#home', title: 'PJxSim', width: w, height: h, center: true,
         resizable: false, maximizable: false, minimizable: !visible, parent: visible ? main : undefined, backgroundColor: '#161616',
       });
       picked = false;

@@ -4,7 +4,7 @@ import { emptyProject } from './project';
 import { createProjector } from './projector';
 
 export const SCHEMA_VERSION = 2;
-const NOT_A_PROJECT = 'Not a PJX Sim project file';
+const NOT_A_PROJECT = 'Not a PJxSim project file';
 
 export const serializeProject = (p: Project) => JSON.stringify(p);
 
@@ -13,7 +13,7 @@ export function parseProject(text: string): Project {
   try { raw = JSON.parse(text); } catch { throw new Error(NOT_A_PROJECT); }
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.surfaces) || !Array.isArray(raw.projectors)) throw new Error(NOT_A_PROJECT);
   const v = raw.schemaVersion ?? 1;
-  if (v > SCHEMA_VERSION) throw new Error(`This project was saved by a newer version of PJX Sim (schema ${v}). Update the app to open it.`);
+  if (v > SCHEMA_VERSION) throw new Error(`This project was saved by a newer version of PJxSim (schema ${v}). Update the app to open it.`);
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
   const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };

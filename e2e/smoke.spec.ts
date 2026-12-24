@@ -3,7 +3,7 @@ import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
 
 test('first launch shows the start screen', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Start something new' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Start something new' })).toBeVisible();
 });
 
 test('preset, library, layer and undo', async ({ page }) => {

@@ -6,10 +6,12 @@ import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
 import type { OpeningView } from './client-project';
 
+// One design option. Its project has no assets: they are in ClientData, once for all options. lit: for the scale's histogram and the average contrast, with edge blending on and off.
+export interface ClientShow { name: string; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string }
 export interface ClientData {
-  project: Project; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
-  lit: { blend: LitSample[]; plain: LitSample[] }; // for the scale's histogram and the average contrast, with edge blending on and off
-  report: string; pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
+  shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
+  live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
+  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 
@@ -25,8 +27,7 @@ export function thinLit(lit: LitSample[]): LitSample[] {
 
 // The report's pictures, each once (it shows some of them twice), with numbered marks in their place.
 const PICTURE = /data:image\/jpeg;base64,[A-Za-z0-9+/=]+/g, mark = (i: number) => `pjx-picture-${i}-`;
-export function takePictures(html: string): { report: string; pictures: string[] } {
-  const at = new Map<string, number>();
+export function takePictures(html: string, at = new Map<string, number>()): { report: string; pictures: string[] } { // at: shared by the reports of several options
   const report = html.replace(PICTURE, (u) => { if (!at.has(u)) at.set(u, at.size); return mark(at.get(u)!); });
   return { report, pictures: [...at.keys()] };
 }
@@ -48,7 +49,7 @@ export function bytes(b64: string): Uint8Array<ArrayBuffer> {
 export const pack = async (d: ClientData) => base64(await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob());
 export const unpack = async (b64: string): Promise<ClientData> => JSON.parse(await new Response(new Blob([bytes(b64)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 
-const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJX Sim</title>';
+const MARK = '<!--pjx-client-data-->', TITLE = '<title>PJxSim</title>';
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 export interface ClientVideo { name: string; type: string; b64: string[] } // b64: one text per slice, so a big video never hits the browser's limit on one text
 

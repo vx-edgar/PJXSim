@@ -44,7 +44,7 @@ async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D>
       } catch { throw new Error(SKP_HELP); }
       return parse('glb', glb);
     }
-    default: throw new Error(`PJX Sim can't open .${format} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
+    default: throw new Error(`PJxSim can't open .${format} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
   }
 }
 
@@ -60,12 +60,12 @@ export function listParts(object: THREE.Object3D): string[] {
 
 export async function loadModelFile(file: File): Promise<ImportedModel> {
   const ext = extensionOf(file.name);
-  if (!MODEL_EXTENSIONS.includes(ext)) throw new Error(`PJX Sim can't open ${ext || 'these'} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
+  if (!MODEL_EXTENSIONS.includes(ext)) throw new Error(`PJxSim can't open ${ext || 'these'} files. Use OBJ, GLB, glTF, DAE, FBX or SKP.`);
   const bytes = new Uint8Array(await file.arrayBuffer());
   const format = ext.slice(1);
   const object = await parse(format, bytes);
   const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
-  if (!Number.isFinite(size.x)) throw new Error(`${file.name} has no geometry PJX Sim can show`);
+  if (!Number.isFinite(size.x)) throw new Error(`${file.name} has no geometry PJxSim can show`);
   // SketchUp (via openskp) and glTF are metres by definition; COLLADA declares its unit, applied by the loader.
   const known = format === 'skp' || format === 'glb' || format === 'gltf' || format === 'dae';
   return {

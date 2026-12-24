@@ -1,6 +1,6 @@
 # Share preview
 
-**What it is for:** letting a client look around the stage in 3D, with nothing to install. It is one file that opens in their browser, without internet or sign-in. They can look, not change anything.
+**What it is for:** letting a client look around the stage in 3D, with nothing to install. You send a link or a file; it opens in their browser without sign-in. They can look, not change anything.
 
 ![The share preview open in a browser](img/26-share.jpg)
 
@@ -9,17 +9,66 @@
 **How to use it**
 
 1. Save the views the client should see, and give the first one the **star** (see [Saved views](04-moving-around.md#saved-views)).
-2. Press **Share preview** in the tool strip. It saves `<project>.pjxV.html` and shows its size.
-3. Send it like any other file. The client double-clicks it.
+2. Press **Share preview** in the tool strip and choose what to make.
+3. Press **Preview** to see the page your client will get. Then **Get the link** or **Save the file** sends out exactly that page; nothing leaves your computer before.
+
+![Preview shows the client's own page](img/26-look.jpg)
+
+![The Share preview window](img/26-share-dialog.jpg)
+
+| Choice | What your client sees |
+|---|---|
+| **Snapshot link** | The stage as it is now. Later changes don't show. Make as many as you like, like versions |
+| **Live link** | Always the latest. See [Live link](#live-link) |
+| **Save a file** | One `.pjxV.html` file you send yourself. It never changes, and opens without internet |
+
+Links need the [shared folder on Google Drive](34-shared-folder.md). Whoever has the link can view; they need no Google account.
 
 Before you send it:
 
-- The file is a copy of this moment. After a change, save a new one.
-- Switched-off items, hidden layers and other design options are left out. The equipment, positions and the full Technical report are inside for anyone who has the file.
-- Without videos the file aims to stay under 10 MB: PJX Sim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
-- Videos travel as they are, so a video can still make it bigger. Mail often stops at about 20 MB; use a file-sharing link then. **H.264 MP4** plays everywhere.
-- If a video has to be picked again first, PJX Sim names it and saves nothing.
-- It needs a computer with Chrome, Edge, Safari or Firefox. An iPhone or iPad shows only a still picture.
+- Switched-off items, hidden layers and options you did not tick are left out. The equipment, positions and the full Technical report are inside for anyone who can open it.
+- Without videos it aims to stay under 10 MB: PJxSim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
+- Videos travel as they are, so a video can still make it bigger. **H.264 MP4** plays everywhere.
+- If a video has to be picked again first, PJxSim names it and makes nothing.
+- A file needs a computer with Chrome, Edge, Safari or Firefox: an iPhone or iPad shows only a still picture of it.
+
+## Choose the options
+
+**What it is for:** showing one or several [design options](24-layers-and-options.md), and keeping the others to yourself.
+
+**How to use it:** tick them under **Options your client sees**. With more than one, your client picks from **Option** at the bottom and compares them from the same spot, on one colour scale. While the page is made, the stage shows each ticked option for a moment.
+
+![The client picks an option](img/26-share-options.jpg)
+
+## Live link
+
+**What it is for:** walking a client through your work, or letting them always find the latest behind one link.
+
+**How to use it**
+
+1. Choose **Live link** and send it.
+2. Work as usual. Every **Save** puts the new version behind the same link.
+3. With the [live cursor](34-shared-folder.md#the-live-cursor) set up, your client also sees your cursor with your name, and every change while you make it, saved or not.
+
+**Live** in the title bar shows that your changes go out. Click it to pause: their stage stays as it is until you click again. New models, pictures and videos, and the report, show after your next Save; the client then gets a **Load the new save** button.
+
+![What the client sees of a live link](img/26-live.jpg)
+
+## PIN code
+
+**What it is for:** a link that got forwarded is no use without the PIN.
+
+**How to use it:** type at least 4 characters under **PIN code** before you make the share. The client types it once each time they open it. The whole page is locked with it, its picture and name included. A short PIN can still be guessed by someone determined, so use a longer one for a secret show.
+
+Forgot it? It is in the list below.
+
+## Everything you shared
+
+**What it is for:** finding a link or a PIN again, and stopping a link.
+
+**How to use it:** open **Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** deletes the page, so the link stops working. A file you sent can't be taken back. The list is kept in the project, so save the project after you share.
+
+![Shared so far](img/26-shared.jpg)
 
 ## What the client can do
 

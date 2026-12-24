@@ -19,6 +19,7 @@ import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
 import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
 import { createProjectFile } from './store/project-file';
+import { driveConfig } from './drive/config';
 export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
@@ -506,16 +507,19 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     saveProjectFile(as = false) {
       const p = store.project.value;
       const save = async () => {
+        if (driveConfig.value && await (await import('./drive/drive')).save(p, as) === 'done') return;
         const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
-          if (time && now && now > time + 2000) toast(`${name} was changed outside PJX Sim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
+          if (time && now && now > time + 2000) toast(`${name} was changed outside PJxSim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
           else if (await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); toast(`Saved ${name}`, 2000); return; }
         }
         const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
         if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
       };
-      return (saving = saving.then(save).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000))); // one at a time
+      return (saving = saving.then(save).then(() => {
+        if (driveConfig.value && !file.unsaved.value && !file.entry(p.id)?.drive?.waiting && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
+      }).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000))); // one at a time
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {

@@ -3,6 +3,7 @@ name: web
 # Runs after each release (called by desktop.yml), so the web version and the installers match, or by hand from main.
 on:
   workflow_call:
+    secrets: { PJX_ACCESS: { required: false } }
   workflow_dispatch:
 concurrency: { group: pages }
 jobs:
@@ -16,6 +17,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build
+        env: { PJX_ACCESS: '${{ secrets.PJX_ACCESS }}' } # access codes: see public/guide/35-access-codes.md
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist }
       - id: pages

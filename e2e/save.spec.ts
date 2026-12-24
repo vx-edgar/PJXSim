@@ -79,7 +79,7 @@ test('desktop: Save asks again rather than replace a file changed elsewhere, one
   await page.evaluate(() => { const w = window as any; w.touch('/jobs/Show.pjx', '{"name":"From the other computer"}', Date.now() + 60_000); w.answer = '/jobs/Mine.pjx'; });
   await rename(page, 'Mine'); await page.keyboard.press('Control+s');
   await expect.poll(() => disk(page)).toEqual({ '/jobs/Show.pjx': 'From the other computer', '/jobs/Mine.pjx': 'Mine' });
-  await expect(page.locator('.toast').filter({ hasText: 'was changed outside PJX Sim' })).toBeVisible();
+  await expect(page.locator('.toast').filter({ hasText: 'was changed outside PJxSim' })).toBeVisible();
 
   await page.evaluate(() => { (window as any).locked = true; });
   await rename(page, 'Mine 2'); await page.keyboard.press('Control+s');

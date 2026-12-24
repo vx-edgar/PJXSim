@@ -1,6 +1,6 @@
 [package]
 name = "pjx-sim"
-version = "1.0.3"
+version = "1.1.0"
 description = "PJX Sim desktop app"
 authors = ["Edgar"]
 license = ""
@@ -26,6 +26,7 @@ tauri-plugin-process = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1" # tauri::generate_context! needs it once plugins have config
 tauri-plugin-persisted-scope = "2"
+keyring = { version = "3", features = ["apple-native", "windows-native", "linux-native"] } # the Google sign-in key, in the system's own store
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2"

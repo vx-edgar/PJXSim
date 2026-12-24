@@ -88,7 +88,7 @@ test('full journey', async ({ page, context }) => {
   await page.locator('.home').getByRole('button', { name: 'Duplicate', exact: true }).click();
   await expect(page.locator('.continue-name')).toHaveText('Flat wall copy');
   await expect(page.locator('.recent-name', { hasText: /^Flat wall$/ })).toHaveCount(1);
-  await page.locator('[data-help="home.continue"]').click();
+  await page.locator('.continue .eyebrow').click(); // anywhere on the card opens it
   await expect(page.getByLabel('Project name')).toHaveValue('Flat wall copy');
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.id)).not.toBe(originalId);
 

@@ -234,9 +234,9 @@ export function toDae(meshes: ExportMesh[]) {
   const node = (t: GroupNode): string => t.groups.map((g) => `<node id="n${id++}" name="${xml(g.name)}"${layerAttr(g.layer)}>${node(g)}</node>`).join('')
     + t.items.map((i) => `<node id="n${id++}" name="${xml(names[i])}"${layerAttr(meshes[i].layer)}><instance_geometry url="#geo${i}"><bind_material><technique_common><instance_material symbol="m" target="#mat${i}"/></technique_common></bind_material></instance_geometry></node>`).join('');
   const now = new Date().toISOString();
-  return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>PJX Sim</authoring_tool></contributor><created>${now}</created><modified>${now}</modified><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset>`
+  return `<?xml version="1.0" encoding="utf-8"?>\n<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><contributor><authoring_tool>PJxSim</authoring_tool></contributor><created>${now}</created><modified>${now}</modified><unit name="meter" meter="1"/><up_axis>Z_UP</up_axis></asset>`
     + `<library_effects>${fx.join('')}</library_effects><library_materials>${mats.join('')}</library_materials><library_geometries>${geos.join('')}</library_geometries>`
-    + `<library_visual_scenes><visual_scene id="scene" name="PJX Sim">${node(groupTree(meshes))}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#scene"/></scene></COLLADA>\n`;
+    + `<library_visual_scenes><visual_scene id="scene" name="PJxSim">${node(groupTree(meshes))}</visual_scene></library_visual_scenes><scene><instance_visual_scene url="#scene"/></scene></COLLADA>\n`;
 }
 
 export async function export3d(format: Format3D, meshes: ExportMesh[]): Promise<{ data: Uint8Array | string; type: string }> {

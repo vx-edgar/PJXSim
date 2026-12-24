@@ -19,8 +19,8 @@ test('round trip keeps the project', () => {
 });
 
 test('rejects files that are not projects', () => {
-  expect(() => parseProject('{}')).toThrow('Not a PJX Sim project file');
-  expect(() => parseProject('not json')).toThrow('Not a PJX Sim project file');
+  expect(() => parseProject('{}')).toThrow('Not a PJxSim project file');
+  expect(() => parseProject('not json')).toThrow('Not a PJxSim project file');
 });
 
 test('rejects files from a newer version', () => {

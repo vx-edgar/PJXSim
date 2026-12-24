@@ -2,7 +2,7 @@
 //   npm run build && npx vite preview --port 4173 &   then   node tools/guide/shots.mjs            (all)
 //                                                     or     node tools/guide/shots.mjs 04 18      (chapters 04 and 18)
 // Pictures are named after their chapter, so a renamed control or a new feature needs only that chapter run again.
-// Taken by hand, not here: 01-inspector-drag, 06-anchor, 13-lineup, 13-periscope, 26-*, 32-*.
+// Taken by hand, not here: 01-inspector-drag, 06-anchor, 13-lineup, 13-periscope, 26-*, 32-*, 34-* (the last ones with a pretend Google: e2e/fake-drive.ts).
 import { start } from './scenes.mjs';
 import a from './chapters-1.mjs';
 import b from './chapters-2.mjs';

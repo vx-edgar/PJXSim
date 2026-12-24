@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // Headless browsers here have no GPU: WebGL runs on SwiftShader (CPU), so timings are not real-machine numbers.
-const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=LocalNetworkAccessChecks']; // the last: e2e/drive.spec.ts plays Firebase on localhost for a page of the public site
 export default defineConfig({
   testDir: 'e2e',
   timeout: 60_000,

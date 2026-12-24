@@ -7,11 +7,12 @@ import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGe
 import { leftTab, showTab } from './Outliner';
 import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
-import { pickFiles, toast, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
+import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
 import type { SurfaceKind } from '../model/types';
 import { FORMATS_3D } from '../export/formats';
 import { signal } from '@preact/signals';
 import { UpdateButton } from './update';
+import { driveNote, liveNote, livePaused, setLivePaused } from '../drive/config';
 import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
@@ -28,7 +29,9 @@ export function TopBar() {
       <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
-      <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
+      {driveNote.value && <span class={`drive-note ${driveNote.value.tone}`} data-help="drive.note" role="status">{driveNote.value.text}</span>}
+      {liveNote.value && <button class={`live-note ${liveNote.value.tone}`} data-help="live.note" aria-pressed={!livePaused.value} onClick={() => setLivePaused(!livePaused.value)}><i />{liveNote.value.text}</button>}
+      <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
       <div class="spacer" />
       <UpdateButton auto class="small" />
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { settingsTab.value = 'claude'; overlay.value = 'defaults'; }}>
@@ -59,7 +62,7 @@ export function ActionBar() {
         <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
-        <B icon={<IconClientFile />} label="Share preview" title="Save a file your client can open in a browser" onClick={() => void import('../share/client-file').then((m) => m.saveClientFile(), (e) => toast(`Could not make the share preview: ${e.message}`))} />
+        <B icon={<IconClientFile />} label="Share preview" title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />
         <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
           {(close) => <>
             {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}

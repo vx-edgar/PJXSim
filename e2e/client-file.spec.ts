@@ -91,8 +91,10 @@ async function buildShow(page: Page) {
     await new Promise((r) => setTimeout(r, 800));
   }, FRONT);
 }
+// without the shared folder, a file is the only choice
+const makeFile = async (page: Page) => { await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
 async function saveFile(page: Page, to: string) {
-  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), page.getByRole('button', { name: 'Share preview' }).click()]);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), makeFile(page)]);
   await d.saveAs(to);
   return d.suggestedFilename();
 }
@@ -324,7 +326,7 @@ test('a video this machine does not have: no file, and its name', async ({ page 
   await buildShow(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('v', (d: any) => { d.surfaces.find((s: any) => s.video).video = { name: 'lost.mp4' }; }));
   let saved = false; page.on('download', () => { saved = true; });
-  await page.getByRole('button', { name: 'Share preview' }).click();
+  await makeFile(page);
   await expect(page.locator('.toast', { hasText: 'pick this video again first: lost.mp4' })).toBeVisible();
   expect(saved).toBe(false);
 });
@@ -332,7 +334,7 @@ test('a video this machine does not have: no file, and its name', async ({ page 
 test('a save that was turned down is not called ready', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => { (window as any).claude = { use: async (k: string) => (k === 'downloads' ? { save: async () => { throw { code: 'declined' }; } } : undefined) }; });
-  await page.getByRole('button', { name: 'Share preview' }).click();
+  await makeFile(page);
   const making = page.locator('.toast', { hasText: 'Making the share preview' });
   await expect(making).toBeVisible(); await expect(making).toHaveCount(0, { timeout: 40_000 });
   expect(await page.locator('.toast').allInnerTexts()).toEqual([]);

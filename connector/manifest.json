@@ -1,10 +1,10 @@
 {
   "manifest_version": "0.3",
   "name": "pjxsim",
-  "display_name": "PJX Sim",
+  "display_name": "PJxSim",
   "version": "1.0.0",
-  "description": "Lets Claude operate the PJX Sim projection mapping planner on this computer.",
-  "long_description": "Claude can read the open PJX Sim project and change it: add and aim projectors from the library, add surfaces, switch the analysis, read coverage, brightness (estimates) and pixel size, check clearance, take a screenshot, undo, save, and export the report and CSV. Works only on this computer: PJX Sim connects to the connector at 127.0.0.1 with a secret key, and only while Settings > Claude connector is switched on.",
+  "description": "Lets Claude operate the PJxSim projection mapping planner on this computer.",
+  "long_description": "Claude can read the open PJxSim project and change it: add and aim projectors from the library, add surfaces, switch the analysis, read coverage, brightness (estimates) and pixel size, check clearance, take a screenshot, undo, save, and export the report and CSV. Works only on this computer: PJxSim connects to the connector at 127.0.0.1 with a secret key, and only while Settings > Claude connector is switched on.",
   "author": {
     "name": "Edgar"
   },
@@ -23,7 +23,7 @@
   "tools": [
     {
       "name": "get_project",
-      "description": "Everything in the open PJX Sim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first."
+      "description": "Everything in the open PJxSim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first."
     },
     {
       "name": "get_stats",

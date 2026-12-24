@@ -1,0 +1,111 @@
+# Shared folder on Google Drive
+
+Your projects in one Google Drive folder, on every device, for you and the person you share the folder with. It is free: nothing here needs a payment card.
+
+![Home with the shared folder](img/34-home.jpg)
+
+## Projects in the shared folder
+
+**What it is for:** opening PJxSim anywhere, on a Mac, on Windows or on an iPad, and finding the same projects.
+
+**How to use it**
+
+1. Press **Sign in with Google** on **Home**. Google warns that it has not verified the app. That is expected, because the registration is your own: press **Advanced**, then **Go to PJxSim**.
+2. **Shared folder** lists every project in the folder. Click one to open it.
+3. **Save** a new project and choose **Shared folder**. From then on Save writes there. The title bar says when it was last saved.
+
+![Save asks where the project should live](img/34-save.jpg)
+
+Each project shows its **author**, the Google account that first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
+
+![The shared folder as a list](img/34-list.jpg)
+
+Only projects directly in the folder show, not those in folders inside it. **On this device** still lists what you worked on here.
+
+On the web version and the iPad, Google's sign-in lasts about an hour; press the button again after that. The desktop app stays signed in.
+
+## Delete a project
+
+**What it is for:** clearing old projects out of the shared folder without opening Google Drive.
+
+**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: Google lets nobody else delete them.
+
+![The bin button and its question](img/34-delete.jpg)
+
+It leaves the folder for everyone and goes to the **Bin** of your Google Drive, where you can restore it for 30 days. A copy opened on a device stays there, under **On this device**. Preview links you shared keep working.
+
+## When someone has it open
+
+**What it is for:** two people never overwrite each other's work.
+
+**How to use it:** a project in use says who has it, and opening it asks:
+
+- **Open to look** shows everything; Save stays off until they close it.
+- **Open a copy** makes your own copy beside it.
+- **Edit here** appears when it is open on another device of yours.
+
+![Someone has it open](img/34-open.jpg)
+
+The note goes away when they open another project, and at the latest five minutes after they close PJxSim. If a project was changed in two places anyway, PJxSim asks which one to keep, or keeps both.
+
+## Without internet
+
+**What it is for:** working on a site with no connection.
+
+**How to use it:** projects you opened before open from this device; the others say **Needs internet**. Save works as always, and the title bar says **Waiting to upload**. The project goes up by itself once you are online and signed in.
+
+## Set it up
+
+You do this once. It takes about fifteen minutes. Google renames its menus now and then, so a button can be called slightly different.
+
+**The folder**
+
+1. In Google Drive, make a folder for your projects. Share it with the other person as **Editor**. Every Google account that signs in here needs this, also a second one of your own; without it PJxSim says the account can’t open the shared folder.
+2. Right-click it, choose **Share**, then **Copy link**. Keep that link.
+
+**The registration**
+
+1. Open [console.cloud.google.com/projectcreate](https://console.cloud.google.com/projectcreate), name the project `PJxSim` and press **Create**. Don't add billing.
+2. Open [the Drive API page](https://console.cloud.google.com/apis/enableflow;apiid=drive.googleapis.com) and press **Enable**.
+3. Open [Branding](https://console.cloud.google.com/auth/branding) and press **Get started**. App name `PJxSim`, your email, **External**, your email again, agree, **Create**.
+4. In [Branding](https://console.cloud.google.com/auth/branding), add the home page `https://vx-edgar.github.io/PJXSim/` and the privacy policy `https://vx-edgar.github.io/PJXSim/privacy.html`, and press **Save**. Leave the logo empty: Google wants to verify an app that has one. Then open [Audience](https://console.cloud.google.com/auth/audience) and press **Publish app**. It must say **In production**; in "Testing" Google signs you out every seven days.
+5. Open [Clients](https://console.cloud.google.com/auth/clients) and press **Create client**. Choose **Web application**. Under **Authorized JavaScript origins** add `https://vx-edgar.github.io`. Press **Create** and copy the client ID: this is the **Web client ID**.
+6. Press **Create client** again and choose **Desktop app**. Copy the client ID and the client secret straight away.
+7. Open [Credentials](https://console.cloud.google.com/apis/credentials), then **Create credentials**, **API key**. Restrict it to the **Google Drive API**, and to the website `https://vx-edgar.github.io/*`. Copy the key.
+
+**In PJxSim**
+
+1. Open **Settings**, **Shared folder**. Paste the folder link, the IDs, the secret and the key. Press **Use this folder**, then sign in.
+2. Press **Copy the setup code**. On your other devices, and for the other person, paste it in the same place.
+
+![Settings, Shared folder](img/34-settings.jpg)
+
+Google's permission covers your whole Drive, because it has no smaller one that shows files the other person made. PJxSim itself reads and writes only the projects folder and what it makes inside it: `_pjxsim` for the pictures and `Client links` for the shares. The [privacy policy](https://vx-edgar.github.io/PJXSim/privacy.html) says what is kept where.
+
+## The live cursor
+
+**What it is for:** your client sees your cursor, with your name, and your changes as you work, through a [live link](26-share-preview.md#live-link).
+
+**How to use it:** this needs one more free Google service, Firebase. Its free plan allows 100 people at once and 10 GB a month.
+
+1. Open [console.firebase.google.com](https://console.firebase.google.com), choose to create a project, then **Add Firebase to Google Cloud project**, and pick `PJxSim`. Say no to Analytics. Stay on the **Spark** plan.
+2. Under **Authentication**, press **Get started**, then **Google** in the list of sign-in methods, and switch it on.
+3. Under **Realtime Database**, press **Create database** and choose **locked mode**. Copy its address, which ends in `firebasedatabase.app` or `firebaseio.com`.
+4. Open its **Rules** tab, replace everything with the text below, put in your two addresses, and press **Publish**. Only you two can then send; clients can only watch. If you use [access codes](35-access-codes.md#switch-the-lock-on), take the longer text from there.
+5. In the project settings, copy the **Web API key**.
+6. In PJxSim, open **Settings**, **Shared folder**, **Change the folder or IDs**. Fill in **Live database** and **Live web key**, and press **Use this folder**. Copy the new setup code to the other devices.
+
+```
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')"
+      }
+    }
+  }
+}
+```
+
+Links you made before this step don't have the live cursor until your next Save.

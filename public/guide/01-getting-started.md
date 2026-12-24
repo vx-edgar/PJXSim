@@ -1,10 +1,10 @@
 # Getting started
 
-PJX Sim plans projection mapping before you go on site. You build the venue in 3D, in metres. Then you place projectors with real lenses around it and see where the light lands: which projector covers what, where images overlap, where something casts a shadow, how big a pixel is on the surface and roughly how bright it will be. When the plan works, you print a report or send a preview to the client.
+PJxSim plans projection mapping before you go on site. You build the venue in 3D, in metres. Then you place projectors with real lenses around it and see where the light lands: which projector covers what, where images overlap, where something casts a shadow, how big a pixel is on the surface and roughly how bright it will be. When the plan works, you print a report or send a preview to the client.
 
 ![A town hall with two projectors and show content](img/01-hero.jpg)
 
-> Brightness figures in PJX Sim are **planning estimates**, not site measurements. They leave out surface gain and lamp ageing. A bright room does not change the lux; it lowers the contrast.
+> Brightness figures in PJxSim are **planning estimates**, not site measurements. They leave out surface gain and lamp ageing. A bright room does not change the lux; it lowers the contrast.
 
 ## How this guide is organised
 
@@ -20,7 +20,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 
 ![Home, with From a preset marked](img/01-home.jpg)
 
-**2. Pick a shape and its size.** Choose a shape (1) and type its size in metres (2). Leave **Place projectors for me** ticked (3), pick a projector and a lens (4) and how many (5), then press **Create project** (6). PJX Sim puts each projector at the distance its lens needs, aimed at the surface.
+**2. Pick a shape and its size.** Choose a shape (1) and type its size in metres (2). Leave **Place projectors for me** ticked (3), pick a projector and a lens (4) and how many (5), then press **Create project** (6). PJxSim puts each projector at the distance its lens needs, aimed at the surface.
 
 ![The preset window](img/01-preset.jpg)
 
