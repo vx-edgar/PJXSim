@@ -54,7 +54,7 @@ You do this once. It takes about fifteen minutes. Google renames its menus now a
 1. Open [console.cloud.google.com/projectcreate](https://console.cloud.google.com/projectcreate), name the project `PJX Sim` and press **Create**. Don't add billing.
 2. Open [the Drive API page](https://console.cloud.google.com/apis/enableflow;apiid=drive.googleapis.com) and press **Enable**.
 3. Open [Branding](https://console.cloud.google.com/auth/branding) and press **Get started**. App name `PJX Sim`, your email, **External**, your email again, agree, **Create**.
-4. Open [Audience](https://console.cloud.google.com/auth/audience) and press **Publish app**. It must say **In production**; in "Testing" Google signs you out every seven days.
+4. In [Branding](https://console.cloud.google.com/auth/branding), add the home page `https://vx-edgar.github.io/PJXSim/` and the privacy policy `https://vx-edgar.github.io/PJXSim/privacy.html`, and press **Save**. Leave the logo empty: Google wants to verify an app that has one. Then open [Audience](https://console.cloud.google.com/auth/audience) and press **Publish app**. It must say **In production**; in "Testing" Google signs you out every seven days.
 5. Open [Clients](https://console.cloud.google.com/auth/clients) and press **Create client**. Choose **Web application**. Under **Authorized JavaScript origins** add `https://vx-edgar.github.io`. Press **Create** and copy the client ID: this is the **Web client ID**.
 6. Press **Create client** again and choose **Desktop app**. Copy the client ID and the client secret straight away.
 7. Open [Credentials](https://console.cloud.google.com/apis/credentials), then **Create credentials**, **API key**. Restrict it to the **Google Drive API**, and to the website `https://vx-edgar.github.io/*`. Copy the key.
@@ -66,7 +66,7 @@ You do this once. It takes about fifteen minutes. Google renames its menus now a
 
 ![Settings, Shared folder](img/34-settings.jpg)
 
-Google's permission covers your whole Drive, because it has no smaller one that shows files the other person made. PJX Sim itself reads and writes only the projects folder and what it makes inside it: `_pjxsim` for the pictures and `Client links` for the shares.
+Google's permission covers your whole Drive, because it has no smaller one that shows files the other person made. PJX Sim itself reads and writes only the projects folder and what it makes inside it: `_pjxsim` for the pictures and `Client links` for the shares. The [privacy policy](https://vx-edgar.github.io/PJXSim/privacy.html) says what is kept where.
 
 ## The live cursor
 
