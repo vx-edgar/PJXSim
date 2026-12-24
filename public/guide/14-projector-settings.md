@@ -58,6 +58,20 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 - Under the + you see this projector's own lux there (an estimate) and its pixel size.
 - The projector turns around its **lens nodal point**, a little behind the lens front, where the beam starts.
 
+## Image size limit
+
+**What it is for:** knowing when a picture is bigger than the projector can show well, which matters most with the small portable and short-throw projectors.
+
+**How to use it:** select the projector and look at **Diagonal** under **Lens** in the inspector.
+
+![A portable projector throwing a picture bigger than its maker allows](img/14-size-limit.jpg)
+
+- **Diagonal** is the image size across its corners, in metres and inches, beside the maker's range for this lens, for example 30–300 in.
+- When the image is bigger than the maker's largest, the figure turns orange and a note says so: the picture may not focus sharply and looks dim. Move the projector closer or zoom in.
+- An image smaller than the maker's smallest gets a note too, because the lens may not focus that close.
+- The report marks the same projectors in its image size column.
+- The ranges come from each spec sheet's **Screen size** line, per lens where the sheet gives one. A custom lens has no range and no warning.
+
 ## Light
 
 **What it is for:** planning with a dimmer setting or an older unit, and telling projectors apart.

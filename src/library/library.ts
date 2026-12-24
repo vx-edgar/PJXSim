@@ -17,7 +17,7 @@ export const allModels = (): ProjectorModel[] => [...BUILT_IN, ...custom];
 export function searchModels(q: string, f: { brand?: string; minLumens?: number; minResX?: number } = {}) {
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
   return allModels().filter((m) => {
-    const text = `${m.brand} ${m.model} ${m.lenses.map((l) => l.name).join(' ')}`.toLowerCase().replace(/[-\s]/g, '');
+    const text = `${m.brand} ${m.model} ${m.series ?? ''} ${m.lenses.map((l) => l.name).join(' ')}`.toLowerCase().replace(/[-\s]/g, '');
     return words.every((w) => text.includes(w.replace(/-/g, '')))
       && (!f.brand || m.brand === f.brand) && m.lumens >= (f.minLumens ?? 0) && m.resX >= (f.minResX ?? 0);
   });
@@ -25,6 +25,8 @@ export function searchModels(q: string, f: { brand?: string; minLumens?: number;
 
 export const brands = () => [...new Set(allModels().map((m) => m.brand))];
 export const findModel = (id: string | null) => allModels().find((m) => m.id === id);
+// The maker's smallest and largest image (diagonal, m) for a projector's model and lens; none for a custom lens.
+export const imageLimits = (ref: { modelId: string | null; lensId: string | null }) => findModel(ref.modelId)?.lenses.find((l) => l.id === ref.lensId)?.imageDiag;
 
 export async function loadCustomModels() {
   custom = (await get(KEY)) ?? [];

@@ -169,10 +169,39 @@ test('Panasonic bodies have no holes you can see into (not counting the lens ope
 test('Panasonic models carry the spec file\'s recommended clearance (metres, with the page it comes from)', () => {
   for (const m of allModels().filter((x) => x.brand === 'Panasonic')) {
     const c = (m as { clearance?: { left: number; right: number; back: number; top: number; source: string } }).clearance;
-    if (/^PT-(LB|LW|VW|VX)/.test(m.model)) { expect(c, m.model).toBeUndefined(); continue; } // these sheets draw no placement figure
+    if (/^PT-(LB|LW|VW|VX|TW|TX)/.test(m.model)) { expect(c, m.model).toBeUndefined(); continue; } // these sheets draw no placement figure
     expect(c, m.model).toBeTruthy();
     // the PT-CMZ50 (ultra short throw, the screen side is its front) gives only its intake and exhaust sides
     for (const v of m.model === 'PT-CMZ50' ? [c!.left, c!.right] : [c!.left, c!.right, c!.back, c!.top]) expect(v, m.model).toBeGreaterThanOrEqual(0.1);
     expect(c!.source, m.model).toMatch(/^https:\/\/.+#page=\d+$/);
   }
+});
+
+// Every projector on Panasonic's lineup page (checked 2026-12-24), under the page's own series names.
+const LINEUP: Record<string, string[]> = {
+  'PT-RQ50K': ['RQ50K'], 'PT-RQ45K Series': ['RQ45K', 'RZ44K'], 'PT-RQ35K2 Series': ['RQ35K2', 'RZ34K2'], 'PT-RQ25K Series': ['RQ25K', 'RZ24K', 'RQ18K', 'RZ17K'],
+  'PT-RZ14K': ['RZ14K'], 'PT-HTQ20': ['HTQ20'], 'PT-REQ15 Series': ['REQ15', 'REQ15L', 'REQ12', 'REQ12L', 'REQ10', 'REQ10L', 'REQ80', 'REQ80L'],
+  'PT-REZ15 Series': ['REZ15', 'REZ15L', 'REZ12', 'REZ12L', 'REZ10', 'REZ10L', 'REZ80', 'REZ80L'], 'PT-RQ7 Series': ['RQ7L', 'RQ6L', 'RZ7L', 'RZ6L'],
+  'PT-RZ990 Series': ['RZ990', 'RZ990L', 'RZ890', 'RZ890L', 'RZ790', 'RZ790L', 'RZ690', 'RZ690L'], 'PT-FRQ60 Series': ['FRQ60', 'FRQ50'],
+  'PT-FRZ60 / FRZ50': ['FRZ60', 'FRZ50'], 'PT-FRZ55': ['FRZ55'], 'PT-MZ20K Series': ['MZ20KL', 'MZ17KL', 'MZ14KL', 'MZ11KL'],
+  'PT-MZ882 Series': ['MZ882', 'MZ882L', 'MZ782', 'MZ782L', 'MZ682', 'MZ682L'], 'PT-VMQ85 Series': ['VMQ85', 'VMQ75', 'VMQ65'],
+  'PT-VMZ82 Series': ['VMZ82', 'VMZ72', 'VMZ62', 'VMZ52'], 'PT-VMZ71 Series': ['VMZ71', 'VMZ61', 'VMZ51', 'VMZ51S', 'VMZ5ES', 'VMZ41', 'VMW61', 'VMW51'],
+  'PT-VW360 Series': ['VW360', 'VX430'], 'PT-LMZ460 Series': ['LMZ460', 'LMZ420', 'LMW460', 'LMW420', 'LMX460', 'LMX420'],
+  'PT-LB426 Series': ['LW376', 'LW336', 'LB426', 'LB386', 'LB356', 'LB306'], 'PT-VMZ7ST Series': ['VMZ7ST', 'VMZ6ST'],
+  'PT-TMZ400 Series': ['TMZ400', 'TMW380', 'TMX380'], 'PT-TW381R Series': ['TW381R', 'TW380', 'TX440', 'TX350'], 'PT-CMZ50': ['CMZ50'],
+};
+test('the Panasonic library holds every model of the lineup page, each under its series', () => {
+  const pana = allModels().filter((m) => m.brand === 'Panasonic');
+  const want = Object.entries(LINEUP).flatMap(([s, ms]) => ms.map((m) => [`PT-${m}`, s]));
+  expect(pana.map((m) => [m.model, m.series]).sort()).toEqual(want.sort());
+});
+test('Panasonic lenses carry the maker\'s image size range (diagonal, m)', () => {
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) for (const l of m.lenses) {
+    expect(l.imageDiag, `${m.model} ${l.name}`).toBeTruthy();
+    expect(l.imageDiag![0]).toBeLessThan(l.imageDiag![1]);
+  }
+  const lens = (model: string, name: string) => allModels().find((m) => m.model === model)!.lenses.find((l) => l.name.startsWith(name))!.imageDiag;
+  expect(lens('PT-VMZ82', 'Built-in')).toEqual([0.762, 7.62]); // 30-300 in
+  expect(lens('PT-RQ35K2', 'ET-D75LE95')).toEqual([3.048, 15.24]); // 120-600 in with this lens
+  expect(lens('PT-REQ15', 'ET-C1U200')).toEqual([2.54, 12.7]); // 100-500 in: the sheet's distance table stops there
 });

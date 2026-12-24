@@ -794,7 +794,44 @@
    "feetSpacingD_mm": 699,
    "note": "From Dimensions page drawing (not to scale). Lens axis is centred (299 = 598/2). 25 mm = protrusion at the front shown in top view. Body edges/corners drawn rounded."
   },
-  "lensShiftNote": "Lens shift (From the origin point of the lens mounter): Vertical ±55%, Horizontal ±20% default"
+  "lensShiftNote": "Lens shift (From the origin point of the lens mounter): Vertical ±55%, Horizontal ±20% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-D75LE8": [
+     70,
+     600
+    ],
+    "ET-D3LET80": [
+     70,
+     600
+    ],
+    "ET-D3LEW201": [
+     200,
+     600
+    ],
+    "ET-D3LEW200": [
+     200,
+     600
+    ],
+    "ET-D3LEU101": [
+     200,
+     600
+    ],
+    "ET-D3LEU100": [
+     200,
+     600
+    ],
+    "ET-D75LE95": [
+     120,
+     600
+    ]
+   },
+   "text": "1.78-25.40 m [70-1000 in] 1.78-15.24 m [70-600 in] (with ET-D75LE8, ET-D3LET80) 5.08-15.24 m [200-600 in] (with E\u0007 T‑D3LEW201, ET‑D3LEW200, ET‑D3LEU101, ET‑D3LEU100) 3.05-15.24 m [120-600 in] (with ET-D75LE95)"
+  }
  },
  {
   "model": "PT-RZ34K2",
@@ -1592,7 +1629,44 @@
    "feetSpacingD_mm": 699,
    "note": "From Dimensions page drawing (not to scale). Lens axis is centred (299 = 598/2). 25 mm = protrusion at the front shown in top view. Body edges/corners drawn rounded."
   },
-  "lensShiftNote": "Lens shift (From the origin point of the lens mounter): Vertical ±55%, Horizontal ±20% default"
+  "lensShiftNote": "Lens shift (From the origin point of the lens mounter): Vertical ±55%, Horizontal ±20% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-D75LE8": [
+     70,
+     600
+    ],
+    "ET-D3LET80": [
+     70,
+     600
+    ],
+    "ET-D3LEW201": [
+     200,
+     600
+    ],
+    "ET-D3LEW200": [
+     200,
+     600
+    ],
+    "ET-D3LEU101": [
+     200,
+     600
+    ],
+    "ET-D3LEU100": [
+     200,
+     600
+    ],
+    "ET-D75LE95": [
+     120,
+     600
+    ]
+   },
+   "text": "1.78-25.40 m [70-1000 in] 1.78-15.24 m [70-600 in] (with ET-D75LE8, ET-D3LET80) 5.08-15.24 m [200-600 in] (with E\u0007 T‑D3LEW201, ET‑D3LEW200, ET‑D3LEU101, ET‑D3LEU100) 3.05-15.24 m [120-600 in] (with ET-D75LE95)"
+  }
  },
  {
   "model": "PT-RQ45K",
@@ -2143,7 +2217,32 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing (not to scale). Lens axis centred (299 = 598/2). 15 mm = protrusion at the front shown in top view. Body corners drawn with chamfered/rounded corner caps."
   },
-  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)"
+  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-D3LET80": [
+     70,
+     600
+    ],
+    "ET-D3LEW201": [
+     200,
+     600
+    ],
+    "ET-D3LEU101": [
+     200,
+     600
+    ],
+    "ET-D75LE95": [
+     120,
+     600
+    ]
+   },
+   "text": "1.78-25.40 m [70-1000 in] 1.78-15.24 m [70-600 in] (with ET-D3LET80) 5.08-15.24 m [200-600 in] (with ET-D3LEW201, ET-D3LEU101) 3.05-15.24 m [120-600 in] (with ET-D75LE95)"
+  }
  },
  {
   "model": "PT-RZ44K",
@@ -2695,7 +2794,32 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing (not to scale). Lens axis centred (299 = 598/2). 15 mm = protrusion at the front shown in top view. Body corners drawn with chamfered/rounded corner caps."
   },
-  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)"
+  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-D3LET80": [
+     70,
+     600
+    ],
+    "ET-D3LEW201": [
+     200,
+     600
+    ],
+    "ET-D3LEU101": [
+     200,
+     600
+    ],
+    "ET-D75LE95": [
+     120,
+     600
+    ]
+   },
+   "text": "1.78-25.40 m [70-1000 in] 1.78-15.24 m [70-600 in] (with ET-D3LET80) 5.08-15.24 m [200-600 in] (with ET-D3LEW201, ET-D3LEU101) 3.05-15.24 m [120-600 in] (with ET-D75LE95)"
+  }
  },
  {
   "model": "PT-RQ25K",
@@ -3503,7 +3627,14 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing of PT-RQ25K (not to scale). Lens axis centred (275 = 550/2) and vertically centred in 220 body. 230 = height dimension next to 220 (meaning not labelled; likely incl. bottom protrusion). 269 marked '1 Including protrusions'."
   },
-  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default"
+  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "text": "1.78–25.40 m [70–1000 in] 1.78–15.24 m [70–600 in] ET-D3LET80/ET-D75LE8 3.05–15.24 m [120–600 in] ET-D75LE95 5.08–15.24 m [200–600 in] ET-D3LEW201/ET-D3LEW200/ET-D3LEU101/ET-D3LEU100"
+  }
  },
  {
   "model": "PT-RZ24K",
@@ -4312,7 +4443,14 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing of PT-RQ25K (not to scale). Lens axis centred (275 = 550/2) and vertically centred in 220 body. 230 = height dimension next to 220 (meaning not labelled; likely incl. bottom protrusion). 269 marked '1 Including protrusions'."
   },
-  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default"
+  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "text": "1.78–25.40 m [70–1000 in] 1.78–15.24 m [70–600 in] ET-D3LET80/ET-D75LE8 3.05–15.24 m [120–600 in] ET-D75LE95 5.08–15.24 m [200–600 in] ET-D3LEW201/ET-D3LEW200/ET-D3LEU101/ET-D3LEU100"
+  }
  },
  {
   "model": "PT-RQ18K",
@@ -5121,7 +5259,14 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing of PT-RQ25K (not to scale). Lens axis centred (275 = 550/2) and vertically centred in 220 body. 230 = height dimension next to 220 (meaning not labelled; likely incl. bottom protrusion). 269 marked '1 Including protrusions'."
   },
-  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default"
+  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "text": "1.78–25.40 m [70–1000 in] 1.78–15.24 m [70–600 in] ET-D3LET80/ET-D75LE8 3.05–15.24 m [120–600 in] ET-D75LE95 5.08–15.24 m [200–600 in] ET-D3LEW201/ET-D3LEW200/ET-D3LEU101/ET-D3LEU100"
+  }
  },
  {
   "model": "PT-RZ17K",
@@ -5930,7 +6075,14 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing of PT-RQ25K (not to scale). Lens axis centred (275 = 550/2) and vertically centred in 220 body. 230 = height dimension next to 220 (meaning not labelled; likely incl. bottom protrusion). 269 marked '1 Including protrusions'."
   },
-  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default"
+  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "text": "1.78–25.40 m [70–1000 in] 1.78–15.24 m [70–600 in] ET-D3LET80/ET-D75LE8 3.05–15.24 m [120–600 in] ET-D75LE95 5.08–15.24 m [200–600 in] ET-D3LEW201/ET-D3LEW200/ET-D3LEU101/ET-D3LEU100"
+  }
  },
  {
   "model": "PT-RZ14K",
@@ -6739,7 +6891,14 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing of PT-RQ25K (not to scale). Lens axis centred (275 = 550/2) and vertically centred in 220 body. 230 = height dimension next to 220 (meaning not labelled; likely incl. bottom protrusion). 269 marked '1 Including protrusions'."
   },
-  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default"
+  "lensShiftNote": "Lens shift (Optical axis center), powered: Vertical ±66%, Horizontal ±24% default",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "text": "1.78–25.40 m [70–1000 in] 1.78–15.24 m [70–600 in] ET-D3LET80/ET-D75LE8 3.05–15.24 m [120–600 in] ET-D75LE95 ET-D3LEW201/ET-D3LEW200/ET-D3LEU101 5.08–15.24 m [200–600 in] ET-D3LEU100"
+  }
  },
  {
   "model": "PT-HTQ20",
@@ -7292,7 +7451,32 @@
    "frontProtrusion_mm": 15,
    "note": "From Dimensions page drawing (not to scale). 594 = overall width dimension above front view (vs 590 body). Lens axis 295 from side (=590/2)."
   },
-  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)"
+  "lensShiftNote": "Lens shift Drive system Powered (From the origin point of the lens mounter)",
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-D3LET80": [
+     70,
+     600
+    ],
+    "ET-D3LEU101": [
+     200,
+     600
+    ],
+    "ET-D3LEW201": [
+     200,
+     600
+    ],
+    "ET-D75LE95": [
+     120,
+     600
+    ]
+   },
+   "text": "1.78-25.40 m [70-1000 in] 1.78-15.24 m [70-600 in] (with ET-D3LET80) 5.08-15.24 m [200-600 in] (with ET‑D3LEU101,ET-D3LEW201) 3.05-15.24 m [120-600 in] (with ET-D75LE95)"
+  }
  },
  {
   "model": "PT-RQ50K",
@@ -7556,6 +7740,13 @@
    "feetSpacingD_mm": 954,
    "note": "From Dimensions page drawing (not to scale). Lens axis is NOT centred: 370 mm from the right edge in front view (body 720). Body is surrounded by a removable handle frame (top view outer rounded frame) and a wider base plate; neither is dimensioned. Dimensions do not include the protrusion of the screw bolt for eyebolts. (3mm)"
   },
-  "lensShiftNote": "Lens shift Vertical/Horizontal (from center of screen)"
+  "lensShiftNote": "Lens shift Vertical/Horizontal (from center of screen)",
+  "screenSize": {
+   "in": [
+    100,
+    1500
+   ],
+   "text": "2.54–38.1 m (100–1500 in)"
+  }
  }
 ]

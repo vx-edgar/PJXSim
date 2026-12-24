@@ -138,6 +138,7 @@ select.field { padding-right: 4px; }
 .model:hover { background: var(--raise); }
 .model-add { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 5px 6px 2px; background: none; border: 0; cursor: copy; text-align: left; }
 .model-name b { font-weight: 600; }
+.series > details > summary { cursor: pointer; padding: 6px 6px 3px; font-size: 12.5px; } .series > details > .models { padding: 0 0 4px 8px !important; overflow: visible; }
 .lenses { padding: 0 6px 4px; } .lenses summary { color: var(--muted); font-size: 11.5px; cursor: pointer; width: max-content; }
 .door-fields { margin-left: 8px; padding-left: 10px; border-left: 1px solid var(--line); }
 .light-parts { display: flex; flex-wrap: wrap; gap: 0 14px; } .screens .lens { font-size: 12px; } .screens summary { color: var(--text); width: auto; padding: 3px 0; }

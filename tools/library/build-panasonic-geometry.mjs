@@ -42,6 +42,8 @@ const SERIES = [
   { id: 'vmz5es', builtIn: true, zip: 184296, size: [399, 115, 348], dir: 'PT-VMZ5ES Step data', pre: 'VMZ5ES', suf: '', lensAt: [95.5, 51], body: { file: '_SRF', bare: true }, lenses: [] },
   { id: 'vmz61', builtIn: true, zip: 184298, size: [399, 133, 348], bottom: 'feet', dir: 'PT-VMZ61 series Step data', pre: 'VMZ61 series', suf: '', lensAt: [95.5, 51], body: { file: '_FACE', bare: true }, lenses: [] },
   { id: 'lmz460', builtIn: true, zip: 184309, size: [349, 105, 309], bottom: 'feet', dir: 'PT-LMZ460 series Step data', pre: 'LMZ460 series', suf: '', lensAt: [57.5, 42], body: { file: '_FACE', bare: true }, lenses: [] },
+  { id: 'vmz7st', builtIn: true, zip: 184299, size: [414, 120, 424], dir: 'PT-VMZ7ST series Step data', pre: 'VMZ7ST series', suf: '', lensAt: [88, 56], body: { file: '_SRF', bare: true }, lenses: [] },
+  { id: 'tmz400', builtIn: true, zip: 184300, size: [349, 105, 370], bottom: 'feet', dir: 'PT-TMZ400 series Step data', pre: 'TMZ400 series', suf: '', lensAt: [57.5, 40], body: { file: '_FACE', bare: true }, lenses: [] },
   { id: 'cmz50', builtIn: true, zip: 184295, size: [495, 160, 421], dir: 'PT-CMZ50 Step data', pre: 'CMZ50', suf: '', turn: true, mirrorAt: [0, 56.2, 352], body: { file: '_SRF', bare: true }, lenses: [] },
 ];
 const only = process.argv[2]?.split(',');

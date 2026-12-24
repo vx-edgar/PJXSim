@@ -16,6 +16,14 @@ import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
+import { imageOutside } from '../model/frustum';
+import { imageLimits } from '../library/library';
+import type { Projector } from '../model/types';
+// Outside the maker's image size range for the lens: said in the image cell.
+const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projector) => {
+  const lim = x.ref.lensId === 'custom' ? undefined : imageLimits(x.ref), o = imageOutside({ width: f.imageW!, height: f.imageH! }, lim);
+  return !o || !lim ? '' : `<br><b style="color:#c62828">${o === 'big' ? `over the maker's ${Math.round(lim[1] / 0.0254)} in max` : `under the maker's ${Math.round(lim[0] / 0.0254)} in min`}</b>`;
+};
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
 import { resolveDesign } from './design';
@@ -153,7 +161,7 @@ ${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td c
     const parent = (id?: string) => (id ? esc(p.nodes.find((x) => x.id === id)?.name ?? '') : '');
     for (let i = 0; i < prj.length; i += 16) pages.push(`<section class="page"><h2>Projector schedule</h2><table class="wide">
 <tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th>${amb ? '<th class="n">Contrast est.</th>' : ''}<th>Child of</th></tr>
-${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
+${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}${sizeNote(f, x)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : b(f.lux)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
 <p class="note">Distance, image size, pixel size${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
   }
 

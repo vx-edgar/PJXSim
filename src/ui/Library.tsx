@@ -108,7 +108,6 @@ export function Library() {
   const [q, setQ] = useState('');
   const [brand, setBrand] = useState('');
   const list = tab !== 'all' && tab !== 'mine' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
-  const add = (m: ProjectorModel, lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
 
   return (
     <section class="panel library" aria-label="Library">
@@ -142,9 +141,27 @@ export function Library() {
       </div>}
       <ul class="scroll models">
         {list.length === 0 && <li class="empty">{tab === 'mine' ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
-        {list.map((m) => (
+        {bySeries(list).map(({ key, series, group, items }) => series
+          ? <li key={key} class="series"><details open><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
+            <ul class="models">{items.map(modelRow)}</ul></details></li>
+          : items.map(modelRow))}
+      </ul></>}
+    </section>
+  );
+}
+
+// Models in a row of the same maker's series (the order the library lists them in) go under one heading.
+const bySeries = (list: ProjectorModel[]) => list.reduce<{ key: string; series?: string; group?: string; items: ProjectorModel[] }[]>((out, m) => {
+  const key = m.series ? `${m.brand} ${m.series}` : '', last = out[out.length - 1];
+  if (last && last.key === key) last.items.push(m); else out.push({ key: key || m.id, series: m.series, group: m.group, items: [m] });
+  return out;
+}, []);
+
+function modelRow(m: ProjectorModel) {
+  const add = (lensId?: string) => { app.actions.addProjector(m, lensId); app.refreshHandles(); };
+  return (
           <li key={m.id} class="model">
-            <button class="model-add" data-help="library.model" title="Add to the scene in front of the view" onClick={() => add(m)}>
+            <button class="model-add" data-help="library.model" title="Add to the scene in front of the view" onClick={() => add()}>
               <span class="model-name"><b>{m.model}</b> <span class="muted">{m.brand}</span></span>
               <span class="muted small">{m.lumens.toLocaleString()} lm · {m.resX}×{m.resY} · {m.lenses.length} lens{m.lenses.length === 1 ? '' : 'es'}</span>
             </button>
@@ -152,7 +169,7 @@ export function Library() {
               <summary>Lenses</summary>
               {m.info && <BodyFacts m={m} />}
               {m.lenses.map((l) => <div key={l.id} class="lens-row">
-                <button class="lens" data-help="library.lens" onClick={() => add(m, l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>
+                <button class="lens" data-help="library.lens" onClick={() => add(l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>
                 {l.info && <LensFacts l={l} />}
               </div>)}
               {m.custom && <div class="lib-tools">
@@ -161,9 +178,6 @@ export function Library() {
               </div>}
             </details>
           </li>
-        ))}
-      </ul></>}
-    </section>
   );
 }
 
@@ -189,6 +203,7 @@ function LensFacts({ l }: { l: LensSpec }) {
         {i.kind && <><dt>Type</dt><dd>{i.kind}</dd></>}
         {(i.focal || i.fNumber) && <><dt>Optics</dt><dd>{[i.focal && `f ${i.focal}`, i.fNumber && `F ${i.fNumber}`].filter(Boolean).join(' · ')}</dd></>}
         {(i.zoom || i.focus) && <><dt>Zoom / focus</dt><dd>{i.zoom ?? '–'} / {i.focus ?? '–'}</dd></>}
+        {l.imageDiag && <><dt>Image size</dt><dd>{l.imageDiag.map((d) => Math.round(d / 0.0254)).join('–')} in diagonal ({l.imageDiag.map((d) => d.toFixed(2)).join('–')} m), maker's range</dd></>}
         <dt>Shift here</dt><dd>{l.shiftVMin === 0 && l.shiftVMax === 0 && l.shiftHMin === 0 && l.shiftHMax === 0 ? 'none' : `V ${pct(l.shiftVMin, l.shiftVMax)} · H ${pct(l.shiftHMin, l.shiftHMax)}`}</dd>
         {f && <><dt>Sticks out</dt><dd>{mmText(f.protrusion)} from the case front{i.l1 != null && ` (sheet: ${mmText(i.l1)})`}</dd></>}
         {nodal && <><dt>Beam starts</dt><dd>{nodal} (from the maker's throw formula)</dd></>}

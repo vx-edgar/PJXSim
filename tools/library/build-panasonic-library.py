@@ -15,18 +15,37 @@ GEO = json.load(open(os.path.join(D, 'panasonic-geometry.json')))['bodies']
 
 # spec files that Panasonic serves from its media server; the rest from its partner file server
 PIM = {'180747', '180746', '175188', '175191', '181381', '173259', '181375', '188205', '92681', '174109', '92641', '172882', '189484', '181059', '181060', '181058',
-       '182568', '182566', '182569', '172455', '172437', '172435', '175316'}
-def sheet_url(i): return f'https://pim-api.connect.panasonic.com/mediaStream/{i}' if i in PIM else f'https://bizpartner.panasonic.net/public/ppr/file_view/{i}'
+       '182568', '182566', '182569', '172455', '172437', '172435', '175316', '172433', '172427'}
+def sheet_url(i): return i if i.startswith('http') else f'https://pim-api.connect.panasonic.com/mediaStream/{i}' if i in PIM else f'https://bizpartner.panasonic.net/public/ppr/file_view/{i}'
 
 def series(model):
     m = model.replace('PT-', '')
     for pre, s in [('RQ50K', 'rq50k'), ('RQ45K', 'rq45k'), ('RZ44K', 'rq45k'), ('RQ35K', 'rq35k'), ('RZ34K', 'rq35k'), ('RQ25K', 'rq25k'), ('RZ24K', 'rq25k'),
                    ('RQ18K', 'rq25k'), ('RZ17K', 'rq25k'), ('RZ14K', 'rq25k'), ('HTQ20', 'htq20'), ('REQ', 'req15'), ('REZ', 'req15'), ('RQ7', 'rq7'), ('RQ6', 'rq7'),
                    ('RZ7L', 'rq7'), ('RZ6L', 'rq7'), ('MZ882', 'mz882'), ('MZ782', 'mz882'), ('MZ682', 'mz882'), ('MZ', 'mz20k'), ('FRQ', 'frq60'), ('FRZ55', 'frz55'), ('FRZ', 'frz60'),
-                   ('VMQ', 'vmz82'), ('VMZ82', 'vmz82'), ('VMZ72', 'vmz82'), ('VMZ62', 'vmz82'), ('VMZ5ES', 'vmz5es'), ('VMZ', 'vmz61'), ('VMW', 'vmz61'),
-                   ('LMZ', 'lmz460'), ('LMW', 'lmz460'), ('LMX', 'lmz460'), ('CMZ50', 'cmz50')]:
+                   ('VMQ', 'vmz82'), ('VMZ82', 'vmz82'), ('VMZ52', 'vmz82'), ('VMZ7ST', 'vmz7st'), ('VMZ6ST', 'vmz7st'), ('VMZ72', 'vmz82'), ('VMZ62', 'vmz82'), ('VMZ5ES', 'vmz5es'), ('VMZ', 'vmz61'), ('VMW', 'vmz61'),
+                   ('LMZ', 'lmz460'), ('LMW', 'lmz460'), ('LMX', 'lmz460'), ('CMZ50', 'cmz50'), ('TMZ', 'tmz400'), ('TMW', 'tmz400'), ('TMX', 'tmz400')]:
         if m.startswith(pre): return s
-    return None  # no 3D data published (PT-RZ990 series, PT-LB / LW / VW360 / VX430): a box of the sheet's size
+    return None  # no 3D data published (PT-RZ990 series, PT-LB / LW / VW360 / VX430 / TW381R series): a box of the sheet's size
+
+# Panasonic's own series names and groups, as on its projector lineup page (https://docs.connect.panasonic.com/projector/products/lineup/)
+LINEUP = [('Large venue · 3-chip DLP', [('PT-RQ50K', ['RQ50K']), ('PT-RQ45K Series', ['RQ45K', 'RZ44K']), ('PT-RQ35K2 Series', ['RQ35K', 'RZ34K']),
+                                         ('PT-RQ25K Series', ['RQ25K', 'RZ24K', 'RQ18K', 'RZ17K']), ('PT-RZ14K', ['RZ14K'])]),
+          ('Large venue · 1-chip DLP', [('PT-HTQ20', ['HTQ20'])]),
+          ('Installation · 1-chip DLP', [('PT-REQ15 Series', ['REQ']), ('PT-REZ15 Series', ['REZ']), ('PT-RQ7 Series', ['RQ7', 'RQ6', 'RZ7L', 'RZ6L']),
+                                          ('PT-RZ990 Series', ['RZ990', 'RZ890', 'RZ790', 'RZ690']), ('PT-FRQ60 Series', ['FRQ']), ('PT-FRZ60 / FRZ50', ['FRZ60', 'FRZ50']), ('PT-FRZ55', ['FRZ55'])]),
+          ('Installation · LCD', [('PT-MZ20K Series', ['MZ20K', 'MZ17K', 'MZ14K', 'MZ11K']), ('PT-MZ882 Series', ['MZ882', 'MZ782', 'MZ682'])]),
+          ('Portable · LCD', [('PT-VMQ85 Series', ['VMQ']), ('PT-VMZ82 Series', ['VMZ82', 'VMZ72', 'VMZ62', 'VMZ52']),
+                              ('PT-VMZ71 Series', ['VMZ71', 'VMZ61', 'VMZ51', 'VMZ5ES', 'VMZ41', 'VMW']), ('PT-VW360 Series', ['VW360', 'VX430']),
+                              ('PT-LMZ460 Series', ['LMZ', 'LMW', 'LMX']), ('PT-LB426 Series', ['LB', 'LW'])]),
+          ('Short throw · LCD', [('PT-VMZ7ST Series', ['VMZ7ST', 'VMZ6ST']), ('PT-TMZ400 Series', ['TMZ', 'TMW', 'TMX']), ('PT-TW381R Series', ['TW', 'TX'])]),
+          ('Ultra short throw · LCD', [('PT-CMZ50', ['CMZ50'])])]
+def lineup(model):
+    m = model.replace('PT-', '')
+    for group, rows in LINEUP:
+        for name, pres in rows:
+            if any(m.startswith(p) for p in pres) and not (name == 'PT-VMZ71 Series' and m.endswith('ST')): return name, group
+    raise ValueError(f'{model} is not on the lineup page')
 
 # Recommended space around the body, from the "Notes on projector placement" drawing in each spec file (page given in
 # `source`). Metres from the body faces; left / right as seen from behind; the lens side (front) is not given.
@@ -35,25 +54,25 @@ CLEAR = [(('RQ50K', 'RQ35K', 'RZ34K', 'RZ990', 'RZ890', 'RZ790', 'RZ690', 'FRQ',
          (('RQ45K', 'RZ44K'), (500, 200, 800, 100)),
          (('HTQ20', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K'), (300, 200, 500, 100)),
          (('MZ882', 'MZ782', 'MZ682'), (500, 500, 1000, 100)), (('MZ',), (300, 300, 600, 100)), (('REQ', 'REZ'), (300, 300, 500, 100)), (('RQ7', 'RQ6', 'RZ7L', 'RZ6L'), (300, 300, 400, 100)),
-         (('VMQ', 'VMZ', 'VMW', 'LMZ', 'LMW', 'LMX'), (1000, 500, 500, 200)), (('CMZ50',), (500, 1000, 0, 0))]
+         (('VMQ', 'VMZ', 'VMW', 'LMZ', 'LMW', 'LMX', 'TMZ', 'TMW', 'TMX'), (1000, 500, 500, 200)), (('CMZ50',), (500, 1000, 0, 0))]
 CLEAR_PAGE = {'175188': 21, '175191': 21, '180746': 24, '180747': 24, '181381': 33, '191515': 13, '197266': 16, '197267': 16, '197268': 16, '197269': 16,
               '198042': 8, '198043': 8, '198044': 8, '202133': 8, '205483': 8, '207323': 24, '207343': 19, '207345': 19, '207346': 19, '207347': 19,
               '207780': 24, '207784': 24, '207785': 24, '210772': 26, '210773': 26, '210775': 26, '210777': 26, '210778': 26, '210779': 26, '212377': 24,
               '213172': 26, '213176': 26, '214122': 23, '214123': 23, '214124': 23, '214125': 23,
               '213571': 20, '213572': 20, '213573': 20, '181059': 20, '181060': 20, '181058': 20,
-              '182568': 14, '182566': 14, '182569': 14, '172455': 14, '172437': 14, '172435': 14, '175316': 13, '210710': 14,
+              '182568': 14, '182566': 14, '182569': 14, '172455': 14, '172437': 14, '172435': 14, '175316': 13, '210710': 14, '172433': 14, '172427': 14, '207046': 11, '207047': 11, '207048': 11,
               **{str(i): 12 for i in range(205195, 205202)}, **{str(i): 12 for i in range(207050, 207056)}}
 def clearance(b):
-    m = b['model'].replace('PT-', ''); page = CLEAR_PAGE.get(b['specFileId'])
+    m = b['model'].replace('PT-', ''); sid = b.get('clearanceSheet', b['specFileId']); page = CLEAR_PAGE.get(sid)  # clearanceSheet: a sister model's sheet (same case)
     fig = next((f for pres, f in CLEAR if m.startswith(pres)), None)
     if not fig or not page: return None
     l, r, k, t = fig
     walls = fig[3] == 100 and fig not in ((500, 500, 500, 100), (500, 500, 1000, 100))  # these sheets also draw side and back walls no more than 100 mm above the projector
     if m.startswith('CMZ50'):  # ultra short throw: the screen side is the front; the sheet gives intake and exhaust sides and 1200 mm between projectors
-        return {'left': l / 1000, 'right': r / 1000, 'back': 0, 'top': 0, 'source': f"{sheet_url(b['specFileId'])}#page={page}",
+        return {'left': l / 1000, 'right': r / 1000, 'back': 0, 'top': 0, 'source': f"{sheet_url(sid)}#page={page}",
                 'note': 'For air intake (500 mm) and exhaust (1000 mm) (spec file, "Cautions when setting the projectors"). Two projectors side by side: at least 1200 mm apart, or a partition.',
                 'unverified': ['Which side is intake and which is exhaust is read from the drawing; the sheet gives no figure for the back or the top.']}
-    return {'left': l / 1000, 'right': r / 1000, 'back': k / 1000, 'top': t / 1000, 'source': f"{sheet_url(b['specFileId'])}#page={page}",
+    return {'left': l / 1000, 'right': r / 1000, 'back': k / 1000, 'top': t / 1000, 'source': f"{sheet_url(sid)}#page={page}",
             'note': 'For air intake and exhaust (spec file, "Notes on projector placement and operation"). Top: space to anything above, or between stacked projectors.'
                     + (' In a recess the side and back walls should be no more than 100 mm higher than the projector.' if walls else ''),
             'unverified': ['Read from the drawing: the sheet gives no figure for the lens side, and left / right are taken from the front view (its left wall is the projector\'s right).']}
@@ -164,6 +183,8 @@ for b in BODIES:
         sv, sh = bl.get('shiftV') or [0, 0], bl.get('shiftH') or [0, 0]
         spec = {'name': name, 'throwMin': tmin, 'throwMax': tmax, 'shiftVMin': sv[0], 'shiftVMax': sv[1], 'shiftHMin': sh[0], 'shiftHMax': sh[1], **cut_of(bl.get('shiftCut'))}
         if tmin == tmax: spec['fixed'] = True
+        ss = b.get('screenSize') or {}; rng = (ss.get('lenses') or {}).get(name) or ss.get('in')
+        if rng: spec['imageDiag'] = [round(rng[0] * 0.0254, 3), round(rng[1] * 0.0254, 3)]  # maker's smallest / largest image (diagonal, m)
         info = lens_info(name, bl, b)
         if bl.get('fit'):  # the sheet's own beam start (mirror inside the body)
             info['nodal'] = [bl['fit']['nodal']] * 2; info.setdefault('notes', []).insert(0, bl['fit']['note'])
@@ -231,10 +252,13 @@ for b in BODIES:
     plain = [l for l in lenses if '·' not in l['name']] or lenses
     first = next((l for l in plain if l['throwMin'] < l['throwMax'] and l['throwMin'] <= 2 <= l['throwMax']), plain[0])
     lenses.remove(first); lenses.insert(0, first)
-    models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'],
+    sname, sgroup = lineup(b['model'])
+    models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'series': sname, 'group': sgroup, 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'],
                    'lenses': lenses, 'source': sheet_url(b['specFileId']), 'body': body, **({'clearance': c} if (c := clearance(b)) else {}),
                    'info': {'weightKg': b.get('weightKg'), 'size': size_txt, 'note': b.get('chip'), 'geometry': geometry, **({'geometrySource': geo_src} if geo_src else {}), 'unverified': (b.get('unverified') or [])[:3]}})
 
+ORDER = [name for _, rows in LINEUP for name, _ in rows]
+models.sort(key=lambda m: ORDER.index(m['series']))  # the lineup page's order, so each series is one block in the library
 models.sort(key=lambda m: m['model'] != 'PT-RQ50K')  # the flagship first: the preset wizard's default projector
 json.dump(models, open(os.path.join(D, 'panasonic.json'), 'w'), indent=1, ensure_ascii=False)
 print(len(models), 'models', sum(len(m['lenses']) for m in models), 'lenses')

@@ -11,14 +11,15 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: 83 projectors and 711 projector and lens pairs.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names.
 
 **How to use it**
 
 1. Open **Library › Projectors**.
 2. Type part of a name in **Search** (1), for example `RQ35K2`, or pick a brand.
-3. Click a model (2) to add it with its standard zoom lens.
-4. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
+3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of Panasonic's lineup. Click a series name to fold it.
+4. Click a model (2) to add it with its standard zoom lens.
+5. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
 
 ![The projector library](img/13-library.jpg)
 
@@ -35,6 +36,7 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 ![Specs and limits of a lens](img/13-specs.jpg)
 
 - **Type** and **Optics**: zoom or fixed, focal length and F number.
+- **Image size**: the smallest and largest image the maker gives for this lens on this projector (diagonal). See [Image size limit](14-projector-settings.md#image-size-limit).
 - **Shift here**: the lens shift this projector allows with this lens, in % of the image.
 - **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file, beside the sheet's own figure (L1).
 - **Beam starts**: where the light cone starts, behind the lens front. Panasonic doesn't publish this point, so it is worked out from the throw formula on the lens sheet.

@@ -364,7 +364,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ15L",
@@ -731,7 +752,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ12",
@@ -1098,7 +1140,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ12L",
@@ -1465,7 +1528,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ10",
@@ -1832,7 +1916,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ10L",
@@ -2199,7 +2304,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ80",
@@ -2566,7 +2692,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REQ80L",
@@ -2933,7 +3080,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ15",
@@ -3299,7 +3467,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ15L",
@@ -3665,7 +3854,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ12",
@@ -4031,7 +4241,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ12L",
@@ -4397,7 +4628,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ10",
@@ -4763,7 +5015,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ10L",
@@ -5129,7 +5402,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ80",
@@ -5495,7 +5789,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-REZ80L",
@@ -5861,7 +6176,28 @@
    "ET-C1U200: no L1 protrusion value printed. Derived only (not printed): lens front end is 0.0156 + 0.2477 = 0.2633 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Shift corner-cut size for the octagonal ranges is not dimensioned",
    "Lens shift row is printed '(From the origin point of the lens mounter)'"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    70,
+    1000
+   ],
+   "lenses": {
+    "ET-C1U090": [
+     100,
+     1000
+    ],
+    "ET-C1U100": [
+     100,
+     1000
+    ],
+    "ET-C1U200": [
+     100,
+     500
+    ]
+   },
+   "text": "[70-1000 in] with standard lens (C1S600)"
+  }
  },
  {
   "model": "PT-RQ7L",
@@ -6280,7 +6616,64 @@
    "ET-DLE055: no lens shift value or shift figure is printed in this spec file (shiftV/shiftH null)",
    "ET-DLE035: no L1 protrusion printed. Derived only (not printed): lens front end is 0.023 + 0.191 = 0.214 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Meaning of the 4° / 35 mm rear-face label in CAD drawing 214130 read from the figure only"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE060": [
+     50,
+     600
+    ],
+    "ET-DLE085": [
+     50,
+     600
+    ],
+    "ET-DLE105": [
+     50,
+     600
+    ],
+    "ET-DLE150": [
+     50,
+     600
+    ],
+    "ET-DLE170": [
+     50,
+     600
+    ],
+    "ET-DLE250": [
+     50,
+     600
+    ],
+    "ET-DLE350": [
+     50,
+     600
+    ],
+    "ET-DLE450": [
+     50,
+     600
+    ],
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020G": [
+     100,
+     400
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "[50-600 in] (with E\u0007 T-DLE060, ET-DLE085, ET-DLE105, ET-DLE150, ET-DLE170, ET-DLE250, ET-DLE350, ET-DLE450) [50-200 in] (with ET-DLE055) [100-350 in] (with ET-DLE035) [100-400 in] (with ET-DLE020G/ET-DLE020)"
+  }
  },
  {
   "model": "PT-RQ6L",
@@ -6699,7 +7092,64 @@
    "ET-DLE055: no lens shift value or shift figure is printed in this spec file (shiftV/shiftH null)",
    "ET-DLE035: no L1 protrusion printed. Derived only (not printed): lens front end is 0.023 + 0.191 = 0.214 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Meaning of the 4° / 35 mm rear-face label in CAD drawing 214130 read from the figure only"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE060": [
+     50,
+     600
+    ],
+    "ET-DLE085": [
+     50,
+     600
+    ],
+    "ET-DLE105": [
+     50,
+     600
+    ],
+    "ET-DLE150": [
+     50,
+     600
+    ],
+    "ET-DLE170": [
+     50,
+     600
+    ],
+    "ET-DLE250": [
+     50,
+     600
+    ],
+    "ET-DLE350": [
+     50,
+     600
+    ],
+    "ET-DLE450": [
+     50,
+     600
+    ],
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020G": [
+     100,
+     400
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "[50-600 in] (with E\u0007 T-DLE060, ET-DLE085, ET-DLE105, ET-DLE150, ET-DLE170, ET-DLE250, ET-DLE350, ET-DLE450) [50-200 in] (with ET-DLE055) [100-350 in] (with ET-DLE035) [100-400 in] (with ET-DLE020G/ET-DLE020)"
+  }
  },
  {
   "model": "PT-RZ7L",
@@ -7117,7 +7567,64 @@
    "ET-DLE055: no lens shift value or shift figure is printed in this spec file (shiftV/shiftH null)",
    "ET-DLE035: no L1 protrusion printed. Derived only (not printed): lens front end is 0.023 + 0.191 = 0.214 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Meaning of the 4° / 35 mm rear-face label in CAD drawing 214130 read from the figure only"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE060": [
+     50,
+     600
+    ],
+    "ET-DLE085": [
+     50,
+     600
+    ],
+    "ET-DLE105": [
+     50,
+     600
+    ],
+    "ET-DLE150": [
+     50,
+     600
+    ],
+    "ET-DLE170": [
+     50,
+     600
+    ],
+    "ET-DLE250": [
+     50,
+     600
+    ],
+    "ET-DLE350": [
+     50,
+     600
+    ],
+    "ET-DLE450": [
+     50,
+     600
+    ],
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020G": [
+     100,
+     400
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "[50-600 in] (with E\u0007 T-DLE060, ET-DLE085, ET-DLE105, ET-DLE150, ET-DLE170, ET-DLE250, ET-DLE350, ET-DLE450) [50-200 in] (with ET-DLE055) [100-350 in] (with ET-DLE035) [100-400 in] (with ET-DLE020G/ET-DLE020)"
+  }
  },
  {
   "model": "PT-RZ6L",
@@ -7535,7 +8042,64 @@
    "ET-DLE055: no lens shift value or shift figure is printed in this spec file (shiftV/shiftH null)",
    "ET-DLE035: no L1 protrusion printed. Derived only (not printed): lens front end is 0.023 + 0.191 = 0.214 m beyond the projector front surface, and the projector rear faces the screen (L4 < L3)",
    "Meaning of the 4° / 35 mm rear-face label in CAD drawing 214130 read from the figure only"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE060": [
+     50,
+     600
+    ],
+    "ET-DLE085": [
+     50,
+     600
+    ],
+    "ET-DLE105": [
+     50,
+     600
+    ],
+    "ET-DLE150": [
+     50,
+     600
+    ],
+    "ET-DLE170": [
+     50,
+     600
+    ],
+    "ET-DLE250": [
+     50,
+     600
+    ],
+    "ET-DLE350": [
+     50,
+     600
+    ],
+    "ET-DLE450": [
+     50,
+     600
+    ],
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020G": [
+     100,
+     400
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "[50-600 in] (with E\u0007 T-DLE060, ET-DLE085, ET-DLE105, ET-DLE150, ET-DLE170, ET-DLE250, ET-DLE350, ET-DLE450) [50-200 in] (with ET-DLE055) [100-350 in] (with ET-DLE035) [100-400 in] (with ET-DLE020G/ET-DLE020)"
+  }
  },
  {
   "model": "PT-RZ990",
@@ -7945,7 +8509,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ990L",
@@ -8355,7 +8940,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ890",
@@ -8765,7 +9371,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ890L",
@@ -9175,7 +9802,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ790",
@@ -9585,7 +10233,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ790L",
@@ -9995,7 +10664,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ690",
@@ -10405,7 +11095,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-RZ690L",
@@ -10815,7 +11526,28 @@
    "ET-DLE035: no lens protrusion value printed",
    "Formulas use diagonal in inches (sdUnit 'inch'), not SD in metres",
    "Shift polygon descriptions are read from the rendered figure; exact corner-cut coordinates are not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    50,
+    600
+   ],
+   "lenses": {
+    "ET-DLE055": [
+     50,
+     200
+    ],
+    "ET-DLE035": [
+     100,
+     350
+    ],
+    "ET-DLE020": [
+     100,
+     400
+    ]
+   },
+   "text": "1.27-15.24 m (50-600 in), 1.27-5.08 m (50-200 in) with ET-DLE055, 2.54-8.89 m (100-350 in) with ET-DLE035, 2.54-10.16 m (100-400 in) with ET-DLE020, 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-FRQ60",
@@ -10889,7 +11621,14 @@
    "Body height excluding feet is not printed (168 is with legs at shortest; foot label 13)",
    "Which reference the 94 mm lens-axis label uses (floor or body bottom) is not stated",
    "Resolution row prints '3840 x 2160 pixels (with Quad Pixel Drive)'; native chip 1920 x 1080"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    300
+   ],
+   "text": "40-300 in"
+  }
  },
  {
   "model": "PT-FRQ50",
@@ -10963,7 +11702,14 @@
    "Body height excluding feet is not printed (168 is with legs at shortest; foot label 13)",
    "Which reference the 94 mm lens-axis label uses (floor or body bottom) is not stated",
    "Resolution row prints '3840 x 2160 pixels (with Quad Pixel Drive)'; native chip 1920 x 1080"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    300
+   ],
+   "text": "40-300 in"
+  }
  },
  {
   "model": "PT-FRZ60",
@@ -11036,7 +11782,14 @@
    "Lens protrusion is taken from the drawing, not from an L1 table",
    "Body height excluding feet is not printed (168 is with legs at shortest; foot label 13)",
    "Which reference the 94 mm lens-axis label uses (floor or body bottom) is not stated"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    300
+   ],
+   "text": "1.02-7.62 m [40-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-FRZ50",
@@ -11109,7 +11862,14 @@
    "Lens protrusion is taken from the drawing, not from an L1 table",
    "Body height excluding feet is not printed (168 is with legs at shortest; foot label 13)",
    "Which reference the 94 mm lens-axis label uses (floor or body bottom) is not stated"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    300
+   ],
+   "text": "1.02-7.62 m [40-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-FRZ55",
@@ -11179,7 +11939,14 @@
    "Lens protrusion is taken from the drawing, not from an L1 table",
    "Body height excluding feet is not printed (168 is with legs at shortest; foot label 13)",
    "Which reference the 94 mm lens-axis label uses (floor or body bottom) is not stated"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    300
+   ],
+   "text": "1.02-7.62 m [40-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-MZ20KL",
@@ -11469,7 +12236,20 @@
   "unverified": [
    "Spec file is for an LCD projector although it was assigned to the 1-chip group",
    "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    80,
+    600
+   ],
+   "lenses": {
+    "ET-EMU100": [
+     100,
+     400
+    ]
+   },
+   "text": "2.03–15.24 m [80–600 in],16:10 aspect ratio 2.54–10.16 m [100–400 in] (with ET-EMU100) 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-MZ17KL",
@@ -11863,7 +12643,24 @@
   "unverified": [
    "Spec file is for an LCD projector although it was assigned to the 1-chip group",
    "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    80,
+    600
+   ],
+   "lenses": {
+    "ET-EMU100": [
+     100,
+     400
+    ],
+    "ET-EMT800": [
+     80,
+     500
+    ]
+   },
+   "text": "2.03–15.24 m [80–600 in],16:10 aspect ratio 2.54–10.16 m [100–400 in] (with ET-EMU100) 16:10 aspect ratio 2.03–12.7 m [80–500 in] (with ET-EMT800) 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-MZ14KL",
@@ -12257,7 +13054,24 @@
   "unverified": [
    "Spec file is for an LCD projector although it was assigned to the 1-chip group",
    "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    80,
+    600
+   ],
+   "lenses": {
+    "ET-EMU100": [
+     100,
+     400
+    ],
+    "ET-EMT800": [
+     80,
+     500
+    ]
+   },
+   "text": "2.03–15.24 m [80–600 in],16:10 aspect ratio 2.54–10.16 m [100–400 in] (with ET-EMU100) 16:10 aspect ratio 2.03–12.7 m [80–500 in] (with ET-EMT800) 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-MZ11KL",
@@ -12651,7 +13465,24 @@
   "unverified": [
    "Spec file is for an LCD projector although it was assigned to the 1-chip group",
    "Shift-figure chamfer label meanings (e.g. 0.28 V, 0.13 V) are read from the figure; check against the rendered page 16"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    80,
+    600
+   ],
+   "lenses": {
+    "ET-EMU100": [
+     100,
+     400
+    ],
+    "ET-EMT800": [
+     80,
+     500
+    ]
+   },
+   "text": "2.03–15.24 m [80–600 in],16:10 aspect ratio 2.54–10.16 m [100–400 in] (with ET-EMU100) 16:10 aspect ratio 2.03–12.7 m [80–500 in] (with ET-EMT800) 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-MZ882",
@@ -12916,7 +13747,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-MZ782",
@@ -13181,7 +14029,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-MZ682",
@@ -13446,7 +14311,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-MZ882L",
@@ -13711,7 +14593,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-MZ782L",
@@ -13976,7 +14875,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-MZ682L",
@@ -14241,7 +15157,24 @@
   "unverified": [
    "Body height excluding feet (190 mm) is read from the dimensions drawing, not the spec table",
    "Corner cut size of the octagonal lens-shift range is not dimensioned"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    40,
+    400
+   ],
+   "lenses": {
+    "ET-ELW22": [
+     60,
+     400
+    ],
+    "ET-ELU20": [
+     100,
+     400
+    ]
+   },
+   "text": "1.02-10.16 m [40-400 in], 16:10 aspect ratio 1.52-10.16 m [60-400 in] (with ET-ELW22), 2.54-10.16m [100-400 in] (with ET-ELU20)"
+  }
  },
  {
   "model": "PT-VMQ85",
@@ -14310,7 +15243,14 @@
   "unverified": [
    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMQ75",
@@ -14379,7 +15319,14 @@
   "unverified": [
    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMQ65",
@@ -14448,7 +15395,14 @@
   "unverified": [
    "Resolution row: 3840 x 2400 achieved with 2-axis pixel shifting; panel 1920 x 1200",
    "No STEP file for this series: the PT-VMZ82 CAD is used (same 399 x 115 x 348 mm case on the sheets)"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ82",
@@ -14514,7 +15468,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ72",
@@ -14580,7 +15541,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ62",
@@ -14646,7 +15614,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ71",
@@ -14712,7 +15687,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ61",
@@ -14778,7 +15760,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ51",
@@ -14844,7 +15833,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ51S",
@@ -14912,7 +15908,14 @@
   "notes": [],
   "unverified": [
    "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ41",
@@ -14980,7 +15983,14 @@
   "notes": [],
   "unverified": [
    "No STEP file of its own: the PT-VMZ61 series CAD is used (same 399 x 133 x 348 mm case on the sheet)"
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMW61",
@@ -15046,7 +16056,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMW51",
@@ -15112,7 +16129,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-VMZ5ES",
@@ -15178,7 +16202,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-LMZ460",
@@ -15243,7 +16274,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-LMZ420",
@@ -15308,7 +16346,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-LMW460",
@@ -15373,7 +16418,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-LMW420",
@@ -15438,7 +16490,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 16:10 aspect ratio"
+  }
  },
  {
   "model": "PT-LMX460",
@@ -15503,7 +16562,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 4:3 aspect ratio"
+  }
  },
  {
   "model": "PT-LMX420",
@@ -15568,7 +16634,14 @@
    }
   ],
   "notes": [],
-  "unverified": []
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m [30-300 in], 4:3 aspect ratio"
+  }
  },
  {
   "model": "PT-LB426",
@@ -15641,6 +16714,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -15714,6 +16794,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -15787,6 +16874,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -15860,6 +16954,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -15933,6 +17034,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -16006,6 +17114,13 @@
    "mountX": 0.0985,
    "mountY": 0.052,
    "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 61 mm above the floor with 9 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -16079,6 +17194,13 @@
    "mountX": 0.113,
    "mountY": 0.047,
    "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76 –7.62 m (30 – 300 inches) diagonally, 16:10 aspect ratio"
   }
  },
  {
@@ -16152,6 +17274,13 @@
    "mountX": 0.113,
    "mountY": 0.047,
    "source": "Dimensions drawing: lens axis 63 mm from the left side seen from the front, 55 mm above the floor with 8 mm feet"
+  },
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76 –7.62 m (30 – 300 inches) diagonally, 4:3 aspect ratio"
   }
  },
  {
@@ -16224,6 +17353,752 @@
    "Beam start placed from the sheet's formulas (distance and image height), not measured: the mirror is inside the body",
    "Which long side is intake and which is exhaust is read from the drawing",
    "Beam start across the width taken at the body centre line (the sheet gives no side offset)."
-  ]
+  ],
+  "screenSize": {
+   "in": [
+    80,
+    120
+   ],
+   "text": "2.03-3.05 m [80-120 in], 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-VMZ52",
+  "printedModel": "PT-VMZ52",
+  "specFileId": "https://docs.connect.panasonic.com/projector/products/vmz82/spec/",
+  "asOf": "December 2026",
+  "lumens": 5200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 399,
+   "h": 115,
+   "hWithFeet": null,
+   "d": 348,
+   "note": "399 x 115 x 348 mm (excluding feet and protrusions)"
+  },
+  "weightKg": 6.4,
+  "weightNote": "Approx. 6.4 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 1.09,
+   "throwMax": 1.77
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 1.09,
+    "throwMax": 1.77,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.9371,
+      -0.0294
+     ],
+     "tele": [
+      1.5103,
+      -0.0319
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     55.5,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "1.6x manual zoom",
+     "Lens shift Vertical +44%, Horizontal ±20% from the standard projection position (image bottom 0.224 m above the lens centre at 300 in)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 2.21:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No spec file published for this model: figures from Panasonic's PT-VMZ82 series specifications page; distances and lens shift from the PT-VMZ82 sheet (same lens)"
+  ],
+  "clearanceSheet": "172455",
+  "screenSize": {
+   "in": [
+    30,
+    300
+   ],
+   "text": "0.76-7.62 m (30-300 in), 16:10 aspect ratio (specifications page)"
+  }
+ },
+ {
+  "model": "PT-VMZ7ST",
+  "printedModel": "PT-VMZ7ST",
+  "specFileId": "172433",
+  "asOf": "March 2025",
+  "lumens": 7000,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 414,
+   "h": 120,
+   "hWithFeet": 167,
+   "d": 424,
+   "note": "414 x 120 x 424 mm (excluding feet and protrusions); 167 mm high with the feet at shortest, including the lens bulge on top"
+  },
+  "weightKg": 8.4,
+  "weightNote": "Approx. 8.4 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 0.797,
+   "throwMax": 1.01
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 0.797,
+    "throwMax": 1.01,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.7021,
+      -0.0663
+     ],
+     "tele": [
+      0.8833,
+      -0.0682
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     50,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw, 1.2x manual zoom, powered focus, F 1.53-1.66, f 11.3-14.2 mm",
+     "Lens shift Vertical +50%, Horizontal ±20% (image bottom 0 to 0.50 x image height above the lens centre)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 1.27:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    70,
+    300
+   ],
+   "text": "1.78-7.62 m [70-300 in], 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-VMZ6ST",
+  "printedModel": "PT-VMZ6ST",
+  "specFileId": "172427",
+  "asOf": "March 2025",
+  "lumens": 6200,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 414,
+   "h": 120,
+   "hWithFeet": 167,
+   "d": 424,
+   "note": "414 x 120 x 424 mm (excluding feet and protrusions); 167 mm high with the feet at shortest, including the lens bulge on top"
+  },
+  "weightKg": 8.3,
+  "weightNote": "Approx. 8.3 kg",
+  "standardLens": "Built-in zoom lens",
+  "builtInLens": {
+   "throwMin": 0.797,
+   "throwMax": 1.01
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 0.797,
+    "throwMax": 1.01,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      0.7021,
+      -0.0663
+     ],
+     "tele": [
+      0.8833,
+      -0.0682
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     50,
+     100
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw, 1.2x manual zoom, powered focus, F 1.53-1.66, f 11.3-14.2 mm",
+     "Lens shift Vertical +50%, Horizontal ±20% (image bottom 0 to 0.50 x image height above the lens centre)",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled (throw up to 1.27:1)"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    70,
+    300
+   ],
+   "text": "1.78-7.62 m [70-300 in], 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TMZ400",
+  "printedModel": "PT-TMZ400",
+  "specFileId": "207048",
+  "asOf": "October 2024",
+  "lumens": 4000,
+  "lumensCenter": null,
+  "resX": 1920,
+  "resY": 1200,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 138,
+   "d": 370,
+   "note": "349 x 138 x 370 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.9,
+  "weightNote": "Approx. 4.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.445,
+   "throwMax": 0.445
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 0.445,
+    "throwMax": 0.445,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.3774,
+      -0.0332
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     60.0,
+     60.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.100 x image height above the lens centre",
+     "Printed throw ratio 0.43:1 is measured from the lens front at 80 in; 0.445:1 here is the formula's slope (from the beam start), which gives the right image size at every distance.",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    50,
+    105
+   ],
+   "text": "1.27-2.67 m [50-105 in], 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TMW380",
+  "printedModel": "PT-TMW380",
+  "specFileId": "207046",
+  "asOf": "October 2024",
+  "lumens": 3800,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 138,
+   "d": 370,
+   "note": "349 x 138 x 370 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.9,
+  "weightNote": "Approx. 4.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.445,
+   "throwMax": 0.445
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 0.445,
+    "throwMax": 0.445,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.3774,
+      -0.0332
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     60.0,
+     60.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.100 x image height above the lens centre",
+     "Printed throw ratio 0.43:1 is measured from the lens front at 80 in; 0.445:1 here is the formula's slope (from the beam start), which gives the right image size at every distance.",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    50,
+    105
+   ],
+   "text": "1.27-2.67 m [50-105 in], 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TMX380",
+  "printedModel": "PT-TMX380",
+  "specFileId": "207047",
+  "asOf": "October 2024",
+  "lumens": 3800,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), laser",
+  "dims": {
+   "w": 349,
+   "h": null,
+   "hWithFeet": 138,
+   "d": 370,
+   "note": "349 x 138 x 370 mm (with feet at shortest position)"
+  },
+  "weightKg": 4.9,
+  "weightNote": "Approx. 4.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.481,
+   "throwMax": 0.481
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": null,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Measured from the STEP CAD (lens front ahead of the case front)",
+    "throwMin": 0.481,
+    "throwMax": 0.481,
+    "formula": {
+     "aspect": "4:3",
+     "fixed": [
+      0.3846,
+      -0.0339
+     ]
+    },
+    "formulaFrom": "lens front (L = projection distance)",
+    "shiftV": [
+     53.8,
+     53.8
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.038 x image height above the lens centre",
+     "Printed throw ratio 0.46:1 is measured from the lens front at 80 in; 0.481:1 here is the formula's slope (from the beam start), which gives the right image size at every distance.",
+     "Digital Zoom Extender makes the image smaller still (lower resolution); not modelled"
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [],
+  "screenSize": {
+   "in": [
+    50,
+    105
+   ],
+   "text": "1.27-2.67 m [50-105 in], 4:3 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TW381R",
+  "printedModel": "PT-TW381R",
+  "specFileId": "193508",
+  "asOf": "April 2020",
+  "lumens": 3300,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 124,
+   "hWithFeet": 134,
+   "d": 329,
+   "note": "Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included)"
+  },
+  "weightKg": 3.9,
+  "weightNote": "Approx. 3.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.483,
+   "throwMax": 0.483
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.0,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: the lens sits inside the hood, behind the case front",
+    "throwMin": 0.483,
+    "throwMax": 0.483,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.4094,
+      -0.0339
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     66.0,
+     66.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
+     "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size."
+    ]
+   }
+  ],
+  "notes": [
+   "Interactive model (pen / touch)"
+  ],
+  "unverified": [
+   "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
+   "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.057,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+  },
+  "screenSize": {
+   "in": [
+    50,
+    100
+   ],
+   "text": "1.27-2.54 m (50-100 inches) diagonally, 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TW380",
+  "printedModel": "PT-TW380",
+  "specFileId": "193507",
+  "asOf": "April 2020",
+  "lumens": 3300,
+  "lumensCenter": null,
+  "resX": 1280,
+  "resY": 800,
+  "aspect": "16:10",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 124,
+   "hWithFeet": 134,
+   "d": 329,
+   "note": "Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included)"
+  },
+  "weightKg": 3.9,
+  "weightNote": "Approx. 3.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.483,
+   "throwMax": 0.483
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.0,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: the lens sits inside the hood, behind the case front",
+    "throwMin": 0.483,
+    "throwMax": 0.483,
+    "formula": {
+     "aspect": "16:10",
+     "fixed": [
+      0.4094,
+      -0.0339
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     66.0,
+     66.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.16 x image height above the lens centre (0.215 m at 100 in)",
+     "Printed throw ratio 0.46:1; 0.483:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size."
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
+   "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.057,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+  },
+  "screenSize": {
+   "in": [
+    50,
+    100
+   ],
+   "text": "1.27-2.54 m (50-100 inches) diagonally, 16:10 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TX440",
+  "printedModel": "PT-TX440",
+  "specFileId": "193511",
+  "asOf": "April 2020",
+  "lumens": 3800,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 124,
+   "hWithFeet": 134,
+   "d": 329,
+   "note": "Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included)"
+  },
+  "weightKg": 3.9,
+  "weightNote": "Approx. 3.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.482,
+   "throwMax": 0.482
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.0,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: the lens sits inside the hood, behind the case front",
+    "throwMin": 0.482,
+    "throwMax": 0.482,
+    "formula": {
+     "aspect": "4:3",
+     "fixed": [
+      0.3858,
+      -0.0339
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     55.0,
+     55.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
+     "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size."
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
+   "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.057,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+  },
+  "screenSize": {
+   "in": [
+    50,
+    100
+   ],
+   "text": "1.27-2.54 m (50-100 inches) diagonally, 4:3 aspect ratio"
+  }
+ },
+ {
+  "model": "PT-TX350",
+  "printedModel": "PT-TX350",
+  "specFileId": "193510",
+  "asOf": "April 2020",
+  "lumens": 3200,
+  "lumensCenter": null,
+  "resX": 1024,
+  "resY": 768,
+  "aspect": "4:3",
+  "chip": "3LCD (transparent LCD panel x 3), lamp",
+  "dims": {
+   "w": 335,
+   "h": 124,
+   "hWithFeet": 134,
+   "d": 329,
+   "note": "Width 335 mm, Height 134 mm (with feet), Depth 329 mm (drawing: 124 mm without the 10 mm feet, lens hood included)"
+  },
+  "weightKg": 3.9,
+  "weightNote": "Approx. 3.9 kg",
+  "standardLens": "Built-in fixed lens",
+  "builtInLens": {
+   "throwMin": 0.482,
+   "throwMax": 0.482
+  },
+  "lenses": [
+   {
+    "lens": "Built-in lens",
+    "l1": 0.0,
+    "l2": null,
+    "l3": null,
+    "l1Note": "Read from the dimensions drawing: the lens sits inside the hood, behind the case front",
+    "throwMin": 0.482,
+    "throwMax": 0.482,
+    "formula": {
+     "aspect": "4:3",
+     "fixed": [
+      0.3858,
+      -0.0339
+     ]
+    },
+    "formulaFrom": "table",
+    "shiftV": [
+     55.0,
+     55.0
+    ],
+    "shiftH": [
+     0,
+     0
+    ],
+    "shiftCut": null,
+    "exitPupil": null,
+    "notes": [
+     "Short throw fixed lens, manual focus, no lens shift: image bottom 0.05 x image height above the lens centre (0.076 m at 100 in)",
+     "Printed throw ratio 0.46:1; 0.482:1 here is the slope of the sheet's formula (from the beam start), which gives the right image size."
+    ]
+   }
+  ],
+  "notes": [],
+  "unverified": [
+   "No 3D data published: a box of the sheet's size (lens hood included), lens position from the dimensions drawing",
+   "Formula from the sheet (\"Calculation of the projection distance\"); image offset from its table (H)",
+   "Lamp projector (not laser): brightness falls as the lamp ages"
+  ],
+  "box": {
+   "mountX": 0.0985,
+   "mountY": 0.057,
+   "source": "Dimensions drawing: lens axis 69 mm from the left side seen from the front, 57 mm above the case bottom"
+  },
+  "screenSize": {
+   "in": [
+    50,
+    100
+   ],
+   "text": "1.27-2.54 m (50-100 inches) diagonally, 4:3 aspect ratio"
+  }
  }
 ]
