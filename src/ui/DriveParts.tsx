@@ -7,7 +7,7 @@ import { isDesktop, toast } from '../actions';
 import { GoogleMark } from './GoogleMark';
 import { IconTrash } from './icons';
 import { registerHelp } from './help';
-import { ago, type HomePick } from './StartScreen';
+import { ago, asList, ListHead, when, type HomePick } from './StartScreen';
 
 export function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -40,14 +40,14 @@ export function DriveList({ q, go }: { q: string; go: (p: HomePick) => void }) {
     <p class="drive-state muted small" role="status"><i class={`dot ${s === 'error' ? 'bad' : off ? 'off' : 'ok'}`} />{said}</p>
     {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
     {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} waits to go to Google Drive.` : `${waits.length} projects wait to go to Google Drive.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself when you are online and signed in.'}</span></span></p>}
-    {shown && (shown.length ? <ul class="recent">
+    {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
       {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id);
         return <li key={e.id} class={far ? 'far' : ''}><button class="recent-open" data-help="drive.project" disabled={far} onClick={() => go({ kind: 'drive', id: e.id })}>
           {e.thumb ? <img src={e.thumb} alt="" /> : <span class="thumb-empty" />}
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
-          <span class="recent-name">{e.name}</span><span class="muted small">{ago(e.at)}{e.by && ` · ${e.by}`}</span></button>
+          <span class="recent-name">{e.name}</span><span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span></button>
           {e.mine && !off && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}><IconTrash size={12} /></button>}</li>; })}
-    </ul> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
+    </ul></> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
     {isDesktop && driveAsk.value && <DriveAsk />}
   </div>;
 }

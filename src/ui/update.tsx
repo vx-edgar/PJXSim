@@ -6,6 +6,7 @@ import { app } from './app-parts';
 import { isDesktop, toast } from '../actions';
 import { IconRefresh } from './icons';
 
+declare const __BUILD__: { version: string; at: number }; // from vite.config.ts
 export const updateState = signal(''), version = signal('');
 const found = signal<Update | null>(null); // a newer build, waiting for a press
 const busy = () => updateState.value.endsWith('…');
@@ -17,7 +18,8 @@ async function look() {
   const { check } = await import('@tauri-apps/plugin-updater');
   found.value = await check();
 }
-if (isDesktop) {
+if (!isDesktop) version.value = `${__BUILD__.version} (web, ${new Date(__BUILD__.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })})`; // the web is updated more often than the number
+else {
   void import('@tauri-apps/api/app').then((m) => m.getVersion()).then((v) => { version.value = v; });
   const quietly = () => { if (!busy() && !found.value) look().catch(() => {}); }; // offline is fine: Check for updates says why
   quietly();

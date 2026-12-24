@@ -8,11 +8,13 @@ Starting, opening, copying and saving your work.
 
 **How to use it**
 
-1. Press **Open** on the big card to continue your latest project (1).
+1. Click anywhere on the big card to continue your latest project (1).
 2. Or click a project under **Recent** (3). Type in **Search** (4) to find one by name.
 3. Or choose a tile under **Start something new** (5): an empty project, a preset, a 3D model or a project file.
 
 ![The Home page](img/03-home.jpg)
+
+The two small buttons beside **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Beside the name PJX Sim is the version you are using; on the web it also has the day of its last update.
 
 The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** looks for a newer build of the desktop app ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 

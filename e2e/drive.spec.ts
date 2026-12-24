@@ -88,6 +88,19 @@ test('delete from Home: only your own projects, into the Bin; the one on screen 
   await ana.context.close(); await ben.context.close();
 });
 
+test('Home as thumbnails or a list, with author, date and hour; the choice is remembered', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, at = new Date(2026, 11, 24, 18, 27).getTime();
+  drive.put(undefined, { name: 'Opera.pjx', parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ben Lee'); // Ben's project, last saved by Ana
+  await signIn(page); const text = await page.evaluate((t) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }), at);
+  await expect(card(page, 'Opera').locator('.when')).toHaveText(`${text} by Ana Cruz`); await expect(card(page, 'Opera').locator('.who-by')).toHaveText('Ben Lee');
+  await expect(page.locator('.home-top .brand')).toContainText(/Version \d+\.\d+\.\d+/);
+  await page.getByRole('radio', { name: 'List' }).click(); await expect(page.locator('.list-head')).toContainText('Author');
+  const row = (await card(page, 'Opera').boundingBox())!; expect(row.height).toBeLessThan(60); expect(row.width).toBeGreaterThan(400);
+  await page.reload(); await expect(page.locator('.recent.list')).toBeVisible();
+  await page.getByRole('radio', { name: 'Thumbnails' }).click(); await expect(page.locator('.recent.list')).toHaveCount(0);
+  await ana.context.close();
+});
+
 test('a page left open during an update says to reload', async ({ page }) => {
   await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
   await toolBtn(page, 'Share preview').click();

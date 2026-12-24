@@ -58,7 +58,7 @@ function General() {
   const d = defaults.value;
   return <>
     <Card title="Update" note={<span role="status">{updateState.value || 'Saves your work, installs the new build and restarts.'}</span>}>
-      <div class="set-row"><span>{version.value ? `Version ${version.value}` : 'Browser version'}</span><UpdateButton class="small" /></div>
+      <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     </Card>
     <Card title="Units" note="Lengths in fields and readouts. Files and sprinkles keep metres.">
       <div class="set-row"><span>Length units</span><div class="seg" role="radiogroup" aria-label="Length units">

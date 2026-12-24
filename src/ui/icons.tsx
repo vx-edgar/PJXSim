@@ -73,6 +73,8 @@ export const IconSearch = I('M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10
 export const IconSpark = I('M8 1.5 9.4 6.6 14.5 8 9.4 9.4 8 14.5 6.6 9.4 1.5 8 6.6 6.6z');
 export const IconRefresh = I('M13.5 8a5.5 5.5 0 1 1-1.6-3.9M13.5 2v3h-3');
 
+export const IconGrid = I('M2.5 2.5h4.5v4.5H2.5zM9 2.5h4.5v4.5H9zM2.5 9h4.5v4.5H2.5zM9 9h4.5v4.5H9z');
+export const IconList = I('M2.5 4h1M6 4h7.5M2.5 8h1M6 8h7.5M2.5 12h1M6 12h7.5');
 export const IconLayoutOne = I('M2 3h12v10H2z');
 export const IconLayoutTwo = I('M2 3h12v10H2zM8 3v10');
 export const IconLayoutStack = I('M2 3h12v10H2zM2 8h12');

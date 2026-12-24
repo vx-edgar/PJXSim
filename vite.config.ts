@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { version } from './package.json' with { type: 'json' };
 import { accessLine, lineTrouble, readAccessLine } from './src/access/line.ts';
 
 // Access codes: with PJX_ACCESS set (a secret in GitHub's settings) the app opens only for people with a code. Without it, for everyone.
@@ -11,6 +12,7 @@ const access = ids && accessLine(process.env.TAURI_ENV_PLATFORM ? ids : { ...ids
 // base './' so dist/ opens from any folder on a simple static server.
 export default defineConfig({
   base: './',
+  define: { __BUILD__: JSON.stringify({ version, at: Date.now() }) }, // Home shows it
   plugins: [preact(), { name: 'access', transformIndexHtml: () => access ? [{ tag: 'meta', attrs: { name: 'pjx-access', content: access }, injectTo: 'head' }] : [] }],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 } as any);

@@ -473,6 +473,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
   'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts with the same project open where you left it. The browser version is always the latest after a reload.' },
   'home.continue': { name: 'Continue', tip: 'Open your latest project', desc: 'Picks up the project you worked on last, where you left it.' },
+  'home.thumbs': { name: 'Thumbnails', tip: 'Show projects as pictures', desc: 'A picture of each project, with the date and hour it was last saved. Shared projects also show their author.' },
+  'home.list': { name: 'List', tip: 'Show projects as a list', desc: 'One line for each project. The author of a shared project is the Google account that first saved it in the folder. This device remembers your choice.' },
   'home.search': { name: 'Search projects', tip: 'Find a recent project by name' },
   'guide.search': { name: 'Search the guide', tip: 'Search every chapter' },
   'guide.chapter': { name: 'Chapter', tip: 'Open this chapter' },

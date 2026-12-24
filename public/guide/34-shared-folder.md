@@ -16,6 +16,10 @@ Your projects in one Google Drive folder, on every device, for you and the perso
 
 ![Save asks where the project should live](img/34-save.jpg)
 
+Each project shows its **author**, the Google account that first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
+
+![The shared folder as a list](img/34-list.jpg)
+
 Only projects directly in the folder show, not those in folders inside it. **On this device** still lists what you worked on here.
 
 On the web version and the iPad, Google's sign-in lasts about an hour; press the button again after that. The desktop app stays signed in.

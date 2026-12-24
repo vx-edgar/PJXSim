@@ -32,7 +32,7 @@ export default {
     await s.tool('Home').click(); await s.wait();
     await s.page.locator('.recent-open').filter({ hasText: 'Old Town Hall' }).click(); await s.wait(13000);
     await s.tool('Home').click(); await s.wait();
-    await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4], ['.home .starts', 5], [s.page.locator('.home-top').getByRole('button', { name: "What's new" }), 6]] });
+    await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4, 't'], ['.home .starts', 5], [s.page.locator('.home-top').getByRole('button', { name: "What's new" }), 6]] });
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
     await s.tool('Versions').click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
   },

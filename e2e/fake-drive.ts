@@ -18,7 +18,7 @@ export class FakeDrive {
     this.files.set(f.id, f);
     return f;
   }
-  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by } });
+  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by }, owners: [{ displayName: owner }] });
   private search(q: string) {
     const parent = /'([^']+)' in parents/.exec(q)?.[1], name = /name = '((?:\\.|[^'])*)'/.exec(q)?.[1]?.replace(/\\(.)/g, '$1');
     return [...this.files.values()].filter((f) => !f.trashed && (!parent || f.parents.includes(parent)) && (!name || f.name === name));
