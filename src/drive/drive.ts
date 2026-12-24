@@ -1,0 +1,253 @@
+// Opening and saving projects in the shared folder: main window only, because it changes the open project.
+// Rule: nothing on Drive is replaced unless it is still the version our copy came from; otherwise the person chooses.
+import { effect } from '@preact/signals';
+import { app, overlay } from '../ui/app-parts';
+import { toast } from '../core/platform';
+import { newId } from '../core/ids';
+import { parseProject, serializeProject } from '../model/file';
+import { listRecent, loadHistory, openRecent } from '../store/autosave';
+import type { Project } from '../model/types';
+import { ask, driveConfig, driveNote, type DriveRef } from './config';
+import * as api from './api';
+import { NeedSignIn, Offline, me, signIn, signedIn } from './auth';
+import { STALE, holderNote, loadWaiting, putPicture, readHolder, refresh, saveWaiting, waiting, type Holder, type Waiting } from './list';
+
+const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
+const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
+const files = () => app.actions.file;
+const refOf = (p: Project): DriveRef | undefined => files().entry(p.id)?.drive;
+const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+const other = (f: api.DriveFile): Holder | undefined => { const h = readHolder(f); return h && h.session !== session ? h : undefined; };
+const mine = (h: Holder) => h.name === (me.value?.name ?? '');
+const who = (h: Holder) => (mine(h) ? `You (on ${h.device})` : h.name || 'Someone');
+const cut = (e: unknown) => e instanceof Offline || e instanceof NeedSignIn; // not now, but later
+
+// ---- who has it open ----
+let held: string | null = null, looking: { id: string; by: string } | null = null;
+const note = (at: number) => ({ properties: { pjxOpen: holderNote({ session, at, device, name: me.value?.name ?? '' }) } });
+async function hold(f: api.DriveFile) {
+  if (held && held !== f.id) release();
+  await api.patch(f.id, { ...note(Date.now()), modifiedTime: f.modifiedTime }); // opening it is not a change
+  held = f.id; looking = null;
+}
+function release(leaving = false) {
+  if (!held) return;
+  const id = held; held = null;
+  if (leaving) { void api.patch(id, { properties: { pjxOpen: null } }, true).catch(() => {}); return; } // a page that closes gets one request out
+  void api.meta(id).then((f) => (other(f) ? undefined : api.patch(id, { properties: { pjxOpen: null }, modifiedTime: f.modifiedTime }))).catch(() => {}); // else it lapses by itself
+}
+async function beat() {
+  if (!held) return;
+  const id = held;
+  try {
+    const f = await api.meta(id), h = other(f);
+    if (held !== id) return;
+    if (h) { held = null; looking = { id, by: who(h) }; status(); toast(`${who(h)} took over this project. Save as makes a copy of yours`, 9000); return; }
+    await hold(f);
+  } catch { /* offline: the note lapses, and Save checks again */ }
+}
+
+// Whether this window is the one that edits the project: its edits may go to the client's screen.
+export const editing = (p: Project) => { const r = refOf(p); return !r || held === r.id; };
+
+function status() {
+  const p = app.store.project.value, r = refOf(p);
+  driveNote.value = !r ? null
+    : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look' }
+      : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait' }
+        : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok' };
+}
+const wrote = (p: Project, r: DriveRef) => { files().wrote(p, undefined, undefined, r); status(); };
+
+// ---- saving ----
+const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjx`;
+async function freeName(name: string): Promise<string> {
+  const taken = new Set((await api.find(api.inFolder(driveConfig.value!.folder))).map((f) => f.name.toLowerCase()));
+  let free = name;
+  for (let n = 2; taken.has(fileName(free).toLowerCase()); n++) free = `${name} ${n}`;
+  return free;
+}
+async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
+  const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, pjxBy: (me.value?.name ?? '').slice(0, 30), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
+  await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
+  if (app.store.project.value.id === p.id) {
+    if (held && held !== f.id) release();
+    held = f.id; looking = null;
+    const pic = app.vp.thumbnail();
+    if (pic) void putPicture(f.id, pic).catch(() => {});
+  } else void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
+  return { id: f.id, rev: f.headRevisionId, name, at: Date.now() };
+}
+async function later(p: Project, r: DriveRef, data: string, e: unknown) {
+  const w: Waiting = { project: p.id, id: r.id, base: r.rev, name: r.name, data, at: Date.now() };
+  await saveWaiting([...waiting.value.filter((x) => x.project !== p.id), w]);
+  wrote(p, { ...r, waiting: true });
+  toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on Home to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
+}
+
+let flushing: Promise<void> | null = null;
+type Side = 'both' | 'mine' | 'theirs' | null;
+const choose = async (name: string, f: api.DriveFile): Promise<Side> => {
+  const by = f.properties?.pjxBy && f.properties.pjxBy !== me.value?.name ? f.properties.pjxBy : 'the other device', at = parseInt(f.properties?.pjxAt ?? '', 36);
+  const { id } = await ask({ title: `“${name}” was changed in two places`, text: `The shared folder has a newer version from ${by}${at ? ` (${clock(at)})` : ''}. Which one stays as “${name}”?`, options: [
+    { id: 'both', label: 'Keep both', note: `The one in the shared folder stays. Yours is saved beside it as “${name} (${me.value?.name.split(' ')[0] ?? 'mine'})”.` },
+    { id: 'mine', label: 'Use mine', note: 'Yours replaces it. Google Drive keeps the other one for a while under “Manage versions”.' },
+    { id: 'theirs', label: 'Use the one in the shared folder', note: 'It opens in place of yours. Yours stays on this device under Versions.' },
+  ] });
+  return id as Side;
+};
+// A copy of the open project under its own name and file.
+async function beside(p: Project, name: string): Promise<void> {
+  const free = await freeName(name), copy: Project = { ...p, id: newId('prj'), name: free };
+  app.store.load(copy);
+  wrote(copy, await send(copy, serializeProject(copy), undefined, free));
+}
+
+// 'here': save it the usual way, to a file on this device.
+export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
+  await flushing; // an upload under way changes the version on Drive
+  const entry = files().entry(p.id);
+  let r = entry?.drive;
+  if (!as && !r && entry?.path) return 'here'; // it has its own file already
+  if (as || !r) {
+    const a = await ask({ title: as ? 'Save as' : 'Where should this project live?', field: { label: 'Name', value: p.name }, options: [
+      { id: 'drive', label: 'Shared folder', note: 'On Google Drive, for both of you, on every device.' }, { id: 'here', label: 'This device', note: 'A .pjx file only here.' }] });
+    if (a.id !== 'drive') return a.id === 'here' ? 'here' : 'done';
+    const name = a.field.trim() || p.name;
+    if (name !== p.name) { app.store.commit('Rename project', (d) => { d.name = name; }); p = app.store.project.value; }
+    r = { name };
+    const data = serializeProject(p);
+    try {
+      const free = await freeName(name);
+      if (free !== name) { app.store.commit('Rename project', (d) => { d.name = free; }); p = app.store.project.value; }
+      wrote(p, await send(p, serializeProject(p), undefined, free));
+      toast(`Saved ${free} to the shared folder`, 2500);
+    } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
+    return 'done';
+  }
+  const data = serializeProject(p);
+  try {
+    if (!r.id) { const free = await freeName(p.name); wrote(p, await send(p, data, undefined, free)); toast(`Saved ${free} to the shared folder`, 2500); return 'done'; }
+    let f: api.DriveFile;
+    try { f = await api.meta(r.id); } catch (e) {
+      if (!(e instanceof api.Gone)) throw e;
+      toast('The file is no longer in the shared folder. Choose where to save', 7000);
+      files().wrote(p); return save(p, true);
+    }
+    const h = other(f);
+    if (h) { looking = { id: r.id, by: who(h) }; status(); toast(`Not saved: ${who(h)} ${mine(h) ? 'have' : 'has'} “${r.name}” open. Save as makes your own copy`, 9000); return 'done'; }
+    if (f.headRevisionId !== r.rev) {
+      const side = await choose(r.name, f);
+      if (side === 'both') await beside(p, `${r.name} (${me.value?.name.split(' ')[0] ?? 'mine'})`);
+      else if (side === 'theirs') await fetchOpen(f);
+      if (side !== 'mine') return 'done';
+    }
+    wrote(p, await send(p, data, r.id, p.name));
+    toast(`Saved ${p.name} to the shared folder`, 2500);
+  } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
+  return 'done';
+}
+
+// Saves that wait go up by themselves when nothing changed on the other side; the rest are asked about when opened.
+export const flush = () => (flushing ??= work().finally(() => { flushing = null; }));
+async function work() {
+  for (const w of waiting.value) try {
+    const f = w.id ? await api.meta(w.id) : null;
+    if (f && (f.headRevisionId !== w.base || other(f))) {
+      if (!w.clash) { await saveWaiting(waiting.value.map((x) => (x.project === w.project ? { ...x, clash: true } : x))); toast(`“${w.name}” was changed in two places. Open it from the shared folder to choose`, 9000); }
+      continue;
+    }
+    const name = w.id ? w.name : await freeName(w.name);
+    const r = await send({ id: w.project }, w.data, w.id, name), p = app.store.project.value;
+    if (p.id === w.project && serializeProject(p) === w.data) wrote(p, r); else { files().link(w.project, r); status(); }
+    toast(`Uploaded ${name} to the shared folder`, 3000);
+  } catch (e) { if (cut(e)) return; if (!(e instanceof api.Gone)) toast(`Could not upload ${w.name}: ${(e as Error).message}`, 8000); }
+}
+
+// ---- opening ----
+const show = async (p: Project, history?: Awaited<ReturnType<typeof loadHistory>>) => { app.store.load(p, history); overlay.value = null; await app.vp.sync.whenLoaded(); app.vp.frameAll(); };
+async function fetchOpen(f: api.DriveFile) {
+  const busy = toast(`Opening ${f.name}…`, 0);
+  try {
+    const p = parseProject(await api.content(f.id).then((r) => r.text()));
+    await app.flushAutosave();
+    void show(p);
+    wrote(p, { id: f.id, rev: f.headRevisionId, name: p.name, at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime) });
+    await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
+  } finally { busy(); }
+}
+export async function openDrive(id: string, project = files().ofDrive(id)): Promise<void> {
+  const local = project && (await listRecent()).some((r) => r.id === project) ? project : undefined;
+  const openLocal = async () => { if (app.store.project.value.id === local) { overlay.value = null; return; } const p = await openRecent(local!); await show(p, await loadHistory(p)); };
+  try {
+    let f: api.DriveFile;
+    try { f = await api.meta(id); } catch (e) {
+      if (!local || !(cut(e) || e instanceof api.Gone)) throw e;
+      await openLocal(); status();
+      toast(e instanceof api.Gone ? 'This project is no longer in the shared folder. This is the copy on this device' : e instanceof NeedSignIn ? 'Opened the copy on this device. Sign in to Google on Home to get the latest' : 'No internet: this is the copy on this device', 7000);
+      return;
+    }
+    const name = f.name.replace(/\.pjx(\.json)?$/i, ''), h = other(f);
+    let look = false;
+    if (h) {
+      const a = await ask({ title: `${who(h)} ${mine(h) ? 'have' : 'has'} “${name}” open`, text: 'If it is edited in two places, one of them would lose work. Choose how to open it.', options: [
+        { id: 'look', label: 'Open to look', note: 'See everything. Save stays off until it is closed there.' },
+        { id: 'copy', label: 'Open a copy', note: `Makes “${name} copy” in the shared folder for you to edit.` },
+        ...(mine(h) ? [{ id: 'take', label: 'Edit here', note: `Takes over from ${h.device}. Save there first.` }] : [])] });
+      if (!a.id) return;
+      if (a.id === 'copy') { await app.flushAutosave(); const p = parseProject(await api.content(id).then((r) => r.text())); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
+      look = a.id === 'look';
+    }
+    const r = local ? files().entry(local)?.drive : undefined, changed = !!local && (!files().entry(local)!.saved || !!r?.waiting);
+    if (local && r?.rev === f.headRevisionId) await openLocal();
+    else if (local && changed) {
+      const side = await choose(name, f);
+      if (!side) return;
+      if (side === 'theirs') await fetchOpen(f);
+      else {
+        await openLocal();
+        const p = app.store.project.value;
+        if (side === 'both') { await saveWaiting(waiting.value.filter((w) => w.project !== p.id)); await beside(p, `${name} (${me.value?.name.split(' ')[0] ?? 'mine'})`); return; }
+        wrote(p, await send(p, serializeProject(p), id, p.name)); return;
+      }
+    } else await fetchOpen(f);
+    if (look) { if (held) release(); looking = { id, by: who(h!) }; } else await hold(await api.meta(id));
+    status();
+  } catch (e) { toast(`Could not open it: ${e instanceof Offline ? 'this project needs internet' : (e as Error).message}`, 8000); }
+}
+
+export async function signInAndSync() { await signIn(); await refresh(); void flush(); status(); }
+
+let started = false;
+export async function start() {
+  if (started) return;
+  started = true;
+  await loadWaiting();
+  let id = app.store.project.value.id;
+  app.store.subscribe((p, label) => {
+    if (p.id !== id) { id = p.id; const r = refOf(p); if (held && held !== r?.id) release(); if (looking && looking.id !== r?.id) looking = null; status(); }
+    else if (label !== 'load') void claim(p);
+  });
+  setInterval(() => void beat(), STALE * 0.4);
+  window.addEventListener('online', () => { void flush(); status(); });
+  window.addEventListener('offline', status);
+  window.addEventListener('pagehide', () => release(true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void beat(); void flush(); } }); // an iPad stops the page while another app is up
+  effect(() => { signedIn.value; status(); });
+  void flush();
+  if (driveConfig.value?.liveUrl) void import('./live').then((m) => m.startLive());
+}
+// The first edit of a project that came back by itself (at start-up, or from On this device): it is in use from now on.
+let claiming = '';
+async function claim(p: Project) {
+  const r = refOf(p);
+  if (!r?.id || held === r.id || looking?.id === r.id || claiming === r.id) return;
+  claiming = r.id;
+  try {
+    const f = await api.meta(r.id), h = other(f);
+    if (h) { looking = { id: r.id, by: who(h) }; toast(`${who(h)} ${mine(h) ? 'have' : 'has'} this project open. Save as makes your own copy`, 9000); }
+    else { if (f.headRevisionId !== r.rev) toast('The shared folder has a newer version of this project. Save asks which one to keep', 9000); await hold(f); }
+    status();
+  } catch { /* offline: Save checks again */ }
+  finally { setTimeout(() => { claiming = ''; }, 60_000); } // no more than once a minute while offline
+}

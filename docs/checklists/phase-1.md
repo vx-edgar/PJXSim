@@ -345,6 +345,25 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 - [ ] Make the window narrower step by step, down to a small laptop size: Coverage to Cameras, Symmetry, Blend and Clearance stay on screen the whole time.
 
+## Shared folder on Google Drive (24 December)
+
+First do the steps in the guide: Shared folder on Google Drive, Set it up.
+
+- [ ] Settings, Shared folder: paste the link and the IDs, sign in. It shows your address.
+- [ ] Save a new project: it asks where. Choose Shared folder, and the file is in the folder on Google Drive.
+- [ ] Paste the setup code on the Windows PC and on the iPad, sign in: Home lists the same project, with its picture.
+- [ ] Open a project your partner has open: it says who has it. Open to look works, and Save is refused.
+- [ ] Turn the internet off, change something, Save: "Waiting to upload". Turn it on: it uploads by itself.
+- [ ] Change the same project on two devices: Save asks which one to keep. Keep both gives two files.
+
+## Share links (24 December)
+
+- [ ] Share preview, Preview: you see the client's page before anything is sent.
+- [ ] Snapshot link with a PIN: opens on a phone or another computer after the PIN. Change the project and Save: the snapshot stays the same.
+- [ ] Tick two options: the client switches between them. An option you did not tick is not there.
+- [ ] Shared so far shows the PIN again. Stop sharing: the link no longer opens.
+- [ ] Live link, with the live cursor set up: the client sees your cursor with your name, and a projector moves on their screen while you drag it. Press Live to pause: nothing moves there any more.
+
 ## PJX Sim on an iPad (24 December)
 
 - [ ] Open https://vx-edgar.github.io/PJXSim/ in Safari on the iPad: Home opens. From a preset → Create project shows the wall and its projectors.

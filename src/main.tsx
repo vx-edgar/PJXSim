@@ -3,6 +3,7 @@ import { SECTIONS } from './ui/sections';
 import { applyAimLocks } from './model/scene';
 import { render } from 'preact';
 import * as THREE from 'three';
+import { driveConfig } from './drive/config';
 import { loadSprinkles } from './sprinkles/host';
 import { startConnector, connectorOn, connectorKey, connectorState } from './connector/bridge';
 import { effect } from '@preact/signals';
@@ -56,6 +57,7 @@ async function boot() {
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
   installHelp();
   render(<App viewportHost={host} />, document.getElementById('app')!);
+  effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
   startConnector(); // Settings → Claude connector (off by default)
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }

@@ -26,6 +26,7 @@ export interface Store {
   withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
   load(p: Project, history?: { past: Project[]; future: Project[] }): void;
+  peek(p: Project): void; // on screen for a moment (a picture of another option): no edit, no undo step, not saved
   history(): { past: Project[]; future: Project[] }; // for keeping undo across a page reload
   subscribe(fn: (p: Project, label: string) => void): () => void;
 }
@@ -48,6 +49,8 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
     for (const fn of listeners) fn(p, label);
   };
 
+  const kept = (p: Project): Project => (p.shares === project.value.shares || JSON.stringify(p.shares) === JSON.stringify(project.value.shares) ? p : { ...p, shares: project.value.shares }); // a client still has the link after an Undo here
+
   return {
     project, selection, open,
     canUndo: computed(() => past.value.length > 0),
@@ -69,7 +72,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       past.value = past.value.slice(0, -1);
       future.value = [project.value, ...future.value];
       lastMerge = undefined;
-      set(prev, 'undo');
+      set(kept(prev), 'undo');
     },
     redo() {
       const next = future.value[0];
@@ -77,12 +80,13 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       future.value = future.value.slice(1);
       past.value = [...past.value, project.value];
       lastMerge = undefined;
-      set(next, 'redo');
+      set(kept(next), 'redo');
     },
     load(p, h) {
       past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = []; open.value = null;
       set(p, 'load');
     },
+    peek(p) { project.value = p; },
     history: () => ({ past: past.value, future: future.value }),
     endMerge() { lastMerge = undefined; },
     withMerge(key, fn) { scopeMerge = key; try { fn(); } finally { scopeMerge = undefined; } },

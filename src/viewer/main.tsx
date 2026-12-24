@@ -16,7 +16,8 @@ import { structureReport } from '../model/structures';
 import { screenById } from '../library/data/screens';
 import { addMeshes } from '../library/meshes';
 import { createViewport, createRenderer } from '../scene/viewport';
-import { useFiles } from '../scene/people';
+import { personFiles, useFiles } from '../scene/people';
+import type { PersonId } from '../model/people';
 import { createOcclusionTester, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { solo, structureWire } from '../core/view-prefs';
 import { addVideo, isPlaying, togglePlay } from '../core/video';
@@ -28,6 +29,8 @@ import { bytes, putPictures, unpack } from '../share/payload';
 import type { OpeningView } from '../share/client-project';
 import { contrastRatio, contrastWord } from '../model/photometry';
 import { hoverValue } from './hover';
+import { listen } from './live';
+import { withItems, type Cursor, type Room } from '../share/live';
 import { STOPS, luxAtStop, nearestStop, stopOfLux } from './ambient';
 
 type Tip = { x: number; y: number; value: { lux: number; pitch: number } | null };
@@ -45,35 +48,81 @@ async function boot() {
   addMeshes(d.meshes); useFiles(d.files);
   defaults.value = { ...defaults.value, units: d.units, measureColor: d.measureColor, look: d.coverageLook, renderer: 'webgl', fastView: false, quickBodies: false };
   solo.value = d.solo;
+  const projects = d.shows.map((s) => parseProject(JSON.stringify({ ...s.project, assets: d.assets }))), option = signal(0);
 
   const store = createStore(emptyProject()), host = document.createElement('div');
   host.className = 'viewport-host';
   document.body.append(host); // measured once it moves into the page
   const vp = createViewport(host, store, (m) => console.error(m), await createRenderer('webgl'));
-  store.load(parseProject(JSON.stringify(d.project)));
+  store.load(projects[0]);
   setApp({ store, vp } as any); // the scale reads the project from it; nothing here edits
-  const p = store.project.value, set = (fn: (s: typeof p.settings) => void) => store.commit('view', (q) => fn(q.settings), { amend: true });
+  let p = store.project.value; // the option on stage
+  const set = (fn: (s: typeof p.settings) => void) => store.commit('view', (q) => fn(q.settings), { amend: true });
 
   // ---- views ----
-  const now = signal(''), list = signal(false), tip = signal<Tip | null>(null);
+  const now = signal(''), list = signal<'' | 'views' | 'options'>(''), tip = signal<Tip | null>(null);
   function go(v: OpeningView, id = '') {
     vp.applyView({ ...v, look: v.look ?? vp.orbitView().look });
     set((s) => { s.mode = v.mode; s.brightnessUnit = 'lux'; if (v.look) s.blend = v.look.blend; });
     const flat = v.kind !== 'persp' && v.kind !== 'iso'; // Top, Front…: dragging slides, so the view stays flat
     vp.orbit.mouseButtons.LEFT = flat ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE; vp.orbit.mouseButtons.RIGHT = THREE.MOUSE.PAN;
     vp.orbit.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
-    now.value = id; list.value = false; tip.value = null;
+    now.value = id; list.value = ''; tip.value = null;
   }
   const home = () => go({ ...d.view, look: d.view.look ?? d.look }, p.defaultViewId);
 
   // ---- the number under the pointer ----
   type Tester = Awaited<ReturnType<typeof createOcclusionTester>>;
   let shadows: Promise<Tester> | null = null; // one distance map per projector, made at the first use; nothing moves here
-  const lights = litProjectors(p, d.solo), dark = new Set(p.surfaces.filter((s) => s.noLight).map((s) => s.id));
+  const facts = () => ({ lights: litProjectors(p, d.solo), dark: new Set(p.surfaces.filter((s) => s.noLight).map((s) => s.id)) });
+  let { lights, dark } = facts();
   const measuring = () => ['brightness', 'pixels'].includes(store.project.value.settings.mode);
   const ray = new THREE.Raycaster(), at = new THREE.Vector2();
   ray.layers.set(SURFACE_LAYER);
   let turn = 0;
+  const hide = () => { turn++; tip.value = null; };
+  // Another option, seen from the same spot with the same switches on.
+  function pick(i: number) {
+    list.value = ''; option.value = i; put(projects[i]);
+  }
+  function put(q: typeof p) { // on stage, with the client's own switches
+    const { mode, brightnessUnit, blend, ambient } = store.project.value.settings;
+    hide(); shadows = null;
+    store.load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient } });
+    p = store.project.value; ({ lights, dark } = facts());
+  }
+
+  // ---- a live link: the editor's cursor and changes ----
+  const editor = signal<{ by: string; option: number | null; newer: boolean } | null>(null), hand = document.createElement('div');
+  hand.className = 'v-cursor'; hand.hidden = true; hand.innerHTML = '<svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 2l15 8-7 1.500L6.500 18z" fill="#ffb020" stroke="#111" stroke-width="1.500" stroke-linejoin="round"/></svg><b></b>';
+  if (d.live) {
+    const aim = new THREE.Vector3(), now3 = new THREE.Vector3(), v = new THREE.Vector3();
+    let shown: Record<string, string> | undefined, moving = 0;
+    const has = { asset: (id: string) => !!d.assets[id], video: (n: string) => parts.has(n), person: (id: string) => personFiles(id as PersonId).every((f) => d.files[f]) };
+    const place = () => { // follows the spot while the client looks around
+      moving = hand.hidden ? 0 : requestAnimationFrame(place);
+      now3.lerp(aim, 0.25); v.copy(now3).project(vp.camera);
+      const b = vp.pad.getBoundingClientRect(), out = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
+      hand.style.visibility = out ? 'hidden' : ''; hand.style.transform = `translate(${b.left + (v.x + 1) / 2 * b.width}px, ${b.top + (1 - v.y) / 2 * b.height}px)`;
+    };
+    const cursor = (c: Cursor | null | undefined) => {
+      const on = !!c && c.option === option.value;
+      if (on) { aim.fromArray(c.at); if (hand.hidden) now3.copy(aim); }
+      hand.hidden = !on; if (on && !moving) place();
+    };
+    let last: Room | null = null;
+    listen(d.live, (room) => {
+      last = room;
+      editor.value = room && { by: room.by ?? 'Editor', option: room.cursor?.option ?? null, newer: (room.page ?? 0) > d.live!.stamp };
+      if (room) hand.querySelector('b')!.textContent = room.by ?? 'Editor';
+      if (room?.items && room.items !== shown) {
+        shown = room.items;
+        d.shows.forEach((_, i) => { const q = withItems(projects[i], i, shown!, has), same = JSON.stringify(q) === JSON.stringify(projects[i]); projects[i] = q; if (!same && i === option.value) put(q); });
+      }
+      cursor(room?.cursor);
+    });
+    option.subscribe(() => cursor(last?.cursor));
+  }
   async function read(x: number, y: number) {
     const mine = ++turn, b = vp.pad.getBoundingClientRect(), s = store.project.value.settings;
     ray.setFromCamera(at.set((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), vp.camera as THREE.PerspectiveCamera);
@@ -86,14 +135,13 @@ async function boot() {
     const id = [...dark].find((k) => { let o: THREE.Object3D | null = hit.object; const root = vp.sync.objectFor(k); while (o && o !== root) o = o.parent; return !!o; });
     tip.value = { x, y, value: id ? null : hoverValue(lights, hit.point.toArray() as Vec3, n.toArray() as Vec3, s, (x, q) => shadowed(x, q, n.toArray() as Vec3)) };
   }
-  const hide = () => { turn++; tip.value = null; };
   let asked = 0, down: [number, number] | null = null;
   vp.pad.addEventListener('pointermove', (e) => {
     if (e.buttons || !measuring() || e.pointerType === 'touch') { if (tip.value && (e.pointerType !== 'touch' || !down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8)) hide(); return; }
     cancelAnimationFrame(asked); asked = requestAnimationFrame(() => void read(e.clientX, e.clientY));
   });
   vp.pad.addEventListener('pointerleave', (e) => { cancelAnimationFrame(asked); if (e.pointerType !== 'touch') hide(); });
-  vp.pad.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; list.value = false; });
+  vp.pad.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; list.value = ''; });
   vp.pad.addEventListener('pointerup', (e) => { // a tap on a touch screen reads the spot
     if (e.pointerType === 'touch' && down && measuring() && Math.hypot(e.clientX - down[0], e.clientY - down[1]) <= 8) void read(e.clientX, e.clientY);
     down = null;
@@ -105,7 +153,7 @@ async function boot() {
   // ---- page ----
   const equipment = signal(false), room = signal(false), report = signal(false), touch = matchMedia('(pointer: coarse)').matches;
   const count = <T,>(items: T[], name: (x: T) => string) => { const n = new Map<string, number>(); for (const x of items) n.set(name(x), (n.get(name(x)) ?? 0) + 1); return [...n]; };
-  const more: [string, [string, number][]][] = [
+  const more = (): [string, [string, number][]][] => [
     ['Calibration cameras', count(p.cameras, (c) => `${c.model}, ${c.lens}`)],
     ['Motorized screens', count(p.surfaces.filter((s) => s.kind === 'screen'), (s) => { const z = screenById(s.screen); return z ? `${z.id.replace(/ \d+x\d+$/, '')}, ${z.label}` : s.name; })],
     ['Structures', structureReport(p.surfaces).totals.map((x) => [x.name, x.count])],
@@ -116,7 +164,7 @@ async function boot() {
   const ambient = () => store.project.value.settings.ambient ?? 0;
   const ratio = (c: number) => (c < 10 ? c.toFixed(1) : `${Math.round(c)}`);
   const contrast = (lux: number) => { const c = contrastRatio(lux, ambient()); return c < Infinity ? `estimate · contrast ${ratio(c)}:1, ${contrastWord(c)}` : 'estimate · dark room'; };
-  const lit = () => (store.project.value.settings.blend ? d.lit.blend : d.lit.plain);
+  const lit = () => (store.project.value.settings.blend ? d.shows[option.value].lit.blend : d.shows[option.value].lit.plain);
   function AmbientSlider() {
     const lights = lit(), lux = lights.reduce((a, x) => a + x.lux * x.area, 0) / (lights.reduce((a, x) => a + x.area, 0) || 1);
     const a = ambient(), near = nearestStop(a), to = (lux: number) => set((s) => { s.ambient = lux; }), name = near.names.join(' / ');
@@ -138,29 +186,31 @@ async function boot() {
       {p.projectors.length > 0 && <table><thead><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr></thead>
         <tbody>{modelTotals(p.projectors).map(({ x, n, lumens }) => <tr key={x.id}><td>{x.brand} {x.model}</td><td>{x.lensName}</td><td class="n">{n}</td><td class="n">{lumens.toLocaleString('en')}</td></tr>)}
           <tr class="total"><td colSpan={2}>Total</td><td class="n">{countUnits(p.projectors)}</td><td class="n">{p.projectors.reduce((a, x) => a + totalLumens(x), 0).toLocaleString('en')}</td></tr></tbody></table>}
-      {more.filter(([, rows]) => rows.length).map(([name, rows]) => <table key={name}><thead><tr><th>{name}</th><th class="n">Qty</th></tr></thead><tbody>{rows.map(([k, n]) => <tr key={k}><td>{k}</td><td class="n">{n}</td></tr>)}</tbody></table>)}
-      {!p.projectors.length && more.every(([, r]) => !r.length) && <p>No equipment in this show</p>}</aside>;
+      {more().filter(([, rows]) => rows.length).map(([name, rows]) => <table key={name}><thead><tr><th>{name}</th><th class="n">Qty</th></tr></thead><tbody>{rows.map(([k, n]) => <tr key={k}><td>{k}</td><td class="n">{n}</td></tr>)}</tbody></table>)}
+      {!p.projectors.length && more().every(([, r]) => !r.length) && <p>No equipment in this show</p>}</aside>;
   }
   function Report() {
     return <div class="v-report" role="dialog" aria-label="Technical report"><div><b>Technical report</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { report.value = false; }}>Close</button></div>
-      <iframe title="Technical report" srcdoc={putPictures(d.report, d.pictures)} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
+      <iframe title="Technical report" srcdoc={putPictures(d.shows[option.value].report, d.pictures)} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
   }
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = false; equipment.value = false; room.value = false; } } };
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = ''; equipment.value = false; room.value = false; } } };
   addEventListener('keydown', esc);
 
   function Page() {
     const s = store.project.value.settings, playing = videos.some(isPlaying);
     return <div class="v-app">
       <div class="v-stage" ref={(e) => { if (e && host.parentElement !== e) e.append(host); }} />
-      <header>{logo && <img src={`data:${logo.format};base64,${logo.data}`} alt="" />}<div><h1>{p.name}</h1><p>{d.date} · planning estimate</p></div><span><AppLogo />PJX Sim</span></header>
+      <header>{logo && <img src={`data:${logo.format};base64,${logo.data}`} alt="" />}<div><h1>{p.name}</h1><p>{d.date} · planning estimate</p>{editor.value && <p class="v-live" role="status"><i />Live: {editor.value.by} is working on {editor.value.option !== null && d.shows.length > 1 ? d.shows[editor.value.option]?.name : 'this'}{editor.value.newer && <button class="v-b" onClick={() => parent.postMessage('pjx-reload', '*')}>Load the new save</button>}</p>}</div><span><AppLogo />PJX Sim</span></header>
       {s.mode !== 'coverage' && <Legend readOnly lit={lit()} />}
       {equipment.value && <Equipment />}
       <Tooltip />
       <footer>
-        {list.value && <div class="v-list" role="group" aria-label="Saved views">{p.views.map((v: SavedView) => <button key={v.id} class={now.value === v.id ? 'v-b now' : 'v-b'} onClick={() => go(v, v.id)}>{v.name}{v.id === p.defaultViewId && <span title="Opening view"> ★</span>}</button>)}</div>}
+        {list.value === 'options' && <div class="v-list" role="group" aria-label="Options">{d.shows.map((x, i) => <button key={i} class={option.value === i ? 'v-b now' : 'v-b'} aria-pressed={option.value === i} onClick={() => pick(i)}>{x.name}</button>)}</div>}
+        {list.value === 'views' && <div class="v-list" role="group" aria-label="Saved views">{p.views.map((v: SavedView) => <button key={v.id} class={now.value === v.id ? 'v-b now' : 'v-b'} onClick={() => go(v, v.id)}>{v.name}{v.id === p.defaultViewId && <span title="Opening view"> ★</span>}</button>)}</div>}
         {room.value && <AmbientSlider />}
         <div class="v-bar" role="group" aria-label="Show">
-          {p.views.length > 0 && <><button class={list.value ? 'v-b on' : 'v-b'} aria-expanded={list.value} onClick={() => { list.value = !list.value; }}>Views</button><i /></>}
+          {d.shows.length > 1 && <><button class={list.value === 'options' ? 'v-b on' : 'v-b'} aria-expanded={list.value === 'options'} onClick={() => { list.value = list.value === 'options' ? '' : 'options'; }}>Option: {d.shows[option.value].name}</button><i /></>}
+          {p.views.length > 0 && <><button class={list.value === 'views' ? 'v-b on' : 'v-b'} aria-expanded={list.value === 'views'} onClick={() => { list.value = list.value === 'views' ? '' : 'views'; }}>Views</button><i /></>}
           <B on={showing('brightness', 'lux')} go={() => show('brightness', 'lux')}>Lux</B>
           <B on={showing('brightness', 'contrast')} go={() => { show('brightness', 'contrast'); if (showing('brightness', 'contrast')) room.value = true; }}>Contrast</B>
           <B on={s.mode === 'pixels'} go={() => show('pixels')}>Pixel density</B>
@@ -180,7 +230,7 @@ async function boot() {
   }
   const root = document.createElement('div');
   root.id = 'app';
-  document.body.append(root);
+  document.body.append(root, hand);
   render(<Page />, root);
   await vp.sync.whenLoaded();
   home();

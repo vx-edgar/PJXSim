@@ -52,7 +52,7 @@ For a curved screen, dome or room you can also choose the **Arrangement**: *In a
 3. To keep a second file, press **Save as** (Ctrl/⌘ ⇧ S). From then on **Save** writes to the new one.
 4. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
 
-You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server. Opening a file replaces what is on screen; the project you were working on stays under Recent.
+You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server, unless you set up the [shared folder on Google Drive](34-shared-folder.md). Opening a file replaces what is on screen; the project you were working on stays under Recent.
 
 **The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off.
 
