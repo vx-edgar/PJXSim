@@ -19,6 +19,13 @@ export function imageSizeAt(p: Optics, distance: number) {
   return { width: f.width * distance, height: f.height * distance };
 }
 
+// The image against the maker's smallest / largest image for the lens (diagonal, m): 'big' or 'small' when outside it.
+export function imageOutside(img: { width: number; height: number }, limits?: [number, number]): 'big' | 'small' | null {
+  if (!limits) return null;
+  const d = Math.hypot(img.width, img.height);
+  return d > limits[1] * 1.005 ? 'big' : d < limits[0] * 0.995 ? 'small' : null; // half a percent: a typed size right at the limit is fine
+}
+
 // Normalised image coords (0..1) of a world point when it is inside the beam, else null.
 export function projectPoint(p: Projector, point: Vec3, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)) {
   const l = toLocal(p, point, b);

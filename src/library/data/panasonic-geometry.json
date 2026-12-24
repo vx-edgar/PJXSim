@@ -3483,6 +3483,132 @@
     "y": 104,
     "note": "beam exit height from the sheet"
    }
+  },
+  "vmz7st": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184299",
+   "size": [
+    414,
+    120,
+    424
+   ],
+   "found": [
+    414,
+    120,
+    424
+   ],
+   "centre": [
+    -88,
+    -4,
+    -11
+   ],
+   "bbox": [
+    [
+     -207,
+     -83,
+     -212
+    ],
+    [
+     207,
+     84,
+     212
+    ]
+   ],
+   "feet": 23,
+   "mesh": "pana-vmz7st",
+   "tris": 34745,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -11,
+     "ring": {
+      "c": [
+       88,
+       4
+      ],
+      "d": 61
+     },
+     "extent": [
+      [
+       -40,
+       -40,
+       0
+      ],
+      [
+       40,
+       39,
+       413
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 88,
+    "y": 64,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
+  },
+  "tmz400": {
+   "zip": "https://pim-api.connect.panasonic.com/mediaStream/184300",
+   "size": [
+    349,
+    105,
+    370
+   ],
+   "found": [
+    349,
+    106,
+    369
+   ],
+   "centre": [
+    -57,
+    -8,
+    -10
+   ],
+   "bbox": [
+    [
+     -174,
+     -52,
+     -185
+    ],
+    [
+     175,
+     85,
+     185
+    ]
+   ],
+   "feet": 0,
+   "mesh": "pana-tmz400",
+   "tris": 24752,
+   "lenses": {
+    "Built-in lens": {
+     "builtIn": true,
+     "protrusion": -4,
+     "ring": {
+      "c": [
+       57,
+       6
+      ],
+      "d": 77
+     },
+     "extent": [
+      [
+       -39,
+       -38,
+       0
+      ],
+      [
+       39,
+       37,
+       366
+      ]
+     ]
+    }
+   },
+   "mount": {
+    "x": 57.5,
+    "y": 65,
+    "note": "lens centre from the sheet's dimension drawing"
+   }
   }
  }
 }

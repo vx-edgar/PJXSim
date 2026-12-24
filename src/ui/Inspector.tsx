@@ -12,10 +12,10 @@ import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { kindOf } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
-import { allModels, findModel, suggestLenses } from '../library/library';
+import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
 import type { ProjectorModel } from '../library/types';
 import { changeModel, clampToLens } from '../model/projector';
-import { rayDirection, imageSizeAt } from '../model/frustum';
+import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
 import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
@@ -392,6 +392,9 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
     onCommit={(v) => { const c = [...u] as Vec3; c[i] = rad(v); onCommit(rotFromUp(c)); }} />)}</div>;
 }
 
+const inches = (m: number) => `${Math.round(m / 0.0254)} in`;
+const diagText = (m: number) => `${m.toFixed(2)} m (${inches(m)})`;
+
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
@@ -406,6 +409,7 @@ function ProjectorFields({ p }: { p: Projector }) {
   const hit = h0 && { ...h0, distance: h0.distance + start.k }; // a folded beam's throw runs lens → mirror → surface
   const img = hit ? imageSizeAt(f, hit.distance) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
+  const lim = custom ? undefined : imageLimits(p.ref), outside = img ? imageOutside(img, lim) : null;
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
@@ -452,9 +456,13 @@ function ProjectorFields({ p }: { p: Projector }) {
       }} />}
       <dl class="readonly">
         {!hit && <><dt>Throw distance</dt><dd>Not aimed at a surface</dd></>}
-        {img && <><dt>Image</dt><dd>{fmtLens([img.width, img.height])}</dd></>}
+        {img && <><dt>Image</dt><dd>{fmtLens([img.width, img.height])}</dd>
+          <dt>Diagonal</dt><dd class={outside ? 'warn' : ''}>{diagText(Math.hypot(img.width, img.height))}{lim && <span class="muted"> (maker: {Math.round(lim[0] / 0.0254)}–{inches(lim[1])})</span>}</dd></>}
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
+      {outside && lim && <p class="warn small" role="status">{outside === 'big'
+        ? `Bigger than the largest image the maker gives for this lens (${inches(lim[1])}, ${lim[1].toFixed(2)} m diagonal): it may not focus sharply and will look dim. Move closer or zoom in.`
+        : `Smaller than the smallest image the maker gives for this lens (${inches(lim[0])}, ${lim[0].toFixed(2)} m diagonal): it may not focus. Move further away or zoom out.`}</p>}
     </Group>
     <Position x={p} onCommit={(v) => set('Move', { position: v })}><NodalFields p={p} /></Position>
     <Group title="Aim / Rotation">

@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { createProjector, basis, aimAt, toLocal } from '../src/model/projector';
-import { frustumAtUnit, imageSizeAt, projectPoint, rayDirection } from '../src/model/frustum';
+import { frustumAtUnit, imageSizeAt, imageOutside, projectPoint, rayDirection } from '../src/model/frustum';
 import { near } from './helpers';
 
 // 16:9, TR 1.0, 10 000 lm, 5 m in front of a wall at z = 0 facing +Z.
@@ -49,4 +49,12 @@ test('aim lock: the shifted image centre lands on the target from anywhere', asy
     const d = rayDirection(p, 0.5, 0.5), want = t.map((v, i) => v - p.position[i]), n = Math.hypot(...want);
     d.forEach((v, i) => expect(v).toBeCloseTo(want[i] / n, 4));
   }
+});
+
+test('image size against the maker\'s range', () => {
+  const lim: [number, number] = [0.762, 7.62]; // 30-300 in
+  expect(imageOutside({ width: 6.46, height: 4.04 }, lim)).toBe(null); // 300 in, 16:10: right at the limit
+  expect(imageOutside({ width: 8, height: 5 }, lim)).toBe('big');
+  expect(imageOutside({ width: 0.5, height: 0.3 }, lim)).toBe('small');
+  expect(imageOutside({ width: 80, height: 50 }, undefined)).toBe(null); // no published range: no warning
 });

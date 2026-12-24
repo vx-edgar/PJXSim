@@ -6,6 +6,7 @@ export interface LensSpec {
   fixed?: boolean;
   shape?: LensShape; fit?: LensFit; // the lens's own shape, and how it sits on this body
   builtIn?: boolean; // part of the body (small projectors): one piece, nothing to pair
+  imageDiag?: [number, number]; // the maker's smallest and largest image with this lens on this body (diagonal, m)
   info?: LensInfo; // spec-sheet facts shown in the library
 }
 // What the maker's sheets say about a lens (and how it sits on this body). Text as printed; null when not published.
@@ -19,6 +20,7 @@ export interface BodyInfo { weightKg?: number; size?: string; note?: string; geo
 export interface ProjectorModel {
   id: string; brand: string; model: string; lumens: number; resX: number; resY: number;
   lenses: LensSpec[]; source: string; custom?: boolean;
+  series?: string; group?: string; // the maker's own series name and product group, as on its lineup page
   body?: BodyShape; // the real case, from the data sheet drawing or the maker's 3D CAD
   info?: BodyInfo;
   clearance?: Clearance; // free space around the case, from the spec sheet

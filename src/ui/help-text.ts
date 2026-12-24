@@ -151,6 +151,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Components: { tip: 'Components in this project, with how many copies each has' },
   'Search projectors': { tip: 'Search by brand, model or lumens' },
   Brand: { tip: 'Filter by brand' },
+  'library.series': { name: 'Series', tip: 'Click to fold or unfold this series', desc: 'The maker\'s own series name and product group, as on its lineup page. The number is how many models of the series are in the list.' },
   'library.model': { name: 'Projector model', tip: 'Add with its first lens', desc: 'Adds this projector in front of the view with its default lens. Click a lens below to add it with that lens.' },
   'library.lens': { name: 'Lens', tip: 'Add the projector with this lens', desc: 'The numbers are the throw ratio range: distance ÷ image width.' },
   'library.lensFacts': { name: 'Specs and limits', tip: 'What the maker publishes about this lens on this projector', desc: 'Type, optics, zoom and focus, the lens shift this projector allows with it, how far the lens sticks out of the case, where the beam starts (worked out from the maker\'s throw-distance formula), size, weight and limits, with a link to the spec sheet. Anything the sheets don\'t state is marked as not verified.' },

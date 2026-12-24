@@ -2,6 +2,8 @@
 
 ## 24 December 2026
 
+- **Every Panasonic projector:** the library now has all 93 projectors of Panasonic's lineup, listed under Panasonic's own series names. New: PT-VMZ52, the short-throw PT-VMZ7ST and PT-VMZ6ST, the PT-TMZ400 series and the PT-TW381R series. See [The projector library](13-adding-projectors.md#the-projector-library).
+- **Image size limit:** the inspector shows the image diagonal beside the maker's range for the lens, and warns when the picture is bigger (or smaller) than that. The report marks it too. See [Image size limit](14-projector-settings.md#image-size-limit).
 - **Access codes:** you decide who can use PJxSim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
 - **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
 - **Home as thumbnails or a list:** two buttons beside **Search** switch between them. Shared projects show their author, and every project the date and hour it was last saved. See [Home](03-home-and-projects.md#home).
