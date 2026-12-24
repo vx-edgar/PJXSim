@@ -12,6 +12,7 @@
 - **Fixed: jerky animated test patterns:** Scan grid, Diagonal scan and Radar now run smoothly, up to about 60 pictures a second, through a projector and on a surface. They used to show only about 2 a second.
 - **Fixed: buttons cut off on smaller windows:** the tool bars show every button at any window size. When there is no room, the analysis modes move to a second row and the tools below the view show icons only.
 - **Tidier Library tabs:** Projectors, My projectors, Cameras, Surfaces, People and Components sit in even rows, and in one row when the left panel is wide.
+- **Bright dimensions:** dimensions are now a bright yellow-green, easy to see on the dark stage. Change it with **Dimension colour** on the **General** tab of Settings.
 
 ## 23 December 2026
 

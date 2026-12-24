@@ -650,6 +650,7 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   expect((await state()).colour).toBe('#00ff00');
   // the default follows Settings when the dimension has no colour of its own
   await page.getByRole('button', { name: 'Use default' }).click();
+  await expect.poll(async () => (await state()).colour).toBe('#c6ff00'); // bright yellow-green out of the box
   await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
   await openSettings(page, 'General');
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
