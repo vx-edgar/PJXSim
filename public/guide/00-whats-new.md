@@ -2,6 +2,7 @@
 
 ## 24 December 2026
 
+- **PJX Sim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad).
 - **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
 - **Shorter inspector:** **Stack** and **Placement** are now part of the **Projector** section, **Image centre** part of **Aim / Rotation**, and **Anchor point** part of **Position**. A projector's **Test pattern** comes right after Aim / Rotation.
 - **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Claude connector) and the settings of the open tab on the right, in place of one long list. The **Update** button is at the top of **General**. See [Settings](28-settings.md).

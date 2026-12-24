@@ -153,6 +153,7 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
 | [Snapping](28-settings.md#snapping) | The steps new projects start with |
 | [The desktop app](28-settings.md#the-desktop-app) | PJX Sim in its own window on Mac or Windows, without internet |
+| [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad) | Opening PJX Sim from a web link, with nothing to install |
 | [Updates](28-settings.md#updates) | Getting the newest build of the desktop app without losing your place |
 | [Claude connector](32-claude-connector.md) | Letting Claude do the clicking |
 | [Writing sprinkles](33-sprinkles.md) | Adding a feature of your own to PJX Sim |

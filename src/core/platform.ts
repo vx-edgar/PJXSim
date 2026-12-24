@@ -52,7 +52,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
   const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setTimeout(() => URL.revokeObjectURL(url), 60_000); // Safari on the iPad asks first and reads the file only after the answer
   return true;
 }
 
@@ -69,6 +69,10 @@ export const fileTime = async (path: string) => (isDesktop ? import('@tauri-apps
 
 export const filePaths = new WeakMap<File, string>(); // where a picked file is, known on the desktop only
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'];
+// The iPad and iPhone picker greys out file types they don't know (.pjx, .skp), so there a list of extensions is left out.
+// An iPad calls itself a Mac; a real Mac has no touch points.
+export const pickable = (accept: string, nav: { platform: string; maxTouchPoints: number } = navigator) =>
+  /Mac|iP(ad|hone)/.test(nav.platform) && nav.maxTouchPoints > 1 && accept.includes('.') ? '' : accept;
 export async function pickFiles(accept: string, multiple = false): Promise<File[]> {
   // The desktop webview's own file picker can't be relied on (WebKit greys out unknown types such as .skp): use the native dialog.
   if (isDesktop) {
@@ -86,7 +90,7 @@ export async function pickFiles(accept: string, multiple = false): Promise<File[
   }
   return new Promise((resolve) => {
     const input = document.createElement('input');
-    input.type = 'file'; input.accept = accept; input.multiple = multiple;
+    input.type = 'file'; input.accept = pickable(accept); input.multiple = multiple;
     input.onchange = () => resolve([...(input.files ?? [])]);
     input.click();
   });

@@ -60,7 +60,25 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 - Reports open in your web browser, where you print them or save a PDF.
 - Videos on surfaces open again from their place on disk.
 
-The browser version needs no install and is always the newest build after a reload.
+The browser version needs no install: see [PJX Sim on an iPad](#pjx-sim-on-an-ipad).
+
+## PJX Sim on an iPad
+
+**What it is for:** opening PJX Sim on an iPad, or on any computer, from a web link, with nothing to install.
+
+![PJX Sim at iPad size](img/28-ipad.jpg)
+
+**How to use it**
+
+1. Open **https://vx-edgar.github.io/PJXSim/** in Safari.
+2. Press **Share**, then **Add to Home Screen**. PJX Sim gets its own icon and opens full screen.
+3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **Open** and pick it.
+
+- The link always has the newest release. Close PJX Sim and open it again to get it.
+- It needs internet to open.
+- Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
+- Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
+- The screen is still the one made for a mouse and keyboard, so small buttons are harder to hit by touch.
 
 ## Updates
 

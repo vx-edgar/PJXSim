@@ -38,6 +38,8 @@ Clicking selects; things move only with the handles. Number fields apply as you 
 
 `dist/` runs from any static web server and works offline. Add your own features as sprinkles in `public/sprinkles/` (plain JS, no build): copy `example/`, list it in `index.js`. `types.d.ts` gives autocomplete for the `app` object.
 
+The web version is at https://vx-edgar.github.io/PJXSim/, updated with each release (`.github/workflows/web.yml`).
+
 ## Where things are
 
 - `src-tauri` the desktop shell (Tauri 2, Rust): one window running `dist/`, native save dialog, report opened in the default browser. Inside the desktop app, `isDesktop` in `src/actions.ts` is true. Sprinkles are built into the desktop app, so a new sprinkle needs a new desktop build.
