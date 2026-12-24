@@ -90,6 +90,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
 - Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Tap one and the **Info** panel says what it does.
+- Dragging a handle doesn't open the box to type a value, so the keyboard stays away. Type exact values in the inspector, a tape's length too.
 - One finger turns the view; two fingers move it and pinch to zoom.
 - Held upright, the 3D view is on top and the two panels are under it.
 

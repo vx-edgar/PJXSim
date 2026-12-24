@@ -18,7 +18,7 @@
 - **Share preview as a link:** a **Snapshot link** never changes, a **Live link** follows your work. Tick which options your client sees, add a **PIN code** if you want, and find every link and PIN again in the same window. See [Share preview](26-share-preview.md).
 - **Preview before you share:** press **Preview** to see the page exactly as your client will get it.
 - **Your cursor on the client's screen:** through a live link they see your cursor with your name, and your changes as you make them. **Live** in the title bar pauses it. See [Live link](26-share-preview.md#live-link).
-- **Made for touch:** on an iPad the buttons, menus and fields are bigger, the tools show icons only, and held upright the 3D view gets the full width. With a mouse nothing changes.
+- **Made for touch:** on an iPad the buttons, menus and fields are bigger, the tools show icons only, and held upright the 3D view gets the full width. Moving something with its handles no longer opens the keyboard. With a mouse nothing changes.
 - **Right-click by touch:** on an iPad, press and hold an item or a spot in the 3D view to open its actions.
 - **PJxSim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJxSim on an iPad](28-settings.md#pjxsim-on-an-ipad).
 - **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
