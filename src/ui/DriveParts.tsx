@@ -1,10 +1,11 @@
 // The shared folder on screen: its projects on Home, and the questions it asks. Loaded only when a folder is set up.
 import { useEffect, useState } from 'preact/hooks';
-import { driveAsk } from '../drive/config';
-import { readyWeb, signIn } from '../drive/auth';
-import { drive, here, loadWaiting, refresh, waiting } from '../drive/list';
+import { ask, driveAsk } from '../drive/config';
+import { me, readyWeb, signIn } from '../drive/auth';
+import { bin, drive, here, loadWaiting, refresh, waiting, type DriveEntry } from '../drive/list';
 import { isDesktop, toast } from '../actions';
 import { GoogleMark } from './GoogleMark';
+import { IconTrash } from './icons';
 import { registerHelp } from './help';
 import { ago, type HomePick } from './StartScreen';
 
@@ -20,6 +21,11 @@ export function SignIn() {
 }
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+async function remove(e: DriveEntry) {
+  const a = await ask({ title: `Delete “${e.name}”?`, text: `${e.holder ? `${e.holder.name === me.value?.name ? 'You have' : `${e.holder.name || 'Someone'} has`} it open (${e.holder.device}). ` : ''}It leaves the shared folder for everyone. You can restore it from the Bin of your Google Drive for 30 days. Preview links you shared keep working.`,
+    options: [{ id: 'delete', label: 'Delete', note: 'A copy opened on a device stays there, under On this device.' }] });
+  if (a.id) await bin(e).then(() => toast(`“${e.name}” is in the Bin of your Google Drive`, 6000), (x) => toast(`Could not delete it: ${(x as Error).message}`, 8000));
+}
 export function DriveList({ q, go }: { q: string; go: (p: HomePick) => void }) {
   useEffect(() => {
     void loadWaiting(); void refresh();
@@ -39,8 +45,10 @@ export function DriveList({ q, go }: { q: string; go: (p: HomePick) => void }) {
         return <li key={e.id} class={far ? 'far' : ''}><button class="recent-open" data-help="drive.project" disabled={far} onClick={() => go({ kind: 'drive', id: e.id })}>
           {e.thumb ? <img src={e.thumb} alt="" /> : <span class="thumb-empty" />}
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
-          <span class="recent-name">{e.name}</span><span class="muted small">{ago(e.at)}{e.by && ` · ${e.by}`}</span></button></li>; })}
+          <span class="recent-name">{e.name}</span><span class="muted small">{ago(e.at)}{e.by && ` · ${e.by}`}</span></button>
+          {e.mine && !off && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}><IconTrash size={12} /></button>}</li>; })}
     </ul> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
+    {isDesktop && driveAsk.value && <DriveAsk />}
   </div>;
 }
 
@@ -62,5 +70,6 @@ export function DriveAsk() {
 for (const [id, name, tip, desc] of [
   ['drive.signin', 'Sign in with Google', 'Sign in to see the shared folder', 'Opens Google’s own sign-in page. PJX Sim never sees your password. Google warns that it has not verified the app: that is expected, because the registration is your own.'],
   ['drive.project', 'Shared project', 'Open this project', 'Opens the latest version from Google Drive. If someone has it open, you choose between looking and a copy. Projects opened before also open without internet.'],
+  ['drive.delete', 'Delete project', 'Delete this project from the shared folder', 'Only on projects your own Google account put in the folder. It asks first, then moves the file to the Bin of your Google Drive, where you can restore it for 30 days.'],
   ['drive.choice', 'Choose', 'Choose this', undefined], ['drive.name', 'Name', 'The name of the project and its file', undefined],
 ] as const) registerHelp(id, { name, tip, desc });
