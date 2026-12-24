@@ -315,4 +315,4 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
 - [ ] Inspector tab: drag a section and switch one off. The inspector follows.
 - [ ] Snapping tab → Use in this project: the snap steps in the tool bar change.
-- [ ] Desktop app: the Update tab shows the version and Check for updates.
+- [ ] General tab: Update is at the top with its button. In the desktop app it shows the version and Check for updates looks for a new build.
