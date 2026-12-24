@@ -34,7 +34,7 @@ jobs:
           if [ "$draft" = false ]; then
             echo "::error::$version is already published and can't change. Raise the version in package.json."; exit 1
           fi
-          [ "$draft" = true ] || gh release create "v$version" --draft --target "$GITHUB_SHA" --title "PJX Sim $version" --notes "Installers for Mac and Windows."
+          [ "$draft" = true ] || gh release create "v$version" --draft --target "$GITHUB_SHA" --title "PJxSim $version" --notes "Installers for Mac and Windows."
           echo "version=$version" >> "$GITHUB_OUTPUT"
   build:
     needs: release
@@ -97,7 +97,7 @@ jobs:
           offer() { # system, installer, platform names
             if [ -f "$2.sig" ]; then
               jq -n --arg v "$VERSION" --argjson pre "$PRERELEASE" --arg u "$url/download/v$VERSION/$2" --arg s "$(cat "$2.sig")" --arg d "$(date -u +%FT%TZ)" --arg p "$3" '{
-                version: $v, prerelease: $pre, notes: "PJX Sim \($v)", pub_date: $d,
+                version: $v, prerelease: $pre, notes: "PJxSim \($v)", pub_date: $d,
                 platforms: ($p | split(" ") | map({ (.): { url: $u, signature: $s } }) | add) }' > "latest-$1.json"
             else # not built this time: keep offering the version before
               curl -sfL "$url/latest/download/latest-$1.json" -o "latest-$1.json" || echo "::warning::no $1 version to offer yet"
@@ -108,7 +108,7 @@ jobs:
           cat latest-*.json
           gh release upload "v$VERSION" latest-*.json --clobber
           # not GitHub's own pre-release mark: such a release is never "latest", so no app would be offered it
-          title="PJX Sim $VERSION"; [ "$PRERELEASE" = false ] || title="$title (pre-release)"
+          title="PJxSim $VERSION"; [ "$PRERELEASE" = false ] || title="$title (pre-release)"
           gh release edit "v$VERSION" --title "$title" --draft=false --latest
   web: # the same version on the web link; separate from the installers, which are already out by now
     needs: publish
