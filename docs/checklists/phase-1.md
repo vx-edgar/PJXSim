@@ -300,3 +300,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
 - [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
+
+## Library tabs (24 December)
+
+- [ ] Open Library: Projectors, My projectors, Cameras, Surfaces, People and Components sit in two neat rows of three, and the chosen one is filled in. Drag the panel wider: one row of six.
