@@ -87,7 +87,7 @@ test('settings: a setup code sets up the other device', async ({ page }) => {
   await expect(page.getByText('Not signed in')).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:drive')!).folder)).toBe('1AbCdEfGhIjKlMn');
   await page.getByRole('button', { name: 'Stop using the shared folder here' }).click(); await expect(page.getByLabel('Setup code')).toBeVisible();
-  const code = 'PJXDRIVE-' + Buffer.from(JSON.stringify([CONFIG.folder, 'w', 'd', 's', 'k'])).toString('base64');
+  const code = 'PJXDRIVE-' + Buffer.from(JSON.stringify([CONFIG.folder, 'w', 'd', 's', 'k', '', ''])).toString('base64');
   await page.getByLabel('Setup code').fill(code); await page.getByRole('button', { name: 'Use this code' }).click();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:drive')!).folder)).toBe(CONFIG.folder);
 });
