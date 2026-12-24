@@ -684,12 +684,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
 
   // ---- keyboard ----
   window.addEventListener('keydown', (e) => {
-    if (typing()) return;
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+    if (mod && k === 's') { // also while typing: leaving the field keeps what was typed
+      e.preventDefault();
+      if (typing()) (document.activeElement as HTMLElement).blur();
+      if (!e.repeat) void actions.saveProjectFile(e.shiftKey);
+      return;
+    }
+    if (typing()) return;
     if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
     if (mod && k === 'y') { e.preventDefault(); store.redo(); return; }
     if (mod && k === 'd') { e.preventDefault(); actions.duplicateSelection(); return; }
-    if (mod && k === 's') { e.preventDefault(); actions.saveProjectFile(); return; }
     if (mod && k === 'c') { e.preventDefault(); actions.copySelection(); return; }
     if (mod && k === 'x') { e.preventDefault(); actions.cutSelection(); return; }
     if (mod && k === 'v') { e.preventDefault(); actions.paste(); return; }

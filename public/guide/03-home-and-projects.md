@@ -48,13 +48,20 @@ For a curved screen, dome or room you can also choose the **Arrangement**: *In a
 **How to use it**
 
 1. Press **Save** (Ctrl/⌘ S). You get one `.pjx` file with everything in it, imported models and images included.
-2. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
+2. In the desktop app, choose where to keep it the first time. After that **Save** writes to the same file without asking, also after a restart.
+3. To keep a second file, press **Save as** (Ctrl/⌘ ⇧ S). From then on **Save** writes to the new one.
+4. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
 
 You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server. Opening a file replaces what is on screen; the project you were working on stays under Recent.
 
+**The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off.
+
+- The app asks where to save again when it can't write to the file, or when the file was changed outside PJX Sim, for example on another computer. So it never replaces that work by surprise.
+- A project dropped on the window asks once: the app doesn't know which folder it came from. One you open with **Open** or a double-click saves back to its own file.
+- In a web browser each **Save** is a new download; a web page can't write over a file by itself.
 - Videos are linked, not stored in the file. Pick them again on the other computer.
 - Older `.pjx.json` files open too.
-- In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files. Inside Claude it can only save `.pjx.json`, which opens the same.
+- In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files, then keeps writing to that same file. Inside Claude it can only save `.pjx.json`, which opens the same.
 
 ## Duplicate a project
 

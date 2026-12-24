@@ -3,7 +3,7 @@ import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { leftTab, showTab } from './Outliner';
 import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
@@ -25,6 +25,7 @@ export function TopBar() {
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
+      <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       <span class="brand mid" aria-label="PJX Sim"><AppLogo />PJX Sim</span>
@@ -55,6 +56,7 @@ export function ActionBar() {
         <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={() => { overlay.value = 'start'; }} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
+        <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
         <B icon={<IconClientFile />} label="Share preview" title="Save a file your client can open in a browser" onClick={() => void import('../share/client-file').then((m) => m.saveClientFile(), (e) => toast(`Could not make the share preview: ${e.message}`))} />

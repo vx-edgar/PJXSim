@@ -45,7 +45,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | | Part | What it is for |
 |---|---|---|
 | 1 | **Title bar** | The project name (click to rename it), undo and redo, and the design **Option** menu |
-| 2 | **Tool strip** | Files on the left (Home, Open, Save, Versions, Report, Share preview, Export, Settings, Guide), then everything you can add, organise and copy |
+| 2 | **Tool strip** | Files on the left (Home, Open, Save, Save as, Versions, Report, Share preview, Export, Settings, Guide), then everything you can add, organise and copy |
 | 3 | **Left panel** | **Scene**: a list of everything in the project. **Layers**: show, hide and lock sets of items. **Library**: projectors, cameras, surfaces, people and components |
 | 4 | **View bar** | Camera views on the left, analysis modes on the right |
 | 5 | **3D view** | The stage, with the view cube at the top right and the legend at the bottom right |

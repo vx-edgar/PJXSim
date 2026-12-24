@@ -7,6 +7,8 @@
 - **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Claude connector) and the settings of the open tab on the right, in place of one long list. See [Settings](28-settings.md).
 - **Coverage shows who is brighter:** the projector that puts the most light on the surface is drawn at full brightness and the others dimmer, by their lux. A closer projector, a tighter zoom or more lumens shows brighter, in the coverage looks and in test patterns and content. Walls without light are drawn darker. See [Coverage](18-analysis.md#coverage).
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
+- **Save no longer asks every time:** the desktop app asks where the first time, then **Save** (Ctrl/⌘ S) writes to that same file in the background, also after a restart. A project you opened from a file saves back to that file. **Save as** (Ctrl/⌘ ⇧ S) picks a new one. See [Save and open](03-home-and-projects.md#save-and-open).
+- **Amber light for unsaved changes:** it glows beside the project name while the project has changes that are not in its file, and goes off when you save.
 
 ## 23 December 2026
 
