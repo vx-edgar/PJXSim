@@ -29,12 +29,11 @@ import { Wizard } from './Wizard';
 import { Versions } from './Versions';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
-function Lazy({ load, name }: { load: () => Promise<() => ComponentChild>; name: string }) {
+function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
   const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
-  useEffect(() => { load().then((P) => setPage(() => P), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
+  useEffect(() => { load().then((p) => setPage(() => p), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
   return Page && <Page />;
 }
-const loadSettings = () => import('./Defaults').then((m) => m.DefaultsPage), loadReport = () => import('./ReportDialog').then((m) => m.ReportDialog);
 
 function SprinklePanel({ panel }: { panel: { id: string; title: string; render: (el: HTMLElement) => void | (() => void) } }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -117,8 +116,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
       {o === 'versions' && <Versions />}
-      {o === 'defaults' && <Lazy key="settings" name="Settings" load={loadSettings} />}
-      {o === 'report' && <Lazy key="report" name="Report" load={loadReport} />}
+      {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
+      {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
