@@ -1,0 +1,25 @@
+// One line with the IDs the lock needs. The build puts it in the page (vite.config.ts); it lives in GitHub's settings, never in the code.
+export interface AccessIds { webId: string; liveUrl: string; liveKey: string; desktopId: string; desktopSecret: string }
+const PREFIX = 'PJXACCESS-';
+export const accessLine = (i: AccessIds) => PREFIX + btoa(JSON.stringify([i.webId, i.liveUrl, i.liveKey, i.desktopId, i.desktopSecret]));
+export function readAccessLine(text: string): AccessIds | null {
+  try {
+    const v = text.trim().startsWith(PREFIX) ? JSON.parse(atob(text.trim().slice(PREFIX.length))) : null;
+    if (!Array.isArray(v) || v.length !== 5 || v.some((x) => typeof x !== 'string') || !v[0] || !v[1] || !v[2]) return null;
+    const [webId, liveUrl, liveKey, desktopId, desktopSecret] = v;
+    return { webId, liveUrl, liveKey, desktopId, desktopSecret };
+  } catch { return null; }
+}
+
+// Codes like K7Q2-9MXA, without letters and digits that look alike.
+const LETTERS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+export function newCode(): string {
+  let s = '';
+  while (s.length < 8) for (const b of crypto.getRandomValues(new Uint8Array(16))) if (b < 248 && s.length < 8) s += LETTERS[b % 31]; // 248 = 8 × 31, so every letter is as likely
+  return `${s.slice(0, 4)}-${s.slice(4)}`;
+}
+// What someone typed, as a code; '' when it can't be one.
+export function tidyCode(text: string): string {
+  const s = text.toUpperCase().replace(/[\s-]/g, '');
+  return s.length === 8 && [...s].every((c) => LETTERS.includes(c)) ? `${s.slice(0, 4)}-${s.slice(4)}` : '';
+}

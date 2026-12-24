@@ -23,3 +23,7 @@ test('All features lists every part of the guide that says what it is for', () =
     if (s.includes('**What it is for:**') && !file.startsWith('01') && !all.includes(`(${file}#${slug(h)})`)) missing.push(`${file}: ${h}`); }
   expect(missing).toEqual([]);
 });
+
+test('the database rules in the guide are the ones that were checked', () => {
+  expect(read('35-access-codes.md')).toContain(readFileSync('tools/firebase/rules.json', 'utf8').trim());
+});

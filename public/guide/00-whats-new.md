@@ -2,6 +2,7 @@
 
 ## 24 December 2026
 
+- **Access codes:** you decide who can use PJX Sim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
 - **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
 - **Share preview as a link:** a **Snapshot link** never changes, a **Live link** follows your work. Tick which options your client sees, add a **PIN code** if you want, and find every link and PIN again in the same window. See [Share preview](26-share-preview.md).
 - **Preview before you share:** press **Preview** to see the page exactly as your client will get it.

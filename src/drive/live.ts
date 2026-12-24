@@ -10,6 +10,7 @@ import type { Project, Share, Vec3 } from '../model/types';
 import { NeedSignIn, Offline, me, signedIn, token } from './auth';
 import { driveConfig, liveNote, livePaused } from './config';
 import { editing } from './drive';
+import { firebaseSignIn } from './firebase';
 
 const STEP = 120, ALIVE = 20_000, AGAIN = 15_000; // ms: between two messages, between two signs of life, before a new try
 
@@ -17,11 +18,7 @@ const STEP = 120, ALIVE = 20_000, AGAIN = 15_000; // ms: between two messages, b
 let held: { id: string; until: number } | null = null;
 async function pass(): Promise<string> {
   if (held && held.until > Date.now()) return held.id;
-  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${encodeURIComponent(driveConfig.value!.liveKey)}`, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ postBody: `access_token=${encodeURIComponent(await token())}&providerId=google.com`, requestUri: 'http://localhost', returnSecureToken: true }),
-  }).catch(() => { throw new Offline(); }), j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.idToken) throw new Error(j.error?.message ?? `sign-in ${r.status}`);
+  const j = await firebaseSignIn(driveConfig.value!.liveKey, await token());
   held = { id: j.idToken, until: Date.now() + (+j.expiresIn - 120) * 1000 };
   return held.id;
 }
