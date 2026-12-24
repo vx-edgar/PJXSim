@@ -190,7 +190,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Projector stacks (23 December)
 
-- [ ] Select a projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
+- [ ] Select a projector: Stack and Placement are in Projector, Anchor point is in Position, Image centre is in Aim / Rotation, and Test pattern comes right after it.
+- [ ] Select a projector > Projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
 - [ ] Others go: Top, Bottom, Left, Right. The original projector stays where it is.
 - [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
 - [ ] Lens shift needed: one line per projector, orange when the lens can't do it.

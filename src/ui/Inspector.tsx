@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { app, deg, rad, fmt, overlay } from './app-parts';
 import { symmetryTarget } from './SymmetryPicker';
 import { openSpread } from './SpreadPicker';
-import { Num, Slider, Group, SectionKind } from './fields';
+import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { kindOf } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses } from '../library/library';
@@ -42,7 +42,7 @@ function NodalFields({ p }: { p: Projector }) {
     const x = d.projectors.find((y) => y.id === p.id); if (!x) return;
     setPivotWorld(x, new THREE.Vector3(...offset).applyEuler(new THREE.Euler(x.tilt, x.pan, x.roll, 'YXZ')).add(new THREE.Vector3(...projectorBodyWorld(x))).toArray() as Vec3);
   });
-  return <Vec label="Anchor point = lens nodal point (offset from the case)" id="Anchor point" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
+  return <Vec sub label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
@@ -50,7 +50,7 @@ function NodalFields({ p }: { p: Projector }) {
   </Vec>;
 }
 
-// Anchor point: the spot the handles move and turn the item about, as an offset from its origin.
+// Anchor point, at the end of Position: the spot the handles move and turn the item about, as an offset from its origin.
 function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
   const set = (label: string, fn: (x: { pivot?: Vec3 }) => void) => edit<{ id: string; pivot?: Vec3 }>(id, label, fn);
   const centre = () => {
@@ -59,7 +59,7 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
     const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()).toArray() as Vec3;
     app.store.commit('Anchor point to centre', (d) => { const x = [...d.surfaces, ...d.projectors, ...d.nodes, ...d.instances].find((y) => y.id === id); if (x) setPivotWorld(x, c); });
   };
-  return <Vec label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })}>
+  return <Vec sub label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" onClick={centre}>To centre</button>
@@ -93,7 +93,7 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
         <button class="btn" onClick={() => actions.explode([x.id])}>Explode</button>
       </div>
     </Group>
-    <Position x={x} onCommit={(v) => move(v)} />
+    <Position x={x} onCommit={(v) => move(v)}><PivotFields id={x.id} pivot={x.pivot} /></Position>
     <Group title="Rotation">
       <RotFields r={x.rotation} onCommit={(r) => move(x.position, r)} />
     </Group>
@@ -106,15 +106,14 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
       </div>
       <p class="muted small">Only this copy changes. Projectors inside move with it but keep their size, and are aimed mirrored, never flipped.</p>
     </Group>
-    <PivotFields id={x.id} pivot={x.pivot} />
     <Placement ids={[x.id]} layerId={'layerId' in x ? x.layerId : undefined} parentId={x.parentId} layers={'componentId' in x} />
   </>;
 }
 
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
-export function Placement({ ids, layerId, parentId, layers = true }: { ids: string[]; layerId?: string; parentId?: string; layers?: boolean }) {
-  const p = app.store.project.value, { actions } = app;
+export function Placement({ ids, layerId, parentId, layers = true, sub }: { ids: string[]; sub?: boolean; layerId?: string; parentId?: string; layers?: boolean }) {
+  const p = app.store.project.value, { actions } = app, Box = sub ? Sub : Group;
   // several items: the value they share, or "Mixed"
   const items = ids.map((id) => findPosed(p, id) as { viewLayerId?: string; layerId?: string; parentId?: string } | undefined).filter((x) => !!x);
   const all = (k: 'viewLayerId' | 'layerId' | 'parentId', one?: string) => (items.length < 2 ? one ?? '' : same(items, (x) => x[k] || '') ? items[0][k] ?? '' : 'mixed');
@@ -122,7 +121,7 @@ export function Placement({ ids, layerId, parentId, layers = true }: { ids: stri
   const mixed = (v: string) => v === 'mixed' && <option value="mixed" disabled>Mixed</option>;
   const blocked = new Set(ids.flatMap((id) => [id, ...descendants(p, id).map((x) => x.id)]));
   return (
-    <Group title="Placement">
+    <Box title="Placement">
       <div class="xyz two">
         <label class="f"><span>Layer</span>
           <select class="field" aria-label="Layer" value={vl} onChange={(e) => actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
@@ -145,7 +144,7 @@ export function Placement({ ids, layerId, parentId, layers = true }: { ids: stri
       </div>
       {ids.length === 1 && p.effectors.some((x) => x.id === ids[0]) &&
         <div class="actions"><button class="btn" title="Wraps it in a component so you can place linked copies" onClick={() => actions.makeComponent()}>Make component</button></div>}
-    </Group>
+    </Box>
   );
 }
 
@@ -180,11 +179,10 @@ function NodeFields({ n }: { n: SceneNode }) {
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
     </Group>
     {models.length > 0 && <ContentFields ss={models} />}
-    <Position x={n} onCommit={(v) => move(v)} />
+    <Position x={n} onCommit={(v) => move(v)}><PivotFields id={n.id} pivot={n.pivot} /></Position>
     <Group title="Rotation">
       <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
     </Group>
-    <PivotFields id={n.id} pivot={n.pivot} />
     <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
     <Group title="Component">
       <p class="muted small">Make it a component to place copies that all change together.</p>
@@ -286,7 +284,7 @@ function MultiFields({ ids }: { ids: string[] }) {
   return <>
     <SelectionActions ids={ids} />
     {prj.length > 1 && <ProjectorsFields list={prj} />}
-    {prj.length > 0 && <StackFields ids={prj.map((x) => x.id)} />}
+    {prj.length === 1 && <Group title="Projector"><StackFields ids={[prj[0].id]} /></Group>}
     {prj.length > 1 && <MirrorFields list={prj} />}
     {prj.length > 0 && <PatternPicker ids={prj.map((x) => x.id)} value={prj.every((x) => x.pattern === prj[0].pattern) ? prj[0].pattern ?? '' : 'mixed'} />}
     <Placement ids={ids} />
@@ -371,13 +369,13 @@ export function edit<T extends { id: string }>(id: string, label: string, fn: (x
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-export function Vec({ label, v, onCommit, unit = 'm', id, children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; id?: string; children?: ComponentChildren }) {
-  const u = toUp(v);
+export function Vec({ label, v, onCommit, unit = 'm', id, sub, children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; id?: string; sub?: boolean; children?: ComponentChildren }) {
+  const u = toUp(v), Box = sub ? Sub : Group;
   return (
-    <Group title={label} id={id}>
+    <Box title={label} id={id}>
       <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
       {children}
-    </Group>
+    </Box>
   );
 }
 // An item's position. Inside an anchor it counts from the anchor, along the anchor's own axes; taken out, from the scene again.
@@ -427,6 +425,8 @@ function ProjectorFields({ p }: { p: Projector }) {
           {!model && !custom && <option value="">{p.lensName}</option>}
           <option value="custom">Custom lens (no limits)</option></select></label>
       {warn && <p class="warn" role="status">{warn}</p>}
+      <StackFields ids={[p.id]} image={img} />
+      <Placement sub ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
     </Group>
     <Group title="Lens">
       <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={custom ? 0.1 : L.throwMin} max={custom ? 10 : L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
@@ -456,7 +456,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
     </Group>
-    <Position x={p} onCommit={(v) => set('Move', { position: v })} />
+    <Position x={p} onCommit={(v) => set('Move', { position: v })}><NodalFields p={p} /></Position>
     <Group title="Aim / Rotation">
       <div class="xyz">
         <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
@@ -464,14 +464,14 @@ function ProjectorFields({ p }: { p: Projector }) {
         <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => turn({ roll: rad(v) })} />
       </div>
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
-    </Group>
-    <Group title="Image centre">
+      <Sub title="Image centre">
       <p class="muted small">{hit ? <>The <b>+</b> on the surface: {fmtLens(toUp(hit.point), ', ')}</> : 'Not aimed at a surface.'}</p>
       {p.aimLock ? <>
-        <Vec label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
+        <Vec sub label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
         <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
         <div class="actions"><button class="btn" onClick={() => edit<Projector>(p.id, 'Unlock aim', (x) => { delete x.aimLock; })}>Unlock aim</button></div>
       </> : <div class="actions"><button class="btn" disabled={!hit} onClick={() => edit<Projector>(p.id, 'Lock aim', (x) => { x.aimLock = hit!.point; })}>Lock aim to this point</button></div>}
+      </Sub>
     </Group>
     <Group title="Light">
       <div class="xyz">
@@ -479,11 +479,8 @@ function ProjectorFields({ p }: { p: Projector }) {
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
-    <StackFields ids={[p.id]} image={img} />
     <MirrorFields list={[p]} />
     <PatternPicker ids={[p.id]} value={p.pattern ?? ''} />
-    <NodalFields p={p} />
-    <Placement ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
     <div class="actions">
       <label class="check"><input type="checkbox" checked={p.visible !== false} onChange={() => app.actions.toggleEnabled([p.id])} /> On</label>
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
@@ -491,8 +488,8 @@ function ProjectorFields({ p }: { p: Projector }) {
   </>;
 }
 
-// Stack (model/stack.ts): more of the same projector on this image. Several selected: each becomes a stack of its own.
-function StackFields({ ids, image }: { ids: string[]; image?: { width: number; height: number } | null }) {
+// Stack (model/stack.ts), at the end of the Projector section: more of the same projector on this image. Several selected: each becomes a stack of its own.
+export function StackFields({ ids, image }: { ids: string[]; image?: { width: number; height: number } | null }) {
   const list = app.store.project.value.projectors.filter((x) => ids.includes(x.id)), p = list[0], s = list.every((x) => x.stack) ? p.stack : undefined, least = minGap(p), oneSide = same(list, (x) => x.stack?.side);
   const set = (label: string, patch: Partial<ProjectorStack>) => app.store.commit(label, (d) => {
     for (const x of d.projectors) if (ids.includes(x.id)) { const n = { ...(x.stack ?? DEFAULT_STACK), ...patch }; if (n.units > 1) x.stack = n; else { delete x.stack; continue; }
@@ -501,7 +498,7 @@ function StackFields({ ids, image }: { ids: string[]; image?: { width: number; h
   });
   const shifts = s && image && list.length === 1 ? unitShifts(p, image) : [];
   const pct = (v: number) => `${(+v.toFixed(0) || 0)} %`; // || 0: no "-0"
-  return <Group title={list.length > 1 ? `Stack (${list.length} projectors)` : 'Stack'}>
+  return <Sub title="Stack">
     <div class="xyz two">
       <Num label="Projectors in the stack" digits={0} step={1} min={1} {...shared(list, (x) => x.stack?.units ?? 1)} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
       {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} {...shared(list, stackGap)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
@@ -516,7 +513,7 @@ function StackFields({ ids, image }: { ids: string[]; image?: { width: number; h
         <tbody>{shifts.map((u, i) => <tr key={i} class={u.ok ? '' : 'warn-inline'}><td>Projector {i + 1}{i ? '' : ' (this one)'}</td><td>{pct(u.h)}</td><td>{pct(u.v)}</td></tr>)}</tbody></table>
       {shifts.some((u) => !u.ok) && <p class="warn small">The marked projectors need more shift than the lens has. Tilt or warp them on site, close the gap, or stack another way.</p>}
     </>}
-  </Group>;
+  </Sub>;
 }
 
 // Fold mirror (model/fold.ts): a plate in front of the lens that bounces the beam; analysis follows the folded beam.
@@ -824,11 +821,11 @@ function SurfaceFields({ s }: { s: Surface }) {
         <button class="btn" onClick={() => { const b = box(); if (b) { const c = b.getCenter(new THREE.Vector3()); moveSurface(s.id, [s.position[0] - c.x, s.position[1], s.position[2] - c.z]); } }}>Centre</button>
         <label class="check"><input type="checkbox" checked={s.visible} onChange={(e) => set(e.currentTarget.checked ? 'Show' : 'Hide', (x) => { x.visible = e.currentTarget.checked; })} /> On</label>
       </div>
+      <PivotFields id={s.id} pivot={s.pivot} />
     </Position>
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
-    <PivotFields id={s.id} pivot={s.pivot} />
     <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
   </>;
 }

@@ -2,17 +2,17 @@
 import { signal } from '@preact/signals';
 import { defaults } from '../store/defaults';
 
-// Every section title in its built-in order. A new inspector section needs a line here to be draggable.
+// Every section title in its built-in order. Image centre, anchor point, stack and a projector's placement are parts of a section (Sub), not sections. A new inspector section needs a line here to be draggable.
 export const SECTIONS = {
-  projector: ['Projector', 'Lens', 'Position', 'Aim / Rotation', 'Image centre', 'Light', 'Stack', 'Fold mirror', 'Test pattern', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
-  surface: ['Person', 'Surface', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Selection', 'Duplicate'],
-  group: ['Group', 'Content', 'Position', 'Rotation', 'Anchor point', 'Placement', 'Component', 'Duplicate'],
-  component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Anchor point', 'Placement', 'Duplicate'],
+  projector: ['Projector', 'Lens', 'Position', 'Aim / Rotation', 'Test pattern', 'Light', 'Fold mirror', 'Selection', 'Duplicate'],
+  surface: ['Person', 'Surface', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Placement', 'Selection', 'Duplicate'],
+  group: ['Group', 'Content', 'Position', 'Rotation', 'Placement', 'Component', 'Duplicate'],
+  component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Placement', 'Duplicate'],
   effector: ['Effector', 'Position', 'Rotation', 'Placement', 'Repeat this effector', 'Duplicate'],
   seat: ['Selection', 'Seat', 'Position', 'Placement', 'Duplicate'],
   camera: ['Selection', 'Camera', 'Position', 'Rotation', 'Projector images it sees', 'Placement', 'Duplicate'],
   measurement: ['Measurement', 'Start', 'End', 'Placement', 'Duplicate'],
-  multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Stack', 'Fold mirror', 'Placement', 'Duplicate'],
+  multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Fold mirror', 'Placement', 'Duplicate'],
 } satisfies Record<string, string[]>;
 export type Kind = keyof typeof SECTIONS;
 export const KIND_NAMES: Record<Kind, string> = { projector: 'Projectors', surface: 'Surfaces, models, structures and people', group: 'Groups and anchors', component: 'Components',

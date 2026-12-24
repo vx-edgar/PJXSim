@@ -41,9 +41,9 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 - Hold **Alt (⌥)** and click a surface: the selected projector aims there. Or right-click the spot and press **Aim point…**.
 - Type **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens) in degrees.
-- Press **Lock aim to this point** to keep it pointing at the same spot while you move it. **Unlock aim** stops that.
+- **Image centre**, at the end of the same section, says where the middle of the picture lands. Press **Lock aim to this point** to keep it pointing at the same spot while you move it. **Unlock aim** stops that.
 
-![Aim, image centre and light](img/14-aim.jpg)
+![Aim and image centre in one section](img/14-aim.jpg)
 
 ## Distance and labels
 

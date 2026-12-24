@@ -264,7 +264,7 @@ test('blank anchor, drag an element onto it, and turn about a moved anchor point
   expect(p.surfaces.find((s: any) => s.name === 'Screen wall').parentId).toBe(p.nodes[0].id);
   // anchor point via the inspector, then rotate about it: the anchor point stays put
   await row(page, 'Screen wall').locator('.row-main').click();
-  const piv = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: 'Anchor point' }) }).locator('input');
+  const piv = page.locator('.inspector [data-section="Position"]').getByRole('group', { name: 'Anchor point' }).locator('input');
   await piv.first().fill('1'); await piv.first().press('Enter');
   const pw = () => page.evaluate(() => (window as any).__pjx.handles.object.position.toArray().map((v: number) => +v.toFixed(3)));
   const rot = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Rotation$/ }) }).locator('input');
@@ -1220,7 +1220,7 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   await page.getByRole('button', { name: 'Empty project' }).click();
   await toolBtn(page, 'Anchor').click();
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.nodes[0].position = [2, 3, -4]; }); });
-  const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.map((x: any) => +x.value));
+  const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.slice(0, 3).map((x: any) => +x.value));
   const pickAnchor = () => row(page, 'Anchor 1').locator('.row-main').click();
 
   await toolBtn(page, 'Projector').click();

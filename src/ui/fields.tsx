@@ -112,6 +112,9 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format, 
 // A section that folds open / shut by its title. In the inspector (SectionKind set) it can also be dragged by its title;
 // the order and which sections start shut are in Settings. A fold by hand lasts for the session.
 export const SectionKind = createContext<Kind | null>(null);
+// A titled part inside a section, such as the anchor point inside Position.
+export const Sub = ({ title, children }: { title: string; id?: string; children: ComponentChildren }) =>
+  <div class="sub-block" role="group" aria-label={title}><h4>{title}</h4>{children}</div>;
 export const Group = ({ title, id = title.replace(/ \(.*\)$/, ''), children }: { title: string; id?: string; children: ComponentChildren }) => {
   const kind = useContext(SectionKind), open = isOpen(kind, id);
   return <details class="group-block" open={open} data-section={kind ? id : undefined} style={kind ? { order: orderOf(kind, id) } : undefined}

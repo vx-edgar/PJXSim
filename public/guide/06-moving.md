@@ -73,7 +73,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 **How to use it**
 
-1. Select the item and press **P**, or **Drag it** under **Anchor point** in the inspector.
+1. Select the item and press **P**, or **Drag it** under **Anchor point**, in the **Position** section of the inspector.
 2. Drag a **square** or the middle: the point jumps onto the nearest corner, edge, middle of a side, projector or guide. A green cross shows when it has caught one.
 3. Or drag an **arrow**, let go, type the exact distance and press **Enter**.
 

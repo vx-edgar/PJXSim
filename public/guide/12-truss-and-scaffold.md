@@ -32,7 +32,7 @@ Truss is built from the fewest stocked pieces: 4, 3, 2.5, 2, 1.5, 1, 0.5 and 0.2
 
 **How to use it**
 
-1. Drag the projector onto the structure in the Scene list, or choose the structure under **Child of** in the projector's **Placement**.
+1. Drag the projector onto the structure in the Scene list, or choose the structure under **Placement › Child of** in the projector's **Projector** section.
 2. Move or turn the structure: the projectors go along.
 
 ![Two projectors hung from a truss](img/12-hang.jpg)

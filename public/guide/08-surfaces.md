@@ -46,7 +46,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 - **Accepts light**: untick it for something that shouldn't be projected on, such as a black drape or glass. It turns plain dark and is left out of the figures and the report, but it still blocks light.
 - **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, one size changes the others with it.
 - **Content**: a picture, video or test pattern on the surface. See [Content on surfaces](10-content.md).
-- **Position**, **Rotation**, **Anchor point**: see [Moving, turning and scaling](06-moving.md).
+- **Position** (with the **Anchor point** in it) and **Rotation**: see [Moving, turning and scaling](06-moving.md).
 - **Placement**: its display **Layer**, its design **Option**, and the group, anchor or structure it belongs to (**Child of**).
 - **On**, **Frame**, **Delete** at the bottom: switch it off, zoom to it, or delete it.
 

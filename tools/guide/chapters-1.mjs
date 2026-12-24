@@ -79,7 +79,7 @@ export default {
     await s.page.keyboard.press('m'); await s.wait();
     h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 60, h[1] + 10, { steps: 8 }); await s.page.mouse.up(); await s.page.keyboard.type('1.5'); await s.page.mouse.move(800, 200); await s.wait();
     await s.shot('06-type', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
-    await s.select('Screen wall'); await s.sections('Position', 'Anchor point', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
+    await s.select('Screen wall'); await s.sections('Position', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
     await s.run(({ A, P }) => { A.select([P().projectors[0].id]); A.addNode('group'); A.select([P().projectors[0].id]); A.duplicateSelection(); }); await s.wait(); await s.shot('06-ask', { clip: DIALOG });
   },
   '07': async () => {
