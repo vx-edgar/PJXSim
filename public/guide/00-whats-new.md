@@ -2,12 +2,16 @@
 
 ## 24 December 2026
 
+- **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
+- **Share preview as a link:** a **Snapshot link** never changes, a **Live link** follows your work. Tick which options your client sees, add a **PIN code** if you want, and find every link and PIN again in the same window. See [Share preview](26-share-preview.md).
+- **Preview before you share:** press **Preview** to see the page exactly as your client will get it.
+- **Your cursor on the client's screen:** through a live link they see your cursor with your name, and your changes as you make them. **Live** in the title bar pauses it. See [Live link](26-share-preview.md#live-link).
 - **Made for touch:** on an iPad the buttons, menus and fields are bigger, the tools show icons only, and held upright the 3D view gets the full width. With a mouse nothing changes.
 - **Right-click by touch:** on an iPad, press and hold an item or a spot in the 3D view to open its actions.
 - **PJX Sim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad).
 - **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
 - **Shorter inspector:** **Stack** and **Placement** are now part of the **Projector** section, **Image centre** part of **Aim / Rotation**, and **Anchor point** part of **Position**. A projector's **Test pattern** comes right after Aim / Rotation.
-- **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Claude connector) and the settings of the open tab on the right, in place of one long list. The **Update** button is at the top of **General**. See [Settings](28-settings.md).
+- **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Shared folder, Claude connector) and the settings of the open tab on the right, in place of one long list. The **Update** button is at the top of **General**. See [Settings](28-settings.md).
 - **Coverage shows who is brighter:** the projector that puts the most light on the surface is drawn at full brightness and the others dimmer, by their lux. A closer projector, a tighter zoom or more lumens shows brighter, in the coverage looks and in test patterns and content. Walls without light are drawn darker. See [Coverage](18-analysis.md#coverage).
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
 - **Save no longer asks every time:** the desktop app asks where the first time, then **Save** (Ctrl/⌘ S) writes to that same file in the background, also after a restart. A project you opened from a file saves back to that file. **Save as** (Ctrl/⌘ ⇧ S) picks a new one. See [Save and open](03-home-and-projects.md#save-and-open).

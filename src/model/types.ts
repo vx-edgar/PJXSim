@@ -132,6 +132,8 @@ export interface MeasureAnchor { id: string; f: Vec3; plus?: boolean; }
 // offset: how far the drawn line was moved off the points it measures, in the axes of the surface it is tied to (measureOffset() gives it in the world).
 export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor; bAt?: MeasureAnchor; offset?: Vec3; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; visible?: boolean; note?: string; label?: string; fontSize?: number; color?: string; // color: none = the Settings default
   guide?: 'line' | 'point'; dir?: Vec3; } // left by the tape: 'line' runs endlessly through b along dir, 'point' is a dotted line from a to b. Its ends don't follow surfaces.
+// One share preview. snapshot: a link that never changes; live: a link renewed at every Save; file: saved on this device.
+export interface Share { id: string; project: string; name: string; kind: 'snapshot' | 'live' | 'file'; options: { id: string; name: string }[]; at: number; pin?: string; fileId?: string; room?: string } // room: where a live link's cursor and edits pass; unguessable. project: a copy of the project doesn't own its links; fileId: on Google Drive
 export interface Layer { id: string; name: string; } // a design option (top right), shown as "Option"
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.
@@ -161,5 +163,6 @@ export interface Project {
   activeViewLayerId?: string; // the display layer new items go on; none (or a deleted layer) = Default
   defaultViewId?: string; // the saved view a share preview opens on, and goes back to with Reset view
   logoAssetId?: string; // image shown on the report, and on test patterns that ask for the logo
+  shares?: Share[]; // what was given to clients, with the PINs so they can be looked up again; never in a client's file, and Undo leaves it alone
   report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default
 }

@@ -1,5 +1,5 @@
 // The scene as a share preview shows it: a plain project with only what is on the stage now. No folders, live copies,
-// hidden items or other design options, so nothing Edgar's client shouldn't see is in the file.
+// hidden items or design options that were not ticked, so nothing Edgar's client shouldn't see is in the file.
 import { resolveScene, ancestors, measureOffset, viewLayerOn } from '../model/scene';
 import { eyesOf } from '../model/people';
 import { clone } from '../store/store';
@@ -19,9 +19,15 @@ const videoKey = (v: VideoRef) => v.path ?? v.name;
 export const clientProject = (p: Project): Project => build(p).project;
 // The videos on show, under the names the client project uses.
 export const clientVideos = (p: Project): { name: string; ref: VideoRef }[] => build(p).videos;
+type Named = Map<string, { name: string; ref: VideoRef }>;
+// Several design options of one project: a video they share goes in once, under one name.
+export function clientOptions(ps: Project[]): { projects: Project[]; videos: { name: string; ref: VideoRef }[] } {
+  const videos: Named = new Map();
+  return { projects: ps.map((p) => build(p, videos).project), videos: [...videos.values()] };
+}
 
-function build(p: Project): { project: Project; videos: { name: string; ref: VideoRef }[] } {
-  const r = clone(resolveScene(p)), videos = new Map<string, { name: string; ref: VideoRef }>();
+function build(p: Project, videos: Named = new Map()): { project: Project; videos: { name: string; ref: VideoRef }[] } {
+  const r = clone(resolveScene(p));
   // no path from this computer in the file; two different files of one name get different names
   const named = (ref: VideoRef): VideoRef => {
     let v = videos.get(videoKey(ref));
@@ -52,7 +58,7 @@ function build(p: Project): { project: Project; videos: { name: string; ref: Vid
   const loose = <T extends { parentId?: string; viewLayerId?: string }>({ parentId: _, viewLayerId: __, ...x }: T) => x;
 
   const used = new Set([p.logoAssetId, ...surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...projectors.map((x) => x.patternOptions?.imageAssetId)]);
-  const { report: _, activeViewLayerId: __, ...rest } = p;
+  const { report: _, activeViewLayerId: __, shares: ___, ...rest } = p;
   return { videos: [...videos.values()], project: {
     ...rest, settings: clone(p.settings), layers: p.layers.filter((l) => l.id === p.activeLayerId), viewLayers: [], nodes: [], effectors: [], instances: [], sprinkles: {},
     surfaces, projectors, measurements, seats: r.seats.map(loose), cameras: r.cameras.map(loose), views: p.views.map((v) => fromSeat(p, clone(v))),

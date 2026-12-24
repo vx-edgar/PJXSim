@@ -140,6 +140,14 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
+| [Choose the options](26-share-preview.md#choose-the-options) | Showing one or several design options, and keeping the others to yourself |
+| [Live link](26-share-preview.md#live-link) | Walking a client through your work, with your cursor and changes on their screen |
+| [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
+| [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping a link |
+| [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
+| [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work |
+| [Without internet](34-shared-folder.md#without-internet) | Working on a site with no connection |
+| [The live cursor](34-shared-folder.md#the-live-cursor) | Your client sees your cursor, with your name, as you work |
 | [CSV](27-csv-and-3d-export.md#csv) | A hire list, or every projector setting in a spreadsheet |
 | [Export to other 3D apps](27-csv-and-3d-export.md#export-to-other-3d-apps) | Handing the stage to CAD, SketchUp, 3ds Max, Blender, Unreal or Unity |
 
@@ -152,6 +160,7 @@ Everything PJX Sim can do, on one page. Click a name to go to where it is explai
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
 | [Snapping](28-settings.md#snapping) | The steps new projects start with |
+| [Shared folder](28-settings.md#shared-folder) | Your projects in one Google Drive folder, on every device |
 | [The desktop app](28-settings.md#the-desktop-app) | PJX Sim in its own window on Mac or Windows, without internet |
 | [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad) | Opening PJX Sim from a web link, with nothing to install |
 | [Updates](28-settings.md#updates) | Getting the newest build of the desktop app without losing your place |

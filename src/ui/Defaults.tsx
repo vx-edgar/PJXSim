@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { app, overlay, settingsTab } from './app-parts';
 import { defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
-import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconSpark, IconBlend } from './icons';
+import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconOpen, IconSpark, IconBlend } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss } from '../analysis/looks';
@@ -12,6 +12,7 @@ import { useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
 import { connectorOn, connectorState, connectorKey, connectorLast, parseKey } from '../connector/bridge';
 import { openGuideAt } from './Guide';
+import { DriveSettings } from './DriveSettings';
 import { UpdateButton, updateState, version } from './update';
 
 export const CONNECTOR_TEXT = {
@@ -38,7 +39,7 @@ const gpuName = () => {
 const TABS = [
   [['general', 'General', IconGear, 'Updates, units, dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
   [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
-  [['claude', 'Claude connector', IconSpark, 'Let Claude operate PJX Sim']],
+  [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJX Sim']],
 ] as const;
 for (const [id, name, , tip] of TABS.flat()) registerHelp(`settings.tab.${id}`, { name, tip });
 registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJX Sim came, the inspector order too. The Claude connector and your projects stay as they are.' });
@@ -146,7 +147,7 @@ const Claude = () => <>
   <Card><button class="set-row" onClick={() => openGuideAt('32-claude-connector.md')}>How to set up</button></Card>
 </>;
 
-const PAGES = { general: General, look: Look, graphics: Graphics, inspector: InspectorLayout, snapping: Snapping, claude: Claude };
+const PAGES = { general: General, look: Look, graphics: Graphics, inspector: InspectorLayout, snapping: Snapping, drive: () => <DriveSettings Card={Card} />, claude: Claude };
 
 export function DefaultsPage() {
   const close = () => { overlay.value = null; }, tabs = TABS.flat(), tab = settingsTab.value, Page = PAGES[tab];

@@ -1,0 +1,95 @@
+// The projects in the shared folder, as Home shows them. Works in the main window and in the desktop's own Home window.
+import { signal } from '@preact/signals';
+import { get, set } from 'idb-keyval';
+import { driveConfig } from './config';
+import * as api from './api';
+import { NeedSignIn, Offline, me, setMe } from './auth';
+
+export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
+export interface Holder { session: string; at: number; device: string; name: string }
+export interface DriveEntry { id: string; name: string; at: number; by: string; rev?: string; holder?: Holder; thumb?: string }
+export const drive = { entries: signal<DriveEntry[] | null>(null), state: signal<'idle' | 'loading' | 'ok' | 'offline' | 'signin' | 'error'>('idle'), listedAt: signal(0), error: signal('') };
+
+// ---- who has it open: a note in the file's own properties, renewed while it is open ----
+export const STALE = 5 * 60_000;
+const NOTE = 'pjxOpen', bytes = (s: string) => new TextEncoder().encode(s).length;
+// Drive allows 124 bytes for the key and the text together.
+export function holderNote(h: Holder): string {
+  let name = [...h.name.replace(/\|/g, ' ')];
+  const text = () => [h.session, h.at.toString(36), h.device, name.join('')].join('|');
+  while (bytes(NOTE) + bytes(text()) > 124 && name.length) name = name.slice(0, -1);
+  return text();
+}
+export function readHolder(f: { properties?: Record<string, string> }, now = Date.now()): Holder | undefined {
+  const [session, at, device, name] = (f.properties?.[NOTE] ?? '').split('|'), t = parseInt(at, 36);
+  return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
+}
+
+const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
+export const toEntry = (f: api.DriveFile): DriveEntry => ({
+  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f),
+  // our own note of the last save: Drive's "last changed by" also counts someone opening it here
+  at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: f.properties?.pjxBy ?? f.lastModifyingUser?.displayName ?? '',
+});
+const LIST = () => `drive:list:${driveConfig.value?.folder}`;
+type Kept = { at: number; entries: DriveEntry[] };
+
+let running: Promise<void> | null = null;
+export const refresh = () => (running ??= work().finally(() => { running = null; }));
+async function work() {
+  const c = driveConfig.value;
+  if (!c) return;
+  if (!drive.entries.value) { const kept: Kept | undefined = await get(LIST()); if (kept) { drive.entries.value = kept.entries.map((e) => ({ ...e, holder: undefined })); drive.listedAt.value = kept.at; } }
+  drive.state.value = 'loading';
+  try {
+    if (!me.value) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress }); }
+    const files = (await api.find(api.inFolder(c.folder))).filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    const old = new Map(drive.entries.value?.map((e) => [e.id, e.thumb]));
+    drive.entries.value = files.map(toEntry).map((e) => ({ ...e, thumb: old.get(e.id) })).sort((a, b) => b.at - a.at);
+    drive.listedAt.value = Date.now(); drive.state.value = 'ok';
+    await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
+    void pictures(c.folder).catch(() => {}); // a missing picture is no news
+  } catch (e) {
+    drive.error.value = (e as Error).message;
+    drive.state.value = e instanceof Offline ? 'offline' : e instanceof NeedSignIn ? 'signin' : 'error';
+  }
+}
+
+let folder: { of: string; id: string } | null = null;
+export async function pictureFolder(make: boolean): Promise<string | null> {
+  const of = driveConfig.value!.folder;
+  if (folder?.of === of) return folder.id;
+  const id = (await api.find(`${api.inFolder(of)} and ${api.named(PICTURES)}`))[0]?.id ?? (make ? await api.makeFolder(PICTURES, of) : null);
+  if (id) folder = { of, id };
+  return id;
+}
+const asUrl = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(String(r.result)); r.onerror = () => fail(r.error); r.readAsDataURL(b); });
+async function pictures(of: string) {
+  const at = await pictureFolder(false);
+  if (!at) return;
+  const files = new Map((await api.find(api.inFolder(at))).map((f) => [f.name, f]));
+  for (const e of drive.entries.value ?? []) {
+    const f = files.get(`${e.id}.jpg`), key = `drive:pic:${e.id}`;
+    if (!f || driveConfig.value?.folder !== of) continue;
+    let kept: { rev?: string; url: string } | undefined = await get(key);
+    if (kept?.rev !== f.headRevisionId) { kept = { rev: f.headRevisionId, url: await asUrl(await api.content(f.id).then((r) => r.blob())) }; await set(key, kept); }
+    if (kept!.url !== e.thumb) drive.entries.value = drive.entries.value!.map((x) => (x.id === e.id ? { ...x, thumb: kept!.url } : x));
+  }
+  await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value! } satisfies Kept);
+}
+export async function putPicture(id: string, url: string) {
+  const at = (await pictureFolder(true))!, name = `${id}.jpg`, old = (await api.find(`${api.inFolder(at)} and ${api.named(name)}`))[0];
+  await api.upload(old?.id, old ? {} : { name, parents: [at] }, await (await fetch(url)).blob());
+}
+
+// ---- what this device keeps ----
+// A save that could not go up yet, by the project's id. base: the version it was made from.
+export interface Waiting { project: string; id?: string; base?: string; name: string; data: string; at: number; clash?: boolean }
+const WAIT = 'drive:waiting';
+export const waiting = signal<Waiting[]>([]);
+export const loadWaiting = async () => { waiting.value = (await get(WAIT)) ?? []; };
+export const saveWaiting = (list: Waiting[]) => { waiting.value = list; return set(WAIT, list); };
+// The projects on this device that belong to a file on Drive: file id → project id.
+export function here(): Map<string, string> {
+  try { return new Map(Object.entries(JSON.parse(localStorage.getItem('pjx:files') ?? '{}')).flatMap(([project, e]: [string, any]) => (e?.drive?.id ? [[e.drive.id, project] as const] : []))); } catch { return new Map(); }
+}

@@ -48,6 +48,12 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 
 **How to use it:** set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
 
+## Shared folder
+
+**What it is for:** your projects in one Google Drive folder, on every device.
+
+**How to use it:** paste the setup code from a device that has it already, or follow [Set it up](34-shared-folder.md#set-it-up).
+
 ## Claude
 
 **Let Claude use PJX Sim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).

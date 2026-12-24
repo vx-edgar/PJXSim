@@ -54,13 +54,14 @@ test('Settings: tabs on the left, contents on the right, each with help; it reop
   await freshPreset(page);
   await toolBtn(page, 'Settings').click();
   const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel');
-  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Claude connector']);
+  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Shared folder', 'Claude connector']);
   for (const name of await tabs.allTextContents()) {
     await tabs.filter({ hasText: name }).click();
     await expect(panel).toHaveAccessibleName(name);
     expect(await missing(page), name).toEqual([]);
   }
   await page.keyboard.press('ArrowUp'); // from the last tab
+  await expect(tabs.filter({ hasText: 'Shared folder' })).toBeFocused(); await page.keyboard.press('ArrowUp');
   await expect(tabs.filter({ hasText: 'Snapping' })).toBeFocused();
   await expect(panel).toContainText('Move step');
   const [side, main] = await Promise.all([tabs.first().boundingBox(), panel.boundingBox()]);

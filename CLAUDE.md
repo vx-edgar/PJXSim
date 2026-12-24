@@ -19,7 +19,7 @@ Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy
 
 TypeScript + Vite + three.js + Preact (`@preact/signals`), idb-keyval, openskp. Builds to a static `dist/` (no backend, works offline). Sprinkles stay plain JS in `public/sprinkles/`, loaded at runtime.
 
-Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell for now; ask Edgar before moving work into Rust. The version is `version` in `package.json` (Edgar's 1.0.0 is the first real one): before a build raise it, 1.0.1 for fixes, 1.1.0 for new features; pre-releases are ticked when starting the build. Each version is its own GitHub release and can never be changed once published, so a fix always needs a new number. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
+Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: WebKit on Mac, WebView2 on Windows). Rust is only the shell plus Google's sign-in and its key in the system keychain (`src-tauri/src/google.rs`); ask Edgar before moving work into Rust. The version is `version` in `package.json` (Edgar's 1.0.0 is the first real one): before a build raise it, 1.0.1 for fixes, 1.1.0 for new features; pre-releases are ticked when starting the build. Each version is its own GitHub release and can never be changed once published, so a fix always needs a new number. Code that differs on desktop checks `isDesktop` (`src/actions.ts`).
 
 Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://vx-edgar.github.io/PJXSim/) after each desktop release, or when run by hand from main. It is public.
 
@@ -31,6 +31,7 @@ Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://v
 - Imported models are stored once in `project.assets` (base64); surfaces point at them, optionally at one part.
 - Elements keep world coordinates. Anchors / groups (`project.nodes`), effectors and component instances are resolved by `resolveScene()` in `src/model/scene.ts`: the view, stats, lens views, report and CSV all read it, never `project.projectors` directly (use `activeProjectors()`). Moving a node goes through `moveNode()`, which carries its members.
 - Share preview (`.pjxV.html`): `src/share/` packs the visible scene, `src/viewer/` is the client's look-only page, built second (`vite.viewer.config.ts`) into `dist/client-page.json`. The viewer never imports `src/actions.ts`; new project fields that a client must not see are left out in `src/share/client-project.ts`.
+- Shared folder (`src/drive/`, loaded only when set up in Settings): projects as files in one Google Drive folder, share links in its `Client links`, the live cursor through a free Firebase database (`src/drive/live.ts` sends, `src/viewer/live.ts` listens, `src/share/live.ts` is the format). IDs and keys come from Settings, **never in the repo**. Only free services. Design: `docs/superpowers/specs/2026-12-24-google-drive-design.md`; tests play Google with `e2e/fake-drive.ts`.
 - Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
 ## Help and the user guide

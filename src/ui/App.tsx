@@ -8,6 +8,7 @@ import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, sprinklePanels } from './app-parts';
+import { driveAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
@@ -118,6 +119,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'versions' && <Versions />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
+      {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}
+      {driveAsk.value && <Lazy key="drive-ask" name="Question" load={() => import('./DriveParts').then((m) => m.DriveAsk)} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
