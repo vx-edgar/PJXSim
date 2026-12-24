@@ -533,7 +533,15 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .comp-banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 12px; background: rgba(29, 29, 29, .94); border: 1px solid #3fb7ff; border-radius: var(--r-m); z-index: 4; white-space: nowrap; }
 .comp-lib .comp-row { display: flex; flex-direction: column; align-items: stretch; gap: 6px; cursor: default; }
 .comp-lib .comp-row .actions { margin: 0; }
-.library .tabs { flex-wrap: wrap; } .library .tabs button { padding: 6px 6px; }
+/* the library's kinds: even cells, 3 × 2, so none is left alone on a row; one row on a wide panel, 2 × 3 on a narrow one */
+.library { container: library / inline-size; }
+.library .tabs { display: grid; grid-template-columns: repeat(3, minmax(max-content, 1fr)); gap: 2px; margin: 4px 12px 8px; padding: 2px; background: var(--ground); border: 1px solid var(--line); border-radius: var(--r-m); }
+.library .tabs button { height: 26px; margin: 0; padding: 0; border: 0; border-radius: 5px; font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+.library .tabs button:hover { color: var(--text); background: var(--raise); }
+.library .tabs button.on { background: var(--hover); }
+.library .tabs button:focus-visible { outline-width: 1px; outline-offset: -1px; }
+@container library (min-width: 520px) { .library .tabs { grid-template-columns: repeat(6, minmax(max-content, 1fr)); } }
+@container library (max-width: 250px) { .library .tabs { grid-template-columns: repeat(2, minmax(max-content, 1fr)); } }
 .inspector .btn[aria-pressed=true] { border-color: var(--lamp); color: var(--text); background: var(--raise, rgba(255,255,255,.06)); }
 
 /* Test patterns: the inspector field and the floating panel of thumbnails */

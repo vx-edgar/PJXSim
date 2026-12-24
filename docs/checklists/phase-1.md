@@ -335,3 +335,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Pick the other layer at the bottom left of the 3D view and add a seat: it goes on that one.
 - [ ] Hide the active layer: the 3D view says **hidden** beside its name.
 - [ ] Duplicate an item from another layer: the copy stays on the layer of the original.
+
+## Library tabs (24 December)
+
+- [ ] Open Library: Projectors, My projectors, Cameras, Surfaces, People and Components sit in two neat rows of three, and the chosen one is filled in. Drag the panel wider: one row of six.
