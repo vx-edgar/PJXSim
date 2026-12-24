@@ -299,7 +299,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     frameHooks.forEach((f) => f());
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
-    if (anyVideoPlaying()) { dirty = true; onlyActive = false; } // videos on surfaces or through projectors move on their own
+    if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
     const now = performance.now(), moving = now - lastChange < 250;
     if (moving && !wasMoving) { pacer.start(); running = false; }
     wasMoving = moving;

@@ -9,6 +9,7 @@
 - **New coverage looks:** Coverage no longer takes the projectors' colours. It starts in **Aurora**, and **Settings** has nine more looks, plus **Projector colours** as before. The reports and the share preview use the look you pick. See [Change the look](18-analysis.md#change-the-look).
 - **Save no longer asks every time:** the desktop app asks where the first time, then **Save** (Ctrl/⌘ S) writes to that same file in the background, also after a restart. A project you opened from a file saves back to that file. **Save as** (Ctrl/⌘ ⇧ S) picks a new one. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Amber light for unsaved changes:** it glows beside the project name while the project has changes that are not in its file, and goes off when you save.
+- **Fixed: jerky animated test patterns:** Scan grid, Diagonal scan and Radar now run smoothly, up to about 60 pictures a second, through a projector and on a surface. They used to show only about 2 a second.
 
 ## 23 December 2026
 
