@@ -9,8 +9,8 @@ import { listRecent, loadHistory, openRecent } from '../store/autosave';
 import type { Project } from '../model/types';
 import { ask, driveConfig, driveNote, type DriveRef } from './config';
 import * as api from './api';
-import { NeedSignIn, Offline, me, signIn, signedIn } from './auth';
-import { STALE, holderNote, loadWaiting, putPicture, readHolder, refresh, saveWaiting, waiting, type Holder, type Waiting } from './list';
+import { NeedSignIn, Offline, me, signedIn } from './auth';
+import { STALE, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -217,8 +217,6 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
   } catch (e) { toast(`Could not open it: ${e instanceof Offline ? 'this project needs internet' : (e as Error).message}`, 8000); }
 }
 
-export async function signInAndSync() { await signIn(); await refresh(); void flush(); status(); }
-
 let started = false;
 export async function start() {
   if (started) return;
@@ -229,12 +227,13 @@ export async function start() {
     if (p.id !== id) { id = p.id; const r = refOf(p); if (held && held !== r?.id) release(); if (looking && looking.id !== r?.id) looking = null; status(); }
     else if (label !== 'load') void claim(p);
   });
-  setInterval(() => void beat(), STALE * 0.4);
+  setInterval(() => { void beat(); void flush(); }, STALE * 0.4);
   window.addEventListener('online', () => { void flush(); status(); });
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void beat(); void flush(); } }); // an iPad stops the page while another app is up
   effect(() => { signedIn.value; status(); });
+  signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
   void flush();
   if (driveConfig.value?.liveUrl) void import('./live').then((m) => m.startLive());
 }

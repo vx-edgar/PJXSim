@@ -33,7 +33,7 @@ export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: Com
   return <>
     <Card note="PJX Sim shows and changes only the projects folder and what it makes inside it, though Google’s permission covers your whole Drive.">
       {signedIn.value ? <div class="set-row"><span>Signed in as</span><span class="muted value">{me.value?.email ?? 'Google account'}</span></div>
-        : <div class="set-row"><span>Not signed in</span><SignIn done={() => void import('../drive/drive').then((m) => m.flush())} /></div>}
+        : <div class="set-row"><span>Not signed in</span><SignIn /></div>}
       {waiting.value.length > 0 && <div class="set-row"><span>Waiting to upload</span><span class="muted value">{waiting.value.map((w) => w.name).join(', ')}</span></div>}
     </Card>
     <Card note="Only for the two of you: it holds the IDs of your Google registration, not your password."><button class="set-row" data-help="drive.copycode" onClick={copy}>Copy the setup code</button></Card>

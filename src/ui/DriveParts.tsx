@@ -8,12 +8,12 @@ import { GoogleMark } from './GoogleMark';
 import { registerHelp } from './help';
 import { ago, type HomePick } from './StartScreen';
 
-export function SignIn({ done }: { done?: () => void }) {
+export function SignIn() {
   const [busy, setBusy] = useState(false);
   useEffect(() => { if (!isDesktop) void readyWeb().catch(() => {}); }, []);
   const go = async () => {
     setBusy(true);
-    try { await signIn(); await refresh(); done?.(); } catch (e) { toast((e as Error).message, 8000); }
+    try { await signIn(); await refresh(); } catch (e) { toast((e as Error).message, 8000); }
     setBusy(false);
   };
   return <button class="btn primary big google" data-help="drive.signin" disabled={busy} onClick={go}><GoogleMark />{busy ? (isDesktop ? 'Waiting for your browser…' : 'Waiting for Google…') : 'Sign in with Google'}</button>;
