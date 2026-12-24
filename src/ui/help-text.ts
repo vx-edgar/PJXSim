@@ -470,6 +470,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.search': { name: 'Search projects', tip: 'Find a recent project by name' },
   'guide.search': { name: 'Search the guide', tip: 'Search every chapter' },
   'guide.chapter': { name: 'Chapter', tip: 'Open this chapter' },
+  'guide.section': { name: 'Section', tip: 'Go to this part of the chapter' },
   'guide.prev': { name: 'Previous chapter', tip: 'Previous chapter' }, 'guide.next': { name: 'Next chapter', tip: 'Next chapter' },
   'guide.close': { name: 'Close the guide', tip: 'Back to where you were', key: 'Esc' },
   'start.recent': { name: 'Recent project', tip: 'Open this project', desc: 'Projects are kept in this browser while you work. Save a file to move one to another machine.' },

@@ -33,8 +33,14 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.keyboard.press('F1');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toContainText('Your first plan in five minutes');
   await page.getByRole('searchbox', { name: 'Search the guide' }).fill('throw ratio');
-  await page.locator('.guide-hit', { hasText: 'Projectors and lenses' }).click();
-  await expect(page.locator('.guide-page h1')).toHaveText('Projectors and lenses');
+  await page.locator('.guide-hit', { hasText: 'Projector and lens settings' }).click();
+  await expect(page.locator('.guide-page h1')).toHaveText('Projector and lens settings');
+  // a section under the open chapter, and a link to a section of another chapter
+  await page.locator('.guide-sub', { hasText: 'Several projectors at once' }).click();
+  await expect(page.locator('#several-projectors-at-once')).toBeInViewport();
+  await page.locator('.guide-page').getByRole('link', { name: 'selection dropdown' }).click();
+  await expect(page.locator('.guide-page h1')).toHaveText('Selecting and the Scene list');
+  await expect(page.locator('#select-every-item-of-a-type')).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toHaveCount(0);
 

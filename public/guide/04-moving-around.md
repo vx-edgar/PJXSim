@@ -1,0 +1,131 @@
+# Moving around the view
+
+How to look at the stage from anywhere, and how to change what the view draws.
+
+## Mouse and keyboard
+
+**What it is for:** getting to the angle you need.
+
+| Do this | What happens |
+|---|---|
+| **Left drag** or **middle drag** | Slide the view |
+| **Right drag** | Turn around the point under the mouse; that spot stays put |
+| **Wheel** | Zoom towards the mouse. On a trackpad, pinch to zoom and swipe with two fingers to slide |
+| **Ctrl + right click** | Turn the camera to look at that spot, without moving it |
+| **W A S D** | Fly forward, left, back and right. Hold **Shift** to go faster |
+| **F**, or double-click a row in the Scene list | Zoom to fit the selection |
+| **Right click** without dragging | Open the [action ring](05-selecting.md#the-action-ring) |
+
+## The view cube
+
+**What it is for:** looking straight at one side, and never losing your direction. It turns with the camera.
+
+**How to use it**
+
+1. Click a face, such as **Front** or **Top**, to look straight at it.
+2. Press **3D** to go back to the perspective view, or **ISO** for 3D with parallel lines, handy for drawings.
+3. Use the buttons under it to zoom and fit.
+
+![The view cube and its buttons](img/04-cube.jpg)
+
+The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits every surface and model. **Frame selection** fits what is selected. **Fit all** fits everything visible, projectors and seats too, without turning the camera.
+
+## The view bar
+
+**What it is for:** the camera views and display switches (left), and the [analysis modes](18-analysis.md) (right).
+
+![The view bar](img/04-viewbar.jpg)
+
+- **Perspective** (3D), **Top**, **Front**, **Side**: the main views. The flat ones read like a plan or an elevation. On a laptop screen they are on the view cube.
+- **Grid** (G): the 1 m floor grid.
+- The other buttons are explained below.
+
+## Look through a lens
+
+**What it is for:** seeing exactly what a projector sees: what its image covers and what blocks it.
+
+**How to use it**
+
+1. Press **Through lens** (Lens) in the view bar and pick a projector.
+2. Press **Perspective** (3D) to go back.
+
+![Looking through a projector's lens](img/04-lens.jpg)
+
+**Look through lens** in the inspector and **View from projector** in the action ring do the same.
+
+## Beams
+
+**What it is for:** seeing where every projector throws, and what stands in the way.
+
+**How to use it:** press **Beams** (B). With it off, only the selected projector shows its beam.
+
+![All beams on](img/04-beams.jpg)
+
+## Wireframe
+
+**What it is for:** seeing what stands behind or inside something, like X-ray.
+
+**How to use it:** press **Wireframe** (Wire). Surfaces and models turn see-through with their edges drawn; truss, scaffold and projectors become lines. Light, shadows and all figures stay the same.
+
+![Wireframe on](img/04-wire.jpg)
+
+## Proxy
+
+**What it is for:** keeping the view quick with many projectors.
+
+**How to use it:** press **Proxy**. Library projectors are drawn as a plain box and lens of the same size. Beams, throw and shadows stay the same. Press it again for the detailed models.
+
+## Scale reference
+
+**What it is for:** checking that a model has its true size.
+
+**How to use it:** select the model, press **Scale** and pick a **Person**, **Box** or **Car** to stand beside it.
+
+## Saved views
+
+**What it is for:** coming back to the same picture with one click, laying out the report, and giving your client ready-made views.
+
+**How to use it**
+
+1. Set the camera, the analysis mode and the look you want.
+2. Press **Saved views** (Views), type a name (4) and press **Save current view**. Or press **Shift V** to save it at once as View 1, View 2 and so on.
+3. Pick a view in the list to bring it all back.
+
+![The saved views list](img/04-saved-views.jpg)
+
+- The **star** (1) makes it the default view: the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
+- **Update** (2) replaces the view with what you see now, under the same name.
+- **Rename** (3) changes its name. The **×** deletes it.
+
+A view keeps the camera, the analysis mode, and Grid, Beams, Proxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
+
+## From a seat
+
+**What it is for:** seeing the show as the audience does.
+
+**How to use it**
+
+1. Press **From seat** (Seat) and pick a seat or a person.
+2. **W A S D** turn your head. Click anywhere to go back.
+
+See [People and seats](11-people-and-seats.md) to add them.
+
+## Split view
+
+**What it is for:** working in plan, elevation and 3D at the same time, like a CAD program.
+
+**How to use it**
+
+1. Press the first button of the view bar and choose **Two, side by side**, **Two, one above the other** or **Four views**.
+2. Choose what each pane shows from the list in its corner: perspective, isometric, a flat view, a projector's lens or a seat.
+3. Click in a pane to make it the active one, with the bright frame. The view bar and the view cube work on that pane.
+
+![Four views at once](img/04-split.jpg)
+
+Selecting, handles, aiming and measuring work in every pane. **One view** shows the active pane large again.
+
+## Axes, units and labels
+
+- **Z is up** everywhere: in the fields, the handles, the report and the CSV. X is left / right and Y is front / back. Red is X, green is Y, blue is Z.
+- Lengths are in metres unless you pick mm, cm or inches in [Settings](28-settings.md). Angles are in degrees. Lens shift is in percent of the image width (horizontal) or height (vertical). Pixel size is in millimetres.
+- The selected projector shows its image **width** and **height**, **throw ratio** and **throw distance** in the view. Under the **+** it shows its own brightness there (lux, an estimate) and its pixel size.

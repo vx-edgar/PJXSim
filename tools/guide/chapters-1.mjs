@@ -1,0 +1,102 @@
+// Pictures of chapters 01 to 07. See shots.mjs.
+import { blank, flat, town, goView, wide, tall, bars, VIEW, DIALOG } from './scenes.mjs';
+
+export default {
+  '01': async () => {
+    let s = await town(wide);
+    await s.shot('01-hero', { clip: VIEW });
+    s = await blank(tall);
+    await s.shot('01-home', { clip: '.home', marks: [[s.page.getByRole('button', { name: 'From a preset' })]] });
+    s = await blank();
+    await s.page.getByRole('button', { name: 'From a preset' }).click(); await s.wait();
+    const d = s.page.locator('.dialog');
+    await s.shot('01-preset', { clip: DIALOG, pad: 14, marks: [[d.locator('.kinds'), 1], [d.getByLabel('Width (m)'), 2], [d.getByLabel('Place projectors for me'), 3], [d.getByLabel('Lens'), 4, 'r'], [d.getByLabel('How many'), 5], [d.getByRole('button', { name: 'Create project' }), 6, 't']] });
+    await s.page.getByRole('button', { name: 'Create project' }).click(); await s.wait(1200);
+    await s.select('PJ 1');
+    await s.shot('01-selected', { marks: [[s.row('PJ 1'), 1, 'c'], [s.insp(), 2]] });
+    await s.select(); await s.mode('Overlap'); await s.wait();
+    await s.shot('01-overlap', { clip: VIEW });
+    await s.mode('Coverage'); await s.select('PJ 1');
+    await s.shot('01-screen', { marks: [['.project-name', 1, 'c'], ['.actionbar', 2, 'c'], ['.outliner', 3, 'c'], ['.viewbar', 4, 'c'], [VIEW, 5, 'c'], ['.toolbar', 6, 'c'], [s.insp(), 7, 'c'], ['.info', 8, 'c']] });
+    await s.select(); await s.tool('Report').hover(); await s.wait(1200);
+    const b = await s.box(s.tool('Report'));
+    await s.shot('01-help', { mouse: [b.x + 8, b.y + 8], marks: [['.tip'], ['.info']] });
+  },
+  '03': async () => {
+    const s = await town({ width: 1600, height: 1150 });
+    await s.wait(12000); // Home's picture of the project is taken after a pause
+    await s.tool('Home').click(); await s.page.getByRole('button', { name: 'Empty project' }).click(); await s.wait();
+    await s.tool('Home').click(); await s.preset(); await s.wait(12000);
+    await s.tool('Home').click(); await s.preset('Dome'); await s.wait(12000);
+    await s.run(({ commit }) => commit((d) => { d.name = 'Planetarium dome'; })); await s.wait(12000);
+    await s.tool('Home').click(); await s.wait();
+    await s.page.locator('.recent-open').filter({ hasText: 'Old Town Hall' }).click(); await s.wait(13000);
+    await s.tool('Home').click(); await s.wait();
+    await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4], ['.home .starts', 5], [s.page.locator('.home-top').getByRole('button', { name: "What's new" }), 6]] });
+    await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
+    await s.tool('Versions').click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
+  },
+  '04': async () => {
+    let s = await town(bars);
+    await s.shot('04-viewbar', { clip: '.viewbar' });
+    await s.view('Saved views').click(); await s.wait();
+    await s.shot('04-saved-views', { clip: [s.view('Saved views'), '.menu-list'], pad: 10, marks: [[s.page.locator('.menu-list .star').first(), 1], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Update/ }), 2, 'b'], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Rename/ }), 3, 'b'], [s.page.getByLabel('New view name'), 4]] });
+    await s.page.keyboard.press('Escape'); await s.page.mouse.click(900, 700);
+    s = await town();
+    await s.shot('04-cube', { clip: '.viewcube', pad: 10 });
+    await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('Wireframe').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('Wireframe').click();
+    await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
+    if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();
+    await s.wait(1000); await s.shot('04-beams', { clip: VIEW });
+    await s.run(({ vp, P }) => vp.setView({ lens: P().projectors[0].id })); await s.wait(1000); await s.shot('04-lens', { clip: VIEW });
+    await s.run(({ vp }) => { vp.setView('persp'); vp.setLayout('four'); vp.frameAll(); }); await s.select('PJ 1'); await s.wait(1500);
+    await s.shot('04-split', { clip: '.centre', marks: [[s.page.locator('.viewbar .menu').first()], [s.page.locator('.pane select').first()]] });
+  },
+  '05': async () => {
+    let s = await town();
+    await s.run(({ A, P }) => { A.select(P().surfaces.filter((x) => x.kind === 'person').map((x) => x.id)); A.addNode('group'); }); await s.wait();
+    await s.run(({ A, P }) => { A.setLocked(true, [P().surfaces[0].id]); A.select([P().projectors[0].id]); }); await s.wait();
+    const o = '.outliner';
+    await s.shot('05-scene-list', { clip: { x: 0, y: 78, width: 268, height: 400 }, marks: [[s.page.getByLabel('Filter the scene list'), 1, 'r'], [s.page.getByLabel('Show only this type'), 2, 'b'], [s.row('Group 1').locator('.twisty'), 3], [s.row('PJ 1').locator('.layer-dot'), 4, 'b'], [s.row('PJ 1').locator('button').last(), 5, 'r'], [s.row('Facade').getByRole('button', { name: /nlock/ }), 6, 't']] });
+    s = await flat(); await s.cam([4, -17, 6], [-1, -5, 1.6]); await s.page.locator('.toolbar select').selectOption('projector'); await s.wait();
+    await s.shot('05-dropdown', { clip: '.centre', marks: [[s.page.locator('.toolbar select')]] });
+    s = await flat(); await s.cam([4, -17, 6], [-2, -7, 1.6]);
+    const [x, y] = await s.at(await s.run(({ P }) => { const [a, b, c] = P().projectors[0].position; return [a, -c, b]; }));
+    await s.page.mouse.click(x, y, { button: 'right' }); await s.wait();
+    await s.shot('05-ring', { clip: { x: x - 230, y: y - 190, width: 620, height: 380 }, mouse: null });
+    await s.page.locator('.action-ring .with-solo ~ button').first().click(); await s.wait(1200);
+    await s.page.keyboard.press('Escape'); await s.shot('05-solo', { clip: VIEW });
+  },
+  '06': async () => {
+    let s = await flat(bars);
+    await s.shot('06-toolbar', { clip: '.toolbar', marks: [] });
+    s = await flat(); const p = () => s.run(({ P }) => { const [a, b, c] = P().surfaces[0].position; return [a, -c, b]; });
+    await s.select('Screen wall'); await s.shot('06-move', { clip: VIEW });
+    await s.page.keyboard.press('r'); await s.wait(); await s.shot('06-rotate', { clip: VIEW });
+    await s.page.keyboard.press('e'); await s.wait();
+    let h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 8, h[1] + 1, { steps: 4 }); await s.wait();
+    await s.shot('06-scale', { clip: VIEW, mouse: null }); await s.page.mouse.up(); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
+    await s.page.keyboard.press('m'); await s.wait();
+    h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 60, h[1] + 10, { steps: 8 }); await s.page.mouse.up(); await s.page.keyboard.type('1.5'); await s.page.mouse.move(800, 200); await s.wait();
+    await s.shot('06-type', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
+    await s.select('Screen wall'); await s.sections('Position', 'Anchor point', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
+    await s.run(({ A, P }) => { A.select([P().projectors[0].id]); A.addNode('group'); A.select([P().projectors[0].id]); A.duplicateSelection(); }); await s.wait(); await s.shot('06-ask', { clip: DIALOG });
+  },
+  '07': async () => {
+    let s = await flat(); await s.cam([4, -12, 4], [0, 0, 2]);
+    const wall = [[-5, 0, 0], [5, 0, 0], [5, 0, 4]];
+    const click = async (p) => { const [x, y] = await s.at(p); await s.page.mouse.move(x, y, { steps: 4 }); await s.wait(250); await s.page.mouse.click(x, y); await s.wait(250); };
+    await s.page.keyboard.press('t'); await s.wait(500); await click(wall[1]); await click(wall[2]); await click(wall[0]); await click(wall[1]);
+    await s.run(({ commit }) => commit((d) => { d.measurements.forEach((m) => { m.fontSize = 0.3; }); }));
+    const [x, y] = await s.at([-4.95, 0, 3.95]); await s.page.mouse.move(x, y, { steps: 5 }); await s.wait();
+    await s.shot('07-measure', { clip: '.centre', mouse: null });
+    await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v');
+    await s.run(({ A, P }) => A.select([P().measurements.at(-1).id])); await s.wait(); await s.sections('Measurement', 'Start', 'End'); await s.shot('07-measure-fields', { clip: [s.section('Measurement'), s.section('End')], pad: 6 });
+    s = await flat(undefined, { place: false }); await s.cam([4, -12, 4], [0, 0, 2]);
+    await s.page.keyboard.press('Shift+T'); await s.wait(500); await click([-4.98, 0, 1.5]);
+    const q = await s.at([-3, 0, 2.2]); await s.page.mouse.move(q[0], q[1], { steps: 5 }); await s.wait(300); await s.page.keyboard.type('2.5'); await s.wait();
+    await s.shot('07-tape', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Enter'); await s.wait();
+    await click([5, 0, 0]); await click([7, -1.5, 0]); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v'); await s.wait();
+    await s.shot('07-guides', { clip: ['aside.left', VIEW] });
+  },
+};

@@ -1,0 +1,93 @@
+# Home and projects
+
+Starting, opening, copying and saving your work.
+
+## Home
+
+**What it is for:** picking up a project or starting a new one. The app opens on it.
+
+**How to use it**
+
+1. Press **Open** on the big card to continue your latest project (1).
+2. Or click a project under **Recent** (3). Type in **Search** (4) to find one by name.
+3. Or choose a tile under **Start something new** (5): an empty project, a preset, a 3D model or a project file.
+
+![The Home page](img/03-home.jpg)
+
+The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** looks for a newer build of the desktop app ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
+
+In the desktop app Home is a window of its own; closing it at start-up quits the app.
+
+## Start from a preset
+
+**What it is for:** a finished first layout in seconds, with projectors placed and blended for you.
+
+**How to use it**
+
+1. On Home, press **From a preset** and choose a shape.
+2. Type its sizes.
+3. With **Place projectors for me** ticked, choose the **Projector**, **Lens**, **How many** and the **Blend overlap** in percent.
+4. Press **Create project**.
+
+![The preset window](img/01-preset.jpg)
+
+| Preset | Sizes you type | What you get |
+|---|---|---|
+| **Flat wall** | Width, height | One wall, 10 × 4 m to start |
+| **Curved screen** | Radius, arc angle, height | An arc of a cylinder, seen from inside |
+| **Dome** | Radius | A half sphere, seen from inside |
+| **Room** | Width, depth, height | Four walls and a floor |
+| **Building** | Width, depth, height | A block seen from outside, on a large ground |
+
+For a curved screen, dome or room you can also choose the **Arrangement**: *In a row* or *In a ring*. Each projector stands at the distance its lens needs, at mid zoom, and a message warns you when the lens can't reach. Untick **Place projectors for me** to start with the surface only.
+
+## Save and open
+
+**What it is for:** keeping a copy, or moving a project to another computer.
+
+**How to use it**
+
+1. Press **Save** (Ctrl/⌘ S). You get one `.pjx` file with everything in it, imported models and images included.
+2. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
+
+You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server. Opening a file replaces what is on screen; the project you were working on stays under Recent.
+
+- Videos are linked, not stored in the file. Pick them again on the other computer.
+- Older `.pjx.json` files open too.
+- In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files. Inside Claude it can only save `.pjx.json`, which opens the same.
+
+## Duplicate a project
+
+**What it is for:** trying a big change, or starting the next job from the last one, without touching the original.
+
+**How to use it**
+
+1. On Home, press **Duplicate** on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press the copy button.
+2. Open the copy, named "… copy", and change it freely.
+
+Undo steps and earlier versions stay with the original. To compare layouts inside one project, use [design options](24-layers-and-options.md#design-options) instead.
+
+## Rename a project
+
+**What it is for:** the name shows in Recent, on the report and in the names of saved files.
+
+**How to use it:** click the name at the top left of the title bar, type, and press **Enter**.
+
+## Undo and redo
+
+**What it is for:** taking back a mistake. Every change is one step; a whole drag or slider move counts as one.
+
+**How to use it:** press **Ctrl/⌘ Z** to undo and **Ctrl/⌘ ⇧ Z** (or Ctrl Y) to redo, or use the arrows in the title bar.
+
+## Versions
+
+**What it is for:** going further back than undo, for example to this morning.
+
+**How to use it**
+
+1. Press **Versions** in the tool strip. It lists the last 20 automatic saves, with the time and the last change.
+2. Press **Restore** on the one you want.
+
+![Earlier versions](img/03-versions.jpg)
+
+The state you leave is kept as a version first, and restoring can be undone, so nothing is lost.

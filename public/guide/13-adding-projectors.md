@@ -1,0 +1,66 @@
+# Adding projectors
+
+## Four ways to add one
+
+| Way | What it is for |
+|---|---|
+| **Library › Projectors** | You know the model |
+| **Projector** in the tool strip | A quick one in front of the view; pick the model later |
+| Right-click a surface › **Add projector** | It comes in aimed at that spot |
+| A [preset](03-home-and-projects.md#start-from-a-preset) or a projector table | Many at once |
+
+## The projector library
+
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: 83 projectors and 711 projector and lens pairs.
+
+**How to use it**
+
+1. Open **Library › Projectors**.
+2. Type part of a name in **Search** (1), for example `RQ35K2`, or pick a brand.
+3. Click a model (2) to add it with its standard zoom lens.
+4. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
+
+![The projector library](img/13-library.jpg)
+
+Already placed one? Select it and type in **Model** in the inspector to swap it.
+
+![Finding a model in the inspector](img/13-find.jpg)
+
+## Specs and limits
+
+**What it is for:** checking what a lens can do before you choose it.
+
+**How to use it:** open **Specs and limits** under a lens (4 in the picture above).
+
+![Specs and limits of a lens](img/13-specs.jpg)
+
+- **Type** and **Optics**: zoom or fixed, focal length and F number.
+- **Shift here**: the lens shift this projector allows with this lens, in % of the image.
+- **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file, beside the sheet's own figure (L1).
+- **Beam starts**: where the light cone starts, behind the lens front. Panasonic doesn't publish this point, so it is worked out from the throw formula on the lens sheet.
+- **Size**, weight, notes and a link to the spec sheet.
+
+Anything the sheets don't state, or state unclearly, is listed in orange under **Not verified**. Check those on the sheet before you rely on them.
+
+## True size and shape
+
+**What it is for:** knowing if the projector fits, and which shadows it casts.
+
+Bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the scene stays quick.
+
+![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
+
+- **Periscope lenses** (ET-D3LEW200, ET-D3LEW201, ET-D3LEU100, ET-D3LEU101, ET-D3QW200) are listed four times, once for each way the head can turn the beam: up, down, left or right, seen from behind.
+- **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035) throw the beam back over the body, so the projector faces away from the screen.
+- A few models and lenses have no published 3D file. They are drawn as a box or a barrel of the sheet's size, and the library says so.
+- Projectors with a built-in lens have no lens choice.
+
+![A periscope lens set to beam up: to throw level, the body stands on its front](img/13-periscope.jpg)
+
+## Projectors from a table
+
+**What it is for:** bringing in a layout made in another planning tool.
+
+**How to use it:** press **Model** and pick the .csv or .txt, or drop it on the window. It reads the projector table that Mapping Matter exports.
+
+Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.

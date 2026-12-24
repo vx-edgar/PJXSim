@@ -91,7 +91,7 @@ export function DefaultsPage() {
             <input class="field" type="password" autocomplete="off" aria-label="Connector key" placeholder="From .pjxsim/connector.json in your home folder" value={connectorKey.value}
               onChange={(e) => { const v = e.currentTarget.value.trim(); connectorKey.value = !v || parseKey(v) ? v : connectorKey.value; }} /></label>
           {connectorKey.value && !parseKey(connectorKey.value) && <p class="warn small">That is not a connector key.</p>}
-          <p class="small muted">Only this computer can connect (127.0.0.1), and only with the key. <button class="btn small ghost" onClick={() => openGuideAt('14-claude-connector.md')}>How to set up</button></p>
+          <p class="small muted">Only this computer can connect (127.0.0.1), and only with the key. <button class="btn small ghost" onClick={() => openGuideAt('32-claude-connector.md')}>How to set up</button></p>
         </Group>
         <Group title="Snapping">
           <label class="check"><input type="checkbox" checked={d.snap.on} onChange={(e) => setSnap({ on: e.currentTarget.checked })} /> Snap on</label>

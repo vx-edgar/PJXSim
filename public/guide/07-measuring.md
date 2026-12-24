@@ -1,0 +1,44 @@
+# Measuring and guides
+
+## Measure
+
+**What it is for:** dimensions that stay on the stage and in the report, and follow the objects they measure.
+
+**How to use it**
+
+1. Press **T**, or **Measure** in the tool bar.
+2. Click two points. The cursor jumps to corners, edges and lenses and turns green when it has caught one; the line under the view names it.
+3. Press **V** when you are done.
+
+![A width and a height measured on a wall](img/07-measure.jpg)
+
+- It snaps to projectors first (the lens centre, then the corners and sides of the case), then to the **+** of each image, and to the corners, edges and middles of every surface and model.
+- The tool bar shows switches for **Corners**, **Object edges** and **Image edges**, and lets you lock the second point to **X**, **Y** or **Z**.
+- Each end remembers its point. Move, turn or resize the object and the dimension follows. An end in empty space or on a guide stays where it is.
+
+### Change a dimension
+
+Select it. In the inspector you can type the **Start** and **End** points (this frees that end), a **Text** instead of the distance, a **Note** on a second line, the **Text size** and the **Dimension colour**. Move it with the handles (**M**) to pull the line clear of the object; the length stays the same and it keeps following.
+
+![A dimension in the inspector](img/07-measure-fields.jpg)
+
+## Tape and guides
+
+**What it is for:** marking a distance with a dotted line you can snap to, for example "the truss goes 2.5 m from this edge".
+
+**How to use it**
+
+1. Press **Shift + T**, or **Tape** in the tool bar.
+2. Click where the tape starts, then move the mouse the way you want to go.
+3. Click where it ends, or **type the length and press Enter**. You can add a unit: `250cm`, `3 m`, `2500mm`, `8in`. A minus sign goes the other way.
+
+![Pulling the tape from the edge of a wall](img/07-tape.jpg)
+
+- Start on an **edge** and you get an endless dotted line beside that edge.
+- Start on a **corner** or any other point and you get a dotted line to a small **+** where the tape ends.
+- Close to X, Y or Z the tape goes straight along it and takes that colour. The **Free / X / Y / Z** buttons hold it there.
+- After a click, type a length to correct the guide you just made. **Esc** drops a tape you started.
+
+![A guide line and a guide point, in the Guides folder](img/07-guides.jpg)
+
+Guides sit in their own **Guides** folder in the Scene list. Hide them with its eye, or delete the folder to remove them all. Measure, Tape and the anchor point snap to them. They give no light and cast no shadow, but they do show in the report pictures, so hide the folder first if you don't want them there. A guide stays where it is when you move the wall it was measured from.

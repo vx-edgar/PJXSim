@@ -8,7 +8,7 @@ export const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').r
 function inline(s: string): string {
   const codes: string[] = [];
   s = esc(s).replace(/`([^`]+)`/g, (_, c) => `\u0000${codes.push(c) - 1}\u0000`);
-  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${/^(https?:|data:)/.test(src) ? src : `guide/${src}`}" alt="${alt}">`)
+  s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => /^(https?:|data:)/.test(src) ? `<img src="${src}" alt="${alt}">` : `<img src="guide/${src}" srcset="guide/${src} 1.5x" alt="${alt}">`) // our pictures are taken at 1.5 pixels per point
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, href) => /^https?:/.test(href) ? `<a href="${href}" target="_blank" rel="noreferrer">${t}</a>` : `<a href="#${href}">${t}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');

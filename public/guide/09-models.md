@@ -1,0 +1,39 @@
+# 3D models
+
+Bring in the real building, set or object.
+
+## Import a model
+
+**What it is for:** projecting on your own 3D file: **OBJ**, **GLB / glTF**, **DAE** (Collada), **FBX** or **SKP** (SketchUp).
+
+**How to use it**
+
+1. Press **Model** in the tool strip and pick the file, or drop it on the window.
+2. Check its size on the card that opens: a person, box or car stands beside it (2).
+3. If it is far too big or small, pick the **Units** the file was drawn in (1): mm, cm, m, inch or ft.
+4. Press **Confirm size** (3).
+
+![The size check after an import](img/09-size-check.jpg)
+
+You can also type the model's **Position** and **Rotation** on the card.
+
+## Work with a model's parts
+
+**What it is for:** giving one façade its own content, or switching off a part you don't need.
+
+**How to use it:** each import goes into a group named after the file. Click it to move everything together; pick one part in the Scene list to work on that part alone.
+
+## Fix the size or direction later
+
+**What it is for:** a model that came in tiny, huge or lying on its side.
+
+**How to use it:** select it and change **File units** or **Up axis in the file** in the inspector. **Size reference** stands a person, box or car beside it. Or type a real size under **Geometry**.
+
+![The sizes of an imported model](img/09-fields.jpg)
+
+## Good to know
+
+- Keep models light: the venue's surfaces are enough. Furniture and small detail slow the view without changing the plan.
+- If an SKP file won't load, export a DAE or GLB from SketchUp instead.
+- A model is stored in the project once, even when you use it several times, and travels inside the saved file.
+- To send the scene the other way, see [Export to other 3D apps](27-csv-and-3d-export.md#export-to-other-3d-apps).

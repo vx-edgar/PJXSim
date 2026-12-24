@@ -34,7 +34,7 @@ Desktop app: Tauri 2 in `src-tauri/` wraps the same `dist/` (system webview: Web
 ## Help and the user guide
 
 - Every control has a tooltip and an Info panel text (bottom right) from `src/ui/help-text.ts`, found by the control's `data-help` id or its name (aria-label, field label, text, or `Group › Name`). A new button or field needs an entry; `e2e/help.spec.ts` fails on a visible control without one.
-- The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). Update the matching chapter when a feature changes.
+- The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). One `##` per feature: **What it is for**, **How to use it**, a picture. When a feature changes, update its part, its line in `02-all-features.md` and its picture (`node tools/guide/shots.mjs 04 18` retakes chapters 04 and 18); `tests/guide.test.ts` checks links, pictures and that list.
 - The app opens on Home (`src/ui/StartScreen.tsx`); the last project loads behind it.
 
 ## Sprinkles

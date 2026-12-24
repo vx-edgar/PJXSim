@@ -288,6 +288,9 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .guide-nav nav { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; margin-top: 6px; }
 .guide-nav nav button { display: flex; gap: 10px; text-align: left; padding: 6px 8px; background: none; border: 0; border-radius: var(--r-s); cursor: pointer; }
 .guide-nav nav button:hover { background: var(--hover); } .guide-nav nav button.on { background: var(--raise); font-weight: 600; }
+.guide-nav nav h2 { margin: 14px 8px 4px; font-size: 11px; font-weight: 600; color: var(--muted); } .guide-nav nav h2:first-child { margin-top: 0; }
+.guide-nav nav .guide-sub { padding: 3px 8px 3px 36px; font-size: 12px; color: var(--muted); } .guide-nav nav .guide-sub:hover { color: var(--text); }
+.guide-nav .field { flex: none; }
 .guide-hit { flex-direction: column; gap: 2px !important; }
 .guide-page { overflow-y: auto; padding: 36px 48px 60px; }
 .guide-page article, .guide-steps { max-width: 760px; margin: 0 auto; }
