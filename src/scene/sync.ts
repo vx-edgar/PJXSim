@@ -13,8 +13,8 @@ import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
 import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
-import { parseEmbedded, partName } from '../importers/load';
-import { unitScale, upAxisRotation } from '../importers/helper';
+import { parseEmbedded } from '../importers/load';
+import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withSkin } from '../analysis/shader';
@@ -174,8 +174,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (!own) {
       g.computeBoundingBox();
       const b = g.boundingBox!, size = b.getSize(new THREE.Vector3()).toArray(), [i, j, k] = [0, 1, 2].sort((x, y) => size[y] - size[x]);
-      const nrm = g.getAttribute('normal'); let facing = 0;
-      for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
+      const nrm = g.getAttribute('normal'); let facing = g.userData.facing?.[k] ?? 0; // facing: a packed model's points are merged, so it brings its own sums
+      if (!g.userData.facing) for (let q = 0; q < nrm.count; q++) facing += nrm.getComponent(q, k);
       // v runs up (Y) when Y is one of the two sides, else away (-Z) on a floor; u runs to the viewer's right: up × normal
       const vAx = i === 1 || j === 1 ? 1 : j, uAx = vAx === i ? j : i, vSign = vAx === 1 ? 1 : (vAx === 2 ? -1 : 1);
       const up = [0, 0, 0], n = [0, 0, 0]; up[vAx] = vSign; n[k] = facing < 0 ? -1 : 1;
