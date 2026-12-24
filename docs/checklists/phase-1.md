@@ -373,6 +373,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Cancel that code: the second account is locked out the next time PJX Sim starts. Allow again lets it back in.
 - [ ] Sign in to the shared folder with an account it is not shared with: Home and Save say that this account can't open the folder. Share the folder with it as Editor, press Save again: it saves.
 - [ ] After an hour, when Home says Not signed in: Save shows "Waiting: sign in to upload". Sign in on Home: it changes to "Saved to Shared folder" by itself.
+- [ ] On Home, Shared folder: a project you saved has a bin button, one saved first by the other person has none. Delete yours: it leaves the list and is in the Bin of your Google Drive.
 
 ## PJX Sim on an iPad (24 December)
 

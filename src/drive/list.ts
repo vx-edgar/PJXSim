@@ -7,7 +7,7 @@ import { NeedSignIn, Offline, me, setMe } from './auth';
 
 export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
 export interface Holder { session: string; at: number; device: string; name: string }
-export interface DriveEntry { id: string; name: string; at: number; by: string; rev?: string; holder?: Holder; thumb?: string }
+export interface DriveEntry { id: string; name: string; at: number; by: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean }
 export const drive = { entries: signal<DriveEntry[] | null>(null), state: signal<'idle' | 'loading' | 'ok' | 'offline' | 'signin' | 'error'>('idle'), listedAt: signal(0), error: signal('') };
 
 // ---- who has it open: a note in the file's own properties, renewed while it is open ----
@@ -27,7 +27,7 @@ export function readHolder(f: { properties?: Record<string, string> }, now = Dat
 
 const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
 export const toEntry = (f: api.DriveFile): DriveEntry => ({
-  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f),
+  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe,
   // our own note of the last save: Drive's "last changed by" also counts someone opening it here
   at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: f.properties?.pjxBy ?? f.lastModifyingUser?.displayName ?? '',
 });
@@ -81,6 +81,16 @@ export async function putPicture(id: string, url: string) {
   const at = (await pictureFolder(true))!, name = `${id}.jpg`, old = (await api.find(`${api.inFolder(at)} and ${api.named(name)}`))[0];
   await api.upload(old?.id, old ? {} : { name, parents: [at] }, await (await fetch(url)).blob());
 }
+
+// Into the Bin of the owner's Google Drive. Google lets only the owner of a file do this: whoever saved it into the folder first.
+export async function bin(e: DriveEntry) {
+  await api.patch(e.id, { trashed: true });
+  drive.entries.value = drive.entries.value!.filter((x) => x.id !== e.id);
+  await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
+  await saveWaiting(waiting.value.filter((w) => w.id !== e.id)); // or it would wait forever
+  gone.value = e.id;
+}
+export const gone = signal(''); // the last file seen to have left the folder, for the note beside the project's name
 
 // ---- what this device keeps ----
 // A save that could not go up yet, by the project's id. base: the version it was made from.

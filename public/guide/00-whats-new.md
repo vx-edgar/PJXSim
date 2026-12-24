@@ -4,6 +4,7 @@
 
 - **Access codes:** you decide who can use PJX Sim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
 - **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
+- **Delete from Home:** projects you put in the shared folder yourself have a bin button. They go to the Bin of your Google Drive, so you can get them back for 30 days. See [Delete a project](34-shared-folder.md#delete-a-project).
 - **Fixed: the reason a save to the shared folder fails:** when your Google account has no access to the folder, PJX Sim now says so, names the account and keeps the project linked to its file. It used to say the file was no longer there.
 - **Fixed: a save that kept saying Waiting to upload:** it now goes to Google Drive as soon as you sign in again, and PJX Sim keeps trying every two minutes.
 - **Reload after an update:** a page left open while the web version was updated now says so, and that your project is kept.

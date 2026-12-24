@@ -10,7 +10,7 @@ import type { Project } from '../model/types';
 import { ask, driveConfig, driveNote, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
-import { STALE, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, waiting, type Holder, type Waiting } from './list';
+import { STALE, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -44,7 +44,7 @@ async function beat() {
     if (held !== id) return;
     if (h) { held = null; looking = { id, by: who(h) }; status(); toast(`${who(h)} took over this project. Save as makes a copy of yours`, 9000); return; }
     await hold(f);
-  } catch { /* offline: the note lapses, and Save checks again */ }
+  } catch (e) { if (e instanceof api.Gone && held === id) { held = null; gone.value = id; } } // offline: the note lapses, and Save checks again
 }
 
 // Whether this window is the one that edits the project: its edits may go to the client's screen.
@@ -53,6 +53,7 @@ export const editing = (p: Project) => { const r = refOf(p); return !r || held =
 function status() {
   const p = app.store.project.value, r = refOf(p);
   driveNote.value = !r ? null
+    : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
     : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look' }
       : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait' }
         : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok' };
@@ -70,6 +71,7 @@ async function freeName(name: string): Promise<string> {
 async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
   const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, pjxBy: (me.value?.name ?? '').slice(0, 30), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
   await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
+  if (gone.value === f.id) gone.value = ''; // put back from the Bin
   if (app.store.project.value.id === p.id) {
     if (held && held !== f.id) release();
     held = f.id; looking = null;

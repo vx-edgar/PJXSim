@@ -71,6 +71,23 @@ test('the sign-in ran out: the save waits, and signing in on Home uploads it', a
   await ana.context.close();
 });
 
+test('delete from Home: only your own projects, into the Bin; the one on screen says so', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page;
+  await signIn(page); await saveShared(page, 'Opera'); await signIn(ben.page); await toolBtn(page, 'Home').click();
+  drive.put(undefined, { name: 'Bens.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
+  await page.reload(); await expect(card(page, 'Bens')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Delete Opera' })).toBeAttached(); await expect(page.getByRole('button', { name: 'Delete Bens' })).toHaveCount(0);
+  await expect(card(ben.page, 'Opera')).toBeVisible(); await expect(ben.page.getByRole('button', { name: 'Delete Opera' })).toHaveCount(0);
+  await card(page, 'Opera').hover(); await page.getByRole('button', { name: 'Delete Opera' }).click();
+  await page.getByRole('button', { name: 'Cancel' }).click(); expect(drive.named('Opera.pjx')!.trashed).toBeFalsy();
+  await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('dialog', { name: 'Delete “Opera”?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(card(page, 'Opera')).toHaveCount(0); expect(drive.named('Opera.pjx')!.trashed).toBe(true); await expect(card(page, 'Bens')).toBeVisible();
+  await expect(note(page)).toContainText('Not in the shared folder any more');
+  await page.keyboard.press('Escape'); await save(page); await page.getByRole('button', { name: 'Shared folder' }).last().click(); // Save puts it back as a new file
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect([...drive.files.values()].filter((f) => f.name === 'Opera.pjx' && !f.trashed)).toHaveLength(1);
+  await ana.context.close(); await ben.context.close();
+});
+
 test('a page left open during an update says to reload', async ({ page }) => {
   await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
   await toolBtn(page, 'Share preview').click();
@@ -238,6 +255,9 @@ test('desktop: signs in through the browser once, then stays signed in by the ke
   expect(asked[0]).toContain('code_verifier='); expect(asked[0]).toContain(`redirect_uri=${encodeURIComponent('http://127.0.0.1:5555')}`);
   await page.evaluate(() => sessionStorage.clear()); await page.reload(); await settings();
   await expect(page.getByRole('button', { name: 'Sign out on this device' })).toBeVisible(); expect(asked[1]).toContain('refresh_token=KEEP');
+  drive.put(undefined, { name: 'Old.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ana Cruz'); // Home is a window of its own there, with its own question
+  const home = await ana.context.newPage(); await home.goto('/#home'); await home.getByRole('button', { name: 'Delete Old' }).click(); await home.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect.poll(() => drive.named('Old.pjx')!.trashed).toBe(true); await home.close();
   await page.getByRole('button', { name: 'Sign out on this device' }).click(); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('keychain'))).toBeNull();
   await ana.context.close();
 });

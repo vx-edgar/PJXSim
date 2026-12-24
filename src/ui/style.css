@@ -650,6 +650,7 @@ button.set-row:focus-visible, .section-list li:focus-visible { outline-offset: -
 .drive-wait { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .drive-tag { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 14px); padding: 3px 8px; border-radius: 20px; background: rgba(18, 18, 18, .88); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 .drive-tag .who { display: grid; place-items: center; width: 20px; height: 20px; margin-left: -4px; border-radius: 50%; background: var(--warn); color: #111; font: 700 9.5px system-ui; }
+.touch li:has(.forget) .drive-tag { max-width: calc(100% - 64px); }
 .recent .far .recent-open { cursor: default; } .recent .far :is(img, .recent-name) { opacity: .35; }
 .overlay.drive-ask { z-index: 60; }
 .dialog.share { outline: none; max-height: 92vh; overflow: auto; width: min(680px, 94vw); }

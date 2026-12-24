@@ -20,6 +20,16 @@ Only projects directly in the folder show, not those in folders inside it. **On 
 
 On the web version and the iPad, Google's sign-in lasts about an hour; press the button again after that. The desktop app stays signed in.
 
+## Delete a project
+
+**What it is for:** clearing old projects out of the shared folder without opening Google Drive.
+
+**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: Google lets nobody else delete them.
+
+![The bin button and its question](img/34-delete.jpg)
+
+It leaves the folder for everyone and goes to the **Bin** of your Google Drive, where you can restore it for 30 days. A copy opened on a device stays there, under **On this device**. Preview links you shared keep working.
+
 ## When someone has it open
 
 **What it is for:** two people never overwrite each other's work.
