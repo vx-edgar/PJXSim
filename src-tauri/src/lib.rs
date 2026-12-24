@@ -55,7 +55,7 @@ pub fn run() {
     .manage(Opened(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).filter(|p| is_project(p)).collect())))
     .invoke_handler(tauri::generate_handler![open_report, take_opened, google::google_sign_in, google::google_kept, google::google_keep])
     .build(tauri::generate_context!())
-    .expect("error while starting PJX Sim")
+    .expect("error while starting PJxSim")
     .run(|_app, _event| {
       #[cfg(target_os = "macos")]
       if let tauri::RunEvent::Opened { urls } = _event {

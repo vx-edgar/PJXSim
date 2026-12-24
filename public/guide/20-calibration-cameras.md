@@ -1,6 +1,6 @@
 # Calibration cameras
 
-A calibration camera looks at the projected images so that VIOSO's software can align and blend them. PJX Sim helps you choose the camera and find a place for it before you are on site. It doesn't connect to a camera or run a calibration.
+A calibration camera looks at the projected images so that VIOSO's software can align and blend them. PJxSim helps you choose the camera and find a place for it before you are on site. It doesn't connect to a camera or run a calibration.
 
 ## Add a camera
 

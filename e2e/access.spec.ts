@@ -50,7 +50,7 @@ test('without a lock the app opens as always, and Settings has no Access codes t
 
 test('a code lets one Google account in, for good, until the owner cancels it', async ({ browser }) => {
   const db = new FakeAccess(); db.codes = { 'K7Q2-9MXA': { made: 1 }, 'CCCC-DDDD': { made: 1, off: true } };
-  const ana = await db.person(browser, 'ana@example.com'), page = await ana.newPage(), say = page.getByRole('alert'), code = page.getByLabel('Access code'), send = page.getByRole('button', { name: 'Open PJX Sim' });
+  const ana = await db.person(browser, 'ana@example.com'), page = await ana.newPage(), say = page.getByRole('alert'), code = page.getByLabel('Access code'), send = page.getByRole('button', { name: 'Open PJxSim' });
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); await expect(page.getByRole('button', home)).toHaveCount(0);
   await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByText('Signed in as ana@example.com')).toBeVisible();
   expect(await page.evaluate(() => (window as any).scope)).not.toContain('drive');
@@ -62,7 +62,7 @@ test('a code lets one Google account in, for good, until the owner cancels it', 
 
   // someone else can't use it; Ana on another device needs no code
   const ben = await db.person(browser, 'ben@example.com'), his = await ben.newPage();
-  await his.goto('/'); await his.getByRole('button', { name: 'Sign in with Google' }).click(); await his.getByLabel('Access code').fill('K7Q2-9MXA'); await his.getByRole('button', { name: 'Open PJX Sim' }).click(); await expect(his.getByRole('alert')).toContainText('can’t be used');
+  await his.goto('/'); await his.getByRole('button', { name: 'Sign in with Google' }).click(); await his.getByLabel('Access code').fill('K7Q2-9MXA'); await his.getByRole('button', { name: 'Open PJxSim' }).click(); await expect(his.getByRole('alert')).toContainText('can’t be used');
   const ipad = await db.person(browser, 'ana@example.com'), there = await ipad.newPage();
   await there.goto('/'); await there.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(there.getByRole('button', home)).toBeVisible();
 

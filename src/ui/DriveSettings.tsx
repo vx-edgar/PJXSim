@@ -19,7 +19,7 @@ export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: Com
   const wrong = !!d.liveUrl.trim() && !databaseUrl(d.liveUrl);
   const use = (x: DriveConfig) => { setDriveConfig(x); setD(x); setOpen(false); drive.entries.value = null; drive.state.value = 'idle'; };
   const paste = () => { const x = readSetupCode(code); if (x) { use(x); setCode(''); } else toast('That is not a setup code. Copy it again from the other device'); };
-  const copy = () => navigator.clipboard.writeText(setupCode(c!)).then(() => toast('Setup code copied. Paste it in PJX Sim on the other device', 6000), () => toast('The browser did not allow copying'));
+  const copy = () => navigator.clipboard.writeText(setupCode(c!)).then(() => toast('Setup code copied. Paste it in PJxSim on the other device', 6000), () => toast('The browser did not allow copying'));
   const form = <Card title="From your Google registration" note={<>You do this once, on one device. <button class="btn ghost small" data-help="drive.guide" onClick={() => openGuideAt('34-shared-folder.md')}>How to set up</button></>}>
     {FIELDS.map(([k, n, ph]) => <label key={k} class="f set-row" data-help={`drive.${k}`}><span>{n}</span><input class="field wide" data-help={`drive.${k}`} autocomplete="off" placeholder={ph} value={d[k]} onInput={(e) => setD({ ...d, [k]: e.currentTarget.value })} /></label>)}
     <button class="set-row" data-help="drive.use" disabled={!ready || wrong} onClick={() => use({ folder: folderId(d.folder), webId: d.webId.trim(), desktopId: d.desktopId.trim(), desktopSecret: d.desktopSecret.trim(), apiKey: d.apiKey.trim(), liveUrl: databaseUrl(d.liveUrl), liveKey: d.liveKey.trim() })}>Use this folder</button>
@@ -31,7 +31,7 @@ export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: Com
     {form}
   </>;
   return <>
-    <Card note="PJX Sim shows and changes only the projects folder and what it makes inside it, though Google’s permission covers your whole Drive.">
+    <Card note="PJxSim shows and changes only the projects folder and what it makes inside it, though Google’s permission covers your whole Drive.">
       {signedIn.value ? <div class="set-row"><span>Signed in as</span><span class="muted value">{me.value?.email ?? 'Google account'}</span></div>
         : <div class="set-row"><span>Not signed in</span><SignIn /></div>}
       {waiting.value.length > 0 && <div class="set-row"><span>Waiting to upload</span><span class="muted value">{waiting.value.map((w) => w.name).join(', ')}</span></div>}
@@ -51,13 +51,13 @@ for (const [id, name, tip, desc] of [
   ['drive.webId', 'Web client ID', 'For the web version and the iPad', 'From your own Google registration. The guide shows where to find it.'],
   ['drive.desktopId', 'Desktop client ID', 'For the Mac and Windows app', 'From your own Google registration. The guide shows where to find it.'],
   ['drive.desktopSecret', 'Desktop client secret', 'Comes with the desktop client ID', 'Google gives it together with the desktop client ID. It says which app is asking; it is not your password.'],
-  ['drive.apiKey', 'API key', 'Lets clients open your links', 'Only needed for share links. It is part of every link you send, so limit it to the Google Drive API and to the PJX Sim web page.'],
+  ['drive.apiKey', 'API key', 'Lets clients open your links', 'Only needed for share links. It is part of every link you send, so limit it to the Google Drive API and to the PJxSim web page.'],
   ['drive.liveUrl', 'Live database', 'For the live cursor, optional', 'The address of your free Firebase Realtime Database. Without it a live link follows your saves only.'],
   ['drive.liveKey', 'Live web key', 'For the live cursor, optional', 'The Web API key from the Firebase project settings. It is a different key from the one above.'],
   ['drive.use', 'Use this folder', 'Save these and start using the folder', undefined],
   ['drive.code', 'Setup code', 'From the device that is set up already', 'One line that holds the folder and the IDs, so you type them only once.'], ['drive.usecode', 'Use this code', 'Set up this device', undefined],
   ['drive.copycode', 'Copy the setup code', 'To set up another device', 'Paste it in Settings → Shared folder there, then sign in. Send it only to the person who shares the folder with you.'],
   ['drive.change', 'Change the folder or IDs', 'Open the fields again', undefined],
-  ['drive.signout', 'Sign out on this device', 'Take PJX Sim’s access back here', 'Projects you opened stay on this device. The shared folder shows again after you sign in.'],
+  ['drive.signout', 'Sign out on this device', 'Take PJxSim’s access back here', 'Projects you opened stay on this device. The shared folder shows again after you sign in.'],
   ['drive.off', 'Stop using the shared folder here', 'Forget the folder on this device', 'Signs out and forgets the folder and the IDs here. Nothing on Google Drive changes.'],
 ] as const) registerHelp(id, { name, tip, desc });

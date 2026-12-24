@@ -1,4 +1,4 @@
-// Who may use PJX Sim. Each person signs in with Google and types a code once; the code then belongs to that account. The free
+// Who may use PJxSim. Each person signs in with Google and types a code once; the code then belongs to that account. The free
 // Firebase database holds the codes and its rules (tools/firebase/rules.json) decide, so nobody can read or reuse another's code.
 // shortcut: the page itself is public, so this stops ordinary use, not someone who edits the code; a real wall needs a server.
 import { signal } from '@preact/signals';
@@ -72,7 +72,7 @@ export async function takeCode(code: string): Promise<boolean> {
 
 // ---- the owner's side (Settings → Access codes) ----
 export interface Code { code: string; made: number; off?: boolean; by?: { email: string; name: string; at: number } }
-const owned = (v: any) => { if (v === NO) throw new Error('Only the owner of PJX Sim can do this'); return v; };
+const owned = (v: any) => { if (v === NO) throw new Error('Only the owner of PJxSim can do this'); return v; };
 export async function listCodes(): Promise<Code[]> {
   const all: Record<string, Omit<Code, 'code'>> = owned(await db('GET', 'codes')) ?? {};
   return Object.entries(all).map(([code, c]) => ({ code, ...c })).sort((a, b) => (b.by?.at ?? 0) - (a.by?.at ?? 0) || a.made - b.made || a.code.localeCompare(b.code)); // used ones first

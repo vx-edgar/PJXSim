@@ -1,9 +1,9 @@
-// The few Google Drive calls PJX Sim makes.
+// The few Google Drive calls PJxSim makes.
 import { dropToken, me, NeedSignIn, Offline, token } from './auth';
 
 const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
-const FIELDS = 'id,name,modifiedTime,headRevisionId,trashed,ownedByMe,properties,size,lastModifyingUser(displayName)';
-export interface DriveFile { id: string; name: string; modifiedTime: string; headRevisionId?: string; trashed?: boolean; ownedByMe?: boolean; properties?: Record<string, string>; size?: string; lastModifyingUser?: { displayName?: string } }
+const FIELDS = 'id,name,modifiedTime,headRevisionId,trashed,ownedByMe,properties,size,lastModifyingUser(displayName),owners(displayName)';
+export interface DriveFile { id: string; name: string; modifiedTime: string; headRevisionId?: string; trashed?: boolean; ownedByMe?: boolean; properties?: Record<string, string>; size?: string; lastModifyingUser?: { displayName?: string }; owners?: { displayName?: string }[] }
 export class Gone extends Error { constructor() { super('This file is no longer in the shared folder'); } }
 // Drive answers 404 both for a folder that is gone and for one this account was never given.
 export class NoFolder extends Error { constructor() { super(`${me.value?.email ?? 'This Google account'} can’t open the shared folder. Its owner has to share it with this account as Editor in Google Drive`); } }

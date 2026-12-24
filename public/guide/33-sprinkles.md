@@ -1,6 +1,6 @@
 # Writing sprinkles
 
-**What it is for:** adding a feature of your own to PJX Sim. Sprinkles are written in plain JavaScript and loaded when the app starts. No build step is needed in the browser version; the desktop app needs a rebuild to pick up a new sprinkle.
+**What it is for:** adding a feature of your own to PJxSim. Sprinkles are written in plain JavaScript and loaded when the app starts. No build step is needed in the browser version; the desktop app needs a rebuild to pick up a new sprinkle.
 
 ## Where they live
 

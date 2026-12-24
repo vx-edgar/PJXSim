@@ -42,7 +42,7 @@ export async function deleteCustomModel(id: string) {
 export const exportCustomModels = async () => JSON.stringify(await loadCustomModels(), null, 1);
 export async function importCustomModels(json: string): Promise<number> {
   const list = JSON.parse(json);
-  if (!Array.isArray(list) || !list.every((m) => m && typeof m.model === 'string' && Array.isArray(m.lenses))) throw new Error('Not a PJX Sim projector list');
+  if (!Array.isArray(list) || !list.every((m) => m && typeof m.model === 'string' && Array.isArray(m.lenses))) throw new Error('Not a PJxSim projector list');
   for (const m of list) await saveCustomModel(m);
   return list.length;
 }

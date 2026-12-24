@@ -6,8 +6,9 @@ import { bin, drive, here, loadWaiting, refresh, waiting, type DriveEntry } from
 import { isDesktop, toast } from '../actions';
 import { GoogleMark } from './GoogleMark';
 import { IconTrash } from './icons';
+import { HomeFilters, filtering, passes } from './HomeFilter';
 import { registerHelp } from './help';
-import { ago, type HomePick } from './StartScreen';
+import { ago, asList, ListHead, when, type DriveListProps } from './StartScreen';
 
 export function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -26,7 +27,7 @@ async function remove(e: DriveEntry) {
     options: [{ id: 'delete', label: 'Delete', note: 'A copy opened on a device stays there, under On this device.' }] });
   if (a.id) await bin(e).then(() => toast(`“${e.name}” is in the Bin of your Google Drive`, 6000), (x) => toast(`Could not delete it: ${(x as Error).message}`, 8000));
 }
-export function DriveList({ q, go }: { q: string; go: (p: HomePick) => void }) {
+export function DriveList({ q, f, setF, go }: DriveListProps) {
   useEffect(() => {
     void loadWaiting(); void refresh();
     const t = setInterval(() => void refresh(), 30_000), on = () => void refresh();
@@ -34,20 +35,20 @@ export function DriveList({ q, go }: { q: string; go: (p: HomePick) => void }) {
     return () => { clearInterval(t); window.removeEventListener('online', on); };
   }, []);
   const s = drive.state.value, all = drive.entries.value, kept = here(), waits = waiting.value, off = s === 'offline' || s === 'signin';
-  const shown = all?.filter((e) => e.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const shown = all?.filter((e) => e.name.toLowerCase().includes(q.trim().toLowerCase()) && passes(f, e.at, e.author ?? e.by));
   const said = s === 'offline' ? `Offline${drive.listedAt.value ? ` · list from ${ago(drive.listedAt.value).toLowerCase()}` : ''}` : s === 'error' ? drive.error.value : s === 'signin' ? 'Not signed in' : all ? 'Up to date' : 'Loading…';
   return <div class="drive-list">
-    <p class="drive-state muted small" role="status"><i class={`dot ${s === 'error' ? 'bad' : off ? 'off' : 'ok'}`} />{said}</p>
+    <div class="drive-bar"><p class="drive-state muted small" role="status"><i class={`dot ${s === 'error' ? 'bad' : off ? 'off' : 'ok'}`} />{said}</p>{!!all?.length && <HomeFilters f={f} set={setF} times={all.map((e) => e.at)} authors={all.map((e) => e.author ?? e.by)} />}</div>
     {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
     {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} waits to go to Google Drive.` : `${waits.length} projects wait to go to Google Drive.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself when you are online and signed in.'}</span></span></p>}
-    {shown && (shown.length ? <ul class="recent">
+    {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
       {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id);
         return <li key={e.id} class={far ? 'far' : ''}><button class="recent-open" data-help="drive.project" disabled={far} onClick={() => go({ kind: 'drive', id: e.id })}>
           {e.thumb ? <img src={e.thumb} alt="" /> : <span class="thumb-empty" />}
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
-          <span class="recent-name">{e.name}</span><span class="muted small">{ago(e.at)}{e.by && ` · ${e.by}`}</span></button>
+          <span class="recent-name">{e.name}</span><span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span></button>
           {e.mine && !off && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}><IconTrash size={12} /></button>}</li>; })}
-    </ul> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
+    </ul></> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : filtering(f) ? 'No project matches these filters.' : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
     {isDesktop && driveAsk.value && <DriveAsk />}
   </div>;
 }
@@ -68,7 +69,7 @@ export function DriveAsk() {
   </div>;
 }
 for (const [id, name, tip, desc] of [
-  ['drive.signin', 'Sign in with Google', 'Sign in to see the shared folder', 'Opens Google’s own sign-in page. PJX Sim never sees your password. Google warns that it has not verified the app: that is expected, because the registration is your own.'],
+  ['drive.signin', 'Sign in with Google', 'Sign in to see the shared folder', 'Opens Google’s own sign-in page. PJxSim never sees your password. Google warns that it has not verified the app: that is expected, because the registration is your own.'],
   ['drive.project', 'Shared project', 'Open this project', 'Opens the latest version from Google Drive. If someone has it open, you choose between looking and a copy. Projects opened before also open without internet.'],
   ['drive.delete', 'Delete project', 'Delete this project from the shared folder', 'Only on projects your own Google account put in the folder. It asks first, then moves the file to the Bin of your Google Drive, where you can restore it for 30 days.'],
   ['drive.choice', 'Choose', 'Choose this', undefined], ['drive.name', 'Name', 'The name of the project and its file', undefined],

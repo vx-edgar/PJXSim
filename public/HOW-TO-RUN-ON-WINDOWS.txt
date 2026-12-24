@@ -1,9 +1,9 @@
-PJX Sim on Windows
+PJxSim on Windows
 
 1. Unzip pjx-sim-v2.zip (right-click > Extract All). You get a folder called pjx-sim.
 2. Open that folder and double-click "Start PJX Sim.bat".
    If Windows shows "Windows protected your PC", click More info, then Run anyway.
-3. Your browser opens PJX Sim at http://localhost:8765. Leave the black window open while you work;
+3. Your browser opens PJxSim at http://localhost:8765. Leave the black window open while you work;
    close it when you are done.
 
 Nothing needs installing: the launcher uses PowerShell, which comes with Windows.
@@ -12,5 +12,5 @@ so it needs the small local server that the .bat file starts. Nothing is sent ov
 works offline, and your projects are kept in the browser (Project > New or recent). Use Project > Save file
 to keep a copy you can move to another computer.
 
-If port 8765 is busy, close the other PJX Sim window first.
+If port 8765 is busy, close the other PJxSim window first.
 Works in Edge, Chrome and Firefox. Brightness figures are planning estimates, not site measurements.

@@ -13,7 +13,7 @@ function box(): ExportMesh {
 }
 
 for (const f of ['skp', 'fbx', 'obj', 'dae', 'glb'] as Format3D[]) {
-  test(`${f} opens again in PJX Sim at the same size and place`, async () => {
+  test(`${f} opens again in PJxSim at the same size and place`, async () => {
     const { data } = await export3d(f, [box()]);
     const r = await loadModelFile(new File([data as BlobPart], `scene.${f}`));
     const o = new THREE.Group().add(r.object);

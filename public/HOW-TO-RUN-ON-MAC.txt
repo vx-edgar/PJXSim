@@ -1,11 +1,11 @@
-PJX Sim on a Mac
+PJxSim on a Mac
 
 1. Unzip pjx-sim-v2.zip. You get a folder called pjx-sim.
 2. Double-click "Start PJX Sim.command" in that folder.
    The first time, macOS may say it comes from an unidentified developer:
    right-click it, choose Open, then Open again.
    If macOS offers to install "command line developer tools", accept it, then double-click again.
-3. Your browser opens PJX Sim at http://localhost:8765. Leave the small Terminal window open while you work;
+3. Your browser opens PJxSim at http://localhost:8765. Leave the small Terminal window open while you work;
    close it when you are done.
 
 Why not just double-click index.html? Browsers block apps like this one from running straight off the disk,

@@ -37,7 +37,7 @@ const surfaceFields = {
 };
 
 export const TOOLS = [
-  { name: 'get_project', description: 'Everything in the open PJX Sim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first.',
+  { name: 'get_project', description: 'Everything in the open PJxSim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first.',
     inputSchema: obj({}) },
   { name: 'get_stats', description: 'Coverage, blend and shadow share, brightness (lux) and pixel size over the visible surfaces, or the ones given. Brightness figures are planning estimates, not site measurements.',
     inputSchema: obj({ surface_ids: { type: 'array', items: { type: 'string' } } }) },
@@ -75,4 +75,4 @@ export const TOOLS = [
     inputSchema: obj({ path: path() }, ['path']), file: 'read-base64' },
 ];
 
-export const INSTRUCTIONS = 'PJX Sim plans projection mapping. Lengths are metres with Z up (x right, y away from the front, z up); angles are degrees; lens shift is % of image width (H) or height (V). Every brightness figure is a planning estimate, not a site measurement: say so. Each change you make is one undo step in the app, labelled "Claude: …". Start with get_project; use screenshot to see the view.';
+export const INSTRUCTIONS = 'PJxSim plans projection mapping. Lengths are metres with Z up (x right, y away from the front, z up); angles are degrees; lens shift is % of image width (H) or height (V). Every brightness figure is a planning estimate, not a site measurement: say so. Each change you make is one undo step in the app, labelled "Claude: …". Start with get_project; use screenshot to see the view.';

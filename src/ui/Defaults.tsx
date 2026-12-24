@@ -18,10 +18,10 @@ import { accessIds, kept, lock } from '../access/access';
 import { UpdateButton, updateState, version } from './update';
 
 export const CONNECTOR_TEXT = {
-  off: 'Off: Claude cannot see or change anything in PJX Sim.',
-  'no-key': isDesktop ? 'No connector key yet: install the PJX Sim connector in Claude, then start Claude once.' : 'Paste the connector key below.',
-  waiting: 'Waiting for Claude: start Claude Desktop (or Claude Code) with the PJX Sim connector.',
-  connected: 'Connected: Claude can use PJX Sim. Every change it makes is an undo step labelled “Claude: …”.',
+  off: 'Off: Claude cannot see or change anything in PJxSim.',
+  'no-key': isDesktop ? 'No connector key yet: install the PJxSim connector in Claude, then start Claude once.' : 'Paste the connector key below.',
+  waiting: 'Waiting for Claude: start Claude Desktop (or Claude Code) with the PJxSim connector.',
+  connected: 'Connected: Claude can use PJxSim. Every change it makes is an undo step labelled “Claude: …”.',
   'bad-key': 'Claude is running but the key does not match: paste the key from connector.json again.',
 } as const;
 
@@ -41,10 +41,10 @@ const gpuName = () => {
 const TABS = [
   [['general', 'General', IconGear, 'Updates, units, dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
   [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
-  [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['access', 'Access codes', IconLock, 'Who may use PJX Sim'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJX Sim']],
+  [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['access', 'Access codes', IconLock, 'Who may use PJxSim'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJxSim']],
 ] as const;
 for (const [id, name, , tip] of TABS.flat()) registerHelp(`settings.tab.${id}`, { name, tip });
-registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJX Sim came, the inspector order too. The Claude connector and your projects stay as they are.' });
+registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order too. The Claude connector and your projects stay as they are.' });
 
 // A rounded card of rows, with its title above and a note below. "group-block" lets the help find "Units › mm".
 const Card = ({ title, note, children }: { title?: string; note?: ComponentChildren; children: ComponentChildren }) => <section class="group-block set-group">
@@ -58,7 +58,7 @@ function General() {
   const d = defaults.value;
   return <>
     <Card title="Update" note={<span role="status">{updateState.value || 'Saves your work, installs the new build and restarts.'}</span>}>
-      <div class="set-row"><span>{version.value ? `Version ${version.value}` : 'Browser version'}</span><UpdateButton class="small" /></div>
+      <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     </Card>
     <Card title="Units" note="Lengths in fields and readouts. Files and sprinkles keep metres.">
       <div class="set-row"><span>Length units</span><div class="seg" role="radiogroup" aria-label="Length units">
@@ -137,7 +137,7 @@ function Snapping() {
 
 const Claude = () => <>
   <Card note="Only this computer can connect (127.0.0.1), and only with the key.">
-    <Switch label="Let Claude use PJX Sim" on={connectorOn.value} set={(on) => { connectorOn.value = on; }} />
+    <Switch label="Let Claude use PJxSim" on={connectorOn.value} set={(on) => { connectorOn.value = on; }} />
     <p class="set-row" role="status"><span><span class={`claude-dot ${connectorState.value}`} /> {CONNECTOR_TEXT[connectorState.value]}{connectorState.value === 'connected' && connectorLast.value ? ` Last: ${connectorLast.value}.` : ''}</span></p>
   </Card>
   <Card note={isDesktop && 'The app reads the key by itself; paste one only to override it.'}>

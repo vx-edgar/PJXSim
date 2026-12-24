@@ -8,11 +8,15 @@ Starting, opening, copying and saving your work.
 
 **How to use it**
 
-1. Press **Open** on the big card to continue your latest project (1).
-2. Or click a project under **Recent** (3). Type in **Search** (4) to find one by name.
-3. Or choose a tile under **Start something new** (5): an empty project, a preset, a 3D model or a project file.
+1. Click anywhere on the big card to continue your latest project (1).
+2. Or click a project under **Recent** (3). Type in **Search** (4) to find one by name: the results change with every letter.
+3. Or press one of the four start buttons (5): an empty project, a preset, a 3D model or a project file.
 
 ![The Home page](img/03-home.jpg)
+
+The two small buttons beside **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Beside the name PJxSim is the version you are using; on the web it also has the day of its last update.
+
+The lists above the projects are filters: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
 
 The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** looks for a newer build of the desktop app ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
@@ -56,7 +60,7 @@ You don't have to save to be safe: your work is also kept in this browser (or th
 
 **The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off.
 
-- The app asks where to save again when it can't write to the file, or when the file was changed outside PJX Sim, for example on another computer. So it never replaces that work by surprise.
+- The app asks where to save again when it can't write to the file, or when the file was changed outside PJxSim, for example on another computer. So it never replaces that work by surprise.
 - A project dropped on the window asks once: the app doesn't know which folder it came from. One you open with **Open** or a double-click saves back to its own file.
 - In a web browser each **Save** is a new download; a web page can't write over a file by itself.
 - Videos are linked, not stored in the file. Pick them again on the other computer.

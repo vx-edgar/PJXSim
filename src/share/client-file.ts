@@ -1,4 +1,4 @@
-// Share preview: the stage as it is now, in one HTML page a client opens in a browser without PJX Sim (built from src/viewer/).
+// Share preview: the stage as it is now, in one HTML page a client opens in a browser without PJxSim (built from src/viewer/).
 import { app } from '../ui/app-parts';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';

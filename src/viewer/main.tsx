@@ -200,7 +200,7 @@ async function boot() {
     const s = store.project.value.settings, playing = videos.some(isPlaying);
     return <div class="v-app">
       <div class="v-stage" ref={(e) => { if (e && host.parentElement !== e) e.append(host); }} />
-      <header>{logo && <img src={`data:${logo.format};base64,${logo.data}`} alt="" />}<div><h1>{p.name}</h1><p>{d.date} · planning estimate</p>{editor.value && <p class="v-live" role="status"><i />Live: {editor.value.by} is working on {editor.value.option !== null && d.shows.length > 1 ? d.shows[editor.value.option]?.name : 'this'}{editor.value.newer && <button class="v-b" onClick={() => parent.postMessage('pjx-reload', '*')}>Load the new save</button>}</p>}</div><span><AppLogo />PJX Sim</span></header>
+      <header>{logo && <img src={`data:${logo.format};base64,${logo.data}`} alt="" />}<div><h1>{p.name}</h1><p>{d.date} · planning estimate</p>{editor.value && <p class="v-live" role="status"><i />Live: {editor.value.by} is working on {editor.value.option !== null && d.shows.length > 1 ? d.shows[editor.value.option]?.name : 'this'}{editor.value.newer && <button class="v-b" onClick={() => parent.postMessage('pjx-reload', '*')}>Load the new save</button>}</p>}</div><span><AppLogo />PJxSim</span></header>
       {s.mode !== 'coverage' && <Legend readOnly lit={lit()} />}
       {equipment.value && <Equipment />}
       <Tooltip />

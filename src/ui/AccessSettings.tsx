@@ -21,12 +21,12 @@ export function AccessSettings({ Card }: { Card: (p: { title?: string; note?: Co
   useEffect(() => { if (!isDesktop) void readyWeb().catch(() => {}); if (k) void go(standing)(); }, []);
   const signIn = go(async () => { await accessSignIn(); await standing(); });
   const guide = <button class="btn ghost small" data-help="access.guide" onClick={() => openGuideAt('35-access-codes.md')}>How to set up</button>;
-  if (!k?.owner) return <Card note={<>{k ? 'Only the owner of PJX Sim, named in the database’s rules, can make codes.' : 'For the owner of PJX Sim: sign in with the account named in the database’s rules.'} {guide}</>}>
+  if (!k?.owner) return <Card note={<>{k ? 'Only the owner of PJxSim, named in the database’s rules, can make codes.' : 'For the owner of PJxSim: sign in with the account named in the database’s rules.'} {guide}</>}>
     <div class="set-row"><span>{k ? k.email : 'Not signed in'}</span><button class="btn primary google" data-help="access.signin" disabled={busy} onClick={signIn}><GoogleMark />Sign in with Google</button></div>
   </Card>;
   const free = codes?.filter((c) => !c.by && !c.off) ?? [];
   return <>
-    <Card title="Lock" note={lock ? 'People need a Google account and one of your codes. You need no code.' : <>PJX Sim still opens for everyone. To switch the lock on, put this line in GitHub’s settings. {guide}</>}>
+    <Card title="Lock" note={lock ? 'People need a Google account and one of your codes. You need no code.' : <>PJxSim still opens for everyone. To switch the lock on, put this line in GitHub’s settings. {guide}</>}>
       {lock ? <div class="set-row"><span>The lock is on</span><span class="muted value">{k.email}</span></div>
         : <button class="set-row" data-help="access.line" onClick={() => copy(accessLine(accessIds()!), 'Access line copied. Paste it in GitHub as the secret PJX_ACCESS')}>Copy the access line</button>}
     </Card>
@@ -48,7 +48,7 @@ export function AccessSettings({ Card }: { Card: (p: { title?: string; note?: Co
 
 for (const [id, name, tip, desc] of [
   ['access.guide', 'How to set up', 'Open the guide at the steps', undefined],
-  ['access.signin', 'Sign in with Google', 'Shows that you are the owner', 'Only tells PJX Sim who you are. It gives no access to your Google Drive.'],
+  ['access.signin', 'Sign in with Google', 'Shows that you are the owner', 'Only tells PJxSim who you are. It gives no access to your Google Drive.'],
   ['access.line', 'Copy the access line', 'For the secret PJX_ACCESS in GitHub', 'One line with the IDs the lock needs. Paste it only in GitHub’s secrets. The lock is on from the next web update or desktop build.'],
   ['access.count', 'How many', 'How many codes to make', undefined], ['access.make', 'Make codes', 'Add new random codes to the list', undefined],
   ['access.copyfree', 'Copy the free codes', 'One code per line', 'Copies every code that nobody has used and you have not cancelled.'],

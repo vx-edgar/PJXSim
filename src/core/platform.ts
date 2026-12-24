@@ -9,7 +9,7 @@ const PART = /[^:]*(dynamically imported module|Importing a module script failed
 // ms 0 keeps the toast until the returned function is called.
 export function toast(text: string, ms = 4000) {
   const id = toastId++;
-  if (PART.test(text)) { text = text.replace(PART, navigator.onLine ? ' PJX Sim was updated. Reload this page to go on; your project is kept on this device' : ' this needs internet'); ms = 15_000; }
+  if (PART.test(text)) { text = text.replace(PART, navigator.onLine ? ' PJxSim was updated. Reload this page to go on; your project is kept on this device' : ' this needs internet'); ms = 15_000; }
   toasts.value = [...toasts.value, { id, text }];
   const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
   if (ms > 0) setTimeout(close, ms);

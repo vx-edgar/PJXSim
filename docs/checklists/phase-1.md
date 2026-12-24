@@ -1,4 +1,4 @@
-# PJX Sim phase 1: test checklist
+# PJxSim phase 1: test checklist
 
 Tick each line once it behaves as described. Brightness numbers are planning estimates.
 
@@ -72,8 +72,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Preview installed as an app: ⌘S / Ctrl S, allow files. Expect a .pjx in Downloads; change something, save again and expect the same file updated. Save as gives "name (2).pjx".
 - Desktop app: ⌘S / Ctrl S asks where the first time. Change something: the amber light by the project name comes on. ⌘S again: no dialog, "Saved …", light off. Quit, open the project again from Home, change it, ⌘S: still no dialog.
 - Desktop app: Save as (⇧⌘S) to a new file. Expect the next ⌘S to write to the new one.
-- Open a .pjx.json saved by the first PJX Sim build. Expect it to open, with its projectors in "Option A".
-- Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJX Sim icon on the file, and the project open with no Home window.
+- Open a .pjx.json saved by the first PJxSim build. Expect it to open, with its projectors in "Option A".
+- Desktop app: double-click a .pjx file in Explorer or Finder. Expect the PJxSim icon on the file, and the project open with no Home window.
 - Desktop app: when a newer build is out, **Update to …** shows in the title bar and on Home, with **(pre-release)** for a test build. Change something, press it: the app installs, restarts with the same project open in the same view, and your change is still there. Try it with a project you never saved to a file.
 
 ## Report and CSV
@@ -185,7 +185,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Export to other 3D apps (20 December)
 
 - [ ] Tool strip > Export lists SketchUp, AutoCAD DXF, FBX, OBJ, COLLADA, STL and glTF; hovering one says which apps open it.
-- [ ] Export SketchUp: the .skp opens in SketchUp with your groups nested as in PJX Sim, each projector a group (body, lens, beam), display layers as tags, and the wall as one face.
+- [ ] Export SketchUp: the .skp opens in SketchUp with your groups nested as in PJxSim, each projector a group (body, lens, beam), display layers as tags, and the wall as one face.
 - [ ] Export DXF: opens in AutoCAD in millimetres, Z up, on your display layers. Save As DWG works there.
 - [ ] Export FBX: opens in 3ds Max / Blender at the right size (a 10 m wall is 10 m) with named objects nested under your groups and projector colours; in Max/Maya your display layers show as layers.
 - [ ] Tick "Include projector beams": each projector's beam comes out as a see-through pyramid on the Beams layer, inside its projector's group.
@@ -302,7 +302,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Edge blending**, **Beams** and **Wireframe**: each goes on and off.
 - [ ] Press **Views**: your saved views are there, and each opens as you saved it.
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
-- [ ] In PJX Sim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
+- [ ] In PJxSim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
 - [ ] Try it on the Mac (Safari and Chrome) and on Windows (Edge or Chrome).
 - [ ] Save a share preview of a show with a big imported model and no video: the message says less than 10 MB, and the model, its image and the report look as before.
 
@@ -370,15 +370,19 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] After the lock is on: the web link asks for Google sign-in. The owner gets in without a code.
 - [ ] A second Google account types a code and gets in; the owner's list shows its address. A third account can't use the same code.
 - [ ] The second account signs in on another device: no code asked.
-- [ ] Cancel that code: the second account is locked out the next time PJX Sim starts. Allow again lets it back in.
+- [ ] Cancel that code: the second account is locked out the next time PJxSim starts. Allow again lets it back in.
 - [ ] Sign in to the shared folder with an account it is not shared with: Home and Save say that this account can't open the folder. Share the folder with it as Editor, press Save again: it saves.
 - [ ] After an hour, when Home says Not signed in: Save shows "Waiting: sign in to upload". Sign in on Home: it changes to "Saved to Shared folder" by itself.
 - [ ] On Home, Shared folder: a project you saved has a bin button, one saved first by the other person has none. Delete yours: it leaves the list and is in the Bin of your Google Drive.
+- [ ] Home, the two buttons beside Search: Thumbnails and List. Shared projects show author, date and hour. Reload: your choice is still on.
+- [ ] Home, the filters above the projects: Date, Year and Author show only matching projects; Clear shows all again. Author lists everyone with a project in the shared folder.
+- [ ] Home is taller and narrower, and the search box is bigger.
+- [ ] Home shows the version beside PJxSim. Clicking the picture on the Continue card opens the project; Duplicate still makes a copy.
 
-## PJX Sim on an iPad (24 December)
+## PJxSim on an iPad (24 December)
 
 - [ ] Open https://vx-edgar.github.io/PJXSim/ in Safari on the iPad: Home opens. From a preset → Create project shows the wall and its projectors.
-- [ ] Share → Add to Home Screen: the PJX Sim icon appears, and it opens full screen.
+- [ ] Share → Add to Home Screen: the PJxSim icon appears, and it opens full screen.
 - [ ] Save a project on the Mac into iCloud Drive and open it on the iPad with Open. Then the same way back.
 - [ ] Open report on the iPad, from Safari and from the Home Screen icon.
 - [ ] On the iPad, press and hold a projector in the 3D view: the round action buttons open, and stay when you lift the finger. Sliding or pinching still moves the view.

@@ -97,7 +97,7 @@ async function screenshot(a: Args) {
   await app.vp.sync.whenLoaded();
   app.vp.screenshot(); // draws the view; the canvas is read straight after, before the browser clears it
   const src = app.vp.renderer.domElement;
-  if (!src.width || !src.height) throw new Error('The 3D view is not showing: bring the PJX Sim window to the front.');
+  if (!src.width || !src.height) throw new Error('The 3D view is not showing: bring the PJxSim window to the front.');
   const w = Math.min(src.width, Math.max(200, a.max_width ?? 1280)), h = Math.round((src.height * w) / src.width);
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   c.getContext('2d')!.drawImage(src, 0, 0, w, h);
@@ -214,14 +214,14 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     await app.actions.importFiles([new File([bytes], a.name)]);
     const added = project().surfaces.filter((s) => !before.has(s.id));
     return { imported: a.name, surfaces: added.map(describeSurface),
-      note: importCheck.value ? 'A size check card is open in PJX Sim: ask the person to confirm the units there.' : undefined };
+      note: importCheck.value ? 'A size check card is open in PJxSim: ask the person to confirm the units there.' : undefined };
   },
 };
 
 // Runs one tool; errors come back as text for Claude, never as an exception into the bridge.
 export async function runTool(tool: string, args: Args): Promise<{ ok: true; result: unknown } | { ok: false; error: string }> {
   const h = HANDLERS[tool];
-  if (!h) return { ok: false, error: `This PJX Sim has no tool ${tool}: update the app or the connector.` };
+  if (!h) return { ok: false, error: `This PJxSim has no tool ${tool}: update the app or the connector.` };
   try { return { ok: true, result: await h(args ?? {}) }; }
   catch (e) { return { ok: false, error: (e as Error)?.message ?? String(e) }; }
 }

@@ -10,7 +10,7 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 
 **What it is for:** working in the unit of your drawings.
 
-**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, set the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. Both are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJX Sim came; the Claude connector and your projects are not touched.
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, set the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. Both are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
 
 ## Coverage look
 
@@ -56,36 +56,36 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 
 ## Access codes
 
-The owner makes codes here for the people who may use PJX Sim. See [Give and cancel codes](35-access-codes.md#give-and-cancel-codes).
+The owner makes codes here for the people who may use PJxSim. See [Give and cancel codes](35-access-codes.md#give-and-cancel-codes).
 
 ## Claude
 
-**Let Claude use PJX Sim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
+**Let Claude use PJxSim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
 
 ## The desktop app
 
-**What it is for:** PJX Sim in its own window on Mac or Windows, without internet.
+**What it is for:** PJxSim in its own window on Mac or Windows, without internet.
 
 - **Save** asks where the first time, then writes to that file, and a double-click on a `.pjx` file opens it.
 - Reports open in your web browser, where you print them or save a PDF.
 - Videos on surfaces open again from their place on disk.
 
-The browser version needs no install: see [PJX Sim on an iPad](#pjx-sim-on-an-ipad).
+The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad).
 
-## PJX Sim on an iPad
+## PJxSim on an iPad
 
-**What it is for:** opening PJX Sim on an iPad, or on any computer, from a web link, with nothing to install.
+**What it is for:** opening PJxSim on an iPad, or on any computer, from a web link, with nothing to install.
 
-![PJX Sim at iPad size](img/28-ipad.jpg)
+![PJxSim at iPad size](img/28-ipad.jpg)
 
 **How to use it**
 
 1. Open **https://vx-edgar.github.io/PJXSim/** in Safari.
-2. Press **Share**, then **Add to Home Screen**. PJX Sim gets its own icon and opens full screen.
+2. Press **Share**, then **Add to Home Screen**. PJxSim gets its own icon and opens full screen.
 3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **Open** and pick it.
 
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
-- The link always has the newest release. Close PJX Sim and open it again to get it.
+- The link always has the newest release. Close PJxSim and open it again to get it.
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.

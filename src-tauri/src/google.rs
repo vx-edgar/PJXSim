@@ -8,7 +8,7 @@ use tauri_plugin_opener::OpenerExt;
 #[derive(serde::Serialize)]
 pub struct Answer { query: String, redirect: String }
 
-const DONE: &str = "<!DOCTYPE html><meta charset=utf-8><title>PJX Sim</title><body style='background:#161616;color:#e4e4e4;font:18px system-ui;display:grid;place-items:center;height:90vh'><p>Done. You can close this tab and go back to PJX Sim.</p>";
+const DONE: &str = "<!DOCTYPE html><meta charset=utf-8><title>PJxSim</title><body style='background:#161616;color:#e4e4e4;font:18px system-ui;display:grid;place-items:center;height:90vh'><p>Done. You can close this tab and go back to PJxSim.</p>";
 
 // The query of Google's answer ("GET /?state=…&code=… HTTP/1.1"); None for anything else, such as the browser asking for an icon.
 fn query_of(request: &str) -> Option<String> {
@@ -86,7 +86,7 @@ mod tests {
     let browser = std::thread::spawn(move || (ask("/favicon.ico"), ask("/?state=a&code=4%2Fb&scope=x")));
     assert_eq!(wait(&l, Duration::from_secs(5)).unwrap(), "state=a&code=4%2Fb&scope=x");
     let (icon, done) = browser.join().unwrap();
-    assert!(icon.starts_with("HTTP/1.1 404") && done.starts_with("HTTP/1.1 200") && done.contains("go back to PJX Sim"));
+    assert!(icon.starts_with("HTTP/1.1 404") && done.starts_with("HTTP/1.1 200") && done.contains("go back to PJxSim"));
   }
 
   #[test]

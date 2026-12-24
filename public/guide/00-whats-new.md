@@ -2,18 +2,25 @@
 
 ## 24 December 2026
 
-- **Access codes:** you decide who can use PJX Sim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
+- **Access codes:** you decide who can use PJxSim. Each person signs in with Google and types a code from you once. You see who used which code, and cancel one. The lock is off until you switch it on: see [Access codes](35-access-codes.md).
 - **Shared folder on Google Drive:** keep your projects in one Google Drive folder. Home lists them on every device, for you and the person you share it with, and says who has one open. It also works without internet and uploads later. Set it up once: see [Shared folder](34-shared-folder.md).
+- **Home as thumbnails or a list:** two buttons beside **Search** switch between them. Shared projects show their author, and every project the date and hour it was last saved. See [Home](03-home-and-projects.md#home).
+- **Version on Home:** the version you are using is beside the name. On the web it also has the day of the last update.
+- **Bigger thumbnails:** the project pictures on Home are about 1.25 times their old size.
+- **Filters on Home:** show projects by date, year and author. The search box is bigger too. See [Home](03-home-and-projects.md#home).
+- **Home is taller and narrower**, so more projects fit without scrolling.
+- **Click anywhere on the Continue card** to open your latest project.
+- **Home on an iPad** now fills the screen, so nothing overlaps when you hold it upright.
 - **Delete from Home:** projects you put in the shared folder yourself have a bin button. They go to the Bin of your Google Drive, so you can get them back for 30 days. See [Delete a project](34-shared-folder.md#delete-a-project).
-- **Fixed: the reason a save to the shared folder fails:** when your Google account has no access to the folder, PJX Sim now says so, names the account and keeps the project linked to its file. It used to say the file was no longer there.
-- **Fixed: a save that kept saying Waiting to upload:** it now goes to Google Drive as soon as you sign in again, and PJX Sim keeps trying every two minutes.
+- **Fixed: the reason a save to the shared folder fails:** when your Google account has no access to the folder, PJxSim now says so, names the account and keeps the project linked to its file. It used to say the file was no longer there.
+- **Fixed: a save that kept saying Waiting to upload:** it now goes to Google Drive as soon as you sign in again, and PJxSim keeps trying every two minutes.
 - **Reload after an update:** a page left open while the web version was updated now says so, and that your project is kept.
 - **Share preview as a link:** a **Snapshot link** never changes, a **Live link** follows your work. Tick which options your client sees, add a **PIN code** if you want, and find every link and PIN again in the same window. See [Share preview](26-share-preview.md).
 - **Preview before you share:** press **Preview** to see the page exactly as your client will get it.
 - **Your cursor on the client's screen:** through a live link they see your cursor with your name, and your changes as you make them. **Live** in the title bar pauses it. See [Live link](26-share-preview.md#live-link).
 - **Made for touch:** on an iPad the buttons, menus and fields are bigger, the tools show icons only, and held upright the 3D view gets the full width. With a mouse nothing changes.
 - **Right-click by touch:** on an iPad, press and hold an item or a spot in the 3D view to open its actions.
-- **PJX Sim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJX Sim on an iPad](28-settings.md#pjx-sim-on-an-ipad).
+- **PJxSim on an iPad:** open the web link in Safari and add it to the Home Screen. See [PJxSim on an iPad](28-settings.md#pjxsim-on-an-ipad).
 - **Active layer:** click a layer in the **Layers** tab and everything you add goes on it. The bottom left of the 3D view shows which layer you are working on, and switches it. See [Display layers](24-layers-and-options.md#display-layers).
 - **Shorter inspector:** **Stack** and **Placement** are now part of the **Projector** section, **Image centre** part of **Aim / Rotation**, and **Anchor point** part of **Position**. A projector's **Test pattern** comes right after Aim / Rotation.
 - **Settings with tabs:** the tabs are on the left (General, Coverage look, Graphics, Inspector, Snapping, Shared folder, Claude connector) and the settings of the open tab on the right, in place of one long list. The **Update** button is at the top of **General**. See [Settings](28-settings.md).
@@ -79,7 +86,7 @@
 - **Shift V saves the current view** straight to Views, named View 1, View 2 and so on.
 - **Throw distance along the beam:** the dashed line and the distance now follow the direction of the beam and end in vertical line with the +, instead of running square to the screen. Vertical lens shift still doesn't change it.
 - **Projects save as `.pjx`** instead of `.pjx.json`. Files saved before still open.
-- **Desktop app: `.pjx` files show the PJX Sim icon**, and a double-click opens them.
+- **Desktop app: `.pjx` files show the PJxSim icon**, and a double-click opens them.
 - **No more freeze after an edit:** Surface stats and the legend are now worked out in small steps while you keep working, and a new edit stops the old sum. With many projectors the app used to lock for seconds. The panel says "updating…" while the figures are on their way.
 - **Moving a model is lighter:** only the projectors that can see the model redraw their shadows.
 - **Smoother orbiting:** the view draws up to about 60 times a second instead of 30. If your computer can't keep up, the picture gets softer while it moves and sharp again when you stop. On slow computers the view no longer glides on for seconds after you let go.
@@ -114,7 +121,7 @@
 
 ## 19 December 2026
 
-- **Claude connector:** Claude Desktop or Claude Code on this computer can now operate PJX Sim for you: read the project, add and aim projectors from the library, add surfaces, switch the analysis, read coverage and brightness estimates, check clearance, take a screenshot, undo, save and export. Off until you tick **Let Claude use PJX Sim** in Settings; it only connects on this computer, with a secret key. See [Claude connector](32-claude-connector.md).
+- **Claude connector:** Claude Desktop or Claude Code on this computer can now operate PJxSim for you: read the project, add and aim projectors from the library, add surfaces, switch the analysis, read coverage and brightness estimates, check clearance, take a screenshot, undo, save and export. Off until you tick **Let Claude use PJxSim** in Settings; it only connects on this computer, with a secret key. See [Claude connector](32-claude-connector.md).
 - **Blend:** the **Blend** button in the bottom tool bar simulates edge blending, so overlapping images fade into each other and the hotspot in the overlap goes away (Brightness, readout and stats). Blend zones also explain themselves now: hover **blend** in the Coverage legend or the Blend bar in Surface stats. See [Blend](19-ambient-and-blend.md#blend).
 - **Clearance check:** **Clearance** in the bottom tool bar checks the free space round every projector against the minimum on its spec sheet. Projectors too close to a surface or another projector turn red, with the blocked side filled, a list of warnings and a ⚠ in the scene list. See [Clearance check](16-stacks-mirrors-clearance.md#clearance-check).
 - **Fold mirror:** a mirror plate in front of the lens bounces the beam (Fold mirror in the projector inspector). Set its distance, tilt, turn, size and reflectivity; the plate turns red when the beam runs past it, and **Fit plate to beam** sizes it for you. Light, shadows, analysis, report and CSV all follow the bounced beam. See [Fold mirror](16-stacks-mirrors-clearance.md#fold-mirror).
@@ -151,7 +158,7 @@
 
 ## 17 December 2026
 
-- **Home** opens when you start PJX Sim, sized to 60% of your screen. In the desktop app it is a window of its own, and the main window opens once you pick a project; closing Home at start-up quits. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.
+- **Home** opens when you start PJxSim, sized to 60% of your screen. In the desktop app it is a window of its own, and the main window opens once you pick a project; closing Home at start-up quits. It has a Continue card for your latest project, start tiles, recent projects with search, and buttons for What's new, Check for updates and the User guide.
 - **User guide** inside the app: press F1, Guide in the tool strip, or User guide on Home.
 - **Tooltips on every button and field**, plus an **Info** panel at the bottom right that explains whatever is under the mouse, with its shortcut.
 - Sprinkles can add tooltip and Info text for their own controls.

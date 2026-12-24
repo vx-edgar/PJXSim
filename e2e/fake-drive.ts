@@ -18,7 +18,7 @@ export class FakeDrive {
     this.files.set(f.id, f);
     return f;
   }
-  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by } });
+  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by }, owners: [{ displayName: owner }] });
   private search(q: string) {
     const parent = /'([^']+)' in parents/.exec(q)?.[1], name = /name = '((?:\\.|[^'])*)'/.exec(q)?.[1]?.replace(/\\(.)/g, '$1');
     return [...this.files.values()].filter((f) => !f.trashed && (!parent || f.parents.includes(parent)) && (!name || f.name === name));
@@ -52,7 +52,7 @@ export class FakeDrive {
 }
 export const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
 
-// Firebase's Realtime Database, as much as PJX Sim uses: write a room, stream it.
+// Firebase's Realtime Database, as much as PJxSim uses: write a room, stream it.
 export class FakeDatabase {
   rooms: Record<string, any> = {}; writes = 0; private heard = new Map<string, Set<ServerResponse>>(); private server!: Server; url = '';
   async start() {

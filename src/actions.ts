@@ -511,7 +511,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
-          if (time && now && now > time + 2000) toast(`${name} was changed outside PJX Sim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
+          if (time && now && now > time + 2000) toast(`${name} was changed outside PJxSim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
           else if (await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); toast(`Saved ${name}`, 2000); return; }
         }
         const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
