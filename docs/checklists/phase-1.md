@@ -431,3 +431,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.
 - [ ] Scroll the projects, as thumbnails and as a list: the big card, the start buttons and Search stay in place.
+
+## Starred view leads the reports (25 December)
+
+- [ ] Star a saved view and open the report in both layouts: that view is the big picture on the first page, also when it is not ticked under Views.
+- [ ] Clear the star: the first page is as before.

@@ -53,6 +53,34 @@ test('one throw ratio per projector, before the lens range, in both layouts', as
   await expect(card.locator('tr').nth(1)).toContainText('Throw ratio range');
 });
 
+test('the starred view is the main picture of both layouts', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => {
+    const { app } = (window as any).__pjx, vp = app.vp;
+    const at = (id: string, name: string, k: string, mode: string) => { vp.setView(k); return { id, name, mode, ...vp.currentView() }; };
+    const views = [at('v1', 'One', 'front', 'coverage'), at('v2', 'Two', 'top', 'brightness')];
+    vp.setView('iso');
+    app.store.commit('Views', (d: any) => { d.views = views; });
+  });
+  const pic = async (layout: RegExp, sel: string) => {
+    await toolBtn(page, 'Report').click();
+    await page.getByRole('radio', { name: layout }).click();
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await expect(tab.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible({ timeout: 30_000 });
+    const src = await tab.locator(sel).getAttribute('src');
+    const all = await tab.locator('.grid4 img, .g4 img').evaluateAll((els) => els.map((e) => (e as HTMLImageElement).src));
+    await tab.close();
+    return { src, all };
+  };
+  const tech = () => pic(/Technical/, '.summary .hero img'), pres = () => pic(/Presentation/, '.cover .cr img');
+  let t = await tech(), p = await pres();
+  expect(t.src).toBe(t.all[0]); expect(p.src).toBe(p.all[0]); // no star: the first view, and the 3D view on screen
+  await page.evaluate(() => (window as any).__pjx.app.actions.setDefaultView('v2'));
+  t = await tech(); p = await pres();
+  expect(t.src).toBe(t.all[1]); expect(p.src).toBe(p.all[5]); // four standard views, then One and Two
+  expect(t.all[1]).not.toBe(t.all[0]);
+});
+
 test('logo on both layouts, and off again', async ({ page, context }) => {
   await freshPreset(page);
   await toolBtn(page, 'Report').click();
