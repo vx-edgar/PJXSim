@@ -52,11 +52,13 @@ Everyone who uses the folder can do this, also while someone has the project ope
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.
 
-**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: Google lets nobody else delete them.
+**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: nobody else can delete them.
 
 ![The bin button and its question](img/34-delete.jpg)
 
-It leaves the folder for everyone and goes to the **Bin** of your Google Drive, where you can restore it for 30 days. A copy opened on a device stays there, under **On this device**. Preview links you shared keep working.
+It leaves Home for everyone, and its file moves to a folder named **Archive** inside your shared folder, where it stays until you remove it in Google Drive. It leaves **On this device** too, on the device where you delete it, unless that copy has changes that are not in the shared folder. A copy on another device stays there. Preview links you shared keep working.
+
+To use a deleted project again, download its file from **Archive** in Google Drive and open it with **Open a project file** on Home. Or move the file back to the shared folder in Google Drive, and it is on Home again.
 
 ## When someone has it open
 

@@ -137,7 +137,7 @@ const followName = (f: api.DriveFile) => { const p = app.store.project.value, r 
 async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
   const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, pjxBy: (me.value?.name ?? '').slice(0, 30), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
   await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
-  if (gone.value === f.id) gone.value = ''; // put back from the Bin
+  if (gone.value === f.id) gone.value = ''; // put back
   if (app.store.project.value.id === p.id) {
     if (held && held !== f.id) release();
     held = f.id; looking = null;

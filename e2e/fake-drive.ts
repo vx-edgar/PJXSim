@@ -49,7 +49,7 @@ export class FakeDrive {
       if (u.pathname.endsWith('/about')) return json(r, { user: { displayName: who, emailAddress: email } });
       if (u.pathname.endsWith('/permissions')) { f!.anyone = true; return json(r, {}); }
       if (method === 'DELETE') { this.files.delete(id!); return r.fulfill({ status: 204, headers: cors }); }
-      if (method === 'PATCH') { if (q.postDataJSON().trashed && f!.owner !== who) return no(403); return json(r, this.shown(this.put(id, q.postDataJSON(), null, who), who)); }
+      if (method === 'PATCH') { const to = u.searchParams.get('addParents'), from = u.searchParams.get('removeParents'); return json(r, this.shown(this.put(id, { ...q.postDataJSON(), ...(to ? { parents: [...f!.parents.filter((x) => x !== from), to] } : {}) }, null, who), who)); }
       if (u.pathname.endsWith('/copy')) return json(r, this.shown(this.put(undefined, { mimeType: f!.mimeType, ...q.postDataJSON(), properties: { ...f!.properties, ...q.postDataJSON().properties } }, f!.data, who), who));
       if (method === 'POST') return json(r, this.shown(this.put(undefined, q.postDataJSON(), null, who), who));
       if (u.searchParams.get('alt') === 'media') return r.fulfill({ body: f!.data, headers: cors });
