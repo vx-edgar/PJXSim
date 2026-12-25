@@ -37,7 +37,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Move](06-moving.md#move) | Placing anything by eye, or by an exact distance |
 | [Rotate](06-moving.md#rotate) | Turning an item around its anchor point |
 | [Scale](06-moving.md#scale) | Resizing a wall, a shape or an imported model by hand |
-| [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector) | Typing positions, angles and sizes from a drawing |
+| [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector) | Typing positions, angles and sizes from a drawing, or dragging a number to change it |
 | [Anchor point](06-moving.md#anchor-point) | Choosing the point an item turns and scales around, for example the hinge side of a wall |
 | [Snap](06-moving.md#snap) | Clean, round positions |
 | [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste) | Making more of the same |

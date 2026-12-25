@@ -33,6 +33,7 @@ On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 | Ctrl/⌘ C, X, V | Copy, cut, paste |
 | Ctrl/⌘ D | Duplicate (repeats the last duplicate) |
 | Alt/⌥ drag a handle | Leave a copy behind |
+| Drag a number field, with Shift or Ctrl/⌘ | Change the value, coarse or fine |
 | Ctrl/⌘ G, Ctrl/⌘ ⇧ G | Group, ungroup |
 | H | Switch the selection on / off |
 | Delete / Backspace | Delete the selection |
