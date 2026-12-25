@@ -70,6 +70,7 @@ test('Release edit saves and hands the project over; Edit takes it, with the lat
 });
 
 test('Ask to edit: the editor says not now, then approves; it saves, keeps a snapshot and hands over', async ({ browser }) => {
+  test.setTimeout(120_000); // two people waiting for each other's 8-second looks
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
   const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true }), card2 = a.locator('.turn-ask'), file = () => drive.named('Opera house.pjx')!;
   const snaps = () => [...drive.files.values()].filter((f) => f.properties.pjxSnap === file().id);
