@@ -4,6 +4,7 @@
 
 - **Nits in the share preview:** clients can switch the scale to **Nits** and point at a surface to read it. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Gain for every surface:** set how much light a surface sends back; it counts in the nits and in Coverage. Motorized screens come with the gain their maker publishes, and a choice of fabric. Other surfaces have a slider of 32 usual materials, such as concrete, a beige wall, carpet or a silver screen. See [Gain](08-surfaces.md#gain).
+- **The Test patterns panel closes once you choose**, and stays closed until you click **Test pattern** again. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Steadier picture while things move:** a short hiccup in Chrome or Edge no longer leaves the 3D view slow or blurry until you let go. You see it most on the **Ambient light** slider of a share preview.
 - **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Home](03-home-and-projects.md#home).
 - **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).

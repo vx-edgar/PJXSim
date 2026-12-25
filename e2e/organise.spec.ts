@@ -1029,21 +1029,29 @@ test('the wheel over a number field changes only the value; a wheel that starts 
   expect(+(await lm.inputValue())).toBe(v0 + 4);
 });
 
-test('test pattern panel: thumbnails follow the selection, UV maps, radar in its own colour, true colours in the view', async ({ page }) => {
+test('test pattern panel: shuts on a choice and stays shut, UV maps, radar in its own colour, true colours in the view', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
   await pickPattern(page, 'UV colour grid');
   const panel = page.getByRole('dialog', { name: 'Test patterns' });
-  await expect(panel.getByRole('radio', { name: 'UV colour grid' })).toHaveAttribute('aria-checked', 'true');
-  await row(page, 'PJ 2').locator('.row-main').click(); // stays open for the next projector
-  await expect(panel).toContainText('PJ 2');
+  const field = page.locator('.inspector').getByRole('button', { name: 'Test pattern' }), select = (i?: number) => page.evaluate((i) => { const { app } = (window as any).__pjx; app.actions.select(i === undefined ? [] : [app.store.project.value.projectors[i].id]); }, i);
+  await expect(panel).toHaveCount(0); // a choice shuts it
+  await row(page, 'PJ 2').locator('.row-main').click();
+  await expect(field).toHaveAttribute('aria-expanded', 'false'); await expect(panel).toHaveCount(0);
+  // left open without a choice: nothing selected shuts it, and the next projector doesn't bring it back
+  await field.click(); await expect(panel).toContainText('PJ 2');
+  await select(); await expect(panel).toHaveCount(0);
+  await select(0); await expect(field).toHaveAttribute('aria-expanded', 'false'); await expect(panel).toHaveCount(0);
+  await field.click(); await expect(panel.getByRole('radio', { name: 'UV colour grid' })).toHaveAttribute('aria-checked', 'true');
+  await row(page, 'PJ 2').locator('.row-main').click();
   await panel.getByRole('radio', { name: 'Radar' }).click();
   await page.locator('.inspector [data-help="pattern.colour"] input').fill('#22c55e');
   let prj = (await P(page)).projectors;
   expect(prj.map((x: any) => x.pattern)).toEqual(['uv-colour', 'radar']);
   expect(prj[1].patternOptions.color).toBe('#22c55e');
   // drag the panel by its title bar
+  await field.click();
   const b0 = (await panel.boundingBox())!;
   await page.mouse.move(b0.x + 150, b0.y + 14); await page.mouse.down(); await page.mouse.move(b0.x - 50, b0.y + 44, { steps: 3 }); await page.mouse.up();
   expect((await panel.boundingBox())!.x).toBeCloseTo(b0.x - 200, 0);
@@ -1053,7 +1061,7 @@ test('test pattern panel: thumbnails follow the selection, UV maps, radar in its
   // a surface gets the patterns it can show, and drops an image for one
   await row(page, 'Screen wall').locator('.row-main').click();
   await pickPattern(page, 'UV four corners');
-  await expect(page.getByRole('dialog', { name: 'Test patterns' }).getByRole('radio', { name: 'Video' })).toHaveCount(0);
+  await field.click(); await expect(panel).toBeVisible(); await expect(panel.getByRole('radio', { name: 'Video' })).toHaveCount(0);
   expect((await P(page)).surfaces[0].pattern).toBe('uv-corners');
   // a projected image keeps its own colours (it used to come out washed out)
   const rgb = await page.evaluate(async () => {

@@ -1,5 +1,5 @@
-// Test patterns in a floating panel: a thumbnail each, drawn by the same code as the real thing. It stays open while you try
-// them and follows the selection: the selected projectors' pattern, or the selected surface's content.
+// Test patterns in a floating panel: a thumbnail each, drawn by the same code as the real thing, for the
+// selected projectors' pattern or the selected surface's content. Only the inspector's field opens it; a choice shuts it.
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
@@ -58,6 +58,7 @@ export function PatternPanel() {
     window.addEventListener('keydown', esc, true);
     return () => window.removeEventListener('keydown', esc, true);
   }, [open.value]);
+  useEffect(() => { if (!ref.current) open.value = false; }); // nothing to show it for any more: shut, so the next selection doesn't bring it back
   if (!open.value) return null;
   const { store } = app, project = store.project.value, sel = store.selection.value;
   const prj = project.projectors.filter((x) => sel.includes(x.id)), ss = prj.length ? [] : contentTargets(project, sel), s = ss.length ? ss[0] : undefined;
@@ -66,6 +67,7 @@ export function PatternPanel() {
   const value = prj.length ? (same ? prj[0].pattern ?? '' : 'mixed') : s!.video || s!.image ? 'own' : s!.pattern ?? '';
   const p = prj[0] ?? asProjector(s!.patternColor ?? SURFACE_PATTERN_COLOUR);
   const pick = (k: Kind) => {
+    open.value = false;
     const ids = prj.map((x) => x.id);
     if (s) { store.commit('Surface test pattern', (d) => { for (const x of d.surfaces) if (ss.some((y) => y.id === x.id)) if (k) { x.pattern = k; delete x.video; delete x.image; } else delete x.pattern; }); return; }
     // patterns only show in Coverage, so switch to it; Video with no file yet asks for one straight away
