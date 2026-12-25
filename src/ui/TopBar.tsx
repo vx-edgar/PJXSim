@@ -12,7 +12,7 @@ import type { SurfaceKind } from '../model/types';
 import { FORMATS_3D } from '../export/formats';
 import { signal } from '@preact/signals';
 import { UpdateButton } from './update';
-import { driveNote, liveNote, livePaused, setLivePaused } from '../drive/config';
+import { driveNote, looking, liveNote, livePaused, setLivePaused } from '../drive/config';
 import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
@@ -32,9 +32,10 @@ export function TopBar() {
     <header class="topbar">
       {!upright.value && <PanelButton side="left" name="Left panel" />}
       <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
-      <input class="project-name" aria-label="Project name" value={p.name}
+      <input class="project-name" aria-label="Project name" value={p.name} disabled={looking.value}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       {driveNote.value && <span class={`drive-note ${driveNote.value.tone}`} data-help="drive.note" role="status">{driveNote.value.text}</span>}
+      {looking.value && <b class="view-only" data-help="drive.note">View only</b>}
       {driveNote.value?.turn && <button class="btn small" data-help={driveNote.value.turn.help} onClick={driveNote.value.turn.go}>{driveNote.value.turn.label}</button>}
       {liveNote.value && <button class={`live-note ${liveNote.value.tone}`} data-help="live.note" aria-pressed={!livePaused.value} onClick={() => setLivePaused(!livePaused.value)}><i />{liveNote.value.text}</button>}
       <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
@@ -44,8 +45,8 @@ export function TopBar() {
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
       {upright.value ? <PanelButton side="side" name="Side panel" /> : <PanelButton side="right" name="Right panel" />}
       <div class="group" role="group" aria-label="History">
-        <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>
-        <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value} onClick={store.redo}><IconRedo /></button>
+        <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
+        <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
       </div>
       <LayerMenu />
     </header>
@@ -58,10 +59,10 @@ const libraryOn = () => leftTab.value === 'library' && !shut.value[listSide()];
 export function ActionBar() {
   const { actions } = app;
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
-  const B = ({ icon, label, title, on, onClick }: { icon: ComponentChildren; label: string; title?: string; on?: boolean; onClick: () => void }) =>
-    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-label={label} aria-pressed={on} onClick={onClick}>{icon}<span>{label}</span></button>;
+  const B = ({ icon, label, title, on, off, onClick }: { icon: ComponentChildren; label: string; title?: string; on?: boolean; off?: boolean; onClick: () => void }) =>
+    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-label={label} aria-pressed={on} disabled={off} onClick={onClick}>{icon}<span>{label}</span></button>;
   const G = ({ name, children }: { name: string; children: ComponentChildren }) =>
-    <div class="act-group" role="group" aria-label={name}><span class="act-name">{name}</span><div class="act-row">{children}</div></div>;
+    <div class="act-group" role="group" aria-label={name} inert={looking.value && name !== 'File'}><span class="act-name">{name}</span><div class="act-row">{children}</div></div>;
   return (
     <nav class="actionbar" aria-label="Tools">
       <G name="File">
@@ -71,7 +72,7 @@ export function ActionBar() {
         <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
-        <B icon={<IconClientFile />} label="Share preview" title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />
+        <B icon={<IconClientFile />} label="Share preview" off={looking.value} title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />
         <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
           {(close) => <>
             {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}

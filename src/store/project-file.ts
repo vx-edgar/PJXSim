@@ -19,8 +19,11 @@ export function createProjectFile(store: Store) {
     try { localStorage.setItem(KEY, JSON.stringify(files)); } catch { /* storage full or blocked: Save asks again next time */ }
   };
   const inFile = signal<Project | null>(store.project.value); // the project exactly as its file has it (snapshots never change)
+  let last = store.project.value;
   store.subscribe((p, label) => {
     const e = files[p.id];
+    if (label === 'look' && inFile.value === last) inFile.value = p; // only looking: nothing more to save than before
+    last = p;
     if (label === 'load') inFile.value = e?.saved || !hasWork(p) ? p : null;
     const saved = p === inFile.value;
     if (e && e.saved !== saved) put(p.id, { ...e, saved });
@@ -41,7 +44,8 @@ export function createProjectFile(store: Store) {
     // The open project's file in the shared folder was renamed: the project follows, with no more to save than before.
     follow(name: string) {
       const saved = store.project.value === inFile.value;
-      if (name !== store.project.value.name) store.commit('Rename project', (d) => { d.name = name; });
+      if (store.guard?.on()) store.look({ ...store.project.value, name });
+      else if (name !== store.project.value.name) store.commit('Rename project', (d) => { d.name = name; });
       const p = store.project.value, e = files[p.id], drive = { ...e.drive!, name };
       if (saved) inFile.value = p;
       put(p.id, { ...e, saved, drive });

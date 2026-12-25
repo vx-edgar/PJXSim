@@ -495,7 +495,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'drive.unask': { name: 'Cancel', tip: 'Take your request back', desc: 'You go on looking only.' },
   'drive.approve': { name: 'Approve', tip: 'Let this person edit', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then hands the project over. You can look on, and ask for it back.' },
   'drive.refuse': { name: 'Not now', tip: 'Go on editing', desc: 'Nothing changes for you. The other person is told that you are still editing.' },
-  'drive.note': { name: 'Shared folder', tip: 'Where this project stands', desc: 'Green: the last save is in the shared folder. Amber: it waits to upload, or you are looking only because someone else has it open.' },
+  'drive.note': { name: 'Shared folder', tip: 'Where this project stands', desc: 'Green: the last save is in the shared folder. Amber: it waits to upload, or you are looking only because someone else has it open: you follow their work, and nothing can be changed until they let you edit.' },
   'live.note': { name: 'Live', tip: 'Pause or resume the live view', desc: 'Your client sees your cursor and your changes as you work, through the live link. Click to pause: their stage stays as it is until you click again. A Save still updates the link.' },
   'home.shared': { name: 'Shared folder', tip: 'Projects on Google Drive', desc: 'Every project in the folder you share, newest first, on every device you sign in on. A tag shows who has a project open.' },
   'home.here': { name: 'On this device', tip: 'Projects kept on this device', desc: 'The projects you worked on here, whether or not they are in the shared folder.' },

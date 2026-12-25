@@ -3,7 +3,7 @@ import { SECTIONS } from './ui/sections';
 import { applyAimLocks } from './model/scene';
 import { render } from 'preact';
 import * as THREE from 'three';
-import { driveConfig } from './drive/config';
+import { driveConfig, driveNote, looking } from './drive/config';
 import { loadSprinkles } from './sprinkles/host';
 import { startConnector, connectorOn, connectorKey, connectorState } from './connector/bridge';
 import { effect } from '@preact/signals';
@@ -35,6 +35,11 @@ async function boot() {
   if (document.querySelector('meta[name=pjx-access]')) await (await import('./ui/AccessLock')).unlock(document.getElementById('app')!); // builds with access codes
   await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn
   const store = createStore(emptyProject(), applyAimLocks);
+  let told = 0;
+  store.guard = { on: () => looking.value, refused: () => {
+    if (Date.now() - told < 4000) return; // a drag or a held key asks many times
+    told = Date.now(); const t = driveNote.value?.turn; toast(t?.help === 'drive.unask' ? 'Looking only until they let you edit' : `Looking only. Press ${t?.label ?? 'Edit'} beside the project name first`, 4000);
+  } };
   const host = document.createElement('div');
   host.className = 'viewport-host';
   document.body.appendChild(host); // measured once it moves into the layout
@@ -47,7 +52,7 @@ async function boot() {
   const interaction = createInteraction(store, vp, actions);
   setApp({ store, vp, actions, refreshHandles: interaction.refresh, turn: interaction.turn, endTurn: interaction.endTurn, flushAutosave: autosave.flush });
   // Keep transform handles on the selection after undo / redo / delete.
-  effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
+  effect(() => { store.project.value; store.selection.value; looking.value; queueMicrotask(interaction.refresh); });
 
   // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
   // On the desktop Home is its own window and this one stays hidden until a project is picked.

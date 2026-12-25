@@ -3,12 +3,11 @@ import { AimPop } from './AimPop';
 import { PatternPanel } from './PatternPanel';
 import { ActionRing } from './ActionRing';
 import { ImportCheck } from './ImportCheck';
-import { SymmetryPicker } from './SymmetryPicker';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
-import { driveAsk, turnAsk } from '../drive/config';
+import { driveAsk, looking, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
@@ -103,7 +102,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
 
   const o = overlay.value;
   return (
-    <div class={`app${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px`, '--lh': `${widths.list}px` }}>
+    <div class={`app${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px`, '--lh': `${widths.list}px` }}>
       <TopBar />
       <ActionBar />
       <aside class="left"><Outliner /></aside>
@@ -137,7 +136,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {turnAsk.value && <div class="turn-ask" role="alert"><span><strong>{turnAsk.value.name}</strong> {turnAsk.value.name.startsWith('You') ? 'ask' : 'asks'} to edit this project</span>
         <button class="btn primary" data-help="drive.approve" onClick={turnAsk.value.yes}>Approve</button><button class="btn" data-help="drive.refuse" onClick={turnAsk.value.no}>Not now</button></div>}
       {driveAsk.value && <Lazy key="drive-ask" name="Question" load={() => import('./DriveParts').then((m) => m.DriveAsk)} />}
-      {o === 'symmetry' && <SymmetryPicker />}
+      {o === 'symmetry' && <Lazy key="symmetry" name="Symmetry" load={() => import('./SymmetryPicker').then((m) => m.SymmetryPicker)} />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <ModelEditor />}
       {o === 'guide' && <Guide />}

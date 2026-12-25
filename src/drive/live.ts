@@ -10,7 +10,8 @@ import { inOption } from '../model/options';
 import type { Project, Share, Vec3 } from '../model/types';
 import { NeedSignIn, Offline, me, signedIn, token } from './auth';
 import { driveConfig, liveNote, livePaused } from './config';
-import { editing } from './drive';
+import { editing, teamRoom } from './drive';
+import { toPieces } from './stage';
 import { firebaseSignIn } from './firebase';
 
 const STEP = 120, ALIVE = 20_000, AGAIN = 15_000; // ms: between two messages, between two signs of life, before a new try
@@ -45,16 +46,18 @@ function under([x, y]: [number, number]): Vec3 {
 }
 
 // ---- rooms ----
-interface Open { items: Items; cursor: string; by: string; told: number }
+interface Open { p: Project; items: Items; cursor: string; by: string; told: number }
 const open = new Map<string, Open>(), pages = new Map<string, number>(); // pages: made since, not told yet
 const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => p.layers.some((l) => l.id === o.id)));
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
 
 async function tick() {
-  const p = app.store.project.value, all = links(p), on = all.length > 0 && !livePaused.value && signedIn.value && editing(p), keep = new Set(on ? all.map((s) => s.room!) : []);
+  const p = app.store.project.value, mine = signedIn.value && editing(p), on = mine && !livePaused.value, team = mine ? teamRoom.value : ''; // team: a colleague who looks on sees the whole project, also while the clients' links are paused
+  const rooms: { room: string; share?: Share }[] = [...(on ? links(p).map((share) => ({ room: share.room!, share })) : []), ...(team ? [{ room: team }] : [])], keep = new Set(rooms.map((x) => x.room));
   for (const room of [...open.keys()]) if (!keep.has(room)) { open.delete(room); await send('DELETE', room).catch(() => {}); }
-  if (on) for (const s of all) {
-    const room = s.room!, options = s.options.filter((o) => p.layers.some((l) => l.id === o.id)), items = toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects);
+  for (const { room, share } of rooms) {
+    if (!share && open.get(room)?.p === p && Date.now() - open.get(room)!.told < ALIVE) continue; // only the pointer moved
+    const options = share?.options.filter((o) => p.layers.some((l) => l.id === o.id)) ?? [], items = share ? toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects) : toPieces(p);
     const option = options.findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
     const was = open.get(room), now = Date.now(), by = me.value?.name || 'Editor', text = JSON.stringify(cursor), page = pages.get(room);
     if (!was) await send('PUT', room, { by, at: now, cursor, items, ...(page ? { page } : {}) });
@@ -68,16 +71,17 @@ async function tick() {
       await send('PATCH', room, { ...body, at: now });
     }
     if (pages.get(room) === page) pages.delete(room);
-    open.set(room, { items, cursor: text, by, told: now });
+    open.set(room, { p, items, cursor: text, by, told: now });
   }
   note();
 }
 function note(trouble = '') {
   const p = app.store.project.value;
   liveNote.value = !links(p).length ? null : livePaused.value ? { text: 'Live paused', tone: 'off' } : trouble ? { text: `Live off: ${trouble}`, tone: 'wait' }
-    : open.size ? { text: 'Live', tone: 'ok' } : { text: signedIn.value ? 'Live starts with your first change' : 'Live off: sign in to Google', tone: 'wait' };
+    : watched() ? { text: 'Live', tone: 'ok' } : { text: signedIn.value ? 'Live starts with your first change' : 'Live off: sign in to Google', tone: 'wait' };
 }
 
+const watched = () => [...open.keys()].some((room) => room !== teamRoom.value); // a client follows the pointer
 let running = false, again = false, timer: ReturnType<typeof setTimeout> | undefined, waitUntil = 0;
 function wake() {
   if (running) { again = true; return; }
@@ -96,11 +100,11 @@ let started = false;
 export function startLive() {
   if (started) return;
   started = true;
-  const pad = app.vp.pad, move = (e: PointerEvent) => { pointer = [e.clientX, e.clientY]; if (open.size) wake(); };
+  const pad = app.vp.pad, move = (e: PointerEvent) => { pointer = [e.clientX, e.clientY]; if (watched()) wake(); };
   pad.addEventListener('pointermove', move); pad.addEventListener('pointerdown', move);
-  pad.addEventListener('pointerleave', () => { pointer = null; if (open.size) wake(); });
+  pad.addEventListener('pointerleave', () => { pointer = null; if (watched()) wake(); });
   app.store.subscribe(wake);
-  effect(() => { void livePaused.value; void signedIn.value; waitUntil = 0; wake(); });
+  effect(() => { void livePaused.value; void signedIn.value; void teamRoom.value; waitUntil = 0; wake(); });
   setInterval(wake, ALIVE / 2);
   window.addEventListener('pagehide', () => { for (const room of open.keys()) void send('DELETE', room, undefined, true).catch(() => {}); open.clear(); });
 }

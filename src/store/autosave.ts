@@ -75,6 +75,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
   };
   const flush = () => { void write(); picture(); return queue.then(() => kept); }; // false: the last changes are not kept
   const unsub = store.subscribe((p, label) => {
+    if (label === 'look') return; // someone else's work, seen from here
     if (pending && pending.p.id !== p.id) void write(); // another project opened: keep the last edit of this one
     pending = { p, label };
     clearTimeout(timer);

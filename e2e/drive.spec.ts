@@ -38,11 +38,13 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await ben.page.getByRole('button', { name: 'Open to look' }).click();
   await expect(note(ben.page)).toContainText('Looking only: Ana Cruz has it open'); expect(await wall(ben.page)).toBe('Back wall');
   const was = drive.named('Opera house.pjx')!.headRevisionId;
-  await rename(ben.page, 'Mine'); await save(ben.page); await expect(ben.page.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
+  await rename(ben.page, 'Mine'); expect(await wall(ben.page)).toBe('Back wall'); await expect(ben.page.locator('.toast', { hasText: 'Looking only' })).toBeVisible();
+  await save(ben.page); await expect(ben.page.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
   expect(drive.named('Opera house.pjx')!.headRevisionId).toBe(was);
-  // Ana moves on to another project: the note goes, Ben can save
+  // Ana moves on to another project: the note goes, Ben can edit
   await toolBtn(ana.page, 'Home').click(); await ana.page.getByRole('button', { name: 'From a preset' }).click(); await ana.page.getByRole('button', { name: 'Create project' }).click(); await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxOpen).toBeUndefined();
-  await save(ben.page); await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Mine');
+  await ben.page.getByRole('button', { name: 'Edit', exact: true }).click({ timeout: 15_000 }); await expect(note(ben.page)).toContainText('Saved to Shared folder');
+  await rename(ben.page, 'Mine'); await save(ben.page); await expect.poll(() => drive.named('Opera house.pjx')!.data.toString()).toContain('Mine');
   await ana.context.close(); await ben.context.close();
 });
 
@@ -99,6 +101,59 @@ test('Ask to edit: the editor says not now, then approves; it saves, keeps a sna
   await versions(); await expect(row).toHaveCount(1); await row.getByRole('button', { name: 'Open' }).click();
   await expect.poll(() => wall(b)).toBe('Where Ana left off'); await expect(note(b)).toHaveCount(0); expect(file().data.toString()).toContain('Ben went on');
   await ana.context.close(); await ben.context.close();
+});
+
+test('only looking: no handles, no fields, no menu; the editor’s work and options come in live, and an approval opens it', async ({ browser }) => {
+  test.setTimeout(150_000);
+  const db = new FakeDatabase(); await db.start();
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz', db.url), ben = await person(browser, drive, 'Ben Lee', db.url), a = ana.page, b = ben.page, errors: string[] = [];
+  b.on('pageerror', (e) => errors.push(e.message));
+  const file = () => drive.named('Opera house.pjx')!, commit = (p: Page, fn: string) => p.evaluate((f) => (window as any).__pjx.app.store.commit('Edit', new Function('d', f)), fn), handles = (p: Page) => p.evaluate(() => !!(window as any).__pjx.handles.object);
+  await signIn(a); await saveShared(a, 'Opera house'); await expect.poll(() => file().properties.pjxRoom ?? '').toContain(file().id);
+  await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click(); await expect(note(b)).toContainText('Looking only: Ana Cruz');
+  // selecting shows what it is, and nothing to change it with
+  await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click(); await a.locator('.outliner .row-main', { hasText: 'Screen wall' }).click();
+  await expect.poll(() => handles(a)).toBe(true); expect(await handles(b)).toBe(false);
+  await expect(b.locator('.inspector h3')).toContainText('Screen wall'); const fields = b.locator('.inspector input, .inspector select'); expect(await fields.count()).toBeGreaterThan(5);
+  for (const f of await fields.all()) await expect(f).toBeDisabled();
+  const cursor = (p: Page, at: string) => p.locator(at).first().evaluate((x) => getComputedStyle(x).cursor); // a padlock
+  for (const at of ['.viewport canvas', '.inspector input']) { expect(await cursor(b, at)).toContain('svg'); expect(await cursor(a, at)).not.toContain('svg'); }
+  await expect(b.getByLabel('Project name')).toBeDisabled(); await expect(toolBtn(b, 'Share preview')).toBeDisabled();
+  await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click({ button: 'right' }); await expect(b.getByRole('menu')).toHaveCount(0);
+  const n = await count(b, 'Surfaces'); await b.keyboard.press('Delete'); await b.keyboard.press('Control+d'); await b.keyboard.press('Control+z'); expect(await count(b, 'Surfaces')).toBe(n);
+  await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click();
+  // live, without a Save; what Ben has selected stays selected
+  await commit(a, 'd.surfaces[0].position = [3, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position).toEqual([3, 0, 1]);
+  await expect(b.locator('.inspector h3')).toContainText('Screen wall'); await expect(b.locator('.unsaved-dot')).not.toHaveClass(/ on/);
+  // Ben looks at another analysis: his own; an option Ana makes and switches to shows on his screen too
+  await b.getByRole('radio', { name: 'Pixel size' }).click(); await commit(a, 'd.surfaces[0].position = [4, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(4); expect((await project(b)).settings.mode).toBe('pixels'); expect((await project(a)).settings.mode).not.toBe('pixels');
+  await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem', { name: 'New empty option' }).click(); await expect(b.getByRole('button', { name: /Option: Option B/ })).toBeVisible(); expect(await count(b, 'Surfaces')).toBe(0);
+  await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem').first().click(); await expect.poll(() => count(b, 'Surfaces')).toBe(n);
+  // a Save brings the file's pictures and models; what is on screen stays
+  await save(a); await expect(note(a)).toContainText('Saved to Shared folder'); const rev = () => b.evaluate(() => { const { store, actions } = (window as any).__pjx.app; return actions.file.entry(store.project.value.id).drive.rev; });
+  await expect.poll(rev, { timeout: 15_000 }).toBe(file().headRevisionId); expect((await project(b)).settings.mode).toBe('pixels');
+  // approved: Ben edits, Ana looks on, live
+  await commit(a, 'd.surfaces[0].position = [6, 0, 1]'); await b.getByRole('button', { name: 'Ask to edit' }).click(); await a.getByRole('button', { name: 'Approve' }).click({ timeout: 15_000 });
+  await expect(b.getByRole('button', { name: 'Release edit' })).toBeVisible({ timeout: 20_000 }); expect((await project(b)).surfaces[0].position[0]).toBe(6);
+  await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click(); await expect.poll(() => handles(b)).toBe(true); await expect.poll(() => handles(a)).toBe(false); await expect(b.getByLabel('Project name')).toBeEnabled(); expect(await cursor(b, '.viewport canvas')).not.toContain('svg');
+  await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 });
+  await commit(b, 'd.surfaces[0].position = [7, 0, 1]'); await expect.poll(async () => (await project(a)).surfaces[0].position[0]).toBe(7);
+  // Ben leaves it without saving: Ana is back at what the file has
+  await toolBtn(b, 'Home').click(); await b.getByRole('button', { name: 'From a preset' }).click(); await b.getByRole('button', { name: 'Create project' }).click(); await expect.poll(async () => (await project(a)).surfaces[0].position[0], { timeout: 20_000 }).toBe(6);
+  expect(errors).toEqual([]); await ana.context.close(); await ben.context.close(); db.stop();
+});
+
+test('on a tablet, View only stands in amber beside Ask to edit, both ways up', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); await signIn(ana.page); await saveShared(ana.page, 'Opera house'); await expect(ana.page.locator('.view-only')).toHaveCount(0);
+  const context = await browser.newContext({ viewport: { width: 1194, height: 790 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, baseURL: 'http://localhost:4173/' }), b = await context.newPage(); await drive.connect(context, 'Ben Lee');
+  await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click();
+  for (const size of [{ width: 1194, height: 790 }, { width: 820, height: 1106 }]) {
+    await b.setViewportSize(size); await expect(b.locator('.view-only')).toBeVisible(); await expect(b.locator('.view-only')).toHaveCSS('color', 'rgb(255, 173, 66)');
+    const ask = b.getByRole('button', { name: 'Ask to edit' }), [v, k] = [(await b.locator('.view-only').boundingBox())!, (await ask.boundingBox())!];
+    expect(k.x - v.x - v.width).toBeGreaterThanOrEqual(0); expect(k.x - v.x - v.width).toBeLessThan(20); await ask.click({ trial: true });
+    expect(await b.locator('.brand.mid').isVisible()).toBe(false);
+  }
+  await ana.context.close(); await context.close();
 });
 
 test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
@@ -398,7 +453,7 @@ test('live link: the client sees the editor’s cursor and changes as they happe
     const pad = (await page.locator('.view-pad').boundingBox())!, x = pad.x + pad.width / 2, y = pad.y + pad.height / 2;
     await page.mouse.move(x, y); await page.mouse.move(x + 20, y + 10);
     await expect(f.locator('.v-cursor')).toBeVisible(); await expect(f.locator('.v-cursor b')).toHaveText('Ana Cruz');
-    const spot = Object.values(base.rooms)[0].cursor.at; await c.waitForTimeout(900);
+    const spot = Object.values(base.rooms).find((x) => x.cursor).cursor.at; await c.waitForTimeout(900);
     const off = await c.frames()[1].evaluate((s) => { const { vp, THREE } = (window as any).__viewer, v = new THREE.Vector3(...s).project(vp.camera), b = vp.pad.getBoundingClientRect(), h = document.querySelector('.v-cursor')!.getBoundingClientRect(); return Math.hypot(b.left + (v.x + 1) / 2 * b.width - h.left, b.top + (1 - v.y) / 2 * b.height - h.top); }, spot);
     expect(off).toBeLessThan(3);
     // a change, not saved
@@ -406,7 +461,7 @@ test('live link: the client sees the editor’s cursor and changes as they happe
     await move(-3.25); await expect.poll(first).toBe(-3.25); expect(await page.evaluate(() => (window as any).__pjx.app.actions.file.unsaved.value)).toBe(true);
     // paused: the client's stage stays as it is
     await page.locator('.live-note').click(); await expect(page.locator('.live-note')).toHaveText('Live paused'); await expect(f.locator('.v-live')).toHaveCount(0); await expect(f.locator('.v-cursor')).toBeHidden();
-    await move(-9); await c.waitForTimeout(800); expect(await first()).toBe(-3.25); expect(base.rooms).toEqual({});
+    await move(-9); await c.waitForTimeout(800); expect(await first()).toBe(-3.25); expect(Object.keys(base.rooms).filter((k) => !k.includes('_'))).toEqual([]); // with _: the room of a colleague in the app, who goes on seeing it
     await page.locator('.live-note').click(); await expect.poll(first).toBe(-9);
     // a Save makes the page anew, and the client is offered it
     await save(page); await expect(f.getByRole('button', { name: 'Load the new save' })).toBeVisible({ timeout: 40_000 });

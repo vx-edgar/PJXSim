@@ -3,6 +3,7 @@
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed.
 import { useRef, useState } from 'preact/hooks';
+import { looking } from '../drive/config';
 import { app, listSide, setShut } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
@@ -134,6 +135,7 @@ function SceneList() {
   const letGo = () => { clearTimeout(hold.current?.timer); hold.current = null; };
   const menu = (e: MouseEvent, x: Posed) => {
     if (!store.selection.value.includes(x.id)) { actions.select([x.id]); setAnchor(x.id); refreshHandles(); }
+    if (looking.value) return;
     contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, list: true };
   };
   const press = (e: PointerEvent, x: Posed) => {

@@ -1,13 +1,14 @@
 // Layers are design options: each holds a scene of its own (model/options.ts).
 import { useState } from 'preact/hooks';
 import { app } from './app-parts';
+import { looking } from '../drive/config';
 import { Menu, MenuItem } from './Menu';
 import { createLayer } from '../model/project';
 import { addOption, deleteOption } from '../model/options';
 
 export function LayerMenu() {
   const { store, actions } = app;
-  const p = store.project.value;
+  const p = store.project.value, look = looking.value;
   const active = p.layers.find((l) => l.id === p.activeLayerId);
   const [renaming, setRenaming] = useState(false);
   const rename = (name: string) => {
@@ -20,10 +21,10 @@ export function LayerMenu() {
       {(close) => <>
         {p.layers.map((l) => <MenuItem key={l.id} help="option.pick" onClick={() => { actions.setLayer(l.id); close(); }}>{l.id === p.activeLayerId ? '● ' : '○ '}{l.name}</MenuItem>)}
         <hr />
-        <MenuItem onClick={() => { store.commit('New option', (d) => addOption(d, createLayer(`Option ${String.fromCharCode(65 + d.layers.length)}`))); close(); }}>New empty option</MenuItem>
-        <MenuItem onClick={() => { store.commit('Duplicate option', (d) => addOption(d, createLayer(`${active?.name} copy`), d)); close(); }}>Duplicate this option</MenuItem>
-        <MenuItem onClick={() => { setRenaming(true); close(); }}>Rename…</MenuItem>
-        <MenuItem disabled={p.layers.length < 2} onClick={() => { store.commit('Delete option', (d) => deleteOption(d, d.activeLayerId)); close(); }}>Delete this option</MenuItem>
+        <MenuItem disabled={look} onClick={() => { store.commit('New option', (d) => addOption(d, createLayer(`Option ${String.fromCharCode(65 + d.layers.length)}`))); close(); }}>New empty option</MenuItem>
+        <MenuItem disabled={look} onClick={() => { store.commit('Duplicate option', (d) => addOption(d, createLayer(`${active?.name} copy`), d)); close(); }}>Duplicate this option</MenuItem>
+        <MenuItem disabled={look} onClick={() => { setRenaming(true); close(); }}>Rename…</MenuItem>
+        <MenuItem disabled={look || p.layers.length < 2} onClick={() => { store.commit('Delete option', (d) => deleteOption(d, d.activeLayerId)); close(); }}>Delete this option</MenuItem>
       </>}
     </Menu>
   );

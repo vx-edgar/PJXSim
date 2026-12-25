@@ -6,8 +6,8 @@ import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
-import { app, deg, rad, fmt, overlay } from './app-parts';
-import { symmetryTarget } from './SymmetryPicker';
+import { app, deg, rad, fmt, overlay, symmetryTarget } from './app-parts';
+import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
 import { kindOf } from './sections';
@@ -979,7 +979,7 @@ export function Inspector() {
   return (
     <section class="panel inspector" aria-label="Inspector">
       <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
-      <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll">
+      <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll"><fieldset class="only" disabled={looking.value}>
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}
@@ -998,7 +998,7 @@ export function Inspector() {
           <button class="btn" onClick={actions.frameSelection}><IconFrame size={14} />Frame <kbd>F</kbd></button>
           <button class="btn danger" onClick={actions.deleteSelection}><IconTrash size={14} />Delete <kbd>⌫</kbd></button>
         </div>}
-      </div></SectionKind.Provider>
+      </fieldset></div></SectionKind.Provider>
     </section>
   );
 }

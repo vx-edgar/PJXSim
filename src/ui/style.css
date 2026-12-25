@@ -716,6 +716,10 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .recent:not(.list) li:has(.recent-acts) .drive-tag { top: 54px; } /* under the buttons */
 .recent .far .recent-open { cursor: default; } .recent .far :is(img, .recent-name) { opacity: .35; }
 .overlay.drive-ask { z-index: 60; }
+.only { display: contents; } .app.looking [inert], .act:disabled { opacity: .4; } .only:disabled .field { color: var(--muted); } /* someone else edits */
+.view-only { display: none; } .touch .view-only { display: block; flex: none; color: var(--warn); font-size: 13px; white-space: nowrap; } .touch .topbar:has(.view-only) .brand.mid { display: none; } /* a finger has no pointer to turn into a padlock */
+.app.looking { --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='28' viewBox='0 0 26 28'%3E%3Cg stroke='%23111' stroke-width='6' stroke-linejoin='round'%3E%3Cpath d='M8 13V9a5 5 0 0 1 10 0v4' fill='none'/%3E%3Crect x='5' y='13' width='16' height='11' rx='2'/%3E%3C/g%3E%3Cpath d='M8 13V9a5 5 0 0 1 10 0v4' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Crect x='5' y='13' width='16' height='11' rx='2' fill='%23fff'/%3E%3Ccircle cx='13' cy='18.5' r='1.8' fill='%23111'/%3E%3C/svg%3E") 13 14, not-allowed; }
+.app.looking :is(.viewport, .viewport *) { cursor: var(--lock) !important; } .app.looking :is(.actionbar, .act:disabled, .project-name, .only :is(input, select, textarea, button, label)) { cursor: var(--lock); }
 .turn-ask { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 55; display: flex; align-items: center; gap: 8px; max-width: calc(100vw - 24px); padding: 10px 10px 10px 16px; border: 1px solid var(--lamp); border-radius: var(--r-m); background: var(--raise); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); } .turn-ask .btn { flex: none; }
 .dialog.share { outline: none; max-height: 92vh; overflow: auto; width: min(680px, 94vw); }
 .asks { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
