@@ -2,8 +2,10 @@
 import type { Project, Surface, SurfaceKind, Units } from './types';
 import { emptyProject } from './project';
 import { createProjector } from './projector';
+import { STAGE, stageOf } from './options';
+import { effectorOfCopy, untieEnd } from './scene';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const NOT_A_PROJECT = 'Not a PJxSim project file';
 
 export const serializeProject = (p: Project) => JSON.stringify(p);
@@ -17,10 +19,24 @@ export function parseProject(text: string): Project {
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
   const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };
+  if (v > 2) return out;
   // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
   for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats, ...out.cameras])
     if (e.sourceIds.includes(x.id) && x.parentId === e.parentId) x.parentId = e.id;
-  return out;
+  return v === 2 ? fromV2(out) : out;
+}
+
+// Schema 2: one stage for all options, where a surface, projector or component copy could be on a single one (layerId).
+// Every option gets its own copy of what it showed.
+function fromV2(p: Project): Project {
+  const stage = (id: string) => {
+    const all = structuredClone(stageOf(p)), out = stageOf(), ids = new Set<string>();
+    for (const k of STAGE) for (const { layerId, ...x } of all[k] as { id: string; layerId?: string }[]) if (!layerId || layerId === id) { (out[k] as { id: string }[]).push(x); ids.add(x.id); }
+    for (const e of out.effectors) e.sourceIds = e.sourceIds.filter((s) => ids.has(s));
+    for (const m of out.measurements) for (const k of ['aAt', 'bAt'] as const) if (m[k] && !ids.has(effectorOfCopy(m[k].id) ?? m[k].id)) untieEnd(p, m, k); // what it measures is on another option
+    return out;
+  };
+  return { ...p, ...stage(p.activeLayerId), schemaVersion: 3, layers: p.layers.map((l) => (l.id === p.activeLayerId ? l : { ...l, stage: stage(l.id) })) };
 }
 
 // Schema 1 (first build): flat projector list, surface sizes as top-level fields.
@@ -43,7 +59,7 @@ function fromV1(raw: any): Project {
     return out;
   });
   p.projectors = raw.projectors.map((x: any) => createProjector({
-    id: x.id, name: x.name, color: x.color, layerId: p.activeLayerId, position: x.position, pan: x.pan ?? 0, tilt: x.tilt ?? 0, roll: x.roll ?? 0,
+    id: x.id, name: x.name, color: x.color, position: x.position, pan: x.pan ?? 0, tilt: x.tilt ?? 0, roll: x.roll ?? 0,
     throwRatio: x.throwRatio ?? 1.5, shiftH: x.shiftH ?? 0, shiftV: x.shiftV ?? 0, lumens: x.lumens ?? 10000, resX: x.resX ?? 1920, resY: x.resY ?? 1200,
     brand: 'Custom', model: 'Custom projector', lensName: 'Zoom lens',
     limits: { throwMin: Math.min(x.throwMin ?? 0.3, x.throwRatio ?? 1.5), throwMax: Math.max(x.throwMax ?? 10, x.throwRatio ?? 1.5), shiftHMin: -100, shiftHMax: 100, shiftVMin: -100, shiftVMax: 100 },

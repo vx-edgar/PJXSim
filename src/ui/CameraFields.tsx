@@ -42,7 +42,7 @@ export function CameraFields({ c }: { c: CalCamera }) {
       <RotFields r={c.rotation} onCommit={(r) => set('Rotate', (x) => { x.rotation = r; })} />
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected camera there.</p>
     </Group>
-    <Placement ids={[c.id]} parentId={c.parentId} layers={false} />
+    <Placement ids={[c.id]} parentId={c.parentId} />
     <div class="actions">
       <label class="check"><input type="checkbox" checked={c.visible !== false} onChange={() => app.actions.toggleEnabled([c.id])} /> On</label>
       <button class="btn" onClick={() => app.vp.setView({ lens: c.id })}>Look through camera</button>

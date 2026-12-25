@@ -26,12 +26,15 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 **How to use it**
 
 1. Open the **Option** menu at the top right.
-2. Press **Duplicate this option** to try a variation, or **New empty option** to start without projectors.
+2. Press **Duplicate this option** to try a variation, or **New empty option** to start with nothing in the scene.
 3. Pick an option to switch to it. The filled dot marks the active one.
 
 ![The Option menu](img/24-options.jpg)
 
-- Each option has its own projectors. Surfaces are shared, unless you put one on a single option (**Option** under Placement).
+- Each option has its own scene: surfaces, models, projectors, anchors, arrays, seats, cameras and measurements. Moving an anchor in one option changes nothing in the others.
+- To move an item to another option, pick it in **Option** under Placement. It keeps its place, and what it holds goes along. To have it in both, copy it, switch option and paste.
+- Saved views, display layers and settings are the same for all options.
+- Projects saved by an older version open with a copy of the shared surfaces, anchors and arrays in every option, so each looks as it did.
 - In a project from the shared folder, a snapshot of where someone left off can become an option. See [Snapshots](34-shared-folder.md#snapshots).
-- **Rename…** changes its name, and **Delete this option and its projectors** removes it. The last one can't be deleted.
+- **Rename…** changes its name, and **Delete this option** removes it with everything in it. The last one can't be deleted.
 - The report, the CSV and the share preview cover the active option.

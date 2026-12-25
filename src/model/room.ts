@@ -61,7 +61,7 @@ export function setRoomDoor(p: Project, nodeId: string, on: boolean) {
   if (door) { p.surfaces.find((s) => s.id === door.id)!.visible = on; return; }
   const walls = descendants(p, nodeId).filter((x): x is Surface => 'params' in x && x.kind === 'wall'), wall = walls.find((w) => w.roomPart === 'front') ?? walls[0];
   if (!on || !wall) return;
-  const d = createSurface('door', { name: 'Door', parentId: wall.parentId, layerId: wall.layerId });
+  const d = createSurface('door', { name: 'Door', parentId: wall.parentId });
   putInWall(d, wall);
   p.surfaces.push(d);
 }

@@ -1,3 +1,4 @@
+import { inOption } from '../src/model/options';
 import { describe, expect, it } from 'vitest';
 import { databaseUrl, folderId, readSetupCode, setupCode } from '../src/drive/config';
 import { holderNote, readHolder, STALE } from '../src/drive/list';
@@ -31,7 +32,7 @@ describe('shares', () => {
   it('never reach the client, and options that are not ticked stay out', () => {
     const p = emptyProject(); p.shares = [share]; p.layers.push({ id: 'B', name: 'Secret B' });
     expect(JSON.stringify(clientProject(p))).not.toMatch(/4821|Secret B/);
-    expect(clientOptions([{ ...p, activeLayerId: 'B' }]).projects[0].layers.map((l) => l.id)).toEqual(['B']);
+    expect(clientOptions([inOption(p, 'B')]).projects[0].layers.map((l) => l.id)).toEqual(['B']);
   });
   it('stay through Undo and Redo', () => {
     const s = createStore(emptyProject());

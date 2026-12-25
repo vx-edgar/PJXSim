@@ -35,7 +35,8 @@ Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://v
 - Share preview (`.pjxV.html`): `src/share/` packs the visible scene, `src/viewer/` is the client's look-only page, built second (`vite.viewer.config.ts`) into `dist/client-page.json`. The viewer never imports `src/actions.ts`; new project fields that a client must not see are left out in `src/share/client-project.ts`.
 - Shared folder (`src/drive/`, loaded only when set up in Settings): projects as files in one Google Drive folder, share links in its `Client links`, the live cursor through a free Firebase database (`src/drive/live.ts` sends, `src/viewer/live.ts` listens, `src/share/live.ts` is the format). IDs and keys come from Settings, **never in the repo**. Only free services. Design: `docs/superpowers/specs/2026-12-24-google-drive-design.md`; tests play Google with `e2e/fake-drive.ts`.
 - Access codes (`src/access/`, `src/ui/AccessLock.tsx`, `AccessSettings.tsx`): a build with the GitHub secret `PJX_ACCESS` opens only after Google sign-in and a code; without it, for everyone. The codes live in the Firebase database and its rules decide (`tools/firebase/rules.json`, the same text as in guide chapter 35; check a change with `tools/firebase/check-rules.mjs`).
-- Project file: `schemaVersion` 2. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
+- Design options: `project.surfaces`, `.projectors`, `.nodes`… are the active option's own; the others wait in `layers[].stage`. Read or switch another one only through `src/model/options.ts` (`inOption`, `switchOption`, `everyStage`).
+- Project file: `schemaVersion` 3. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
 ## Help and the user guide
 

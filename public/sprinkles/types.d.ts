@@ -1,7 +1,7 @@
 // Types for the app object a sprinkle's setup(app) receives. For autocomplete only; sprinkles stay plain JS.
 export type Vec3 = [number, number, number];
 export interface Projector {
-  id: string; name: string; color: string; layerId: string; position: Vec3; pan: number; tilt: number; roll: number;
+  id: string; name: string; color: string; position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number; lumens: number; resX: number; resY: number;
   brand: string; model: string; lensName: string;
 }

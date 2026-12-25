@@ -292,8 +292,8 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   await signIn(page); await saveShared(page, 'Festival');
   // options B (two projectors more) and C (secret)
   const opts = await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.commit('Options', (d: any) => {
-    const p = d.projectors[0]; d.layers.push({ id: 'B', name: 'Option B' }, { id: 'C', name: 'Secret C' });
-    d.projectors.push({ ...structuredClone(p), id: 'b1', name: 'B one', layerId: 'B' }, { ...structuredClone(p), id: 'c1', name: 'Hidden one', layerId: 'C' });
+    const p = d.projectors[0], stage = (id: string, name: string) => ({ surfaces: structuredClone(d.surfaces), projectors: [{ ...structuredClone(p), id, name }], seats: [], cameras: [], measurements: [], nodes: [], effectors: [], instances: [] });
+    d.layers.push({ id: 'B', name: 'Option B', stage: stage('b1', 'B one') }, { id: 'C', name: 'Secret C', stage: stage('c1', 'Hidden one') });
   }); return store.project.value.activeLayerId; });
   await save(page); await expect(page.locator('.toast', { hasText: 'Saved Festival' })).toBeVisible();
   const share = async (way: string, name: string, pin = '', options: string[] = []) => {

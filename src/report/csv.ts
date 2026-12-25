@@ -6,6 +6,7 @@ import { cameraLens } from '../model/camera';
 import type { CameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
 import { contrastRatio } from '../model/photometry';
+import { inOption } from '../model/options';
 import { resolveScene } from '../model/scene';
 import { modelTotals, stackGap, unitsOf } from '../model/stack';
 import { structureReport } from '../model/structures';
@@ -14,9 +15,10 @@ const cell = (v: string | number) => { const s = String(v); return /[",\n]/.test
 const row = (vals: (string | number)[]) => vals.map(cell).join(',');
 
 // facts: optional per-projector measurements (throw distance, image size, pixel size, lux estimate at the image centre).
-export function equipmentCsv(project: Project, layerId: string, facts?: (p: Projector) => ProjectorFacts): string {
+export function equipmentCsv(all: Project, layerId: string, facts?: (p: Projector) => ProjectorFacts): string {
+  const project = inOption(all, layerId);
   const layer = project.layers.find((l) => l.id === layerId)?.name ?? '';
-  const list = resolveScene({ ...project, activeLayerId: layerId }).projectors; // switched-on, copies included
+  const list = resolveScene(project).projectors; // switched-on, copies included
   const parent = (id?: string) => (id ? project.nodes.find((n) => n.id === id)?.name ?? '' : '');
   const f = (v: number | null | undefined, d: number) => (v == null || !Number.isFinite(v) ? '' : v.toFixed(d));
   const ambient = project.settings.ambient ?? 0; // contrast stays empty in a dark room
@@ -39,7 +41,7 @@ export function equipmentCsv(project: Project, layerId: string, facts?: (p: Proj
 
 // Structures as CSV: totals (pull list), then the pieces of each structure. Visible ones in the layer, effector copies included.
 export function structuresCsv(project: Project, layerId: string): string {
-  const st = structureReport(resolveScene({ ...project, activeLayerId: layerId }).surfaces.filter((s) => s.visible));
+  const st = structureReport(resolveScene(inOption(project, layerId)).surfaces.filter((s) => s.visible));
   return [row(['piece', 'quantity']), ...st.totals.map((x) => row([x.name, x.count])), '',
     row(['structure', 'piece', 'quantity']), ...st.rows.flatMap((r) => r.pieces.map((x) => row([r.name, x.name, x.count])))].join('\n') + '\n';
 }

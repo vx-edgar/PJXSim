@@ -1,6 +1,7 @@
 // The file each project was last saved to, so Save writes there without asking, and whether the project has changed since.
 import { signal, computed } from '@preact/signals';
 import type { Project } from '../model/types';
+import { hasWork } from '../model/options';
 import type { Store } from './store';
 import type { DriveRef } from '../drive/config';
 
@@ -20,7 +21,7 @@ export function createProjectFile(store: Store) {
   const inFile = signal<Project | null>(store.project.value); // the project exactly as its file has it (snapshots never change)
   store.subscribe((p, label) => {
     const e = files[p.id];
-    if (label === 'load') inFile.value = e?.saved || !(p.surfaces.length + p.projectors.length) ? p : null;
+    if (label === 'load') inFile.value = e?.saved || !hasWork(p) ? p : null;
     const saved = p === inFile.value;
     if (e && e.saved !== saved) put(p.id, { ...e, saved });
   });

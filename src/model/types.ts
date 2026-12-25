@@ -57,7 +57,7 @@ export interface Plate { c: Vec3; n: Vec3; u: Vec3; v: Vec3; }
 // which is always the least (stackGap).
 export interface ProjectorStack { units: number; side: 'top' | 'bottom' | 'left' | 'right'; gap?: number; }
 export interface Projector {
-  id: string; name: string; color: string; layerId: string;
+  id: string; name: string; color: string;
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
@@ -84,7 +84,7 @@ export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;
   position: Vec3; rotation: Vec3; params: Record<string, number>; // metres; angles inside params in degrees
   model?: SurfaceModel;
-  layerId?: string; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; // no layerId = on every layer
+  parentId?: string; viewLayerId?: string; locked?: boolean; order?: number;
   pivot?: Vec3;
   scale?: Vec3; // scale factor along the surface's own axes (1 = as built / as imported)
   unlinked?: boolean; // sizes and scale change independently instead of in proportion
@@ -116,7 +116,7 @@ export interface SceneNode { id: string; name: string; type: 'anchor' | 'group';
   component?: boolean; componentName?: string; scale?: Vec3; } // component: the copy that holds the component's real members; scale: that copy's own scale (component only)
 // Another copy of a component, placed elsewhere: the component's members moved from the component's pose (and scale) to this one.
 // Every copy is equal for the person (like SketchUp): any copy can be edited, scaled or flipped (a negative scale axis is a flip).
-export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; layerId?: string; scale?: Vec3; }
+export interface Instance { id: string; name: string; componentId: string; position: Vec3; rotation: Vec3; visible: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pivot?: Vec3; scale?: Vec3; }
 // Live copies of its source elements: a line array, a ring around position (Y axis), or a mirror image across
 // the plane through position (normal X or Z). Copies are generated, never stored; Bake turns them into real ones.
 // An effector is a folder: its sources are its children, so moving it carries them. A line array also turns its row
@@ -135,7 +135,9 @@ export interface Measurement { id: string; a: Vec3; b: Vec3; aAt?: MeasureAnchor
   guide?: 'line' | 'point'; dir?: Vec3; } // left by the tape: 'line' runs endlessly through b along dir, 'point' is a dotted line from a to b. Its ends don't follow surfaces.
 // One share preview. snapshot: a link that never changes; live: a link renewed at every Save; file: saved on this device.
 export interface Share { id: string; project: string; name: string; kind: 'snapshot' | 'live' | 'file'; options: { id: string; name: string }[]; at: number; pin?: string; fileId?: string; room?: string } // room: where a live link's cursor and edits pass; unguessable. project: a copy of the project doesn't own its links; fileId: on Google Drive
-export interface Layer { id: string; name: string; } // a design option (top right), shown as "Option"
+// Everything placed in the scene. Each design option has its own.
+export interface Stage { surfaces: Surface[]; projectors: Projector[]; seats: Seat[]; cameras: CalCamera[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; }
+export interface Layer { id: string; name: string; stage?: Stage; } // a design option (top right), shown as "Option". stage: its items while another option is active (model/options.ts)
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.
 export interface ViewLayer { id: string; name: string; color: string; visible: boolean; locked: boolean; }
@@ -156,9 +158,8 @@ export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire:
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
 // Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
 export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; logo?: boolean; }
-export interface Project {
-  schemaVersion: 2; id: string; name: string; surfaces: Surface[]; projectors: Projector[];
-  seats: Seat[]; cameras: CalCamera[]; measurements: Measurement[]; nodes: SceneNode[]; effectors: Effector[]; instances: Instance[]; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+export interface Project extends Stage { // its own lists are the active option's
+  schemaVersion: 3; id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
   activeViewLayerId?: string; // the display layer new items go on; none (or a deleted layer) = Default

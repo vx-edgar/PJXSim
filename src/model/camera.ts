@@ -24,7 +24,7 @@ export const setKit = (c: CalCamera, k: CameraKit, l: CameraLens) => Object.assi
 // shortcut: straight-line (rectilinear) optics; VIOSO publishes no distortion figures, so the edges of the ultra-wide kits are approximate.
 export function cameraLens(c: CalCamera): Projector {
   const e = new Euler().setFromQuaternion(new Quaternion().setFromEuler(new Euler(...c.rotation, 'XYZ')), 'YXZ');
-  return { id: c.id, name: c.name, color: c.color, layerId: '', position: c.position, pan: e.y, tilt: e.x, roll: e.z,
+  return { id: c.id, name: c.name, color: c.color, position: c.position, pan: e.y, tilt: e.x, roll: e.z,
     throwRatio: 1 / (2 * half(c.fovH)), shiftH: 0, shiftV: 0, resX: c.resX, resY: c.resX / cameraAspect(c), lumens: 1, brand: 'VIOSO', model: c.model, lensName: c.lens,
     limits: { throwMin: 0, throwMax: 0, shiftHMin: 0, shiftHMax: 0, shiftVMin: 0, shiftVMax: 0 }, ref: { modelId: null, lensId: null } };
 }
