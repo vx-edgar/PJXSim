@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
+import { globeClock, globeIndex } from './globe-patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
@@ -30,8 +31,14 @@ const vertexShader = /* glsl */ `
 out vec3 vWorld;
 out vec3 vNormal;
 out vec2 vUv;
+#ifdef GLOBE
+out vec3 vLocalN;
+#endif
 void main() {
   vUv = uv;
+#ifdef GLOBE
+  vLocalN = normal;
+#endif
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
@@ -61,6 +68,13 @@ uniform sampler2D uContent;  // this surface's own content (image or video), for
 uniform int uHasContent;     // 1 = image, 2 = video: three.js decodes a video's colours only in its own materials
 uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
 uniform int uHasSkin;
+#ifdef GLOBE // a dome or globe only, so any other surface stays as quick to draw
+uniform vec3 uGlobe;         // its normal times this = direction (globe-patterns.ts)
+uniform int uGlobeOwn;       // the dome and globe pattern it has as its own content, -1 = none
+uniform float uTime;         // seconds, for the moving ones (globeClock)
+uniform sampler2D uGlobe0, uGlobe1, uGlobe2;
+in vec3 vLocalN;
+#endif
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
@@ -107,7 +121,48 @@ vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, f
   return mix(mix(c, uLookC[4], mark) * relief, uLookC[4], 0.8 * frame);
 }
 
+#ifdef GLOBE
+vec2 globeUv, globeDx, globeDy;
+int globeRead = -1; vec3 globeRgb = vec3(0.0); // read once for all the projectors that show the same one
+// The moving ones: light over the picture. b = bearing in turns from the front, h = height in degrees.
+vec3 globeMove(int m, vec3 c) {
+  float b = globeUv.x - 0.5, h = globeUv.y * 180.0 - 90.0;
+  if (m == 0) { // Degree sweep: a line turning once in 8 s and a ring climbing to the apex in 6 s, each with a tail
+    float turn = fract(uTime / 8.0 - b), climb = fract(uTime / 6.0) * 90.0 - abs(h);
+    float tail = max(pow(max(0.0, 1.0 - turn * 5.0), 2.0), climb > 0.0 ? pow(max(0.0, 1.0 - climb / 14.0), 2.0) : 0.0);
+    float bar = max(1.0 - smoothstep(0.5, 0.7, min(turn, 1.0 - turn) * 360.0 * cos(radians(h))), 1.0 - smoothstep(0.5, 0.7, abs(climb)));
+    return mix(c + tail * vec3(0.02, 0.28, 0.6), vec3(1.0), bar);
+  }
+  if (m == 1) { // Compass chase: the wedges light up in turn, one a second
+    if (abs(h) > 75.0) return c;
+    float since = mod(uTime - floor(fract(b + 1.0 / 24.0) * 12.0), 12.0);
+    return c * mix(0.06, 1.0, since < 1.0 ? 1.0 : max(0.0, 1.0 - (since - 1.0) / 2.5));
+  }
+  float glow = pow(1.0 - fract(uTime / 4.0 - (90.0 - h) / 90.0), 3.0); // Triangle wave: rings of light from the apex down, one every 4 s
+  return c * (0.25 + 1.6 * glow) + glow * vec3(0.02, 0.16, 0.12);
+}
+vec3 globePicture(int id) {
+  int k = id % 3;
+  if (id != globeRead) {
+    globeRead = id;
+    if (k == 0) globeRgb = textureGrad(uGlobe0, globeUv, globeDx, globeDy).rgb;
+    else if (k == 1) globeRgb = textureGrad(uGlobe1, globeUv, globeDx, globeDy).rgb;
+    else globeRgb = textureGrad(uGlobe2, globeUv, globeDx, globeDy).rgb;
+    if (id >= 3) globeRgb = globeMove(id - 3, globeRgb);
+  }
+  return globeRgb;
+}
+#endif
+
 void main() {
+#ifdef GLOBE
+  vec3 gd = normalize(vLocalN) * uGlobe;
+  globeUv = vec2(atan(gd.x, gd.z) / 6.28318531 + 0.5, asin(clamp(gd.y, -1.0, 1.0)) / 3.14159265 + 0.5);
+  globeDx = dFdx(globeUv); globeDy = dFdy(globeUv);
+  globeDx.x -= round(globeDx.x); globeDy.x -= round(globeDy.x); // no seam where the bearing wraps round
+  float apex = min(1.0, 8.0 * length(gd.xz)); // near the apex bearings race by, but the picture is widened to match: keep it sharp
+  globeDx.x *= apex; globeDy.x *= apex;
+#endif
   vec3 n = normalize(vNormal);
   if (!gl_FrontFacing) n = -n;
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
@@ -174,6 +229,12 @@ void main() {
       vec4 ov = texture(uPatterns, vec3(uv, t.z));
       vec4 own = uHasContent == 0 ? vec4(0.0) : texture(uContent, vUv);
       if (uHasContent == 2) own = sRGBTransferEOTF(own);
+#ifdef GLOBE
+      if (t.x > 2.5) own.rgb = globePicture(int(t.x + 0.5) - 3);
+      else if (uGlobeOwn >= 0) own.rgb = globePicture(uGlobeOwn);
+#else
+      if (t.x > 2.5) own.rgb = vec3(0.0); // the dome and globe patterns light nothing else
+#endif
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
@@ -235,6 +296,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
       uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
+      uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });
 }
@@ -246,6 +308,10 @@ export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) 
   return m;
 }
 
+// The same for a dome or a globe, with or without its own content (base): the dome and globe patterns show on these only.
+export const withGlobe = (base: THREE.ShaderMaterial, axes: Vec3, own: number) => new THREE.ShaderMaterial({ defines: { GLOBE: 1 }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uGlobe: { value: new THREE.Vector3(...axes) }, uGlobeOwn: { value: own } } });
+
 // The same for a person with their own colours; solid in Wire too.
 export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
   uniforms: { ...base.uniforms, uSkin: { value: skin }, uHasSkin: { value: 1 }, uOpacity: { value: 1 } } });
@@ -253,7 +319,7 @@ export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new
 const tmp = new THREE.Color();
 
 export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
-  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0) {
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = []) {
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
@@ -270,6 +336,8 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uLook.value = look.pattern; u.uLookC.value = look.colours; u.uLookK.value.set(...look.dir, look.overMix);
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;
+  u.uTime.value = globeClock();
+  globes.forEach((t, i) => { u[`uGlobe${i}`].value = t; });
   u.uHasEye.value = eye ? 1 : 0;
   if (eye) u.uEye.value.fromArray(eye);
 
@@ -290,7 +358,7 @@ export function writeProjectorRows(a: Float32Array, projectors: Projector[], lay
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 2: the lit surface's own content, with the layer's overlays on top
+      globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
       ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }

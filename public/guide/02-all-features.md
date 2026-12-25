@@ -83,6 +83,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Light](14-projector-settings.md#light) | Planning with a dimmer setting or an older unit, and telling projectors apart |
 | [Several projectors at once](14-projector-settings.md#several-projectors-at-once) | Changing the lens, height or test pattern of a whole rig in one go |
 | [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector) | Checking alignment, blend seams and pixel layout exactly where the light lands, cut by shadows |
+| [Dome and globe patterns](15-test-patterns.md#dome-and-globe-patterns) | Lining up projectors on a dome or globe with patterns made for a round surface |
 | [Pattern options](15-test-patterns.md#pattern-options) | Labelling each projector and matching the pattern to your grid |
 | [Projector stacks](16-stacks-mirrors-clearance.md#projector-stacks) | More light on one image, from two or more of the same projector |
 | [Fold mirror](16-stacks-mirrors-clearance.md#fold-mirror) | Bouncing the beam off a flat mirror, for a projector on the floor or flat under a low ceiling, or to win throw distance in a short room |
