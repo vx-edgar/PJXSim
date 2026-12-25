@@ -136,6 +136,15 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   expect(await saved()).toMatchObject({ id: old.id, name: 'Balcony', kind: 'top', mode: 'overlap' });
   await page.keyboard.press('ControlOrMeta+z');
   expect(await saved()).toEqual(old);
+  // The last view clicked, saved or updated is lit, also after the camera moved
+  const lit = () => page.locator('.menu-row[aria-current=true]').allInnerTexts();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  expect((await lit()).join()).toContain('Balcony');
+  await page.getByRole('menuitem', { name: /Stage/ }).click();
+  await cube.getByRole('button', { name: 'Top view' }).click();
+  await page.getByRole('button', { name: 'Saved views' }).click();
+  expect(await lit()).toHaveLength(1); expect((await lit())[0]).toContain('Stage');
+  await page.keyboard.press('Escape');
   await cube.getByRole('button', { name: '3D' }).click();
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.screenshot({ path: 'test-results/shift-v.png' });

@@ -1,6 +1,6 @@
 # Analysis modes
 
-The modes colour the surfaces to show what the projectors do. Pick one on the right of the view bar. Every mode includes shadows, also those of a projector standing in another one's beam.
+The modes colour the surfaces to show what the projectors do. Pick one on the right of the view bar; on an iPad that button opens the list. Every mode includes shadows, also those of a projector standing in another one's beam.
 
 | Mode | What it is for |
 |---|---|

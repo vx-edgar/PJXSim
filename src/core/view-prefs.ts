@@ -18,3 +18,5 @@ export type PaneLook = { beams: boolean; proxy: boolean; wire: boolean }; // spl
 export const splitView = signal(false);
 export const quickBodies = signal(false); // the same plain shapes, only while the view or something in it moves
 export const fastView = signal(false); // draw at one pixel per screen point: far less GPU work on high-DPI screens
+// The saved view last opened, saved or updated: lit in the Views list, so it is clear which one to update after moving the camera.
+export const lastView = signal<string | null>(null);
