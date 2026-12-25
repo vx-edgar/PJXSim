@@ -71,7 +71,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'view.scale': { name: 'Scale reference', tip: 'Person, box or car for scale', desc: 'Stands a reference object beside the selected model, so a wrong unit shows at a glance.' },
   'Saved views': { tip: 'Saved camera views', desc: 'Save the current camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale and Blend) under a name. The report lays out the views you tick.' },
   'view.go': { name: 'Saved view', tip: 'Go to this view', desc: 'Brings back its camera, analysis mode and look. The one you last opened, saved or updated is highlighted. A view saved before looks were kept leaves the display as it is; press Update to add it.' },
-  'view.default': { name: 'Default view', tip: 'Open the share preview on this view', desc: 'The share preview opens on the starred view, and its Reset view button goes back to it. Press the star again to clear it: the file then opens on the 3D view you have on screen.' },
+  'view.default': { name: 'Default view', tip: 'Main picture of the reports, and where the share preview opens', desc: 'The starred view is the big picture on the first page of both reports. The share preview opens on it too, and its Reset view button goes back to it. Press the star again to clear it: the share preview then opens on the 3D view you have on screen.' },
   'view.update': { name: 'Update view', tip: 'Replace it with the current view', desc: 'Stores the camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale, Blend) you have now under the same name. Its place in the report stays. Undo brings the old view back.' },
   'view.png': { name: 'Export view as PNG', tip: 'Save this view as a .png picture', desc: 'Makes a wide picture (16:9) of the view as you saved it: its camera, analysis mode and look. What is on screen stays as it is.' },
   'view.rename': { name: 'Rename view', tip: 'Rename this saved view', desc: 'Type the new name and press Enter. Escape keeps the old one.' },
@@ -482,6 +482,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
+  'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
   'drive.note': { name: 'Shared folder', tip: 'Where this project stands', desc: 'Green: the last save is in the shared folder. Amber: it waits to upload, or you are looking only because someone else has it open.' },
   'live.note': { name: 'Live', tip: 'Pause or resume the live view', desc: 'Your client sees your cursor and your changes as you work, through the live link. Click to pause: their stage stays as it is until you click again. A Save still updates the link.' },
   'home.shared': { name: 'Shared folder', tip: 'Projects on Google Drive', desc: 'Every project in the folder you share, newest first, on every device you sign in on. A tag shows who has a project open.' },
@@ -508,6 +510,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'guide.prev': { name: 'Previous chapter', tip: 'Previous chapter' }, 'guide.next': { name: 'Next chapter', tip: 'Next chapter' },
   'guide.close': { name: 'Close the guide', tip: 'Back to where you were', key: 'Esc' },
   'start.recent': { name: 'Recent project', tip: 'Open this project', desc: 'Projects are kept in this browser while you work. Save a file to move one to another machine.' },
+  'start.rename': { name: 'Rename project', tip: 'Give this project a new name', desc: 'Type the name and press Enter, or click elsewhere. Escape keeps the old one. In the shared folder the file is renamed for everyone.' },
+  'start.name': { name: 'New name', tip: 'Enter keeps it, Escape does not' },
   'start.duplicate': { name: 'Duplicate project', tip: 'Make a copy of this project', desc: 'Adds a separate copy with everything in it, named “… copy”. The original stays as it is. Undo steps and earlier versions stay with the original.' },
   'start.forget': { name: 'Remove from list', tip: 'Remove from recent projects', desc: 'Only removes it from this list and this browser\'s storage; saved files are not touched.' },
   'New from a preset…': { tip: 'Start from a wall, dome, room…' }, 'Import a 3D model…': { tip: 'Start from a 3D model' },

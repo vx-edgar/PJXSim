@@ -25,7 +25,7 @@ export function readHolder(f: { properties?: Record<string, string> }, now = Dat
   return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
 }
 
-const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
+export const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
 export const toEntry = (f: api.DriveFile): DriveEntry => ({
   id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: f.owners?.[0]?.displayName,
   // our own note of the last save: Drive's "last changed by" also counts someone opening it here
@@ -80,6 +80,23 @@ async function pictures(of: string) {
 export async function putPicture(id: string, url: string) {
   const at = (await pictureFolder(true))!, name = `${id}.jpg`, old = (await api.find(`${api.inFolder(at)} and ${api.named(name)}`))[0];
   await api.upload(old?.id, old ? {} : { name, parents: [at] }, await (await fetch(url)).blob());
+}
+
+export const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjx`;
+// The name, with a number when another file (not `own`) has it.
+export async function freeName(name: string, own?: string): Promise<string> {
+  const taken = new Set((await api.find(api.inFolder(driveConfig.value!.folder))).filter((f) => f.id !== own).map((f) => f.name.toLowerCase()));
+  let free = name;
+  for (let n = 2; taken.has(fileName(free).toLowerCase()); n++) free = `${name} ${n}`;
+  return free;
+}
+// Renames the file only, which everyone in the folder may do; the project inside takes the name when it is next opened or saved. Gives the name it got.
+export async function renameFile(id: string, to: string): Promise<string> {
+  const name = stem(fileName(await freeName(to, id)));
+  await api.patch(id, { name: fileName(name), modifiedTime: (await api.meta(id)).modifiedTime }); // a new name is not a new save
+  drive.entries.value = drive.entries.value!.map((x) => (x.id === id ? { ...x, name } : x));
+  await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
+  return name;
 }
 
 // Into the Bin of the owner's Google Drive. Google lets only the owner of a file do this: whoever saved it into the folder first.

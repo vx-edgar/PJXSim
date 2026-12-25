@@ -46,6 +46,29 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await ana.context.close(); await ben.context.close();
 });
 
+test('Release edit saves and hands the project over; Edit takes it, with the latest version', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
+  const release = (p: Page) => p.getByRole('button', { name: 'Release edit' }), edit = (p: Page) => p.getByRole('button', { name: 'Edit', exact: true }), file = () => drive.named('Opera house.pjx')!;
+  await signIn(a); await saveShared(a, 'Opera house');
+  await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click();
+  await expect(note(b)).toContainText('Looking only: Ana Cruz'); await expect(release(b)).toHaveCount(0); await expect(edit(b)).toHaveCount(0);
+  await rename(a, 'From Ana'); await release(a).click(); // not saved yet: Release does it
+  await expect(note(a)).toContainText('Free to edit'); expect(file().data.toString()).toContain('From Ana'); expect(file().properties.pjxOpen).toBeUndefined();
+  await expect(note(b)).toContainText('Free to edit', { timeout: 15_000 });
+  await edit(b).click(); await expect(release(b)).toBeVisible(); expect(await wall(b)).toBe('From Ana');
+  await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 }); await expect(edit(a)).toHaveCount(0);
+  await rename(a, 'Too late'); await save(a); await expect(a.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
+  await a.keyboard.press('Control+z');
+  await rename(b, 'From Ben'); await release(b).click(); await expect(note(b)).toContainText('Free to edit');
+  await expect(edit(a)).toBeVisible({ timeout: 15_000 }); expect(file().data.toString()).toContain('From Ben');
+  await edit(a).click();
+  await expect(release(a)).toBeVisible(); expect(await wall(a)).toBe('From Ben');
+  // no way to save: nothing is released
+  await rename(a, 'Kept'); await ana.context.route('https://www.googleapis.com/**', (r) => r.abort()); await release(a).click();
+  await expect(a.locator('.toast', { hasText: 'Not released' })).toBeVisible(); expect(file().properties.pjxOpen).toContain('Ana');
+  await ana.context.close(); await ben.context.close();
+});
+
 test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, why = 'ana.cruz@example.com can’t open the shared folder';
   await signIn(page); await saveShared(page, 'Museum');
@@ -110,6 +133,27 @@ test('delete from Home: only your own projects, into the Bin; the one on screen 
   await expect(note(page)).toContainText('Not in the shared folder any more');
   await page.keyboard.press('Escape'); await save(page); await page.getByRole('button', { name: 'Shared folder' }).last().click(); // Save puts it back as a new file
   await expect(note(page)).toContainText('Saved to Shared folder'); expect([...drive.files.values()].filter((f) => f.name === 'Opera.pjx' && !f.trashed)).toHaveLength(1);
+  await ana.context.close(); await ben.context.close();
+});
+
+test('rename from Home: the file, the copy here and the one the other person has open', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page, title = (p: Page) => p.getByLabel('Project name');
+  await signIn(page); await saveShared(page, 'Opera');
+  const rev = drive.named('Opera.pjx')!.headRevisionId, others = drive.put(undefined, { name: 'Taken.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
+  // Ben renames Ana's project while she has it open
+  await signIn(ben.page); await card(ben.page, 'Opera').hover(); await ben.page.getByRole('button', { name: 'Rename Opera' }).click();
+  await ben.page.getByLabel('New name').fill('Mall/Dubai'); await ben.page.getByLabel('New name').press('Enter');
+  await expect(card(ben.page, 'Mall_Dubai')).toBeVisible(); await expect.poll(() => drive.named('Mall_Dubai.pjx')?.headRevisionId).toBe(rev);
+  // her next Save keeps his name
+  await rename(page, 'Back wall'); await save(page); await expect.poll(() => drive.named('Mall_Dubai.pjx')?.data.toString()).toContain('Back wall');
+  await expect(title(page)).toHaveValue('Mall_Dubai'); expect(drive.named('Opera.pjx')).toBeUndefined();
+  // she renames it in the list: the project on screen follows and has nothing to save; a name in use gets a number
+  await toolBtn(page, 'Home').click(); await page.getByRole('radio', { name: 'List' }).click(); await card(page, 'Mall_Dubai').hover();
+  await page.getByRole('button', { name: 'Rename Mall_Dubai' }).click(); await page.getByLabel('New name').fill('Taken'); await page.getByLabel('New name').press('Enter');
+  await expect(title(page)).toHaveValue('Taken 2'); expect(drive.named('Taken 2.pjx')).toBeTruthy(); expect(drive.named('Taken.pjx')!.id).toBe(others.id);
+  await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);
+  // Ben, who has never opened it, gets the new name too
+  await ben.page.reload(); await card(ben.page, 'Taken 2').click(); await ben.page.getByRole('button', { name: 'Open to look' }).click(); await expect(title(ben.page)).toHaveValue('Taken 2');
   await ana.context.close(); await ben.context.close();
 });
 
@@ -236,7 +280,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   const live = await share('Live link', 'For the client');
   await page.keyboard.press('Control+z'); expect((await project(page)).shares).toHaveLength(2); // Undo is about the stage
   const at = (link: string) => drive.files.get(/#([\w-]+)\./.exec(link)![1])!, was = [at(frozen).headRevisionId, at(live).headRevisionId];
-  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString()).not.toMatch(/4821|Festival/);
+  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString().replace(/data-box>[\w+/=]+/, '')).not.toMatch(/4821|Festival/); // the locked part is random letters: 4821 can turn up there by chance
   await page.keyboard.press('Control+y'); await rename(page, 'Later wall'); await save(page);
   await expect.poll(() => at(live).headRevisionId, { timeout: 90_000 }).not.toBe(was[1]); expect(at(frozen).headRevisionId).toBe(was[0]);
 

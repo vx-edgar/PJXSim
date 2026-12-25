@@ -71,7 +71,7 @@ export async function presentationHtml(): Promise<string> {
       add(id, `<div class="cover"><div class="cl">${logo}
 <div class="kick">${esc(kicker)}</div><h1>${esc(title)}</h1>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}${raw('client') ? `<p class="sub">Prepared for ${esc(raw('client'))}</p>` : ''}
 ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy') && `Prepared by ${raw('preparedBy')}`].filter(Boolean).map(esc).join(' · ')}</p></div>
-<div class="cr"><img src="${shot(persp)}" alt=""></div></div>`, true);
+<div class="cr"><img src="${shot(p.views.find((v) => v.id === p.defaultViewId) ?? persp)}" alt=""></div></div>`, true);
     } else if (id === 'overview') {
       const names = shown.map((x) => x.name);
       const auto = `Video projection onto ${names.slice(0, 4).join(', ')}${names.length > 4 ? ` and ${names.length - 4} more surfaces` : ''}. ${units} projector${units === 1 ? '' : 's'} ${units === 1 ? 'covers' : 'cover'} the target surfaces.`;

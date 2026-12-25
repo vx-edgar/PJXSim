@@ -1,5 +1,6 @@
 // Home with many projects: the Continue card and the start buttons stay, only the projects scroll.
 import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, toolBtn } from './helpers';
 
 const seed = async (page: Page, n: number) => {
   await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
@@ -26,4 +27,20 @@ test('in a low window all of Home scrolls, so the projects stay reachable', asyn
   await page.setViewportSize({ width: 1024, height: 560 }); await seed(page, 30);
   await page.locator('.home-top').hover(); await page.mouse.wheel(0, 9000);
   await expect(page.locator('.home .recent')).toBeInViewport({ ratio: 0.9 });
+});
+test('rename a project on Home: on the big card, as a thumbnail and in the list', async ({ page }) => {
+  await freshPreset(page); await page.waitForTimeout(1200); await toolBtn(page, 'Home').click();
+  const card = page.locator('.continue'), field = page.getByLabel('New name'), names = page.locator('.recent-open .recent-name');
+  await card.getByRole('button', { name: 'Rename', exact: true }).click(); await expect(field).toBeFocused();
+  await field.fill('Opera'); await field.click(); await field.press('Enter');
+  await expect(card.locator('.continue-name')).toHaveText('Opera'); await expect(page.getByLabel('Project name')).toHaveValue('Opera'); // the open project too
+  await card.getByRole('button', { name: 'Duplicate', exact: true }).click(); await expect(card).toContainText('Opera copy');
+  await names.first().hover(); await page.getByRole('button', { name: 'Rename Opera', exact: true }).click(); await field.fill('Lost'); await field.press('Escape');
+  await expect(names).toHaveText(['Opera']); await expect(page.locator('.home')).toBeVisible();
+  await card.getByRole('button', { name: 'Rename', exact: true }).click(); await field.fill('  '); await field.press('Enter'); await expect(card).toContainText('Opera copy');
+  await page.getByRole('radio', { name: 'List' }).click(); await names.first().hover();
+  await page.getByRole('button', { name: 'Rename Opera copy' }).click(); await field.fill('Mall');
+  await names.last().click(); // clicking away keeps the name, and opens what was clicked
+  await expect(page.locator('.home')).toHaveCount(0);
+  await toolBtn(page, 'Home').click(); await names.filter({ hasText: 'Mall' }).click(); await expect(page.getByLabel('Project name')).toHaveValue('Mall');
 });
