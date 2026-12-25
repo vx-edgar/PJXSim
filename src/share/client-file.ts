@@ -10,6 +10,7 @@ import { download, toast } from '../core/platform';
 import { videoBlob } from '../core/video';
 import { packedMeshes } from '../library/meshes';
 import { personFiles } from '../scene/people';
+import { inOption, switchOption } from '../model/options';
 import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
 import type { Asset, Project, VideoRef } from '../model/types';
@@ -84,7 +85,7 @@ async function takeEach(options: string[], view: (p: Project) => ReturnType<type
   const only = solo.value;
   try {
     for (const id of options) {
-      if (away) { p = { ...own, activeLayerId: id }; store.peek(p); vp.sync.resync(); }
+      if (away) { p = inOption(own, id); store.peek(p); vp.sync.resync(); }
       await vp.sync.whenLoaded();
       const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view(p), 1400, 900, 'lux');
       solo.value = null; // like Open report: the figures are for the whole show
@@ -94,7 +95,7 @@ async function takeEach(options: string[], view: (p: Project) => ReturnType<type
     }
   } finally {
     if (away) {
-      if (store.project.value === p) store.peek(own); else store.commit('Switch layer', (d) => { d.activeLayerId = own.activeLayerId; }, { amend: true }); // changed meanwhile (Claude connector): keep that
+      if (store.project.value === p) store.peek(own); else store.commit('Switch layer', (d) => switchOption(d, own.activeLayerId), { amend: true }); // changed meanwhile (Claude connector): keep that
       vp.sync.resync(); page?.removeAttribute('inert'); window.removeEventListener('keydown', stop, true);
     }
   }
@@ -107,7 +108,7 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
   if (!ids.length) ids = [p.activeLayerId];
   await vp.sync.whenLoaded();
-  const { projects, videos: refs } = clientOptions(ids.map((id) => ({ ...p, activeLayerId: id })));
+  const { projects, videos: refs } = clientOptions(ids.map((id) => inOption(p, id)));
   const videos: ClientVideo[] = [], missing: string[] = [];
   for (const v of refs) await packVideo(v).then((x) => videos.push(x), () => missing.push(v.ref.name));
   if (missing.length) { toast(`Can’t make the share preview: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return null; }

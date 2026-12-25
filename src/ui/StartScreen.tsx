@@ -6,6 +6,7 @@ import { app, overlay } from './app-parts';
 import { driveConfig } from '../drive/config';
 import { listRecent, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
+import { hasWork } from '../model/options';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
@@ -37,11 +38,11 @@ const CARD = 'card'; // the big card is being renamed, not a project in the list
 export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
 export async function runPick(pick: HomePick) {
   const { store, actions, vp } = app, close = () => { overlay.value = null; };
-  const cur = store.project.value, hasWork = cur.surfaces.length + cur.projectors.length > 0;
+  const cur = store.project.value, work = hasWork(cur);
   const onDrive = driveConfig.value && 'id' in pick && (pick.kind === 'drive' ? pick.id : actions.file.entry(pick.id)?.drive?.id);
   if (onDrive) await (await import('../drive/drive')).openDrive(onDrive);
   else if (pick.kind === 'recent') {
-    if (pick.id === cur.id && hasWork) return close();
+    if (pick.id === cur.id && work) return close();
     try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch (e) { toast((e as Error).message); }
   } else if (pick.kind === 'new') { store.load(newProject()); close(); }
   else if (pick.kind === 'preset') overlay.value = 'wizard';

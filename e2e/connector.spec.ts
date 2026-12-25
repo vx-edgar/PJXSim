@@ -67,7 +67,7 @@ test('Claude can read, change, check, undo and save a project through the connec
 
     const file = path.join(home, 'show');
     expect(json(await call('save_project', { path: file })).saved).toBe(`${file}.pjx.json`);
-    expect(JSON.parse(fs.readFileSync(`${file}.pjx.json`, 'utf8')).schemaVersion).toBe(2);
+    expect(JSON.parse(fs.readFileSync(`${file}.pjx.json`, 'utf8')).schemaVersion).toBe(3);
     expect((await call('edit_projector', { id: 'nope' })).isError).toBe(true);
 
     // switching off disconnects at once

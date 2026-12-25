@@ -33,7 +33,7 @@ test('a line array spread from the centre: odd keeps the source in the middle, e
 
 test('circular array spreads 360° evenly, a partial angle ends on its last copy, and copies face round', () => {
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  const prj = createProjector({ position: [5, 2, 0] });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 4, sourceIds: [prj.id] }));
   const r = resolveScene(p).projectors;
   expect(r).toHaveLength(4);
@@ -46,7 +46,7 @@ test('circular array spreads 360° evenly, a partial angle ends on its last copy
 
 test('an effector turned on any axis turns its ring axis and its mirror plane', () => {
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  const prj = createProjector({ position: [5, 2, 0] });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 4, rotation: [Math.PI / 2, 0, 0], sourceIds: [prj.id] }));
   close(resolveScene(p).projectors[1].position, [-2, 5, 0]); // ring round data Z
   p.effectors[0] = eff({ effect: 'mirror', axis: 'x', rotation: [0, Math.PI / 2, 0], sourceIds: [prj.id] });
@@ -56,7 +56,7 @@ test('an effector turned on any axis turns its ring axis and its mirror plane', 
 
 test('mirror across X reflects position, aim and horizontal lens shift', () => {
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [3, 2, 4], pan: 0.4, tilt: -0.1, shiftH: 10 });
+  const prj = createProjector({ position: [3, 2, 4], pan: 0.4, tilt: -0.1, shiftH: 10 });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [1, 0, 0], sourceIds: [prj.id] }));
   const m = resolveScene(p).projectors[1];
   close(m.position, [-1, 2, 4]);
@@ -80,13 +80,12 @@ test('turning an anchor carries its members, keeping their world pose relative t
 
 test('switching off a node, a projector or a layer removes them from the scene', () => {
   const p = emptyProject();
-  const other = 'lay-b';
-  const a = createProjector({ layerId: p.activeLayerId }), b = createProjector({ layerId: p.activeLayerId, visible: false });
-  const s = createSurface('wall', { parentId: 'n1' }), t = createSurface('wall', { layerId: other });
-  p.projectors.push(a, b); p.surfaces.push(s, t); p.nodes.push(node({ visible: false }));
+  const a = createProjector(), b = createProjector({ visible: false });
+  const s = createSurface('wall', { parentId: 'n1' });
+  p.projectors.push(a, b); p.surfaces.push(s); p.nodes.push(node({ visible: false }));
   const r = resolveScene(p);
   expect(r.projectors.map((x) => x.id)).toEqual([a.id]);
-  expect(r.surfaces.map((x) => x.visible)).toEqual([false, false]);
+  expect(r.surfaces.map((x) => x.visible)).toEqual([false]);
   expect(p.surfaces[0].visible).toBe(true); // stored data untouched
 });
 
@@ -186,7 +185,7 @@ test('a line array behaves like an anchor: moving it carries its sources, turnin
 
 test('mirror across Y flips up / down: height and vertical lens shift', () => {
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [1, 3, 2], tilt: -0.2, shiftV: 15 });
+  const prj = createProjector({ position: [1, 3, 2], tilt: -0.2, shiftV: 15 });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'y', position: [0, 1, 0], sourceIds: [prj.id] }));
   const m = resolveScene(p).projectors[1];
   close(m.position, [1, -1, 2]);
@@ -220,7 +219,7 @@ test('symmetry flips surfaces and models into a true mirror image (a projector i
     for (const q of [[0.4, -0.2, 0.9], [-1, 2, 0.3]] as Vec3[]) close(new Vector3(...q).applyMatrix4(world(m)).toArray(), new Vector3(...q).applyMatrix4(world(s)).applyMatrix4(S).toArray());
   }
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [3, 2, 4] });
+  const prj = createProjector({ position: [3, 2, 4] });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'mirror', axis: 'x', position: [0, 0, 0], sourceIds: [prj.id] }));
   expect('flip' in resolveScene(p).projectors[1]).toBe(false);
 });
@@ -231,7 +230,7 @@ test('display layers: a hidden layer hides its elements (and what hangs from the
   p.viewLayers = [{ id: 'L1', name: 'Set', color: '#f00', visible: false, locked: true }];
   const a = node({ id: 'a1', viewLayerId: 'L1' });
   const s1 = createSurface('box', { viewLayerId: 'L1' }), s2 = createSurface('box', { parentId: 'a1' }), s3 = createSurface('box');
-  const prj = createProjector({ layerId: p.activeLayerId, viewLayerId: 'L1' });
+  const prj = createProjector({ viewLayerId: 'L1' });
   p.nodes.push(a); p.surfaces.push(s1, s2, s3); p.projectors.push(prj);
   const r = resolveScene(p);
   expect(r.surfaces.map((x) => x.visible)).toEqual([false, false, true]);
@@ -283,7 +282,7 @@ test('an effector inside another is repeated as one object: a line array under a
 
 test('an even arc sits on the line the source stood on: the source moves to #2 of 4, the copies fill the rest', () => {
   const p = emptyProject();
-  const prj = createProjector({ layerId: p.activeLayerId, position: [5, 2, 0] });
+  const prj = createProjector({ position: [5, 2, 0] });
   p.projectors.push(prj); p.effectors.push(eff({ effect: 'circle', count: 3, angleDeg: 180, spread: 'centre', sourceIds: [prj.id] }));
   const at = () => resolveScene({ ...p }).projectors.map((x) => Math.round(Math.atan2(-x.position[2], x.position[0]) * 180 / Math.PI) + 0).sort((a, b) => a - b);
   expect(at()).toEqual([-90, 0, 90]); // odd: source in the middle

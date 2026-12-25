@@ -45,7 +45,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
     return x;
   });
   const content = projectors.some((x) => x.pattern === 'surface'); // content shows only in the light of such a projector
-  const surfaces = r.surfaces.filter((s) => s.visible).map(({ parentId: _, viewLayerId: __, layerId: ___, holes: ____, ...s }) => { // holes: cut again from the doors
+  const surfaces = r.surfaces.filter((s) => s.visible).map(({ parentId: _, viewLayerId: __, holes: ___, ...s }) => { // holes: cut again from the doors
     if (!content) { delete s.video; delete s.image; }
     if (s.video) { s.video = named(s.video); delete s.image; }
     return s;

@@ -6,7 +6,7 @@ import { luxAt } from '../src/model/photometry';
 const close = (a: number[], b: number[], d = 6) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], d));
 
 test('a 45° fold mirror sends a level beam straight up, from a lens image behind the plate', () => {
-  const p = createProjector({ layerId: 'l', position: [0, 1, 0], mirror: { ...DEFAULT_MIRROR, distance: 0.5, tilt: Math.PI / 4 } });
+  const p = createProjector({ position: [0, 1, 0], mirror: { ...DEFAULT_MIRROR, distance: 0.5, tilt: Math.PI / 4 } });
   close(basis(p).forward, [0, 0, -1]);
   const f = folded(p), pl = plateOf(p)!;
   close(pl.c, [0, 1, -0.5]);
@@ -24,7 +24,7 @@ test('a 45° fold mirror sends a level beam straight up, from a lens image behin
 });
 
 test('the plate reports a beam that misses it, and Fit plate to beam sizes it to the next 10 mm', () => {
-  const p = createProjector({ layerId: 'l', position: [0, 1, 0], mirror: { ...DEFAULT_MIRROR, distance: 1, width: 0.1, height: 0.1 } });
+  const p = createProjector({ position: [0, 1, 0], mirror: { ...DEFAULT_MIRROR, distance: 1, width: 0.1, height: 0.1 } });
   expect(beamOnPlate(p)!.ok).toBe(false);
   const fit = fitPlate(p)!;
   const q = { ...p, mirror: { ...p.mirror!, ...fit } };
@@ -34,6 +34,6 @@ test('the plate reports a beam that misses it, and Fit plate to beam sizes it to
 });
 
 test('no mirror: the projector is unchanged', () => {
-  const p = createProjector({ layerId: 'l' });
+  const p = createProjector();
   expect(folded(p)).toBe(p);
 });

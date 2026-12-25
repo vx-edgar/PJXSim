@@ -7,9 +7,8 @@ import { modelTotals } from '../src/model/stack';
 const p = emptyProject();
 const L = p.activeLayerId;
 p.projectors.push(
-  createProjector({ layerId: L, name: 'PJ "A", left', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20', pan: 0.5235987756, position: [1, 2.5, 7] }),
-  createProjector({ layerId: L, name: 'PJ B', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20' }),
-  createProjector({ layerId: 'other', name: 'PJ C' }),
+  createProjector({ name: 'PJ "A", left', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20', pan: 0.5235987756, position: [1, 2.5, 7] }),
+  createProjector({ name: 'PJ B', brand: 'Panasonic', model: 'PT-RQ35K2', lensName: 'ET-D3LES20' }),
 );
 const csv = equipmentCsv(p, L);
 const lines = csv.split('\n');
@@ -50,10 +49,10 @@ test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m w
   expect(f.imageH).toBeCloseTo(2.5, 6);
   expect(f.pixelMm).toBeCloseTo(4000 / 1920, 3);
   expect(f.lux).toBeCloseTo(10000 / 10, 0);
-  const csv2 = equipmentCsv({ ...p, projectors: [{ ...prj, layerId: L }] }, L, (q) => projectorFacts(q, probe, 1));
+  const csv2 = equipmentCsv({ ...p, projectors: [prj] }, L, (q) => projectorFacts(q, probe, 1));
   expect(csv2.split('\n')[1]).toContain(',6.000,4.000,2.500,2.08,1000,');
   expect(csv2.split('\n')[1]).toMatch(/,0,$/); // dark room: no contrast figure
-  const lit = equipmentCsv({ ...p, settings: { ...p.settings, ambient: 250 }, projectors: [{ ...prj, layerId: L }] }, L, (q) => projectorFacts(q, probe, 1));
+  const lit = equipmentCsv({ ...p, settings: { ...p.settings, ambient: 250 }, projectors: [prj] }, L, (q) => projectorFacts(q, probe, 1));
   expect(lit.split('\n')[1]).toMatch(/,250,5\.0$/);
 });
 

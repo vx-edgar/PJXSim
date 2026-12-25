@@ -243,14 +243,13 @@ export function resolveScene(p: Project): ResolvedScene {
   const hit = cache.get(p);
   if (hit) return hit;
   const nodeOn = (x: { parentId?: string; viewLayerId?: string }) => viewLayerOn(p, x) && ancestors(p, x).every((n) => n.visible && viewLayerOn(p, n));
-  const onLayer = (x: { layerId?: string }) => !x.layerId || x.layerId === p.activeLayerId;
   const effCopies = p.effectors.filter((e) => e.visible && nodeOn(e)).flatMap((e) => effectorCopies(p, e));
-  const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i) && onLayer(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
+  const copies = [...effCopies, ...p.instances.filter((i) => i.visible && nodeOn(i)).flatMap((i) => instanceCopies(p, i, effCopies))];
   const surfaces = cutDoors([...p.surfaces, ...copies.filter(isSurface)].map((s) => {
-    const visible = s.visible && onLayer(s) && nodeOn(s);
+    const visible = s.visible && nodeOn(s);
     return visible === s.visible ? s : { ...s, visible };
   }));
-  const projectors = [...p.projectors, ...copies.filter(isProjector)].filter((x) => x.visible !== false && onLayer(x) && nodeOn(x));
+  const projectors = [...p.projectors, ...copies.filter(isProjector)].filter((x) => x.visible !== false && nodeOn(x));
   const cameras = [...p.cameras, ...copies.filter(isCamera)].filter((x) => x.visible !== false && nodeOn(x));
   const seats = [...p.seats, ...copies.filter((x): x is Seat => 'eyeHeight' in x)].filter((x) => x.visible !== false && nodeOn(x));
   const r = { surfaces, projectors, seats, cameras };

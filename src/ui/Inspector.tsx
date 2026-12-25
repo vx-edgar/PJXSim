@@ -106,18 +106,18 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
       </div>
       <p class="muted small">Only this copy changes. Projectors inside move with it but keep their size, and are aimed mirrored, never flipped.</p>
     </Group>
-    <Placement ids={[x.id]} layerId={'layerId' in x ? x.layerId : undefined} parentId={x.parentId} layers={'componentId' in x} />
+    <Placement ids={[x.id]} parentId={x.parentId} />
   </>;
 }
 
 
 // Layer and anchor / group pickers shared by every element (and by a multi-selection).
-export function Placement({ ids, layerId, parentId, layers = true, sub }: { ids: string[]; sub?: boolean; layerId?: string; parentId?: string; layers?: boolean }) {
+export function Placement({ ids, parentId, layers = true, sub }: { ids: string[]; sub?: boolean; parentId?: string; layers?: boolean }) {
   const p = app.store.project.value, { actions } = app, Box = sub ? Sub : Group;
   // several items: the value they share, or "Mixed"
-  const items = ids.map((id) => findPosed(p, id) as { viewLayerId?: string; layerId?: string; parentId?: string } | undefined).filter((x) => !!x);
-  const all = (k: 'viewLayerId' | 'layerId' | 'parentId', one?: string) => (items.length < 2 ? one ?? '' : same(items, (x) => x[k] || '') ? items[0][k] ?? '' : 'mixed');
-  const vl = all('viewLayerId', items[0]?.viewLayerId), opt = all('layerId', layerId), parent = all('parentId', parentId);
+  const items = ids.map((id) => findPosed(p, id) as { viewLayerId?: string; parentId?: string } | undefined).filter((x) => !!x);
+  const all = (k: 'viewLayerId' | 'parentId', one?: string) => (items.length < 2 ? one ?? '' : same(items, (x) => x[k] || '') ? items[0][k] ?? '' : 'mixed');
+  const vl = all('viewLayerId', items[0]?.viewLayerId), parent = all('parentId', parentId);
   const mixed = (v: string) => v === 'mixed' && <option value="mixed" disabled>Mixed</option>;
   const blocked = new Set(ids.flatMap((id) => [id, ...descendants(p, id).map((x) => x.id)]));
   return (
@@ -130,9 +130,7 @@ export function Placement({ ids, layerId, parentId, layers = true, sub }: { ids:
             {(p.viewLayers ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>
         {layers && <label class="f"><span>Option</span>
-          <select class="field" aria-label="Option" value={opt} onChange={(e) => actions.setLayerOf(ids, e.currentTarget.value || undefined)}>
-            {mixed(opt)}
-            <option value="">Every option</option>
+          <select class="field" aria-label="Option" value={p.activeLayerId} onChange={(e) => { const s = e.currentTarget; actions.moveToOption(ids, s.value); s.value = p.activeLayerId; }}>
             {p.layers.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
           </select></label>}
         <label class="f"><span>Child of</span>
@@ -189,7 +187,7 @@ function NodeFields({ n }: { n: SceneNode }) {
     <Group title="Rotation">
       <RotFields r={n.rotation} onCommit={(r) => move(n.position, r)} />
     </Group>
-    <Placement ids={[n.id]} parentId={n.parentId} layers={false} />
+    <Placement ids={[n.id]} parentId={n.parentId} />
     <Group title="Component">
       <p class="muted small">Make it a component to place copies that all change together.</p>
       <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>
@@ -244,7 +242,7 @@ function EffectorFields({ e }: { e: Effector }) {
       <p class="muted small">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>
       {e.effect === 'mirror' && <p class="muted small">Imported models are turned to face the other way, not flipped inside out.</p>}
     </Group>}
-    <Placement ids={[e.id]} parentId={e.parentId} layers={false} />
+    <Placement ids={[e.id]} parentId={e.parentId} />
     <Group title="Repeat this effector">
       <div class="actions wrap">
         <button class="btn" onClick={() => openSpread('line')}>Line array</button>
@@ -436,7 +434,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           <option value="custom">Custom lens (no limits)</option></select></label>
       {warn && <p class="warn" role="status">{warn}</p>}
       <StackFields ids={[p.id]} image={img} />
-      <Placement sub ids={[p.id]} layerId={p.layerId} parentId={p.parentId} />
+      <Placement sub ids={[p.id]} parentId={p.parentId} />
     </Group>
     <Group title="Lens">
       <Slider onDone={app.store.endMerge} label="Throw ratio" value={p.throwRatio} min={custom ? 0.1 : L.throwMin} max={custom ? 10 : L.throwMax} step={0.01} format={(v) => `${v.toFixed(2)}:1`}
@@ -841,7 +839,7 @@ function SurfaceFields({ s }: { s: Surface }) {
     <Group title="Rotation">
       <RotFields r={s.rotation} onCommit={(r) => moveSurface(s.id, undefined, r)} />
     </Group>
-    <Placement ids={[s.id]} layerId={s.layerId} parentId={s.parentId} />
+    <Placement ids={[s.id]} parentId={s.parentId} />
   </>;
 }
 
@@ -869,7 +867,7 @@ function SeatFields({ s }: { s: Seat }) {
       <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
     </Group>
     <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
-    <Placement ids={[s.id]} parentId={s.parentId} layers={false} />
+    <Placement ids={[s.id]} parentId={s.parentId} />
     <div class="actions"><button class="btn" onClick={() => app.vp.setView({ seat: s.id })}>View from this seat</button></div>
   </>;
 }

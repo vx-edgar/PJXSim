@@ -26,19 +26,29 @@ test('filter the scene list, switch elements on and off', async ({ page }) => {
   expect(await lit(page)).toContain('PJ 1');
 });
 
-test('put a surface on one design option only', async ({ page }) => {
+test('design options are separate: anchors, arrays and surfaces of one never touch another', async ({ page }) => {
   await freshPreset(page);
-  await row(page, 'Screen wall').locator('.row-main').click();
-  await page.getByRole('button', { name: /Option:/ }).click();
-  await page.getByRole('menuitem', { name: 'New empty option' }).click(); // now on Option B
-  await row(page, 'Screen wall').locator('.row-main').click();
-  const layerB = (await P(page)).activeLayerId;
-  await page.locator('.inspector').getByLabel('Option', { exact: true }).selectOption(layerB);
-  await page.getByRole('button', { name: /Option:/ }).click();
-  await page.getByRole('menuitem', { name: /Option A/ }).click();
-  await expect(page.locator('.outliner')).not.toContainText('Screen wall');
-  const vis = await page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.surfaceRoots().length; });
-  expect(vis).toBe((await P(page)).surfaces.length - 1);
+  const option = async (name: RegExp | string) => { await page.getByRole('button', { name: /^Option:/ }).click(); await page.getByRole('menuitem', { name }).click(); };
+  const stage = async () => { const p = await P(page); return { surfaces: p.surfaces, projectors: p.projectors, nodes: p.nodes, effectors: p.effectors }; };
+  const seen = () => page.evaluate(() => { const { app } = (window as any).__pjx; return { walls: app.vp.sync.surfaceRoots().map((o: any) => +o.position.x.toFixed(3)), lights: app.actions.activeProjectors().map((x: any) => +x.position[0].toFixed(3)) }; });
+  await page.evaluate(() => { const { actions, store } = (window as any).__pjx.app; const p = store.project.value;
+    actions.select([p.surfaces[0].id, p.projectors[0].id]); actions.addNode('anchor'); actions.select([p.projectors[1].id]); actions.addEffector('line'); });
+  const a = await stage(), seenA = await seen();
+  await option('Duplicate this option'); expect(await stage()).toEqual(a);
+  await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.commit('Array', (d: any) => { d.effectors[0].count = 6; }); });
+  await row(page, 'Anchor 1').locator('.row-main').click();
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first(); await x.fill('3'); await x.press('Enter');
+  const b = await stage(); expect(b.nodes[0].position[0]).toBe(3); expect((await seen()).walls).not.toEqual(seenA.walls); expect((await seen()).lights.length).toBe(seenA.lights.length + 2);
+  await option(/○ Option A$/); expect(await stage()).toEqual(a); await expect.poll(seen).toEqual(seenA);
+  // the anchor and what it holds to the other option; one Undo brings it back
+  await row(page, 'Anchor 1').locator('.row-main').click(); await page.locator('.inspector').getByLabel('Option', { exact: true }).selectOption({ label: 'Option A copy' });
+  await expect(page.locator('.outliner')).not.toContainText('Screen wall'); await expect(page.locator('.outliner')).not.toContainText('Anchor 1');
+  await option(/Option A copy/); await expect(page.locator('.outliner .row', { hasText: 'Screen wall' })).toHaveCount(2); expect((await stage()).nodes).toHaveLength(2);
+  await page.keyboard.press('ControlOrMeta+z'); await page.keyboard.press('ControlOrMeta+z'); expect(await stage()).toEqual(a);
+  // an empty one starts with nothing, and a reload keeps them all
+  await option('New empty option'); await expect.poll(seen).toEqual({ walls: [], lights: [] });
+  await page.evaluate(() => (window as any).__pjx.app.flushAutosave()); await page.reload();
+  await expect(page.getByRole('button', { name: /^Option:/ })).toContainText('Option C'); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await option(/Option A copy/); expect(await stage()).toEqual(b);
 });
 
 test('copy, paste and cut', async ({ page }) => {
@@ -1160,7 +1170,7 @@ test('the preview installed as an app saves a real .pjx in Downloads and Save as
   expect((await names()).length).toBe(2);
   const [a, b] = await names();
   expect(a).toMatch(/^[\w-]+\.pjx$/); expect(b).toBe(a.replace('.pjx', ' (2).pjx'));
-  expect(await page.evaluate(() => JSON.parse(Object.values((window as any).files)[0] as string).schemaVersion)).toBe(2);
+  expect(await page.evaluate(() => JSON.parse(Object.values((window as any).files)[0] as string).schemaVersion)).toBe(3);
   await page.evaluate(() => { (window as any).allowed = false; });
   await page.keyboard.press('Control+s');
   await expect.poll(() => page.evaluate(() => (window as any).saved)).toBe('Again.pjx.json');

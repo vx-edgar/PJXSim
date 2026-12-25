@@ -11,7 +11,7 @@
 | **Component** | Items with linked copies. All copies are equal: change one and every copy follows. |
 | **Contrast** | (Projector + ambient light) ÷ ambient light. Under 3:1 looks washed out, 10:1 or more strong. |
 | **Coverage** | Where projected light lands on the surfaces. |
-| **Design option** | One of several alternative projector layouts kept in the same project (A, B, C…). |
+| **Design option** | One of several alternative plans kept in the same project (A, B, C…), each with its own scene. |
 | **Display layer** | A set of items you can hide or lock together. |
 | **Effector** | A live array: Line, Circle or Symmetry copies that follow their source. |
 | **Estimate** | Every lux and nits figure: worked out for planning, not measured on site. |
