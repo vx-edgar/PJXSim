@@ -489,7 +489,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to Home does the same.' },
   'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
   'drive.ask': { name: 'Ask to edit', tip: 'Ask the person who edits to let you in', desc: 'They see your request within about ten seconds. When they approve, their work is saved and you can edit by yourself, from their latest version.' },
   'drive.unask': { name: 'Cancel', tip: 'Take your request back', desc: 'You go on looking only.' },

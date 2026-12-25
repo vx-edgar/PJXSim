@@ -90,7 +90,7 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 
 - The mouse pointer is a padlock over the 3D view and the fields. On a tablet, **View only** shows in amber beside **Ask to edit**.
 - Click anything to see its values. The handles stay hidden, the fields are grey, and nothing moves or gets deleted.
-- With the [live cursor](#the-live-cursor) set up, their changes show on your screen as they work, and so does the option they switch to. Without it, your screen follows each time they save.
+- With the [live cursor](#the-live-cursor) set up, their changes show on your screen as they work, and so does the option they switch to. You also see their cursor with their name, on the spot they point at. Without it, your screen follows each time they save.
 - You still choose your own view, analysis and scale. You can look at another option too, until they switch.
 - A model or picture they add shows after their next Save.
 - To change something, press **Ask to edit**.
@@ -106,6 +106,8 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 1. When you are done, press **Release edit** beside the project name. It saves your changes first.
 2. The other person, who has it **open to look**, sees **Free to edit** within about ten seconds and presses **Edit**. They get your latest version.
 3. They press **Release edit** when it is your turn again.
+
+Going to **Home** does the same by itself: PJxSim saves the last state, then releases the project. Open it again, or press **Edit**, to go on. If the save can't go up, for example without internet, the project stays yours until it has.
 
 ![Release edit, and Edit for the other person](img/34-release.jpg)
 

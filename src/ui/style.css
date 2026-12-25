@@ -753,3 +753,6 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .picture-crop [data-grip=nw], .picture-crop [data-grip=se] { cursor: nwse-resize; } .picture-crop [data-grip=ne], .picture-crop [data-grip=sw] { cursor: nesw-resize; }
 .touch .picture-crop i { width: 40px; height: 40px; } .touch .picture-crop i::after { inset: 13px; }
 @media (max-width: 700px) { .picture-parts { grid-template-columns: minmax(0, 1fr); } }
+
+/* the editor's cursor, on the screen of whoever looks on */
+.v-cursor { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; will-change: transform; } .v-cursor svg { display: block; } .v-cursor b { position: absolute; left: 15px; top: 17px; padding: 2px 8px; border-radius: 10px; background: #ffb020; color: #111; font-size: 12px; font-weight: 600; white-space: nowrap; } .v-cursor[hidden] { display: none; }

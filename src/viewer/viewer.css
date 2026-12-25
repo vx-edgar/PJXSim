@@ -33,5 +33,4 @@
 .v-stops button:hover, .v-stops button[aria-pressed=true] { color: var(--text); }
 @media (max-width: 700px) { .v-stops { display: none; } .v-ambient input { width: 100%; } .v-ambient > div:first-child { flex-wrap: wrap; gap: 2px 12px; } }
 .v-stops { align-items: start; } .v-stops small { display: block; font-size: 10px; opacity: .75; }
-.v-cursor { position: fixed; z-index: 4; left: 0; top: 0; pointer-events: none; will-change: transform; } .v-cursor svg { display: block; } .v-cursor b { position: absolute; left: 15px; top: 17px; padding: 2px 8px; border-radius: 10px; background: #ffb020; color: #111; font-size: 12px; font-weight: 600; white-space: nowrap; } .v-cursor[hidden] { display: none; }
 .v-app header .v-live { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: var(--text); } .v-live i { width: 8px; height: 8px; border-radius: 50%; background: #5ec27a; } .v-live .v-b { height: 28px; background: var(--hover); pointer-events: auto; }

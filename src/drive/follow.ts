@@ -1,9 +1,10 @@
-// Looking on while someone else edits: their stage as they work (through the free Firebase database, src/drive/live.ts), else as of their last Save.
+// Looking on while someone else edits: their stage and their cursor as they work (through the free Firebase database, src/drive/live.ts), else as of their last Save.
 import { app } from '../ui/app-parts';
 import { parseProject } from '../model/file';
 import { followLook } from '../store/look';
 import type { Project } from '../model/types';
-import type { Items } from '../share/live';
+import type { Cursor, Items } from '../share/live';
+import { createHand } from '../viewer/hand';
 import { listen } from '../viewer/live';
 import { driveConfig, type DriveRef } from './config';
 import * as api from './api';
@@ -17,9 +18,16 @@ export const roomOf = (f: api.DriveFile) => { const r = f.properties?.[ROOM] ?? 
 export const newRoom = (id: string) => `${id}_${crypto.randomUUID()}`;
 
 // base: as in the file; was: the editor's project as last shown; items: what the room says now
-let now: { base: Project; was: Project; room: string; items: Items | null; stop?: () => void; busy?: boolean } | null = null;
+let now: { base: Project; was: Project; room: string; items: Items | null; cursor?: Cursor | null; by?: string; stop?: () => void; busy?: boolean } | null = null;
 const show = (n: NonNullable<typeof now>, next: Project) => { const { store } = app; store.look(followLook(n.was, next, store.project.value)); n.was = next; };
 const live = (n: NonNullable<typeof now>) => { const p = n.items && fromPieces(n.items, n.base); if (p) show(n, p); return !!p; };
+
+// Their cursor, while this screen shows the option they are on.
+let hand: ReturnType<typeof createHand> | undefined;
+function point() {
+  const p = app.store.project.value, c = now?.items && now.cursor;
+  if (c && p.layers[c.option]?.id === p.activeLayerId) (hand ??= createHand(app.vp)).show(c.at, now!.by); else hand?.show(null);
+}
 
 // At every look at the file while looking only. free: nobody edits it. wrote: this project now matches that version of the file.
 export async function follow(f: api.DriveFile, free: boolean, again: () => void, wrote: (p: Project, r: DriveRef) => void) {
@@ -29,15 +37,17 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
   const n = now, room = roomOf(f), url = driveConfig.value?.liveUrl;
   if (url && room !== n.room) {
     n.stop?.(); n.room = room; n.items = null;
-    n.stop = room ? listen({ url, room, stamp: 0 }, (r) => {
+    const deaf = room ? listen({ url, room, stamp: 0 }, (r) => {
       if (now !== n) return;
-      const was = n.items; n.items = r?.items ?? null;
-      if (n.items) live(n); else if (was) again(); // they stopped: is there a new Save?
-    }) : undefined;
+      const was = n.items; n.items = r?.items ?? null; n.cursor = r?.cursor; n.by = r?.by;
+      if (n.items !== was) { if (n.items) live(n); else again(); } // they stopped: is there a new Save?
+      point();
+    }) : undefined, off = store.subscribe(point);
+    n.stop = () => { deaf?.(); off(); };
   }
   const name = stem(f.name);
   if (stem(fileName(n.base.name)) !== name) n.base = { ...n.base, name }; // renamed on Home or in Google Drive
-  if (free) n.items = null; // a window that closes can't always empty its room
+  if (free) { n.items = null; point(); } // a window that closes can't always empty its room
   if (n.busy) return;
   if (f.headRevisionId !== entry()?.drive?.rev) {
     n.busy = true;
@@ -59,6 +69,6 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
 export function stopFollow() {
   const n = now; now = null;
   if (!n) return;
-  n.stop?.();
+  n.stop?.(); point();
   if (app.store.project.value.id === n.base.id) app.store.look(n.base);
 }
