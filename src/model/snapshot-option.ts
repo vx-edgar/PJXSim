@@ -14,5 +14,5 @@ export function addSnapshotOption(d: Project, snapshot: Project, name: string) {
     delete x.viewLayerId;
     if (!was) x.visible = false;
   }
-  for (const id of [...d.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId)]) if (id && snapshot.assets[id]) d.assets[id] ??= snapshot.assets[id];
+  for (const id of [...d.surfaces.flatMap((s) => [s.model?.assetId, s.image, s.plan]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId)]) if (id && snapshot.assets[id]) d.assets[id] ??= snapshot.assets[id];
 }

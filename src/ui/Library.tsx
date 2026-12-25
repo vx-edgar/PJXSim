@@ -22,7 +22,7 @@ import { pdfLines } from '../importers/pdf-text';
 import { parsePanasonicText } from '../importers/panasonic-pdf';
 import { applyPdf } from '../library/from-pdf';
 
-const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['box', 'Box', 'Six faces'],
+const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['floor', 'Floor plan', 'A floor with your drawing on it'], ['box', 'Box', 'Six faces'],
   ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside'], ['sphere', 'Sphere', 'A ball, seen from outside']];
 const STRUCTURES: [SurfaceKind, string, string][] = [['truss-line', 'Truss line', 'Horizontal hang, 30 cm square truss'], ['truss-corner', 'Corner block', 'Box corner, truss in up to 4 directions'], ['truss-square', 'Square truss', 'Rectangle of truss, 4 corner blocks'],
   ['truss-circle', 'Truss circle', 'Round hang, 2 to 10 m'],
@@ -32,7 +32,7 @@ const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curve
 function SurfaceList() {
   return <div class="scroll surface-lib">
     <Group title="Shapes">
-    {SHAPES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.surface" onClick={() => app.actions.addSurface(k)}>
+    {SHAPES.map(([k, n, note]) => <button key={n} class="model-add" data-help={n === 'Floor plan' ? 'library.plan' : 'library.surface'} onClick={() => app.actions.addSurface(k, n === 'Floor plan' ? { name: n } : {})}>
       <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
     <Group title="Motorized screens">
     {SCREENS.map((x) => <details key={x.name} class="lenses screens"><summary data-help="library.screens"><b>{x.name}</b> <span class="muted small">{x.note}</span></summary>

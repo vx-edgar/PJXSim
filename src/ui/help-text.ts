@@ -166,6 +166,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'library.camera': { name: 'Calibration camera', tip: 'Add this camera at 0, 0, 0, or in the selected anchor', desc: 'Adds the kit with VIOSO\'s published field of view and pixels. Move it into place, then hold Alt and click a surface to aim it. Hang it from a truss with Child of.' },
   'library.cameraLens': { name: 'Camera lens', tip: 'Add the kit with this lens', desc: 'The angles are what the camera sees with this lens, width × height.' },
   'library.cameraFacts': { name: 'Specs', tip: 'What VIOSO publishes about this kit' },
+  'library.plan': { name: 'Floor plan', tip: 'Add a floor to put your drawing on', desc: 'Adds a floor. Press Choose a plan in the inspector to put a picture of your floor plan on it, then type its real width. Projector light shows on it like on any surface.' },
   'library.surface': { name: 'Surface', tip: 'Add this surface in front of the view' },
   'library.person': { name: 'Person', tip: 'Add this person', desc: 'A real-size figure to see where people stand or sit, what they shade and what they see. They cast projector shadows. Close up you see every detail; far away the app draws them lighter by itself, so crowds stay quick.' },
   'library.screens': { name: 'Motorized screens', tip: 'Roll-up screens at catalogue sizes', desc: 'Open a maker to see every size it publishes. Click a size to add it with its black border and case, 1 m above the floor.' },
@@ -285,6 +286,9 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Size reference': { tip: 'Stand a reference beside the model' },
   'Geometry › Width': { name: 'Width', tip: 'Width in metres' }, 'Geometry › Height': { name: 'Height', tip: 'Height in metres' },
   'Geometry › Depth': { name: 'Depth', tip: 'Depth in metres' }, 'Geometry › Radius': { name: 'Radius', tip: 'Radius in metres' },
+  'Choose a plan…': { tip: 'Put a floor plan on this floor', desc: 'A picture of the drawing (PNG or JPG), printed on the floor: you always see it, and projector light falls on top. The floor takes the picture\'s proportions; then type its real width under Geometry. The picture is stored in the project.' },
+  'Replace plan…': { tip: 'Pick another floor plan' }, 'Remove plan': { tip: 'Take the floor plan off this floor' },
+  'Show picture': { tip: 'Show or hide the floor plan', desc: 'Hidden, the floor is plain grey again and the picture stays in the project. A share preview leaves a hidden one out.' },
   'surface.front': { name: 'Front projection', tip: 'Image on the side of the projector', desc: 'The projector and the audience are on the same side: the image shows on the side the light lands on. The other side stays plain.' },
   'surface.rear': { name: 'Rear projection', tip: 'Image seen from the other side', desc: 'The projector stands behind the screen and the audience sees the image from the other side, the right way round (set the projector to rear mode on site). The projector\'s own side shows a faint copy. Brightness figures don\'t count what the screen material loses or gains.' },
   'surface.light': { name: 'Accepts light', tip: 'Untick: no light shows on it', desc: 'Off: projected light and shadows no longer show on this surface. It turns plain dark and is left out of the coverage, brightness and pixel figures and the report. It still blocks light for what is behind it.' },
@@ -397,7 +401,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- action ring (right-click in the view)
   Lenses: { tip: 'Pick a lens to add with it' },
-  Wall: { tip: 'Flat vertical rectangle' }, Floor: { tip: 'Flat rectangle lying down' }, Box: { tip: 'Box with six faces' },
+  'Floor plan': { tip: 'A floor with your drawing on it' }, Wall: { tip: 'Flat vertical rectangle' }, Floor: { tip: 'Flat rectangle lying down' }, Box: { tip: 'Box with six faces' },
   Column: { tip: 'Round column' }, 'Curved screen': { tip: 'Arc of a cylinder, seen from inside' }, Dome: { tip: 'Hemisphere seen from inside' }, Sphere: { tip: 'A ball seen from outside', desc: 'A full sphere resting on the floor. Set its Radius; projection lands on the outside.' },
   'Truss line': { tip: 'Straight 30 cm truss, hung', desc: 'A horizontal run of 30 cm square truss at a hang height, built from stocked lengths.' },
   'Corner block': { tip: 'Box corner with up to 4 truss arms', desc: 'A 30 cm corner block (box corner) with a truss arm out of each side you give a length: 2 arms make a right-angle corner, 3 a T, 4 a cross.' },

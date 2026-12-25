@@ -28,7 +28,6 @@ import { RotateSliders } from './RotateSliders';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
-import { Wizard } from './Wizard';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
 function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
@@ -130,7 +129,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <ActionRing />
       <DuplicateAsk />
       {o === 'start' && <StartScreen />}
-      {o === 'wizard' && <Wizard />}
+      {o === 'wizard' && <Lazy key="wizard" name="Presets" load={() => import('./Wizard').then((m) => m.Wizard)} />}
       {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}

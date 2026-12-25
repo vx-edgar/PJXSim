@@ -54,6 +54,10 @@ describe('client project', () => {
     expect(now.projectors.map((x) => [x.id, x.position, x.pan])).toEqual(was.projectors.map((x) => [x.id, x.position, x.pan]));
   });
   it('keeps only the assets it uses', () => { expect(Object.keys(clientProject(scene()).assets).sort()).toEqual(['content', 'logo', 'model', 'pattern']); });
+  it('takes a floor plan along, but not a hidden one', () => {
+    const p = scene(); p.surfaces.push(createSurface('floor', { id: 'f', plan: 'unused' })); expect(clientProject(p).assets.unused).toBeDefined();
+    p.surfaces.at(-1)!.planOff = true; expect(JSON.stringify(clientProject(p))).not.toContain('unused');
+  });
   it('leaves content out when no projector shows it', () => { const p = scene(); p.projectors[0].pattern = 'grid'; expect(clientProject(p).assets.content).toBeUndefined(); });
   it('keeps saved views, drops report settings and sprinkles', () => { const c = clientProject(scene()); expect(c.views.map((v) => v.name)).toEqual(['Front', 'Top']); expect([c.report, c.sprinkles]).toEqual([undefined, {}]); });
   it('turns a seat view into a 3D camera at the same eyes', () => {

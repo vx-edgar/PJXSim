@@ -18,7 +18,7 @@ import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withGlobe, withSkin } from '../analysis/shader';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
@@ -185,6 +185,20 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     return m;
   }
+  // A floor plan is printed on its floor: seen without a projector, with the light on top.
+  const hasPlan = (s?: Surface) => !!s?.plan && !s.planOff;
+  function planMaterial(s: Surface, size: [number, number]) {
+    const content = contentKey(s) ? contentMaterial(s, size) : null, k = `plan:${s.plan}:${!!s.noLight}:${content?.uuid ?? ''}`;
+    let m = contentMaterials.get(k);
+    if (!m) {
+      const a = store.project.value.assets[s.plan!], t = new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
+      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; // sharp when seen at a low angle
+      m = nodeAnalysis ? nodeAnalysis.withPlan(content?.userData.content ?? null, t, !s.noLight) : withPlan((content ?? material) as THREE.ShaderMaterial, t, !s.noLight);
+      m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -1; // on top of a floor at the same height
+      contentMaterials.set(k, m); xray(m);
+    }
+    return m;
+  }
   // Has it a UV map someone made? Not when every point has the same UV (some exporters), nor on an unpainted SketchUp face
   // (its UVs just count inches). A painted one is as it was laid out in SketchUp.
   const hasUv = (m: THREE.Mesh, format?: string) => { const uv = m.geometry?.getAttribute('uv'); if (!uv) return false;
@@ -232,7 +246,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.geometry = contentUv(m.geometry, own, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
+      m.material = hasPlan(s) ? planMaterial(s!, size) : s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -249,7 +263,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
-      + `|${!!s.noLight}|${!!s.rear}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+      + `|${!!s.noLight}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);

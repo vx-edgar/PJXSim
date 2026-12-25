@@ -46,6 +46,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
   });
   const content = projectors.some((x) => x.pattern === 'surface'); // content shows only in the light of such a projector
   const surfaces = r.surfaces.filter((s) => s.visible).map(({ parentId: _, viewLayerId: __, holes: ___, ...s }) => { // holes: cut again from the doors
+    if (s.planOff) delete s.plan;
     if (!content) { delete s.video; delete s.image; }
     if (s.video) { s.video = named(s.video); delete s.image; }
     return s;
@@ -57,7 +58,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
   });
   const loose = <T extends { parentId?: string; viewLayerId?: string }>({ parentId: _, viewLayerId: __, ...x }: T) => x;
 
-  const used = new Set([p.logoAssetId, ...surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...projectors.map((x) => x.patternOptions?.imageAssetId)]);
+  const used = new Set([p.logoAssetId, ...surfaces.flatMap((s) => [s.model?.assetId, s.image, s.plan]), ...projectors.map((x) => x.patternOptions?.imageAssetId)]);
   const { report: _, activeViewLayerId: __, shares: ___, ...rest } = p;
   return { videos: [...videos.values()], project: {
     ...rest, settings: clone(p.settings), layers: p.layers.filter((l) => l.id === p.activeLayerId), viewLayers: [], nodes: [], effectors: [], instances: [], sprinkles: {},

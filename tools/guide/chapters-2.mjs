@@ -13,6 +13,14 @@ const names = (s) => s.run(({ P }) => { const p = P(); return Object.fromEntries
 const rename = (s, from, to) => s.run(({ commit }, [a, b]) => commit((d) => { const x = [...d.surfaces, ...d.nodes, ...d.projectors, ...d.effectors].find((y) => y.name === a); if (x) x.name = b; }), [from, to]);
 const setPattern = (s, name, pattern, o) => s.run(({ commit }, [n, p, o]) => commit((d) => { const x = d.projectors.find((y) => y.name === n); x.pattern = p; x.patternOptions = o; }), [name, pattern, o]);
 
+// A small gallery drawn as a floor plan, 16 × 10 m.
+const PLAN = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" font-family="sans-serif" font-size="34" fill="none" stroke="#1b1f24">
+<rect width="1600" height="1000" fill="#fff" stroke="none"/><path stroke-width="22" d="M40 40H1560V960H1180M1000 960H40V40M940 40V330M940 520V960M940 600H1130M1290 600H1560"/>
+<path stroke-width="4" d="M1000 960V780A180 180 0 0 1 1180 960M940 330H1130A190 190 0 0 1 940 520M1130 600V760A160 160 0 0 0 1290 600"/>
+<path stroke-width="4" d="M1330 700h180v200h-180zM1330 767h180M1330 834h180M1240 130h230v130h-230zM1270 290h50v50h-50zM1390 290h50v50h-50z"/>
+<path stroke-width="3" d="M40 905H940M60 890l-20 15 20 15M920 890l20 15-20 15"/>
+<g fill="#1b1f24" stroke="none"><text x="390" y="500">GALLERY</text><text x="1180" y="430">OFFICE</text><text x="1345" y="660">STORE</text><text x="1010" y="720">LOBBY</text><text x="440" y="890">9.00 m</text></g></svg>`;
+
 export default {
   '08': async () => {
     let s = await empty();
@@ -23,6 +31,12 @@ export default {
     await s.run(({ commit }) => commit((d) => { d.surfaces.forEach((x) => { delete x.parentId; }); }));
     await s.select(); await s.cam([2, -23, 9], [2, 0, 0.5]); await s.shot('08-shapes', { clip: VIEW });
     await tab(s, 'Surfaces'); await s.shot('08-library', { clip: LEFT });
+    s = await empty(); await s.run(({ A }) => { A.addSurface('floor', { name: 'Floor plan', params: { width: 16, depth: 10 } }); A.addProjector(); A.addProjector(); });
+    await s.run(({ commit }, data) => commit((d) => { d.assets.plan = { format: 'image/svg+xml', fileName: 'gallery-plan.svg', data }; d.surfaces[0].plan = 'plan'; }), Buffer.from(PLAN).toString('base64'));
+    { const at = await names(s); await place(s, [[at.projectors[0], [-4.6, 0.4, 5]], [at.projectors[1], [-1.6, 0.4, 5]]]); }
+    await s.run(({ commit }) => commit((d) => { d.projectors.forEach((x) => { x.tilt = -Math.PI / 2; x.throwRatio = 1.2; }); }));
+    await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Surface', 'Floor plan', 'Geometry'); await s.cam([1.5, -13, 12], [0.5, 0, 0]); await s.wait(900);
+    await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Replace plan…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
     s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
     await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
     s = await blank(); await s.preset('Dome'); await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Geometry');

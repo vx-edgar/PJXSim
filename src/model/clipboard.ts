@@ -24,7 +24,7 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   c.nodes = structuredClone(p.nodes.filter((x) => take.has(x.id)));
   c.effectors = structuredClone(p.effectors.filter((x) => take.has(x.id) && x.sourceIds.every((s) => take.has(s))));
   c.instances.push(...structuredClone(p.instances.filter((x) => take.has(x.id)))); // pasted copies stay linked to the same component
-  for (const s of c.surfaces) if (s.model) c.assets[s.model.assetId] = p.assets[s.model.assetId];
+  for (const s of c.surfaces) for (const id of [s.model?.assetId, s.image, s.plan]) if (id) c.assets[id] = p.assets[id];
   return c;
 }
 

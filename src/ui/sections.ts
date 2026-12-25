@@ -5,7 +5,7 @@ import { defaults } from '../store/defaults';
 // Every section title in its built-in order. Image centre, anchor point, stack and a projector's placement are parts of a section (Sub), not sections. A new inspector section needs a line here to be draggable.
 export const SECTIONS = {
   projector: ['Projector', 'Lens', 'Position', 'Aim / Rotation', 'Test pattern', 'Light', 'Fold mirror', 'Selection', 'Duplicate'],
-  surface: ['Person', 'Surface', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Placement', 'Selection', 'Duplicate'],
+  surface: ['Person', 'Surface', 'Floor plan', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Placement', 'Selection', 'Duplicate'],
   group: ['Group', 'Content', 'Position', 'Rotation', 'Placement', 'Component', 'Duplicate'],
   component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Placement', 'Duplicate'],
   effector: ['Effector', 'Position', 'Rotation', 'Placement', 'Repeat this effector', 'Duplicate'],

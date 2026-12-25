@@ -20,11 +20,29 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 |---|---|---|
 | **Wall** | A flat vertical rectangle | Width, height |
 | **Floor** | A flat rectangle lying down | Width, depth |
+| **Floor plan** | A floor with your drawing on it, see [Floor plan](#floor-plan) | Width, depth |
 | **Box** | A box with six faces | Width, height, depth |
 | **Column** | A round column | Radius, height |
 | **Curved screen** | An arc of a cylinder, seen from inside | Radius, arc, height |
 | **Dome** | A half sphere, seen from inside, whole or a slice | Radius, slice |
 | **Sphere** | A full ball resting on the floor, seen from outside | Radius |
+
+## Floor plan
+
+**What it is for:** placing projectors, walls and seats on the real drawing of the room, and seeing where the light lands on it.
+
+**How to use it**
+
+1. Press **Surface › Floor plan** in the tool strip, or click it in **Library › Surfaces**.
+2. In the inspector, under **Floor plan**, press **Choose a plan…** and pick a picture (PNG or JPG). Save a PDF drawing as a picture first.
+3. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
+4. Untick **Show picture** to hide the drawing; it stays in the project.
+
+![A floor plan with projector light on it](img/08-plan.jpg)
+
+- You see the drawing without a projector. Projector light falls on top, and the lines stay readable under the colours, in every analysis mode.
+- Untick **Accepts light** to keep it as a drawing only: no light shows on it and it is left out of the figures.
+- Any floor can have a plan, also the floor of a ready-made room. That one keeps the size of the room, so the drawing is stretched to fit it.
 
 ## Ready-made sets
 

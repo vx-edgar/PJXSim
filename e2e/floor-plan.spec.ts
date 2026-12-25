@@ -1,0 +1,44 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// A plan twice as wide as it is deep: left half red, right half transparent (as a line drawing's paper often is).
+const drawing = (page: Page) => page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 200, height: 100 }), x = c.getContext('2d')!; x.fillStyle = '#f00'; x.fillRect(0, 0, 100, 100); return c.toDataURL('image/png').split(',')[1]; });
+// The colour of the plan's left (red) and right (paper) half, seen from above.
+const look = async (page: Page) => { await page.waitForTimeout(700); return page.evaluate(async () => {
+  const { vp, store, actions } = (window as any).__pjx.app, was = store.selection.value;
+  actions.select([]); // a selected surface is tinted
+  const at = async (x: number) => {
+    vp.applyView({ kind: 'persp', position: [x, 2, 0.01], target: [x, 0, 0], up: [0, 1, 0], zoom: 1 });
+    await new Promise((r) => setTimeout(r, 500));
+    const im = new Image(); im.src = vp.screenshot(); await im.decode();
+    const k = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }), g = k.getContext('2d')!; g.drawImage(im, 0, 0);
+    return [...g.getImageData(im.width / 2 + 40, im.height / 2 + 40, 1, 1).data].slice(0, 3);
+  };
+  const seen = { red: await at(-1.5), paper: await at(1.5) };
+  actions.select(was); return seen;
+}); };
+
+test('a floor plan shows its picture, can hide it, and takes light', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
+  await page.getByRole('button', { name: 'Surface', exact: true }).click(); await page.getByRole('menuitem', { name: 'Floor plan' }).click();
+  const plain = await look(page);
+  const insp = page.locator('.inspector'), floor = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0]);
+  const chosen = page.waitForEvent('filechooser'); await insp.getByRole('button', { name: 'Choose a plan…' }).click();
+  await (await chosen).setFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from(await drawing(page), 'base64') });
+  await expect(insp.getByText('plan.png')).toBeVisible();
+  expect((await floor()).params).toEqual({ width: 10, depth: 5 }); // the picture's proportions
+
+  const dark = await look(page); // no projector: the picture is there anyway
+  expect(dark.red[0], JSON.stringify(dark)).toBeGreaterThan(dark.red[1] + 80); expect(dark.paper[1]).toBeGreaterThan(plain.paper[1] + 20);
+  await insp.getByLabel('Show picture').uncheck();
+  expect(await look(page)).toEqual(plain);
+  await insp.getByLabel('Show picture').check();
+
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addProjector(); app.store.commit('Aim', (d: any) => { Object.assign(d.projectors[0], { position: [0, 6, 0], pan: 0, tilt: -Math.PI / 2, throwRatio: 0.8 }); d.settings.mode = 'overlap'; }); });
+  const lit = await look(page); // one projector is green in Overlap, darker where the drawing is
+  expect(lit.paper[1], JSON.stringify(lit)).toBeGreaterThan(lit.paper[0] + 60); expect(lit.red[1]).toBeGreaterThan(lit.red[0] + 20); expect(lit.red[1]).toBeLessThan(lit.paper[1] - 20);
+
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  await insp.getByLabel('Accepts light').uncheck(); // no light on it, but the drawing stays
+  expect(await look(page)).toEqual(dark);
+});

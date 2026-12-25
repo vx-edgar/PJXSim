@@ -28,6 +28,8 @@ const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.m
 export const ROW = 10; // texels per projector
 export const REAR_BACK = 0.15; // how strongly a rear-projection screen shows its image on the projector's own side (for the eye only, the figures don't use it)
 
+export const PAPER = 0.5, INK = 0.2; // a floor plan: how bright its white paper is without light, and how much light its black lines send back
+
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
 out vec3 vNormal;
@@ -67,8 +69,8 @@ uniform int uHasEye;
 uniform float uDim;
 uniform sampler2D uContent;  // this surface's own content (image or video), for projectors on the 'surface' pattern
 uniform int uHasContent;     // 1 = image, 2 = video: three.js decodes a video's colours only in its own materials
-uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
-uniform int uHasSkin;
+uniform sampler2D uSkin;     // a person's own colours, or a floor plan's picture, shown where a surface is plain grey
+uniform int uHasSkin;        // 1 = person, 2 = floor plan
 #ifdef GLOBE // a dome or globe only, so any other surface stays as quick to draw
 uniform vec3 uGlobe;         // its normal times this = direction (globe-patterns.ts)
 uniform int uGlobeOwn;       // the dome and globe pattern it has as its own content, -1 = none
@@ -170,6 +172,8 @@ void main() {
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
   vec3 base = vec3(0.34) * shade;
   if (uHasSkin == 1) { vec4 skin = texture(uSkin, vUv); if (skin.a < 0.35) discard; base = skin.rgb * (0.3 + shade); }
+  float ink = 1.0;
+  if (uHasSkin == 2) { vec4 plan = texture(uSkin, vUv); plan.rgb = mix(vec3(1.0), plan.rgb, plan.a); base = plan.rgb * shade * ${PAPER.toFixed(2)}; ink = mix(${INK.toFixed(2)}, 1.0, dot(plan.rgb, vec3(0.2126, 0.7152, 0.0722))); }
   vec3 wall = base; // under the room's light
   if (uBrightest > 0.0 && uHasSkin == 0) base *= mix(${UNLIT}, 1.0, uAmbient / (uAmbient + uBrightest));
 
@@ -284,6 +288,7 @@ void main() {
   if (uMode == 0 && count > 0) col *= dimmed(lux);
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   if (uMode == 0 && patterns > 0) col = mix(col, wall, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
+  if (count > 0 || (shadowed && uMode == 0)) col *= ink; // the plan's lines show through the light
   if (count > 0) col = mix(base, col, cover);
   if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
   fragColor = vec4(col * uDim, uOpacity);
@@ -320,6 +325,10 @@ export const withGlobe = (base: THREE.ShaderMaterial, axes: Vec3, own: number) =
 // The same for a person with their own colours; solid in Wire too.
 export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
   uniforms: { ...base.uniforms, uSkin: { value: skin }, uHasSkin: { value: 1 }, uOpacity: { value: 1 } } });
+
+// The same for a floor with a floor plan on it, with or without its own content (base). lit false: it takes no light.
+export const withPlan = (base: THREE.ShaderMaterial, plan: THREE.Texture, lit: boolean) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uSkin: { value: plan }, uHasSkin: { value: 2 }, ...(lit ? {} : { uCount: { value: 0 } }) } });
 
 const tmp = new THREE.Color();
 

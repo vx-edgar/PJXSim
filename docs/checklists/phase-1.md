@@ -461,3 +461,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Settings, Shared folder: type a name in Author name and press Enter. Home shows it as the author of your projects, old ones too.
 - [ ] The other person's Home shows it after up to half a minute, and so do your other devices.
 - [ ] Clear the field: the name of your Google account is back.
+
+## Floor plan (25 December)
+
+- [ ] Surface › Floor plan, then Choose a plan…: the drawing lies on the floor, the right way round seen from above, with the picture's proportions.
+- [ ] Type the real width under Geometry and measure a length you know on the drawing: it is right.
+- [ ] Untick Show picture: plain grey floor. Tick it: the drawing is back.
+- [ ] Point a projector at it: Coverage and Brightness show on the plan, with its lines still readable.
+- [ ] Save, close and open the project: the drawing is still there. It is in a share preview too, unless hidden.

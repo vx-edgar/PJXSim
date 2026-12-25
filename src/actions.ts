@@ -115,7 +115,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
+      const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap((s) => [s.model?.assetId, s.image, s.plan]), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
       for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });

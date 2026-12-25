@@ -97,6 +97,8 @@ export interface Surface {
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)
   holes?: [number, number, number, number][]; // only on the resolved copy: openings cut by doors standing in this wall
   levels?: number[]; // scaffold-tower: platform heights above the floor (m)
+  plan?: string; // floor: a floor plan printed on it (asset id in project.assets), always seen, with projected light on top
+  planOff?: boolean; // that picture is hidden
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
   patternColor?: string; // colour of a Scan grid, Diagonal scan or Radar shown as content
   pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
