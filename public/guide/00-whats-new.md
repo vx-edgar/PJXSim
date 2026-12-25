@@ -18,6 +18,7 @@
 - **A new layout for an iPad held upright**, any size: the tools are down the left edge, and the Scene list and the inspector share one column on the right. **Side panel** folds it away, and the bar under the list makes the list taller or shorter. See [Held upright](28-settings.md#held-upright).
 - **A taller Continue card:** the big card on Home is up to 1.5 times taller, so more of your project shows.
 - **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
+- **Bigger open and close arrows** in the Scene list, for groups and effectors.
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text. The analysis modes are one list there too.
 
 ## 24 December 2026
