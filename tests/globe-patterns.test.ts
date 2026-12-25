@@ -25,6 +25,6 @@ describe('dome and globe patterns', () => {
   it('gives each one its own number in the projector data', () => {
     const a = new Float32Array(ROW * 4);
     GLOBE_PATTERNS.forEach((pattern, i) => { writeProjectorRows(a, [createProjector({ pattern })], new Map()); expect(a[6 * 4]).toBe(3 + i); });
-    expect(globeIndex('grid')).toBe(-1); expect(globeIndex(undefined)).toBe(-1);
+    expect(GLOBE_PATTERNS).toHaveLength(6); expect(globeIndex('grid')).toBe(-1); expect(globeIndex(undefined)).toBe(-1);
   });
 });

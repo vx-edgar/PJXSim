@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { PatternOptions, Project, Projector } from '../model/types';
 import { videoFor } from '../core/video';
-import { globeIndex } from './globe-patterns';
+import { GLOBE_MOVING, globeIndex } from './globe-patterns';
 
 export const DEFAULT_PATTERN: PatternOptions = {
   cellsX: 16, cellsY: null, line: '#ffffff', lineWidth: 2, background: null, circle: true, cross: true,
@@ -72,8 +72,8 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   ctx.restore();
 }
 
-export const MOVING = new Set(['scan', 'diagonal', 'radar']); // drawn from the clock: nothing else tells the view to redraw (sync.ts animating)
-export const ANIMATED = new Set([...MOVING, 'video']);
+export const MOVING = new Set<string>(['scan', 'diagonal', 'radar', ...GLOBE_MOVING]); // drawn from the clock: nothing else tells the view to redraw (sync.ts animating)
+export const ANIMATED = new Set(['scan', 'diagonal', 'radar', 'video']); // the layer itself is drawn again; on the dome and globe ones the shader does the moving
 export const COLOURED = new Set(['scan', 'diagonal', 'radar']); // drawn in one colour: the projector's, or one picked for the pattern
 const rgba = (hex: string, a: number) => hex + Math.round(Math.max(0, Math.min(1, a)) * 255).toString(16).padStart(2, '0'); // hex is always #rrggbb
 const timecode = (t: number) => { const f = Math.floor(t * 30), s = Math.floor(f / 30), two = (n: number) => String(n).padStart(2, '0'); return `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}:${two(f % 30)}`; };

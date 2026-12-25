@@ -106,7 +106,7 @@ export default {
       d.projectors = list; d.settings.blend = true; d.settings.mode = 'coverage';
     }), [kind, pattern]);
     s = await blank({ width: 1600, height: 900 }); await s.preset('Dome'); await ring(s, 'globe', 'globe-compass'); await s.cam([2.6, -11, 5.6], [0, 0, 3]); await s.select('PJ 1'); await s.sections('Test pattern');
-    await s.section('Test pattern').getByRole('button', { name: 'Test pattern' }).click(); await s.page.getByRole('radio', { name: 'Triangle mesh' }).scrollIntoViewIfNeeded(); await s.wait(1500); await s.shot('15-globe', { clip: ['.centre', RIGHT] });
+    await s.section('Test pattern').getByRole('button', { name: 'Test pattern' }).click(); await s.page.getByRole('radio', { name: 'Triangle wave' }).scrollIntoViewIfNeeded(); await s.wait(1500); await s.shot('15-globe', { clip: ['.centre', RIGHT] });
     s = await blank({ width: 1200, height: 700 }); s.page.setDefaultTimeout(40000); await s.preset('Dome'); await ring(s, 'dome', 'globe-degrees'); await s.select(); await s.run(({ vp }) => { vp.camera.fov = 80; vp.camera.updateProjectionMatrix(); }); await s.cam([0, -7.4, 1.6], [0, 2, 5]); await s.wait(1500); await s.shot('15-dome', { clip: VIEW });
   },
   '16': async () => {

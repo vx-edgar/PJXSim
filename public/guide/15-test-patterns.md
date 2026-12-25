@@ -30,7 +30,7 @@
 | **Scan grid** | Animated: two bright bars cross a numbered grid, with name, resolution and timecode. For blend seams and sync |
 | **Diagonal scan** | Animated: one bright line sweeps from corner to corner every 4 seconds. For seams and lining up images |
 | **Radar** | Animated: a turning sweep with range rings. For the centre, edges and curved surfaces. The small gauges are decoration |
-| **Degree grid**, **Compass colours**, **Triangle mesh** | Only on [domes and globes](#dome-and-globe-patterns) |
+| **Degree grid**, **Compass colours**, **Triangle mesh** and their moving versions | Only on [domes and globes](#dome-and-globe-patterns) |
 | **Image** | A picture of your own |
 | **Video** | A video file, linked rather than stored |
 | **Surface content** | The [image or video on each surface](10-content.md); black elsewhere |
@@ -46,6 +46,9 @@
 - **Degree grid**: a line every 5° and 15°, with bearings along the amber line and heights on the way up. The red line is the front.
 - **Compass colours**: 12 numbered colour wedges of 30°. Wedge 1 is the front.
 - **Triangle mesh**: numbered triangles that keep about the same size up to the top.
+- **Degree sweep**: the Degree grid with a line turning round every 8 seconds and a ring climbing to the top.
+- **Compass chase**: the wedges light up in turn, one a second.
+- **Triangle wave**: a ring of light runs from the top down over the triangles every 4 seconds.
 
 The pattern belongs to the dome or globe, so the images of several projectors meet in one picture. It shows on domes and globes only; other surfaces stay black. Imported models don't count as a dome or globe.
 

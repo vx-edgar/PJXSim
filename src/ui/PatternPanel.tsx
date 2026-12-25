@@ -15,7 +15,8 @@ const SECTIONS: [string, [Kind, string, string][]][] = [ // pattern, name, help 
   ['Still', [['', 'None', 'None'], ['grid', 'Grid', 'Test pattern › Grid'], ['checker', 'Checkerboard', 'Checkerboard'], ['bars', 'Colour bars', 'Colour bars'], ['white', 'Full white', 'Full white']]],
   ['UV map', [['uv-colour', 'UV colour grid', 'UV colour grid'], ['uv-dark', 'UV dark with axes', 'UV dark with axes'], ['uv-corners', 'UV four corners', 'UV four corners']]],
   ['Animated', [['scan', 'Scan grid', 'Scan grid'], ['diagonal', 'Diagonal scan', 'Diagonal scan'], ['radar', 'Radar', 'Radar']]],
-  ['Dome and globe', [['globe-degrees', 'Degree grid', 'Degree grid'], ['globe-compass', 'Compass colours', 'Compass colours'], ['globe-mesh', 'Triangle mesh', 'Triangle mesh']]],
+  ['Dome and globe', [['globe-degrees', 'Degree grid', 'Degree grid'], ['globe-compass', 'Compass colours', 'Compass colours'], ['globe-mesh', 'Triangle mesh', 'Triangle mesh'],
+    ['globe-sweep', 'Degree sweep', 'Degree sweep'], ['globe-chase', 'Compass chase', 'Compass chase'], ['globe-wave', 'Triangle wave', 'Triangle wave']]],
   ['Your content', [['image', 'Image', 'Test pattern › Image'], ['video', 'Video', 'Test pattern › Video'], ['surface', 'Surface content', 'Test pattern › Surface content']]],
 ];
 const nameOf = (k: string) => SECTIONS.flatMap(([, l]) => l).find(([x]) => x === k)?.[1] ?? 'Mixed';

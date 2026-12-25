@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
-import { globeIndex } from './globe-patterns';
+import { globeClock, globeIndex } from './globe-patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
@@ -66,6 +66,7 @@ uniform sampler2D uSkin;     // a person's own colours, shown where a surface is
 uniform int uHasSkin;
 uniform vec4 uGlobe;         // a dome or globe: its normal times xyz = direction (globe-patterns.ts), w = 1; w = 0 on any other surface
 uniform int uGlobeOwn;       // the dome and globe pattern it has as its own content, -1 = none
+uniform float uTime;         // seconds, for the moving ones (globeClock)
 uniform sampler2D uGlobe0, uGlobe1, uGlobe2;
 in vec3 vLocalN;
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
@@ -116,13 +117,32 @@ vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, f
 
 vec2 globeUv, globeDx, globeDy;
 int globeRead = -1; vec3 globeRgb = vec3(0.0); // read once for all the projectors that show the same one
-vec3 globePicture(int k) {
+// The moving ones: light over the picture. b = bearing in turns from the front, h = height in degrees.
+vec3 globeMove(int m, vec3 c) {
+  float b = globeUv.x - 0.5, h = globeUv.y * 180.0 - 90.0;
+  if (m == 0) { // Degree sweep: a line turning once in 8 s and a ring climbing to the apex in 6 s, each with a tail
+    float turn = fract(uTime / 8.0 - b), climb = fract(uTime / 6.0) * 90.0 - abs(h);
+    float tail = max(pow(max(0.0, 1.0 - turn * 5.0), 2.0), climb > 0.0 ? pow(max(0.0, 1.0 - climb / 14.0), 2.0) : 0.0);
+    float bar = max(1.0 - smoothstep(0.5, 0.7, min(turn, 1.0 - turn) * 360.0 * cos(radians(h))), 1.0 - smoothstep(0.5, 0.7, abs(climb)));
+    return mix(c + tail * vec3(0.02, 0.28, 0.6), vec3(1.0), bar);
+  }
+  if (m == 1) { // Compass chase: the wedges light up in turn, one a second
+    if (abs(h) > 75.0) return c;
+    float since = mod(uTime - floor(fract(b + 1.0 / 24.0) * 12.0), 12.0);
+    return c * mix(0.06, 1.0, since < 1.0 ? 1.0 : max(0.0, 1.0 - (since - 1.0) / 2.5));
+  }
+  float glow = pow(1.0 - fract(uTime / 4.0 - (90.0 - h) / 90.0), 3.0); // Triangle wave: rings of light from the apex down, one every 4 s
+  return c * (0.25 + 1.6 * glow) + glow * vec3(0.02, 0.16, 0.12);
+}
+vec3 globePicture(int id) {
+  int k = id % 3;
   if (uGlobe.w < 0.5) return vec3(0.0); // these patterns light domes and globes only
-  if (k != globeRead) {
-    globeRead = k;
+  if (id != globeRead) {
+    globeRead = id;
     if (k == 0) globeRgb = textureGrad(uGlobe0, globeUv, globeDx, globeDy).rgb;
     else if (k == 1) globeRgb = textureGrad(uGlobe1, globeUv, globeDx, globeDy).rgb;
     else globeRgb = textureGrad(uGlobe2, globeUv, globeDx, globeDy).rgb;
+    if (id >= 3) globeRgb = globeMove(id - 3, globeRgb);
   }
   return globeRgb;
 }
@@ -263,7 +283,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
       uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
-      uGlobe: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlobeOwn: { value: -1 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
+      uGlobe: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlobeOwn: { value: -1 }, uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });
 }
@@ -303,6 +323,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uLook.value = look.pattern; u.uLookC.value = look.colours; u.uLookK.value.set(...look.dir, look.overMix);
   u.uShadow.value = shadow;
   if (patterns) u.uPatterns.value = patterns.texture;
+  u.uTime.value = globeClock();
   globes.forEach((t, i) => { u[`uGlobe${i}`].value = t; });
   u.uHasEye.value = eye ? 1 : 0;
   if (eye) u.uEye.value.fromArray(eye);

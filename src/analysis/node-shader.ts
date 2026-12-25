@@ -9,7 +9,7 @@ import { RAMP_STOPS, MODE_INDEX, ROW, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
-import { GLOBE_PATTERNS } from './globe-patterns';
+import { GLOBE_PATTERNS, globeClock } from './globe-patterns';
 import { DIMMEST, UNLIT } from '../model/photometry';
 
 const blankArray = () => { const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; };
@@ -21,11 +21,11 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'),
-    look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
+    time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
-  const globeTex = GLOBE_PATTERNS.map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
+  const globeTex = GLOBE_PATTERNS.slice(0, 3).map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
   const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
   const S = RAMP_STOPS.map((c) => vec3(...c));
   const ramp = (t: any) => {
@@ -66,7 +66,20 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const guv = vec2(atan(g.x, g.z).div(6.28318531).add(0.5), asin(clamp(g.y, -1, 1)).div(3.14159265).add(0.5)).toVar();
       const slope = (v: any) => { const s = v.toVar(); s.x.assign(s.x.sub(round(s.x)).mul(min(1, length(g.xz).mul(8)))); return s; }; // no seam where the bearing wraps round, sharp at the apex (as shader.ts)
       const gx = slope(dFdx(guv)), gy = slope(dFdy(guv));
-      return (k: number) => (globeTex[k].sample(guv) as any).grad(gx, gy).rgb;
+      const b = guv.x.sub(0.5), h = guv.y.mul(180).sub(90), soft = (x: any) => smoothstep(0.5, 0.7, x).oneMinus();
+      const move = [ // light over the picture (globeMove in shader.ts)
+        (c: any) => {
+          const turn = fract(u.time.div(8).sub(b)), climb = fract(u.time.div(6)).mul(90).sub(abs(h));
+          const tail = max(pow(max(0, turn.mul(5).oneMinus()), 2), select(climb.greaterThan(0), pow(max(0, climb.div(14).oneMinus()), 2), float(0)));
+          return mix(c.add(vec3(0.02, 0.28, 0.6).mul(tail)), vec3(1), max(soft(min(turn, turn.oneMinus()).mul(360).mul(length(g.xz))), soft(abs(climb))));
+        },
+        (c: any) => {
+          const since = fract(u.time.sub(fract(b.add(1 / 24)).mul(12).floor()).div(12)).mul(12);
+          return select(abs(h).greaterThan(75), c, c.mul(mix(0.06, 1, select(since.lessThan(1), float(1), max(0, since.sub(1).div(2.5).oneMinus())))));
+        },
+        (c: any) => { const glow = pow(fract(u.time.div(4).sub(float(90).sub(h).div(90))).oneMinus(), 3); return c.mul(glow.mul(1.6).add(0.25)).add(vec3(0.02, 0.16, 0.12).mul(glow)); },
+      ];
+      return (k: number) => { const c = (globeTex[k % 3].sample(guv) as any).grad(gx, gy).rgb; return k < 3 ? c : move[k - 3](c); };
     })();
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
@@ -199,6 +212,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.look.value = look.pattern; u.lookK.value.set(...look.dir, look.overMix); look.colours.forEach((c, i) => { a.lookC[i].value = c; });
   a.shadowTex.value = shadow;
   if (patterns) a.patternTex.value = patterns.texture;
+  u.time.value = globeClock();
   globes.forEach((t, i) => { a.globeTex[i].value = t; });
   u.hasEye.value = eye ? 1 : 0;
   if (eye) u.eye.value.fromArray(eye);

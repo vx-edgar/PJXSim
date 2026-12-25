@@ -567,7 +567,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value;
     if (p.settings.mode !== 'coverage' || !animDue()) return false;
     const list = litProjectors(p, solo.value);
-    return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && animatedSurfaces().length > 0);
+    return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && (animatedSurfaces().length > 0 || p.surfaces.some((s) => s.visible && ownGlobe(s) >= 0 && MOVING.has(s.pattern!))));
   }
 
   // Called by the render loop before drawing.

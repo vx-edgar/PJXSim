@@ -4,7 +4,10 @@
 import * as THREE from 'three';
 import type { Surface, Vec3 } from '../model/types';
 
-export const GLOBE_PATTERNS = ['globe-degrees', 'globe-compass', 'globe-mesh'] as const;
+const PICTURES = ['globe-degrees', 'globe-compass', 'globe-mesh'] as const;
+export const GLOBE_MOVING = ['globe-sweep', 'globe-chase', 'globe-wave'] as const; // the same three pictures, with light moving over them in the shader
+export const GLOBE_PATTERNS = [...PICTURES, ...GLOBE_MOVING] as const;
+export const globeClock = () => (performance.now() / 1000) % 24; // seconds; 24 = a whole number of rounds of all three
 export const globeIndex = (pattern?: string) => (GLOBE_PATTERNS as readonly string[]).indexOf(pattern ?? '');
 export const isGlobe = (s: Pick<Surface, 'kind'>) => s.kind === 'dome' || s.kind === 'sphere';
 
@@ -111,12 +114,12 @@ const picture = (pattern: string, width: number, bold?: number) => {
 // The pictures the shader reads, each drawn the first time it is needed.
 export function createGlobeTextures() {
   const blank = () => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return t as THREE.Texture; };
-  const list = GLOBE_PATTERNS.map(blank), drawn = new Set<number>();
+  const list = PICTURES.map(blank), drawn = new Set<number>();
   return { list, need(patterns: (string | undefined)[]) {
     let fresh = false;
-    for (const i of new Set(patterns.map(globeIndex))) if (i >= 0 && !drawn.has(i)) {
+    for (const i of new Set(patterns.map((x) => { const k = globeIndex(x); return k < 0 ? k : k % PICTURES.length; }))) if (i >= 0 && !drawn.has(i)) {
       drawn.add(i); fresh = true;
-      const t = list[i] = new THREE.CanvasTexture(picture(GLOBE_PATTERNS[i], 4096));
+      const t = list[i] = new THREE.CanvasTexture(picture(PICTURES[i], 4096));
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 8;
     }
     return fresh;
@@ -127,6 +130,7 @@ export function createGlobeTextures() {
 const balls = new Map<string, HTMLCanvasElement>();
 export function drawGlobeThumb(ctx: CanvasRenderingContext2D, pattern: string) {
   const { width: w, height: h } = ctx.canvas;
+  const moving = (GLOBE_MOVING as readonly string[]).indexOf(pattern); if (moving >= 0) pattern = PICTURES[moving];
   let ball = balls.get(pattern);
   if (!ball) {
     const pw = 1024, src = picture(pattern, pw, 3).getContext('2d')!.getImageData(0, 0, pw, pw / 2).data, r = h * 0.46, up = 24 * RAD;
@@ -143,4 +147,9 @@ export function drawGlobeThumb(ctx: CanvasRenderingContext2D, pattern: string) {
     g.putImageData(out, 0, 0); balls.set(pattern, ball);
   }
   ctx.fillStyle = '#17181b'; ctx.fillRect(0, 0, w, h); ctx.drawImage(ball, 0, 0);
+  if (moving >= 0) { // a play mark in the corner
+    const s = h * 0.17, x = w - s * 1.5, y = h - s * 1.4;
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, s, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#17181b'; ctx.beginPath(); ctx.moveTo(x - s * 0.32, y - s * 0.5); ctx.lineTo(x + s * 0.55, y); ctx.lineTo(x - s * 0.32, y + s * 0.5); ctx.fill();
+  }
 }
