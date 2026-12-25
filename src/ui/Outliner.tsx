@@ -7,7 +7,7 @@ import { app, listSide, setShut } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
+import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
@@ -175,7 +175,7 @@ function SceneList() {
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
               onDragLeave={() => setDrop(null)}
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
-              {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}>{open ? '▾' : '▸'}</button> : <span class="twisty" />}
+              {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}><IconChevron size={14} /></button> : <span class="twisty" />}
               <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
                 {clearance.value?.issues.some((i) => i.id === x.id) && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}

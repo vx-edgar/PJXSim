@@ -391,6 +391,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press and hold a projector in the 3D view: the round action buttons open, and stay when you lift the finger. Sliding or pinching still moves the view.
 - [ ] On the iPad, tool bars show icons only, and every button, menu line and field is easy to hit with a finger and with the Pencil.
 - [ ] On the iPad, move, turn and scale something with its handles: no text box, no keyboard.
+- [ ] Scene list: the arrow left of a group or an effector is easy to see and tap; it opens and closes it.
 - [ ] Turn the iPad upright (any size, also zoomed out in Safari): the tools are down the left edge, the Scene list and the inspector in one column on the right.
 - [ ] On its side, and on the Mac and Windows, press Left panel (far left of the title bar) and Right panel (beside Undo): each panel goes away and comes back. They stay as you left them after closing the app.
 - [ ] Tap the handle in the middle of a panel's inner edge: the panel hides, and the handle waits at the window's edge. Tap it again, or drag it inwards: the panel is back. Drag it to resize; drag it to the edge to hide.
