@@ -4,6 +4,7 @@ import { app, overlay } from './app-parts';
 import { toast } from '../actions';
 import type { DriveFile } from '../drive/api';
 import { driveNote } from '../drive/config';
+import { savedBy } from '../drive/list';
 import { readSnapshot, savedAt, snapshotsOf, stamp } from '../drive/snapshots';
 import { addSnapshotOption } from '../model/snapshot-option';
 
@@ -22,7 +23,7 @@ export function SnapshotList({ id }: { id: string }) {
   const add = async (f: DriveFile) => {
     const { store } = app, into = store.project.value.id, busy = toast('Adding the snapshot…', 0);
     try {
-      const p = await readSnapshot(f), name = `${f.properties?.pjxBy?.split(' ')[0] || 'Snapshot'} ${stamp(f)}`;
+      const p = await readSnapshot(f), name = `${savedBy(f).split(' ')[0] || 'Snapshot'} ${stamp(f)}`;
       if (store.project.value.id !== into) return; // another project was opened meanwhile
       store.commit('Add snapshot as option', (d) => addSnapshotOption(d, p, name));
       overlay.value = null;
@@ -32,7 +33,7 @@ export function SnapshotList({ id }: { id: string }) {
   return <>
     <h3>Snapshots in the shared folder</h3>
     {trouble ? <p class="muted">Could not get them: {trouble}</p> : !list ? <p class="muted">Loading…</p> : !list.length ? <p class="muted">None yet. Release edit keeps one of where you left off.</p>
-      : <ul class="versions">{list.map((f) => <li key={f.id}><span>{new Date(savedAt(f)).toLocaleString()}</span><span class="muted">{f.properties?.pjxBy}</span>
+      : <ul class="versions">{list.map((f) => <li key={f.id}><span>{new Date(savedAt(f)).toLocaleString()}</span><span class="muted">{savedBy(f)}</span>
         <span class="snap-do"><button class="btn" data-help="snapshot.option" disabled={driveNote.value?.tone === 'look'} onClick={() => void add(f)}>Add as option</button>
           <button class="btn" data-help="snapshot.open" onClick={() => void open(f)}>Open</button></span></li>)}</ul>}
   </>;

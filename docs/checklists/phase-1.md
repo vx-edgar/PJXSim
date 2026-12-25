@@ -380,7 +380,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Cancel that code: the second account is locked out the next time PJxSim starts. Allow again lets it back in.
 - [ ] Sign in to the shared folder with an account it is not shared with: Home and Save say that this account can't open the folder. Share the folder with it as Editor, press Save again: it saves.
 - [ ] After an hour, when Home says Not signed in: Save shows "Waiting: sign in to upload". Sign in on Home: it changes to "Saved to Shared folder" by itself.
-- [ ] On Home, Shared folder: a project you saved has a bin button, one saved first by the other person has none. Delete yours: it leaves the list and is in the Bin of your Google Drive.
+- [ ] On Home, Shared folder: a project you saved has a bin button, one saved first by the other person has none. Delete yours: it leaves Home (also the big card and On this device), and its file is in the Archive folder inside the shared folder.
+- [ ] Download that file from Archive in Google Drive and open it with Open a project file: the project is back on this device.
 - [ ] Home, the two buttons beside Search: Thumbnails and List. Shared projects show author, date and hour. Reload: your choice is still on.
 - [ ] Home, the filters above the projects: Date, Year and Author show only matching projects; Clear shows all again. Author lists everyone with a project in the shared folder.
 - [ ] Home is taller and narrower, and the search box is bigger.
@@ -454,3 +455,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Star a saved view and open the report in both layouts: that view is the big picture on the first page, also when it is not ticked under Views.
 - [ ] Clear the star: the first page is as before.
+
+## Author name (25 December)
+
+- [ ] Settings, Shared folder: type a name in Author name and press Enter. Home shows it as the author of your projects, old ones too.
+- [ ] The other person's Home shows it after up to half a minute, and so do your other devices.
+- [ ] Clear the field: the name of your Google account is back.

@@ -503,7 +503,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts with the same project open where you left it. In the browser and on an iPad it keeps your work and reloads the page with the latest version.' },
   'home.continue': { name: 'Continue', tip: 'Open your latest project', desc: 'Picks up the project you worked on last, where you left it.' },
   'home.thumbs': { name: 'Thumbnails', tip: 'Show projects as pictures', desc: 'A picture of each project, with the date and hour it was last saved. Shared projects also show their author.' },
-  'home.list': { name: 'List', tip: 'Show projects as a list', desc: 'One line for each project. The author of a shared project is the Google account that first saved it in the folder. This device remembers your choice.' },
+  'home.list': { name: 'List', tip: 'Show projects as a list', desc: 'One line for each project. The author of a shared project is who first saved it in the folder. This device remembers your choice.' },
   'home.date': { name: 'Date', tip: 'Show projects by the day they were last saved', desc: 'Today, the last 7 or 30 days, or a day you pick. The filters work together, and are off again the next time Home opens.' },
   'home.day': { name: 'Day', tip: 'Show projects last saved on this day' },
   'home.year': { name: 'Year', tip: 'Show projects last saved in this year', desc: 'Lists only the years you have projects from.' },

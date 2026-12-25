@@ -16,7 +16,7 @@ Your projects in one Google Drive folder, on every device, for you and the perso
 
 ![Save asks where the project should live](img/34-save.jpg)
 
-Each project shows its **author**, the Google account that first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
+Each project shows its **author**, the person who first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
 
 ![The shared folder as a list](img/34-list.jpg)
 
@@ -38,6 +38,16 @@ On the web version and the iPad, Google's sign-in lasts about an hour, also when
 
 PJxSim then stays signed in until you press **Sign out on this device**. The key that does this opens your whole Google Drive and stays in the browser of that device, so lock the device with a passcode. If you lose it, remove PJxSim on [your Google account page](https://myaccount.google.com/connections).
 
+## Your author name
+
+**What it is for:** showing your own name instead of the one of your Google account.
+
+**How to use it:** open **Settings**, **Shared folder** and type it in **Author name**, then press **Enter**. You need internet and to be signed in.
+
+![Author name in Settings](img/34-author.jpg)
+
+Everyone who uses the folder sees it: on **Home**, when you have a project open, on [snapshots](#snapshots) and beside [the live cursor](#the-live-cursor). It also covers the projects you saved before, and your other devices take it by themselves. Clear the field to go back to the Google name.
+
 ## Rename a shared project
 
 **What it is for:** giving a project a better name for everyone.
@@ -52,11 +62,13 @@ Everyone who uses the folder can do this, also while someone has the project ope
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.
 
-**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: Google lets nobody else delete them.
+**How to use it:** on **Home**, point at a project in **Shared folder** and press the bin button at its top right (on an iPad it is always there), then **Delete**. Only projects your own Google account put in the folder have the button: nobody else can delete them.
 
 ![The bin button and its question](img/34-delete.jpg)
 
-It leaves the folder for everyone and goes to the **Bin** of your Google Drive, where you can restore it for 30 days. A copy opened on a device stays there, under **On this device**. Preview links you shared keep working.
+It leaves Home for everyone, and its file moves to a folder named **Archive** inside your shared folder, where it stays until you remove it in Google Drive. It leaves **On this device** too, on the device where you delete it, unless that copy has changes that are not in the shared folder. A copy on another device stays there. Preview links you shared keep working.
+
+To use a deleted project again, download its file from **Archive** in Google Drive and open it with **Open a project file** on Home. Or move the file back to the shared folder in Google Drive, and it is on Home again.
 
 ## When someone has it open
 

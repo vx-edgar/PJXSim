@@ -45,7 +45,7 @@ function under([x, y]: [number, number]): Vec3 {
 }
 
 // ---- rooms ----
-interface Open { items: Items; cursor: string; told: number }
+interface Open { items: Items; cursor: string; by: string; told: number }
 const open = new Map<string, Open>(), pages = new Map<string, number>(); // pages: made since, not told yet
 const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => p.layers.some((l) => l.id === o.id)));
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
@@ -56,18 +56,19 @@ async function tick() {
   if (on) for (const s of all) {
     const room = s.room!, options = s.options.filter((o) => p.layers.some((l) => l.id === o.id)), items = toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects);
     const option = options.findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
-    const was = open.get(room), now = Date.now(), text = JSON.stringify(cursor), page = pages.get(room);
-    if (!was) await send('PUT', room, { by: me.value?.name || 'Editor', at: now, cursor, items, ...(page ? { page } : {}) });
+    const was = open.get(room), now = Date.now(), by = me.value?.name || 'Editor', text = JSON.stringify(cursor), page = pages.get(room);
+    if (!was) await send('PUT', room, { by, at: now, cursor, items, ...(page ? { page } : {}) });
     else {
       const diff = changes(was.items, items), body: Record<string, unknown> = {};
       for (const k in diff) body[`items/${k}`] = diff[k];
       if (text !== was.cursor) body.cursor = cursor;
+      if (by !== was.by) body.by = by;
       if (page) body.page = page;
       if (!Object.keys(body).length && now - was.told < ALIVE) continue;
       await send('PATCH', room, { ...body, at: now });
     }
     if (pages.get(room) === page) pages.delete(room);
-    open.set(room, { items, cursor: text, told: now });
+    open.set(room, { items, cursor: text, by, told: now });
   }
   note();
 }

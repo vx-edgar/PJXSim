@@ -5,6 +5,7 @@ import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, setMe } from './auth';
 
+const ARCHIVE = 'Archive'; // the subfolder deleted projects go to
 export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
 export interface Holder { session: string; at: number; device: string; name: string }
 export interface DriveEntry { id: string; name: string; at: number; by: string; author?: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean }
@@ -26,11 +27,35 @@ export function readHolder(f: { properties?: Record<string, string> }, now = Dat
   return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
 }
 
+// ---- author names ----
+// The name each person chose in Settings, in the properties of the _pjxsim folder: everyone who uses the shared folder reads it, on every device.
+const AUTHOR = 'pjxName', chosen = new Map<string, string>(), accounts = new Map<string, string>(); // account → chosen name; Google name → account
+const nameOf = (u?: api.User) => chosen.get(u?.permissionId ?? '') ?? u?.displayName;
+// Who saved it last. Saves from before pjxWho hold only a name; when that is someone's Google name, their chosen name shows instead.
+export const savedBy = (f: api.DriveFile): string => { const p = f.properties, by = p?.pjxBy; return chosen.get(p?.pjxWho ?? accounts.get(by ?? '') ?? '') ?? by ?? nameOf(f.lastModifyingUser) ?? ''; };
+export const byMe = () => ({ pjxBy: (me.value?.name ?? '').slice(0, 30), pjxWho: me.value?.id ?? '' });
+export function readNames(files: api.DriveFile[]) {
+  chosen.clear();
+  for (const [k, v] of Object.entries(files.find((f) => f.name === PICTURES)?.properties ?? {})) if (k.startsWith(AUTHOR) && v) chosen.set(k.slice(AUTHOR.length), v);
+  const people = [...files.flatMap((f) => [...(f.owners ?? []), f.lastModifyingUser]), { displayName: me.value?.google, permissionId: me.value?.id }];
+  for (const u of people) if (u?.displayName && u.permissionId) accounts.set(u.displayName.slice(0, 30), u.permissionId);
+  const m = me.value, name = m && (chosen.get(m.id ?? '') ?? m.google);
+  if (name && name !== m.name) setMe({ ...m, name });
+}
+// Empty: back to the Google name.
+export async function setAuthor(text: string) {
+  await refresh(); // so me has its id, and no older list comes in after this
+  if (!me.value?.id) throw new Error(drive.error.value || 'no internet');
+  const name = text.replace(/[|\s]+/g, ' ').trim().slice(0, 30);
+  await api.patch((await pictureFolder(true))!, { properties: { [AUTHOR + me.value.id]: name || null } });
+  await refresh();
+}
+
 export const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
 export const toEntry = (f: api.DriveFile): DriveEntry => ({
-  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: f.owners?.[0]?.displayName,
+  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: nameOf(f.owners?.[0]),
   // our own note of the last save: Drive's "last changed by" also counts someone opening it here
-  at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: f.properties?.pjxBy ?? f.lastModifyingUser?.displayName ?? '',
+  at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: savedBy(f),
 });
 const LIST = () => `drive:list:${driveConfig.value?.folder}`;
 type Kept = { at: number; entries: DriveEntry[] };
@@ -43,8 +68,9 @@ async function work() {
   if (!drive.entries.value) { const kept: Kept | undefined = await get(LIST()); if (kept) { drive.entries.value = kept.entries.map((e) => ({ ...e, holder: undefined })); drive.listedAt.value = kept.at; } }
   drive.state.value = 'loading';
   try {
-    if (!me.value) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress }); }
-    const files = (await api.find(api.inFolder(c.folder))).filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    if (!me.value?.id) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress, id: u.permissionId, google: u.displayName }); }
+    const all = await api.find(api.inFolder(c.folder)), files = all.filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    readNames(all);
     const old = new Map(drive.entries.value?.map((e) => [e.id, e.thumb]));
     drive.entries.value = files.map(toEntry).map((e) => ({ ...e, thumb: old.get(e.id) })).sort((a, b) => b.at - a.at);
     drive.listedAt.value = Date.now(); drive.state.value = 'ok';
@@ -100,9 +126,11 @@ export async function renameFile(id: string, to: string): Promise<string> {
   return name;
 }
 
-// Into the Bin of the owner's Google Drive. Google lets only the owner of a file do this: whoever saved it into the folder first.
-export async function bin(e: DriveEntry) {
-  await api.patch(e.id, { trashed: true });
+// Delete: into the folder's Archive, which Home doesn't list. pjxArchive says which folder that is, so a file moved back out by hand counts as a project again.
+export async function archive(e: DriveEntry) {
+  const of = driveConfig.value!.folder, { modifiedTime } = await api.meta(e.id);
+  const to = (await api.find(`${api.inFolder(of)} and ${api.named(ARCHIVE)}`))[0]?.id ?? await api.makeFolder(ARCHIVE, of);
+  await api.move(e.id, of, to, { properties: { pjxArchive: to }, modifiedTime });
   drive.entries.value = drive.entries.value!.filter((x) => x.id !== e.id);
   await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
   await saveWaiting(waiting.value.filter((w) => w.id !== e.id)); // or it would wait forever
@@ -117,7 +145,8 @@ const WAIT = 'drive:waiting';
 export const waiting = signal<Waiting[]>([]);
 export const loadWaiting = async () => { waiting.value = (await get(WAIT)) ?? []; };
 export const saveWaiting = (list: Waiting[]) => { waiting.value = list; return set(WAIT, list); };
+const onDevice = (): Record<string, any> => { try { return JSON.parse(localStorage.getItem('pjx:files') ?? '{}') ?? {}; } catch { return {}; } };
 // The projects on this device that belong to a file on Drive: file id → project id.
-export function here(): Map<string, string> {
-  try { return new Map(Object.entries(JSON.parse(localStorage.getItem('pjx:files') ?? '{}')).flatMap(([project, e]: [string, any]) => (e?.drive?.id ? [[e.drive.id, project] as const] : []))); } catch { return new Map(); }
-}
+export const here = (): Map<string, string> => new Map(Object.entries(onDevice()).flatMap(([project, e]) => (e?.drive?.id ? [[e.drive.id, project] as const] : [])));
+// Whether everything in this device's copy is in the shared folder.
+export const allSent = (project: string) => { const e = onDevice()[project]; return !!e?.saved && !e.drive?.waiting; };
