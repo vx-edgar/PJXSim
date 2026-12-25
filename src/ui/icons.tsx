@@ -6,6 +6,7 @@ export const IconUndo = I('M5 4 2 7l3 3M2 7h8a4 4 0 0 1 0 8H8');
 export const IconRedo = I('m11 4 3 3-3 3M14 7H6a4 4 0 0 0 0 8h2');
 export const IconMove = I('M8 1v14M1 8h14M8 1 6 3m2-2 2 2M8 15l-2-2m2 2 2-2M1 8l2-2M1 8l2 2m12-2-2-2m2 2-2 2');
 export const IconRotate = I('M13 8a5 5 0 1 1-1.5-3.5M13 2v3h-3');
+export const IconReset = I('M3 8a5 5 0 1 0 1.5-3.5M3 2v3h3');
 export const IconScale = I('M2 9h5v5H2zM9 7l5-5M10 2h4v4');
 export const IconPointer = I('M3 2l9 5-4 1.2L6.5 13z');
 export const IconRuler = I('M2 11 11 2l3 3-9 9zM5 8l1.5 1.5M7 6l1 1M9 4l1.5 1.5');

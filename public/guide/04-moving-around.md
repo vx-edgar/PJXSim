@@ -120,6 +120,8 @@ See [People and seats](11-people-and-seats.md) to add them.
 2. Choose what each pane shows from the list in its corner: perspective, isometric, a flat view, a projector's lens or a seat.
 3. Click in a pane to make it the active one, with the bright frame. The view bar and the view cube work on that pane.
 
+**Wireframe**, **Beams** and **Proxy** are under each view and change only that view.
+
 ![Four views at once](img/04-split.jpg)
 
 Selecting, handles, aiming and measuring work in every pane. **One view** shows the active pane large again.

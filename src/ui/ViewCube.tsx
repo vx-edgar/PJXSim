@@ -61,7 +61,7 @@ export function ViewCube() {
   };
 
   return (
-    <div class="viewcube" role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+    <div class={`viewcube${at && at.h < 260 ? ' low' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
       <div class="cube-stage" onPointerDown={drag} title="Click a face for that view · drag to turn">
         <div class="cube" ref={cube}>
           {FACES.map(([k, n, t]) => <button key={k} data-face={k} class={v === k ? 'face on' : 'face'} style={{ transform: t }}

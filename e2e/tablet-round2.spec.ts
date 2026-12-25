@@ -1,0 +1,64 @@
+import { expect, test, type Page } from '@playwright/test';
+import { freshPreset } from './helpers';
+
+const prj = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0]);
+const pick = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+
+test('lens shift: a reset button beside each slider', async ({ page }) => {
+  await freshPreset(page); await pick(page);
+  for (const [name, key] of [['Reset shift horizontal', 'shiftH'], ['Reset shift vertical', 'shiftV']]) {
+    const b = page.getByRole('button', { name });
+    await expect(b).toBeDisabled();
+    await page.evaluate((k) => { const { app } = (window as any).__pjx; app.store.commit('x', (d: any) => { d.projectors[0][k] = 5; }); }, key);
+    await b.click(); expect((await prj(page))[key]).toBe(0); await expect(b).toBeDisabled();
+  }
+});
+
+test('split view: Wireframe, Beams and Proxy under each view change that view only', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.setLayout('four'); });
+  await expect(page.locator('.pane-look')).toHaveCount(4);
+  await expect(page.locator('.viewbar').getByRole('button', { name: 'Wireframe' })).toHaveCount(0);
+  // the pixels of each view, without the buttons
+  const shots = async () => { await page.waitForTimeout(700); const rects = await page.evaluate(() => (window as any).__pjx.app.vp.paneRects());
+    const url = await page.evaluate(() => (window as any).__pjx.app.vp.screenshot()), out: string[] = [];
+    for (const r of rects) out.push(await page.evaluate(async ({ url, r }) => { const i = new Image(); i.src = url; await i.decode(); const k = i.width / document.querySelector('.viewport-host')!.clientWidth, c = document.createElement('canvas'); c.width = r.w; c.height = r.h;
+      c.getContext('2d')!.drawImage(i, r.x * k, r.y * k, r.w * k, r.h * k, 0, 0, r.w, r.h); return c.toDataURL(); }, { url, r }));
+    return out; };
+  const top = page.getByRole('group', { name: 'Look of view 1' });
+  let was = await shots();
+  for (const n of ['Wireframe', 'Beams', 'Proxy']) {
+    await top.getByRole('button', { name: n }).click(); await expect(top.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('group', { name: 'Look of view 2' }).getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'false');
+    const now = await shots();
+    if (n !== 'Proxy') expect(now[0], n).not.toBe(was[0]); // a proxy seen from above is a few pixels
+    expect(now.slice(1), n).toEqual(was.slice(1)); was = now;
+  }
+  // back to one view: it looks as it did before the split
+  await page.evaluate(() => { (window as any).__pjx.app.vp.setLayout('one'); });
+  await expect(page.locator('.viewbar').getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'false');
+  await page.waitForTimeout(400);
+  expect(await page.evaluate(() => { const v: boolean[] = []; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData?.lens && o.userData.box) v.push(o.userData.box.material.wireframe, o.userData.lines.visible); }); return v; })).toEqual([false, false, false, false]);
+});
+
+test.describe('tablet', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 1194, height: 790 } });
+  test('sliders under the rotate handles turn about their axis and light up its ring', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page); await pick(page);
+    const box = page.getByRole('group', { name: 'Rotate', exact: true });
+    await expect(box).toHaveCount(0);
+    await page.evaluate(() => (window as any).__pjx.app.actions.frameSelection()); await page.keyboard.press('r'); await expect(box).toBeVisible();
+    const z = box.getByRole('slider', { name: 'Rotate Z' }), was = await prj(page), r = (await z.boundingBox())!;
+    const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
+    const x = r.x + r.width / 2, y = r.y + r.height / 2;
+    await send('touchStart', [x, y]); for (let i = 1; i <= 8; i++) await send('touchMove', [x + i * 5, y]);
+    expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBe('Y'); // up in three.js
+    await page.waitForTimeout(300);
+    const deg = +(await z.inputValue()); expect(deg).toBeGreaterThan(20);
+    await send('touchEnd');
+    expect((await prj(page)).pan).toBeCloseTo(was.pan + deg * Math.PI / 180, 3);
+    await expect(z).toHaveValue('0'); expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBeNull();
+    await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await prj(page)).pan).toBeCloseTo(was.pan, 6); // one undo step
+  });
+});

@@ -10,7 +10,7 @@ import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { closestOnLine, formatDistance } from './measure-math';
-import { showBeams, measureColor, GUIDE_COLOR, proxyBodies, structureWire } from '../core/view-prefs';
+import { showBeams, measureColor, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
 import { fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { hardwareGeometry, shadedMaterial } from './projector-mesh';
@@ -64,6 +64,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
   lines.geometry.setDrawRange(0, pts.length / 3);
   lines.geometry.attributes.position.needsUpdate = true;
   lines.geometry.computeBoundingSphere();
+  g.userData.beam = selected || undefined;
   lines.visible = selected || showBeams.value;
   plateMesh(g, pl, !!on?.ok);
   centre.visible = selected && !!hit;
@@ -109,7 +110,7 @@ function setStack(g: THREE.Group, p: Projector) {
 
 // The real body and lens when the projector has them (library hardware), else the plain stand-in box.
 function setHardware(g: THREE.Group, p: Projector) {
-  const proxy = proxyBodies.value && !!p.hardware;
+  const proxy = proxyBodies.value && !splitView.value && !!p.hardware; // split view swaps the shapes view by view (paintGizmo)
   const key = p.hardware ? (proxy ? 'proxy' : '') + JSON.stringify(p.hardware) : '';
   if (g.userData.hwKey === key) return;
   g.userData.hwKey = key;
@@ -132,6 +133,15 @@ function setHardware(g: THREE.Group, p: Projector) {
   solid.geometry = sh.solid; edges.geometry = sh.edges;
   lens.material = shadedMaterial(0x3a3a3a);
   if (!proxy) g.userData.full = { body: hw.body, lens: lens.geometry, quick: proxyGeometry(real) };
+}
+
+// Beams, plain bodies and wireframe as one view wants them. beam: true = always drawn (selected), false = never (dark by Solo).
+export function paintGizmo(g: THREE.Group, look: PaneLook) {
+  const { lines, beam, box, lens } = g.userData;
+  lines.visible = beam ?? look.beams;
+  if (!lens) return; // a calibration camera
+  quickBody(g, look.proxy);
+  for (const m of [box, lens]) if (m.material.wireframe !== look.wire) { m.material.wireframe = look.wire; m.material.needsUpdate = true; }
 }
 
 // While moving (Settings → Graphics): the plain shapes stand in for the real ones. Shadows keep the real case.
@@ -241,6 +251,7 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
   body.position.fromArray(c.position); body.rotation.set(...c.rotation);
   box.material.color.set(c.color); lines.material.color.set(c.color);
   lines.material.opacity = selected ? 0.95 : 0.4;
+  g.userData.beam = selected || undefined;
   lines.visible = selected || showBeams.value;
   lines.geometry.setFromPoints(corners.flatMap((q, i) => [c.position, q, q, corners[(i + 1) % 4]]).map((v) => new THREE.Vector3(...v)));
   lines.geometry.computeBoundingSphere();

@@ -37,6 +37,8 @@ export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string } | null>(null);
 export const measureStart = signal<Vec3 | null>(null);
 export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
+// Where the rotate handles are on screen, for the sliders under them on a tablet (ui/RotateSliders.tsx); null when they don't show.
+export const ringsAt = signal<{ x: number; y: number } | null>(null);
 // Handles follow the world axes or the selected object's own axes.
 export const gizmoSpace = signal<'world' | 'local'>(localStorage.getItem('pjx:gizmoSpace') === 'local' ? 'local' : 'world');
 effect(() => localStorage.setItem('pjx:gizmoSpace', gizmoSpace.value));
@@ -252,6 +254,25 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     });
   });
   vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
+  // ---- sliders under the rotate handles: the same turn as dragging that ring, from where the slide started ----
+  let turnFrom: THREE.Quaternion | null = null;
+  function turn(axis: 'x' | 'y' | 'z', deg: number) { // axis and direction as the person sees them, Z up
+    if (!handles.object || handles.mode !== 'rotate') return;
+    turnFrom ??= proxy.quaternion.clone();
+    handles.axis = ({ x: 'X', y: 'Z', z: 'Y' } as const)[axis]; // lights up its ring
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(+(axis === 'x'), +(axis === 'z'), -(axis === 'y')), THREE.MathUtils.degToRad(deg));
+    proxy.quaternion.copy(gizmoSpace.value === 'local' ? turnFrom.clone().multiply(q) : q.multiply(turnFrom));
+    applyProxy();
+  }
+  function endTurn() { if (!turnFrom) return; turnFrom = null; handles.axis = null; store.endMerge(); syncHandles(); }
+  vp.onFrame(() => {
+    let at: { x: number; y: number } | null = null;
+    if (handles.object && handles.mode === 'rotate') {
+      const b = dom.getBoundingClientRect(), [x, y] = screenOf(proxy.position.toArray() as Vec3);
+      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * 0.17))) }; // 0.17: just under the outer ring, which three.js keeps the same size on screen
+    }
+    if (at?.x !== ringsAt.value?.x || at?.y !== ringsAt.value?.y) ringsAt.value = at;
+  });
   // split view: each pane draws the handles at its own scale; none in lens and seat views
   vp.onPane((camera, view) => { handles.camera = camera; handles.getHelper().visible = !!handles.object && typeof view !== 'object'; });
   const reHandles = () => syncHandles();
@@ -729,7 +750,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     else if (k === 'e') { tool.value = 'scale'; reHandles(); }
     else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
     else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
-    else if (k === 'b') toggleBeams();
+    else if (k === 'b') { if (vp.layout.value === 'one') toggleBeams(); else vp.setPaneLook(vp.activePane.value, { beams: !vp.paneLooks.value[vp.activePane.value].beams }); } // split view: the active view's
     else if (k === 'v' && e.shiftKey) { if (!e.repeat) actions.saveView(); }
     else if (k === 'v') { tool.value = 'select'; reHandles(); }
     else if (k === 't' && e.shiftKey) { tool.value = 'tape'; dropPull(); reHandles(); }
@@ -771,5 +792,5 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     cam.position.add(m); vp.orbit.target.add(m);
   });
 
-  return { refresh: reHandles, handles };
+  return { refresh: reHandles, handles, turn, endTurn };
 }
