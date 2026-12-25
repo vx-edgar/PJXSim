@@ -8,7 +8,7 @@ export const CONFIG = { folder: FOLDER, webId: 'web.test', desktopId: 'desktop.t
 interface File { id: string; name: string; parents: string[]; properties: Record<string, string>; modifiedTime: string; headRevisionId: string; mimeType?: string; data: Buffer; anyone?: boolean; by: string; owner: string; trashed?: boolean }
 
 export class FakeDrive {
-  files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
+  files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); /** long-lived keys Google still takes */ keys = new Set<string>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
   named = (name: string) => [...this.files.values()].find((f) => f.name === name);
   put(id: string | undefined, info: any, data: Buffer | null, by: string): File {
     const old = id ? this.files.get(id)! : undefined, props = { ...old?.properties, ...info.properties };
@@ -26,7 +26,15 @@ export class FakeDrive {
   async connect(context: BrowserContext, who: string, folder = true, liveUrl = '') {
     const email = `${who.toLowerCase().replace(/\W/g, '.')}@example.com`, cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*', 'access-control-expose-headers': 'Location' };
     const json = (r: Route, body: unknown, headers = {}) => r.fulfill({ json: body as any, headers: { ...cors, ...headers } });
-    await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = { accounts: { oauth2: { initTokenClient: (o) => ({ requestAccessToken: () => setTimeout(() => o.callback({ access_token: 'T', expires_in: 3600 }), 20) }) } } };` }));
+    await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = { accounts: { oauth2: { initTokenClient: (o) => ({ requestAccessToken: () => setTimeout(() => o.callback({ access_token: 'T', expires_in: 3600 }), 20) }), initCodeClient: (o) => ({ requestCode: () => setTimeout(() => o.callback({ code: 'C' }), 20) }) } } };` }));
+    await context.route('https://oauth2.googleapis.com/token', (r) => { // the web client with its secret
+      const b = new URLSearchParams(r.request().postData()!), no = (error: string) => r.fulfill({ status: 400, json: { error }, headers: cors });
+      if (b.get('client_id') !== CONFIG.webId || b.get('client_secret') !== 'web-secret') return no('invalid_client');
+      if (b.get('grant_type') === 'refresh_token') return this.keys.has(b.get('refresh_token')!) ? json(r, { access_token: 'T', expires_in: 3600 }) : no('invalid_grant');
+      if (b.get('code') !== 'C' || b.get('redirect_uri') !== 'postmessage') return no('invalid_grant');
+      const key = `K${++this.n}`; this.keys.add(key); return json(r, { access_token: 'T', expires_in: 3600, refresh_token: key });
+    });
+    await context.route('https://oauth2.googleapis.com/revoke', (r) => { this.keys.delete(new URLSearchParams(r.request().postData()!).get('token')!); return json(r, {}); });
     await context.route(`${SITE}view.html`, (r) => r.fulfill({ contentType: 'text/html', body: readFileSync('public/view.html') }));
     await context.route('https://www.googleapis.com/**', async (r) => {
       const q = r.request(), u = new URL(q.url()), method = q.method(), id = /\/files\/([^/?]+)/.exec(u.pathname)?.[1];
