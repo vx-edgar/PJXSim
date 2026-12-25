@@ -11,6 +11,9 @@ const ROT = (what: string): Record<string, HelpEntry> => Object.fromEntries((['X
 export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- title bar
   'Project name': { tip: 'Rename the project', desc: 'The name shown in recent projects, on the report and in file names.' },
+  'Left panel': { tip: 'Show or hide the left panel', desc: 'Folds the Scene list, Layers and Library away, so the 3D view gets their room. Library in the tool strip brings them back too.' },
+  'Right panel': { tip: 'Show or hide the right panel', desc: 'Folds the inspector, the stats and this Info panel away, so the 3D view gets their room.' },
+  'Side panel': { tip: 'Show or hide the side panel', desc: 'On a tablet held upright: the list and the inspector fold away, so the 3D view gets the full width.' },
   Undo: { tip: 'Undo the last edit', key: 'Ctrl/⌘ Z', desc: 'Steps back one edit. Every change you make is one undo step; a drag or slider counts as one.' },
   Redo: { tip: 'Redo what you undid', key: 'Ctrl/⌘ ⇧ Z', desc: 'Puts back the edit you just undid.' },
   'option.menu': { name: 'Design option', tip: 'Switch or manage design options', desc: 'Options are alternative projector layouts in one project (A, B, C…). Each keeps its own projectors; surfaces are shared unless placed on one option.' },
@@ -69,6 +72,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'view.go': { name: 'Saved view', tip: 'Go to this view', desc: 'Brings back its camera, analysis mode and look. A view saved before looks were kept leaves the display as it is; press Update to add it.' },
   'view.default': { name: 'Default view', tip: 'Open the share preview on this view', desc: 'The share preview opens on the starred view, and its Reset view button goes back to it. Press the star again to clear it: the file then opens on the 3D view you have on screen.' },
   'view.update': { name: 'Update view', tip: 'Replace it with the current view', desc: 'Stores the camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale, Blend) you have now under the same name. Its place in the report stays. Undo brings the old view back.' },
+  'view.png': { name: 'Export view as PNG', tip: 'Save this view as a .png picture', desc: 'Makes a wide picture (16:9) of the view as you saved it: its camera, analysis mode and look. What is on screen stays as it is.' },
   'view.rename': { name: 'Rename view', tip: 'Rename this saved view', desc: 'Type the new name and press Enter. Escape keeps the old one.' },
   'View name': { tip: 'New name for this view' },
   'view.delete': { name: 'Delete view', tip: 'Delete this saved view' },
@@ -77,6 +81,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'From seat': { tip: 'Look from a seat or a person', desc: 'Puts the camera at a seat\'s eye height or a person\'s eyes, as the audience sees it.' },
   'view.seat.pick': { name: 'From seat', tip: 'Look from this seat' },
   Coverage: { tip: 'Where each projector lands', desc: 'Shows where projected light lands, brighter where there is more of it (estimate): the brightest projector is full, the others dimmer by their lux. Dark = shadow. Looks: Settings › Coverage look.' },
+  'view.analysis': { name: 'Analysis', tip: 'Choose what the colours show', desc: 'Coverage, Overlap, Pixel size, Brightness, Sharpness or Cameras. The button shows the one in use.' },
   Overlap: { tip: 'How many projectors hit each spot', desc: 'Counts projectors per spot: useful to check blend zones and gaps.' },
   'Pixel size': { tip: 'Size of one pixel on the surface', desc: 'Heatmap of pixel size in mm (or pixels per metre). Smaller is sharper. Overlaps show the smallest pixel.' },
   Brightness: { tip: 'Estimated light on the surface', desc: 'Heatmap of lux or nits (projector light only, summed over overlapping projectors), or of contrast against the ambient light. A planning estimate, not a site measurement.' },
@@ -136,6 +141,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Add layer': { tip: 'New display layer' },
   'Resize the left pane': { tip: 'Drag to resize, double-click to reset' },
   'Resize the right pane': { tip: 'Drag to resize, double-click to reset' },
+  'Resize the list': { tip: 'Drag to resize, double-click to reset', desc: 'Makes the list above taller or shorter; the inspector below gets the rest.' },
 
   // ---------- library
   'Collapse library': { tip: 'Fold the library to its title' }, 'Expand library': { tip: 'Unfold the library' },

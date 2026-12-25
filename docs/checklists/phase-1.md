@@ -251,6 +251,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Press **Rename** beside a saved view, type a name and press Enter: the list and the report use the new name. Escape keeps the old one.
 - [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
 - [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
+- [ ] Press **PNG** beside a saved view: a wide picture of it is saved, as the view was stored, and the 3D view stays as it was. The same on the desktop app (it asks where) and on the iPad.
 - [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.
 
 ## Logo on the report (23 December)
@@ -389,7 +390,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press and hold a projector in the 3D view: the round action buttons open, and stay when you lift the finger. Sliding or pinching still moves the view.
 - [ ] On the iPad, tool bars show icons only, and every button, menu line and field is easy to hit with a finger and with the Pencil.
 - [ ] On the iPad, move, turn and scale something with its handles: no text box, no keyboard.
-- [ ] Turn the iPad upright: the 3D view is on top, the Scene list and the inspector side by side under it.
+- [ ] Turn the iPad upright: the tools are down the left edge, the Scene list and the inspector in one column on the right.
+- [ ] On its side, and on the Mac and Windows, press Left panel (far left of the title bar) and Right panel (beside Undo): each panel goes away and comes back. They stay as you left them after closing the app.
+- [ ] Upright, press Side panel (beside Undo): the column goes away and the 3D view gets its room. Press it again: it is back.
+- [ ] Upright, drag the bar under the list down and up: the list gets taller and shorter, and stays so after closing the app.
 - [ ] Scroll the inspector with a finger that starts on a field's label: the value doesn't change.
 
 ## Number fields (25 December)

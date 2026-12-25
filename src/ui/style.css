@@ -17,7 +17,9 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
 input[type=number] { font-variant-numeric: tabular-nums; }
 
 /* ---------- layout ---------- */
-.app { display: grid; height: 100%; grid-template: "top top top" 44px "tools tools tools" auto "left centre right" 1fr / var(--lw, 264px) 1fr var(--rw, 300px); }
+.app { display: grid; height: 100%; grid-template: "top top top" 44px "tools tools tools" auto "left centre right" 1fr / var(--left) 1fr var(--right); --left: var(--lw, 264px); --right: var(--rw, 300px); }
+.app.left-shut { --left: 0px; } .app.right-shut { --right: 0px; } .left-shut :is(aside.left, .splitter.left), .right-shut :is(aside.right, .splitter.right) { display: none; }
+.panel-btn { color: var(--muted); } .panel-btn[aria-pressed=true] { color: var(--text); background: var(--raise); box-shadow: inset 0 -2px 0 var(--lamp); } .panel-btn[aria-label="Left panel"] svg { transform: scaleX(-1); }
 .actionbar { grid-area: tools; display: flex; align-items: stretch; gap: 0; padding: 4px 6px; border-bottom: 1px solid var(--line); background: var(--panel); overflow-x: auto; }
 .act-group { display: flex; flex-direction: column; gap: 1px; padding: 0 10px; border-left: 1px solid var(--line); }
 .act-group:first-child { border-left: 0; padding-left: 4px; }
@@ -326,7 +328,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .guide-page img { display: block; max-width: 100%; max-height: 60vh; width: auto; margin: 8px 0; border-radius: var(--r-m); border: 1px solid var(--line); }
 .guide-steps { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
 
-@media (max-width: 1100px) { .app { grid-template-columns: 220px 1fr 260px; } .kinds { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 1100px) { .app { --left: 220px; --right: 260px; } .kinds { grid-template-columns: repeat(3, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 /* The right column scrolls as one; its panels keep their natural height. */
 .right > .panel { flex: none; }
@@ -664,11 +666,21 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .guide-nav nav button { padding-block: 11px; } .touch .set-tabs button { height: 44px; } .touch .settings .section-list li { min-height: 44px; }
 .touch .splitter { width: 24px; touch-action: none; background: none; border: 0; } .touch .splitter.left { left: -12px; } .touch .splitter.right { right: -12px; }
 @media (max-width: 1100px) and (orientation: landscape) { .touch .row .lm { display: none; } } /* the item's name needs the room */
-/* iPad held upright: the view on top, the two panels side by side under it */
-@media (max-width: 900px) and (orientation: portrait) {
-  .touch .app { grid-template: "top top" 44px "tools tools" auto "centre centre" minmax(0, 1fr) "left right" 36% / minmax(0, 1fr) minmax(0, 1fr); }
-  .touch .left, .touch .right { border-top: 1px solid var(--line); } .touch .splitter { display: none; }
-}
+/* a tablet held upright: tools down the left edge, the list over the inspector in one column on the right that folds away */
+.app.upright { position: relative; --pw: clamp(240px, var(--rw), 100vw - 420px); grid-template: "top top top" 44px "tools views views" auto "tools view left" clamp(150px, var(--lh), 70vh) "tools view grip" 22px "tools view right" minmax(0, 1fr) "bar bar bar" auto / 54px minmax(0, 1fr) var(--pw); }
+.upright .centre { display: contents; } .upright .viewbar { grid-area: views; } .upright .viewport-wrap { grid-area: view; } .upright .toolbar { grid-area: bar; }
+.upright aside.left { border: 0; border-left: 1px solid var(--line); } .upright aside.right { border-top: 0; }
+.upright .actionbar { flex-flow: column nowrap; align-items: center; padding: 4px 0; overflow: hidden auto; scrollbar-width: none; border: 0; border-right: 1px solid var(--line); }
+.upright .act-group { flex: none; padding: 3px 0; border: 0; } .upright .act-group + .act-group { border-top: 1px solid var(--line); }
+.upright .act-row { flex-direction: column; gap: 0; } .upright .act-row :is(.act, .menu > .btn) { width: 48px; padding: 0; gap: 2px; }
+.upright .viewbar .seg:last-child { margin-left: auto; } .upright .viewbar .seg:last-child .btn { color: var(--text); }
+.upright .viewbar .seg > button, .upright .viewbar .seg .menu > .btn { padding: 0 7px; } .upright .toolbar { gap: 3px; padding-inline: 3px; } .upright .toolbar .field.tiny { width: 44px; padding-inline: 5px; } /* one row each on an 11" */
+@media (max-width: 799px) { .app.upright { grid-template-areas: "top top top" "tools views views" "tools view left" "tools view grip" "tools view right" "tools bar bar"; } } /* iPad mini: the bottom bar takes two rows, so the tools keep their height */
+.upright .toolbar [aria-label="Handle axes"] button:not(.on) { display: none; }
+.upright .splitter.left { display: none; } .upright .splitter.right { grid-area: view; }
+.upright .splitter.list { grid-area: grip; position: relative; inset: 0; width: auto; display: grid; place-items: center; cursor: row-resize; background: var(--panel); border-left: 1px solid var(--line); }
+.upright .splitter.list::before { content: ''; width: 46px; height: 5px; border-radius: 3px; background: #6a6a6a; }
+.upright.side-shut { --pw: 0px; } .upright.side-shut :is(aside.left, aside.right, .splitter) { display: none; }
 
 /* ---------- shared folder (Google Drive) and share preview ---------- */
 .drive-note { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -40,9 +40,12 @@ export default {
     let s = await town(bars);
     await s.shot('04-viewbar', { clip: '.viewbar' });
     await s.view('Saved views').click(); await s.wait();
-    await s.shot('04-saved-views', { clip: [s.view('Saved views'), '.menu-list'], pad: 10, marks: [[s.page.locator('.menu-list .star').first(), 1], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Update/ }), 2, 'b'], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Rename/ }), 3, 'b'], [s.page.getByLabel('New view name'), 4]] });
+    await s.shot('04-saved-views', { clip: [s.view('Saved views'), '.menu-list'], pad: 10, marks: [[s.page.locator('.menu-list .star').first(), 1], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Update/ }), 2, 'b'], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Rename/ }), 3, 'b'], [s.page.getByLabel('New view name'), 4], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /PNG/ }), 5, 'b']] });
     await s.page.keyboard.press('Escape'); await s.page.mouse.click(900, 700);
     s = await town();
+    for (const n of ['Left panel', 'Right panel']) await s.page.getByRole('button', { name: n }).click(); await s.wait();
+    await s.shot('04-panels', { marks: [[s.page.getByRole('button', { name: 'Left panel' })], [s.page.getByRole('button', { name: 'Right panel' })]] });
+    for (const n of ['Left panel', 'Right panel']) await s.page.getByRole('button', { name: n }).click(); await s.wait();
     await s.shot('04-cube', { clip: '.viewcube', pad: 10 });
     await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('Wireframe').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('Wireframe').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));

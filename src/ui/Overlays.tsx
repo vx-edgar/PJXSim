@@ -4,7 +4,7 @@ import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../co
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
-import { app } from './app-parts';
+import { app, upright } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
 import { KINDS, allOfKind, type Kind } from '../model/pick';
@@ -160,7 +160,7 @@ export function ToolBar() {
       </div>
       <div class="seg" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
-          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
+          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = upright.value && gizmoSpace.value === k ? (k === 'world' ? 'local' : 'world') : k; /* upright only the one in use shows: a tap swaps them */ }}>{n}</button>)}
       </div>
       <div class="seg" role="group" aria-label="Snapping">
         <button class={snap.on ? 'on' : ''} aria-pressed={snap.on} title="Snap while moving, rotating and scaling (N)" onClick={() => setSnap((s) => { s.on = !s.on; })}><IconMagnet size={14} />Snap<kbd>N</kbd></button>

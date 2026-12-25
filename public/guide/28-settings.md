@@ -94,7 +94,16 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - Dragging a handle doesn't open the box to type a value, so the keyboard stays away. Type exact values in the inspector, a tape's length too.
 - Tap a number once to make it bigger with arrows, twice to type. The Rotate handles have three sliders under them. See [Moving, rotating and scaling](06-moving.md).
 - One finger turns the view; two fingers move it and pinch to zoom.
-- Held upright, the 3D view is on top and the two panels are under it.
+
+### Held upright
+
+![The iPad held upright](img/28-upright.jpg)
+
+- The tools run down the left edge. The Scene list and the inspector share one column on the right.
+- **Side panel**, at the top beside Undo, folds that column away and the 3D view gets the full width. Press it again, or **Library** in the tools, to bring it back.
+- Drag the bar under the list to make the list taller or shorter, and the column's left edge to make it wider. Double-tap to go back to the usual size. PJxSim remembers both.
+- **Coverage**, at the top right, opens the list of analysis views.
+- **World** in the bottom bar switches to **Object** when you tap it, and back.
 
 ## Updates
 

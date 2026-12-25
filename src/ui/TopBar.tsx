@@ -1,9 +1,9 @@
-import { app, overlay, settingsTab } from './app-parts';
+import { app, listSide, overlay, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
 import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconSidePanel, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { leftTab, showTab } from './Outliner';
 import { openGuide } from './Guide';
 import type { ComponentChildren } from 'preact';
@@ -20,12 +20,17 @@ const exportBeams = signal(false); // include each projector's beam pyramid in 3
 const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
   ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']];
 
+// Folds a panel away and brings it back.
+const PanelButton = ({ side, name }: { side: PanelSide; name: string }) =>
+  <button class="btn icon ghost panel-btn" aria-label={name} aria-pressed={!shut.value[side]} onClick={() => setShut(side, !shut.value[side])}><IconSidePanel /></button>;
+
 export function TopBar() {
   const { store, actions } = app;
   const p = store.project.value;
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
+      {!upright.value && <PanelButton side="left" name="Left panel" />}
       <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
@@ -36,6 +41,7 @@ export function TopBar() {
       <UpdateButton auto class="small" />
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { settingsTab.value = 'claude'; overlay.value = 'defaults'; }}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
+      {upright.value ? <PanelButton side="side" name="Side panel" /> : <PanelButton side="right" name="Right panel" />}
       <div class="group" role="group" aria-label="History">
         <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value} onClick={store.undo}><IconUndo /></button>
         <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value} onClick={store.redo}><IconRedo /></button>
@@ -45,7 +51,9 @@ export function TopBar() {
   );
 }
 
-// The tool strip under the title bar: the common commands as icon + text, in labelled groups.
+const libraryOn = () => leftTab.value === 'library' && !shut.value[listSide()];
+
+// The tool strip under the title bar (down the left edge on an upright tablet): the common commands as icon + text, in labelled groups.
 export function ActionBar() {
   const { actions } = app;
   const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
@@ -79,7 +87,7 @@ export function ActionBar() {
         </Menu>
         <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
         <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />
-        <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={leftTab.value === 'library'} onClick={() => showTab(leftTab.value === 'library' ? 'scene' : 'library')} />
+        <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={libraryOn()} onClick={() => showTab(libraryOn() ? 'scene' : 'library')} />
       </G>
       <G name="Organise">
         <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
