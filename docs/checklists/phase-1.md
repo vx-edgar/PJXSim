@@ -405,3 +405,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up, the item turns and the real angle beside the slider matches the inspector; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
 - [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.
+
+## Front or rear projection (25 December)
+
+- [ ] Select a wall, press Rear under Projection: from the projector's side the image turns faint, from the other side it is bright and a test pattern reads the right way round.
+- [ ] The same on a motorized screen. Front puts it back; Undo too.

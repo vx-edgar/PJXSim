@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Front or rear projection:** set any wall or motorized screen to **Rear** and its image shows on the side away from the projector. See [Front or rear projection](08-surfaces.md#front-or-rear-projection).
 - **Test patterns for domes and globes:** **Degree grid**, **Compass colours** and **Triangle mesh**, plus the moving **Degree sweep**, **Compass chase** and **Triangle wave**, appear in the Test patterns panel when there is a dome or globe, and show only on those. See [Dome and globe patterns](15-test-patterns.md#dome-and-globe-patterns).
 - **Drag a number to change it:** press on any number field and drag up or down, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. See [Exact values](06-moving.md#exact-values-in-the-inspector).
 - **Numbers on an iPad:** the first tap makes the field bigger, with big arrows; the second tap opens the keyboard. Drag a number with a finger or an Apple Pencil: the panel stays still while it changes.

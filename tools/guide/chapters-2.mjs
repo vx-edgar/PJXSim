@@ -34,6 +34,9 @@ export default {
     await s.shot('08-room', { clip: ['.centre', RIGHT], marks: [[i.getByLabel('Length'), 1, 't'], [i.getByLabel('Left wall'), 2], [i.getByLabel('Door', { exact: true }), 3], [i.getByLabel('Open by'), 4, 't']] });
     s = await empty(); await tab(s, 'Surfaces'); await s.page.locator('.library .group-block', { hasText: 'Shapes' }).locator('summary').first().click();
     await s.page.locator('.library .screens summary').first().click(); await s.page.locator('.library .lens').nth(6).click(); await s.wait(900); await s.cam([2.5, -7, 2.4], [0, 0, 1.9]); await s.shot('08-screens', { clip: [LEFT, '.centre', RIGHT] });
+    await s.run(({ A }) => A.addProjector()); const at = await names(s);
+    await place(s, [[at.surfaces[0], [0, 0, 1], { rear: true }], [at.projectors[0], [0, 5, 2], { pattern: 'scan' }, 180]]);
+    await s.select(at.surfaces[0]); await s.sections('Surface'); await s.cam([5.2, -5, 3.6], [0.4, 1.4, 1.6]); await s.shot('08-rear', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('radio', { name: 'Rear' })]] });
   },
   '09': async () => {
     const s = await flat({ width: 1900, height: 860 }, { place: false });

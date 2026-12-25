@@ -165,6 +165,12 @@ function RoomFields({ n }: { n: SceneNode }) {
 const LightCheck = ({ s, label = 'Accepts light' }: { s: Surface; label?: string }) => <label class="check" data-help="surface.light"><input type="checkbox" data-help="surface.light" checked={!s.noLight}
   onChange={(e) => { const on = e.currentTarget.checked; edit<Surface>(s.id, on ? 'Accept light' : 'Take no light', (x) => { if (on) delete x.noLight; else x.noLight = true; }); }} /> {label}</label>;
 
+// Which side of a wall or motorized screen the image is seen from: the projector's side, or the far side (light comes through).
+const canRear = (s: Surface) => s.kind === 'wall' || s.kind === 'screen';
+const ProjectionSide = ({ s }: { s: Surface }) => <div class="f"><span>Projection</span>
+  <div class="seg" role="radiogroup" aria-label="Projection">{([[false, 'Front'], [true, 'Rear']] as const).map(([on, n]) => <button key={n} role="radio" data-help={`surface.${n.toLowerCase()}`} aria-checked={!!s.rear === on} class={!!s.rear === on ? 'on' : ''}
+    onClick={() => edit<Surface>(s.id, `${n} projection`, (x) => { if (on) x.rear = true; else delete x.rear; })}>{n}</button>)}</div></div>;
+
 function NodeFields({ n }: { n: SceneNode }) {
   const set = (label: string, fn: (x: SceneNode) => void) => edit<SceneNode>(n.id, label, fn);
   const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
@@ -820,6 +826,7 @@ function SurfaceFields({ s }: { s: Surface }) {
         <ModelSize s={s} box={box} />
       </>}
       {!isStructure(s.kind) && <LightCheck s={s} />}
+      {canRear(s) && !s.noLight && <ProjectionSide s={s} />}
     </Group>}
     {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}

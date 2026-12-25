@@ -74,8 +74,8 @@ async function boot() {
   // ---- the number under the pointer ----
   type Tester = Awaited<ReturnType<typeof createOcclusionTester>>;
   let shadows: Promise<Tester> | null = null; // one distance map per projector, made at the first use; nothing moves here
-  const facts = () => ({ lights: litProjectors(p, d.solo), dark: new Set(p.surfaces.filter((s) => s.noLight).map((s) => s.id)) });
-  let { lights, dark } = facts();
+  const facts = () => ({ lights: litProjectors(p, d.solo), marked: p.surfaces.filter((s) => s.noLight || s.rear) });
+  let { lights, marked } = facts();
   const measuring = () => ['brightness', 'pixels'].includes(store.project.value.settings.mode);
   const ray = new THREE.Raycaster(), at = new THREE.Vector2();
   ray.layers.set(SURFACE_LAYER);
@@ -89,7 +89,7 @@ async function boot() {
     const { mode, brightnessUnit, blend, ambient } = store.project.value.settings;
     hide(); shadows = null;
     store.load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient } });
-    p = store.project.value; ({ lights, dark } = facts());
+    p = store.project.value; ({ lights, marked } = facts());
   }
 
   // ---- a live link: the editor's cursor and changes ----
@@ -132,8 +132,8 @@ async function boot() {
     if (n.dot(ray.ray.direction) > 0) n.negate();
     const shadowed = await (shadows ??= createOcclusionTester(vp.renderer, vp.scene, lights, 1024));
     if (mine !== turn || !measuring()) return;
-    const id = [...dark].find((k) => { let o: THREE.Object3D | null = hit.object; const root = vp.sync.objectFor(k); while (o && o !== root) o = o.parent; return !!o; });
-    tip.value = { x, y, value: id ? null : hoverValue(lights, hit.point.toArray() as Vec3, n.toArray() as Vec3, s, (x, q) => shadowed(x, q, n.toArray() as Vec3)) };
+    const on = marked.find((k) => { let o: THREE.Object3D | null = hit.object; const root = vp.sync.objectFor(k.id); while (o && o !== root) o = o.parent; return !!o; });
+    tip.value = { x, y, value: on?.noLight ? null : hoverValue(lights, hit.point.toArray() as Vec3, n.toArray() as Vec3, s, shadowed, on?.rear) };
   }
   let asked = 0, down: [number, number] | null = null;
   vp.pad.addEventListener('pointermove', (e) => {

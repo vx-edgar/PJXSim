@@ -44,11 +44,26 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 - **Name**: used in the Scene list, the labels and the report.
 - **Accepts light**: untick it for something that shouldn't be projected on, such as a black drape or glass. It turns plain dark and is left out of the figures and the report, but it still blocks light.
+- **Projection**: **Front** or **Rear**, on walls and motorized screens. See [Front or rear projection](#front-or-rear-projection).
 - **Geometry**: its sizes in metres and a **Scale X / Y / Z** in percent. With **Keep proportions** ticked, one size changes the others with it.
 - **Content**: a picture, video or test pattern on the surface. See [Content on surfaces](10-content.md).
 - **Position** (with the **Anchor point** in it) and **Rotation**: see [Moving, turning and scaling](06-moving.md).
 - **Placement**: its display **Layer**, its design **Option**, and the group, anchor or structure it belongs to (**Child of**).
 - **On**, **Frame**, **Delete** at the bottom: switch it off, zoom to it, or delete it.
+
+## Front or rear projection
+
+**What it is for:** a wall or roll-up screen with the projector behind it, so nobody walks through the beam.
+
+**How to use it**
+
+1. Select a wall or a motorized screen.
+2. Under **Projection** press **Rear**. **Front** puts it back.
+3. Place the projector on one side and look from the other: the image shows there, the right way round.
+
+![A rear-projection screen seen from the audience's side, the projector behind it](img/08-rear.jpg)
+
+The projector's own side shows a faint copy. On site, set the projector to its rear mode. The brightness figures are estimates and don't count what the screen material loses or gains: check its data sheet.
 
 ## Slice a dome
 

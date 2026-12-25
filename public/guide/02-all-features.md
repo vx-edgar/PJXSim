@@ -51,6 +51,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Simple shapes](08-surfaces.md#simple-shapes) | Building a stage fast, without a 3D program |
 | [Ready-made sets](08-surfaces.md#ready-made-sets) | A complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block |
 | [Surface settings](08-surfaces.md#surface-settings) | The name, size and use of one surface |
+| [Front or rear projection](08-surfaces.md#front-or-rear-projection) | A wall or roll-up screen with the projector behind it, so nobody walks through the beam |
 | [Slice a dome](08-surfaces.md#slice-a-dome) | Half and quarter domes |
 | [Room and door](08-surfaces.md#room-and-door) | Immersive rooms: four walls and a floor that stay joined when you change the size |
 | [Motorized screens](08-surfaces.md#motorized-screens) | Real roll-up screens at the sizes the makers publish, with their black border and case |
