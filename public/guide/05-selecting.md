@@ -38,7 +38,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 2. Type in **Filter by name** (1), or show only one type (2) or one folder.
 3. Drag a row onto a group, anchor, array or truss to put it inside.
 
-**The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off or delete it. If several items are selected it acts on all of them.
+**The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off, lock, unlock or delete it. If several items are selected it acts on all of them.
 
 ![The Scene list](img/05-scene-list.jpg)
 

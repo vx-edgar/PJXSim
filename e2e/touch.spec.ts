@@ -107,6 +107,14 @@ test('Scene list: press and hold, or right-click, opens the item\'s menu with De
   await expect(menu.getByRole('menuitem', { name: 'Add projector' })).toHaveCount(0);
   await menu.getByRole('menuitem', { name: 'Delete' }).tap();
   expect(await names()).toEqual(was.filter((n) => n !== 'PJ 2')); await expect(menu).toHaveCount(0);
+  // lock and unlock, and the menu stays on the screen beside a list on the right
+  const locked = () => page.evaluate(() => !!(window as any).__pjx.app.store.project.value.projectors[0].locked);
+  await row('PJ 1').click({ button: 'right' }); await menu.getByRole('menuitem', { name: 'Lock', exact: true }).click(); expect(await locked()).toBe(true);
+  await row('PJ 1').click({ button: 'right' }); await expect(menu.getByRole('menuitem', { name: 'Lock', exact: true })).toHaveCount(0);
+  await menu.getByRole('menuitem', { name: 'Unlock' }).click(); expect(await locked()).toBe(false);
+  const size = page.viewportSize()!; await page.setViewportSize({ width: 1024, height: 1366 });
+  await row('PJ 1').click({ button: 'right' }); const b = (await menu.boundingBox())!; expect(b.x + b.width).toBeLessThanOrEqual(1024); expect(b.y + b.height).toBeLessThanOrEqual(1366);
+  await page.keyboard.press('Escape'); await page.locator('.view-pad').click({ position: { x: 20, y: 300 } }); await page.setViewportSize(size); await expect(menu).toHaveCount(0);
   // the mouse: a row of the selection keeps the whole selection
   await page.evaluate(() => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select([p.surfaces[0].id, p.projectors[0].id]); });
   await row('PJ 1').click({ button: 'right' }); await menu.getByRole('menuitem', { name: 'Delete' }).click();

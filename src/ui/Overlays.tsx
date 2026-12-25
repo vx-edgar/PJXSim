@@ -9,7 +9,7 @@ import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
 import { KINDS, allOfKind, type Kind } from '../model/pick';
 import { toast, toasts } from '../actions';
-import { componentName, resolveScene } from '../model/scene';
+import { componentName, findPosed, resolveScene } from '../model/scene';
 import { soloed } from '../model/project';
 import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
@@ -84,13 +84,14 @@ export function ContextMenu() {
   const cam = sel.length === 1 ? store.project.value.cameras.find((x) => x.id === sel[0]) : undefined;
   const prj = sel.length === 1 ? store.project.value.projectors.find((x) => x.id === sel[0]) : undefined;
   const alone = soloed(store.project.value, m.projectorId); // the projector that was clicked
+  const locked = !!findPosed(store.project.value, m.targetId && sel.includes(m.targetId) ? m.targetId : sel[0])?.locked; // the item that was clicked decides for the whole selection
   const close = () => { contextMenu.value = null; };
   const item = (label: string, fn: () => void, hint?: string, disabled = false) => (
     <button class="menu-item" role="menuitem" disabled={disabled} onClick={() => { close(); fn(); refreshHandles(); }}>{label}{hint && <kbd>{hint}</kbd>}</button>
   );
   const addHere = (kind: SurfaceKind) => { actions.addSurface(kind); if (m.point) store.commit('Move', (d) => { const s = d.surfaces.at(-1)!; s.position = [m.point![0], 0, m.point![2]]; }, { merge: 'place' }); };
   return (
-    <div class="menu-list context" role="menu" style={{ left: `${Math.min(m.x, innerWidth - 240)}px`, top: `${m.y}px` }} ref={(el) => { if (el) el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
+    <div class="menu-list context" role="menu" style={{ left: `${m.x}px`, top: `${m.y}px` }} ref={(el) => { if (!el) return; el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; el.style.left = `${Math.max(8, Math.min(m.x, innerWidth - el.offsetWidth - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
         {alone && <><div class="menu-head"><b>{alone.name}</b><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
@@ -103,6 +104,7 @@ export function ContextMenu() {
         <div class="menu-row"><span class="muted small">1 m</span><DuplicateButtons after={() => { close(); refreshHandles(); }} /></div>
         {item('Group', () => actions.addNode('group'), '⌘G')}
         {item('Switch on / off', () => actions.toggleEnabled(), 'H')}
+        {item(locked ? 'Unlock' : 'Lock', () => actions.setLocked(!locked))}
         {item('Delete', actions.deleteSelection, '⌫')}
         <hr />
       </>}
