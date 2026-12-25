@@ -151,7 +151,7 @@ test('the sign-in ran out: the save waits, and signing in on Home uploads it', a
   await ana.context.close();
 });
 
-test('delete from Home: only your own projects, into the Bin; the one on screen says so', async ({ browser }) => {
+test('delete from Home: only your own projects, into Archive and off Home; the one on screen says so', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page;
   await signIn(page); await saveShared(page, 'Opera'); await signIn(ben.page); await toolBtn(page, 'Home').click();
   drive.put(undefined, { name: 'Bens.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
@@ -159,13 +159,29 @@ test('delete from Home: only your own projects, into the Bin; the one on screen 
   await expect(page.getByRole('button', { name: 'Delete Opera' })).toBeAttached(); await expect(page.getByRole('button', { name: 'Delete Bens' })).toHaveCount(0);
   await expect(card(ben.page, 'Opera')).toBeVisible(); await expect(ben.page.getByRole('button', { name: 'Delete Opera' })).toHaveCount(0);
   await card(page, 'Opera').hover(); await page.getByRole('button', { name: 'Delete Opera' }).click();
-  await page.getByRole('button', { name: 'Cancel' }).click(); expect(drive.named('Opera.pjx')!.trashed).toBeFalsy();
+  await page.getByRole('button', { name: 'Cancel' }).click(); expect(drive.named('Opera.pjx')!.parents).toEqual([FOLDER]);
   await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('dialog', { name: 'Delete “Opera”?' }).getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(card(page, 'Opera')).toHaveCount(0); expect(drive.named('Opera.pjx')!.trashed).toBe(true); await expect(card(page, 'Bens')).toBeVisible();
+  await expect(card(page, 'Opera')).toHaveCount(0); await expect(card(page, 'Bens')).toBeVisible();
+  const archive = drive.named('Archive')!; expect(archive.parents).toEqual([FOLDER]); expect(drive.named('Opera.pjx')).toMatchObject({ parents: [archive.id] }); expect(drive.named('Opera.pjx')!.trashed).toBeFalsy();
+  await expect(page.locator('.continue-name', { hasText: 'Opera' })).toHaveCount(0); await page.getByRole('tab', { name: 'On this device' }).click(); await expect(page.locator('.home')).not.toContainText('Opera');
   await expect(note(page)).toContainText('Not in the shared folder any more');
   await page.keyboard.press('Escape'); await save(page); await page.getByRole('button', { name: 'Shared folder' }).last().click(); // Save puts it back as a new file
-  await expect(note(page)).toContainText('Saved to Shared folder'); expect([...drive.files.values()].filter((f) => f.name === 'Opera.pjx' && !f.trashed)).toHaveLength(1);
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect([...drive.files.values()].filter((f) => f.name === 'Opera.pjx' && f.parents[0] === FOLDER)).toHaveLength(1);
   await ana.context.close(); await ben.context.close();
+});
+
+test('deleted on one device while open on another: Save there leaves the archived file alone, and unsaved work stays on Home', async ({ browser }) => {
+  const drive = new FakeDrive(), mac = await person(browser, drive, 'Ana Cruz'), ipad = await person(browser, drive, 'Ana Cruz'), page = mac.page;
+  await signIn(page); await saveShared(page, 'Opera'); await signIn(ipad.page);
+  await rename(page, 'Late wall');
+  await ipad.page.getByRole('button', { name: 'Delete Opera' }).click(); await ipad.page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(card(ipad.page, 'Opera')).toHaveCount(0); const { id, headRevisionId } = drive.named('Opera.pjx')!;
+  await save(page); await expect(page.getByRole('dialog', { name: 'Save as' })).toBeVisible(); await page.getByRole('button', { name: 'Shared folder' }).last().click();
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.files.get(id)!.headRevisionId).toBe(headRevisionId);
+  // the new one, deleted here with changes that never went up
+  await rename(page, 'Later wall'); await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(card(page, 'Opera')).toHaveCount(0); await expect(page.locator('.continue-name')).toHaveText('Opera');
+  await mac.context.close(); await ipad.context.close();
 });
 
 test('rename from Home: the file, the copy here and the one the other person has open', async ({ browser }) => {
@@ -421,7 +437,7 @@ test('desktop: signs in through the browser once, then stays signed in by the ke
   await expect(page.getByRole('button', { name: 'Sign out on this device' })).toBeVisible(); expect(asked[1]).toContain('refresh_token=KEEP');
   drive.put(undefined, { name: 'Old.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ana Cruz'); // Home is a window of its own there, with its own question
   const home = await ana.context.newPage(); await home.goto('/#home'); await home.getByRole('button', { name: 'Delete Old' }).click(); await home.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect.poll(() => drive.named('Old.pjx')!.trashed).toBe(true); await home.close();
+  await expect.poll(() => drive.files.get(drive.named('Old.pjx')!.parents[0])?.name).toBe('Archive'); await home.close();
   await page.getByRole('button', { name: 'Sign out on this device' }).click(); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await page.evaluate(() => localStorage.getItem('keychain'))).toBeNull();
   await ana.context.close();
 });

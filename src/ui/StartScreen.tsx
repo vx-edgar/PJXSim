@@ -70,7 +70,7 @@ export function NameField({ name, done }: { name: string; done: (name?: string) 
     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') end(e.currentTarget.value); if (e.key === 'Escape') end(); }} />;
 }
 
-export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void; rename: (change: () => Promise<HomeRename>) => void }
+export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void; rename: (change: () => Promise<HomeRename>) => void; forget: (id: string) => Promise<void> }
 // standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
 export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
@@ -91,7 +91,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const here = { ...f, author: '' }; // the author of a project on this device isn't known
   const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()) && passes(here, r.at));
   const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
-  const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
+  const forget = async (id: string) => { await forgetRecent(id); setRecent(await listRecent()); };
   const duplicate = async (r: RecentEntry) => {
     try { await renamed.current; await duplicateRecent(r.id); setRecent(await listRecent()); } catch (e) { toast((e as Error).message); }
   };
@@ -138,7 +138,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         </div>
         <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
       </div>
-      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
+      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} forget={forget} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
         <HomeFilters f={here} set={setF} times={recent!.map((r) => r.at)} />
         {!shown.length ? <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No project matches these filters.'}</p> : <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
           {rest!.map((r) => { const Row = naming === r.id ? 'div' : 'button'; return ( // no text box inside a button
@@ -152,7 +152,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
               <span class="recent-acts">
               <button class="btn icon ghost" data-help="start.rename" aria-label={`Rename ${r.name}`} onClick={() => setNaming(r.id)}><IconPencil size={12} /></button>
               <button class="btn icon ghost" data-help="start.duplicate" aria-label={`Duplicate ${r.name}`} onClick={() => duplicate(r)}><IconCopy size={12} /></button>
-              <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
+              <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r.id)}><IconClose size={12} /></button>
               </span>
             </li>); })}
         </ul></>}</>}

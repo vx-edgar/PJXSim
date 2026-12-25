@@ -5,6 +5,7 @@ import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, setMe } from './auth';
 
+const ARCHIVE = 'Archive'; // the subfolder deleted projects go to
 export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
 export interface Holder { session: string; at: number; device: string; name: string }
 export interface DriveEntry { id: string; name: string; at: number; by: string; author?: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean }
@@ -125,9 +126,11 @@ export async function renameFile(id: string, to: string): Promise<string> {
   return name;
 }
 
-// Into the Bin of the owner's Google Drive. Google lets only the owner of a file do this: whoever saved it into the folder first.
-export async function bin(e: DriveEntry) {
-  await api.patch(e.id, { trashed: true });
+// Delete: into the folder's Archive, which Home doesn't list. pjxArchive says which folder that is, so a file moved back out by hand counts as a project again.
+export async function archive(e: DriveEntry) {
+  const of = driveConfig.value!.folder, { modifiedTime } = await api.meta(e.id);
+  const to = (await api.find(`${api.inFolder(of)} and ${api.named(ARCHIVE)}`))[0]?.id ?? await api.makeFolder(ARCHIVE, of);
+  await api.move(e.id, of, to, { properties: { pjxArchive: to }, modifiedTime });
   drive.entries.value = drive.entries.value!.filter((x) => x.id !== e.id);
   await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
   await saveWaiting(waiting.value.filter((w) => w.id !== e.id)); // or it would wait forever
@@ -142,7 +145,8 @@ const WAIT = 'drive:waiting';
 export const waiting = signal<Waiting[]>([]);
 export const loadWaiting = async () => { waiting.value = (await get(WAIT)) ?? []; };
 export const saveWaiting = (list: Waiting[]) => { waiting.value = list; return set(WAIT, list); };
+const onDevice = (): Record<string, any> => { try { return JSON.parse(localStorage.getItem('pjx:files') ?? '{}') ?? {}; } catch { return {}; } };
 // The projects on this device that belong to a file on Drive: file id → project id.
-export function here(): Map<string, string> {
-  try { return new Map(Object.entries(JSON.parse(localStorage.getItem('pjx:files') ?? '{}')).flatMap(([project, e]: [string, any]) => (e?.drive?.id ? [[e.drive.id, project] as const] : []))); } catch { return new Map(); }
-}
+export const here = (): Map<string, string> => new Map(Object.entries(onDevice()).flatMap(([project, e]) => (e?.drive?.id ? [[e.drive.id, project] as const] : [])));
+// Whether everything in this device's copy is in the shared folder.
+export const allSent = (project: string) => { const e = onDevice()[project]; return !!e?.saved && !e.drive?.waiting; };

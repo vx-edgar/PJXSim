@@ -153,7 +153,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Your author name](34-shared-folder.md#your-author-name) | Your own name on projects instead of your Google account's |
 | [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
-| [Delete a project](34-shared-folder.md#delete-a-project) | Take your own projects out of the shared folder, from Home |
+| [Delete a project](34-shared-folder.md#delete-a-project) | Move your own projects to the Archive folder, from Home |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |
 | [Ask to edit](34-shared-folder.md#ask-to-edit) | Asking the person who edits to let you in; **Approve** saves and hands over |
 | [Snapshots](34-shared-folder.md#snapshots) | Going back to where someone left off when they released the project, or adding it as a design option |

@@ -2,8 +2,8 @@
 import { dropToken, me, NeedSignIn, Offline, token } from './auth';
 
 const API = 'https://www.googleapis.com/drive/v3', UP = 'https://www.googleapis.com/upload/drive/v3';
-const FIELDS = 'id,name,modifiedTime,headRevisionId,trashed,ownedByMe,properties,size,lastModifyingUser(displayName,permissionId),owners(displayName,permissionId)';
-export interface DriveFile { id: string; name: string; modifiedTime: string; headRevisionId?: string; trashed?: boolean; ownedByMe?: boolean; properties?: Record<string, string>; size?: string; lastModifyingUser?: User; owners?: User[] }
+const FIELDS = 'id,name,modifiedTime,headRevisionId,trashed,parents,ownedByMe,properties,size,lastModifyingUser(displayName,permissionId),owners(displayName,permissionId)';
+export interface DriveFile { id: string; name: string; modifiedTime: string; headRevisionId?: string; trashed?: boolean; parents?: string[]; ownedByMe?: boolean; properties?: Record<string, string>; size?: string; lastModifyingUser?: User; owners?: User[] }
 export interface User { displayName?: string; permissionId?: string } // permissionId: the account, the same on every file
 export class Gone extends Error { constructor() { super('This file is no longer in the shared folder'); } }
 // Drive answers 404 both for a folder that is gone and for one this account was never given.
@@ -33,11 +33,12 @@ export const inFolder = (id: string) => `${quoted(id)} in parents`;
 export const named = (s: string) => `name = ${quoted(s)}`;
 export const meta = async (id: string): Promise<DriveFile> => {
   const f: DriveFile = await call(`${API}/files/${id}?${new URLSearchParams({ fields: FIELDS, supportsAllDrives: 'true' })}`).then((r) => r.json());
-  if (f.trashed) throw new Gone();
+  if (f.trashed || f.parents?.includes(f.properties?.pjxArchive ?? '')) throw new Gone(); // or a Save would go on into the archived file, unseen
   return f;
 };
 export const content = (id: string) => call(`${API}/files/${id}?alt=media&supportsAllDrives=true`);
 export const patch = (id: string, body: object, keepalive = false) => call(`${API}/files/${id}?supportsAllDrives=true`, { ...json('PATCH', body), keepalive });
+export const move = (id: string, from: string, to: string, body: object) => call(`${API}/files/${id}?${new URLSearchParams({ addParents: to, removeParents: from, supportsAllDrives: 'true' })}`, json('PATCH', body));
 export const copy = (id: string, body: object) => call(`${API}/files/${id}/copy?fields=id&supportsAllDrives=true`, json('POST', body));
 export const makeFolder = async (name: string, parent: string): Promise<string> => (await call(`${API}/files?fields=id&supportsAllDrives=true`, json('POST', { name, parents: [parent], mimeType: 'application/vnd.google-apps.folder' })).then((r) => r.json())).id;
 export const about = async (): Promise<{ displayName: string; emailAddress: string; permissionId: string }> => (await call(`${API}/about?fields=user(displayName,emailAddress,permissionId)`).then((r) => r.json())).user;
