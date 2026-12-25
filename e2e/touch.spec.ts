@@ -190,3 +190,15 @@ test('a tablet on its side: the analysis modes are a list, the view bar one row'
   await expect(page.getByRole('button', { name: 'Analysis' })).toContainText('Overlap');
   await page.context().close();
 });
+
+test('a big tablet held upright, zoomed out: the list and the inspector still share the right column', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+  const page = await (await browser.newContext({ viewport: { width: 1376, height: 1782 }, isMobile: true, hasTouch: true })).newPage(); // a 13" iPad with Safari at 75 %
+  await freshPreset(page);
+  const box = async (q: string) => (await page.locator(q).boundingBox())!, list = await box('aside.left'), insp = await box('aside.right');
+  expect(list.x).toBe(insp.x); expect(insp.y).toBeGreaterThanOrEqual(list.y + list.height); expect(insp.x + insp.width).toBe(1376);
+  const bar = page.locator('.splitter.list'), b = (await bar.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 120, { steps: 4 }); await page.mouse.up();
+  expect((await box('aside.left')).height).toBeCloseTo(list.height - 120, 0); expect((await box('aside.right')).height).toBeCloseTo(insp.height + 120, 0);
+  await page.context().close();
+});
