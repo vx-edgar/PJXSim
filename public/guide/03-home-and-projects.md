@@ -20,7 +20,7 @@ The two small buttons beside **Search** show projects as **Thumbnails** or as a 
 
 The lists above the projects are filters: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
 
-The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** looks for a newer build of the desktop app ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
+The **Home** button in the tool strip brings it back at any time. **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
 In the desktop app Home is a window of its own; closing it at start-up quits the app.
 

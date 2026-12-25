@@ -31,9 +31,22 @@ const saveWork = async () => {
   if (!await (app ? saveForRestart() : saveInMain())) throw new Error('your last changes could not be kept. Save the project to a file, then try again');
 };
 
+// On the web (Edgar): get the newest page and start it, with the project kept as it is. Nothing reloads while offline or when the work can't be kept.
+const FRESH = 'pjx:fresh';
+if (!isDesktop && sessionStorage.getItem(FRESH)) { sessionStorage.removeItem(FRESH); updateState.value = 'You have the latest version.'; }
+async function reloadPage() {
+  if ((globalThis as any).claude?.use) { updateState.value = 'This preview is always the latest build.'; return; }
+  updateState.value = 'Getting the latest version…';
+  try { if (!(await fetch(location.href.split('#')[0], { cache: 'reload' })).ok) throw 0; } // also replaces the browser's own copy of the page
+  catch { updateState.value = NO_ANSWER; return; }
+  if (!await app.flushAutosave()) { updateState.value = 'Not reloaded: your last changes could not be kept. Save the project to a file, then try again.'; return; }
+  sessionStorage.setItem(FRESH, '1');
+  location.reload();
+}
+
 export async function update() {
-  if (!isDesktop) { updateState.value = 'The browser version is always the latest build: reload the page to get it.'; return; }
   if (busy()) return;
+  if (!isDesktop) return reloadPage();
   try {
     if (!found.value) {
       updateState.value = 'Checking…';

@@ -409,6 +409,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, drag a number and a slider in the inspector, also up and down after a short hold: the panel stays still. A quick swipe that starts on a number still scrolls the panel.
 - [ ] Select a projector and shift its lens: the round arrow beside each shift slider puts it back to 0.
 - [ ] In the Scene list, right-click an item, or press and hold it on the iPad: a menu opens with Lock and Delete in it; on a locked item it says Unlock. Scrolling the list and dragging a row still work.
+- [ ] On the iPad, press Check for updates on Home: the page reloads with the latest version and says so, and your last change is still in the project. Without internet it says so and nothing reloads.
 - [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up, the item turns and the real angle beside the slider matches the inspector; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
 - [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.
@@ -437,3 +438,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On Home press Rename on the big card, type a name, press Enter: the card and the title bar show it.
 - [ ] Press the pencil on a thumbnail, then on a line of the list. Escape keeps the old name; a click elsewhere keeps the new one. The project stays in its place in the list.
 - [ ] Shared folder: rename a project. The file in Google Drive has the new name, and the other person sees it too.
+
+## Google sign-in kept (25 December)
+
+- [ ] On the iPad, sign in on Home, close PJxSim completely and open it again: the shared projects are there without signing in.

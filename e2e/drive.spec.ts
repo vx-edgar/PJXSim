@@ -59,6 +59,15 @@ test('an account the folder is not shared with is told so, and keeps its work', 
   await ana.context.close();
 });
 
+test('closed and opened again within the hour: still signed in; signed out stays signed out', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); await signIn(ana.page); await saveShared(ana.page, 'Museum');
+  const again = async () => { const p = await ana.context.newPage(); await p.goto('/'); await expect(p.locator('.home')).toBeVisible(); return p; };
+  await ana.page.close(); const b = await again(); await expect(b.locator('.drive-state')).toContainText('Up to date'); await expect(card(b, 'Museum')).toBeVisible(); await expect(b.getByRole('button', { name: 'Sign in with Google' })).toHaveCount(0);
+  await b.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await b.getByRole('tab', { name: 'Shared folder', exact: true }).click(); await b.getByRole('button', { name: 'Sign out on this device' }).click();
+  await b.close(); const c = await again(); await expect(c.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+  await ana.context.close();
+});
+
 test('the sign-in ran out: the save waits, and signing in on Home uploads it', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   await signIn(page); await saveShared(page, 'Museum');
@@ -319,7 +328,7 @@ test('desktop: signs in through the browser once, then stays signed in by the ke
   await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByText('ana.cruz@example.com')).toBeVisible();
   const url = new URL(await page.evaluate(() => (window as any).asked)); expect(url.searchParams.get('code_challenge_method')).toBe('S256'); expect(url.searchParams.get('access_type')).toBe('offline');
   expect(asked[0]).toContain('code_verifier='); expect(asked[0]).toContain(`redirect_uri=${encodeURIComponent('http://127.0.0.1:5555')}`);
-  await page.evaluate(() => sessionStorage.clear()); await page.reload(); await settings();
+  await page.evaluate(() => localStorage.removeItem('pjx:drive:token')); await page.reload(); await settings();
   await expect(page.getByRole('button', { name: 'Sign out on this device' })).toBeVisible(); expect(asked[1]).toContain('refresh_token=KEEP');
   drive.put(undefined, { name: 'Old.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ana Cruz'); // Home is a window of its own there, with its own question
   const home = await ana.context.newPage(); await home.goto('/#home'); await home.getByRole('button', { name: 'Delete Old' }).click(); await home.getByRole('button', { name: 'Delete', exact: true }).click();

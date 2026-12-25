@@ -12,6 +12,7 @@
 - **A look for each view:** in split view, **Wireframe**, **Beams** and **Proxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
 - **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio set on each projector, before the range of its lens. See [Technical report](25-reports.md#technical-report).
 - **Back from a report on an iPad:** the report has a **Back to PJxSim** button at the top left. See [Reports](25-reports.md).
+- **Check for updates in the browser and on an iPad:** it keeps your work and reloads the page with the latest version. See [Updates](28-settings.md#updates).
 - **A menu in the Scene list:** right-click an item, or press and hold it on an iPad, to frame, copy, duplicate, group, switch off, lock, unlock or delete it. See [The Scene list](05-selecting.md#the-scene-list).
 - **A saved view as a picture:** the picture button beside each saved view exports it as a `.png`. **Update** and **Rename** are icons now too, and the view you last opened is highlighted. See [Saved views](04-moving-around.md#saved-views).
 - **Hide the side panels:** a button at each end of the title bar folds the left and the right panel away, so the 3D view gets their room. The handle on each panel's edge does it too: tap it, or drag it. See [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels).
@@ -20,6 +21,7 @@
 - **Rename a project on Home:** press **Rename** on the big card, or the pencil on a thumbnail or a line of the list, also in the shared folder. See [Rename a project](03-home-and-projects.md#rename-a-project).
 - **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text. The analysis modes are one list there too.
+- **Fixed: signing in to Google every time:** on the web and the iPad you stay signed in for Google's hour, also when you close PJxSim and open it again.
 
 ## 24 December 2026
 
