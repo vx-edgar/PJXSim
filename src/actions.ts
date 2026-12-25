@@ -1,4 +1,5 @@
 // Every user action in one place, shared by toolbar, keys, context menu, library and sprinkles.
+import { assetsOf } from './model/picture';
 import { aimCentreAt } from './model/frustum';
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
@@ -32,17 +33,27 @@ import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind }
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
 let clipboard: Clip | null = null, wasCut = false;
+// Takes the place of a picture copied earlier elsewhere, so ⌘V on a floor pastes whatever was copied last.
+const newestCopy = () => { navigator.clipboard?.writeText('PJxSim').catch(() => {}); };
 
 // An image chosen by the person, ready to keep in project.assets; null when they cancel.
 export async function pickImage(): Promise<Asset | null> {
   const [f] = await pickFiles('image/*');
-  if (!f) return null;
+  return f ? readImage(f) : null;
+}
+export function readImage(f: File): Promise<Asset | null> {
   return new Promise((resolve) => {
     const r = new FileReader();
     r.onload = () => { const url = String(r.result); resolve({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); };
     r.onerror = () => { toast(`Could not read ${f.name}`); resolve(null); };
     r.readAsDataURL(f);
   });
+}
+
+// Files no option uses any more.
+export function dropUnused(d: Project) {
+  const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap(assetsOf), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
+  for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
 }
 
 // The model just imported, waiting for its units to be confirmed against the size references.
@@ -115,8 +126,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
-      for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
+      dropUnused(d);
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });
     select([]);
@@ -186,13 +196,17 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     copySelection() {
       if (!sel().length) return toast('Select something to copy');
-      clipboard = collectClip(store.project.value, sel()); wasCut = false;
+      clipboard = collectClip(store.project.value, sel()); wasCut = false; newestCopy();
       toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel(), true); wasCut = true;
+      clipboard = collectClip(store.project.value, sel(), true); wasCut = true; newestCopy();
       actions.deleteSelection();
+    },
+    // The picture window for a floor: with a picture just pasted, or (none given) with the one it has.
+    async planPicture(id: string, f?: File) {
+      try { await (await import('./ui/PictureDialog')).planPicture(id, f); } catch (e) { toast(`Could not open the picture: ${(e as Error).message}`); }
     },
     paste() {
       if (!clipboard) return toast('Nothing copied yet');

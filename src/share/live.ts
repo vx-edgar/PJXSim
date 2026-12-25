@@ -34,7 +34,7 @@ export function withItems(base: Project, i: number, items: Items, has: { asset(i
   }
   const p = out as Project;
   p.surfaces = p.surfaces.filter((s) => (!s.model || has.asset(s.model.assetId)) && (!s.person || has.person(s.person)));
-  for (const s of p.surfaces) { if (s.image && !has.asset(s.image)) delete s.image; if (s.video && !has.video(s.video.name)) delete s.video; }
+  for (const s of p.surfaces) { if (s.image && !has.asset(s.image)) delete s.image; if (s.plan && !has.asset(s.plan)) delete s.plan; if (s.video && !has.video(s.video.name)) delete s.video; }
   for (const x of p.projectors) { const o = x.patternOptions; if (o?.imageAssetId && !has.asset(o.imageAssetId)) o.imageAssetId = null; if (o?.video && !has.video(o.video.name)) o.video = null; }
   return p;
 }

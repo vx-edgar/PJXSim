@@ -1,0 +1,88 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// A plan twice as wide as it is deep: left half red, right half transparent (as a line drawing's paper often is).
+const drawing = (page: Page) => page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 200, height: 100 }), x = c.getContext('2d')!; x.fillStyle = '#f00'; x.fillRect(0, 0, 100, 100); return c.toDataURL('image/png').split(',')[1]; });
+// The colour of the plan's left (red) and right (paper) half, seen from above.
+const look = async (page: Page) => { await page.waitForTimeout(700); return page.evaluate(async () => {
+  const { vp, store, actions } = (window as any).__pjx.app, was = store.selection.value;
+  actions.select([]); // a selected surface is tinted
+  const at = async (x: number) => {
+    vp.applyView({ kind: 'persp', position: [x, 2, 0.01], target: [x, 0, 0], up: [0, 1, 0], zoom: 1 });
+    await new Promise((r) => setTimeout(r, 500));
+    const im = new Image(); im.src = vp.screenshot(); await im.decode();
+    const k = Object.assign(document.createElement('canvas'), { width: im.width, height: im.height }), g = k.getContext('2d')!; g.drawImage(im, 0, 0);
+    return [...g.getImageData(im.width / 2 + 40, im.height / 2 + 40, 1, 1).data].slice(0, 3);
+  };
+  const seen = { red: await at(-1.5), paper: await at(1.5) };
+  actions.select(was); return seen;
+}); };
+
+test('a floor plan shows its picture, can hide it, and takes light', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
+  await page.getByRole('button', { name: 'Surface', exact: true }).click(); await page.getByRole('menuitem', { name: 'Floor plan' }).click();
+  const plain = await look(page);
+  const insp = page.locator('.inspector'), floor = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0]);
+  await insp.getByRole('button', { name: 'Choose a plan…' }).click(); const chosen = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Choose a file…' }).click();
+  await (await chosen).setFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from(await drawing(page), 'base64') });
+  await page.getByRole('button', { name: 'Use picture' }).click(); await expect(insp.getByText('plan.png')).toBeVisible();
+  expect((await floor()).params).toEqual({ width: 10, depth: 5 }); // the picture's proportions
+
+  const dark = await look(page); // no projector: the picture is there anyway
+  expect(dark.red[0], JSON.stringify(dark)).toBeGreaterThan(dark.red[1] + 80); expect(dark.paper[1]).toBeGreaterThan(plain.paper[1] + 20);
+  await insp.getByLabel('Show picture').uncheck();
+  expect(await look(page)).toEqual(plain);
+  await insp.getByLabel('Show picture').check();
+
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addProjector(); app.store.commit('Aim', (d: any) => { Object.assign(d.projectors[0], { position: [0, 6, 0], pan: 0, tilt: -Math.PI / 2, throwRatio: 0.8 }); d.settings.mode = 'overlap'; }); });
+  const lit = await look(page); // one projector is green in Overlap, darker where the drawing is
+  expect(lit.paper[1], JSON.stringify(lit)).toBeGreaterThan(lit.paper[0] + 60); expect(lit.red[1]).toBeGreaterThan(lit.red[0] + 20); expect(lit.red[1]).toBeLessThan(lit.paper[1] - 20);
+
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  await insp.getByLabel('Accepts light').uncheck(); // no light on it, but the drawing stays
+  expect(await look(page)).toEqual(dark);
+});
+
+test('a floor plan can be cropped, turned and toned, and the floor follows', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  const png = await drawing(page);
+  await page.evaluate((data) => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan', params: { width: 10, depth: 5 } });
+    app.store.commit('plan', (d: any) => { d.assets.raw = { format: 'image/png', fileName: 'plan.png', data }; d.surfaces[0].plan = 'raw'; }); }, png);
+  const insp = page.locator('.inspector'), box = page.getByRole('dialog', { name: 'Edit picture' }), use = box.getByRole('button', { name: 'Use picture' });
+  const now = () => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value, s = p.surfaces[0]; return { size: [s.params.width, s.params.depth].map((v: number) => +v.toFixed(1)), assets: Object.keys(p.assets).length, plan: s.plan, from: s.planFrom?.asset }; });
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box).toBeVisible();
+  const missing = await page.evaluate(() => { const { helpFor, controlName } = (window as any).__pjx; return [...document.querySelectorAll('.picture [data-help],.picture button,.picture input,.picture label')].filter((e) => !helpFor(e)?.known).map((e) => controlName(e).name); });
+  expect(missing).toEqual([]);
+
+  // crop to the left half with the right-hand grip, then a quarter turn: 5 × 5 m, and the drawing keeps its scale
+  const c = (await box.locator('canvas').boundingBox())!, grip = (await box.locator('[data-grip=e]').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2); await page.mouse.down(); await page.mouse.move(grip.x + grip.width / 2 - c.width / 2, grip.y, { steps: 4 }); await page.mouse.up();
+  await box.getByRole('button', { name: 'Rotate right' }).click(); await box.getByLabel('Grayscale').check(); await use.click(); await expect(box).toHaveCount(0);
+  const cropped = await now(); expect(cropped.size[0]).toBeCloseTo(5, 0); expect(cropped.size[1]).toBeCloseTo(5, 0); expect(cropped).toMatchObject({ assets: 2, from: 'raw' });
+  const seen = await look(page); expect(Math.abs(seen.red[0] - seen.red[1]), JSON.stringify(seen)).toBeLessThan(8); // grey now
+
+  // everything can be taken back, and nothing is left behind in the project
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box.getByLabel('Grayscale')).toBeChecked();
+  await box.getByRole('button', { name: 'Reset all' }).click(); await use.click();
+  await expect.poll(now).toEqual({ size: [10, 5], assets: 1, plan: 'raw', from: undefined });
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await now()).size).toEqual(cropped.size);
+});
+
+test('a floor plan can be pasted; without a picture, paste still copies the floor', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  const png = await drawing(page), floors = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan' }); });
+  const copy = () => page.evaluate(async (data) => navigator.clipboard.write([new ClipboardItem({ 'image/png': await (await fetch(`data:image/png;base64,${data}`)).blob() })]), png);
+  const box = page.getByRole('dialog', { name: 'Edit picture' });
+  await copy(); await page.keyboard.press('ControlOrMeta+v'); await expect(box).toBeVisible();
+  await box.getByRole('button', { name: 'Rotate right' }).click(); await box.getByRole('button', { name: 'Reset all' }).click();
+  await page.keyboard.press('ControlOrMeta+v'); await page.waitForTimeout(300); await expect(box).toHaveCount(1); // not a second window
+  await box.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Choose a plan…' }).click(); await expect(box.getByRole('button', { name: 'Use picture' })).toBeDisabled(); // empty: paste in the window
+  await box.getByRole('button', { name: 'Paste picture' }).click(); await box.getByRole('button', { name: 'Use picture' }).click();
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params)).toEqual({ width: 10, depth: 5 });
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.keyboard.press('ControlOrMeta+c'); await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('PJxSim'); await page.keyboard.press('ControlOrMeta+v'); // the newer copy wins over the picture
+  await expect.poll(floors).toBe(2); await expect(box).toHaveCount(0);
+});

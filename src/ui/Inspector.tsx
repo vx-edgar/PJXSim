@@ -782,14 +782,12 @@ function ContentFields({ ss }: { ss: Surface[] }) {
     <p class="muted small">{ss.length > 1 ? `Your projection content on all ${ss.length} parts, placed by the UV map made for the model.` : s.kind === 'model' ? 'Your projection content, placed by the UV map made for the model.' : 'Your projection content, placed on this surface.'} It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
     <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
     <div class="actions wrap">
-      <button class="btn" onClick={() => pickFiles('image/*').then(([f]) => {
-        if (!f) return;
-        const r = new FileReader();
-        r.onload = () => { const url = String(r.result), id = newId('img'); app.store.commit('Surface image', (d) => {
-          d.assets[id] = { format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) };
+      <button class="btn" onClick={() => pickImage().then((a) => {
+        if (!a) return;
+        const id = newId('img'); app.store.commit('Surface image', (d) => {
+          d.assets[id] = a;
           for (const x of d.surfaces) if (ids.has(x.id)) { x.image = id; delete x.video; delete x.pattern; }
-        }); };
-        r.readAsDataURL(f);
+        });
       })}>{s.image ? 'Replace image…' : 'Choose an image…'}</button>
       {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
         <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
@@ -798,6 +796,20 @@ function ContentFields({ ss }: { ss: Surface[] }) {
     {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
   </Group>
   );
+}
+
+// A floor plan printed on a floor. The floor takes the picture's proportions, so typing its real width is enough.
+function PlanFields({ s }: { s: Surface }) {
+  const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
+  return <Group title="Floor plan">
+    <div class="actions wrap">
+      <button class="btn" onClick={() => app.actions.planPicture(s.id)}>{s.plan ? 'Edit picture…' : 'Choose a plan…'}</button>
+      {s.plan && <><button class="btn ghost" onClick={() => set('Remove plan', (x) => { delete x.plan; delete x.planFrom; delete x.planOff; })}>Remove plan</button>
+        <span class="muted small">{app.store.project.value.assets[s.plan]?.fileName}</span></>}
+    </div>
+    {s.plan && <label class="check"><input type="checkbox" checked={!s.planOff} onChange={(e) => { const on = e.currentTarget.checked; set(on ? 'Show plan' : 'Hide plan', (x) => { x.planOff = !on || undefined; }); }} /> Show picture</label>}
+    {s.plan && !s.roomPart && <p class="muted small">Type its real width under Geometry.</p>}
+  </Group>;
 }
 
 function SurfaceFields({ s }: { s: Surface }) {
@@ -826,6 +838,7 @@ function SurfaceFields({ s }: { s: Surface }) {
       {!isStructure(s.kind) && <LightCheck s={s} />}
       {canRear(s) && !s.noLight && <ProjectionSide s={s} />}
     </Group>}
+    {s.kind === 'floor' && <PlanFields s={s} />}
     {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
     <ContentFields ss={[s]} /></>}
     <Position x={s} onCommit={(v) => moveSurface(s.id, v)}>
