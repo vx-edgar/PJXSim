@@ -24,6 +24,16 @@ Only projects directly in the folder show, not those in folders inside it. **On 
 
 On the web version and the iPad, Google's sign-in lasts about an hour; press the button again after that. The desktop app stays signed in.
 
+## Rename a shared project
+
+**What it is for:** giving a project a better name for everyone.
+
+**How to use it:** on **Home**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**.
+
+![A project being renamed on Home](img/03-rename.jpg)
+
+Everyone who uses the folder can do this, also while someone has the project open: theirs takes the new name at their next Save. If the folder has a project with that name already, the new one gets a number. You need internet and to be signed in. A name changed under **On this device** goes to the shared folder at the next Save.
+
 ## Delete a project
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.

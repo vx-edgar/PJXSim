@@ -431,3 +431,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.
 - [ ] Scroll the projects, as thumbnails and as a list: the big card, the start buttons and Search stay in place.
+
+## Rename a project on Home (25 December)
+
+- [ ] On Home press Rename on the big card, type a name, press Enter: the card and the title bar show it.
+- [ ] Press the pencil on a thumbnail, then on a line of the list. Escape keeps the old name; a click elsewhere keeps the new one. The project stays in its place in the list.
+- [ ] Shared folder: rename a project. The file in Google Drive has the new name, and the other person sees it too.

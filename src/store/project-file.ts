@@ -35,6 +35,16 @@ export function createProjectFile(store: Store) {
     },
     // The shared folder took an earlier save of this project; whether it changed since stays as it was.
     link(id: string, drive: DriveRef) { put(id, { ...(files[id] ?? { saved: false }), drive }); },
+    // A project that isn't open was changed on Home: its next Save has something to write.
+    touched(id: string) { if (files[id]?.saved) put(id, { ...files[id], saved: false }); },
+    // The open project's file in the shared folder was renamed: the project follows, with no more to save than before.
+    follow(name: string) {
+      const saved = store.project.value === inFile.value;
+      if (name !== store.project.value.name) store.commit('Rename project', (d) => { d.name = name; });
+      const p = store.project.value, e = files[p.id], drive = { ...e.drive!, name };
+      if (saved) inFile.value = p;
+      put(p.id, { ...e, saved, drive });
+    },
     ofDrive: (driveId: string) => Object.keys(files).find((id) => files[id].drive?.id === driveId),
   };
 }

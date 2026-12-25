@@ -84,7 +84,14 @@ Undo steps and earlier versions stay with the original. To compare layouts insid
 
 **What it is for:** the name shows in Recent, on the report and in the names of saved files.
 
-**How to use it:** click the name at the top left of the title bar, type, and press **Enter**.
+**How to use it**
+
+1. On Home, press **Rename** on the big card. For another project, point at it, as a thumbnail or in the list, and press the pencil (on an iPad it is always there).
+2. Type the name and press **Enter**, or click elsewhere. **Escape** keeps the old one.
+
+![A project being renamed on Home](img/03-rename.jpg)
+
+Inside a project, click the name at the top left of the title bar, type, and press **Enter**. Projects in the shared folder can be renamed too: see [Rename a shared project](34-shared-folder.md#rename-a-shared-project).
 
 ## Undo and redo
 

@@ -297,18 +297,18 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .recent-open img, .thumb-empty { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; display: block; background: #141414; border-radius: 5px; margin-bottom: 8px; }
 .recent-name, .recent-open .small { padding: 0 2px; }
 .recent-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.forget, .duplicate { position: absolute; top: 6px; right: 6px; background: rgba(22, 22, 22, .8) !important; opacity: 0; }
-.duplicate { right: 36px; }
-.recent li:hover :is(.forget, .duplicate), :is(.forget, .duplicate):focus-visible { opacity: 1; }
+.recent-acts { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; } .recent-acts .btn { background: rgba(22, 22, 22, .8) !important; opacity: 0; }
+.recent li:hover .recent-acts .btn, .recent-acts .btn:focus-visible { opacity: 1; }
+.name-field { width: 100%; font-weight: 600; } div.recent-open { cursor: default; } .continue-foot .name-field { margin: 5px 0; font-size: 16px; }
 .list-head, .recent.list .recent-open { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto minmax(0, 16%) minmax(0, 27%); column-gap: 12px; align-items: center; }
 .drive-list .recent:not(.list) .who-by::before { content: 'Author: '; }
-.list-head { padding: 0 70px 6px 6px; border-bottom: 1px solid var(--line); } .list-head :nth-child(1) { grid-column: 1 / 4; }
+.list-head { padding: 0 100px 6px 6px; border-bottom: 1px solid var(--line); } .list-head :nth-child(1) { grid-column: 1 / 4; }
 .recent.list { display: block; } .recent.list li { border-bottom: 1px solid var(--line); } .recent.list li:hover { background: var(--hover); }
-.recent.list .recent-open { padding: 6px 70px 6px 6px; } .recent.list .recent-open > * { grid-row: 1; }
-.recent.list :is(img, .thumb-empty) { grid-column: 1; margin: 0; border-radius: 3px; outline: 0; } .recent.list .recent-name { grid-column: 2; }
+.recent.list .recent-open { padding: 6px 100px 6px 6px; } .recent.list .recent-open > * { grid-row: 1; }
+.recent.list :is(img, .thumb-empty) { grid-column: 1; margin: 0; border-radius: 3px; outline: 0; } .recent.list :is(.recent-name, .name-field) { grid-column: 2; }
 .recent.list .drive-tag { position: static; grid-column: 3; max-width: 130px; } .recent.list .drive-tag:has(.who) { max-width: 29px; } .recent.list :is(.when, .who-by) { padding: 0; line-height: 1.35; overflow-wrap: anywhere; }
 .recent.list .who-by { grid-column: 4; } .recent.list .when { grid-column: 5; }
-.recent.list :is(.forget, .duplicate) { top: 50%; transform: translateY(-50%); }
+.recent.list .recent-acts { top: 50%; transform: translateY(-50%); }
 .guide-nav { gap: 8px; }
 .guide-title { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 14px; padding: 0 2px 0 8px; margin-bottom: 8px; }
 .guide-nav nav { display: flex; flex-direction: column; gap: 1px; overflow-y: auto; margin-top: 6px; }
@@ -671,10 +671,10 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; } .touch .viewport-wrap:has(> .pane) > .active-layer { bottom: calc(60px + var(--strip)); }
 .touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }
-.touch :is(.forget, .duplicate) { opacity: 1; } .touch .duplicate { right: 50px; } .touch .home:not(.standalone) { width: calc(100vw - 48px); }
+.touch .recent-acts .btn { opacity: 1; } .touch .home:not(.standalone) { width: calc(100vw - 48px); }
 @media (max-width: 900px) { .touch .home { padding: 14px; } .touch .home-search { flex-basis: 221px; }
   .touch .home .list-head, .touch .recent.list .recent-open { grid-template-columns: 60px minmax(0, 1fr) auto 15% 27%; column-gap: 8px; } }
-.touch .list-head, .touch .recent.list .recent-open { padding-right: 100px; } /* no hover to bring them up */
+.touch .list-head, .touch .recent.list .recent-open { padding-right: 146px; } /* no hover to bring them up */
 .touch .guide-nav nav button { padding-block: 11px; } .touch .set-tabs button { height: 44px; } .touch .settings .section-list li { min-height: 44px; }
 .touch .splitter { width: 24px; touch-action: none; background: none; border: 0; } .touch .splitter.left { left: -12px; } .touch .splitter.right { right: -12px; }
 .touch .grab { width: 28px; height: 96px; } .touch .grab::before { width: 6px; height: 56px; } .touch .app:not(.left-shut) .grab.at-left { left: -14px; } .touch .app:not(.right-shut, .side-shut) .grab.at-right { right: -14px; }
@@ -711,7 +711,7 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .drive-wait { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .drive-tag { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 14px); padding: 3px 8px; border-radius: 20px; background: rgba(18, 18, 18, .88); font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; }
 .drive-tag .who { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-left: -4px; border-radius: 50%; background: var(--warn); color: #111; font: 700 9.5px system-ui; }
-.touch li:has(.forget) .drive-tag { max-width: calc(100% - 64px); }
+.touch .recent:not(.list) li:has(.recent-acts) .drive-tag { top: 54px; } /* under the buttons */
 .recent .far .recent-open { cursor: default; } .recent .far :is(img, .recent-name) { opacity: .35; }
 .overlay.drive-ask { z-index: 60; }
 .dialog.share { outline: none; max-height: 92vh; overflow: auto; width: min(680px, 94vw); }

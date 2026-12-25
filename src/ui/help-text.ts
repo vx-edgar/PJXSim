@@ -508,6 +508,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'guide.prev': { name: 'Previous chapter', tip: 'Previous chapter' }, 'guide.next': { name: 'Next chapter', tip: 'Next chapter' },
   'guide.close': { name: 'Close the guide', tip: 'Back to where you were', key: 'Esc' },
   'start.recent': { name: 'Recent project', tip: 'Open this project', desc: 'Projects are kept in this browser while you work. Save a file to move one to another machine.' },
+  'start.rename': { name: 'Rename project', tip: 'Give this project a new name', desc: 'Type the name and press Enter, or click elsewhere. Escape keeps the old one. In the shared folder the file is renamed for everyone.' },
+  'start.name': { name: 'New name', tip: 'Enter keeps it, Escape does not' },
   'start.duplicate': { name: 'Duplicate project', tip: 'Make a copy of this project', desc: 'Adds a separate copy with everything in it, named “… copy”. The original stays as it is. Undo steps and earlier versions stay with the original.' },
   'start.forget': { name: 'Remove from list', tip: 'Remove from recent projects', desc: 'Only removes it from this list and this browser\'s storage; saved files are not touched.' },
   'New from a preset…': { tip: 'Start from a wall, dome, room…' }, 'Import a 3D model…': { tip: 'Start from a 3D model' },

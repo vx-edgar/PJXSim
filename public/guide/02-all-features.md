@@ -149,6 +149,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
 | [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping a link |
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
+| [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |
 | [Delete a project](34-shared-folder.md#delete-a-project) | Take your own projects out of the shared folder, from Home |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work |
 | [Without internet](34-shared-folder.md#without-internet) | Working on a site with no connection |
