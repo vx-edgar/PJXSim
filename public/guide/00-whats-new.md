@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Home](03-home-and-projects.md#home).
 - **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).
 - **The editor's cursor:** while you only look at a shared project, you see the cursor of the person who edits, with their name. See [Looking only](34-shared-folder.md#looking-only).
 - **Projector series start folded:** the library shows the list of series; click one to see its models. A search opens the series that match. See [The projector library](13-adding-projectors.md#the-projector-library).

@@ -2,8 +2,9 @@
 // Rule: nothing on Drive is replaced unless it is still the version our copy came from; otherwise the person chooses.
 import { effect, signal, untracked } from '@preact/signals';
 import { app, overlay } from '../ui/app-parts';
-import { toast } from '../core/platform';
+import { isDesktop, toast } from '../core/platform';
 import { newId } from '../core/ids';
+import { newProject } from '../store/defaults';
 import { parseProject, serializeProject } from '../model/file';
 import { listRecent, loadHistory, openRecent } from '../store/autosave';
 import type { Project } from '../model/types';
@@ -70,9 +71,9 @@ function letGo() {
   handing = handOver(turnAsk.value?.name).catch(notReleased).finally(() => { going = false; });
 }
 const notReleased = (e: unknown) => { toast(`Not released: ${e instanceof Offline ? 'no internet' : e instanceof NeedSignIn ? 'sign in to Google' : (e as Error).message}`, 7000); };
-// The editor goes to Home: the same. A save that has to wait releases once it is up (work()).
+// The editor goes to Home: the same, and then the project closes. A save that has to wait does so once it is up (work()).
 let away = false;
-export function goHome() { if (held) { away = true; letGo(); } }
+export function goHome() { if (held) { away = true; letGo(); } return !!held; } // false: nothing to release here
 async function handOver(asked?: string) {
   turnAsk.value = null;
   const id = held, p = app.store.project.value;
@@ -86,8 +87,10 @@ async function handOver(asked?: string) {
   if (held !== id) return;
   held = null;
   try { await api.patch(id, { properties: { pjxOpen: null, [ASK]: null } }); } catch (e) { held = id; notReleased(e); return; }
+  const close = away && (isDesktop || overlay.value === 'start'); // Home is still up
   away = false; looking = { id, by: '' }; status(); if (overlay.value === 'start') void refresh(); // its card no longer says we have it
   toast(asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
+  if (close && await app.flushAutosave() && app.store.project.value.id === p.id) app.store.close(newProject());
 }
 // Looking only: say when it is free, or who has it now.
 const look = (f: api.DriveFile, free: boolean) => follow(f, free, () => void watch(), wrote).catch(() => {}); // the next look tries again

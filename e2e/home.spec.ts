@@ -28,8 +28,16 @@ test('in a low window all of Home scrolls, so the projects stay reachable', asyn
   await page.locator('.home-top').hover(); await page.mouse.wheel(0, 9000);
   await expect(page.locator('.home .recent')).toBeInViewport({ ratio: 0.9 });
 });
+test('going to Home closes the project: nothing behind it, and Continue brings back the last state with its undo steps', async ({ page }) => {
+  await freshPreset(page); const names = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.map((s: any) => s.name));
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Rename surface', (d: any) => { d.surfaces[0].name = 'Last state'; })); // not autosaved yet
+  await toolBtn(page, 'Home').click(); await expect.poll(names).toEqual([]); await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);
+  await page.waitForTimeout(1200); await toolBtn(page, 'Home').dispatchEvent('click'); await expect(page.locator('.recent-open')).toHaveCount(0); // the empty one is not listed
+  await page.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect.poll(names).toContain('Last state');
+  await page.keyboard.press('Control+z'); expect(await names()).not.toContain('Last state');
+});
 test('rename a project on Home: on the big card, as a thumbnail and in the list', async ({ page }) => {
-  await freshPreset(page); await page.waitForTimeout(1200); await toolBtn(page, 'Home').click();
+  await freshPreset(page); await page.waitForTimeout(1200); await page.reload(); // at start-up the last project is open behind Home
   const card = page.locator('.continue'), field = page.getByLabel('New name'), names = page.locator('.recent-open .recent-name');
   await card.getByRole('button', { name: 'Rename', exact: true }).click(); await expect(field).toBeFocused();
   await field.fill('Opera'); await field.click(); await field.press('Enter');

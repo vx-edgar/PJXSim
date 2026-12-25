@@ -27,6 +27,7 @@ export interface Store {
   withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
   load(p: Project, history?: { past: Project[]; future: Project[] }): void;
+  close(p: Project): void; // no project open: p is an empty one, not kept unless it is worked on
   peek(p: Project): void; // on screen for a moment (a picture of another option): no edit, no undo step, not saved
   look(p: Project): void; // the same project shown another way, or as its editor has it now, while only looking: no undo step, not saved
   guard?: { on(): boolean; refused(): void }; // on: only looking, so an edit is refused unless it only changes how things look (store/look.ts)
@@ -55,6 +56,11 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
   const kept = (p: Project): Project => (p.shares === project.value.shares || JSON.stringify(p.shares) === JSON.stringify(project.value.shares) ? p : { ...p, shares: project.value.shares }); // a client still has the link after an Undo here
 
   const guarded = () => { if (!store.guard?.on()) return false; store.guard.refused(); return true; };
+
+  const fresh = (p: Project, label: string, h?: { past: Project[]; future: Project[] }) => {
+    past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = []; open.value = null;
+    set(p, label);
+  };
 
   const store: Store = {
     project, selection, open,
@@ -94,10 +100,8 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       lastMerge = undefined;
       set(kept(next), 'redo');
     },
-    load(p, h) {
-      past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = []; open.value = null;
-      set(p, 'load');
-    },
+    load(p, h) { fresh(p, 'load', h); },
+    close(p) { fresh(p, 'close'); },
     peek(p) { project.value = p; },
     look(p) { set(p, 'look'); },
     history: () => ({ past: past.value, future: future.value }),

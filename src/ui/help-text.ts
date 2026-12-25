@@ -26,7 +26,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Delete this option': { tip: 'Remove the active option', desc: 'Deletes the option and everything in it. Undo brings it back. The last option can\'t be deleted.' },
 
   // ---------- tool strip
-  'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Opens the Home page with your recent projects and ways to start a new one.' },
+  'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Saves your last state, closes the project and opens the Home page with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
   'File › Save': { tip: 'Save the project file', key: 'Ctrl/⌘ S', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download.' },
   'File › Save as': { tip: 'Save to a new file', key: 'Ctrl/⌘ ⇧ S', desc: 'Asks for a name and place. From then on Save writes to that file.' },
