@@ -22,7 +22,7 @@ Each project shows its **author**, the Google account that first saved it in the
 
 Only projects directly in the folder show, not those in folders inside it. **On this device** still lists what you worked on here.
 
-On the web version and the iPad, Google's sign-in lasts about an hour; press the button again after that. The desktop app stays signed in.
+On the web version and the iPad, Google's sign-in lasts about an hour, also when you close PJxSim and open it again; press the button again after that. The desktop app stays signed in.
 
 ## Delete a project
 

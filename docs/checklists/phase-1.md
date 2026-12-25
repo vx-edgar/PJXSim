@@ -431,3 +431,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.
 - [ ] Scroll the projects, as thumbnails and as a list: the big card, the start buttons and Search stay in place.
+
+## Google sign-in kept (25 December)
+
+- [ ] On the iPad, sign in on Home, close PJxSim completely and open it again: the shared projects are there without signing in.

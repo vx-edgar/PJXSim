@@ -13,15 +13,15 @@ export const setMe = (m: Me | null) => { me.value = m; if (m) localStorage.setIt
 export class NeedSignIn extends Error { constructor() { super('Sign in to Google first'); } }
 export class Offline extends Error { constructor() { super('No internet'); } }
 
-const SESSION = 'pjx:drive:token';
-let held: { token: string; until: number } | null = (() => { try { return JSON.parse(sessionStorage.getItem(SESSION) ?? 'null'); } catch { return null; } })();
+const SESSION = 'pjx:drive:token'; // on the device, not in the tab: an iPad forgets the tab each time the app is closed
+let held: { token: string; until: number } | null = (() => { try { return JSON.parse(localStorage.getItem(SESSION) ?? 'null'); } catch { return null; } })();
 export const signedIn = signal(!!held && held.until > Date.now());
 function hold(token: string, seconds: number) {
   held = { token, until: Date.now() + (seconds - 60) * 1000 };
-  sessionStorage.setItem(SESSION, JSON.stringify(held)); signedIn.value = true;
+  localStorage.setItem(SESSION, JSON.stringify(held)); signedIn.value = true;
   return token;
 }
-export function dropToken() { held = null; sessionStorage.removeItem(SESSION); signedIn.value = false; }
+export function dropToken() { held = null; localStorage.removeItem(SESSION); signedIn.value = false; }
 
 const invoke = async <T,>(cmd: string, args?: Record<string, unknown>): Promise<T> => (await import('@tauri-apps/api/core')).invoke<T>(cmd, args);
 const url64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
