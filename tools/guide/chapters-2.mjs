@@ -21,6 +21,9 @@ const PLAN = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"
 <path stroke-width="3" d="M40 905H940M60 890l-20 15 20 15M920 890l20 15-20 15"/>
 <g fill="#1b1f24" stroke="none"><text x="390" y="500">GALLERY</text><text x="1180" y="430">OFFICE</text><text x="1345" y="660">STORE</text><text x="1010" y="720">LOBBY</text><text x="440" y="890">9.00 m</text></g></svg>`;
 
+// Drags the bottom right corner of the crop frame in.
+const cropPlan = async (s) => { const g = await s.page.locator('[data-grip=se]').boundingBox(), x = g.x + g.width / 2, y = g.y + g.height / 2; await s.page.mouse.move(x, y); await s.page.mouse.down(); await s.page.mouse.move(x - 250, y - 40, { steps: 5 }); await s.page.mouse.up(); await s.wait(300); };
+
 export default {
   '08': async () => {
     let s = await empty();
@@ -37,6 +40,7 @@ export default {
     await s.run(({ commit }) => commit((d) => { d.projectors.forEach((x) => { x.tilt = -Math.PI / 2; x.throwRatio = 1.2; }); }));
     await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Surface', 'Floor plan', 'Geometry'); await s.cam([1.5, -13, 12], [0.5, 0, 0]); await s.wait(900);
     await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Replace plan…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
+    await s.page.getByRole('button', { name: 'Edit picture…' }).click(); await s.wait(500); await cropPlan(s); await s.shot('08-picture', { clip: '.dialog.picture' }); await s.page.keyboard.press('Escape');
     s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
     await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
     s = await blank(); await s.preset('Dome'); await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Geometry');

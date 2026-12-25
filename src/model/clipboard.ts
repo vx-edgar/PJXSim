@@ -1,4 +1,5 @@
 // Copy / cut / paste / duplicate payloads. Pure data, unit-tested.
+import { assetsOf } from './picture';
 import type { CalCamera, Effector, Instance, Project, Projector, SceneNode, Seat, Surface, Vec3 } from './types';
 import { descendants, folderOf } from './scene';
 import { newId } from '../core/ids';
@@ -24,7 +25,7 @@ export function collectClip(p: Project, ids: string[], cut = false): Clip {
   c.nodes = structuredClone(p.nodes.filter((x) => take.has(x.id)));
   c.effectors = structuredClone(p.effectors.filter((x) => take.has(x.id) && x.sourceIds.every((s) => take.has(s))));
   c.instances.push(...structuredClone(p.instances.filter((x) => take.has(x.id)))); // pasted copies stay linked to the same component
-  for (const s of c.surfaces) for (const id of [s.model?.assetId, s.image, s.plan]) if (id) c.assets[id] = p.assets[id];
+  for (const s of c.surfaces) for (const id of assetsOf(s)) if (id) c.assets[id] = p.assets[id];
   return c;
 }
 

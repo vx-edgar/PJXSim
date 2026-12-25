@@ -35,14 +35,32 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 1. Press **Surface › Floor plan** in the tool strip, or click it in **Library › Surfaces**.
 2. In the inspector, under **Floor plan**, press **Choose a plan…** and pick a picture (PNG or JPG). Save a PDF drawing as a picture first.
-3. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
-4. Untick **Show picture** to hide the drawing; it stays in the project.
+3. Crop or adjust it in the picture window if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
+4. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
+5. Untick **Show picture** to hide the drawing; it stays in the project.
 
 ![A floor plan with projector light on it](img/08-plan.jpg)
 
 - You see the drawing without a projector. Projector light falls on top, and the lines stay readable under the colours, in every analysis mode.
 - Untick **Accepts light** to keep it as a drawing only: no light shows on it and it is left out of the figures.
 - Any floor can have a plan, also the floor of a ready-made room. That one keeps the size of the room, so the drawing is stretched to fit it.
+
+## Edit the picture
+
+**What it is for:** cleaning up a scan or photo of a floor plan: cut off the title block, turn it the right way, make faint lines stand out.
+
+**How to use it**
+
+1. The window opens when you choose a plan. To open it again, press **Edit picture…** under **Floor plan**.
+2. Drag the frame, its sides or its corners to crop.
+3. **Rotate left** and **Rotate right** make a quarter turn. **Straighten** corrects a crooked scan.
+4. Set **Brightness** and **Contrast**, or tick **Grayscale**.
+5. Press **Use picture**.
+
+![The picture window](img/08-picture.jpg)
+
+- The floor takes the proportions of the result, and the drawing keeps its scale: crop off half and the floor is half as wide.
+- The picture as it came stays in the project. **Reset all** brings it back. A share preview only gets the edited one.
 
 ## Ready-made sets
 

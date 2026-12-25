@@ -51,6 +51,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [Simple shapes](08-surfaces.md#simple-shapes) | Building a stage fast, without a 3D program |
 | [Floor plan](08-surfaces.md#floor-plan) | Placing projectors, walls and seats on the real drawing of the room, and seeing where the light lands on it |
+| [Edit the picture](08-surfaces.md#edit-the-picture) | Cleaning up a scan or photo of a floor plan: cut off the title block, turn it the right way, make faint lines stand out |
 | [Ready-made sets](08-surfaces.md#ready-made-sets) | A complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block |
 | [Surface settings](08-surfaces.md#surface-settings) | The name, size and use of one surface |
 | [Front or rear projection](08-surfaces.md#front-or-rear-projection) | A wall or roll-up screen with the projector behind it, so nobody walks through the beam |

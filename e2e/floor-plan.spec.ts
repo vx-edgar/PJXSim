@@ -25,7 +25,7 @@ test('a floor plan shows its picture, can hide it, and takes light', async ({ pa
   const insp = page.locator('.inspector'), floor = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0]);
   const chosen = page.waitForEvent('filechooser'); await insp.getByRole('button', { name: 'Choose a plan…' }).click();
   await (await chosen).setFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from(await drawing(page), 'base64') });
-  await expect(insp.getByText('plan.png')).toBeVisible();
+  await page.getByRole('button', { name: 'Use picture' }).click(); await expect(insp.getByText('plan.png')).toBeVisible();
   expect((await floor()).params).toEqual({ width: 10, depth: 5 }); // the picture's proportions
 
   const dark = await look(page); // no projector: the picture is there anyway
@@ -41,4 +41,29 @@ test('a floor plan shows its picture, can hide it, and takes light', async ({ pa
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
   await insp.getByLabel('Accepts light').uncheck(); // no light on it, but the drawing stays
   expect(await look(page)).toEqual(dark);
+});
+
+test('a floor plan can be cropped, turned and toned, and the floor follows', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  const png = await drawing(page);
+  await page.evaluate((data) => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan', params: { width: 10, depth: 5 } });
+    app.store.commit('plan', (d: any) => { d.assets.raw = { format: 'image/png', fileName: 'plan.png', data }; d.surfaces[0].plan = 'raw'; }); }, png);
+  const insp = page.locator('.inspector'), box = page.getByRole('dialog', { name: 'Edit picture' }), use = box.getByRole('button', { name: 'Use picture' });
+  const now = () => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value, s = p.surfaces[0]; return { size: [s.params.width, s.params.depth].map((v: number) => +v.toFixed(1)), assets: Object.keys(p.assets).length, plan: s.plan, from: s.planFrom?.asset }; });
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box).toBeVisible();
+  const missing = await page.evaluate(() => { const { helpFor, controlName } = (window as any).__pjx; return [...document.querySelectorAll('.picture [data-help],.picture button,.picture input,.picture label')].filter((e) => !helpFor(e)?.known).map((e) => controlName(e).name); });
+  expect(missing).toEqual([]);
+
+  // crop to the left half with the right-hand grip, then a quarter turn: 5 × 5 m, and the drawing keeps its scale
+  const c = (await box.locator('canvas').boundingBox())!, grip = (await box.locator('[data-grip=e]').boundingBox())!;
+  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2); await page.mouse.down(); await page.mouse.move(grip.x + grip.width / 2 - c.width / 2, grip.y, { steps: 4 }); await page.mouse.up();
+  await box.getByRole('button', { name: 'Rotate right' }).click(); await box.getByLabel('Grayscale').check(); await use.click(); await expect(box).toHaveCount(0);
+  const cropped = await now(); expect(cropped.size[0]).toBeCloseTo(5, 0); expect(cropped.size[1]).toBeCloseTo(5, 0); expect(cropped).toMatchObject({ assets: 2, from: 'raw' });
+  const seen = await look(page); expect(Math.abs(seen.red[0] - seen.red[1]), JSON.stringify(seen)).toBeLessThan(8); // grey now
+
+  // everything can be taken back, and nothing is left behind in the project
+  await insp.getByRole('button', { name: 'Edit picture…' }).click(); await expect(box.getByLabel('Grayscale')).toBeChecked();
+  await box.getByRole('button', { name: 'Reset all' }).click(); await use.click();
+  await expect.poll(now).toEqual({ size: [10, 5], assets: 1, plan: 'raw', from: undefined });
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await now()).size).toEqual(cropped.size);
 });

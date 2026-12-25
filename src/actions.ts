@@ -1,4 +1,5 @@
 // Every user action in one place, shared by toolbar, keys, context menu, library and sprinkles.
+import { assetsOf } from './model/picture';
 import { aimCentreAt } from './model/frustum';
 import * as THREE from 'three';
 import { signal } from '@preact/signals';
@@ -43,6 +44,12 @@ export async function pickImage(): Promise<Asset | null> {
     r.onerror = () => { toast(`Could not read ${f.name}`); resolve(null); };
     r.readAsDataURL(f);
   });
+}
+
+// Files no option uses any more.
+export function dropUnused(d: Project) {
+  const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap(assetsOf), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
+  for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
 }
 
 // The model just imported, waiting for its units to be confirmed against the size references.
@@ -115,8 +122,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap((s) => [s.model?.assetId, s.image, s.plan]), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
-      for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
+      dropUnused(d);
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });
     select([]);

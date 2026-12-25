@@ -1,4 +1,5 @@
 // A snapshot of a shared project, added to the project as a design option.
+import { assetsOf } from './picture';
 import { addOption, STAGE, stageOf } from './options';
 import { createLayer } from './project';
 import { viewLayerOn } from './scene';
@@ -14,5 +15,5 @@ export function addSnapshotOption(d: Project, snapshot: Project, name: string) {
     delete x.viewLayerId;
     if (!was) x.visible = false;
   }
-  for (const id of [...d.surfaces.flatMap((s) => [s.model?.assetId, s.image, s.plan]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId)]) if (id && snapshot.assets[id]) d.assets[id] ??= snapshot.assets[id];
+  for (const id of [...d.surfaces.flatMap(assetsOf), ...d.projectors.map((x) => x.patternOptions?.imageAssetId)]) if (id && snapshot.assets[id]) d.assets[id] ??= snapshot.assets[id];
 }

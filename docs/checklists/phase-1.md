@@ -469,3 +469,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Untick Show picture: plain grey floor. Tick it: the drawing is back.
 - [ ] Point a projector at it: Coverage and Brightness show on the plan, with its lines still readable.
 - [ ] Save, close and open the project: the drawing is still there. It is in a share preview too, unless hidden.
+- [ ] Choose a JPEG: the picture window opens. Crop it, rotate it, change brightness and contrast, tick Grayscale, then Use picture: the floor takes the new proportions.
+- [ ] Edit picture… opens it with the same settings; Reset all and Use picture brings the first picture and size back.
