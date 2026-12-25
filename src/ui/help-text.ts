@@ -129,7 +129,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Filter the scene list': { tip: 'Type to filter by name' },
   'Show only this type': { tip: 'Filter the list by kind' },
   'Show only this folder': { tip: 'Filter the list by folder' },
-  'scene.row': { name: 'Scene item', tip: 'Click to select, double-click to frame', desc: 'Shift-click selects a range, Ctrl/⌘-click adds or removes. Right-click (press and hold by touch) for a menu with Copy, Duplicate, Delete and more. Drag onto a group, anchor or array to move it inside.' },
+  'scene.row': { name: 'Scene item', tip: 'Click to select, double-click to frame', desc: 'Shift-click selects a range, Ctrl/⌘-click adds or removes. Right-click (press and hold by touch) for a menu with Copy, Duplicate, Lock, Delete and more. Drag onto a group, anchor or array to move it inside.' },
   'scene.folder': { name: 'Open / close', tip: 'Show or hide what is inside' },
   'scene.hide': { name: 'Show / hide', tip: 'Switch this item on or off', key: 'H', desc: 'An item switched off gives no light, casts no shadow and is left out of stats and the report.' },
   'scene.unlock': { name: 'Unlock', tip: 'Locked: click to unlock', desc: 'Locked items can\'t be picked in the view, only in this list.' },

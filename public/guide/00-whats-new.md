@@ -12,7 +12,7 @@
 - **A look for each view:** in split view, **Wireframe**, **Beams** and **Proxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
 - **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio set on each projector, before the range of its lens. See [Technical report](25-reports.md#technical-report).
 - **Back from a report on an iPad:** the report has a **Back to PJxSim** button at the top left. See [Reports](25-reports.md).
-- **A menu in the Scene list:** right-click an item, or press and hold it on an iPad, to frame, copy, duplicate, group, switch off or delete it. See [The Scene list](05-selecting.md#the-scene-list).
+- **A menu in the Scene list:** right-click an item, or press and hold it on an iPad, to frame, copy, duplicate, group, switch off, lock, unlock or delete it. See [The Scene list](05-selecting.md#the-scene-list).
 - **A saved view as a picture:** the picture button beside each saved view exports it as a `.png`. **Update** and **Rename** are icons now too, and the view you last opened is highlighted. See [Saved views](04-moving-around.md#saved-views).
 - **Hide the side panels:** a button at each end of the title bar folds the left and the right panel away, so the 3D view gets their room. The handle on each panel's edge does it too: tap it, or drag it. See [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels).
 - **A new layout for an iPad held upright**, any size: the tools are down the left edge, and the Scene list and the inspector share one column on the right. **Side panel** folds it away, and the bar under the list makes the list taller or shorter. See [Held upright](28-settings.md#held-upright).

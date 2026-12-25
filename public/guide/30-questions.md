@@ -6,7 +6,7 @@ The file was drawn in other units than PJxSim guessed. Select the model and chan
 
 ## I can't click something in the view
 
-It is locked, or on a locked layer. Select it in the Scene list and click its lock, use **Unlock all** in the action ring (**More…**), or unlock its layer in the **Layers** tab.
+It is locked, or on a locked layer. Click its lock in the Scene list, or right-click it there and press **Unlock**, use **Unlock all** in the action ring (**More…**), or unlock its layer in the **Layers** tab.
 
 ## Something gives no light, or casts no shadow
 
