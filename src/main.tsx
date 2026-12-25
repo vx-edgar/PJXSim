@@ -28,7 +28,7 @@ import { installHelp, helpFor, controlName } from './ui/help';
 async function boot() {
   if (appleTouch() || matchMedia('(pointer: coarse)').matches) {
     document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
-    const held = matchMedia('(orientation: portrait) and (max-width: 1100px)'), turn = () => { upright.value = held.matches; };
+    const held = matchMedia('(orientation: portrait)'), turn = () => { upright.value = held.matches; };
     turn(); held.addEventListener('change', turn);
   }
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
