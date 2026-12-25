@@ -102,6 +102,11 @@ A request lapses about five minutes after you close PJxSim.
 
 **How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request. Open the project, press **Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
 
+**Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) named after the person and the time. You can then switch between the two layouts. Undo takes it back.
+
+- The option takes the projectors the snapshot showed, each as a single item: projectors that were switched off are left out, and arrays and component copies become separate projectors.
+- Walls and models are shared by all options, so they stay as they are now. A message names the ones that changed since. Press **Open** to see the snapshot whole.
+
 ![Snapshots under Versions](img/34-snapshots.jpg)
 
 Only one person edits at a time. What you change after releasing is not saved while the other person has it, so press **Edit** first.

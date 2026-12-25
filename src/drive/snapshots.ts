@@ -12,6 +12,8 @@ export const snapshotsOf = async (id: string): Promise<api.DriveFile[]> => {
 };
 export const savedAt = (f: api.DriveFile) => parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime);
 
+export const stamp = (f: api.DriveFile) => new Date(savedAt(f)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
 export async function keepSnapshot(f: api.DriveFile) {
   const at = (await pictureFolder(true))!, rev = f.headRevisionId ?? '';
   if ((await snapshotsOf(f.id)).some((x) => x.properties!.pjxRev === rev)) return; // released again with nothing changed
@@ -21,5 +23,5 @@ export async function keepSnapshot(f: api.DriveFile) {
 // As a project of its own, so nothing done with it reaches the shared one.
 export async function readSnapshot(f: api.DriveFile): Promise<Project> {
   const p = parseProject(await api.content(f.id).then((r) => r.text()));
-  return { ...p, id: newId('prj'), name: `${stem(f.name)} (${f.properties?.pjxBy || 'snapshot'}, ${new Date(savedAt(f)).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })})` };
+  return { ...p, id: newId('prj'), name: `${stem(f.name)} (${f.properties?.pjxBy || 'snapshot'}, ${stamp(f)})` };
 }

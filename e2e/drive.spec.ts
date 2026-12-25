@@ -1,6 +1,6 @@
 // Projects in the shared Google Drive folder, and share previews as links. Google is played by e2e/fake-drive.ts.
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { freshPreset, openSettings, toolBtn } from './helpers';
+import { count, freshPreset, openSettings, toolBtn } from './helpers';
 import { CONFIG, FakeDatabase, FakeDrive, FOLDER, project, SITE } from './fake-drive';
 
 const save = (page: Page) => page.keyboard.press('Control+s');
@@ -70,6 +70,7 @@ test('Release edit saves and hands the project over; Edit takes it, with the lat
 });
 
 test('Ask to edit: the editor says not now, then approves; it saves, keeps a snapshot and hands over', async ({ browser }) => {
+  test.setTimeout(120_000); // two people waiting for each other's 8-second looks
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
   const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true }), card2 = a.locator('.turn-ask'), file = () => drive.named('Opera house.pjx')!;
   const snaps = () => [...drive.files.values()].filter((f) => f.properties.pjxSnap === file().id);
@@ -88,7 +89,14 @@ test('Ask to edit: the editor says not now, then approves; it saves, keeps a sna
   await button(b, 'Release edit').click(); await button(b, 'Edit').click(); await expect(button(b, 'Release edit')).toBeVisible(); expect(snaps()).toHaveLength(1);
   await rename(b, 'Ben went on'); await save(b);
   await b.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; });
-  const row = b.locator('.versions li', { hasText: 'Ana Cruz' }); await expect(row).toHaveCount(1); await row.getByRole('button', { name: 'Open' }).click();
+  const row = b.locator('.versions li', { hasText: 'Ana Cruz' }), versions = () => b.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; });
+  // as an option: Ana's two projectors beside the one Ben kept; one Undo takes it back
+  await b.evaluate(() => { const { store } = (window as any).__pjx.app; (window as any).__pjx.overlay.value = null; store.commit('One left', (d: any) => { d.projectors.length = 1; }); }); await versions();
+  await row.getByRole('button', { name: 'Add as option' }).click();
+  await expect(b.locator('.toast', { hasText: 'Added as option “Ana ' })).toBeVisible(); await expect(b.getByRole('button', { name: /Option: Ana / })).toBeVisible(); expect(await count(b, 'Projectors')).toBe(2);
+  await b.keyboard.press('Control+z'); expect(await count(b, 'Projectors')).toBe(1); expect((await project(b)).layers).toHaveLength(1);
+  await a.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; }); await expect(a.locator('.versions li', { hasText: 'Ana Cruz' }).getByRole('button', { name: 'Add as option' })).toBeDisabled(); // only looking
+  await versions(); await expect(row).toHaveCount(1); await row.getByRole('button', { name: 'Open' }).click();
   await expect.poll(() => wall(b)).toBe('Where Ana left off'); await expect(note(b)).toHaveCount(0); expect(file().data.toString()).toContain('Ben went on');
   await ana.context.close(); await ben.context.close();
 });

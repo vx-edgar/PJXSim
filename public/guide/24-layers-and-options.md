@@ -32,5 +32,6 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 ![The Option menu](img/24-options.jpg)
 
 - Each option has its own projectors. Surfaces are shared, unless you put one on a single option (**Option** under Placement).
+- In a project from the shared folder, a snapshot of where someone left off can become an option. See [Snapshots](34-shared-folder.md#snapshots).
 - **Rename…** changes its name, and **Delete this option and its projectors** removes it. The last one can't be deleted.
 - The report, the CSV and the share preview cover the active option.

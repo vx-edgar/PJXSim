@@ -254,6 +254,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .lens-shape { width: 100%; } .lens-shape summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 4px 0; }
 .dialog.wide { max-height: 92vh; overflow: auto; }
 .versions { list-style: none; padding: 0; margin: 0; max-height: 50vh; overflow-y: auto; }
+.versions .snap-do { display: flex; gap: 6px; }
 .versions li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 
 /* Home and the user guide: full pages over the workspace */
