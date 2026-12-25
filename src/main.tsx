@@ -41,7 +41,7 @@ async function boot() {
   const autosave = startAutosave(store, () => vp.thumbnail(), (msg) => toast(msg, 12000));
   const actions = createActions(store, vp, autosave.flush);
   const interaction = createInteraction(store, vp, actions);
-  setApp({ store, vp, actions, refreshHandles: interaction.refresh, flushAutosave: autosave.flush });
+  setApp({ store, vp, actions, refreshHandles: interaction.refresh, turn: interaction.turn, endTurn: interaction.endTurn, flushAutosave: autosave.flush });
   // Keep transform handles on the selection after undo / redo / delete.
   effect(() => { store.project.value; store.selection.value; queueMicrotask(interaction.refresh); });
 

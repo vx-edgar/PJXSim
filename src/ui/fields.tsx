@@ -3,7 +3,7 @@ import { lenFactor, lenDigits, lenLabel } from '../core/length';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useRef, useLayoutEffect } from 'preact/hooks';
 import { app } from './app-parts';
-import { IconGrip } from './icons';
+import { IconGrip, IconReset } from './icons';
 import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
@@ -96,12 +96,13 @@ function NumRaw({ label, value, mixed, onCommit, step = 0.01, min, max, digits =
 
 export function Slider({ label, value, min, max, step, onInput, onDone, format, reset }: {
   label: string; value: number; min: number; max: number; step: number; onInput: (v: number) => void; onDone?: () => void; format: (v: number) => string;
-  reset?: number; // right-click sets this value
+  reset?: number; // the reset button and a right-click set this value
 }) {
   const fixed = min === max;
   return (
     <label class="f slider" onContextMenu={reset == null || fixed ? undefined : (e) => { e.preventDefault(); onInput(reset); onDone?.(); }}>
-      <span>{label}<output>{format(value)}</output></span>
+      <span>{label}<output>{format(value)}</output>
+        {reset != null && !fixed && <button type="button" class="slider-reset" data-help="slider.reset" aria-label={`Reset ${label.toLowerCase()}`} disabled={value === reset} onClick={(e) => { e.preventDefault(); onInput(reset); onDone?.(); }}><IconReset size={14} /></button>}</span>
       <input type="range" min={min} max={fixed ? min + 1 : max} step={step} value={value} disabled={fixed} aria-label={label}
         onInput={(e) => onInput(+e.currentTarget.value)} onChange={onDone} />
       <span class="range-ends muted small"><span>{format(min)}</span><span>{fixed ? 'fixed lens' : format(max)}</span></span>

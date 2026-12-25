@@ -31,7 +31,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 - The pad draws the real shift range of this lens on this projector. Some lenses shift only one way, and some lose vertical shift when shifted sideways, so the pad has cut corners.
 - At the limit, the dot and the image outline turn **orange**.
-- Right-click the pad, a slider or a field to centre the shift again.
+- The round arrow beside each shift slider puts it back to 0. Right-clicking the pad, a slider or a field does the same.
 
 ## Aim
 

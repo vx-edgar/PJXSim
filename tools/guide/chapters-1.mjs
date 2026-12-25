@@ -82,6 +82,8 @@ export default {
     await s.select('Screen wall'); await s.sections('Position', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
     await s.section('Position').locator('input[type=number]').first().click(); await s.wait(); await s.shot('06-arrows', { clip: ['.stepper', s.section('Position')], pad: 6, mouse: null });
     await s.run(({ A, P }) => { A.select([P().projectors[0].id]); A.addNode('group'); A.select([P().projectors[0].id]); A.duplicateSelection(); }); await s.wait(); await s.shot('06-ask', { clip: DIALOG });
+    await s.page.close(); s = await town({ width: 1194, height: 790, touch: true }); await s.select('PJ 1'); await s.run(({ app }) => app.actions.frameSelection()); await s.page.keyboard.press('r'); await s.wait();
+    await s.shot('06-rotate-ipad', { clip: '.centre' });
   },
   '07': async () => {
     let s = await flat(); await s.cam([4, -12, 4], [0, 0, 2]);

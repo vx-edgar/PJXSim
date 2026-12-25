@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, measureColor, structureWire, proxyBodies } from '../core/view-prefs';
+import { solo, showBeams, measureColor, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
@@ -15,7 +15,7 @@ import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, wit
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation, partName } from '../importers/helper';
-import { createProjectorGizmo, updateProjectorGizmo, quickBody, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
+import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
 import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withGlobe, withSkin } from '../analysis/shader';
@@ -115,13 +115,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   };
 
   // Wire, like SketchUp's X-ray: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
+  let wire = structureWire.value; // as drawn now: split view changes it from view to view
   function xray(m: THREE.Material) {
-    const on = structureWire.value;
+    const on = wire;
     m.transparent = on; m.opacity = on ? XRAY : 1; m.depthWrite = !on; m.forceSinglePass = true; m.needsUpdate = true;
   }
   const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), edgeLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.75 });
   function xrayEdges(root: THREE.Object3D) {
-    const meshes: THREE.Mesh[] = [], on = structureWire.value;
+    const meshes: THREE.Mesh[] = [], on = wire;
     root.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.material !== structMat) meshes.push(m); });
     for (const m of meshes) {
       const old = m.userData.edges as THREE.LineSegments | undefined;
@@ -312,7 +313,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function structureMaterial() {
     if (!structMat) {
       const m = structMat = shadedMaterial(0x8e949b);
-      effect(() => { m.wireframe = structureWire.value; m.needsUpdate = true; onRedraw?.(); });
+      m.wireframe = wire;
     }
     return structMat;
   }
@@ -415,7 +416,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         reachCache.set(x.id, reach);
       }
       updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
-      if (one && one !== x && !sel.has(x.id)) g.userData.lines.visible = false; // a dark projector has no beam
+      if (one && one !== x && !sel.has(x.id)) g.userData.lines.visible = g.userData.beam = false; // a dark projector has no beam
       frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
       updateOutline(fx, key, sel.has(x.id));
@@ -597,19 +598,21 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   store.subscribe(syncAll);
   effect(() => { void lengthUnit.value; void showBeams.value; void solo.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
-  effect(() => { const on = structureWire.value; untracked(() => {
+  function setWire(on: boolean) {
+    wire = on;
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
+    if (structMat) { structMat.wireframe = on; structMat.needsUpdate = true; }
     if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on ? XRAY : 1; // shared by the content materials
     for (const e of surfaces.values()) xrayEdges(e.root);
-    onRedraw?.();
-  }); });
-  effect(() => { void proxyBodies.value; void structureWire.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
+  }
+  effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
+  effect(() => { void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { shadowsDirty = true; syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {
     animating,
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
-    quickBodies: (on: boolean) => { for (const g of gizmos.values()) quickBody(g, on); },
+    paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export

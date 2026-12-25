@@ -14,5 +14,7 @@ export const measureColor = signal('#c6ff00'); // dimensions with no colour of t
 export const coverageLook = signal<LookId>('aurora'); // how Coverage paints the light (analysis/looks.ts)
 export const structureWire = signal(false); // Wire: truss, scaffold and projector bodies as lines, surfaces see-through with their edges; shadows stay
 export const proxyBodies = signal(false); // library projectors drawn as a plain box + lens of the same size: fast to move and orbit
+export type PaneLook = { beams: boolean; proxy: boolean; wire: boolean }; // split view: each view has its own (scene/viewport.ts), painted on just before it is drawn
+export const splitView = signal(false);
 export const quickBodies = signal(false); // the same plain shapes, only while the view or something in it moves
 export const fastView = signal(false); // draw at one pixel per screen point: far less GPU work on high-DPI screens
