@@ -2,6 +2,7 @@
 import { useState } from 'preact/hooks';
 import { viewers } from '../model/people';
 import { app, upright } from './app-parts';
+import { IconPencil, IconPicture, IconRefresh } from './icons';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
@@ -35,9 +36,9 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
   return <div class="menu-row">
     <button class={`btn icon ghost star${star ? ' on' : ''}`} data-help="view.default" aria-label={`Default view ${sv.name}`} aria-pressed={star} onClick={() => actions.setDefaultView(sv.id)}>{star ? '★' : '☆'}</button>
     <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
-    <button class="btn small ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}>Update</button>
-    <button class="btn small ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}>Rename</button>
-    <button class="btn small ghost" data-help="view.png" aria-label={`Export view ${sv.name} as PNG`} onClick={() => { close(); actions.exportView(sv.id); }}>PNG</button>
+    <button class="btn icon ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}><IconRefresh /></button>
+    <button class="btn icon ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}><IconPencil /></button>
+    <button class="btn icon ghost" data-help="view.png" aria-label={`Export view ${sv.name} as PNG`} onClick={() => { close(); actions.exportView(sv.id); }}><IconPicture /></button>
     <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => actions.deleteView(sv.id)}>×</button>
   </div>;
 }

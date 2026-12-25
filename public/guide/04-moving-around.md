@@ -94,9 +94,9 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 ![The saved views list](img/04-saved-views.jpg)
 
 - The **star** (1) makes it the default view: the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
-- **Update** (2) replaces the view with what you see now, under the same name.
-- **Rename** (3) changes its name. The **×** deletes it.
-- **PNG** (5) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
+- **Update** (2, the round arrow) replaces the view with what you see now, under the same name.
+- **Rename** (3, the pencil) changes its name. The **×** deletes it.
+- **PNG** (5, the picture) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
 
 A view keeps the camera, the analysis mode, and Grid, Beams, Proxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
 
@@ -138,6 +138,8 @@ Selecting, handles, aiming and measuring work in every pane. **One view** shows 
 3. Press again to bring them back. **Library** in the tool strip opens the left one too.
 
 ![Both panels folded away](img/04-panels.jpg)
+
+Or use the **handle** in the middle of each panel's inner edge: tap it to hide or show the panel, drag it to resize the panel, or drag it all the way to the edge to hide it. The handle stays at the edge of the window to bring the panel back.
 
 PJxSim remembers which ones are folded. On an iPad held upright one button folds both: see [Held upright](28-settings.md#held-upright).
 

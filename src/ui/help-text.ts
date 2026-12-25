@@ -11,6 +11,7 @@ const ROT = (what: string): Record<string, HelpEntry> => Object.fromEntries((['X
 export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- title bar
   'Project name': { tip: 'Rename the project', desc: 'The name shown in recent projects, on the report and in file names.' },
+  ...Object.fromEntries(['Left', 'Right', 'Side'].map((s) => [`${s} panel handle`, { tip: 'Tap to hide or show, drag to resize', desc: `Folds the ${s.toLowerCase()} panel away or brings it back. Drag it to make the panel wider or narrower; drag it all the way to the edge to hide the panel.` }])),
   'Left panel': { tip: 'Show or hide the left panel', desc: 'Folds the Scene list, Layers and Library away, so the 3D view gets their room. Library in the tool strip brings them back too.' },
   'Right panel': { tip: 'Show or hide the right panel', desc: 'Folds the inspector, the stats and this Info panel away, so the 3D view gets their room.' },
   'Side panel': { tip: 'Show or hide the side panel', desc: 'On a tablet held upright: the list and the inspector fold away, so the 3D view gets the full width.' },

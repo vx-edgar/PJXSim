@@ -122,12 +122,15 @@ test.describe('tablet held upright', () => {
     const list = await box('aside.left'), tools = await box('.actionbar'), view = await box('.view-pad');
     expect(tools.width).toBeLessThan(60); expect(list.x).toBeGreaterThan(view.x + view.width - 2); expect((await box('.toolbar')).height).toBeLessThan(60); // tools at the left, panels at the right, one row of tools below
 
+    const mids = await page.locator('.actionbar button > svg:first-child').evaluateAll((s) => s.map((x) => { const r = x.getBoundingClientRect(); return r.x + r.width / 2; }));
+    expect(Math.max(...mids) - Math.min(...mids)).toBeLessThan(1.5); // one straight column of icons, the ones with a list too
+
     const grip = page.getByRole('separator', { name: 'Resize the list' }), g = (await grip.boundingBox())!, x = g.x + g.width / 2, y = g.y + g.height / 2;
     await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 120, { steps: 4 }); await page.mouse.up();
     expect((await box('aside.left')).height).toBeCloseTo(list.height + 120, 0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:panes')!).list)).toBeCloseTo(list.height + 120, 0);
 
-    const side = page.getByRole('button', { name: 'Side panel' }), library = page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true });
+    const side = page.getByRole('button', { name: 'Side panel', exact: true }), library = page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true });
     await side.tap(); await expect(page.locator('aside.left')).toBeHidden(); await expect(page.locator('aside.right')).toBeHidden();
     await expect.poll(async () => (await box('.view-pad')).width).toBeGreaterThan(view.width + 200);
     await page.getByRole('button', { name: 'Analysis' }).tap(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape');
@@ -148,7 +151,7 @@ for (const touch of [true, false]) test(`left and right panels fold away and sta
   const page = await (await browser.newContext({ viewport: { width: touch ? 1024 : 1440, height: 800 }, ...(touch ? { isMobile: true, hasTouch: true } : {}) })).newPage();
   await freshPreset(page);
   const wide = async () => (await page.locator('.view-pad').boundingBox())!.width, both = await wide();
-  const left = page.getByRole('button', { name: 'Left panel' }), right = page.getByRole('button', { name: 'Right panel' });
+  const left = page.getByRole('button', { name: 'Left panel', exact: true }), right = page.getByRole('button', { name: 'Right panel', exact: true });
   await left.click(); await expect(page.locator('aside.left')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(both + 200); const one = await wide();
   await right.click(); await expect(page.locator('aside.right')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(one + 240);
   await page.getByRole('button', { name: 'Saved views' }).click(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape'); // the bars' menus still open
@@ -158,5 +161,21 @@ for (const touch of [true, false]) test(`left and right panels fold away and sta
   await right.dispatchEvent('click'); await expect(page.locator('aside.right')).toBeVisible();
   await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true }).dispatchEvent('click'); await expect(page.locator('.library')).toBeVisible();
   await expect.poll(wide).toBe(both);
+  await page.context().close();
+});
+
+for (const [name, side, width] of [['Left panel handle', 'left', 1194], ['Right panel handle', 'right', 1194], ['Side panel handle', 'right', 820]] as const) test(`${name}: a tap hides and shows, a drag resizes, a drag to the edge hides`, async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+  const page = await (await browser.newContext({ viewport: { width, height: width === 820 ? 1106 : 790 }, isMobile: true, hasTouch: true })).newPage();
+  await freshPreset(page);
+  const grab = page.getByRole('button', { name }), panel = page.locator(`aside.${side}`), size = async () => (await panel.boundingBox())?.width ?? 0, was = await size();
+  const inward = side === 'left' ? 1 : -1, edge = side === 'left' ? 0 : width;
+  const drag = async (by: number) => { const b = (await grab.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + by * inward, y, { steps: 5 }); await page.mouse.up(); };
+  await grab.tap(); await expect(panel).toBeHidden();
+  const b = (await grab.boundingBox())!; expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(width); expect(Math.abs(b.x + b.width / 2 - edge)).toBeLessThan(20); // whole and at the edge
+  await grab.tap(); await expect(panel).toBeVisible(); expect(await size()).toBe(was);
+  await drag(40); expect(await size()).toBeCloseTo(was + 40, 0); await expect(panel).toBeVisible();
+  await drag(-width); await expect(panel).toBeHidden();
+  await drag(260); await expect(panel).toBeVisible(); expect(Math.abs(await size() - 260)).toBeLessThan(20);
   await page.context().close();
 });

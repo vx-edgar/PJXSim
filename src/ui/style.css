@@ -31,6 +31,10 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .act.on { background: var(--raise); border-color: var(--line); }
 .splitter { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5; }
 .splitter.left { left: -4px; } .splitter.right { right: -4px; }
+/* the handle on a panel's edge: tap it to fold the panel away or bring it back, drag it to resize */
+.grab { position: absolute; z-index: 6; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 14px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; touch-action: none; }
+.grab::before { content: ''; width: 5px; height: 46px; border-radius: 3px; background: #8a8a8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); } .grab:hover::before { background: var(--lamp); }
+.grab.at-left { left: -7px; } .grab.at-right { right: -7px; } .left-shut .grab.at-left { left: 0; } .right-shut .grab.at-right, .side-shut .grab.at-right { right: 0; }
 .splitter:hover, .splitter:active { background: linear-gradient(90deg, transparent 3px, #6a6a6a 3px, #6a6a6a 4px, transparent 4px); }
 .outliner .library { flex: 1; min-height: 0; border-bottom: 0; }
 .surface-lib .model-add { width: 100%; }
@@ -665,6 +669,7 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .list-head, .touch .recent.list .recent-open { padding-right: 100px; } /* no hover to bring them up */
 .touch .guide-nav nav button { padding-block: 11px; } .touch .set-tabs button { height: 44px; } .touch .settings .section-list li { min-height: 44px; }
 .touch .splitter { width: 24px; touch-action: none; background: none; border: 0; } .touch .splitter.left { left: -12px; } .touch .splitter.right { right: -12px; }
+.touch .grab { width: 28px; height: 96px; } .touch .grab::before { width: 6px; height: 56px; } .touch .app:not(.left-shut) .grab.at-left { left: -14px; } .touch .app:not(.right-shut, .side-shut) .grab.at-right { right: -14px; }
 @media (max-width: 1100px) and (orientation: landscape) { .touch .row .lm { display: none; } } /* the item's name needs the room */
 /* a tablet held upright: tools down the left edge, the list over the inspector in one column on the right that folds away */
 .app.upright { position: relative; --pw: clamp(240px, var(--rw), 100vw - 420px); grid-template: "top top top" 44px "tools views views" auto "tools view left" clamp(150px, var(--lh), 70vh) "tools view grip" 22px "tools view right" minmax(0, 1fr) "bar bar bar" auto / 54px minmax(0, 1fr) var(--pw); }
@@ -673,11 +678,12 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .upright .actionbar { flex-flow: column nowrap; align-items: center; padding: 4px 0; overflow: hidden auto; scrollbar-width: none; border: 0; border-right: 1px solid var(--line); }
 .upright .act-group { flex: none; padding: 3px 0; border: 0; } .upright .act-group + .act-group { border-top: 1px solid var(--line); }
 .upright .act-row { flex-direction: column; gap: 0; } .upright .act-row :is(.act, .menu > .btn) { width: 48px; padding: 0; gap: 2px; }
+.upright .act-row .menu > .btn { position: relative; } .upright .actionbar .menu > .btn > svg:last-child { position: absolute; right: 2px; bottom: 5px; transform: scale(.7); } /* the icon in line with the others, its caret small in the corner */
 .upright .viewbar .seg:last-child { margin-left: auto; } .upright .viewbar .seg:last-child .btn { color: var(--text); }
 .upright .viewbar .seg > button, .upright .viewbar .seg .menu > .btn { padding: 0 7px; } .upright .toolbar { gap: 3px; padding-inline: 3px; } .upright .toolbar .field.tiny { width: 44px; padding-inline: 5px; } /* one row each on an 11" */
 @media (max-width: 799px) { .app.upright { grid-template-areas: "top top top" "tools views views" "tools view left" "tools view grip" "tools view right" "tools bar bar"; } } /* iPad mini: the bottom bar takes two rows, so the tools keep their height */
 .upright .toolbar [aria-label="Handle axes"] button:not(.on) { display: none; }
-.upright .splitter.left { display: none; } .upright .splitter.right { grid-area: view; }
+.upright .splitter.right, .upright .grab.at-right { grid-area: view; }
 .upright .splitter.list { grid-area: grip; position: relative; inset: 0; width: auto; display: grid; place-items: center; cursor: row-resize; background: var(--panel); border-left: 1px solid var(--line); }
 .upright .splitter.list::before { content: ''; width: 46px; height: 5px; border-radius: 3px; background: #6a6a6a; }
 .upright.side-shut { --pw: 0px; } .upright.side-shut :is(aside.left, aside.right, .splitter) { display: none; }

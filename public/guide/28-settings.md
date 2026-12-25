@@ -101,7 +101,8 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 - The tools run down the left edge. The Scene list and the inspector share one column on the right.
 - **Side panel**, at the top beside Undo, folds that column away and the 3D view gets the full width. Press it again, or **Library** in the tools, to bring it back.
-- Drag the bar under the list to make the list taller or shorter, and the column's left edge to make it wider. Double-tap to go back to the usual size. PJxSim remembers both.
+- The **handle** on the column's left edge does the same with a tap. Drag it to make the column wider or narrower.
+- Drag the bar under the list to make the list taller or shorter. Double-tap the bar or the column's edge to go back to the usual size. PJxSim remembers both.
 - **Coverage**, at the top right, opens the list of analysis views.
 - **World** in the bottom bar switches to **Object** when you tap it, and back.
 
