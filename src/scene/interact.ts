@@ -35,7 +35,14 @@ export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: 
 export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: number; y: number; open: boolean; apply: (v: number) => void; hint?: number; cancel?: () => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; aim?: boolean } | null>(null);
-export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string } | null>(null);
+// list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
+export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; list?: boolean } | null>(null);
+// After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
+export function eatClick() {
+  const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
+  window.addEventListener('click', eat, { capture: true, once: true });
+  window.addEventListener('pointerdown', () => window.removeEventListener('click', eat, true), { capture: true, once: true });
+}
 export const measureStart = signal<Vec3 | null>(null);
 export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
 // Where the rotate handles are on screen, for the sliders under them on a tablet (ui/RotateSliders.tsx); null when they don't show.
@@ -445,10 +452,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
       // end the touch for the camera and the handles, so a finger still sliding moves nothing behind the ring
       dom.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: e.pointerId, pointerType: e.pointerType, button: 0, clientX: e.clientX, clientY: e.clientY }));
       typeBox.value = null; // holding on a handle is not a click on it
-      // lifting the finger still sends a click, to whatever is under it by then: the ring's Solo button
-      const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
-      window.addEventListener('click', eat, { capture: true, once: true });
-      window.addEventListener('pointerdown', () => window.removeEventListener('click', eat, true), { capture: true, once: true });
+      eatClick();
       openRing(e);
     }, 500) };
   });
