@@ -1,0 +1,27 @@
+// On a tablet: three sliders under the rotate handles (Edgar). Sliding turns about that axis from where it stands and lights up
+// its ring; letting go puts the slider back in the middle, ready for the next turn.
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { app } from './app-parts';
+import { ringsAt } from '../scene/interact';
+
+const AXES = [['x', 'X', '#ff4040'], ['y', 'Y', '#2ad02a'], ['z', 'Z', '#5b8cff']] as const; // the colours of the rings
+
+export function RotateSliders() {
+  const at = document.documentElement.classList.contains('touch') ? ringsAt.value : null, ref = useRef<HTMLDivElement>(null);
+  const [now, setNow] = useState<{ axis: string; deg: number } | null>(null);
+  useLayoutEffect(() => { // under the rings, and always whole inside its view
+    const el = ref.current; if (!el || !at) return;
+    const b = app.vp.pad.getBoundingClientRect(), w = el.offsetWidth, h = el.offsetHeight;
+    el.style.left = `${Math.max(b.left + 6, Math.min(b.right - w - 6, at.x - w / 2))}px`;
+    el.style.top = `${Math.max(b.top + 6, Math.min(b.bottom - h - 6, at.y))}px`;
+  });
+  if (!at) return null;
+  const snap = app.store.project.value.settings.snap, end = () => { app.endTurn(); setNow(null); };
+  return <div class="turn-sliders" role="group" aria-label="Rotate" ref={ref}>
+    {AXES.map(([axis, name, color]) => { const deg = now?.axis === axis ? now.deg : 0;
+      return <label key={axis} class={now?.axis === axis ? 'on' : ''} style={{ '--axis': color }}><b>{name}</b>
+        <input type="range" data-help="rotate.slider" aria-label={`Rotate ${name}`} min={-180} max={180} step={snap.on ? snap.rotateDeg : 1} value={deg}
+          onInput={(e) => { const v = +e.currentTarget.value; setNow({ axis, deg: v }); app.turn(axis, v); }} onChange={end} onPointerUp={end} onPointerCancel={end} />
+        <output>{deg}°</output></label>; })}
+  </div>;
+}

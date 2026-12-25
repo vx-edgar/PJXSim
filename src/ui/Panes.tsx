@@ -24,6 +24,10 @@ export function Panes() {
         {cams.length > 0 && <optgroup label="Through camera">{cams.map((x) => <option key={x.id} value={`lens:${x.id}`}>{x.name}</option>)}</optgroup>}
         {seats.length > 0 && <optgroup label="From a seat or person">{seats.map((x) => <option key={x.id} value={`seat:${x.id}`}>{x.name}</option>)}</optgroup>}
       </select>
+      <div class="pane-look seg" role="group" aria-label={`Look of view ${vp.paneRects().findIndex((x) => x.i === r.i) + 1}`}>
+        {([['wire', 'Wireframe'], ['beams', 'Beams'], ['proxy', 'Proxy']] as const).map(([k, n]) => { const on = vp.paneLooks.value[r.i][k];
+          return <button key={k} data-help={n} aria-label={n} aria-pressed={on} class={on ? 'on' : ''} onClick={() => vp.setPaneLook(r.i, { [k]: !on })}>{n}</button>; })}
+      </div>
     </div>))}</>;
 }
 

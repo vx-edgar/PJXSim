@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire } from '../core/view-prefs';
+import { showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -80,7 +80,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const layout = signal<Layout>('one'), activePane = signal(3), size = signal({ w: 1, h: 1 }), paneViews = signal<ViewKind[]>(panes.map((p) => p.view));
   let kept: ViewKind[] = ['top', 'front', 'side', 'persp']; // what the panes show when the split comes back
   let P = panes[3], { persp, ortho, fixed, camera } = P;
-  const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h);
+  // Split view: each view has its own Beams, Proxy and Wireframe, in a strip under it (ui/Panes.tsx; --strip in style.css is the same height)
+  const strip = document.documentElement.classList.contains('touch') ? 46 : 30;
+  const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h).map((r) => (layout.value === 'one' ? r : { ...r, h: Math.max(1, r.h - strip) }));
+  const appLook = (): PaneLook => ({ beams: showBeams.value, proxy: proxyBodies.value, wire: structureWire.value });
+  const paneLooks = signal<PaneLook[]>(panes.map(appLook)), lookOf = (i: number) => (layout.value === 'one' ? appLook() : paneLooks.value[i]);
+  const setPaneLook = (i: number, l: Partial<PaneLook>) => { paneLooks.value = paneLooks.value.map((x, k) => (k === i ? { ...x, ...l } : x)); };
   // All mouse work lands on this pad over the active pane, so its box is the view's box for picking, handles and orbiting.
   const pad = document.createElement('div');
   pad.className = 'view-pad';
@@ -149,7 +154,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if (to === was) return;
     batch(() => {
       if (was !== 'one') PANES_OF[was].forEach((i) => { kept[i] = panes[i].view; });
-      layout.value = to;
+      if (was === 'one') paneLooks.value = panes.map(appLook); // they start as the one view was
+      layout.value = to; splitView.value = to !== 'one';
       if (to === 'one') return;
       for (const i of PANES_OF[to]) if (JSON.stringify(panes[i].view) !== JSON.stringify(kept[i])) { activate(i); setView(kept[i]); fitFlat(); }
       if (was === 'one' || !PANES_OF[to].includes(activePane.value)) activate(3);
@@ -257,10 +263,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   new ResizeObserver(resize).observe(el);
   resize();
 
+  let quick = false; // plain bodies while things move (Settings → Graphics)
   function render() {
     updateFixedCamera();
     sync.beforeRender(eye());
-    if (layout.value === 'one') { renderer.render(scene, camera); return; }
+    const paint = (i: number) => { const l = lookOf(i); sync.paint({ ...l, proxy: l.proxy || quick }); };
+    if (layout.value === 'one') { paint(activePane.value); renderer.render(scene, camera); return; }
     // The active pane last: the handles keep the camera they were last drawn with, and the mouse works in that one.
     const all = rects().sort((a, b) => +(a.i === activePane.value) - +(b.i === activePane.value)), node = isNodeRenderer(renderer);
     drawing = true;
@@ -270,6 +278,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       const q = panes[r.i], y = node ? r.y : size.value.h - r.y - r.h; // WebGL counts from the bottom
       if (r.i !== activePane.value) updateFixedCamera(r.i);
       paneHooks.forEach((f) => f(q.camera, q.view));
+      paint(r.i);
       renderer.setViewport(r.x, y, r.w, r.h); renderer.setScissor(r.x, y, r.w, r.h);
       renderer.render(scene, q.camera);
     }
@@ -283,7 +292,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const pacer = createPacer();
   let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
@@ -310,7 +319,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
       if (!moving || !dirty) onlyActive = false;
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
-      sync.quickBodies(moving && quickBodies.value);
+      quick = moving && quickBodies.value;
       render();
       dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving;
     } else running = false;
@@ -369,11 +378,13 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     invalidate();
   }
 
-  const currentLook = (): ViewLook => ({ grid: showGrid.value, beams: defaults.value.beams, proxy: defaults.value.proxy, wire: structureWire.value, scale: scaleRef.value, blend: !!store.project.value.settings.blend });
+  const currentLook = (): ViewLook => ({ grid: showGrid.value, ...(layout.value === 'one' ? { beams: defaults.value.beams, proxy: defaults.value.proxy, wire: structureWire.value } : lookOf(activePane.value)), scale: scaleRef.value, blend: !!store.project.value.settings.blend });
   // Blend is a project setting that also changes the figures, so goToView commits it; report pictures keep the project's.
   function applyLook(l: ViewLook) {
-    showGrid.value = l.grid; structureWire.value = l.wire; scaleRef.value = l.scale;
-    if (defaults.value.beams !== l.beams || defaults.value.proxy !== l.proxy) defaults.value = { ...defaults.value, beams: l.beams, proxy: l.proxy };
+    showGrid.value = l.grid; scaleRef.value = l.scale;
+    if (layout.value !== 'one') setPaneLook(activePane.value, { beams: l.beams, proxy: l.proxy, wire: l.wire });
+    else structureWire.value = l.wire;
+    if (layout.value === 'one' && (defaults.value.beams !== l.beams || defaults.value.proxy !== l.proxy)) defaults.value = { ...defaults.value, beams: l.beams, proxy: l.proxy };
     scaleRefs.box(); // stands them in place now: a report picture is drawn before the next frame
   }
   // Current camera and look as a savable preset (perspective, a flat view or a seat with its look direction).
@@ -421,7 +432,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
     if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
-    sync.beforeRender(eye());
+    sync.beforeRender(eye()); sync.paint(lookOf(activePane.value));
     renderer.render(scene, camera);
     shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
@@ -433,7 +444,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   // Pictures never show the moving look, even when taken mid-movement; the loop puts it back.
-  function fullQuality() { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio())); sync.quickBodies(false); }
+  function fullQuality() { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio())); quick = false; }
   function screenshot(): string {
     fullQuality(); onlyActive = false; render();
     return renderer.domElement.toDataURL('image/png');
@@ -449,7 +460,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     probe: sync.probe,
