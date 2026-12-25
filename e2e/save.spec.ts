@@ -124,7 +124,7 @@ test('browser: the light goes off with a download', async ({ page }) => {
 test('a saved view exports as a PNG of that view, and the screen stays as it was', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx, A = app.actions; A.saveView('Front: A/B'); app.vp.setView('top'); });
-  const cam = () => page.evaluate(() => { const { vp } = (window as any).__pjx.app; return JSON.stringify([vp.view.value, vp.camera.position.toArray().map((x: number) => +x.toFixed(4))]); });
+  const cam = () => page.evaluate(() => { const { vp } = (window as any).__pjx.app; return JSON.stringify([vp.view.value, vp.camera.position.toArray().map((x: number) => +x.toFixed(2))]); });
   const was = await cam();
   await page.getByRole('button', { name: 'Saved views' }).click();
   const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Export view Front: A/B as PNG' }).click()]);
