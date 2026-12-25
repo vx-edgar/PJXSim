@@ -34,8 +34,8 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 **How to use it**
 
 1. Press **Surface › Floor plan** in the tool strip, or click it in **Library › Surfaces**.
-2. In the inspector, under **Floor plan**, press **Choose a plan…** and pick a picture (PNG or JPG). Save a PDF drawing as a picture first.
-3. Crop or adjust it in the picture window if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
+2. In the inspector, under **Floor plan**, press **Choose a plan…**. The picture window opens.
+3. Press **Choose a file…** for a PNG or JPG, or paste a picture you copied, such as a screenshot of a PDF drawing, with **Paste picture**, **⌘V** or **Ctrl+V**. Crop or adjust it if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
 4. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
 5. Untick **Show picture** to hide the drawing; it stays in the project.
 
@@ -59,6 +59,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 ![The picture window](img/08-picture.jpg)
 
+- Pasting or choosing another file in the window replaces the picture.
 - The floor takes the proportions of the result, and the drawing keeps its scale: crop off half and the floor is half as wide.
 - The picture as it came stays in the project. **Reset all** brings it back. A share preview only gets the edited one.
 

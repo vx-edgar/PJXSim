@@ -22,7 +22,7 @@ import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
-import type { Asset, VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
+import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
@@ -801,12 +801,10 @@ function ContentFields({ ss }: { ss: Surface[] }) {
 // A floor plan printed on a floor. The floor takes the picture's proportions, so typing its real width is enough.
 function PlanFields({ s }: { s: Surface }) {
   const set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
-  const editPicture = (chosen?: Asset) => import('./PictureDialog').then((m) => m.planPicture(s.id, chosen), (e) => toast(`Could not open the picture: ${e.message}`));
   return <Group title="Floor plan">
     <div class="actions wrap">
-      <button class="btn" onClick={() => pickImage().then((a) => { if (a) void editPicture(a); })}>{s.plan ? 'Replace plan…' : 'Choose a plan…'}</button>
-      {s.plan && <><button class="btn" onClick={() => editPicture()}>Edit picture…</button>
-        <button class="btn ghost" onClick={() => set('Remove plan', (x) => { delete x.plan; delete x.planFrom; delete x.planOff; })}>Remove plan</button>
+      <button class="btn" onClick={() => app.actions.planPicture(s.id)}>{s.plan ? 'Edit picture…' : 'Choose a plan…'}</button>
+      {s.plan && <><button class="btn ghost" onClick={() => set('Remove plan', (x) => { delete x.plan; delete x.planFrom; delete x.planOff; })}>Remove plan</button>
         <span class="muted small">{app.store.project.value.assets[s.plan]?.fileName}</span></>}
     </div>
     {s.plan && <label class="check"><input type="checkbox" checked={!s.planOff} onChange={(e) => { const on = e.currentTarget.checked; set(on ? 'Show plan' : 'Hide plan', (x) => { x.planOff = !on || undefined; }); }} /> Show picture</label>}

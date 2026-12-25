@@ -33,11 +33,15 @@ import { buildPreset, PRESET_DIMS, PRESET_NAMES, presetAnchor, type PresetKind }
 const allItems = (p: Project) => [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.measurements, ...p.nodes, ...p.effectors, ...p.instances];
 
 let clipboard: Clip | null = null, wasCut = false;
+// Takes the place of a picture copied earlier elsewhere, so ⌘V on a floor pastes whatever was copied last.
+const newestCopy = () => { navigator.clipboard?.writeText('PJxSim').catch(() => {}); };
 
 // An image chosen by the person, ready to keep in project.assets; null when they cancel.
 export async function pickImage(): Promise<Asset | null> {
   const [f] = await pickFiles('image/*');
-  if (!f) return null;
+  return f ? readImage(f) : null;
+}
+export function readImage(f: File): Promise<Asset | null> {
   return new Promise((resolve) => {
     const r = new FileReader();
     r.onload = () => { const url = String(r.result); resolve({ format: f.type || 'image/png', fileName: f.name, data: url.slice(url.indexOf(',') + 1) }); };
@@ -192,13 +196,17 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     copySelection() {
       if (!sel().length) return toast('Select something to copy');
-      clipboard = collectClip(store.project.value, sel()); wasCut = false;
+      clipboard = collectClip(store.project.value, sel()); wasCut = false; newestCopy();
       toast(`Copied ${sel().length === 1 ? '1 item' : `${sel().length} items`}`, 1500);
     },
     cutSelection() {
       if (!sel().length) return toast('Select something to cut');
-      clipboard = collectClip(store.project.value, sel(), true); wasCut = true;
+      clipboard = collectClip(store.project.value, sel(), true); wasCut = true; newestCopy();
       actions.deleteSelection();
+    },
+    // The picture window for a floor: with a picture just pasted, or (none given) with the one it has.
+    async planPicture(id: string, f?: File) {
+      try { await (await import('./ui/PictureDialog')).planPicture(id, f); } catch (e) { toast(`Could not open the picture: ${(e as Error).message}`); }
     },
     paste() {
       if (!clipboard) return toast('Nothing copied yet');

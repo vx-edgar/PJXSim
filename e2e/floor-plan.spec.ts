@@ -23,7 +23,7 @@ test('a floor plan shows its picture, can hide it, and takes light', async ({ pa
   await page.getByRole('button', { name: 'Surface', exact: true }).click(); await page.getByRole('menuitem', { name: 'Floor plan' }).click();
   const plain = await look(page);
   const insp = page.locator('.inspector'), floor = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0]);
-  const chosen = page.waitForEvent('filechooser'); await insp.getByRole('button', { name: 'Choose a plan…' }).click();
+  await insp.getByRole('button', { name: 'Choose a plan…' }).click(); const chosen = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Choose a file…' }).click();
   await (await chosen).setFiles({ name: 'plan.png', mimeType: 'image/png', buffer: Buffer.from(await drawing(page), 'base64') });
   await page.getByRole('button', { name: 'Use picture' }).click(); await expect(insp.getByText('plan.png')).toBeVisible();
   expect((await floor()).params).toEqual({ width: 10, depth: 5 }); // the picture's proportions
@@ -66,4 +66,23 @@ test('a floor plan can be cropped, turned and toned, and the floor follows', asy
   await box.getByRole('button', { name: 'Reset all' }).click(); await use.click();
   await expect.poll(now).toEqual({ size: [10, 5], assets: 1, plan: 'raw', from: undefined });
   await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await now()).size).toEqual(cropped.size);
+});
+
+test('a floor plan can be pasted; without a picture, paste still copies the floor', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  const png = await drawing(page), floors = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.length);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan' }); });
+  const copy = () => page.evaluate(async (data) => navigator.clipboard.write([new ClipboardItem({ 'image/png': await (await fetch(`data:image/png;base64,${data}`)).blob() })]), png);
+  const box = page.getByRole('dialog', { name: 'Edit picture' });
+  await copy(); await page.keyboard.press('ControlOrMeta+v'); await expect(box).toBeVisible();
+  await box.getByRole('button', { name: 'Rotate right' }).click(); await box.getByRole('button', { name: 'Reset all' }).click();
+  await page.keyboard.press('ControlOrMeta+v'); await page.waitForTimeout(300); await expect(box).toHaveCount(1); // not a second window
+  await box.getByRole('button', { name: 'Cancel' }).click();
+  await page.locator('.inspector').getByRole('button', { name: 'Choose a plan…' }).click(); await expect(box.getByRole('button', { name: 'Use picture' })).toBeDisabled(); // empty: paste in the window
+  await box.getByRole('button', { name: 'Paste picture' }).click(); await box.getByRole('button', { name: 'Use picture' }).click();
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params)).toEqual({ width: 10, depth: 5 });
+  await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+  await page.keyboard.press('ControlOrMeta+c'); await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('PJxSim'); await page.keyboard.press('ControlOrMeta+v'); // the newer copy wins over the picture
+  await expect.poll(floors).toBe(2); await expect(box).toHaveCount(0);
 });

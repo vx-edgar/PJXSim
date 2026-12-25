@@ -3,7 +3,7 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
-import { dropUnused, toast } from '../actions';
+import { dropUnused, pickFiles, readImage, toast } from '../actions';
 import { Slider, Sub } from './fields';
 import { registerHelp } from './help';
 import { newId } from '../core/ids';
@@ -23,15 +23,21 @@ function draw(canvas: HTMLCanvasElement, im: HTMLImageElement, e: PictureEdit, l
   const px = c.getImageData(0, 0, canvas.width, canvas.height); tone(px.data, e); c.putImageData(px, 0, 0);
 }
 
-// Opens the window for a floor: with a picture just chosen, or with the one it has.
-export async function planPicture(surfaceId: string, chosen?: Asset) {
-  const p = app.store.project.value, s = p.surfaces.find((x) => x.id === surfaceId)!, from = chosen ? undefined : s.planFrom;
-  const asset = chosen ?? p.assets[from?.asset ?? s.plan!], im = new Image();
-  im.src = `data:${asset.format};base64,${asset.data}`;
-  try { await im.decode(); } catch { return toast(`Could not read ${asset.fileName}`); }
-  const was: PictureEdit = from?.edit ?? NO_EDIT, host = document.body.appendChild(document.createElement('div'));
+interface Pic { asset: Asset; im: HTMLImageElement; fresh: boolean } // fresh: chosen or pasted now, not yet in the project
+async function load(asset: Asset, fresh: boolean): Promise<Pic | null> {
+  const im = new Image(); im.src = `data:${asset.format};base64,${asset.data}`;
+  try { await im.decode(); } catch { toast(`Could not read ${asset.fileName}`); return null; }
+  return { asset, im, fresh };
+}
+const open = async (f: File) => { const a = await readImage(f); return a && load(a, true); };
+
+// Opens the window for a floor: with a picture just pasted, with the one it has, or empty.
+export async function planPicture(surfaceId: string, pasted?: File) {
+  const p = app.store.project.value, s = p.surfaces.find((x) => x.id === surfaceId)!, had = p.assets[s.planFrom?.asset ?? s.plan ?? ''];
+  const first = pasted ? await open(pasted) : had ? await load(had, false) : null; if (pasted && !first) return;
+  const was: PictureEdit = s.planFrom?.edit ?? NO_EDIT, host = document.body.appendChild(document.createElement('div'));
   const close = () => { render(null, host); host.remove(); };
-  const use = (edit: PictureEdit) => {
+  const use = ({ asset, im, fresh }: Pic, edit: PictureEdit) => {
     const edited = isEdited(edit), id = newId('img'); let made: Asset | null = null;
     if (edited) {
       const canvas = document.createElement('canvas'); draw(canvas, im, edit, MAX);
@@ -40,25 +46,36 @@ export async function planPicture(surfaceId: string, chosen?: Asset) {
     }
     app.store.commit('Floor plan', (d) => {
       const x = d.surfaces.find((y) => y.id === surfaceId); if (!x) return;
-      const original = chosen ? newId('img') : from?.asset ?? s.plan!, [w, h] = editedSize(...sizeOf(im), edit);
-      if (chosen) d.assets[original] = asset;
+      const original = fresh ? newId('img') : s.planFrom?.asset ?? s.plan!, [w, h] = editedSize(...sizeOf(im), edit);
+      if (fresh) { d.assets[original] = asset; delete x.planOff; }
       if (made) { d.assets[id] = made; x.plan = id; x.planFrom = { asset: original, edit }; } else { x.plan = original; delete x.planFrom; }
-      if (chosen) delete x.planOff;
       dropUnused(d);
       if (x.roomPart) return; // a room's floor keeps the room's size
-      if (!chosen) x.params.width *= w / editedSize(...sizeOf(im), was)[0]; // the drawing keeps its scale: half the picture is half as wide
+      if (!fresh) x.params.width *= w / editedSize(...sizeOf(im), was)[0]; // the drawing keeps its scale: half the picture is half as wide
       x.params.depth = x.params.width * h / w;
       delete x.unlinked; if (x.scale) x.scale[2] = x.scale[0];
     });
     close();
   };
-  render(<PictureDialog im={im} was={was} name={asset.fileName} close={close} use={use} />, host);
+  render(<PictureDialog first={first} was={first?.fresh ? NO_EDIT : was} close={close} use={use} />, host);
 }
 
 const GRIPS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
-function PictureDialog({ im, was, name, close, use }: { im: HTMLImageElement; was: PictureEdit; name: string; close: () => void; use: (e: PictureEdit) => void }) {
+function PictureDialog({ first, was, close, use }: { first: Pic | null; was: PictureEdit; close: () => void; use: (pic: Pic, e: PictureEdit) => void }) {
+  const [pic, setPic] = useState(first);
   const [e, setE] = useState(was), canvas = useRef<HTMLCanvasElement>(null), set = (x: Partial<PictureEdit>) => setE((y) => ({ ...y, ...x }));
-  useEffect(() => draw(canvas.current!, im, e, 1000, [0, 0, 1, 1]), [e.turn, e.straighten, e.brightness, e.contrast, e.grey]);
+  useEffect(() => { if (pic) draw(canvas.current!, pic.im, e, 1000, [0, 0, 1, 1]); }, [pic, e.turn, e.straighten, e.brightness, e.contrast, e.grey]);
+  const take = async (f?: File) => { const x = f && await open(f); if (x) { setPic(x); setE(NO_EDIT); } };
+  const paste = async () => {
+    try {
+      for (const x of await navigator.clipboard.read()) { const type = x.types.find((t) => t.startsWith('image/')); if (type) return void take(new File([await x.getType(type)], 'Pasted picture', { type })); }
+      toast('No picture on the clipboard');
+    } catch { toast('The clipboard could not be read here: press ⌘V or Ctrl+V instead'); }
+  };
+  useEffect(() => {
+    const on = (ev: ClipboardEvent) => { ev.preventDefault(); const f = [...ev.clipboardData?.files ?? []].find((x) => x.type.startsWith('image/')); if (f) void take(f); else toast('No picture on the clipboard'); };
+    window.addEventListener('paste', on); return () => window.removeEventListener('paste', on);
+  }, []);
   const drag = (ev: PointerEvent) => {
     if (ev.button) return;
     const box = ev.currentTarget as HTMLElement, grip = (ev.target as HTMLElement).dataset.grip ?? '', r = canvas.current!.getBoundingClientRect(), from = e.crop, { clientX: x, clientY: y } = ev;
@@ -75,28 +92,32 @@ function PictureDialog({ im, was, name, close, use }: { im: HTMLImageElement; wa
     <div class="dialog wide picture" tabIndex={-1} ref={(d) => { if (d && !d.contains(document.activeElement)) d.focus(); }}>
       <h2>Edit picture</h2>
       <div class="picture-parts">
-        <div class="picture-view"><div>
-          <canvas ref={canvas} role="img" aria-label={name} />
+        <div class="picture-view">{!pic ? <p class="muted">Paste a picture you copied with ⌘V or Ctrl+V, or choose a file.</p> : <div>
+          <canvas ref={canvas} role="img" aria-label={pic.asset.fileName} />
           <div class="picture-crop" data-help="picture.crop" role="group" aria-label="Crop" tabIndex={0} style={{ left: x, top: y, width: w, height: h }} onPointerDown={drag} onKeyDown={keys}>
             {GRIPS.map((g) => <i key={g} data-grip={g} />)}</div>
-        </div></div>
+        </div>}</div>
         <div class="picture-tools">
-          <p class="muted small">Drag the frame or its corners to crop.</p>
+          <div class="actions"><button class="btn" data-help="picture.file" onClick={() => pickFiles('image/*').then(([f]) => take(f))}>Choose a file…</button>
+            <button class="btn" data-help="picture.paste" onClick={paste}>Paste picture</button></div>
+          {pic && <><p class="muted small">Drag the frame or its corners to crop.</p>
           <div class="actions"><button class="btn" data-help="picture.left" onClick={() => setE(quarterTurn(e, false))}>Rotate left</button>
             <button class="btn" data-help="picture.right" onClick={() => setE(quarterTurn(e, true))}>Rotate right</button></div>
           <Sub title="Adjust"><Slider label="Straighten" value={e.straighten} min={-45} max={45} step={0.5} reset={0} format={(v) => `${signed(v)}°`} onInput={(v) => set({ straighten: v })} />
           <Slider label="Brightness" value={e.brightness - 100} min={-100} max={100} step={1} reset={0} format={signed} onInput={(v) => set({ brightness: v + 100 })} />
           <Slider label="Contrast" value={e.contrast - 100} min={-100} max={200} step={1} reset={0} format={signed} onInput={(v) => set({ contrast: v + 100 })} />
-          <label class="check"><input type="checkbox" checked={e.grey} onChange={(ev) => set({ grey: ev.currentTarget.checked })} /> Grayscale</label></Sub>
+          <label class="check"><input type="checkbox" checked={e.grey} onChange={(ev) => set({ grey: ev.currentTarget.checked })} /> Grayscale</label></Sub></>}
         </div>
       </div>
       <div class="dialog-foot"><button class="btn ghost" data-help="picture.reset" disabled={!isEdited(e)} onClick={() => setE(NO_EDIT)}>Reset all</button><span class="spacer" />
-        <button class="btn" onClick={close}>Cancel</button><button class="btn primary" data-help="picture.use" onClick={() => use(e)}>Use picture</button></div>
+        <button class="btn" onClick={close}>Cancel</button><button class="btn primary" data-help="picture.use" disabled={!pic} onClick={() => pic && use(pic, e)}>Use picture</button></div>
     </div>
   </div>;
 }
 
 for (const [id, name, tip, desc] of [
+  ['picture.file', 'Choose a file', 'A PNG or JPG from this device', 'Replaces the picture in this window. The floor changes when you press Use picture.'],
+  ['picture.paste', 'Paste picture', 'Use the picture you copied', 'Takes the picture on the clipboard, such as a screenshot of a drawing. ⌘V or Ctrl+V does the same.'],
   ['picture.crop', 'Crop', 'Drag to keep only this part', 'Drag a corner or a side to crop, or the middle to move the frame. With the keyboard: the arrow keys move it, Shift + arrows resize it.'],
   ['picture.left', 'Rotate left', 'A quarter turn to the left', undefined], ['picture.right', 'Rotate right', 'A quarter turn to the right', undefined],
   ['Adjust › Brightness', 'Brightness', 'Lighter or darker', undefined], ['Adjust › Contrast', 'Contrast', 'More makes faint lines of a scan stand out', undefined],

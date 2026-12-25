@@ -39,7 +39,7 @@ export default {
     { const at = await names(s); await place(s, [[at.projectors[0], [-4.6, 0.4, 5]], [at.projectors[1], [-1.6, 0.4, 5]]]); }
     await s.run(({ commit }) => commit((d) => { d.projectors.forEach((x) => { x.tilt = -Math.PI / 2; x.throwRatio = 1.2; }); }));
     await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Surface', 'Floor plan', 'Geometry'); await s.cam([1.5, -13, 12], [0.5, 0, 0]); await s.wait(900);
-    await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Replace plan…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
+    await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Edit picture…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
     await s.page.getByRole('button', { name: 'Edit picture…' }).click(); await s.wait(500); await cropPlan(s); await s.shot('08-picture', { clip: '.dialog.picture' }); await s.page.keyboard.press('Escape');
     s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
     await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
