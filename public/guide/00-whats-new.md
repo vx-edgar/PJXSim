@@ -20,6 +20,7 @@
 - **A taller Continue card:** the big card on Home is up to 1.5 times taller, so more of your project shows.
 - **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text. The analysis modes are one list there too.
+- **Fixed: signing in to Google every time:** on the web and the iPad you stay signed in for Google's hour, also when you close PJxSim and open it again.
 
 ## 24 December 2026
 
