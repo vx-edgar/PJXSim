@@ -7,7 +7,7 @@
 - **Rotate sliders on an iPad:** X, Y and Z sliders under the Rotate handles; the ring you turn lights up. See [Rotate](06-moving.md#rotate).
 - **Reset lens shift:** a round arrow beside the horizontal and the vertical shift slider puts it back to 0. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **A look for each view:** in split view, **Wireframe**, **Beams** and **Proxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
-- **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio you set, before the range of the lens. See [Technical report](25-reports.md#technical-report).
+- **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio set on each projector, before the range of its lens. See [Technical report](25-reports.md#technical-report).
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text.
 
 ## 24 December 2026

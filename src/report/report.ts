@@ -26,7 +26,7 @@ const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projec
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { range, resolveDesign } from './design';
+import { resolveDesign } from './design';
 import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
@@ -167,8 +167,10 @@ ${prj.slice(i, i + 16).map((x) => { const f = facts.get(x.id)!, L = x.limits; re
 
   // 6 lenses
   if (opts.lenses && prj.length) {
-    pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th class="n">Throw used</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
-${used.map(({ x, n: c, throws }) => `<tr><td>${esc(x.brand)}</td><td>${esc(x.model)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n b">${range(throws, 2)}:1</td><td class="n">${x.limits.throwMin}–${x.limits.throwMax}:1</td><td class="n">${x.limits.shiftHMin} to ${x.limits.shiftHMax}</td><td class="n">${x.limits.shiftVMin} to ${x.limits.shiftVMax}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td></tr>`).join('')}</table></section>`);
+    // a line per projector with its own throw ratio; model, lens and quantity once, on the first line of their kind
+    const rows = used.flatMap(({ x, n: c, list }) => list.map((y, i) => ({ y, first: i === 0 && { x, c } })));
+    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th>Projector</th><th class="n">Throw used</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
+${rows.slice(i, i + 22).map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x.brand)}</td><td>${esc(k.x.model)}</td><td>${esc(k.x.lensName)}</td><td class="n b">${k.c}</td>` : '<td colspan="4"></td>'}<td><i class="sw" style="background:${esc(y.color)}"></i>${esc(y.name)}${y.stack ? ` ×${y.stack.units}` : ''}</td><td class="n b">${y.throwRatio.toFixed(2)}:1</td><td class="n">${y.limits.throwMin}–${y.limits.throwMax}:1</td><td class="n">${y.limits.shiftHMin} to ${y.limits.shiftHMax}</td><td class="n">${y.limits.shiftVMin} to ${y.limits.shiftVMax}</td><td class="n">${y.lumens.toLocaleString()}</td><td class="n">${y.resX}×${y.resY}</td></tr>`).join('')}</table></section>`);
   }
 
   // 6b structures: rental pull list (totals) and what each structure is built from

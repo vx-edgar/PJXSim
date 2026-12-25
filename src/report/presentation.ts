@@ -83,9 +83,9 @@ ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy
 <div class="two wide">${img(shot(persp), 'mid')}<div><h4>Configuration</h4><dl>${conf.map((c) => `<dt>Lens</dt><dd>${esc(c)}</dd>`).join('')}
 <dt>Output</dt><dd>${esc(range(prj.map((x) => x.lumens)))} lm per projector (rated)</dd><dt>Throw distance</dt><dd>${range(throws, 1)} m</dd></dl>${chip('Proposed', 'prop')}</div></div>`);
     } else if (id === 'equipment') {
-      const card = (kind: string, name: string, qty: number, rows: [string, string][]) => `<div class="card"><div class="lab">${kind}</div><div class="ch"><b>${esc(name)}</b><span class="acc">× ${qty}</span></div><table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${esc(b)}</td></tr>`).join('')}</table></div>`;
+      const card = (kind: string, name: string, qty: number, rows: [string, string][]) => `<div class="card"><div class="lab">${kind}</div><div class="ch"><b>${esc(name)}</b><span class="acc">× ${qty}</span></div><table>${rows.map(([a, b]) => `<tr><th>${a}</th><td>${b.split('\n').map((l) => `<span>${esc(l)}</span>`).join(' ')}</td></tr>`).join('')}</table></div>`;
       const byModel = models.map((m) => { const xs = prj.filter((x) => `${x.brand} ${x.model}`.trim() === m), x = xs[0]; return card('Projector', m, countUnits(xs), [['Resolution', `${x.resX} × ${x.resY}`], ['Light output', `${x.lumens.toLocaleString()} lm`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
-      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', countUnits(xs), [['Throw ratio used', `${range(xs.map((x) => x.throwRatio), 2)}:1`], ['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
+      const byLens = [...new Set(prj.map((x) => x.lensName))].map((l) => { const xs = prj.filter((x) => x.lensName === l), L = xs[0].limits; return card('Lens', l || '–', countUnits(xs), [['Throw ratio used', xs.map((x) => `${x.name} · ${x.throwRatio.toFixed(2)}:1`).join('\n')], ['Throw ratio range', `${L.throwMin} – ${L.throwMax}:1`], ['Lens shift V', `${L.shiftVMin} to ${L.shiftVMax} %`], ['Lens shift H', `${L.shiftHMin} to ${L.shiftHMax} %`], ['Used on', xs.map((y) => y.name).join(', ')]]); });
       add(id, `<div class="cards">${[...byModel, ...byLens].join('')}</div><p class="note">Specifications as entered in the project, from the manufacturers' public data.</p>`);
     } else if (id === 'positioning') {
       const box = vp.sceneBox(), pts: Vec3[] = prj.map((x) => x.position);
@@ -102,7 +102,7 @@ ${chip('Simulation study', 'prop')}<p class="meta">${[rev, date, raw('preparedBy
       add(id, `<div class="two plan">${pf ? `<div class="shot planbox"><img src="${shot({ name: 'Plan', mode: 'coverage', ...pf.view }, 'coverage', pw, ph)}" alt=""><svg viewBox="0 0 ${pw} ${ph}">${svg}</svg>
 <div class="pkey"><span>● lens position</span><span>○ image centre</span><span>label = name and throw distance</span></div><div class="lkey">${legend}</div></div>` : ''}
 <div><h4>Projector schedule</h4><table class="grid"><tr><th>Projector</th><th class="n">Qty</th><th class="n">Throw</th><th class="n">TR</th></tr>
-${groups.map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${countUnits(g)}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
+${groups.flatMap((g) => [...new Set(g.map((x) => x.throwRatio.toFixed(2)))].map((t) => g.filter((x) => x.throwRatio.toFixed(2) === t))).map((g) => `<tr><td class="acc">${esc(g[0].name)}</td><td class="n">${countUnits(g)}</td><td class="n">${n1(f(g[0]).distance)} m</td><td class="n">${g[0].throwRatio.toFixed(2)}</td></tr>`).join('')}</table>
 <p class="muted small">Lens height ${range(prj.map((x) => x.position[1]), 1)} m above ground (Z). Positions come from the 3D model.</p>${chip('Simulated')}</div></div>`);
     } else if (id === 'mounting') {
       add(id, `<div class="two wide">${img(shot(side), 'mid')}<div>${kpi('Throw distance', `${range(throws, 1)} m`)}${kpi('Lens height', `${range(prj.map((x) => x.position[1]), 1)} m`)}
@@ -217,7 +217,7 @@ th { font-weight: 500; color: var(--muted); } td.n, th.n { text-align: right; fo
 table.grid { border: .4pt solid var(--line); } table.grid th { font-size: 7pt; letter-spacing: 1.5pt; text-transform: uppercase; } table.sum td { padding: 2.6mm 2.5mm; }
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; } .card { background: var(--panel); border-radius: 1.5mm; padding: 6mm; align-self: stretch; }
 .card .lab { font-size: 7.5pt; letter-spacing: 2.5pt; text-transform: uppercase; color: var(--muted); } .ch { display: flex; justify-content: space-between; font-size: 14pt; margin: 1mm 0 4mm; }
-.card th { width: 42%; font-size: 9pt; } .card td { font-weight: 600; font-size: 9pt; } .note { font-size: 7.5pt; color: var(--muted); margin-top: 3mm; }
+.card th { width: 42%; font-size: 9pt; } .card td { font-weight: 600; font-size: 9pt; } .card td span { display: inline-block; min-width: 48%; } .note { font-size: 7.5pt; color: var(--muted); margin-top: 3mm; }
 .shot.planbox { aspect-ratio: 1500 / 980; } .planbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .pl { fill: #fff; font: 600 22px system-ui, sans-serif; } .pl2 { fill: #cfcfd4; font: 20px system-ui, sans-serif; }
 .pkey { position: absolute; left: 4mm; top: 3mm; display: flex; gap: 5mm; font-size: 7.5pt; color: #cfcfd4; }

@@ -405,4 +405,4 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Throw ratio used in the report (25 December)
 
-- [ ] Open the report in both layouts: the lens list shows the throw ratio used, then the range of the lens. Two zooms on the same lens show as lowest – highest.
+- [ ] Open the report in both layouts: the lens list shows one throw ratio for each projector, then the range of its lens.

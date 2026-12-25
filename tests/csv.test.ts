@@ -37,7 +37,7 @@ test('model totals: one line per model and lens, stacked units and their lumens 
   const a = { brand: 'Panasonic', model: 'PT-MZ682L', lensName: 'ET-ELU20', lumens: 6500 };
   const t = modelTotals([createProjector(a), createProjector({ ...a, stack: { units: 2, side: 'top' }, throwRatio: 1.8 }), createProjector({ ...a, lensName: 'ET-ELW22' })]);
   expect(t.map((e) => [e.x.lensName, e.n, e.lumens])).toEqual([['ET-ELU20', 3, 19500], ['ET-ELW22', 1, 6500]]);
-  expect(t[0].throws).toEqual([createProjector(a).throwRatio, 1.8]);
+  expect(t[0].list.map((x) => x.throwRatio)).toEqual([createProjector(a).throwRatio, 1.8]);
 });
 
 test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m wide image', async () => {
