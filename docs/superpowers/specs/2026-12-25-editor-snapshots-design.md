@@ -21,7 +21,7 @@ Status: revised 25 December 2026 after Edgar's messages that day. This part is n
 ## Rules
 
 - Whoever has the edit can add it, because it changes the project.
-- The option takes the projectors of the option that was active in the snapshot, plus items in the snapshot that the project no longer has. Everything gets a new id.
+- The option takes the projectors of the option that was active in the snapshot, plus items in the snapshot that the project no longer has. Everything gets a new id. They come as loose items: out of their folders, with array and component copies as single items. Switched-off projectors are left out.
 - Walls and models are shared by all options. One that changed since stays as it is in the project, and a message names it. **Open** shows the snapshot whole.
 - An option made this way is like any other in the report and in share previews.
 
@@ -32,7 +32,7 @@ Status: revised 25 December 2026 after Edgar's messages that day. This part is n
 
 ## For the builder
 
-- Pure code in `src/model/` with unit tests: projectors in groups, effectors and components, and imported models the project no longer has.
+- Pure code in `src/model/` with unit tests: `src/model/snapshot-option.ts` (written).
 - A two-person test with `e2e/fake-drive.ts`. Update help texts and guide chapters 02, 24 and 34.
 
 ## Dropped
