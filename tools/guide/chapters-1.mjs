@@ -40,6 +40,7 @@ export default {
     let s = await town(bars);
     await s.shot('04-viewbar', { clip: '.viewbar' });
     await s.view('Saved views').click(); await s.wait();
+    await s.page.getByRole('menuitem', { name: /From the square/ }).click(); await s.wait(); await s.view('Saved views').click(); await s.wait();
     await s.shot('04-saved-views', { clip: [s.view('Saved views'), '.menu-list'], pad: 10, marks: [[s.page.locator('.menu-list .star').first(), 1], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Update/ }), 2, 'b'], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Rename/ }), 3, 'b'], [s.page.getByLabel('New view name'), 4], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /as PNG/ }), 5, 'b']] });
     await s.page.keyboard.press('Escape'); await s.page.mouse.click(900, 700);
     s = await town();

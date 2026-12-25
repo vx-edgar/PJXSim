@@ -362,7 +362,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.scale .bands .bar > span { display: block; height: 100%; border-radius: 4px; opacity: .85; }
 .legend.scale .bands .pct { font-size: 12px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap > button { white-space: nowrap; }
-.menu-row { display: flex; align-items: center; } .menu-row .menu-item, .menu-row .field { flex: 1; }
+.menu-row { display: flex; align-items: center; } .menu-row .menu-item, .menu-row .field { flex: 1; } .menu-row.last { background: var(--hover); box-shadow: inset 2px 0 0 var(--lamp); } .menu-row.last .menu-item { font-weight: 600; }
 .menu-form { display: flex; gap: 6px; padding: 4px; } .menu-form .field { flex: 1; min-width: 120px; }
 /* scene tree */
 .outliner .filter-row { display: flex; gap: 6px; margin: 0 10px 8px; } .outliner .filter-row .field { flex: 1; min-width: 0; }
@@ -642,7 +642,8 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .stepper .by { height: 40px; color: var(--muted); font-size: 16px; border-block: 1px solid var(--line); cursor: pointer; }
 .touch .xyz .field { padding: 0 5px; } .touch textarea.field { height: auto; }
 .touch .seg > button, .touch .seg .menu > .btn, .touch .seg.small > button { height: 38px; min-width: 38px; padding: 0 9px; justify-content: center; }
-.touch .viewbar, .touch .toolbar { padding: 4px 6px; gap: 5px; }
+.touch .viewbar, .touch .toolbar { padding: 4px 6px; gap: 5px; } .touch .viewbar .seg:last-child { margin-left: auto; } .touch .viewbar .seg:last-child .btn { color: var(--text); }
+.touch .app:not(.upright) .viewbar .seg > button, .touch .app:not(.upright) .viewbar .seg .menu > .btn { padding: 0 4px; } /* one row on an 11" with both panels open */
 .touch .menu-list { min-width: 270px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 0; border-radius: 14px; box-shadow: 0 16px 50px rgba(0, 0, 0, .6); }
 .touch .menu-item { height: 52px; padding: 0 18px; font-size: 17px; border-radius: 0; } .touch .menu-list > .menu-item + .menu-item, .touch .menu-list > .menu-row + .menu-row { border-top: 1px solid var(--line); } .touch .menu-item kbd { display: none; } .touch .menu-item svg { transform: scale(1.3); } .touch .menu-empty { margin: 14px 18px; font-size: 15px; } .touch .menu-form { padding: 12px; } .touch .menu-list.context { min-width: 340px; } .touch .context > :is(.menu-head, .menu-row) { padding: 7px 18px; } .touch .menu-list hr { margin: 0; }
 .touch .check { min-height: 40px; margin: 0; } .touch :is(.check input, .layer-row input[type=radio]) { width: 20px; height: 20px; } .touch .settings .check input { width: 46px; height: 28px; border-radius: 14px; }
@@ -679,7 +680,6 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .upright .act-group { flex: none; padding: 3px 0; border: 0; } .upright .act-group + .act-group { border-top: 1px solid var(--line); }
 .upright .act-row { flex-direction: column; gap: 0; } .upright .act-row :is(.act, .menu > .btn) { width: 48px; padding: 0; gap: 2px; }
 .upright .act-row .menu > .btn { position: relative; } .upright .actionbar .menu > .btn > svg:last-child { position: absolute; right: 2px; bottom: 5px; transform: scale(.7); } /* the icon in line with the others, its caret small in the corner */
-.upright .viewbar .seg:last-child { margin-left: auto; } .upright .viewbar .seg:last-child .btn { color: var(--text); }
 .upright .viewbar .seg > button, .upright .viewbar .seg .menu > .btn { padding: 0 7px; } .upright .toolbar { gap: 3px; padding-inline: 3px; } .upright .toolbar .field.tiny { width: 44px; padding-inline: 5px; } /* one row each on an 11" */
 @media (max-width: 799px) { .app.upright { grid-template-areas: "top top top" "tools views views" "tools view left" "tools view grip" "tools view right" "tools bar bar"; } } /* iPad mini: the bottom bar takes two rows, so the tools keep their height */
 .upright .toolbar [aria-label="Handle axes"] button:not(.on) { display: none; }

@@ -247,6 +247,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Saved views (23 December)
 
+- [ ] View bar > Views: click a saved view, move the camera, open the list again: that view is highlighted, so you know which one to update.
 - [ ] View bar > Views: go to a saved view, move the camera or change the analysis mode, then press **Update** (the round arrow) beside it. Click the view later: it opens as you left it. Undo brings the old one back.
 - [ ] Press **Rename** (the pencil) beside a saved view, type a name and press Enter: the list and the report use the new name. Escape keeps the old one.
 - [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
@@ -393,6 +394,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Turn the iPad upright: the tools are down the left edge, the Scene list and the inspector in one column on the right.
 - [ ] On its side, and on the Mac and Windows, press Left panel (far left of the title bar) and Right panel (beside Undo): each panel goes away and comes back. They stay as you left them after closing the app.
 - [ ] Tap the handle in the middle of a panel's inner edge: the panel hides, and the handle waits at the window's edge. Tap it again, or drag it inwards: the panel is back. Drag it to resize; drag it to the edge to hide.
+- [ ] iPad on its side, both panels open: the view bar is one row on an 11-inch or bigger. Tap Coverage at its end and pick Overlap: the colours and the button change.
 - [ ] Upright, press Side panel (beside Undo): the column goes away and the 3D view gets its room. Press it again: it is back.
 - [ ] Upright, drag the bar under the list down and up: the list gets taller and shorter, and stays so after closing the app.
 - [ ] Scroll the inspector with a finger that starts on a field's label: the value doesn't change.

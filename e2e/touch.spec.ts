@@ -179,3 +179,14 @@ for (const [name, side, width] of [['Left panel handle', 'left', 1194], ['Right 
   await drag(260); await expect(panel).toBeVisible(); expect(Math.abs(await size() - 260)).toBeLessThan(20);
   await page.context().close();
 });
+
+test('a tablet on its side: the analysis modes are a list, the view bar one row', async ({ browser, browserName }) => {
+  test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 790 }, isMobile: true, hasTouch: true })).newPage();
+  await freshPreset(page);
+  expect((await page.locator('.viewbar').boundingBox())!.height).toBeLessThan(60);
+  await page.getByRole('button', { name: 'Analysis' }).tap(); await page.getByRole('menuitem', { name: 'Overlap' }).tap();
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.mode)).toBe('overlap');
+  await expect(page.getByRole('button', { name: 'Analysis' })).toContainText('Overlap');
+  await page.context().close();
+});

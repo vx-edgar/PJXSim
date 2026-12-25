@@ -1,10 +1,10 @@
 // Views and analysis modes, over the top of the 3D view.
 import { useState } from 'preact/hooks';
 import { viewers } from '../model/people';
-import { app, upright } from './app-parts';
+import { app } from './app-parts';
 import { IconPencil, IconPicture, IconRefresh } from './icons';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
-import { structureWire } from '../core/view-prefs';
+import { lastView, structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import { LayoutMenu } from './Panes';
 import type { AnalysisMode, SavedView } from '../model/types';
@@ -33,7 +33,8 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
   if (renaming) return <div class="menu-row"><input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
     onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; setRenaming(false); /* closing blurs, which saves */ } }} /></div>;
   const star = app.store.project.value.defaultViewId === sv.id;
-  return <div class="menu-row">
+  const last = lastView.value === sv.id;
+  return <div class={`menu-row${last ? ' last' : ''}`} aria-current={last}>
     <button class={`btn icon ghost star${star ? ' on' : ''}`} data-help="view.default" aria-label={`Default view ${sv.name}`} aria-pressed={star} onClick={() => actions.setDefaultView(sv.id)}>{star ? '★' : '☆'}</button>
     <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
     <button class="btn icon ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}><IconRefresh /></button>
@@ -84,7 +85,7 @@ export function ViewBar() {
           {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
         </Menu>
       </div>
-      {upright.value ? <div class="seg"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} align="right">
+      {document.documentElement.classList.contains('touch') ? <div class="seg"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} align="right">
         {(close) => MODES.map(([k, n]) => <MenuItem key={k} help={n} onClick={() => { setMode(k); close(); }}>{mode === k ? '✓ ' : ''}{n}</MenuItem>)}
       </Menu></div> : <div class="seg" role="radiogroup" aria-label="Analysis">
         {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{n}</button>)}

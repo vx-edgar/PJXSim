@@ -8,7 +8,7 @@ import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface,
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import type { ProjectorModel } from './library/types';
-import { solo } from './core/view-prefs';
+import { lastView, solo } from './core/view-prefs';
 import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
@@ -387,14 +387,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
       const p = store.project.value;
       const sv = { ...v, id: newId('view'), name: name?.trim() || nextViewName(p.views), mode: p.settings.mode };
-      commit('Save view', (d) => { d.views.push(sv); });
+      commit('Save view', (d) => { d.views.push(sv); }); lastView.value = sv.id;
       toast(`Saved “${sv.name}” in Views`, 1500);
     },
     updateView(id: string) { // same name and place in the list, so the report keeps it
       const v = vp.currentView(), old = store.project.value.views.find((x) => x.id === id);
       if (!old) return;
       if (!v) return toast('Lens views can’t be saved; switch to Perspective, a flat view or a seat');
-      commit('Update view', (d) => { d.views = d.views.map((x) => (x.id === id ? { ...v, id, name: x.name, mode: d.settings.mode } : x)); });
+      commit('Update view', (d) => { d.views = d.views.map((x) => (x.id === id ? { ...v, id, name: x.name, mode: d.settings.mode } : x)); }); lastView.value = id;
       toast(`Updated “${old.name}” to the current view`, 1500);
     },
     renameView(id: string, name: string) {
@@ -404,7 +404,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     goToView(id: string) {
       const v = store.project.value.views.find((x) => x.id === id);
       if (!v) return;
-      vp.applyView(v);
+      vp.applyView(v); lastView.value = id;
       commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
     async exportView(id: string) { // the view as it was saved, whatever is on screen now

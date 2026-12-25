@@ -93,6 +93,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Tap one and the **Info** panel says what it does.
 - Dragging a handle doesn't open the box to type a value, so the keyboard stays away. Type exact values in the inspector, a tape's length too.
 - Tap a number once to make it bigger with arrows, twice to type. The Rotate handles have three sliders under them. See [Moving, rotating and scaling](06-moving.md).
+- **Coverage**, at the end of the view bar, opens the list of [analysis modes](18-analysis.md).
 - One finger turns the view; two fingers move it and pinch to zoom.
 
 ### Held upright
@@ -103,7 +104,6 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - **Side panel**, at the top beside Undo, folds that column away and the 3D view gets the full width. Press it again, or **Library** in the tools, to bring it back.
 - The **handle** on the column's left edge does the same with a tap. Drag it to make the column wider or narrower.
 - Drag the bar under the list to make the list taller or shorter. Double-tap the bar or the column's edge to go back to the usual size. PJxSim remembers both.
-- **Coverage**, at the top right, opens the list of analysis views.
 - **World** in the bottom bar switches to **Object** when you tap it, and back.
 
 ## Updates
