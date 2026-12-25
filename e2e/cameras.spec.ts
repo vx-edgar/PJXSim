@@ -55,8 +55,8 @@ test('add, aim, look through and check what a calibration camera sees', async ({
   await ins.getByRole('button', { name: 'Look through camera' }).click();
   const f = (await page.locator('.cam-frame').boundingBox())!;
   expect(f.width / f.height).toBeCloseTo(Math.tan(28.4 * Math.PI / 180) / Math.tan(22 * Math.PI / 180), 1);
-  // the projected edge of its picture sits on the frame
-  const edge = await page.evaluate((w) => { const { app } = (window as any).__pjx, cam = app.vp.camera, v = cam.position.clone().set(-8 * Math.tan(28.4 * Math.PI / 180), 2, w).project(cam), b = app.vp.pad.getBoundingClientRect(); return b.left + (v.x + 1) / 2 * b.width; }, z);
-  expect(Math.abs(edge - f.x)).toBeLessThan(3);
+  // the projected edge of its picture sits on the frame; the view's camera is placed when the next frame draws, so wait for it
+  const edge = () => page.evaluate((w) => { const { app } = (window as any).__pjx, cam = app.vp.camera, v = cam.position.clone().set(-8 * Math.tan(28.4 * Math.PI / 180), 2, w).project(cam), b = app.vp.pad.getBoundingClientRect(); return b.left + (v.x + 1) / 2 * b.width; }, z);
+  await expect.poll(async () => Math.abs(await edge() - f.x)).toBeLessThan(3);
   expect(errors).toEqual([]);
 });
