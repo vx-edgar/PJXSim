@@ -1,28 +1,28 @@
 // Settings → Shared folder: the one-time setup, and who is signed in.
 import { useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { toast } from '../actions';
+import { isDesktop, toast } from '../actions';
 import { driveConfig, databaseUrl, folderId, readSetupCode, setDriveConfig, setupCode, type DriveConfig } from '../drive/config';
-import { me, signOut, signedIn, token } from '../drive/auth';
+import { dropToken, me, signOut, signedIn, token } from '../drive/auth';
 import { drive, waiting } from '../drive/list';
 import { SignIn } from './DriveParts';
 import { openGuideAt } from './Guide';
 import { registerHelp } from './help';
 
 const EMPTY: DriveConfig = { folder: '', webId: '', desktopId: '', desktopSecret: '', apiKey: '', liveUrl: '', liveKey: '' };
-const FIELDS: [keyof DriveConfig, string, string][] = [['folder', 'Folder link', 'https://drive.google.com/drive/folders/…'], ['webId', 'Web client ID', '….apps.googleusercontent.com'], ['desktopId', 'Desktop client ID', '….apps.googleusercontent.com'], ['desktopSecret', 'Desktop client secret', 'GOCSPX-…'], ['apiKey', 'API key', 'AIza…, for client links'], ['liveUrl', 'Live database', 'https://….firebasedatabase.app, optional'], ['liveKey', 'Live web key', 'AIza…, optional']];
+const FIELDS: [keyof DriveConfig, string, string][] = [['folder', 'Folder link', 'https://drive.google.com/drive/folders/…'], ['webId', 'Web client ID', '….apps.googleusercontent.com'], ['webSecret', 'Web client secret', 'GOCSPX-…, optional: stay signed in'], ['desktopId', 'Desktop client ID', '….apps.googleusercontent.com'], ['desktopSecret', 'Desktop client secret', 'GOCSPX-…'], ['apiKey', 'API key', 'AIza…, for client links'], ['liveUrl', 'Live database', 'https://….firebasedatabase.app, optional'], ['liveKey', 'Live web key', 'AIza…, optional']];
 
 export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: ComponentChildren; children: ComponentChildren }) => ComponentChildren }) {
   const c = driveConfig.value, [d, setD] = useState<DriveConfig>(c ?? EMPTY), [code, setCode] = useState(''), [open, setOpen] = useState(false);
-  useState(() => { if (c && !signedIn.value) void token().catch(() => {}); }); // the desktop signs in by itself with the key it keeps
+  useState(() => { if (c && !signedIn.value) void token().catch(() => {}); }); // signs in by itself when there is a long-lived key
   const ready = folderId(d.folder) && d.webId.trim() && d.desktopId.trim();
   const wrong = !!d.liveUrl.trim() && !databaseUrl(d.liveUrl);
-  const use = (x: DriveConfig) => { setDriveConfig(x); setD(x); setOpen(false); drive.entries.value = null; drive.state.value = 'idle'; };
+  const use = (x: DriveConfig) => { if (!isDesktop && x.webSecret && x.webSecret !== c?.webSecret) dropToken(); setDriveConfig(x); setD(x); setOpen(false); drive.entries.value = null; drive.state.value = 'idle'; };
   const paste = () => { const x = readSetupCode(code); if (x) { use(x); setCode(''); } else toast('That is not a setup code. Copy it again from the other device'); };
   const copy = () => navigator.clipboard.writeText(setupCode(c!)).then(() => toast('Setup code copied. Paste it in PJxSim on the other device', 6000), () => toast('The browser did not allow copying'));
   const form = <Card title="From your Google registration" note={<>You do this once, on one device. <button class="btn ghost small" data-help="drive.guide" onClick={() => openGuideAt('34-shared-folder.md')}>How to set up</button></>}>
-    {FIELDS.map(([k, n, ph]) => <label key={k} class="f set-row" data-help={`drive.${k}`}><span>{n}</span><input class="field wide" data-help={`drive.${k}`} autocomplete="off" placeholder={ph} value={d[k]} onInput={(e) => setD({ ...d, [k]: e.currentTarget.value })} /></label>)}
-    <button class="set-row" data-help="drive.use" disabled={!ready || wrong} onClick={() => use({ folder: folderId(d.folder), webId: d.webId.trim(), desktopId: d.desktopId.trim(), desktopSecret: d.desktopSecret.trim(), apiKey: d.apiKey.trim(), liveUrl: databaseUrl(d.liveUrl), liveKey: d.liveKey.trim() })}>Use this folder</button>
+    {FIELDS.map(([k, n, ph]) => <label key={k} class="f set-row" data-help={`drive.${k}`}><span>{n}</span><input class="field wide" data-help={`drive.${k}`} autocomplete="off" placeholder={ph} value={d[k] ?? ''} onInput={(e) => setD({ ...d, [k]: e.currentTarget.value })} /></label>)}
+    <button class="set-row" data-help="drive.use" disabled={!ready || wrong} onClick={() => use({ folder: folderId(d.folder), webId: d.webId.trim(), desktopId: d.desktopId.trim(), desktopSecret: d.desktopSecret.trim(), apiKey: d.apiKey.trim(), liveUrl: databaseUrl(d.liveUrl), liveKey: d.liveKey.trim(), webSecret: d.webSecret?.trim() || undefined })}>Use this folder</button>
     {wrong && <p class="small warn" role="status">The live database address ends in firebasedatabase.app or firebaseio.com.</p>}
   </Card>;
   if (!c || open) return <>
@@ -49,6 +49,7 @@ for (const [id, name, tip, desc] of [
   ['drive.guide', 'How to set up', 'Open the guide at the steps', undefined],
   ['drive.folder', 'Folder link', 'The link of the Google Drive folder', 'In Google Drive, right-click the folder and choose Share → Copy link. Projects directly in this folder show on Home; folders inside it do not.'],
   ['drive.webId', 'Web client ID', 'For the web version and the iPad', 'From your own Google registration. The guide shows where to find it.'],
+  ['drive.webSecret', 'Web client secret', 'Stay signed in on the web and the iPad', 'Google gives it together with the web client ID. With it, the web version stays signed in until you sign out, and keeps a key to your Google Drive in the browser of each device: lock those devices with a passcode. Without it, Google asks again after an hour.'],
   ['drive.desktopId', 'Desktop client ID', 'For the Mac and Windows app', 'From your own Google registration. The guide shows where to find it.'],
   ['drive.desktopSecret', 'Desktop client secret', 'Comes with the desktop client ID', 'Google gives it together with the desktop client ID. It says which app is asking; it is not your password.'],
   ['drive.apiKey', 'API key', 'Lets clients open your links', 'Only needed for share links. It is part of every link you send, so limit it to the Google Drive API and to the PJxSim web page.'],

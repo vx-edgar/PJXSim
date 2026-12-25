@@ -16,7 +16,7 @@ describe('the shared folder', () => {
   });
   it('a setup code comes back whole, and a broken one is refused', () => {
     const c = { folder: '1AbC_d-EfGhIj', webId: 'w', desktopId: 'd', desktopSecret: 's', apiKey: 'k', liveUrl: 'https://x-default-rtdb.firebaseio.com', liveKey: 'l' };
-    expect(readSetupCode(`Here: ${setupCode(c)}\n`)).toEqual(c);
+    expect(readSetupCode(`Here: ${setupCode(c)}\n`)).toEqual(c); expect(readSetupCode(setupCode({ ...c, webSecret: 'x' }))).toEqual({ ...c, webSecret: 'x' });
     for (const x of ['', 'PJXDRIVE-', 'PJXDRIVE-####', setupCode(c).slice(0, -8), setupCode({ ...c, folder: 'x y' })]) expect(readSetupCode(x)).toBeNull();
   });
   it('the note of who has it open fits what Drive allows, and lapses', () => {

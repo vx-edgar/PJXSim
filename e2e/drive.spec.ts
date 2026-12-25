@@ -68,6 +68,22 @@ test('closed and opened again within the hour: still signed in; signed out stays
   await ana.context.close();
 });
 
+test('with the web client secret: signed in after the hour too, until signing out or Google takes it back', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); let page = ana.page;
+  const settings = async () => { await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: 'Shared folder', exact: true }).click(); };
+  const secret = async (s: string) => { await settings(); await page.getByRole('button', { name: 'Change the folder or IDs' }).click(); await page.getByLabel('Web client secret').fill(s); await page.getByRole('button', { name: 'Use this folder' }).click(); };
+  const hourLater = async () => { await page.evaluate(() => localStorage.setItem('pjx:drive:token', JSON.stringify({ token: 'old', until: Date.now() - 1 }))); await page.close(); page = await ana.context.newPage(); await page.goto('/'); };
+  const button = () => page.getByRole('button', { name: 'Sign in with Google' });
+  await signIn(page); await secret('wrong'); await button().click(); await expect(page.locator('.toast', { hasText: 'does not know this web client secret' })).toBeVisible();
+  await secret('web-secret'); await button().click(); await expect(page.getByText('ana.cruz@example.com')).toBeVisible(); expect(drive.keys.size).toBe(1);
+  await hourLater(); await expect(page.locator('.drive-state')).toContainText('Up to date'); await expect(button()).toHaveCount(0);
+  drive.keys.clear(); await hourLater(); await expect(page.locator('.drive-state')).toContainText('Not signed in'); // taken back on the Google account page
+  await button().click(); await expect(page.locator('.drive-state')).toContainText('Up to date'); expect(drive.keys.size).toBe(1);
+  await settings(); await page.getByRole('button', { name: 'Sign out on this device' }).click(); await expect.poll(() => drive.keys.size).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem('pjx:drive:refresh'))).toBeNull(); await hourLater(); await expect(button()).toBeVisible();
+  await ana.context.close();
+});
+
 test('the sign-in ran out: the save waits, and signing in on Home uploads it', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   await signIn(page); await saveShared(page, 'Museum');
