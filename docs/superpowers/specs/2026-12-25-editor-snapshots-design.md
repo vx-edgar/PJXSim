@@ -1,6 +1,6 @@
 # Add a snapshot as an Option: design
 
-Status: revised 25 December 2026 after Edgar's messages that day. This part is not built yet. Pictures (mock-ups): 5 and 6 in `docs/editor-snapshots/` in the project files. Pictures 1 to 4 there show an earlier idea that is dropped.
+Status: revised 25 December 2026 after Edgar's messages that day. Built on top of PR 87. Pictures: `real/` in `docs/editor-snapshots/` in the project files. The mock-ups 1 to 4 there show an earlier idea that is dropped.
 
 ## What Edgar asked for
 
@@ -15,8 +15,8 @@ Status: revised 25 December 2026 after Edgar's messages that day. This part is n
 
 ## What the person sees
 
-1. Versions shows the snapshot: whose it is, when, and its picture.
-2. **Add as option** makes a new option named after the person and time, for example "Edgar 09:42", and switches to it. It is one normal edit, so Undo takes it back.
+1. Versions shows the snapshot: whose it is and when.
+2. **Add as option** makes a new option named after the person and time, for example "Edgar 25 Dec, 09:42", and switches to it. It is one normal edit, so Undo takes it back.
 
 ## Rules
 

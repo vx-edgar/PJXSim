@@ -358,6 +358,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open a project your partner has open: it says who has it. Open to look works, and Save is refused.
 - [ ] Turn the internet off, change something, Save: "Waiting to upload". Turn it on: it uploads by itself.
 - [ ] Change the same project on two devices: Save asks which one to keep. Keep both gives two files.
+- [ ] After a handover, press Versions and Add as option on a snapshot: a new option with that person's projectors opens, and Option A is unchanged. Undo takes it back. While you are only looking, the button is off.
 
 ## Share links (24 December)
 

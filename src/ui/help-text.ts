@@ -471,6 +471,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'How to set up': { tip: 'Open the Claude connector chapter', desc: 'Opens the user guide at the Claude connector chapter: installing it in Claude Desktop or Claude Code, and what Claude can do.' },
   'Use in this project': { tip: 'Apply these snap steps here' }, Done: { tip: 'Close settings' },
   'Download CSV': { tip: 'Every projector parameter as CSV' }, 'Open report': { tip: 'Open the report to print or save as PDF' },
+  'snapshot.option': { name: 'Add as option', tip: 'Add this snapshot to the project as a design option', desc: 'Makes a new option with the projectors of this snapshot, named after the person and the time, and switches to it. Walls and models are shared by all options, so they stay as they are now. Only the person who is editing can do this.' },
   'snapshot.open': { name: 'Open', tip: 'Open this snapshot', desc: 'Opens it as a project of its own, so the shared project stays as it is.' },
   'versions.restore': { name: 'Restore', tip: 'Go back to this version', desc: 'The current state is kept as a version first, so you can return to it.' },
   Close: { tip: 'Close' }, Cancel: { tip: 'Close without changes' }, Back: { tip: 'Back' },
