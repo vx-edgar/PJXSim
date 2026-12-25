@@ -101,6 +101,16 @@ test('Home as thumbnails or a list, with author, date and hour; the choice is re
   await ana.context.close();
 });
 
+test('many shared projects scroll by themselves; the start buttons stay', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, starts = page.locator('.home .starts');
+  for (let i = 1; i <= 30; i++) drive.put(undefined, { name: `Show ${i}.pjx`, parents: [FOLDER], properties: { pjxAt: (1.79e12 - i * 9e7).toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ana Cruz');
+  await signIn(page); await expect(card(page, 'Show 1').first()).toBeVisible();
+  const top = await starts.boundingBox(), last = page.getByText('Show 30', { exact: true }); await expect(last).not.toBeInViewport();
+  await page.locator('.drive-list .recent').hover(); await page.mouse.wheel(0, 9000);
+  await expect(last).toBeInViewport(); expect(await starts.boundingBox()).toEqual(top); await expect(page.locator('.drive-state')).toBeInViewport();
+  await ana.context.close();
+});
+
 test('Home filters by date, year and author', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, now = Date.now(), old = new Date(new Date().getFullYear() - 1, 5, 3, 12);
   const put = (name: string, at: number, who: string) => drive.put(undefined, { name: `${name}.pjx`, parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: who } }, Buffer.from('{}'), who);

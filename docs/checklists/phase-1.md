@@ -426,3 +426,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Settings, General: pick another Accent colour. The icons and section titles change at once, and stay after closing the app. Red puts it back.
 - [ ] Press the last circle and pick any colour, also a very dark one: the icons stay visible.
+
+## Taller Continue card, scrolling projects (25 December)
+
+- [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.
+- [ ] Scroll the projects, as thumbnails and as a list: the big card, the start buttons and Search stay in place.
