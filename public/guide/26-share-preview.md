@@ -77,12 +77,14 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 | Button | What it is for |
 |---|---|
 | **Views** | Your saved views, each with its own look |
-| **Lux**, **Contrast**, **Pixel density** | The colour scales. Point at a surface to read its value |
+| **Lux**, **Nits**, **Contrast**, **Pixel density** | The colour scales. Point at a surface to read its value. Lux is the light that lands on it; nits is what it sends back, with its [gain](08-surfaces.md#gain) |
 | **Edge blending**, **Beams**, **Wireframe** | On or off |
 | **Ambient light** | A slider from a blackout to a shopping mall. The picture washes out as it would there |
 | **Equipment** | Every projector and lens, with quantities and the total |
 | **Report** | The Technical report, with your logo |
 | **Play / Pause** | Only when the stage has a video |
 | **Reset view** | Back to the view with the star. With no star, the view you had when you saved the file |
+
+![The nits scale in the share preview](img/26-share-nits.jpg)
 
 ![Contrast and the ambient light slider in the share preview](img/26-share-ambient.jpg)

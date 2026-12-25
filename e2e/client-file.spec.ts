@@ -76,6 +76,7 @@ async function buildShow(page: Page) {
       d.assets.i1 = { format: 'image/png', fileName: 'i.png', data: png };
       Object.assign(a, { name: 'Image wall', position: [0, 0, 0], rotation: [0, 0, 0], params: { width: 6, height: 4 }, image: 'i1' });
       Object.assign(b, { name: 'Video wall', position: [7, 0, 0], rotation: [0, 0, 0], params: { width: 4, height: 3 }, video: { name: 'v.webm' } });
+      b.gain = 0.5;
       Object.assign(hidden, { name: 'Secret wall', visible: false, position: [0, 0, 2] });
       const lens = { pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.5, pattern: 'surface' };
       Object.assign(p, { ...lens, position: [-1, 2, 7] }); Object.assign(q, { ...lens, position: [1, 2, 7], stack: { units: 2, side: 'top' } }); Object.assign(r, { ...lens, position: [7, 1.5, 7] });
@@ -201,6 +202,14 @@ test.describe('the file', () => {
     await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false'); await expect(tip).toHaveCount(0);
     expect((await read([-2, 0.9, 0])).text).toMatch(/^\d+\.\d mm\s+pixel pitch · \d+ px\/m$/);
     await btn(page, 'Pixel density').click(); await expect(page.locator('.legend')).toHaveCount(0);
+    // Nits: lux x gain / pi, coloured on its own scale
+    await btn(page, 'Nits').click(); await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.locator('.legend .scale-unit')).toHaveText('nits');
+    for (const [p, gain] of [[[-2, 0.9, 0], 1], [[6.5, 1, 0], 0.5]] as const) {
+      const { text, x, y } = await read([...p]), [, v, lux, g] = text.match(/^(\d+) nits\s+estimate · (\d+) lux, gain ([\d.]+)$/)!.map(Number);
+      expect(g).toBe(gain); expect(Math.abs(v - lux * gain / Math.PI)).toBeLessThan(1);
+      expect(near(await colour(x, y), await step(v)), text).toBeLessThan(60);
+    }
     // Contrast: follows the ambient light
     await btn(page, 'Contrast').click(); await expect(btn(page, 'Lux')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('.legend')).toContainText('Contrast'); await expect(page.getByRole('group', { name: 'Ambient light' })).toBeVisible();

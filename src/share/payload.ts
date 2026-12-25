@@ -10,6 +10,7 @@ import type { OpeningView } from './client-project';
 export interface ClientShow { name: string; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string }
 export interface ClientData {
   shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
+  nits: [number, number]; // the scale's range in nits; the one in lux is in the settings
   live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
   pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
@@ -19,8 +20,8 @@ export interface ClientData {
 export function thinLit(lit: LitSample[]): LitSample[] {
   const cells = new Map<string, LitSample>(), near = (v: number) => Math.round(Math.log(v) * 100);
   for (const x of lit) {
-    const k = `${near(x.lux)}/${near(x.pix)}`, c = cells.get(k);
-    if (c) c.area += x.area; else cells.set(k, { lux: +x.lux.toPrecision(4), pix: +x.pix.toPrecision(4), area: x.area });
+    const k = `${near(x.lux)}/${near(x.pix)}/${x.gain ?? 1}`, c = cells.get(k);
+    if (c) c.area += x.area; else cells.set(k, { lux: +x.lux.toPrecision(4), ...((x.gain ?? 1) !== 1 && { gain: +x.gain!.toPrecision(4) }), pix: +x.pix.toPrecision(4), area: x.area });
   }
   return [...cells.values()].map((c) => ({ ...c, area: +c.area.toPrecision(4) }));
 }

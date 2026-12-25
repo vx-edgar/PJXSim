@@ -31,14 +31,14 @@ async function packVideo({ name, ref }: { name: string; ref: VideoRef }): Promis
 
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
 
-// The client's scale is in lux and mm, fitted to what is lit now, so it opens right without measuring anything there.
+// The client's scale is in lux or nits, and in mm, fitted to what is lit now, so it opens right without measuring anything there.
 async function litNow(p: Project, blend: boolean): Promise<LitSample[]> {
   const roots = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)).map((x) => app.vp.sync.objectFor(x.id)).filter((o) => !!o);
   return thinLit(await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), new Set(roots), p.settings.efficiency, 256, blend));
 }
-function fixedRanges(p: Project, lit: LitSample[]): Project['settings'] {
-  const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: 'lux' as const, autoRange: false, ranges: { pixels: [0, 6] as [number, number], brightness: [0, 1500] as [number, number] } };
-  const keep = { pixels: s.pixelUnit === 'mm', brightness: s.brightnessUnit === 'lux' }; // a range typed in another unit can't be carried over
+function fixedRanges(p: Project, lit: LitSample[], unit: 'lux' | 'nits' = 'lux'): Project['settings'] {
+  const s = p.settings, out = { ...s, pixelUnit: 'mm' as const, brightnessUnit: unit, autoRange: false, ranges: { pixels: [0, 6] as [number, number], brightness: (unit === 'lux' ? [0, 1500] : [0, 500]) as [number, number] } };
+  const keep = { pixels: s.pixelUnit === 'mm', brightness: s.brightnessUnit === unit }; // a range typed in another unit can't be carried over
   for (const key of ['pixels', 'brightness'] as const) {
     if (keep[key]) out.ranges[key] = s.ranges[key];
     if (s.autoRange === false && keep[key]) continue;
@@ -116,7 +116,7 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
 
   const look = vp.orbitView().look!, view = openingView(projects[0], { ...vp.orbitView(), mode: p.settings.mode });
   const taken = await takeEach(ids, () => view), only = solo.value;
-  const ranges = fixedRanges(p, taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain))); // one scale for all options, so their colours compare
+  const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
   const shows = taken.map((x, i) => ({ name: x.name, lit: x.lit, report: takePictures(x.report, at).report,
     project: { ...projects[i], assets: {}, settings: { ...ranges, blend: view.look?.blend ?? p.settings.blend, mode: view.mode } } }));
@@ -126,7 +126,7 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
   await Promise.all([...new Set(surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
     files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
   }));
-  const show: ClientData = { shows, live, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+  const show: ClientData = { shows, nits, live, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     meshes: packedMeshes(new Set(bodies)), files };
   // What is left of the limit goes to the pictures (half of it at most) and then to the imported models.
   const models = new Set(surfaces.map((s) => s.model?.assetId)), images = Object.entries(all).filter(([id]) => !models.has(id)), reported = [...at.keys()];

@@ -488,3 +488,4 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a wall, pick Facades under Material and slide: the name and the gain change, and the picture gets darker or brighter. One Undo takes back one slide.
 - [ ] Select several walls and pick a material: all of them get it. Type a gain: the slider goes away.
 - [ ] The technical report shows each surface's gain; the CSV has surface_gain and nits_centre_estimate at the end.
+- [ ] Open a share preview and press **Nits**: the scale is in nits, and pointing at a surface shows its nits, lux and gain.
