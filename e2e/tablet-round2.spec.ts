@@ -62,3 +62,23 @@ test.describe('tablet', () => {
     await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await prj(page)).pan).toBeCloseTo(was.pan, 6); // one undo step
   });
 });
+
+for (const touch of [true, false]) test.describe(touch ? 'report on a tablet' : 'report with a mouse', () => {
+  test.use(touch ? { isMobile: true, hasTouch: true, viewport: { width: 1194, height: 790 } } : {});
+  test(touch ? 'Back to PJxSim closes the report, or loads the app again where a page may not close' : 'no back button: it is a normal tab', async ({ page, context, browserName }) => {
+    test.skip(touch && browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    const open = async () => { await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: /report/i }).click();
+      const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+      await tab.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); return tab; };
+    let tab = await open(); const back = tab.getByRole('button', { name: 'Back to PJxSim' });
+    if (!touch) return expect(back).toHaveCount(0);
+    expect((await back.boundingBox())!.height).toBeGreaterThan(30);
+    await tab.emulateMedia({ media: 'print' }); await expect(back).toBeHidden(); await tab.emulateMedia({ media: 'screen' });
+    await Promise.all([tab.waitForEvent('close'), back.tap()]);
+    await expect(page.locator('.viewbar')).toBeVisible(); // the app is still there
+    tab = await open(); await tab.evaluate(() => { window.close = () => {}; });
+    await tab.getByRole('button', { name: 'Back to PJxSim' }).tap();
+    await expect(tab.getByText('Flat wall').first()).toBeVisible({ timeout: 20000 });
+  });
+});

@@ -233,6 +233,12 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 </body></html>`;
 }
 
+// On a tablet: a way back to the app (Edgar). Opened from the Home Screen icon the report has no tabs or Back of its own, so when
+// closing it is not allowed the button loads the app again, with the project as it was last saved by itself.
+const withBack = (html: string) => (document.documentElement.classList.contains('touch') ? html.replace('<body>', `<body><style>
+.print { top: 10px; height: 48px; padding: 0 20px; font: 600 18px system-ui, sans-serif; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 12px; } .print.back { left: 10px; right: auto; }
+@media screen { body { padding-top: 60px; } }</style><button class="print back" onclick="window.close(); setTimeout(() => location.replace('${location.href.split('#')[0].replace(/'/g, '%27')}'), 400)">‹ Back to PJxSim</button>`) : html);
+
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical') {
   const make = async () => { // the report counts every projector, whatever is soloed on screen
     const was = solo.value;
@@ -272,6 +278,6 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
   const w = window.open('', '_blank');
   if (!w) return toast('The browser blocked the report tab: allow pop-ups for this page and try again');
   const close = toast('Making the report…', 0);
-  try { const html = await make(); w.document.open(); w.document.write(html); w.document.close(); }
+  try { const html = withBack(await make()); w.document.open(); w.document.write(html); w.document.close(); }
   finally { close(); }
 }

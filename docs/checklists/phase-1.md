@@ -384,7 +384,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open https://vx-edgar.github.io/PJXSim/ in Safari on the iPad: Home opens. From a preset → Create project shows the wall and its projectors.
 - [ ] Share → Add to Home Screen: the PJxSim icon appears, and it opens full screen.
 - [ ] Save a project on the Mac into iCloud Drive and open it on the iPad with Open. Then the same way back.
-- [ ] Open report on the iPad, from Safari and from the Home Screen icon.
+- [ ] Open report on the iPad, from Safari and from the Home Screen icon. **Back to PJxSim** at the top left returns to the same project; it isn't on the PDF.
 - [ ] On the iPad, press and hold a projector in the 3D view: the round action buttons open, and stay when you lift the finger. Sliding or pinching still moves the view.
 - [ ] On the iPad, tool bars show icons only, and every button, menu line and field is easy to hit with a finger and with the Pencil.
 - [ ] On the iPad, move, turn and scale something with its handles: no text box, no keyboard.
