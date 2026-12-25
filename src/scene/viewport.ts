@@ -455,7 +455,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     fullQuality(); onlyActive = false; render();
     const c = document.createElement('canvas');
     c.width = 640; c.height = 400; // sharp enough for Home's large Continue card
-    c.getContext('2d')!.drawImage(renderer.domElement, 0, 0, 640, 400);
+    const { width: w, height: h } = renderer.domElement, k = Math.max(640 / w, 400 / h); // fills the picture; what sticks out is cropped, never squeezed
+    c.getContext('2d')!.drawImage(renderer.domElement, (640 - w * k) / 2, (400 - h * k) / 2, w * k, h * k);
     return c.toDataURL('image/jpeg', 0.8);
   }
 

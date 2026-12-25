@@ -44,3 +44,15 @@ test('rename a project on Home: on the big card, as a thumbnail and in the list'
   await expect(page.locator('.home')).toHaveCount(0);
   await toolBtn(page, 'Home').click(); await names.filter({ hasText: 'Mall' }).click(); await expect(page.getByLabel('Project name')).toHaveValue('Mall');
 });
+for (const [name, view] of [['upright', { width: 1024, height: 1366 }], ['wide', { width: 1920, height: 800 }]] as const) test(`the picture on Home is cropped to fit, not stretched (${name})`, async ({ page }) => {
+  await page.setViewportSize(view); await freshPreset(page);
+  const off = await page.evaluate(async () => {
+    const { vp } = (window as any).__pjx.app, load = async (src: string) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+    const small = await load(vp.thumbnail()), full = await load(vp.screenshot()), w = Math.min(full.width, full.height * 1.6), h = w / 1.6;
+    const px = (i: HTMLImageElement, ...from: [number, number, number, number]) => { const c = document.createElement('canvas'); c.width = 160; c.height = 100;
+      const g = c.getContext('2d')!; g.drawImage(i, ...from, 0, 0, 160, 100); return g.getImageData(0, 0, 160, 100).data; };
+    const a = px(small, 0, 0, small.width, small.height), diff = (b: Uint8ClampedArray) => a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / a.length;
+    return { cropped: diff(px(full, (full.width - w) / 2, (full.height - h) / 2, w, h)), stretched: diff(px(full, 0, 0, full.width, full.height)) };
+  });
+  expect(off.cropped).toBeLessThan(off.stretched / 2);
+});
