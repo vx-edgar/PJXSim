@@ -16,7 +16,7 @@ export function createPacer() {
     },
     // ms from one moving frame to the next
     frame(ms: number) {
-      ms = Math.min(ms, 200); // one hitch must not count as a slow card
+      ms = Math.min(ms, frames ? avg * 2 : SLOW); // one hitch, however long, must not count as a slow card; a slow one still gets there in 8 frames
       avg = frames++ ? avg + (ms - avg) * 0.15 : ms;
       if (frames < 8 || avg <= SLOW) return;
       slowed = true;
