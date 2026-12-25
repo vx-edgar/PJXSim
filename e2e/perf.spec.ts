@@ -150,6 +150,10 @@ test('animated test patterns keep moving by themselves, and the view rests witho
   expect(await rate('scan')).toBeGreaterThan(8);
   expect(await rate('radar')).toBeGreaterThan(8);
   expect(await rate('surface', 'diagonal')).toBeGreaterThan(8);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('dome'); });
+  expect(await rate('globe-sweep')).toBeGreaterThan(8);
+  expect(await rate('surface', 'globe-wave')).toBeGreaterThan(8);
+  expect(await rate('globe-degrees')).toBeLessThanOrEqual(3);
   expect(await rate('surface', 'grid')).toBeLessThanOrEqual(3);
   expect(await rate('scan', undefined, 'brightness')).toBeLessThanOrEqual(3);
 });

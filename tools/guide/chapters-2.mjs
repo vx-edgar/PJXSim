@@ -96,6 +96,18 @@ export default {
     await s.page.keyboard.press('Escape'); await setPattern(s, 'PJ 1', 'grid', { showId: true, border: true, circle: true, cross: true }); await s.wait(1000); await s.sections('Test pattern'); await s.shot('15-options', { clip: s.section('Test pattern'), pad: 8 });
     await s.select(); await s.shot('15-grid', { clip: VIEW });
     await setPattern(s, 'PJ 1', 'scan'); await setPattern(s, 'PJ 2', 'diagonal'); await s.wait(1500); await s.shot('15-animated', { clip: VIEW });
+    // a globe with a ring of projectors, then a dome from inside
+    const ring = (s, kind, pattern) => s.run(({ commit }, [kind, pattern]) => commit((d) => {
+      const f = d.surfaces[0], q = JSON.parse(JSON.stringify(d.projectors[0])), dome = kind === 'dome', list = [];
+      if (!dome) { f.kind = 'sphere'; f.name = 'Globe'; f.params = { radius: 3 }; }
+      const add = (a, from, to, throwRatio) => { const at = ([r, y]) => [Math.sin(a) * r, y, Math.cos(a) * r], p = at(from), v = at(to).map((x, i) => x - p[i]); list.push({ ...q, id: `p${list.length}`, name: `PJ ${list.length + 1}`, position: p, pan: Math.atan2(-v[0], -v[2]), tilt: Math.atan2(v[1], Math.hypot(v[0], v[2])), roll: 0, shiftH: 0, shiftV: 0, throwRatio, pattern }); };
+      for (let i = 0; i < (dome ? 8 : 6); i++) { const a = i * Math.PI / (dome ? 4 : 3); if (dome) add(a, [1.6, 0.5], [7.4, 3], 0.5); else { add(a, [8.7, 9.8], [0, 3], 1.15); add(a + 0.52, [10.7, 0.6], [0, 3], 1.15); } }
+      if (dome) for (let i = 0; i < 4; i++) add((i + 0.5) * Math.PI / 2, [0.6, 1.2], [3, 7.1], 0.45);
+      d.projectors = list; d.settings.blend = true; d.settings.mode = 'coverage';
+    }), [kind, pattern]);
+    s = await blank({ width: 1600, height: 900 }); await s.preset('Dome'); await ring(s, 'globe', 'globe-compass'); await s.cam([2.6, -11, 5.6], [0, 0, 3]); await s.select('PJ 1'); await s.sections('Test pattern');
+    await s.section('Test pattern').getByRole('button', { name: 'Test pattern' }).click(); await s.page.getByRole('radio', { name: 'Triangle wave' }).scrollIntoViewIfNeeded(); await s.wait(1500); await s.shot('15-globe', { clip: ['.centre', RIGHT] });
+    s = await blank({ width: 1200, height: 700 }); s.page.setDefaultTimeout(40000); await s.preset('Dome'); await ring(s, 'dome', 'globe-degrees'); await s.select(); await s.run(({ vp }) => { vp.camera.fov = 80; vp.camera.updateProjectionMatrix(); }); await s.cam([0, -7.4, 1.6], [0, 2, 5]); await s.wait(1500); await s.shot('15-dome', { clip: VIEW });
   },
   '16': async () => {
     let s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Projector'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Projector')]] });

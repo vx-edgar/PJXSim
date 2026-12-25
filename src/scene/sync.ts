@@ -17,7 +17,8 @@ import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
-import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withSkin } from '../analysis/shader';
+import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
+import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withGlobe, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
@@ -44,6 +45,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
   const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
   const patterns = createPatternTextures(() => { onRedraw?.(); });
+  const globes = createGlobeTextures();
   let onRedraw: (() => void) | undefined;
   const surfaces = new Map<string, { root: THREE.Group; key: string }>();
   const gizmos = new Map<string, THREE.Group>();
@@ -143,12 +145,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = contentKey(s) + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
     let m = contentMaterials.get(k);
     if (!m && s.pattern && !s.video && !s.image) {
-      for (const [old, c] of patternContent) if (c.s.id === s.id) { patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); } // its earlier pattern or size
+      for (const [old, c] of patternContent) if (c.s.id === s.id) { const was = contentMaterials.get(old)?.uuid; patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); for (const g of contentMaterials.keys()) if (was && g.endsWith(was)) contentMaterials.delete(g); } // its earlier pattern or size
       const canvas = document.createElement('canvas');
       drawSurfacePattern(canvas, s, size[0], size[1], store.project.value);
       const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       patternContent.set(k, { s, size, canvas, t });
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      m.userData.content = t;
       contentMaterials.set(k, m); xray(m);
     }
     if (!m) {
@@ -157,6 +160,21 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
       m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      m.userData.content = t;
+      contentMaterials.set(k, m); xray(m);
+    }
+    return m;
+  }
+  // A dome or a globe can show the patterns made for them, from a projector or as its own content.
+  const ownGlobe = (s: Surface) => (isGlobe(s) && !s.video && !s.image ? globeIndex(s.pattern) : -1);
+  const ownGlobes = new Set<string>(); // the patterns domes and globes have as their own content
+  function globeMaterial(s: Surface, size: [number, number]) {
+    const own = ownGlobe(s); if (own >= 0) ownGlobes.add(s.pattern!);
+    const content = own < 0 && contentKey(s) ? contentMaterial(s, size) : null, axes = globeAxes(s);
+    const k = `globe:${axes}:${own}:${content?.uuid ?? ''}`;
+    let m = contentMaterials.get(k);
+    if (!m) {
+      m = nodeAnalysis ? nodeAnalysis.withGlobe(content?.userData.content ?? null, axes, own) : withGlobe((content ?? material) as THREE.ShaderMaterial, axes, own);
       contentMaterials.set(k, m); xray(m);
     }
     return m;
@@ -208,7 +226,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.geometry = contentUv(m.geometry, own, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = s?.noLight ? darkMaterial() : contentKey(s) ? contentMaterial(s!, size) : material;
+      m.material = s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -225,7 +243,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
-      + `|${!!s.noLight}|${contentKey(s)}|${contentKey(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+      + `|${!!s.noLight}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);
@@ -550,7 +568,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value;
     if (p.settings.mode !== 'coverage' || !animDue()) return false;
     const list = litProjectors(p, solo.value);
-    return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && animatedSurfaces().length > 0);
+    return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && (animatedSurfaces().length > 0 || p.surfaces.some((s) => s.visible && ownGlobe(s) >= 0 && MOVING.has(s.pattern!))));
   }
 
   // Called by the render loop before drawing.
@@ -566,6 +584,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     const still = p.settings.mode !== 'coverage', due = !still && animDue(), t0 = performance.now();
     if (due) { animFrame++; animAt = t0; }
+    if (!still) globes.need([...list.map((x) => x.pattern), ...(list.some((x) => x.pattern === 'surface') ? ownGlobes : [])]);
     const layers = patterns.update(p0, list, still ? null : animFrame);
     if (due) {
       if (list.some((x) => x.pattern === 'surface')) for (const c of animatedSurfaces()) { drawSurfacePattern(c.canvas, c.s, c.size[0], c.size[1], p0); c.t.needsUpdate = true; }
@@ -573,8 +592,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     // of every projector, also with one on Solo: it keeps the brightness it has in the show
     const brightest = still || seen ? 0 : brightestLux(litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest);
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
   }
 
   store.subscribe(syncAll);
