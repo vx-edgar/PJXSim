@@ -64,7 +64,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const picture = globe && (() => {
       const g = normalize(varying(normalGeometry)).mul(vec3(...globe.axes)).toVar();
       const guv = vec2(atan(g.x, g.z).div(6.28318531).add(0.5), asin(clamp(g.y, -1, 1)).div(3.14159265).add(0.5)).toVar();
-      const slope = (v: any) => { const s = v.toVar(); s.x.subAssign(round(s.x)); return s; }; // no seam where the bearing wraps round
+      const slope = (v: any) => { const s = v.toVar(); s.x.assign(s.x.sub(round(s.x)).mul(min(1, length(g.xz).mul(8)))); return s; }; // no seam where the bearing wraps round, sharp at the apex (as shader.ts)
       const gx = slope(dFdx(guv)), gy = slope(dFdy(guv));
       return (k: number) => (globeTex[k].sample(guv) as any).grad(gx, gy).rgb;
     })();

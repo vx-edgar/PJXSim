@@ -31,7 +31,7 @@ const WEDGES = ['#e6194b', '#f2622e', '#f5a623', '#f7dc30', '#a5cf3a', '#35b34a'
 export function drawGlobe(ctx: CanvasRenderingContext2D, pattern: string, bold = 1) {
   const W = ctx.canvas.width, H = ctx.canvas.height, d = W / 360; // d = pixels per degree
   const X = (az: number) => (az + 180) * d, Y = (el: number) => (90 - el) * d;
-  const wide = (el: number) => Math.min(60, 1 / Math.max(1e-6, Math.cos(el * RAD)));
+  const wide = (el: number) => Math.min(400, 1 / Math.max(1e-6, Math.cos(el * RAD)));
   const parallel = (el: number, width: number, col: string) => { ctx.fillStyle = col; ctx.fillRect(0, Y(el) - width * bold * d / 2, W, width * bold * d); };
   // a line of one bearing from -to to +to, wider and wider towards the poles
   const meridian = (az: number, width: number, col: string, to = 90, from = -to) => {
@@ -76,10 +76,14 @@ export function drawGlobe(ctx: CanvasRenderingContext2D, pattern: string, bold =
       ctx.fillStyle = col;
       for (const o of [-W, 0, W]) { ctx.beginPath(); for (const [x, y] of xy) ctx.lineTo(x + o, y); ctx.fill(); }
     };
-    const along = (a: Vec3, b: Vec3, n = 24) => Array.from({ length: n + 1 }, (_, i) => unit(a.map((x, k) => x + (b[k] - x) * i / n)));
+    const along = (a: Vec3, b: Vec3, n = 48) => Array.from({ length: n + 1 }, (_, i) => unit(a.map((x, k) => x + (b[k] - x) * i / n)));
     const nearPole = (p: Vec3, q: Vec3) => (Math.abs(p[1]) > 0.99999 ? unit(p.map((x, k) => x + (q[k] - x) * 0.002)) : p); // the pole itself has no bearing: start just beside it
     const line = (a: Vec3, b: Vec3, width: number, col: string) => {
-      const p = along(nearPole(a, b), nearPole(b, a)), n = unit([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]), h = width * bold * RAD / 2;
+      const [top, end] = Math.abs(a[1]) > 0.99999 ? [a, b] : [b, a];
+      if (Math.abs(top[1]) > 0.99999) { // to the apex it is a line of one bearing: drawn row by row, so all five tips meet in one point
+        const el = Math.asin(end[1]) / RAD, up = top[1] > 0; meridian(Math.atan2(end[0], end[2]) / RAD, width, col, up ? 90 : el, up ? el : -90); return;
+      }
+      const p = along(a, b), n = unit([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]), h = width * bold * RAD / 2;
       const side = (s: number) => p.map((v) => { const k = Math.min(h, Math.hypot(v[0], v[2]) * 0.9); return unit(v.map((x, i) => x + s * k * n[i])); });
       shape([...side(1), ...side(-1).reverse()], col);
     };
@@ -94,7 +98,7 @@ export function drawGlobe(ctx: CanvasRenderingContext2D, pattern: string, bold =
       if (Math.abs(el) > 89) { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, el > 0 ? 0 : H - r, W, r); continue; }
       for (const o of [-W, 0, W]) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(X(Math.atan2(p[0], p[2]) / RAD) + o, Y(el), r * wide(el), r, 0, 0, Math.PI * 2); ctx.fill(); }
     }
-    TRIANGLES.forEach((t, i) => { const c = unit([0, 1, 2].map((k) => t[0][k] + t[1][k] + t[2][k])); text(String(i + 1), Math.atan2(c[0], c[2]) / RAD, Math.asin(c[1]) / RAD, 7, '#ffffff', 'rgba(10,12,16,0.85)'); });
+    TRIANGLES.forEach((t, i) => { const c = unit([0, 1, 2].map((k) => t[0][k] + t[1][k] + t[2][k])); text(String(i + 1), Math.atan2(c[0], c[2]) / RAD, Math.asin(c[1]) / RAD, 5, '#ffffff', 'rgba(10,12,16,0.85)'); });
   }
 }
 

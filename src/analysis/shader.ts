@@ -132,6 +132,8 @@ void main() {
   globeUv = vec2(atan(gd.x, gd.z) / 6.28318531 + 0.5, asin(clamp(gd.y, -1.0, 1.0)) / 3.14159265 + 0.5);
   globeDx = dFdx(globeUv); globeDy = dFdy(globeUv);
   globeDx.x -= round(globeDx.x); globeDy.x -= round(globeDy.x); // no seam where the bearing wraps round
+  float apex = min(1.0, 8.0 * length(gd.xz)); // near the apex bearings race by, but the picture is widened to match: keep it sharp
+  globeDx.x *= apex; globeDy.x *= apex;
   vec3 n = normalize(vNormal);
   if (!gl_FrontFacing) n = -n;
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
