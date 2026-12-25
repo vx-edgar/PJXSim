@@ -76,11 +76,26 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 
 **How to use it:** a project in use says who has it, and opening it asks:
 
-- **Open to look** shows everything; Save stays off until they release it.
+- **Open to look** shows everything and changes nothing: see [Looking only](#looking-only).
 - **Open a copy** makes your own copy beside it.
 - **Edit here** appears when it is open on another device of yours.
 
 ![Someone has it open](img/34-open.jpg)
+
+### Looking only
+
+**What it is for:** following someone's work without touching it.
+
+**How to use it:** open the project **to look**.
+
+- The mouse pointer is a padlock over the 3D view and the fields. On a tablet, **View only** shows in amber beside **Ask to edit**.
+- Click anything to see its values. The handles stay hidden, the fields are grey, and nothing moves or gets deleted.
+- With the [live cursor](#the-live-cursor) set up, their changes show on your screen as they work, and so does the option they switch to. Without it, your screen follows each time they save.
+- You still choose your own view, analysis and scale. You can look at another option too, until they switch.
+- A model or picture they add shows after their next Save.
+- To change something, press **Ask to edit**.
+
+![Above, the person who edits; below, the one who looks](img/34-look.jpg)
 
 ### Release edit
 

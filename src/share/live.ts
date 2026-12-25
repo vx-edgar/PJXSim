@@ -8,12 +8,12 @@ export interface Room { by?: string; at?: number; page?: number; cursor?: Cursor
 export type Items = Record<string, string>;
 
 // The database allows no . $ # [ ] / in a name.
-const key = (i: number, kind: string, id: string) => `${i}~${kind}~${encodeURIComponent(id).replace(/\./g, '%2E')}`;
+export const key = (kind: string, id: string) => `${kind}~${encodeURIComponent(id).replace(/\./g, '%2E')}`;
 export function toItems(options: Project[]): Items {
   const out: Items = {};
   options.forEach((p, i) => {
-    out[key(i, 'settings', '')] = JSON.stringify({ efficiency: p.settings.efficiency });
-    for (const k of KINDS) for (const x of p[k]) out[key(i, k, x.id)] = JSON.stringify(x);
+    out[key(`${i}~settings`, '')] = JSON.stringify({ efficiency: p.settings.efficiency });
+    for (const k of KINDS) for (const x of p[k]) out[key(`${i}~${k}`, x.id)] = JSON.stringify(x);
   });
   return out;
 }

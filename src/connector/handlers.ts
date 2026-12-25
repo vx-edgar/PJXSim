@@ -29,7 +29,9 @@ const vec = (v: unknown, what: string): Vec3 => {
 };
 const num = (v: unknown, what: string) => { if (!Number.isFinite(v)) throw new Error(`${what} must be a number`); return v as number; };
 const project = () => app.store.project.value;
+const mayEdit = () => { if (app.store.guard?.on()) throw new Error('Someone else is editing this shared project, so here it can only be looked at. Press Ask to edit in PJxSim first.'); };
 function commit(label: string, recipe: (d: Project) => void, amend = false) {
+  mayEdit();
   app.store.commit(`Claude: ${label}`, recipe, amend ? { amend: true } : undefined);
   toast(`Claude: ${label}`, 2000);
 }
@@ -138,6 +140,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     const model = a.model_id != null ? findModel(a.model_id) : undefined;
     if (a.model_id != null && !model) throw new Error(`no library model ${a.model_id}: use search_library`);
     if (a.lens_id != null && !model?.lenses.some((l) => l.id === a.lens_id)) throw new Error(`lens ${a.lens_id} needs the model_id it belongs to`);
+    mayEdit();
     const prj = app.actions.addProjector(model, a.lens_id);
     const { model_id, lens_id, ...rest } = a; // the model is on already
     return editProjector(prj.id, rest, `Add ${prj.name}`, true);
@@ -145,12 +148,14 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   edit_projector: (a) => editProjector(a.id, a, 'Edit projector'),
   add_surface(a) {
     if (!['wall', 'floor', 'box', 'column', 'curved', 'dome', 'sphere'].includes(a.kind)) throw new Error('unknown surface kind');
+    mayEdit();
     app.actions.addSurface(a.kind as SurfaceKind);
     const s = project().surfaces.at(-1)!;
     return editSurface(s.id, a, `Add ${s.name}`, true);
   },
   edit_surface: (a) => editSurface(a.id, a, 'Edit surface'),
   add_seat(a) {
+    mayEdit();
     app.actions.addSeat();
     const id = project().seats.at(-1)!.id;
     commit('Add seat', (d) => { const s = d.seats.find((x) => x.id === id)!; if (a.name) s.name = a.name; if (a.position) s.position = fromUp(vec(a.position, 'position')); if (a.eye_height != null) s.eyeHeight = num(a.eye_height, 'eye_height'); }, true);
@@ -161,6 +166,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     const all = new Set(app.actions.allItems().map((x) => x.id)), missing = a.ids.filter((id: string) => !all.has(id));
     if (missing.length) throw new Error(`no element ${missing.join(', ')}`);
     app.actions.select(a.ids);
+    mayEdit();
     app.actions.deleteSelection();
     toast(`Claude: Delete ${a.ids.length === 1 ? '1 item' : `${a.ids.length} items`}`, 2000);
     return { deleted: a.ids };
@@ -211,6 +217,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   async import_model(a) {
     const bytes = Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0));
     const before = new Set(project().surfaces.map((s) => s.id));
+    mayEdit();
     await app.actions.importFiles([new File([bytes], a.name)]);
     const added = project().surfaces.filter((s) => !before.has(s.id));
     return { imported: a.name, surfaces: added.map(describeSurface),

@@ -1,6 +1,6 @@
 // Opening and saving projects in the shared folder: main window only, because it changes the open project.
 // Rule: nothing on Drive is replaced unless it is still the version our copy came from; otherwise the person chooses.
-import { effect } from '@preact/signals';
+import { effect, signal, untracked } from '@preact/signals';
 import { app, overlay } from '../ui/app-parts';
 import { toast } from '../core/platform';
 import { newId } from '../core/ids';
@@ -11,6 +11,7 @@ import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
+import { ROOM, follow, newRoom, roomOf, stopFollow } from './follow';
 import { ASK, STALE, byMe, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, savedBy, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
@@ -25,12 +26,16 @@ const cut = (e: unknown) => e instanceof Offline || e instanceof NeedSignIn; // 
 
 // ---- who has it open ----
 let held: string | null = null, looking: { id: string; by: string; asked?: boolean } | null = null; // by '': nobody has it now; asked: waiting for them to let us edit
+// The database room where a colleague who looks on sees this project live (live.ts sends, follow.ts listens); '' unless we edit it.
+export const teamRoom = signal('');
+let room = '';
 const mineNote = (at = Date.now()) => holderNote({ session, at, device, name: me.value?.name ?? '' });
 const note = (at: number) => ({ properties: { pjxOpen: mineNote(at) } });
 async function hold(f: api.DriveFile) {
   if (held && held !== f.id) release();
-  await api.patch(f.id, { ...note(Date.now()), modifiedTime: f.modifiedTime }); // opening it is not a change
-  held = f.id; looking = null;
+  const to = roomOf(f) || newRoom(f.id), { properties } = note(Date.now());
+  await api.patch(f.id, { properties: { ...properties, ...(roomOf(f) ? {} : { [ROOM]: to }) }, modifiedTime: f.modifiedTime }); // opening it is not a change
+  held = f.id; room = to; looking = null;
 }
 function release(leaving = false) {
   turnAsk.value = null;
@@ -80,19 +85,33 @@ async function handOver(asked?: string) {
   looking = { id, by: '' }; status(); toast(asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
 }
 // Looking only: say when it is free, or who has it now.
+const look = (f: api.DriveFile, free: boolean) => follow(f, free, () => void watch(), wrote).catch(() => {}); // the next look tries again
 async function watch() {
   if (held) return heed(held);
+  if (!looking) return check();
   const l = looking;
-  if (!l || document.visibilityState !== 'visible') return;
+  if (document.visibilityState !== 'visible') return;
   try {
     const f = await api.meta(l.id), h = other(f), by = h ? who(h) : '', mark = l.asked && readHolder(f, Date.now(), ASK);
     if (looking !== l) return;
+    void look(f, !h);
     if (l.asked && !by) { looking = { id: l.id, by }; status(); await take(l.id); return; }
     if (l.asked && (!mark || mark.session !== session)) { looking = { id: l.id, by }; status(); toast(mark ? `${mark.name || 'Someone'} asked to edit too, after you` : `${by} ${by.startsWith('You') ? 'are' : 'is'} still editing. You can ask again later`, 7000); return; }
     if (mark && mark.at < Date.now() - STALE * 0.4) await api.patch(l.id, { properties: { [ASK]: mineNote() }, modifiedTime: f.modifiedTime }); // still here
     if (by === l.by) return;
     looking = { ...l, by }; status();
     if (!by) toast(`“${app.store.project.value.name}” is free now. Press Edit to work on it`, 9000);
+  } catch { /* the next look tries again */ }
+}
+// Open here but not in use yet (it came back by itself): someone else may have it by now.
+let opening = false;
+async function check() {
+  const p = app.store.project.value, id = refOf(p)?.id;
+  if (!id || opening || !signedIn.value || document.visibilityState !== 'visible') return;
+  try {
+    const f = await api.meta(id), h = other(f);
+    if (!h || held || looking || opening || app.store.project.value.id !== p.id) return;
+    looking = { id, by: who(h) }; status(); void look(f, false);
   } catch { /* the next look tries again */ }
 }
 // Editing: does someone ask for it?
@@ -120,7 +139,10 @@ async function beat() {
 export const editing = (p: Project) => { const r = refOf(p); return !r || held === r.id; };
 
 function status() {
-  const p = app.store.project.value, r = refOf(p), turn = r?.id && r.id === held ? { label: 'Release edit', help: 'drive.release', go: () => void letGo() } : undefined;
+  const p = app.store.project.value, r = refOf(p);
+  teamRoom.value = held && held === r?.id ? room : '';
+  if (!looking || looking.id !== r?.id) stopFollow();
+  const turn = r?.id && r.id === held ? { label: 'Release edit', help: 'drive.release', go: () => void letGo() } : undefined;
   driveNote.value = !r ? null
     : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
     : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
@@ -140,7 +162,9 @@ async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined
   if (gone.value === f.id) gone.value = ''; // put back
   if (app.store.project.value.id === p.id) {
     if (held && held !== f.id) release();
+    if (held !== f.id) room = ''; // hold() gives it one
     held = f.id; looking = null;
+    if (!room) void hold(f).then(status, () => {}); // else at the next sign of life
     const pic = app.vp.thumbnail();
     if (pic) void putPicture(f.id, pic).catch(() => {});
   } else void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
@@ -155,11 +179,11 @@ async function later(p: Project, r: DriveRef, data: string, e: unknown) {
 
 let flushing: Promise<void> | null = null;
 type Side = 'both' | 'mine' | 'theirs' | null;
-const choose = async (name: string, f: api.DriveFile): Promise<Side> => {
+const choose = async (name: string, f: api.DriveFile, look = false): Promise<Side> => { // look: someone else has it, so ours can't replace it
   const saver = savedBy(f), by = saver && saver !== me.value?.name ? saver : 'the other device', at = parseInt(f.properties?.pjxAt ?? '', 36);
   const { id } = await ask({ title: `“${name}” was changed in two places`, text: `The shared folder has a newer version from ${by}${at ? ` (${clock(at)})` : ''}. Which one stays as “${name}”?`, options: [
     { id: 'both', label: 'Keep both', note: `The one in the shared folder stays. Yours is saved beside it as “${name} (${me.value?.name.split(' ')[0] ?? 'mine'})”.` },
-    { id: 'mine', label: 'Use mine', note: 'Yours replaces it. Google Drive keeps the other one for a while under “Manage versions”.' },
+    ...(look ? [] : [{ id: 'mine', label: 'Use mine', note: 'Yours replaces it. Google Drive keeps the other one for a while under “Manage versions”.' }]),
     { id: 'theirs', label: 'Use the one in the shared folder', note: 'It opens in place of yours. Yours stays on this device under Versions.' },
   ] });
   return id as Side;
@@ -180,7 +204,9 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
   if (as || !r) {
     const a = await ask({ title: as ? 'Save as' : 'Where should this project live?', field: { label: 'Name', value: p.name }, options: [
       { id: 'drive', label: 'Shared folder', note: 'On Google Drive, for both of you, on every device.' }, { id: 'here', label: 'This device', note: 'A .pjx file only here.' }] });
-    if (a.id !== 'drive') return a.id === 'here' ? 'here' : 'done';
+    if (!a.id) return 'done';
+    if (looking) { p = app.store.project.value; looking = null; status(); app.store.look(p); } // a copy of our own from here on, as it is on screen
+    if (a.id === 'here') return 'here';
     const name = a.field.trim() || p.name;
     if (name !== p.name) { app.store.commit('Rename project', (d) => { d.name = name; }); p = app.store.project.value; }
     r = { name };
@@ -193,6 +219,7 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
     } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
     return 'done';
   }
+  if (looking && looking.id === r.id && !looking.by) { toast('Looking only. Press Edit beside the project name first', 5000); return 'done'; }
   let data = serializeProject(p);
   try {
     if (!r.id) { const free = await freeName(p.name); wrote(p, await send(p, data, undefined, free)); toast(`Saved ${free} to the shared folder`, 2500); return 'done'; }
@@ -250,6 +277,8 @@ async function fetchOpen(f: api.DriveFile) {
 }
 export async function openDrive(id: string, project = files().ofDrive(id)): Promise<void> {
   const local = project && (await listRecent()).some((r) => r.id === project) ? project : undefined;
+  const was = looking;
+  opening = true;
   const openLocal = async () => { if (app.store.project.value.id === local) { overlay.value = null; return; } const p = await openRecent(local!); await show(p, await loadHistory(p)); };
   try {
     let f: api.DriveFile;
@@ -270,10 +299,11 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
       if (a.id === 'copy') { await app.flushAutosave(); const p = parseProject(await api.content(id).then((r) => r.text())); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
       look = a.id === 'look';
     }
+    if (looking) { looking = null; status(); } // shows the file's own project again
     const r = local ? files().entry(local)?.drive : undefined, changed = !!local && (!files().entry(local)!.saved || !!r?.waiting);
     if (local && r?.rev === f.headRevisionId) { await openLocal(); followName(f); }
     else if (local && changed) {
-      const side = await choose(name, f);
+      const side = await choose(name, f, look);
       if (!side) return;
       if (side === 'theirs') await fetchOpen(f);
       else {
@@ -285,7 +315,9 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
     } else await fetchOpen(f);
     if (look) { if (held) release(); looking = { id, by: who(h!) }; } else await hold(await api.meta(id));
     status();
-  } catch (e) { toast(`Could not open it: ${e instanceof Offline ? 'this project needs internet' : (e as Error).message}`, 8000); }
+    if (look) void watch();
+  } catch (e) { if (was && !looking && !held && refOf(app.store.project.value)?.id === was.id) { looking = was; status(); } toast(`Could not open it: ${e instanceof Offline ? 'this project needs internet' : (e as Error).message}`, 8000); }
+  finally { opening = false; }
 }
 
 let started = false;
@@ -304,7 +336,7 @@ export async function start() {
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up
-  effect(() => { signedIn.value; status(); });
+  effect(() => { void signedIn.value; void gone.value; untracked(status); });
   signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
   void flush();
   if (driveConfig.value?.liveUrl) void import('./live').then((m) => m.startLive());

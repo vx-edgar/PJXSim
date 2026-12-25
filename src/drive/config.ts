@@ -1,6 +1,6 @@
 // The shared folder on Google Drive: its settings and what the screen shows about it. Small, because the main window
 // always loads it; the work itself (auth, api, drive) loads only when a folder is set up.
-import { signal } from '@preact/signals';
+import { computed, signal } from '@preact/signals';
 
 // The IDs come from Edgar's own Google registration and are never in the code: each device gets them from a setup code.
 export interface DriveConfig { folder: string; webId: string; desktopId: string; desktopSecret: string; apiKey: string; liveUrl: string; liveKey: string; webSecret?: string } // webSecret: keeps the web version signed in until signing out; without it an hour. live*: the free Firebase database that carries the live cursor; empty = live links follow Save only
@@ -30,6 +30,7 @@ export function readSetupCode(text: string): DriveConfig | null {
 
 // Beside the project name: where the project on screen stands.
 export const driveNote = signal<{ text: string; tone: 'ok' | 'wait' | 'look'; turn?: { label: string; help: string; go: () => void } } | null>(null); // turn: hand the file over, ask for it, or take it
+export const looking = computed(() => driveNote.value?.tone === 'look'); // someone else edits this project, or nobody does yet: here it can only be looked at
 export const turnAsk = signal<{ name: string; yes: () => void; no: () => void } | null>(null); // someone asks to edit the project open here
 
 // The database's address without a slash at the end; '' when it isn't one of Google's.

@@ -102,7 +102,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const at = m[`${k}At`], on = at && anchorPoint(at), off = on && measureOffset(store.project.value, m), q = on && off && on.map((v, i) => v + off[i]) as Vec3; // a moved dimension stays where it was put, off its points
       if (q && Math.hypot(q[0] - m[k][0], q[1] - m[k][1], q[2] - m[k][2]) > 1e-6) moves.push([m.id, k, q]);
     }
-    if (moves.length) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
+    if (moves.length && !store.guard?.on()) queueMicrotask(() => store.commit('Measurements follow', (d) => { for (const [id, k, q] of moves) { const m = d.measurements.find((x) => x.id === id); if (m) m[k] = q; } }, { amend: true }));
   }
 
   const surfaceRoots = () => [...surfaces.values()].map((e) => e.root).filter((r) => r.visible);

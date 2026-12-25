@@ -2,6 +2,7 @@
 // Committed projects are never mutated: commit clones, the recipe edits the clone.
 import { signal, computed, type Signal, type ReadonlySignal } from '@preact/signals';
 import type { Project } from '../model/types';
+import { lookOnly } from './look';
 
 const LIMIT = 200;
 
@@ -27,6 +28,8 @@ export interface Store {
   canUndo: ReadonlySignal<boolean>; canRedo: ReadonlySignal<boolean>;
   load(p: Project, history?: { past: Project[]; future: Project[] }): void;
   peek(p: Project): void; // on screen for a moment (a picture of another option): no edit, no undo step, not saved
+  look(p: Project): void; // the same project shown another way, or as its editor has it now, while only looking: no undo step, not saved
+  guard?: { on(): boolean; refused(): void }; // on: only looking, so an edit is refused unless it only changes how things look (store/look.ts)
   history(): { past: Project[]; future: Project[] }; // for keeping undo across a page reload
   subscribe(fn: (p: Project, label: string) => void): () => void;
 }
@@ -51,13 +54,20 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
 
   const kept = (p: Project): Project => (p.shares === project.value.shares || JSON.stringify(p.shares) === JSON.stringify(project.value.shares) ? p : { ...p, shares: project.value.shares }); // a client still has the link after an Undo here
 
-  return {
+  const guarded = () => { if (!store.guard?.on()) return false; store.guard.refused(); return true; };
+
+  const store: Store = {
     project, selection, open,
     canUndo: computed(() => past.value.length > 0),
     canRedo: computed(() => future.value.length > 0),
     commit(label, recipe, opts) {
       const draft = clone(project.value);
       recipe(draft);
+      if (store.guard?.on()) {
+        const p = lookOnly(project.value, draft);
+        if (p) set(p, 'look'); else { store.guard.refused(); queueMicrotask(() => set({ ...project.value }, 'look')); } // the same again: a field shows its old value, and nothing that was not added stays selected
+        return;
+      }
       normalise(draft);
       if (opts?.amend) { set(draft, label); return; }
       const merge = opts?.merge ?? scopeMerge;
@@ -67,6 +77,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       set(draft, label);
     },
     undo() {
+      if (guarded()) return;
       const prev = past.value.at(-1);
       if (!prev) return;
       past.value = past.value.slice(0, -1);
@@ -75,6 +86,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       set(kept(prev), 'undo');
     },
     redo() {
+      if (guarded()) return;
       const next = future.value[0];
       if (!next) return;
       future.value = future.value.slice(1);
@@ -87,9 +99,11 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       set(p, 'load');
     },
     peek(p) { project.value = p; },
+    look(p) { set(p, 'look'); },
     history: () => ({ past: past.value, future: future.value }),
     endMerge() { lastMerge = undefined; },
     withMerge(key, fn) { scopeMerge = key; try { fn(); } finally { scopeMerge = undefined; } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
   };
+  return store;
 }

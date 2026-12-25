@@ -66,6 +66,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const raycaster = new THREE.Raycaster();
   raycaster.firstHitOnly = true;
   const ndc = new THREE.Vector2();
+  const looking = () => !!store.guard?.on(); // someone else edits: no handles, no menus
   const find = (id: string) => actions.allItems().find((x) => x.id === id) as any;
 
   function ray(e: { clientX: number; clientY: number }) {
@@ -238,7 +239,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const canRotate = item && ('pan' in item || 'rotation' in item || 'effect' in item);
     const canPivot = item && ('pivot' in item || 'params' in item || 'pan' in item || 'type' in item || 'componentId' in item || 'effect' in item);
     const want = item && ('position' in item || 'a' in item) && (tool.value === 'move' || (tool.value === 'rotate' && canRotate) || (tool.value === 'scale' && canScale(item)) || (tool.value === 'pivot' && canPivot)) && typeof vp.view.value !== 'object';
-    if (!want || isLocked(store.project.value, ids[0])) { if (handles.object) handles.detach(); return; }
+    if (!want || isLocked(store.project.value, ids[0]) || looking()) { if (handles.object) handles.detach(); return; }
     handles.camera = vp.camera;
     handles.setMode(tool.value === 'rotate' || tool.value === 'scale' ? tool.value : 'translate');
     handles.setSpace(gizmoSpace.value);
@@ -297,6 +298,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   type EdgeGrab = { id: string; side: number; corner: boolean; depth?: number };
   let edgeHover: EdgeGrab | null = null, edgeDrag: EdgeGrab | null = null;
   function findEdge(e: PointerEvent): EdgeGrab | null {
+    if (looking()) return null;
     const cursor: [number, number] = [e.clientX, e.clientY];
     for (const id of store.selection.value) {
       if (isLocked(store.project.value, id)) continue;
@@ -328,7 +330,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // ---- the "+" where an image centre lands: hover highlights it, drag it over a surface to aim, click for the pop-out
   let aimHover: string | null = null, aimDrag: { id: string; x: number; y: number; moved: boolean } | null = null;
   function findAim(e: PointerEvent) {
-    if (pickFilter.value !== 'all' && pickFilter.value !== 'projector') return null; // clicking a "+" selects its projector
+    if (looking() || (pickFilter.value !== 'all' && pickFilter.value !== 'projector')) return null; // clicking a "+" selects its projector
     for (const p of store.project.value.projectors) {
       const c = vp.sync.centreOf(p.id);
       if (c && p.visible !== false) { const s = screenOf(c.point); if (Math.hypot(s[0] - e.clientX, s[1] - e.clientY) < 14) return p.id; }
@@ -492,6 +494,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const id = pickId(e, true); // locked items too, so they can be unlocked here
     if (id && !store.selection.value.includes(id)) { actions.select([id]); reHandles(); }
     if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
+    if (looking()) return;
     const h = surfaceHit(e);
     ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, projectorId: id && projectorUnder(e) };
   }

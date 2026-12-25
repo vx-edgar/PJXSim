@@ -8,6 +8,9 @@ export interface App { store: Store; vp: Viewport; actions: Actions; refreshHand
 export let app: App;
 export const setApp = (a: App) => { app = a; };
 
+// Set to an effector's id to change its mirror plane; null makes a new symmetry of the selection.
+export const symmetryTarget = signal<string | null>(null);
+
 // Which overlay is open over the workspace.
 export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide' | 'share'>(null);
 // A tablet held upright has its own layout: tools down the left edge, the two panels in one column on the right (set in main.tsx).

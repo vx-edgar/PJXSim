@@ -1,9 +1,5 @@
 // Pick the mirror plane for a symmetry, with a picture of what each choice does.
-import { signal } from '@preact/signals';
-import { app, overlay } from './app-parts';
-
-// Set to an effector's id to change its plane; null makes a new symmetry of the selection.
-export const symmetryTarget = signal<string | null>(null);
+import { app, overlay, symmetryTarget } from './app-parts';
 
 // Letters and colours as the person sees them (Z up); `axis` is the data's axis (Y up).
 const AXIS_COLOUR = { x: '#e5484d', y: '#46a758', z: '#3e8ef7' };
