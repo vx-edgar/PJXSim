@@ -1,4 +1,5 @@
 import { app, listSide, overlay, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
+import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
@@ -66,7 +67,7 @@ export function ActionBar() {
   return (
     <nav class="actionbar" aria-label="Tools">
       <G name="File">
-        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={() => { overlay.value = 'start'; }} />
+        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />

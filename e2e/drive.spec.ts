@@ -103,6 +103,26 @@ test('Ask to edit: the editor says not now, then approves; it saves, keeps a sna
   await ana.context.close(); await ben.context.close();
 });
 
+test('going to Home saves the last state and lets go of the project; opening it again edits it', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page, file = () => drive.named('Opera house.pjx')!, button = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
+  await signIn(a); await saveShared(a, 'Opera house'); await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click(); await expect(note(b)).toContainText('Looking only: Ana Cruz');
+  // unsaved work goes up first; Ben can take it
+  await rename(a, 'Last state'); await toolBtn(a, 'Home').click(); await expect(a.locator('.toast', { hasText: 'Released' })).toBeVisible();
+  expect(file().data.toString()).toContain('Last state'); expect(file().properties.pjxOpen).toBeFalsy(); await expect(card(a, 'Opera house')).not.toContainText('Open on');
+  await button(b, 'Edit').click({ timeout: 15_000 }); await expect(button(b, 'Release edit')).toBeVisible(); expect(await wall(b)).toBe('Last state');
+  // he goes to Home with nothing new: only released and closed. Renamed on Home, it is the same project
+  const rev = file().headRevisionId; await toolBtn(b, 'Home').click(); await expect.poll(() => file().properties.pjxOpen).toBeFalsy(); await expect(note(b)).toHaveCount(0); expect(await count(b, 'Surfaces')).toBe(0); expect(file().headRevisionId).toBe(rev);
+  await b.locator('.continue').getByRole('button', { name: 'Rename' }).click(); await b.getByLabel('New name').fill('Theatre'); await b.getByLabel('New name').press('Enter'); await expect(b.locator('.continue-name')).toHaveText('Theatre');
+  // back at once, while it is still being released: he edits it again
+  await b.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect(button(b, 'Release edit')).toBeVisible();
+  await rename(b, 'In a hurry'); await toolBtn(b, 'Home').click(); await b.locator('.continue').getByRole('button', { name: 'Open' }).click();
+  await expect.poll(() => drive.named('Theatre.pjx')!.data.toString()).toContain('In a hurry'); await expect(button(b, 'Release edit')).toBeVisible(); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeTruthy();
+  // a new project right after Home: the shared one still gets its own last state, and is free
+  await rename(b, 'Before the new one'); await toolBtn(b, 'Home').click(); await b.getByRole('button', { name: 'Empty project' }).click(); await expect(b.locator('.home')).toHaveCount(0);
+  await expect.poll(() => drive.named('Theatre.pjx')!.data.toString()).toContain('Before the new one'); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeFalsy(); expect((await project(b)).surfaces).toHaveLength(0);
+  await ana.context.close(); await ben.context.close();
+});
+
 test('only looking: no handles, no fields, no menu; the editor’s work and options come in live, and an approval opens it', async ({ browser }) => {
   test.setTimeout(150_000);
   const db = new FakeDatabase(); await db.start();
@@ -129,6 +149,15 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   await b.getByRole('radio', { name: 'Pixel size' }).click(); await commit(a, 'd.surfaces[0].position = [4, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(4); expect((await project(b)).settings.mode).toBe('pixels'); expect((await project(a)).settings.mode).not.toBe('pixels');
   await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem', { name: 'New empty option' }).click(); await expect(b.getByRole('button', { name: /Option: Option B/ })).toBeVisible(); expect(await count(b, 'Surfaces')).toBe(0);
   await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem').first().click(); await expect.poll(() => count(b, 'Surfaces')).toBe(n);
+  // Ana's cursor with her name, on the same spot of the stage however Ben looks at it; not while he looks at another option
+  const pad = (await a.locator('.view-pad').boundingBox())!, hand = b.locator('.v-cursor'); await expect(hand).toHaveCount(0);
+  await a.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2); await a.mouse.move(pad.x + pad.width / 2 + 20, pad.y + pad.height / 2 + 10);
+  await expect(hand).toBeVisible({ timeout: 2000 }); await expect(hand.locator('b')).toHaveText('Ana Cruz'); await expect(a.locator('.v-cursor')).toHaveCount(0);
+  const off = () => { const spot = (Object.values(db.rooms)[0] as any).cursor.at; return b.evaluate((s) => { const { app: { vp } } = (window as any).__pjx, v = vp.camera.position.clone().fromArray(s).project(vp.camera), r = vp.pad.getBoundingClientRect(), h = document.querySelector('.v-cursor')!.getBoundingClientRect(); return Math.hypot(r.left + (v.x + 1) / 2 * r.width - h.left, r.top + (1 - v.y) / 2 * r.height - h.top); }, spot); };
+  await expect.poll(off).toBeLessThan(3); await b.locator('.view-pad').hover(); await b.mouse.wheel(0, -300); await expect.poll(off).toBeLessThan(3);
+  await b.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await b.getByRole('menuitem', { name: /Option B/ }).first().click(); await expect(hand).toBeHidden();
+  await b.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await b.getByRole('menuitem').first().click(); await expect(hand).toBeVisible();
+  await a.mouse.move(pad.x + pad.width / 2, pad.y - 60); await expect(hand).toBeHidden();
   // a Save brings the file's pictures and models; what is on screen stays
   await save(a); await expect(note(a)).toContainText('Saved to Shared folder'); const rev = () => b.evaluate(() => { const { store, actions } = (window as any).__pjx.app; return actions.file.entry(store.project.value.id).drive.rev; });
   await expect.poll(rev, { timeout: 15_000 }).toBe(file().headRevisionId); expect((await project(b)).settings.mode).toBe('pixels');
@@ -139,7 +168,7 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 });
   await commit(b, 'd.surfaces[0].position = [7, 0, 1]'); await expect.poll(async () => (await project(a)).surfaces[0].position[0]).toBe(7);
   // Ben leaves it without saving: Ana is back at what the file has
-  await toolBtn(b, 'Home').click(); await b.getByRole('button', { name: 'From a preset' }).click(); await b.getByRole('button', { name: 'Create project' }).click(); await expect.poll(async () => (await project(a)).surfaces[0].position[0], { timeout: 20_000 }).toBe(6);
+  await b.evaluate(() => { (window as any).__pjx.overlay.value = 'start'; }); await b.getByRole('button', { name: 'From a preset' }).click(); await b.getByRole('button', { name: 'Create project' }).click(); await expect.poll(async () => (await project(a)).surfaces[0].position[0], { timeout: 20_000 }).toBe(6);
   expect(errors).toEqual([]); await ana.context.close(); await ben.context.close(); db.stop();
 });
 
@@ -202,7 +231,7 @@ test('the sign-in ran out: the save waits, and signing in on Home uploads it', a
   await expect(note(page)).toContainText('Waiting: sign in to upload');
   await page.unroute('https://www.googleapis.com/**');
   await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Sign in with Google' }).click();
-  await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.named('Museum.pjx')!.data.toString()).toContain('Late wall');
+  await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Late wall'); await expect(note(page)).toHaveCount(0); expect(await count(page, 'Surfaces')).toBe(0); // then it is let go of and closed, as Home does
   await ana.context.close();
 });
 
@@ -234,7 +263,8 @@ test('deleted on one device while open on another: Save there leaves the archive
   await save(page); await expect(page.getByRole('dialog', { name: 'Save as' })).toBeVisible(); await page.getByRole('button', { name: 'Shared folder' }).last().click();
   await expect(note(page)).toContainText('Saved to Shared folder'); expect(drive.files.get(id)!.headRevisionId).toBe(headRevisionId);
   // the new one, deleted here with changes that never went up
-  await rename(page, 'Later wall'); await toolBtn(page, 'Home').click(); await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect.poll(() => page.evaluate((was) => { const { store, actions } = (window as any).__pjx.app; return actions.file.entry(store.project.value.id).drive?.id ?? was; }, id)).not.toBe(id);
+  await page.route('**/upload/drive/**', (r) => r.abort()); await rename(page, 'Later wall'); await toolBtn(page, 'Home').click(); await expect(page.locator('.toast', { hasText: 'Not released' })).toBeVisible(); await page.getByRole('button', { name: 'Delete Opera' }).click(); await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await expect(card(page, 'Opera')).toHaveCount(0); await expect(page.locator('.continue-name')).toHaveText('Opera');
   await mac.context.close(); await ipad.context.close();
 });
@@ -251,7 +281,7 @@ test('rename from Home: the file, the copy here and the one the other person has
   await rename(page, 'Back wall'); await save(page); await expect.poll(() => drive.named('Mall_Dubai.pjx')?.data.toString()).toContain('Back wall');
   await expect(title(page)).toHaveValue('Mall_Dubai'); expect(drive.named('Opera.pjx')).toBeUndefined();
   // she renames it in the list: the project on screen follows and has nothing to save; a name in use gets a number
-  await toolBtn(page, 'Home').click(); await page.getByRole('radio', { name: 'List' }).click(); await card(page, 'Mall_Dubai').hover();
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'start'; }); await page.getByRole('radio', { name: 'List' }).click(); await card(page, 'Mall_Dubai').hover(); // Home as at start-up, with the project open behind it
   await page.getByRole('button', { name: 'Rename Mall_Dubai' }).click(); await page.getByLabel('New name').fill('Taken'); await page.getByLabel('New name').press('Enter');
   await expect(title(page)).toHaveValue('Taken 2'); expect(drive.named('Taken 2.pjx')).toBeTruthy(); expect(drive.named('Taken.pjx')!.id).toBe(others.id);
   await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);

@@ -26,7 +26,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Delete this option': { tip: 'Remove the active option', desc: 'Deletes the option and everything in it. Undo brings it back. The last option can\'t be deleted.' },
 
   // ---------- tool strip
-  'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Opens the Home page with your recent projects and ways to start a new one.' },
+  'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Saves your last state, closes the project and opens the Home page with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
   'File › Save': { tip: 'Save the project file', key: 'Ctrl/⌘ S', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download.' },
   'File › Save as': { tip: 'Save to a new file', key: 'Ctrl/⌘ ⇧ S', desc: 'Asks for a name and place. From then on Save writes to that file.' },
@@ -491,7 +491,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you. Going to Home does the same.' },
   'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
   'drive.ask': { name: 'Ask to edit', tip: 'Ask the person who edits to let you in', desc: 'They see your request within about ten seconds. When they approve, their work is saved and you can edit by yourself, from their latest version.' },
   'drive.unask': { name: 'Cancel', tip: 'Take your request back', desc: 'You go on looking only.' },

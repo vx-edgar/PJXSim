@@ -34,6 +34,14 @@ const contents = (r: RecentEntry) => r.projectors == null ? '' : `${plural(r.pro
 
 const CARD = 'card'; // the big card is being renamed, not a project in the list
 
+// The Home button: the last state is saved, a shared project is released, and no project stays open behind Home.
+export async function goHome() {
+  const { store } = app, kept = await app.flushAutosave(), p = store.project.value; // first, so its card is up to date
+  const drive = driveConfig.value && await import('../drive/drive').catch((e) => { toast((e as Error).message); });
+  overlay.value = 'start';
+  if (kept && !drive?.goHome() && store.project.value === p) store.close(newProject());
+}
+
 // What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
 export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
 export async function runPick(pick: HomePick) {
@@ -56,7 +64,8 @@ export async function runRename({ kind, id: which, name }: HomeRename) {
   const { store, actions: { file } } = app, shared = kind === 'drive', id = shared ? file.ofDrive(which) : which;
   if (!id) return;
   if (store.project.value.id === id) {
-    if (shared) file.follow(name); else store.commit('Rename project', (d) => { d.name = name; });
+    const on = store.guard?.on() && file.entry(id)?.drive?.id; // released, or only looked at: its file takes the name
+    if (shared) file.follow(name); else if (on) file.follow(await (await import('../drive/list')).renameFile(on, name)); else store.commit('Rename project', (d) => { d.name = name; });
     if (!await app.flushAutosave()) throw new Error('the change could not be kept in this browser');
   } else if (!shared) { await renameRecent(id, name); file.touched(id); }
   else if ((await listRecent()).some((r) => r.id === id)) { await renameRecent(id, name); file.link(id, { ...file.entry(id)!.drive!, name }); }

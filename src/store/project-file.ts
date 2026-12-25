@@ -24,7 +24,7 @@ export function createProjectFile(store: Store) {
     const e = files[p.id];
     if (label === 'look' && inFile.value === last) inFile.value = p; // only looking: nothing more to save than before
     last = p;
-    if (label === 'load') inFile.value = e?.saved || !hasWork(p) ? p : null;
+    if (label === 'load' || label === 'close') inFile.value = e?.saved || !hasWork(p) ? p : null;
     const saved = p === inFile.value;
     if (e && e.saved !== saved) put(p.id, { ...e, saved });
   });

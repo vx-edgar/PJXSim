@@ -121,7 +121,8 @@ export async function freeName(name: string, own?: string): Promise<string> {
 export async function renameFile(id: string, to: string): Promise<string> {
   const name = stem(fileName(await freeName(to, id)));
   await api.patch(id, { name: fileName(name), modifiedTime: (await api.meta(id)).modifiedTime }); // a new name is not a new save
-  drive.entries.value = drive.entries.value!.map((x) => (x.id === id ? { ...x, name } : x));
+  if (!drive.entries.value) return name; // no list in this window
+  drive.entries.value = drive.entries.value.map((x) => (x.id === id ? { ...x, name } : x));
   await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
   return name;
 }

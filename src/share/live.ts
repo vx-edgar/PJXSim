@@ -3,7 +3,7 @@
 import type { Project, Vec3 } from '../model/types';
 
 const KINDS = ['surfaces', 'projectors', 'measurements', 'seats', 'cameras'] as const;
-export interface Cursor { option: number; at: Vec3 } // option: which of the link's options the editor is on
+export interface Cursor { option: number; at: Vec3 } // option: which of the link's options (a colleague: of the project's) the editor is on
 export interface Room { by?: string; at?: number; page?: number; cursor?: Cursor | null; items?: Record<string, string> } // at: alive then; page: the last Save's page
 export type Items = Record<string, string>;
 

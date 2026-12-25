@@ -77,6 +77,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
   const unsub = store.subscribe((p, label) => {
     if (label === 'look') return; // someone else's work, seen from here
     if (pending && pending.p.id !== p.id) void write(); // another project opened: keep the last edit of this one
+    if (label === 'close') return; // nothing to keep yet
     pending = { p, label };
     clearTimeout(timer);
     timer = setTimeout(write, DELAY);
