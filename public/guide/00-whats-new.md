@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Front or rear projection:** set any wall or motorized screen to **Rear** and its image shows on the side away from the projector. See [Front or rear projection](08-surfaces.md#front-or-rear-projection).
 - **Drag a number to change it:** press on any number field and drag, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. On an iPad the field you tap gets bigger, with big arrows. See [Exact values](06-moving.md#exact-values-in-the-inspector).
 
 ## 24 December 2026

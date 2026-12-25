@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, MODE_INDEX, ROW, writeProjectorRows } from './shader';
+import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
@@ -19,7 +19,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
-    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'),
+    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'),
     look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
@@ -56,8 +56,9 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   };
 
   // content: this surface's own image / video texture node, for projectors on the 'surface' pattern (null: none, the lens shows black)
-  // skin: a person's own colours
-  const colour = (content: any, skin: any = null) => Fn(() => {
+  // skin: a person's own colours; back: a rear-projection screen (as uRear in shader.ts)
+  const colour = (content: any, skin: any = null, back = false) => Fn(() => {
+    const rear = back ? u.rearOn.equal(1) : null;
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
@@ -90,8 +91,10 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       });
       const dist = length(d).toVar();
       const cosT = abs(dot(n, d.negate().div(dist))).toVar(); // either side of a face takes light, as model/photometry
-      If(cosT.lessThanEqual(0).or(dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0)), () => { Continue(); }); // you see the side the lens doesn't
-      const fade = smoothstep(0.06, 0.3, dot(n, d.negate().div(dist))); // smooth fade where a curved surface turns away (as shader.ts)
+      const far = dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0);
+      If(cosT.lessThanEqual(0).or(rear ? far.and(rear.not()) : far), () => { Continue(); }); // you see the side the lens doesn't
+      const facing = smoothstep(0.06, 0.3, dot(n, d.negate().div(dist))); // smooth fade where a curved surface turns away (as shader.ts)
+      const fade = rear ? select(rear, smoothstep(0.06, 0.3, cosT).mul(select(far, float(1), float(REAR_BACK))), facing) : facing;
       const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
       const w = max(1e-6, min(uv.x, uv.x.oneMinus()).mul(min(uv.y, uv.y.oneMinus())));
       wSum.addAssign(w);
@@ -107,12 +110,14 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const rimW = max(0.035, px1), onRim = smoothstep(rimW, rimW.add(px1.mul(1.3)), e).oneMinus().toVar();
       edge.assign(min(edge, e)); frame.assign(max(frame, onRim)); frameW.addAssign(w.mul(onRim)); uvW.addAssign(uv.mul(w));
       const pv = vec3(0).toVar();
+      const at = rear ? vec2(select(rear, uv.x.oneMinus(), uv.x), uv.y) : uv; // reads right from the far side (as shader.ts)
+      const own = rear ? vec2(select(rear.and(dot(normalWorldGeometry, d).lessThan(0)), meshUv().x.oneMinus(), meshUv().x), meshUv().y) : meshUv();
       If(t.x.greaterThan(1.5), () => { // the surface's own content (black if none), under this projector's border / ID / logo
         patterns.addAssign(1);
-        const ov = patternTex.sample(uv).depth(int(t.z)).toVar();
-        pv.assign(mix(content ? content.sample(meshUv()).rgb : vec3(0), ov.rgb, ov.a));
+        const ov = patternTex.sample(at).depth(int(t.z)).toVar();
+        pv.assign(mix(content ? content.sample(own).rgb : vec3(0), ov.rgb, ov.a));
       })
-        .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(uv).depth(int(t.z)).rgb); });
+        .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(at).depth(int(t.z)).rgb); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
       const l = a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
@@ -159,7 +164,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
   material.colorNode = colour(null)();
   // the same material for a surface with its own content; all uniforms and textures above are shared
-  const withContent = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(texture(t))(); return m; };
+  const withContent = (t: THREE.Texture | null, rear = false) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(t && texture(t), null, rear)(); return m; };
   const withSkin = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(null, texture(t))(); return m; };
   return { material, u, dataTex, shadowTex, patternTex, withContent, withSkin, lookC };
 }
@@ -179,6 +184,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.brightest.value = brightest;
   u.steps.value = s.steps ?? 8;
   u.blend.value = s.blend ? 1 : 0;
+  u.rearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value);
   u.look.value = look.pattern; u.lookK.value.set(...look.dir, look.overMix); look.colours.forEach((c, i) => { a.lookC[i].value = c; });
   a.shadowTex.value = shadow;

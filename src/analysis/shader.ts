@@ -25,6 +25,7 @@ export function rampCss(t: number) {
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
 const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
 export const ROW = 10; // texels per projector
+export const REAR_BACK = 0.15; // how strongly a rear-projection screen shows its image on the projector's own side (for the eye only, the figures don't use it)
 
 const vertexShader = /* glsl */ `
 out vec3 vWorld;
@@ -63,6 +64,7 @@ uniform sampler2D uSkin;     // a person's own colours, shown where a surface is
 uniform int uHasSkin;
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
+uniform int uRear;           // 1 = rear projection: the image shows on the side away from the lens (0 in Cameras: a camera looks at the image side)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
 uniform vec3 uLookC[6];      // gradient start / middle / end, overlap, line, shadow
 uniform vec3 uLookK;         // gradient direction (right, up), overlap mix
@@ -151,9 +153,11 @@ void main() {
     }
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
-    if (cosT <= 0.0 || dot(faceN, -d) * viewSide <= 0.0) continue; // you see the side the lens doesn't: no light, no shadow
+    bool lensSide = dot(faceN, -d) * viewSide > 0.0;
+    if (cosT <= 0.0 || (!lensSide && uRear == 0)) continue; // you see the side the lens doesn't: no light, no shadow
     // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
-    float fade = smoothstep(0.06, 0.3, dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
+    float fade = smoothstep(0.06, 0.3, uRear == 1 ? cosT : dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
+    if (uRear == 1 && lensSide) fade *= ${REAR_BACK}; // the projector's side of a rear screen: a faint copy
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
     float w = max(1e-6, min(uv.x, 1.0 - uv.x) * min(uv.y, 1.0 - uv.y)); // product: side-by-side images ramp straight across
     wSum += w; // a shadowed image still has its blend ramp: the shadow shows as a dip
@@ -169,14 +173,15 @@ void main() {
     float e = min(rim.x, rim.y), onRim = 1.0 - smoothstep(max(0.035, px1), max(0.035, px1) + 1.3 * px1, e);
     edge = min(edge, e); frame = max(frame, onRim); frameW += w * onRim; uvW += w * uv;
     vec3 pv = vec3(0.0);
+    vec2 at = uRear == 1 ? vec2(1.0 - uv.x, uv.y) : uv; // the projector is in its rear mode, so the picture reads right from the far side
     if (t.x > 1.5) { // the surface's own content (black if none), under this projector's border / ID / logo
       patterns++;
-      vec4 ov = texture(uPatterns, vec3(uv, t.z));
-      vec4 own = uHasContent == 0 ? vec4(0.0) : texture(uContent, vUv);
+      vec4 ov = texture(uPatterns, vec3(at, t.z));
+      vec4 own = uHasContent == 0 ? vec4(0.0) : texture(uContent, uRear == 1 && dot(vNormal, -d) > 0.0 ? vec2(1.0 - vUv.x, vUv.y) : vUv);
       if (uHasContent == 2) own = sRGBTransferEOTF(own);
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
-    else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
+    else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(at, t.z)).rgb; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
@@ -234,15 +239,15 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
-      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uRear: { value: 0 }, uRearOn: { value: 1 },
     },
   });
 }
 
-// The same material for a surface with its own content: every other uniform is shared by reference, so it updates with the base.
-export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) {
+// The same material for a surface with its own content, for rear projection, or both: every other uniform is shared by reference, so it updates with the base.
+export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture | null, rear = false) {
   const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
-    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: (content as THREE.VideoTexture).isVideoTexture ? 2 : 1 } } });
+    uniforms: { ...base.uniforms, uContent: { value: content }, uHasContent: { value: !content ? 0 : (content as THREE.VideoTexture).isVideoTexture ? 2 : 1 }, ...(rear ? { uRear: base.uniforms.uRearOn } : {}) } });
   return m;
 }
 
@@ -266,6 +271,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   u.uBrightest.value = brightest;
   u.uSteps.value = s.steps ?? 8;
   u.uBlend.value = s.blend ? 1 : 0;
+  u.uRearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value); // Cameras tells the cameras apart by colour
   u.uLook.value = look.pattern; u.uLookC.value = look.colours; u.uLookK.value.set(...look.dir, look.overMix);
   u.uShadow.value = shadow;

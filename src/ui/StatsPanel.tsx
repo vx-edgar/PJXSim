@@ -50,7 +50,7 @@ export function computeStats(ids?: string[]) {
 export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => number | null> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
-  return (camera) => averageInView(camera, lit, app.vp.probe);
+  return (camera) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)));
 }
 
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.

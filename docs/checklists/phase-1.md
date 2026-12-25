@@ -398,3 +398,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click a number: two small arrows open beside it. Press, hold and drag them.
 - [ ] On the iPad, tap a number: it gets bigger, with big arrows. Tap the number between them for steps of 1, 0.1 or 10.
 - [ ] On the iPad, drag sideways on a number: it changes and the keyboard stays away.
+
+## Front or rear projection (25 December)
+
+- [ ] Select a wall, press Rear under Projection: from the projector's side the image turns faint, from the other side it is bright and a test pattern reads the right way round.
+- [ ] The same on a motorized screen. Front puts it back; Undo too.

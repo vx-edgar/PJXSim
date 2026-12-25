@@ -21,3 +21,10 @@ test('a surface in front hides the light behind it', () => {
   const pillar = (_: Vec3, d: Vec3) => (d[0] > 0 ? { point: [0, 0, 5] as Vec3, normal: [0, 0, 1] as Vec3, distance: 5 } : null);
   expect(averageInView(c, [at(-1, 100), at(1, 300)], pillar as any)).toBe(100);
 });
+
+test('a rear-projection screen counts in a picture taken from its far side only', () => {
+  const eye = (z: number) => cam(new THREE.PerspectiveCamera(50, 1.5, 0.05, 2000), 0, z), wall = (o: Vec3, d: Vec3) => ({ point: [0, 0, 0] as Vec3, normal: [0, 0, 1] as Vec3, distance: -o[2] / d[2], surfaceId: 'w' });
+  expect(averageInView(eye(-10), [at(0, 100)], wall, new Set(['w']))).toBe(100);
+  expect(averageInView(eye(10), [at(0, 100)], wall, new Set(['w']))).toBeNull();
+  expect(averageInView(eye(-10), [at(0, 100)], wall, new Set(['other']))).toBeNull();
+});

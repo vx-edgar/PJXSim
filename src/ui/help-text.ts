@@ -270,6 +270,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Size reference': { tip: 'Stand a reference beside the model' },
   'Geometry › Width': { name: 'Width', tip: 'Width in metres' }, 'Geometry › Height': { name: 'Height', tip: 'Height in metres' },
   'Geometry › Depth': { name: 'Depth', tip: 'Depth in metres' }, 'Geometry › Radius': { name: 'Radius', tip: 'Radius in metres' },
+  'surface.front': { name: 'Front projection', tip: 'Image on the side of the projector', desc: 'The projector and the audience are on the same side: the image shows on the side the light lands on. The other side stays plain.' },
+  'surface.rear': { name: 'Rear projection', tip: 'Image seen from the other side', desc: 'The projector stands behind the screen and the audience sees the image from the other side, the right way round (set the projector to rear mode on site). The projector\'s own side shows a faint copy. Brightness figures don\'t count what the screen material loses or gains.' },
   'surface.light': { name: 'Accepts light', tip: 'Untick: no light shows on it', desc: 'Off: projected light and shadows no longer show on this surface. It turns plain dark and is left out of the coverage, brightness and pixel figures and the report. It still blocks light for what is behind it.' },
   'Anchor › Length': { name: 'Room length', tip: 'Inside length of the room, along X', desc: 'The floor and the walls resize and stay joined. A door in a wall goes with its wall.' },
   'Anchor › Depth': { name: 'Room depth', tip: 'Inside depth of the room, along Y' }, 'Anchor › Wall height': { tip: 'Height of all four walls' },

@@ -151,7 +151,7 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
   // 4 surfaces
   if (opts.surfaces && shown.length) {
     const rows: { name: string; r: SurfaceStats | undefined }[] = [];
-    for (const x of shown) rows.push({ name: x.name, r: (await computeStats([x.id]))?.stats });
+    for (const x of shown) rows.push({ name: x.rear ? `${x.name} (rear projection)` : x.name, r: (await computeStats([x.id]))?.stats });
     for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
 ${rows.slice(i, i + 22).map(({ name, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r.lux.min)}</td><td class="n">${b(r.lux.avg)}</td><td class="n">${b(r.lux.max)}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
