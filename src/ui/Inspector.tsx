@@ -33,6 +33,7 @@ import { clearanceOf } from './Clearance';
 import { pickFiles, pickImage, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
+import { MATERIALS, materialOf, nearestMaterial } from '../library/data/materials';
 import { SCREENS, fabricOf, gainOf, screenById, screenFields } from '../library/data/screens';
 import { takesLight, CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -172,11 +173,21 @@ const ProjectionSide = ({ s }: { s: Surface }) => <div class="f"><span>Projectio
 // How much light a surface sends back towards the viewers; one or several surfaces. A motorized screen offers its maker's fabrics.
 function GainFields({ ss }: { ss: Surface[] }) {
   const s = ss[0], ids = new Set(ss.map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
-  const set = (gain: number, fabric?: string) => app.store.commit('Gain', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) { x.gain = gain; if (fabric) x.fabric = fabric; else delete x.fabric; } });
+  const m = !fabrics && ss.every((x) => x.fabric === s.fabric) ? materialOf(s.fabric) : undefined; // a screen from the catalogue has its maker's fabrics instead
+  const set = (gain: number, fabric?: string, merge?: string) => app.store.commit('Gain', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) { x.gain = gain; if (fabric) x.fabric = fabric; else delete x.fabric; } }, { merge });
   return <>
     {fabrics && <label class="f"><span>Fabric</span><select class="field" value={f?.name ?? ''} onChange={(e) => { const z = fabrics.find((x) => x.name === e.currentTarget.value); if (z) set(z.gain, z.name); }}>
       {!f && <option value="">Own gain</option>}{fabrics.map((x) => <option key={x.name} value={x.name}>{x.name} · gain {x.gain.toFixed(1)}</option>)}</select></label>}
+    {!fabrics && <div class="f"><span>Material</span><div class="seg small materials" role="radiogroup" aria-label="Material group">
+      {MATERIALS.map((g) => { const on = g === m?.group; return <button key={g.name} role="radio" aria-checked={on} class={on ? 'on' : ''} data-help="surface.material"
+        onClick={() => { const x = nearestMaterial(g, gainOf(s)); if (!on) set(x.gain, x.name); }}>{g.name}</button>; })}</div></div>}
+    {m && <label class="f slider material"><span><b>{m.name}</b><output>gain {m.gain}</output></span>
+      <input type="range" min={0} max={m.group.items.length - 1} step={1} value={m.group.items.indexOf(m.item)} data-help="surface.material" aria-label="Material" aria-valuetext={`${m.name}, gain ${m.gain}`}
+        onInput={(e) => { const x = m.group.items[+e.currentTarget.value]; set(x.gain, x.name, 'material'); }} onChange={app.store.endMerge} />
+      <span class="stops" aria-hidden="true">{m.group.items.map((x) => <i key={x.name} />)}</span>
+      <span class="range-ends muted small"><span>{m.group.items[0].name}</span><span>{m.group.items.at(-1)!.name}</span></span></label>}
     <Num label="Gain" step={0.05} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
+    {m && <p class="muted small">A typical gain (estimate){m.item.note && `: ${m.item.note}`}.{s.rear && ' Front projection only: type a rear gain.'}</p>}
     {f && <p class="muted small">{f.name}: gain {f.gain.toFixed(1)}, viewing angle {f.angle}°. {s.rear && 'Sold for front projection: type a rear gain. '}<a href={f.source} target="_blank" rel="noreferrer">maker's sheet</a></p>}
   </>;
 }

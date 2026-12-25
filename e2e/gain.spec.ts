@@ -61,3 +61,19 @@ test('a roll-up screen starts with its maker\'s gain and offers its fabrics', as
   await box.getByLabel('Screen size').selectOption('Elite SKT100XHW-E12'); await expect(gain).toHaveValue('0.9'); // a typed gain stays
   await fabric.selectOption('MaxWhite Fiberglass'); await expect(gain).toHaveValue('1.1');
 });
+
+test('material: a group, then the slider set the gain; one undo step per slide, and typing a gain lets go of it', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
+  const box = page.locator('.inspector'), gain = box.getByLabel('Gain', { exact: true }), slide = box.getByRole('slider', { name: 'Material' });
+  await expect(slide).toHaveCount(0);
+  await box.getByRole('radio', { name: 'Facades' }).click();
+  await expect(gain).toHaveValue('0.75'); await expect(slide).toHaveAttribute('aria-valuetext', 'White facade, gain 0.75');
+  await slide.fill('1'); await expect(gain).toHaveValue('0.3'); await expect(slide).toHaveAttribute('aria-valuetext', 'Concrete, gain 0.3');
+  await slide.evaluate((el: HTMLInputElement) => { for (const v of ['3', '5', '0']) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(gain).toHaveValue('0.1');
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); await expect(slide).toHaveAttribute('aria-valuetext', 'Concrete, gain 0.3');
+  await gain.fill('0.42'); await gain.press('Enter'); await expect(slide).toHaveCount(0);
+  await page.evaluate(() => (window as any).__pjx.app.actions.addSurface('screen'));
+  await expect(box.getByLabel('Fabric')).toBeVisible(); await expect(box.getByRole('radio', { name: 'Facades' })).toHaveCount(0);
+});

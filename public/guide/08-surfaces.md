@@ -110,21 +110,28 @@ The projector's own side shows a faint copy. On site, set the projector to its r
 **How to use it**
 
 1. Select a surface, or several, or a group: one value goes on all of them.
-2. Type its **Gain**. 1 is a matte white screen. Right-click the field to go back to the usual value.
+2. Type its **Gain**. 1 is a matte white screen. Right-click the field to go back to the usual value. Or pick a [material](#materials).
 3. On a motorized screen pick the **Fabric** instead: the gain is the maker's, with a link to the sheet.
 
 ![The gain of a motorized screen](img/08-gain.jpg)
 
 Gain changes the **nits** (lux × gain ÷ π) and how bright the surface looks in Coverage. It does not change the **lux**, or the **contrast** against ambient light, because a matte surface sends the room's light back in the same measure.
 
-| Surface | Usual gain (estimate) |
+### Materials
+
+Don't know the gain? Pick a **Material** group (**Screens**, **Walls**, **Facades**, **Floors** or **Metal**), then slide from its darkest to its brightest material. It sets the gain only, not the colour. A motorized screen from the library has its maker's **Fabric** list instead.
+
+![Concrete picked on the material slider](img/08-material.jpg)
+
+| Group | Usual gains (estimates) |
 |---|---|
-| Matte white screen | 1.0 |
-| White matte paint | 0.8 |
-| Light grey paint | 0.55 |
-| Limestone, light render | 0.5 |
-| Concrete | 0.3 |
-| Old brick, asphalt | 0.1 |
+| **Screens** | black velvet 0.02, light curtain 0.4, white gauze 0.5, grey screen 0.6, white tarpaulin 0.8, matte white screen 1, silver cinema screen 2.4 |
+| **Walls** | dark grey wall 0.2, beige matt wall 0.5, light grey wall 0.55, light wallpaper 0.55, ivory matt wall 0.65, white matt wall 0.8 |
+| **Facades** | red brick, old 0.1, concrete 0.3, red brick, new 0.3, sandstone 0.35, limestone 0.5, light render 0.5, white marble 0.55, white facade 0.75 |
+| **Floors** | asphalt 0.1, dark carpet 0.1, grass 0.25, mid carpet 0.25, light wood 0.35, light carpet 0.45, white tiles 0.75 |
+| **Metal** | window glass 0.1, glossy metal 0.15, galvanised steel 0.35, matt aluminium 0.7 |
+
+They are for clean, dry surfaces. We found no published figure for tarpaulin, glossy metal and window glass: those three are our own judgement. Glossy metal mirrors the light, so expect a hot spot. On site, measure it: gain = nits × π ÷ lux.
 
 A gain above 1 is for a viewer straight in front; from the side the image is dimmer, and blended edges are harder to hide.
 

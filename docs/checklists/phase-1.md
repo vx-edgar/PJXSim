@@ -485,4 +485,6 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a wall, type Gain 0.3: it gets darker in Coverage, the nits drop to a third, the lux and the contrast stay.
 - [ ] Select several surfaces, or a group: one Gain goes on all of them.
 - [ ] Add a motorized screen: Fabric and Gain come from the maker (Projecta 1.0, Elite MaxWhite 1.1). Pick Datalux on an Elpro Concept: 1.5.
+- [ ] Select a wall, pick Facades under Material and slide: the name and the gain change, and the picture gets darker or brighter. One Undo takes back one slide.
+- [ ] Select several walls and pick a material: all of them get it. Type a gain: the slider goes away.
 - [ ] The technical report shows each surface's gain; the CSV has surface_gain and nits_centre_estimate at the end.

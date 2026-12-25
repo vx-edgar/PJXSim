@@ -14,7 +14,6 @@ import { TopBar, ActionBar } from './TopBar';
 import { ActiveLayer, Outliner } from './Outliner';
 import { CameraFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
-import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { InfoPanel } from './InfoPanel';
@@ -138,7 +137,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {driveAsk.value && <Lazy key="drive-ask" name="Question" load={() => import('./DriveParts').then((m) => m.DriveAsk)} />}
       {o === 'symmetry' && <Lazy key="symmetry" name="Symmetry" load={() => import('./SymmetryPicker').then((m) => m.SymmetryPicker)} />}
       {o === 'spread' && <SpreadPicker />}
-      {o === 'model-editor' && <ModelEditor />}
+      {o === 'model-editor' && <Lazy key="model-editor" name="the projector editor" load={() => import('./ModelEditor').then((m) => m.ModelEditor)} />}
       {o === 'guide' && <Guide />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx project</span></p></div>}
       <Toasts />
