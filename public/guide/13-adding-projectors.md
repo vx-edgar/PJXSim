@@ -17,7 +17,7 @@
 
 1. Open **Library › Projectors**.
 2. Type part of a name in **Search** (1), for example `RQ35K2`, or pick a brand.
-3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of Panasonic's lineup. Click a series name to fold it.
+3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of Panasonic's lineup. Each series starts folded: click its name to open or fold it. A search opens the series that match.
 4. Click a model (2) to add it with its standard zoom lens.
 5. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
 

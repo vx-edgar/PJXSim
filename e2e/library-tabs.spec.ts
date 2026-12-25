@@ -16,3 +16,18 @@ test('library tabs: neat rows with every name in full, at any panel width', asyn
     expect(await page.locator('.library .tabs').evaluate((t) => t.scrollWidth <= t.clientWidth), `fits at ${lw}px`).toBe(true);
   }
 });
+
+test('projector series start folded; a click or a search opens them', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Library').click();
+  const lib = page.locator('.library'), open = lib.locator('.series > details[open]'), series = lib.locator('.series');
+  expect(await series.count()).toBeGreaterThan(10);
+  await expect(open).toHaveCount(0);
+  await series.first().locator('summary').first().click();
+  await expect(open).toHaveCount(1);
+  await expect(series.first().locator('.model-add').first()).toBeVisible();
+  await lib.getByLabel('Search projectors').fill('RQ35K2');
+  await expect(lib.locator('.model-add', { hasText: 'RQ35K2' }).first()).toBeVisible();
+  await lib.getByLabel('Search projectors').fill('');
+  await expect(open).toHaveCount(0);
+});

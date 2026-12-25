@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Projector series start folded:** the library shows the list of series; click one to see its models. A search opens the series that match. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **Your author name:** choose the name others see on your shared projects, instead of the one of your Google account. See [Your author name](34-shared-folder.md#your-author-name).
 - **Deleted projects go to Archive:** a project you delete from the shared folder moves to an **Archive** folder inside it instead of the Bin, and leaves Home. See [Delete a project](34-shared-folder.md#delete-a-project).
 - **Options are fully separate:** each design option now has its own surfaces, models, anchors and arrays as well as its projectors. See [Design options](24-layers-and-options.md#design-options).
