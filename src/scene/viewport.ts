@@ -423,7 +423,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit']): string {
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit'], type: 'image/jpeg' | 'image/png' = 'image/jpeg'): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
     sync.setModeOverride(s.mode, unit);
     fullQuality();
@@ -435,7 +435,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     sync.beforeRender(eye()); sync.paint(lookOf(activePane.value));
     renderer.render(scene, camera);
     shotCamera = camera.clone();
-    const url = renderer.domElement.toDataURL('image/jpeg', 0.9);
+    const url = renderer.domElement.toDataURL(type, 0.9);
     sync.setModeOverride(null);
     if (before.cv) applyView(before.cv); else setView(before.view);
     applyLook(before.look); // a lens view has no preset to bring it back

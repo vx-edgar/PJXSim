@@ -1,7 +1,7 @@
 // Views and analysis modes, over the top of the 3D view.
 import { useState } from 'preact/hooks';
 import { viewers } from '../model/people';
-import { app } from './app-parts';
+import { app, upright } from './app-parts';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
@@ -37,6 +37,7 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
     <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
     <button class="btn small ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}>Update</button>
     <button class="btn small ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}>Rename</button>
+    <button class="btn small ghost" data-help="view.png" aria-label={`Export view ${sv.name} as PNG`} onClick={() => { close(); actions.exportView(sv.id); }}>PNG</button>
     <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${sv.name}`} title="Delete" onClick={() => actions.deleteView(sv.id)}>×</button>
   </div>;
 }
@@ -45,6 +46,7 @@ export function ViewBar() {
   const { store, vp } = app;
   const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
   const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
+  const setMode = (k: AnalysisMode) => store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' });
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
@@ -81,10 +83,11 @@ export function ViewBar() {
           {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
         </Menu>
       </div>
-      <div class="seg" role="radiogroup" aria-label="Analysis">
-        {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''}
-          onClick={() => store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' })}>{n}</button>)}
-      </div>
+      {upright.value ? <div class="seg"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} align="right">
+        {(close) => MODES.map(([k, n]) => <MenuItem key={k} help={n} onClick={() => { setMode(k); close(); }}>{mode === k ? '✓ ' : ''}{n}</MenuItem>)}
+      </Menu></div> : <div class="seg" role="radiogroup" aria-label="Analysis">
+        {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{n}</button>)}
+      </div>}
     </div>
   );
 }

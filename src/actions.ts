@@ -407,6 +407,13 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       vp.applyView(v);
       commit('Analysis mode', (d) => { d.settings.mode = v.mode; if (v.look) d.settings.blend = v.look.blend; }, { merge: 'mode' });
     },
+    async exportView(id: string) { // the view as it was saved, whatever is on screen now
+      const p = store.project.value, v = p.views.find((x) => x.id === id);
+      if (!v) return;
+      await vp.sync.whenLoaded();
+      const png = await (await fetch(vp.snapshot(v, 1920, 1080, p.settings.brightnessUnit, 'image/png'))).arrayBuffer();
+      if (await download(`${p.name} - ${v.name}.png`.replace(/[\\/:*?"<>|]/g, '_'), new Uint8Array(png), 'image/png')) toast(`Exported “${v.name}”`, 1500);
+    },
     deleteView(id: string) { commit('Delete view', (d) => { d.views = d.views.filter((x) => x.id !== id); if (d.defaultViewId === id) delete d.defaultViewId; }); },
     setDefaultView(id: string) { commit('Default view', (d) => { if (d.defaultViewId === id) delete d.defaultViewId; else d.defaultViewId = id; }); }, // pressing the star again clears it
     bake(id: string) {

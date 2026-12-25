@@ -112,3 +112,51 @@ test('Scene list: press and hold, or right-click, opens the item\'s menu with De
   await row('PJ 1').click({ button: 'right' }); await menu.getByRole('menuitem', { name: 'Delete' }).click();
   expect(await names()).toEqual([]);
 });
+
+test.describe('tablet held upright', () => {
+  test.use({ viewport: { width: 820, height: 1106 }, isMobile: true });
+  test('the side panel folds away, the list resizes, menus and one-button switches work', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    const box = async (q: string) => (await page.locator(q).boundingBox())!;
+    const list = await box('aside.left'), tools = await box('.actionbar'), view = await box('.view-pad');
+    expect(tools.width).toBeLessThan(60); expect(list.x).toBeGreaterThan(view.x + view.width - 2); expect((await box('.toolbar')).height).toBeLessThan(60); // tools at the left, panels at the right, one row of tools below
+
+    const grip = page.getByRole('separator', { name: 'Resize the list' }), g = (await grip.boundingBox())!, x = g.x + g.width / 2, y = g.y + g.height / 2;
+    await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + 120, { steps: 4 }); await page.mouse.up();
+    expect((await box('aside.left')).height).toBeCloseTo(list.height + 120, 0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:panes')!).list)).toBeCloseTo(list.height + 120, 0);
+
+    const side = page.getByRole('button', { name: 'Side panel' }), library = page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true });
+    await side.tap(); await expect(page.locator('aside.left')).toBeHidden(); await expect(page.locator('aside.right')).toBeHidden();
+    await expect.poll(async () => (await box('.view-pad')).width).toBeGreaterThan(view.width + 200);
+    await page.getByRole('button', { name: 'Analysis' }).tap(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape');
+    await library.tap(); await expect(page.locator('.library')).toBeVisible();
+
+    await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).tap(); // 15 lines: moves up to fit the screen
+    const menu = await box('.menu-list'); expect(menu.y).toBeGreaterThanOrEqual(8); expect(menu.y + menu.height).toBeLessThanOrEqual(1100);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Analysis' }).tap(); await page.getByRole('menuitem', { name: 'Overlap' }).tap();
+    expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.mode)).toBe('overlap');
+    await page.getByRole('radio', { name: 'World', exact: true }).tap(); await expect(page.getByRole('radio', { name: 'Object', exact: true })).toBeVisible();
+    await page.setViewportSize({ width: 1106, height: 820 }); await expect(side).toHaveCount(0); await expect(page.locator('aside.left')).toBeVisible(); // turned: the usual layout
+  });
+});
+
+for (const touch of [true, false]) test(`left and right panels fold away and stay so (${touch ? 'tablet on its side' : 'mouse'})`, async ({ browser, browserName }) => {
+  test.skip(touch && browserName !== 'chromium', 'isMobile needs Chromium');
+  const page = await (await browser.newContext({ viewport: { width: touch ? 1024 : 1440, height: 800 }, ...(touch ? { isMobile: true, hasTouch: true } : {}) })).newPage();
+  await freshPreset(page);
+  const wide = async () => (await page.locator('.view-pad').boundingBox())!.width, both = await wide();
+  const left = page.getByRole('button', { name: 'Left panel' }), right = page.getByRole('button', { name: 'Right panel' });
+  await left.click(); await expect(page.locator('aside.left')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(both + 200); const one = await wide();
+  await right.click(); await expect(page.locator('aside.right')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(one + 240);
+  await page.getByRole('button', { name: 'Saved views' }).click(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape'); // the bars' menus still open
+  await page.reload(); await expect(left).toHaveAttribute('aria-pressed', 'false'); await expect(page.locator('aside.right')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => { (window as any).__pjx.app.actions.addProjector(); });
+  await right.dispatchEvent('click'); await expect(page.locator('aside.right')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true }).dispatchEvent('click'); await expect(page.locator('.library')).toBeVisible();
+  await expect.poll(wide).toBe(both);
+  await page.context().close();
+});

@@ -7,7 +7,7 @@ import { SymmetryPicker } from './SymmetryPicker';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { app, overlay, sprinklePanels } from './app-parts';
+import { app, overlay, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
@@ -44,22 +44,24 @@ function SprinklePanel({ panel }: { panel: { id: string; title: string; render: 
   return <section class="panel sprinkle" aria-label={panel.title}><h3>{panel.title}</h3><div ref={ref} class="sprinkle-body" /></section>;
 }
 
-// Side panes are resizable by dragging their inner edge; widths are remembered in this browser.
-const paneWidths = signal<{ left: number; right: number }>({ left: 264, right: 300, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
-function Splitter({ side }: { side: 'left' | 'right' }) {
+// Side panes are resizable by dragging their inner edge, and on an upright tablet the list by the bar under it (its height); remembered in this browser.
+const PANES = { left: 264, right: 300, list: 380 };
+const paneWidths = signal<typeof PANES>({ ...PANES, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
+function Splitter({ side }: { side: keyof typeof PANES }) {
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
-    const sx = e.clientX, start = paneWidths.value[side];
+    const list = side === 'list', from = list ? e.clientY : e.clientX, shown = document.querySelector(list ? 'aside.left' : `aside.${side}`)!.getBoundingClientRect(), start = list ? shown.height : shown.width;
     const move = (m: PointerEvent) => {
-      const w = Math.min(Math.max(180, start + (side === 'left' ? 1 : -1) * (m.clientX - sx)), Math.max(240, window.innerWidth / 2 - 200));
+      const w = Math.min(Math.max(180, start + (side === 'right' ? -1 : 1) * ((list ? m.clientY : m.clientX) - from)),
+        list ? window.innerHeight * 0.7 : Math.max(240, upright.value ? window.innerWidth - 420 : window.innerWidth / 2 - 200));
       paneWidths.value = { ...paneWidths.value, [side]: Math.round(w) };
     };
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     e.preventDefault();
   };
-  return <div class={`splitter ${side}`} role="separator" aria-orientation="vertical" aria-label={`Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
-    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: side === 'left' ? 264 : 300 }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />;
+  return <div class={`splitter ${side}`} role="separator" aria-orientation={side === 'list' ? 'horizontal' : 'vertical'} aria-label={side === 'list' ? 'Resize the list' : `Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
+    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: PANES[side] }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />;
 }
 
 export function App({ viewportHost }: { viewportHost: HTMLElement }) {
@@ -94,10 +96,11 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
 
   const o = overlay.value;
   return (
-    <div class="app" ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px` }}>
+    <div class={`app${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px`, '--lh': `${widths.list}px` }}>
       <TopBar />
       <ActionBar />
       <aside class="left"><Outliner /></aside>
+      {upright.value && <Splitter side="list" />}
       <main class="centre">
         <Splitter side="left" /><Splitter side="right" />
         <ViewBar />

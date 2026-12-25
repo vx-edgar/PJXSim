@@ -10,6 +10,13 @@ export const setApp = (a: App) => { app = a; };
 
 // Which overlay is open over the workspace.
 export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide' | 'share'>(null);
+// A tablet held upright has its own layout: tools down the left edge, the two panels in one column on the right (set in main.tsx).
+export const upright = signal(false);
+// Panels folded away: left and right, or on an upright tablet the one column (side). Remembered in this browser.
+export type PanelSide = 'left' | 'right' | 'side';
+export const shut = signal<Partial<Record<PanelSide, boolean>>>(JSON.parse(globalThis.localStorage?.getItem('pjx:shut') ?? '{}'));
+export const setShut = (side: PanelSide, on: boolean) => { shut.value = { ...shut.value, [side]: on }; localStorage.setItem('pjx:shut', JSON.stringify(shut.value)); };
+export const listSide = () => (upright.value ? 'side' : 'left'); // where the Scene list and Library are now
 // The open tab of Settings; it stays on the last one used.
 export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'drive' | 'access' | 'claude'>('general');
 // Panels sprinkles add; rendered in the right column.

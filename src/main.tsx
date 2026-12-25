@@ -18,7 +18,7 @@ import { createInteraction } from './scene/interact';
 import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
 import { loadMeshes } from './library/meshes';
-import { setApp, overlay, app } from './ui/app-parts';
+import { setApp, overlay, app, upright } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { computeStats } from './ui/StatsPanel';
@@ -26,7 +26,11 @@ import { ring } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
 
 async function boot() {
-  if (appleTouch() || matchMedia('(pointer: coarse)').matches) document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
+  if (appleTouch() || matchMedia('(pointer: coarse)').matches) {
+    document.documentElement.classList.add('touch'); // finger-sized controls (end of ui/style.css)
+    const held = matchMedia('(orientation: portrait) and (max-width: 1100px)'), turn = () => { upright.value = held.matches; };
+    turn(); held.addEventListener('change', turn);
+  }
   if (location.hash === '#home') { installHelp(); return (await import('./ui/home-window')).bootHomeWindow(document.getElementById('app')!); } // desktop: the Home window
   if (document.querySelector('meta[name=pjx-access]')) await (await import('./ui/AccessLock')).unlock(document.getElementById('app')!); // builds with access codes
   await Promise.all([loadMeshes(), loadLibrary()]); // library data and real projector bodies and lenses, before any projector is drawn

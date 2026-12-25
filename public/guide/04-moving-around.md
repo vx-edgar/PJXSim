@@ -96,6 +96,7 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 - The **star** (1) makes it the default view: the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
 - **Update** (2) replaces the view with what you see now, under the same name.
 - **Rename** (3) changes its name. The **×** deletes it.
+- **PNG** (5) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
 
 A view keeps the camera, the analysis mode, and Grid, Beams, Proxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
 
@@ -125,6 +126,20 @@ See [People and seats](11-people-and-seats.md) to add them.
 ![Four views at once](img/04-split.jpg)
 
 Selecting, handles, aiming and measuring work in every pane. **One view** shows the active pane large again.
+
+## Show or hide the panels
+
+**What it is for:** giving the 3D view the whole window.
+
+**How to use it**
+
+1. Press the button at the far left of the title bar to fold the left panel away (Scene, Layers and Library).
+2. Press the one beside **Undo** to fold the right panel away (the inspector, stats and Info).
+3. Press again to bring them back. **Library** in the tool strip opens the left one too.
+
+![Both panels folded away](img/04-panels.jpg)
+
+PJxSim remembers which ones are folded. On an iPad held upright one button folds both: see [Held upright](28-settings.md#held-upright).
 
 ## Axes, units and labels
 

@@ -3,7 +3,7 @@
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
 import { useRef, useState } from 'preact/hooks';
-import { app } from './app-parts';
+import { app, listSide, setShut } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
@@ -49,7 +49,7 @@ type LeftTab = 'scene' | 'layers' | 'library';
 // The left panel's tab; the tool strip's Library button switches to it. The app opens on Scene.
 export const leftTab = signal<LeftTab>('scene');
 ['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
-export const showTab = (t: LeftTab) => { leftTab.value = t; };
+export const showTab = (t: LeftTab) => { leftTab.value = t; setShut(listSide(), false); };
 
 export function Outliner() {
   const tab = leftTab.value;
