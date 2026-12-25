@@ -86,7 +86,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 - Press and hold an item in the Scene list for its menu, with Delete.
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
-- The link always has the newest release. Close PJxSim and open it again to get it.
+- The link always has the newest release. Press **Check for updates** on Home to get it: your work is kept and the page reloads.
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
@@ -108,11 +108,13 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 ## Updates
 
-**What it is for:** getting the newest build of the desktop app without losing your place.
+**What it is for:** getting the newest version without losing your work.
 
 **How to use it**
 
-1. The app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and at the top of the **General** tab of Settings. A test build says **(pre-release)**.
+1. The desktop app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and at the top of the **General** tab of Settings. A test build says **(pre-release)**.
 2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
 
 **Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.
+
+**In the browser and on an iPad,** press **Check for updates**. It keeps your work, reloads the page with the latest version and opens Home; **Continue** takes you back to your project. Without internet nothing reloads.

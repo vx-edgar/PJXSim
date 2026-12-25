@@ -61,7 +61,7 @@ const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...d
 function General() {
   const d = defaults.value, own = !ACCENTS.some(([, c]) => c === d.accent);
   return <>
-    <Card title="Update" note={<span role="status">{updateState.value || 'Saves your work, installs the new build and restarts.'}</span>}>
+    <Card title="Update" note={<span role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Keeps your work and reloads the page with the latest version.')}</span>}>
       <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     </Card>
     <Card title="Units" note="Lengths in fields and readouts. Files and sprinkles keep metres.">
