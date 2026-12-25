@@ -2,10 +2,11 @@
 // Drag a row onto the top / bottom edge of another to put it before / after, onto the middle of a folder to put it inside,
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed (items on "every layer" always are).
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { signal } from '@preact/signals';
 import { Library } from './Library';
+import { contextMenu, eatClick } from '../scene/interact';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers } from './icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -129,6 +130,18 @@ function SceneList() {
     } else { actions.select([id]); setAnchor(id); }
     refreshHandles();
   };
+  // Right-click, or press and hold by touch: the item's menu. A row outside the selection is selected first.
+  const hold = useRef<{ x: number; y: number; timer: number } | null>(null);
+  const letGo = () => { clearTimeout(hold.current?.timer); hold.current = null; };
+  const menu = (e: MouseEvent, x: Posed) => {
+    if (!store.selection.value.includes(x.id)) { actions.select([x.id]); setAnchor(x.id); refreshHandles(); }
+    contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, list: true };
+  };
+  const press = (e: PointerEvent, x: Posed) => {
+    letGo();
+    if (e.pointerType === 'mouse' || !e.isPrimary) return;
+    hold.current = { x: e.clientX, y: e.clientY, timer: window.setTimeout(() => { hold.current = null; eatClick(); menu(e, x); }, 400) }; // before an iPad lifts the row to drag it (about 500 ms)
+  };
   const zone = (e: DragEvent, x: Posed): 'before' | 'after' | 'into' => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), f = (e.clientY - r.top) / r.height;
     return isFolder(x) && f > 0.25 && f < 0.75 ? 'into' : f < 0.5 ? 'before' : 'after';
@@ -147,6 +160,8 @@ function SceneList() {
           <option value="">All folders</option>{folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
       </div>
       <ul class="scroll tree" role="tree" aria-multiselectable="true"
+        onPointerMove={(e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) letGo(); }} onPointerUp={letGo} onPointerCancel={letGo}
+        onDragOverCapture={(e) => { const m = contextMenu.value; if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 10) contextMenu.value = null; }} // held, then dragged: it is a drag after all
         onDragOver={(e) => { if (e.dataTransfer?.types.includes(DRAG)) e.preventDefault(); }}
         onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
         {rows.map(({ x, depth }) => {
@@ -155,6 +170,7 @@ function SceneList() {
           return (
             <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
               class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
+              onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}
               onDragLeave={() => setDrop(null)}

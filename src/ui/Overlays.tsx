@@ -107,9 +107,11 @@ export function ContextMenu() {
       </>}
       {item('Paste', actions.paste, '⌘V')}
       {m.point && item('Aim selected here', () => actions.aimSelectedAt(m.point!), '⌥ click', !canAim)}
-      {item('Add projector', () => actions.addProjector())}
-      {item('Add wall here', () => addHere('wall'))}
-      {item('Add seat', actions.addSeat)}
+      {!m.list && <>
+        {item('Add projector', () => actions.addProjector())}
+        {item('Add wall here', () => addHere('wall'))}
+        {item('Add seat', actions.addSeat)}
+      </>}
     </div>
   );
 }
