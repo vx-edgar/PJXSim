@@ -11,6 +11,7 @@ const ROT = (what: string): Record<string, HelpEntry> => Object.fromEntries((['X
 export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- title bar
   'Project name': { tip: 'Rename the project', desc: 'The name shown in recent projects, on the report and in file names.' },
+  ...Object.fromEntries(['Left', 'Right', 'Side'].map((s) => [`${s} panel handle`, { tip: 'Tap to hide or show, drag to resize', desc: `Folds the ${s.toLowerCase()} panel away or brings it back. Drag it to make the panel wider or narrower; drag it all the way to the edge to hide the panel.` }])),
   'Left panel': { tip: 'Show or hide the left panel', desc: 'Folds the Scene list, Layers and Library away, so the 3D view gets their room. Library in the tool strip brings them back too.' },
   'Right panel': { tip: 'Show or hide the right panel', desc: 'Folds the inspector, the stats and this Info panel away, so the 3D view gets their room.' },
   'Side panel': { tip: 'Show or hide the side panel', desc: 'On a tablet held upright: the list and the inspector fold away, so the 3D view gets the full width.' },
@@ -69,7 +70,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Beams: { tip: 'All beams on / off', key: 'B', desc: 'Draws the light cone of every projector. The selected projector always shows its beam.' },
   'view.scale': { name: 'Scale reference', tip: 'Person, box or car for scale', desc: 'Stands a reference object beside the selected model, so a wrong unit shows at a glance.' },
   'Saved views': { tip: 'Saved camera views', desc: 'Save the current camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale and Blend) under a name. The report lays out the views you tick.' },
-  'view.go': { name: 'Saved view', tip: 'Go to this view', desc: 'Brings back its camera, analysis mode and look. A view saved before looks were kept leaves the display as it is; press Update to add it.' },
+  'view.go': { name: 'Saved view', tip: 'Go to this view', desc: 'Brings back its camera, analysis mode and look. The one you last opened, saved or updated is highlighted. A view saved before looks were kept leaves the display as it is; press Update to add it.' },
   'view.default': { name: 'Default view', tip: 'Open the share preview on this view', desc: 'The share preview opens on the starred view, and its Reset view button goes back to it. Press the star again to clear it: the file then opens on the 3D view you have on screen.' },
   'view.update': { name: 'Update view', tip: 'Replace it with the current view', desc: 'Stores the camera, analysis mode and look (Grid, Beams, Proxy, Wire, Scale, Blend) you have now under the same name. Its place in the report stays. Undo brings the old view back.' },
   'view.png': { name: 'Export view as PNG', tip: 'Save this view as a .png picture', desc: 'Makes a wide picture (16:9) of the view as you saved it: its camera, analysis mode and look. What is on screen stays as it is.' },

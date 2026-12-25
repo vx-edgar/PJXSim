@@ -7,7 +7,7 @@ import { SymmetryPicker } from './SymmetryPicker';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { app, overlay, shut, sprinklePanels, upright } from './app-parts';
+import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
@@ -47,12 +47,19 @@ function SprinklePanel({ panel }: { panel: { id: string; title: string; render: 
 // Side panes are resizable by dragging their inner edge, and on an upright tablet the list by the bar under it (its height); remembered in this browser.
 const PANES = { left: 264, right: 300, list: 380 };
 const paneWidths = signal<typeof PANES>({ ...PANES, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
+let dragged = false; // the click that ends a drag of the handle is not a tap on it
 function Splitter({ side }: { side: keyof typeof PANES }) {
+  const panel = side === 'list' ? null : upright.value ? 'side' : side; // what the handle folds away; the list only resizes
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const list = side === 'list', from = list ? e.clientY : e.clientX, shown = document.querySelector(list ? 'aside.left' : `aside.${side}`)!.getBoundingClientRect(), start = list ? shown.height : shown.width;
+    dragged = false;
     const move = (m: PointerEvent) => {
-      const w = Math.min(Math.max(180, start + (side === 'right' ? -1 : 1) * ((list ? m.clientY : m.clientX) - from)),
+      const by = (side === 'right' ? -1 : 1) * ((list ? m.clientY : m.clientX) - from);
+      if (!dragged && Math.abs(by) < 5) return;
+      dragged = true;
+      if (panel) { setShut(panel, start + by < 100); if (shut.value[panel]) return; } // dragged to the edge: away; out again: back
+      const w = Math.min(Math.max(180, start + by),
         list ? window.innerHeight * 0.7 : Math.max(240, upright.value ? window.innerWidth - 420 : window.innerWidth / 2 - 200));
       paneWidths.value = { ...paneWidths.value, [side]: Math.round(w) };
     };
@@ -60,8 +67,10 @@ function Splitter({ side }: { side: keyof typeof PANES }) {
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
     e.preventDefault();
   };
-  return <div class={`splitter ${side}`} role="separator" aria-orientation={side === 'list' ? 'horizontal' : 'vertical'} aria-label={side === 'list' ? 'Resize the list' : `Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
-    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: PANES[side] }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />;
+  const name = `${{ left: 'Left', right: 'Right', side: 'Side' }[panel ?? 'side']} panel handle`;
+  return <><div class={`splitter ${side}`} role="separator" aria-orientation={side === 'list' ? 'horizontal' : 'vertical'} aria-label={side === 'list' ? 'Resize the list' : `Resize the ${side} pane`} title="Drag to resize" onPointerDown={down}
+    onDblClick={() => { paneWidths.value = { ...paneWidths.value, [side]: PANES[side] }; localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); }} />
+    {panel && <button class={`grab at-${side}`} aria-label={name} aria-expanded={!shut.value[panel]} onPointerDown={down} onClick={() => { if (!dragged) setShut(panel, !shut.value[panel]); dragged = false; }} />}</>;
 }
 
 export function App({ viewportHost }: { viewportHost: HTMLElement }) {
@@ -102,7 +111,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <aside class="left"><Outliner /></aside>
       {upright.value && <Splitter side="list" />}
       <main class="centre">
-        <Splitter side="left" /><Splitter side="right" />
+        {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
         <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer /><ImportCheck /></div><AimPop /><PatternPanel />
         <ToolBar />
