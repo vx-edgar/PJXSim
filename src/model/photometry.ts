@@ -5,8 +5,11 @@
 import type { Projector, Vec3 } from './types';
 import { basis } from './projector';
 import { frustumAtUnit, projectPoint } from './frustum';
-import { sub, dot, length } from '../core/vec';
+import { sub, dot, length, scale } from '../core/vec';
 import { throughPlate } from './fold';
+
+// A point's normal turned to the lens, for a surface that takes light from either side (a rear-projection screen).
+export const towards = (p: Projector, point: Vec3, normal: Vec3): Vec3 => dot(normal, sub(p.position, point)) < 0 ? scale(normal, -1) : normal;
 
 const ARCMIN_PER_RAD = (180 * 60) / Math.PI;
 

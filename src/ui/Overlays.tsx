@@ -15,7 +15,7 @@ import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
-import { blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio, contrastWord } from '../model/photometry';
+import { towards, blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio, contrastWord } from '../model/photometry';
 import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend } from './icons';
 import type { SurfaceKind } from '../model/types';
 
@@ -24,12 +24,13 @@ export function Readout() {
   if (!h || contextMenu.value || transformLive.value || typeBox.value?.kind === 'tape') return null;
   if (app.store.project.value.settings.mode === 'cameras') return <CameraReadout h={h} />;
   const p = app.store.project.value, s = p.settings, nits = s.brightnessUnit === 'nits';
+  const on = resolveScene(p).surfaces.find((x) => x.id === h.surfaceId);
   const rows = app.actions.litProjectors().map((x) => {
-    const lux = luxAt(x, h.point, h.normal, s.efficiency);
-    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, h.normal) } : null;
+    const n = on?.rear ? towards(x, h.point, h.normal) : h.normal, lux = luxAt(x, h.point, n, s.efficiency);
+    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, n) } : null;
   }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null }[];
   if (s.blend) { const W = rows.reduce((a, r) => a + r.w, 0); for (const r of rows) r.lux *= r.w / W; } // each image's share after the blend
-  const dark = resolveScene(p).surfaces.some((x) => x.id === h.surfaceId && x.noLight);
+  const dark = !!on?.noLight;
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
       <div class="muted small">{fmtLens(toUp(h.point), ', ')}</div>

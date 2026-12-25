@@ -93,6 +93,7 @@ export interface Surface {
   person?: PersonId; // which figure (model/people.ts)
   screen?: string; // motorized screen: the catalogue size it was set to (library/data/screens.ts); its measures are in params
   noLight?: boolean; // takes no projected light: drawn plain dark, left out of the numbers; still blocks light
+  rear?: boolean; // wall or motorized screen for rear projection: the image shows on the side away from the projector
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)
   holes?: [number, number, number, number][]; // only on the resolved copy: openings cut by doors standing in this wall
   levels?: number[]; // scaffold-tower: platform heights above the floor (m)

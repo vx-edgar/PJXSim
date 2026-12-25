@@ -141,8 +141,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const contentMaterials = new Map<string, THREE.Material>();
   const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}:${s.patternColor ?? ''}` : '';
   const patternContent = new Map<string, { s: Surface; size: [number, number]; canvas: HTMLCanvasElement; t: THREE.CanvasTexture }>(); // animated ones redraw each frame
+  const analysisWith = (t: THREE.Texture | null, rear?: boolean) => nodeAnalysis ? nodeAnalysis.withContent(t, rear) : withContent(material as THREE.ShaderMaterial, t, rear);
+  function rearMaterial() { // rear projection without content of its own
+    let m = contentMaterials.get('rear');
+    if (!m) { contentMaterials.set('rear', m = analysisWith(null, true)); xray(m); }
+    return m;
+  }
   function contentMaterial(s: Surface, size: [number, number]) {
-    const k = contentKey(s) + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
+    const k = contentKey(s) + (s.rear ? ':rear' : '') + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
     let m = contentMaterials.get(k);
     if (!m && s.pattern && !s.video && !s.image) {
       for (const [old, c] of patternContent) if (c.s.id === s.id) { const was = contentMaterials.get(old)?.uuid; patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); for (const g of contentMaterials.keys()) if (was && g.endsWith(was)) contentMaterials.delete(g); } // its earlier pattern or size
@@ -150,7 +156,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       drawSurfacePattern(canvas, s, size[0], size[1], store.project.value);
       const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
       patternContent.set(k, { s, size, canvas, t });
-      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      m = analysisWith(t, s.rear);
       m.userData.content = t;
       contentMaterials.set(k, m); xray(m);
     }
@@ -159,7 +165,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
-      m = nodeAnalysis ? nodeAnalysis.withContent(t) : withContent(material as THREE.ShaderMaterial, t);
+      m = analysisWith(t, s.rear);
       m.userData.content = t;
       contentMaterials.set(k, m); xray(m);
     }
@@ -226,7 +232,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         m.geometry = contentUv(m.geometry, own, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
-      m.material = s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : material;
+      m.material = s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -243,7 +249,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
-      + `|${!!s.noLight}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
+      + `|${!!s.noLight}|${!!s.rear}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
     let e = surfaces.get(s.id);
     if (!e || e.key !== key) {
       if (e) dispose(e.root);

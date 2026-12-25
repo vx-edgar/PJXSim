@@ -22,4 +22,10 @@ describe('hoverValue', () => {
   });
   it('the finest pixel wins', () => { const v = hoverValue([a, b], P, N, s, open)!; near(v.pitch, Math.min(pixelSizeAt(a, P, N)!, pixelSizeAt(b, P, N)!)); });
   it('nothing where no light lands', () => { expect(hoverValue([a], [50, 1, 0], N, s, open)).toBeNull(); expect(hoverValue([], P, N, s, open)).toBeNull(); });
+  it('a rear-projection screen is lit when seen from the side away from the projector', () => {
+    const seen: Vec3 = [0, 0, -1], back = createProjector({ ...at(0, -5), pan: Math.PI });
+    expect(hoverValue([a], P, seen, s, open)).toBeNull();
+    near(hoverValue([a], P, seen, s, open, true)!.lux, L(a));
+    near(hoverValue([a, back], P, seen, s, open, true)!.lux, L(a) + luxAt(back, P, seen, 1)); // one on each side
+  });
 });
