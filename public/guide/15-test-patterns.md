@@ -8,8 +8,8 @@
 
 1. Select a projector, or [several](14-projector-settings.md#several-projectors-at-once).
 2. Click **Test pattern** in the inspector. A panel opens with a picture of each pattern.
-3. Click one. Stay in **Coverage** mode; patterns show only there.
-4. The panel stays open: click the next projector and pick again. Drag it by its title, and close it with **Esc**.
+3. Click one: the panel closes and the pattern shows. Stay in **Coverage** mode; patterns show only there.
+4. To change it, click **Test pattern** again. Drag the panel by its title; **Esc** closes it without a change.
 
 ![The Test patterns panel, with Radar on PJ 1](img/15-panel.jpg)
 

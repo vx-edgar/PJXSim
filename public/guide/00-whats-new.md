@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **The Test patterns panel closes once you choose**, and stays closed until you click **Test pattern** again. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Steadier picture while things move:** a short hiccup in Chrome or Edge no longer leaves the 3D view slow or blurry until you let go. You see it most on the **Ambient light** slider of a share preview.
 - **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Home](03-home-and-projects.md#home).
 - **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).
