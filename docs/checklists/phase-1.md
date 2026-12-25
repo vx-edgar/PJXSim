@@ -421,3 +421,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a wall, press Rear under Projection: from the projector's side the image turns faint, from the other side it is bright and a test pattern reads the right way round.
 - [ ] The same on a motorized screen. Front puts it back; Undo too.
+
+## Taller Continue card, scrolling projects (25 December)
+
+- [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.
+- [ ] Scroll the projects, as thumbnails and as a list: the big card, the start buttons and Search stay in place.

@@ -85,7 +85,7 @@ for (const touch of [true, false]) test.describe(touch ? 'report on a tablet' : 
     if (!touch) return expect(back).toHaveCount(0);
     expect((await back.boundingBox())!.height).toBeGreaterThan(30);
     await tab.emulateMedia({ media: 'print' }); await expect(back).toBeHidden(); await tab.emulateMedia({ media: 'screen' });
-    await Promise.all([tab.waitForEvent('close'), back.tap()]);
+    await Promise.all([tab.waitForEvent('close'), back.tap().catch(() => {})]); // the tab can be gone before the tap returns
     await expect(page.locator('.viewbar')).toBeVisible(); // the app is still there
     tab = await open(); await tab.evaluate(() => { window.close = () => {}; });
     await tab.getByRole('button', { name: 'Back to PJxSim' }).tap();
