@@ -33,13 +33,14 @@ const surfaceFields = {
   depth: { type: 'number', description: 'metres (floor, box)' },
   radius: { type: 'number', description: 'metres (column, curved, dome, sphere)' },
   angle_deg: { type: 'number', description: 'Arc of a curved screen, degrees' },
+  gain: { type: 'number', description: 'Screen gain: light sent back against a matte white reference (1). Changes nits, not lux' },
   on: { type: 'boolean', description: 'false hides the surface' },
 };
 
 export const TOOLS = [
   { name: 'get_project', description: 'Everything in the open PJxSim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first.',
     inputSchema: obj({}) },
-  { name: 'get_stats', description: 'Coverage, blend and shadow share, brightness (lux) and pixel size over the visible surfaces, or the ones given. Brightness figures are planning estimates, not site measurements.',
+  { name: 'get_stats', description: 'Coverage, blend and shadow share, brightness (lux, and nits with each surface\'s gain) and pixel size over the visible surfaces, or the ones given. Brightness figures are planning estimates, not site measurements.',
     inputSchema: obj({ surface_ids: { type: 'array', items: { type: 'string' } } }) },
   { name: 'search_library', description: 'Find projector models and lenses in the built-in library (makers\' spec sheets) and the person\'s own models.',
     inputSchema: obj({ query: { type: 'string', description: 'Words to match, e.g. "panasonic rq35"' }, brand: { type: 'string' }, min_lumens: { type: 'number' }, limit: { type: 'integer', description: 'default 20' } }) },
@@ -47,7 +48,7 @@ export const TOOLS = [
   { name: 'edit_projector', description: 'Change a projector: model, lens, position, aim, zoom, shift, lumens, resolution, on / off.', inputSchema: obj({ id, ...projectorFields }, ['id']) },
   { name: 'add_surface', description: 'Add a simple surface (wall, floor, box, column, curved screen, dome, sphere).',
     inputSchema: obj({ kind: { type: 'string', enum: ['wall', 'floor', 'box', 'column', 'curved', 'dome', 'sphere'] }, ...surfaceFields }, ['kind']) },
-  { name: 'edit_surface', description: 'Move, turn, resize, rename or hide a surface.', inputSchema: obj({ id, ...surfaceFields }, ['id']) },
+  { name: 'edit_surface', description: 'Move, turn, resize, rename or hide a surface, or set its gain.', inputSchema: obj({ id, ...surfaceFields }, ['id']) },
   { name: 'add_seat', description: 'Add a viewer position (used by the Sharpness analysis and seat views).',
     inputSchema: obj({ name: { type: 'string' }, position: xyz('Floor point under the viewer'), eye_height: { type: 'number', description: 'metres, default 1.2' } }) },
   { name: 'delete_items', description: 'Delete elements by id (a group takes its contents). Undo brings them back.',

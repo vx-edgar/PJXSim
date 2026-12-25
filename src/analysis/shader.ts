@@ -60,7 +60,8 @@ uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
 uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
-uniform float uBrightest;    // Coverage: lux of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
+uniform float uGain;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast
+uniform float uBrightest;    // Coverage: light of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
 uniform sampler2DArray uPatterns; // one layer per projector showing a test pattern (see patterns.ts)
@@ -97,7 +98,7 @@ vec3 ramp(float t) {
   return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
 }
 
-float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
+float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
 
 // A line every period metres; px = metres per screen pixel, so it stays smooth and fades out when too fine to draw.
 float rule(float x, float period, float width, float px) {
@@ -278,7 +279,7 @@ void main() {
       col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
     } else if (shadowed) col = base * 0.5;
   } else if (count > 0) {
-    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux / 3.14159265 : lux;
+    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux * uGain / 3.14159265 : lux;
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
@@ -301,7 +302,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uBrightest: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uGain: { value: 1 }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
@@ -309,6 +310,17 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });
+}
+
+// The gain of the surface a mesh belongs to: kept on the surface's root (scene/sync.ts), as many surfaces share one material.
+export function gainOn(o: THREE.Object3D | null): number {
+  for (; o; o = o.parent) if (o.userData.gain) return o.userData.gain;
+  return 1;
+}
+// A mesh's onBeforeRender on WebGL (the node shader reads gainOn itself).
+export function useGain(this: THREE.Object3D, _r: unknown, _s: unknown, _c: unknown, _g: unknown, material: THREE.Material) {
+  const m = material as THREE.ShaderMaterial, u = m.uniforms?.uGain, g = u && gainOn(this);
+  if (u && u.value !== g) { u.value = g; m.uniformsNeedUpdate = true; }
 }
 
 // The same material for a surface with its own content, for rear projection, or both: every other uniform is shared by reference, so it updates with the base.

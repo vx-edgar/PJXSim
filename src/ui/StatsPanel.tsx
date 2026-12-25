@@ -8,7 +8,7 @@ import { resolveScene } from '../model/scene';
 import { solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
-import { litSamples } from '../analysis/lit-samples';
+import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { averageInView } from '../analysis/view-light';
 
 // Samples depend only on the mesh and where it stands, so they are kept until either changes
@@ -46,8 +46,8 @@ export function computeStats(ids?: string[]) {
   return run.res;
 }
 
-// For the report: gives the average lux on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen.
-export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => number | null> {
+// For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen.
+export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => ReturnType<typeof averageInView>> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
   return (camera) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)));
@@ -63,15 +63,15 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const stats = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
+  const shares = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);
   if (stale()) return undefined;
-  const area = lit.reduce((a, x) => a + x.area, 0), span = (k: 'lux' | 'pix') => area
-    ? { min: lit.reduce((a, x) => Math.min(a, x[k]), Infinity), avg: lit.reduce((a, x) => a + x[k] * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, x[k]), 0) }
+  const area = lit.reduce((a, x) => a + x.area, 0), span = (of: (x: LitSample) => number) => area
+    ? { min: lit.reduce((a, x) => Math.min(a, of(x)), Infinity), avg: lit.reduce((a, x) => a + of(x) * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, of(x)), 0) }
     : { min: 0, avg: 0, max: 0 };
-  Object.assign(stats, { lit, lux: span('lux'), pixelMm: span('pix') });
+  const stats: SurfaceStats = { ...shares, lit, lux: span((x) => x.lux), nits: span((x) => nitsFromLux(x.lux, x.gain)), pixelMm: span((x) => x.pix) };
   const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
   return { stats, scope };
 }
@@ -87,9 +87,8 @@ export function StatsPanel() {
   }, [p, sel, solo.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
-  const b = (v: number) => (nits ? nitsFromLux(v) : v).toFixed(0); // projector light only, as the map shows it
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
-  const { stats: s, scope } = res;
+  const { stats: s, scope } = res, b = nits ? s.nits : s.lux; // projector light only, as the map shows it
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
     <section class="panel stats" aria-label="Surface stats">
@@ -103,7 +102,7 @@ export function StatsPanel() {
       <table class="mma">
         <thead><tr><th /><th>min</th><th>avg</th><th>max</th></tr></thead>
         <tbody>
-          <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{b(s.lux.min)}</td><td>{b(s.lux.avg)}</td><td>{b(s.lux.max)}</td></tr>
+          <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{fmt(b.min, 0)}</td><td>{fmt(b.avg, 0)}</td><td>{fmt(b.max, 0)}</td></tr>
           {A > 0 && <tr data-help="stats.contrast"><th>Contrast</th><td>{c(s.lux.min)}</td><td>{c(s.lux.avg)}</td><td>{c(s.lux.max)}</td></tr>}
           <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
         </tbody>

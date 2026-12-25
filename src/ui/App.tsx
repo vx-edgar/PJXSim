@@ -2,19 +2,18 @@ import { MediaBar } from './MediaBar';
 import { AimPop } from './AimPop';
 import { PatternPanel } from './PatternPanel';
 import { ActionRing } from './ActionRing';
-import { ImportCheck } from './ImportCheck';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
+import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
 import { ActiveLayer, Outliner } from './Outliner';
 import { CameraFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
-import { ModelEditor } from './Library';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { InfoPanel } from './InfoPanel';
@@ -110,7 +109,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer /><ImportCheck /></div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">
@@ -138,7 +137,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {driveAsk.value && <Lazy key="drive-ask" name="Question" load={() => import('./DriveParts').then((m) => m.DriveAsk)} />}
       {o === 'symmetry' && <Lazy key="symmetry" name="Symmetry" load={() => import('./SymmetryPicker').then((m) => m.SymmetryPicker)} />}
       {o === 'spread' && <SpreadPicker />}
-      {o === 'model-editor' && <ModelEditor />}
+      {o === 'model-editor' && <Lazy key="model-editor" name="the projector editor" load={() => import('./ModelEditor').then((m) => m.ModelEditor)} />}
       {o === 'guide' && <Guide />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx project</span></p></div>}
       <Toasts />

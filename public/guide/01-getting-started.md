@@ -4,7 +4,7 @@ PJxSim plans projection mapping before you go on site. You build the venue in 3D
 
 ![A town hall with two projectors and show content](img/01-hero.jpg)
 
-> Brightness figures in PJxSim are **planning estimates**, not site measurements. They leave out surface gain and lamp ageing. A bright room does not change the lux; it lowers the contrast.
+> Brightness figures in PJxSim are **planning estimates**, not site measurements. They leave out lamp ageing. A bright room does not change the lux; it lowers the contrast.
 
 ## How this guide is organised
 

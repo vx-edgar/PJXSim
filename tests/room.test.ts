@@ -5,7 +5,8 @@ import { buildPreset, presetAnchor, PRESET_DIMS } from '../src/presets/presets';
 import { resolveScene, moveNode } from '../src/model/scene';
 import { hostWall, putInWall, resizeRoom, alongWall, setRoomDoor, roomDoor } from '../src/model/room';
 import { buildSurfaceGeometry } from '../src/scene/primitives';
-import { SCREENS, screenParams, screenById } from '../src/library/data/screens';
+import { SCREENS, screenParams, screenById, screenFields, gainOf, fabricOf } from '../src/library/data/screens';
+import { MATERIALS, materialOf, nearestMaterial } from '../src/library/data/materials';
 import { near } from './helpers';
 
 function room() {
@@ -69,4 +70,25 @@ test('motorized screens: unique sizes, image inside the fabric, case at least as
   expect(new Set(all.map((x) => x.id)).size).toBe(all.length);
   for (const x of all) { const p = screenParams(x); expect(p.width).toBeGreaterThan(0.5); expect(p.height).toBeGreaterThan(0.5); expect(x.caseLength).toBeGreaterThanOrEqual(x.w); }
   expect(screenParams(screenById('Projecta Elpro Concept 300x191')!)).toMatchObject({ width: 2.9, height: 1.81 }); // as printed: 181 x 290
+});
+
+test('motorized screens carry the gain their maker publishes', () => {
+  const g = (id: string) => screenById(id)!.fabrics.map((f) => [f.name, f.gain]);
+  expect(g('Projecta Elpro Concept 300x191')).toEqual([['Matte White', 1], ['High Contrast', 1.1], ['Datalux', 1.5]]);
+  expect(g('Projecta Elpro Large Electrol 400x255')).toEqual([['Matte White', 1]]);
+  expect(g('Elite SKT100XHW-E12')).toEqual([['MaxWhite Fiberglass', 1.1]]); expect(g('Elite SKT120UH-E10-AUHD')).toEqual([['AcousticPro UHD', 1]]);
+  expect(g('Da-Lite Scenic Roller 914x914')).toEqual([['Matte White', 1]]);
+  for (const f of SCREENS.flatMap((s) => s.sizes).flatMap((z) => z.fabrics)) expect(f.source).toMatch(/^https:/);
+  expect(screenFields(screenById('Projecta Elpro Concept 200x129')!, 'Datalux')).toMatchObject({ fabric: 'Datalux', gain: 1.5 }); // another size keeps the fabric
+  expect(screenFields(screenById('Elite SKT100XHW-E12')!, 'Datalux')).toMatchObject({ fabric: 'MaxWhite Fiberglass', gain: 1.1 });
+  expect(gainOf({ screen: 'Elite SKT100XHW-E12' })).toBe(1.1); // saved before gain was kept
+  expect(gainOf({})).toBe(1); expect(fabricOf({ screen: 'Elite SKT100XHW-E12', gain: 0.9 })).toBeUndefined();
+});
+
+test('usual materials: names are unique, darkest first, and a group starts at the nearest gain', () => {
+  const names = MATERIALS.flatMap((g) => g.items.map((x) => x.name));
+  expect(names.length).toBe(32); expect(new Set(names).size).toBe(32);
+  for (const g of MATERIALS) expect(g.items.map((x) => x.gain)).toEqual(g.items.map((x) => x.gain).sort((a, b) => a - b));
+  expect(nearestMaterial(MATERIALS[2], 1).name).toBe('White facade'); expect(materialOf('Concrete')).toMatchObject({ gain: 0.3, group: { name: 'Facades' } });
+  expect(materialOf(undefined)).toBeUndefined(); expect(materialOf('Datalux')).toBeUndefined(); // a maker's fabric is not one of these
 });

@@ -66,7 +66,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const steps = s.steps ?? 8;
   const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
-  const value = (x: { lux: number; pix: number }) => valueOf(s, key, x);
+  const value = (x: LitSample) => valueOf(s, key, x);
   const shares = stats && steps ? bandShares(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, steps) : null;
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const bands = Array.from({ length: steps }, (_, i) => i).reverse();
@@ -146,8 +146,8 @@ function Ambient({ s, commit }: { s: { ambient?: number }; commit: (label: strin
 }
 
 // a lit sample in the legend's unit
-export function valueOf(s: { pixelUnit: string; brightnessUnit: string; ambient?: number }, key: 'pixels' | 'brightness', x: { lux: number; pix: number }) {
+export function valueOf(s: { pixelUnit: string; brightnessUnit: string; ambient?: number }, key: 'pixels' | 'brightness', x: { lux: number; gain?: number; pix: number }) {
   if (key === 'pixels') return s.pixelUnit === 'px/m' ? 1000 / x.pix : x.pix;
   if (s.brightnessUnit === 'contrast') return Math.min(contrastRatio(x.lux, s.ambient ?? 0), 1e6); // finite in a dark room
-  return s.brightnessUnit === 'nits' ? nitsFromLux(x.lux) : x.lux; // projector light only
+  return s.brightnessUnit === 'nits' ? nitsFromLux(x.lux, x.gain) : x.lux; // projector light only
 }

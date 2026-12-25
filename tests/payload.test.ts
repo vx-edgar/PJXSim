@@ -23,4 +23,8 @@ describe('thinLit', () => {
     expect(t.length).toBeLessThan(400); expect(area(t)).toBeCloseTo(50, 1); expect(Math.abs(avg(t) / avg(lit) - 1)).toBeLessThan(0.01);
     expect(thinLit([])).toEqual([]);
   });
+  it('keeps surfaces of another gain apart, for the nits', () => {
+    const x = { lux: 100, pix: 4, area: 1 };
+    expect(thinLit([{ ...x, gain: 1 }, { ...x, gain: 0.5 }, x])).toEqual([{ ...x, area: 2 }, { ...x, gain: 0.5 }]);
+  });
 });

@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, writeProjectorRows } from './shader';
+import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainOn, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
@@ -23,6 +23,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
+  const gain = uniform(1).onObjectUpdate(({ object }: any) => gainOn(object)); // of the surface being drawn (uGain in shader.ts)
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
   const globeTex = GLOBE_PATTERNS.slice(0, 3).map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
@@ -35,7 +36,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     return pow(c, vec3(2.2)); // stops are sRGB; the shader works in linear light
   };
 
-  const dimmed = (lux: any) => select(u.brightest.greaterThan(0), clamp(lux.div(max(u.brightest, 1e-6)), DIMMEST, 1), float(1)); // as shader.ts
+  const dimmed = (lux: any) => select(u.brightest.greaterThan(0), clamp(lux.mul(gain).div(max(u.brightest, 1e-6)), DIMMEST, 1), float(1)); // as shader.ts
 
   // Coverage in the chosen look (as shader.ts: rule and paintLook)
   const rule = (x: any, period: number, width: number, px1: any) => smoothstep(width, px1.mul(1.3).add(width), abs(fract(x.div(period).sub(0.5)).sub(0.5)).mul(period)).oneMinus().mul(clamp(float(period / 4).div(px1), 0, 1));
@@ -180,7 +181,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
         col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     }).ElseIf(count.greaterThan(0), () => {
-      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.div(3.14159265), lux)));
+      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.mul(gain).div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
