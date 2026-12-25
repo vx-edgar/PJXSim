@@ -734,6 +734,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   // ---- keyboard ----
+  const oneFloor = () => { const ids = store.selection.value; return ids.length === 1 ? store.project.value.surfaces.find((s) => s.id === ids[0] && s.kind === 'floor') : undefined; };
+  window.addEventListener('paste', (e) => {
+    const floor = oneFloor(); if (!floor || typing() || document.querySelector('.overlay')) return; // an open window has its own paste
+    e.preventDefault();
+    const f = [...e.clipboardData?.files ?? []].find((x) => x.type.startsWith('image/'));
+    if (f) void actions.planPicture(floor.id, f); else actions.paste();
+  });
   window.addEventListener('keydown', (e) => {
     const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (mod && k === 's') { // also while typing: leaving the field keeps what was typed
@@ -748,7 +755,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (mod && k === 'd') { e.preventDefault(); actions.duplicateSelection(); return; }
     if (mod && k === 'c') { e.preventDefault(); actions.copySelection(); return; }
     if (mod && k === 'x') { e.preventDefault(); actions.cutSelection(); return; }
-    if (mod && k === 'v') { e.preventDefault(); actions.paste(); return; }
+    if (mod && k === 'v') { if (!oneFloor()) { e.preventDefault(); actions.paste(); } return; } // a floor: the paste event below, which can hold a picture
     if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? actions.ungroup() : actions.addNode('group'); return; }
     if (mod) return;
     if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }

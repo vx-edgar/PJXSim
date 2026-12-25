@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, writeProjectorRows } from './shader';
+import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
@@ -59,8 +59,9 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
 
   // content: this surface's own image / video texture node, for projectors on the 'surface' pattern (null: none, the lens shows black)
   // skin: a person's own colours; back: a rear-projection screen (as uRear in shader.ts)
+  // plan: a floor plan's picture; lit false: it takes no light
   // globe: a dome or globe (as shader.ts): what its normal is multiplied by, and the pattern it has as its own content (-1: none)
-  const colour = (content: any, skin: any = null, globe: { axes: Vec3; own: number } | null = null, back = false) => Fn(() => {
+  const colour = (content: any, skin: any = null, globe: { axes: Vec3; own: number } | null = null, back = false, plan: any = null, lit = true) => Fn(() => {
     const rear = back ? u.rearOn.equal(1) : null;
     const picture = globe && (() => {
       const g = normalize(varying(normalGeometry)).mul(vec3(...globe.axes)).toVar();
@@ -86,8 +87,10 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
     if (skin) { const s = skin.sample(meshUv()).toVar(); If(s.a.lessThan(0.35), () => { Discard(); }); base.assign(s.rgb.mul(shade.add(0.3))); }
+    const ink = float(1).toVar();
+    if (plan) { const s = plan.sample(meshUv()), c = mix(vec3(1), s.rgb, s.a).toVar(); base.assign(c.mul(shade).mul(PAPER)); ink.assign(mix(INK, 1, dot(c, vec3(0.2126, 0.7152, 0.0722)))); }
     const wall = base.toVar(); // under the room's light (as shader.ts)
-    if (!skin) If(u.brightest.greaterThan(0), () => { base.mulAssign(mix(UNLIT, 1, u.ambient.div(u.ambient.add(u.brightest)))); });
+    if (!skin && !plan) If(u.brightest.greaterThan(0), () => { base.mulAssign(mix(UNLIT, 1, u.ambient.div(u.ambient.add(u.brightest)))); });
     // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
     const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
@@ -96,7 +99,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
-    Loop({ start: int(0), end: u.count, type: 'int', condition: '<' }, ({ i }: { i: any }) => {
+    Loop({ start: int(0), end: lit ? u.count : int(0), type: 'int', condition: '<' }, ({ i }: { i: any }) => {
       const a = px(0, i), f = px(3, i);
       const d = positionWorld.sub(a.xyz).toVar();
       const z = dot(d, f.xyz).toVar();
@@ -184,6 +187,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(lux)); });
     If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(mix(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85)), wall, u.ambient.div(max(u.ambient.add(lux), 1e-6)))); }); // a bright room washes the picture out (as shader.ts)
+    if (plan) If(count.greaterThan(0).or(shadowed.equal(1).and(u.mode.equal(0))), () => { col.mulAssign(ink); }); // its lines show through the light (as shader.ts)
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     return vec4(col.mul(u.dim), 1);
@@ -194,8 +198,9 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   // the same material for a surface with its own content; all uniforms and textures above are shared
   const withContent = (t: THREE.Texture | null, rear = false) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(t && texture(t), null, null, rear)(); return m; };
   const withSkin = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(null, texture(t))(); return m; };
+  const withPlan = (content: THREE.Texture | null, plan: THREE.Texture, lit: boolean) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(content && texture(content), null, null, false, texture(plan), lit)(); return m; };
   const withGlobe = (content: THREE.Texture | null, axes: Vec3, own: number) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(content && texture(content), null, { axes, own })(); return m; };
-  return { material, u, globeTex, withGlobe, dataTex, shadowTex, patternTex, withContent, withSkin, lookC };
+  return { material, u, globeTex, withGlobe, withPlan, dataTex, shadowTex, patternTex, withContent, withSkin, lookC };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 

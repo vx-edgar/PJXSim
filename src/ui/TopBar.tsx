@@ -17,7 +17,7 @@ import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
 
-const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
+const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['floor', 'Floor plan'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
   ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']];
 
 // Folds a panel away and brings it back.
@@ -84,7 +84,7 @@ export function ActionBar() {
       <G name="Add">
         <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
         <Menu label={<><SurfaceGlyph />Surface</>} title="Add a surface">
-          {(close) => SURFACES.map(([k, n]) => <MenuItem key={k} onClick={() => { actions.addSurface(k); close(); }}>{n}</MenuItem>)}
+          {(close) => SURFACES.map(([k, n]) => <MenuItem key={n} onClick={() => { actions.addSurface(k, n === 'Floor plan' ? { name: n } : {}); close(); }}>{n}</MenuItem>)}
         </Menu>
         <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
         <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />

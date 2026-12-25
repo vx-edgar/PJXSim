@@ -370,6 +370,7 @@ test('a dome slices by degrees, undoes, and an old dome without an angle reads 3
   await expect(slice).toHaveValue('360');
   await slice.fill('90'); await slice.press('Enter');
   await expect.poll(angle).toBe(90);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // the edit ends a frame after Enter; sooner, both would be one undo step
   await slice.fill('500'); await slice.press('Enter');
   await expect.poll(angle).toBe(360);
   await page.evaluate(() => (window as any).__pjx.app.store.undo());

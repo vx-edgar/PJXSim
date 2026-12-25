@@ -1,5 +1,6 @@
 // All project data. Plain JSON-able objects: metres, radians, shift in % of image width / height.
 import type { PersonId } from './people';
+import type { PictureEdit } from './picture';
 export type Vec3 = [number, number, number];
 export interface LensRef { modelId: string | null; lensId: string | null; }
 export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: number; shiftHMax: number; shiftVMin: number; shiftVMax: number;
@@ -97,6 +98,9 @@ export interface Surface {
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)
   holes?: [number, number, number, number][]; // only on the resolved copy: openings cut by doors standing in this wall
   levels?: number[]; // scaffold-tower: platform heights above the floor (m)
+  plan?: string; // floor: a floor plan printed on it (asset id in project.assets), always seen, with projected light on top
+  planFrom?: { asset: string; edit: PictureEdit }; // an edited plan: the picture as it came, and what was done to it
+  planOff?: boolean; // that picture is hidden
   image?: string; // content as an image: asset id in project.assets (video wins if both are set)
   patternColor?: string; // colour of a Scan grid, Diagonal scan or Radar shown as content
   pattern?: TestPattern; // content as a test pattern, drawn at the surface's own size (grid, checker, bars, white, scan, radar)
