@@ -4,7 +4,7 @@
 
 - **Drag a number to change it:** press on any number field and drag up or down, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. See [Exact values](06-moving.md#exact-values-in-the-inspector).
 - **Numbers on an iPad:** the first tap makes the field bigger, with big arrows; the second tap opens the keyboard. Drag a number with a finger or an Apple Pencil.
-- **Rotate sliders on an iPad:** X, Y and Z sliders under the Rotate handles; the ring you turn lights up. See [Rotate](06-moving.md#rotate).
+- **Rotate sliders on an iPad:** X, Y and Z sliders under the Rotate handles; the ring you turn lights up and the real angle shows beside each slider. See [Rotate](06-moving.md#rotate).
 - **Reset lens shift:** a round arrow beside the horizontal and the vertical shift slider puts it back to 0. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
 - **A look for each view:** in split view, **Wireframe**, **Beams** and **Proxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
 - **Back from a report on an iPad:** the report has a **Back to PJxSim** button at the top left. See [Reports](25-reports.md).

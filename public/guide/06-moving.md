@@ -38,7 +38,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 ![The Rotate handles](img/06-rotate.jpg)
 
-**On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
+**On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. The number on the right is the item's real angle, the same as in the inspector (for a projector X is **Tilt**, Y is **Roll** and Z is **Pan**); the small number is how far you have turned. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
 
 ![The three rotate sliders on an iPad](img/06-rotate-ipad.jpg)
 

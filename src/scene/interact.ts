@@ -15,6 +15,7 @@ import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { newId } from '../core/ids';
+import { rotToUp } from '../core/axes';
 import { collectClip, pasteClip, holdersOf, release } from '../model/clipboard';
 import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
@@ -38,7 +39,8 @@ export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; ta
 export const measureStart = signal<Vec3 | null>(null);
 export const aimPop = signal<{ id: string; x: number; y: number } | null>(null); // the aim point pop-out, opened by clicking a "+"
 // Where the rotate handles are on screen, for the sliders under them on a tablet (ui/RotateSliders.tsx); null when they don't show.
-export const ringsAt = signal<{ x: number; y: number } | null>(null);
+// deg: the item's angles about X, Y and Z as in the inspector (a projector's tilt, roll and pan).
+export const ringsAt = signal<{ x: number; y: number; deg: Vec3 } | null>(null);
 // Handles follow the world axes or the selected object's own axes.
 export const gizmoSpace = signal<'world' | 'local'>(localStorage.getItem('pjx:gizmoSpace') === 'local' ? 'local' : 'world');
 effect(() => localStorage.setItem('pjx:gizmoSpace', gizmoSpace.value));
@@ -256,22 +258,25 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => { if (handles.camera !== vp.camera) syncHandles(); });
   // ---- sliders under the rotate handles: the same turn as dragging that ring, from where the slide started ----
   let turnFrom: THREE.Quaternion | null = null;
+  const aimed = () => proxy.rotation.order === 'YXZ'; // a projector: pan, tilt and roll, and more roll is a turn about -Y
   function turn(axis: 'x' | 'y' | 'z', deg: number) { // axis and direction as the person sees them, Z up
     if (!handles.object || handles.mode !== 'rotate') return;
     turnFrom ??= proxy.quaternion.clone();
     handles.axis = ({ x: 'X', y: 'Z', z: 'Y' } as const)[axis]; // lights up its ring
-    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(+(axis === 'x'), +(axis === 'z'), -(axis === 'y')), THREE.MathUtils.degToRad(deg));
+    const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(+(axis === 'x'), +(axis === 'z'), axis === 'y' ? (aimed() ? 1 : -1) : 0), THREE.MathUtils.degToRad(deg));
     proxy.quaternion.copy(gizmoSpace.value === 'local' ? turnFrom.clone().multiply(q) : q.multiply(turnFrom));
     applyProxy();
   }
   function endTurn() { if (!turnFrom) return; turnFrom = null; handles.axis = null; store.endMerge(); syncHandles(); }
+  const angles = () => { const { x, y, z } = proxy.rotation;
+    return (aimed() ? [x, z, y] : rotToUp([x, y, z])).map((v) => Math.round(THREE.MathUtils.radToDeg(v) * 10) / 10 || 0) as Vec3; };
   vp.onFrame(() => {
-    let at: { x: number; y: number } | null = null;
+    let at: typeof ringsAt.value = null;
     if (handles.object && handles.mode === 'rotate') {
       const b = dom.getBoundingClientRect(), [x, y] = screenOf(proxy.position.toArray() as Vec3);
-      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * 0.17))) }; // 0.17: just under the outer ring, which three.js keeps the same size on screen
+      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * 0.17))), deg: angles() }; // 0.17: just under the outer ring, which three.js keeps the same size on screen
     }
-    if (at?.x !== ringsAt.value?.x || at?.y !== ringsAt.value?.y) ringsAt.value = at;
+    if (JSON.stringify(at) !== JSON.stringify(ringsAt.value)) ringsAt.value = at;
   });
   // split view: each pane draws the handles at its own scale; none in lens and seat views
   vp.onPane((camera, view) => { handles.camera = camera; handles.getHelper().visible = !!handles.object && typeof view !== 'object'; });

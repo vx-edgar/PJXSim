@@ -399,6 +399,6 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, tap a number: it gets bigger, with big arrows and no keyboard. Tap it again: the keyboard opens. Tap the number between them for steps of 1, 0.1 or 10.
 - [ ] On the iPad, drag sideways on a number with a finger, and in any direction with the Pencil: it changes and the keyboard stays away.
 - [ ] Select a projector and shift its lens: the round arrow beside each shift slider puts it back to 0.
-- [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up and the item turns; one Undo takes it back.
+- [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up, the item turns and the real angle beside the slider matches the inspector; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
 - [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.

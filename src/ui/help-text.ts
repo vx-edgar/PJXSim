@@ -233,7 +233,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Look through lens': { tip: 'See what this projector sees' },
   'Test pattern': { tip: 'What the projector shows' },
   'slider.reset': { name: 'Reset', tip: 'Back to 0', desc: 'Puts this value back to 0. Right-click on the slider does the same.' },
-  'rotate.slider': { name: 'Rotate slider', tip: 'Turn about this axis', desc: 'Turns the selected item about this axis, like dragging its ring: the ring lights up while you slide. Let go and the slider returns to the middle for the next turn. With Snap on it goes in snap steps.' },
+  'rotate.slider': { name: 'Rotate slider', tip: 'Turn about this axis', desc: 'Turns the selected item about this axis, like dragging its ring: the ring lights up while you slide. The number on the right is the real angle, the same as in the inspector (for a projector X is Tilt, Y is Roll, Z is Pan); the small one is how far you have turned. Let go and the slider returns to the middle for the next turn. With Snap on it goes in snap steps.' },
   'stepper.up': { name: 'Up', tip: 'Raise the number', desc: 'Raises the number in the field. Hold to keep going, or drag up and down to slide the value. With a keyboard, Shift makes big steps and Ctrl (or ⌘) small ones.' },
   'stepper.down': { name: 'Down', tip: 'Lower the number', desc: 'Lowers the number in the field. Hold to keep going, or drag up and down to slide the value. With a keyboard, Shift makes big steps and Ctrl (or ⌘) small ones.' },
   'stepper.by': { name: 'Step', tip: 'Size of one step: 1, 0.1 or 10', desc: 'How much one press of the arrows changes the number. Tap to go from 1 to 0.1 to 10.' },
