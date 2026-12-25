@@ -26,4 +26,10 @@ describe('pacer: sharpness while moving', () => {
     const p = createPacer(); p.start(); for (let i = 0; i < 60; i++) p.frame(i === 30 ? 60 : 12);
     expect(p.scale).toBe(1);
   });
+  it('a long hitch now and then changes nothing, at any point of a movement (Chrome at 120 Hz)', () => {
+    for (let at = 0; at < 40; at++) {
+      const p = createPacer(); p.start();
+      for (let i = 0; i < 90; i++) { p.frame(i % 40 === at ? 150 : 18); expect(p.scale).toBe(1); expect(p.gap).toBeLessThan(16); }
+    }
+  });
 });
