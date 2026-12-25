@@ -10,7 +10,9 @@ test('preset, library, layer and undo', async ({ page }) => {
   await freshPreset(page);
   expect(await count(page, 'Projectors')).toBe(2);
   await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByLabel('Search projectors').fill('PT-RZ17K');
   await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
+  await page.getByLabel('Search projectors').fill('PT-MZ14KL');
   await page.getByRole('button', { name: /PT-MZ14KL/ }).first().click();
   expect(await count(page, 'Projectors')).toBe(4);
   await page.getByRole('button', { name: /^Option:/ }).click();
@@ -70,6 +72,7 @@ test('a broken SketchUp file explains what to do', async ({ page }) => {
 test('refresh keeps the project (autosave)', async ({ page }) => {
   await freshPreset(page);
   await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByLabel('Search projectors').fill('PT-RZ17K');
   await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
   await page.waitForTimeout(1200); // autosave debounce
   await page.reload();
