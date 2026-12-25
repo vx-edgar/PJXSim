@@ -38,6 +38,10 @@ The tool bar under the view holds the tools. Each has a key.
 
 ![The Rotate handles](img/06-rotate.jpg)
 
+**On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
+
+![The three rotate sliders on an iPad](img/06-rotate-ipad.jpg)
+
 ## Scale
 
 **What it is for:** resizing a wall, a shape or an imported model by hand.
@@ -62,12 +66,12 @@ The tool bar under the view holds the tools. Each has a key.
 
 1. Select the item and open **Position** or **Rotation** in the inspector.
 2. Type a value and press **Enter**.
-3. Or press on the number itself and drag: right or up for more, left or down for less. Click a field and two small arrows open beside it: press, hold or drag them. The arrow keys, the mouse wheel over the field and dragging its label work too.
+3. Or press on the number itself and drag: up for more, down for less. Click a field and two small arrows open beside it: press, hold or drag them. The arrow keys, the mouse wheel over the field and dragging its label work too.
 4. Every step is 1. Hold **Shift** for coarse steps of 10, **Ctrl/⌘** for fine steps of 0.1. A few fields outside the inspector, such as the snap angle, have their own step.
 
 ![The arrows beside the field being edited](img/06-arrows.jpg)
 
-**On an iPad** the field you tap gets bigger, with big arrows beside it. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number changes it without opening the keyboard.
+**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number, or in any direction on the big one or with an Apple Pencil, changes it without opening the keyboard.
 
 ![Position, anchor point and duplicate fields](img/06-fields.jpg)
 

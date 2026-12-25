@@ -55,9 +55,11 @@ export function ViewBar() {
           {(close) => prj.length + cams.length ? [...prj, ...cams].map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors or cameras yet</p>}
         </Menu>
         <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
+        {vp.layout.value === 'one' && <>{/* split view: under each view (Panes.tsx) */}
         <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>
         <button aria-label="Proxy" class={defaults.value.proxy ? 'on' : ''} aria-pressed={defaults.value.proxy} onClick={toggleProxy}>Proxy</button>
         <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>
+        </>}
         <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
           {(close) => <>
             {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}

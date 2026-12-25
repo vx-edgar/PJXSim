@@ -11,11 +11,28 @@ const NUMBER = 'input.field[type=number]', tablet = () => document.documentEleme
 let macMenu = false;
 type Keys = { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean };
 
-addEventListener('focusin', (e) => { const t = e.target as Element; if (t.matches?.(NUMBER)) grow(t as HTMLInputElement); });
+addEventListener('focusin', (e) => { const t = e.target as Element; if (t.matches?.(NUMBER) && t !== input.value) grow(t as HTMLInputElement); });
 addEventListener('focusout', () => shrink());
-document.addEventListener('pointerdown', (e) => { macMenu = false; const t = e.target as HTMLInputElement; if (t.matches?.(NUMBER) && !t.disabled) press(t, 0, e, t); });
+document.addEventListener('pointerdown', (e) => { macMenu = false;
+  if (input.value && e.target !== input.value && document.activeElement !== input.value && !(e.target as Element).closest?.('.stepper')) shrink(); // tapped elsewhere
+  const t = e.target as HTMLInputElement; if (t.matches?.(NUMBER) && !t.disabled) press(t, 0, e, t); });
 addEventListener('dragstart', (e) => { if ((e.target as Element).matches?.(NUMBER)) e.preventDefault(); }); // selected digits would be dragged as text
 addEventListener('contextmenu', (e) => { if (macMenu) { e.preventDefault(); e.stopPropagation(); } }, true); // Ctrl + click on a Mac asks for the menu: here Ctrl is fine steps
+
+// By finger or Pencil the first tap only makes the field big, with its arrows; the second one types, so the keyboard opens (Edgar).
+let tap: { el: HTMLInputElement; x: number; y: number; moved: boolean } | null = null;
+document.addEventListener('touchstart', (e) => { const t = e.target as HTMLInputElement, p = e.touches[0]; tap = t.matches?.(NUMBER) && !t.disabled && e.touches.length === 1 ? { el: t, x: p.clientX, y: p.clientY, moved: false } : null; }, { passive: true });
+document.addEventListener('touchmove', (e) => {
+  if (!tap) return;
+  const p = e.touches[0]; if (Math.hypot(p.clientX - tap.x, p.clientY - tap.y) > 5) tap.moved = true;
+  if (e.cancelable && ((p as Touch & { touchType?: string }).touchType === 'stylus' || tap.el === input.value)) e.preventDefault(); // the Pencil, or a finger on the big field: any direction changes the value, the panel stays
+}, { passive: false });
+document.addEventListener('touchend', (e) => {
+  const t = tap; tap = null;
+  if (!t || (!t.moved && t.el === input.value)) return; // the second tap: the browser opens the keyboard
+  if (e.cancelable) e.preventDefault();
+  if (!t.moved) { (document.activeElement as HTMLElement | null)?.blur?.(); grow(t.el); }
+}, { passive: false });
 
 function shrink() { const el = input.value; if (!el) return; el.classList.remove('big'); el.style.width = el.style.marginLeft = el.style.marginRight = ''; input.value = null; }
 function grow(el: HTMLInputElement) {
@@ -37,17 +54,18 @@ function nudge(el: HTMLInputElement, dir: number, e: Keys) {
   el.value = String(+Math.min(el.max === '' ? Infinity : +el.max, Math.max(el.min === '' ? -Infinity : +el.min, v)).toFixed(4));
   el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
 }
-// Drag = one step per 6 pixels, up or right for more. On an arrow (dir) a press is one step and holding keeps going.
+// Drag = one step per 6 pixels: up for more with a mouse (Edgar); up or right by touch, where a finger going up or down over a small field scrolls the panel. On an arrow (dir) a press is one step and holding keeps going.
 function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElement) {
   if (e.button !== 0) return;
   macMenu = e.ctrlKey; b.setPointerCapture(e.pointerId);
-  let used = !dir, at = 0, t: ReturnType<typeof setTimeout> | undefined;
-  if (dir) t = setTimeout(function again() { used = true; nudge(el, dir, e); t = setTimeout(again, 90); }, 450);
+  const scrolls = !dir && e.pointerType === 'touch' && el !== input.value;
+  let used = !dir, slid = false, at = 0, t: ReturnType<typeof setTimeout> | undefined;
+  if (dir) t = setTimeout(function again() { used = true; el.classList.add('sliding'); nudge(el, dir, e); t = setTimeout(again, 90); }, 450);
   const move = (m: PointerEvent) => {
-    const to = Math.trunc((m.clientX - e.clientX - m.clientY + e.clientY) / 6);
-    if (to === at) return;
-    used = true; clearTimeout(t);
-    if (!dir && !el.classList.contains('sliding')) { el.blur(); el.classList.add('sliding'); } // blur: no text selection, no keyboard
+    const dx = m.clientX - e.clientX, dy = e.clientY - m.clientY, to = Math.trunc((e.pointerType === 'mouse' ? dy : dx + dy) / 6);
+    if (to === at || !slid && scrolls && Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    used = slid = true; clearTimeout(t);
+    if (!el.classList.contains('sliding')) { if (!dir && document.activeElement === el) { el.blur(); if (tablet()) grow(el); } el.classList.add('sliding'); } // blur: no text selection, no keyboard
     for (const d = Math.sign(to - at); at !== to; at += d) nudge(el, d, m);
   };
   const up = () => {

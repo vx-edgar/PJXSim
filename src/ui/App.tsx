@@ -24,6 +24,7 @@ import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { ClearancePanel, startClearance } from './Clearance';
 import { Stepper } from './Stepper';
+import { RotateSliders } from './RotateSliders';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
@@ -113,6 +114,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <TransformTag />
       <TypeBox />
       <Stepper />
+      <RotateSliders />
       <ContextMenu />
       <ActionRing />
       <DuplicateAsk />
