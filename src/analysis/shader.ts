@@ -31,10 +31,14 @@ const vertexShader = /* glsl */ `
 out vec3 vWorld;
 out vec3 vNormal;
 out vec2 vUv;
+#ifdef GLOBE
 out vec3 vLocalN;
+#endif
 void main() {
   vUv = uv;
+#ifdef GLOBE
   vLocalN = normal;
+#endif
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
   vNormal = normalize(mat3(modelMatrix) * normal);
@@ -64,11 +68,13 @@ uniform sampler2D uContent;  // this surface's own content (image or video), for
 uniform int uHasContent;     // 1 = image, 2 = video: three.js decodes a video's colours only in its own materials
 uniform sampler2D uSkin;     // a person's own colours, shown where a surface is plain grey
 uniform int uHasSkin;
-uniform vec4 uGlobe;         // a dome or globe: its normal times xyz = direction (globe-patterns.ts), w = 1; w = 0 on any other surface
+#ifdef GLOBE // a dome or globe only, so any other surface stays as quick to draw
+uniform vec3 uGlobe;         // its normal times this = direction (globe-patterns.ts)
 uniform int uGlobeOwn;       // the dome and globe pattern it has as its own content, -1 = none
 uniform float uTime;         // seconds, for the moving ones (globeClock)
 uniform sampler2D uGlobe0, uGlobe1, uGlobe2;
 in vec3 vLocalN;
+#endif
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
@@ -115,6 +121,7 @@ vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, f
   return mix(mix(c, uLookC[4], mark) * relief, uLookC[4], 0.8 * frame);
 }
 
+#ifdef GLOBE
 vec2 globeUv, globeDx, globeDy;
 int globeRead = -1; vec3 globeRgb = vec3(0.0); // read once for all the projectors that show the same one
 // The moving ones: light over the picture. b = bearing in turns from the front, h = height in degrees.
@@ -136,7 +143,6 @@ vec3 globeMove(int m, vec3 c) {
 }
 vec3 globePicture(int id) {
   int k = id % 3;
-  if (uGlobe.w < 0.5) return vec3(0.0); // these patterns light domes and globes only
   if (id != globeRead) {
     globeRead = id;
     if (k == 0) globeRgb = textureGrad(uGlobe0, globeUv, globeDx, globeDy).rgb;
@@ -146,14 +152,17 @@ vec3 globePicture(int id) {
   }
   return globeRgb;
 }
+#endif
 
 void main() {
-  vec3 gd = normalize(vLocalN) * uGlobe.xyz;
+#ifdef GLOBE
+  vec3 gd = normalize(vLocalN) * uGlobe;
   globeUv = vec2(atan(gd.x, gd.z) / 6.28318531 + 0.5, asin(clamp(gd.y, -1.0, 1.0)) / 3.14159265 + 0.5);
   globeDx = dFdx(globeUv); globeDy = dFdy(globeUv);
   globeDx.x -= round(globeDx.x); globeDy.x -= round(globeDy.x); // no seam where the bearing wraps round
   float apex = min(1.0, 8.0 * length(gd.xz)); // near the apex bearings race by, but the picture is widened to match: keep it sharp
   globeDx.x *= apex; globeDy.x *= apex;
+#endif
   vec3 n = normalize(vNormal);
   if (!gl_FrontFacing) n = -n;
   float shade = 0.55 + 0.45 * abs(dot(n, normalize(vec3(0.3, 0.8, 0.5))));
@@ -220,8 +229,12 @@ void main() {
       vec4 ov = texture(uPatterns, vec3(uv, t.z));
       vec4 own = uHasContent == 0 ? vec4(0.0) : texture(uContent, vUv);
       if (uHasContent == 2) own = sRGBTransferEOTF(own);
+#ifdef GLOBE
       if (t.x > 2.5) own.rgb = globePicture(int(t.x + 0.5) - 3);
       else if (uGlobeOwn >= 0) own.rgb = globePicture(uGlobeOwn);
+#else
+      if (t.x > 2.5) own.rgb = vec3(0.0); // the dome and globe patterns light nothing else
+#endif
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(uv, t.z)).rgb; }
@@ -283,7 +296,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
       uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 },
-      uGlobe: { value: new THREE.Vector4(0, 0, 0, 0) }, uGlobeOwn: { value: -1 }, uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
+      uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });
 }
@@ -296,8 +309,8 @@ export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture) 
 }
 
 // The same for a dome or a globe, with or without its own content (base): the dome and globe patterns show on these only.
-export const withGlobe = (base: THREE.ShaderMaterial, axes: Vec3, own: number) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
-  uniforms: { ...base.uniforms, uGlobe: { value: new THREE.Vector4(...axes, 1) }, uGlobeOwn: { value: own } } });
+export const withGlobe = (base: THREE.ShaderMaterial, axes: Vec3, own: number) => new THREE.ShaderMaterial({ defines: { GLOBE: 1 }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uGlobe: { value: new THREE.Vector3(...axes) }, uGlobeOwn: { value: own } } });
 
 // The same for a person with their own colours; solid in Wire too.
 export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
