@@ -15,6 +15,8 @@
 - **A saved view as a picture:** **PNG** beside each saved view exports it as a `.png`. See [Saved views](04-moving-around.md#saved-views).
 - **Hide the side panels:** a button at each end of the title bar folds the left and the right panel away, so the 3D view gets their room. See [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels).
 - **A new layout for an iPad held upright:** the tools are down the left edge, and the Scene list and the inspector share one column on the right. **Side panel** folds it away, and the bar under the list makes the list taller or shorter. See [Held upright](28-settings.md#held-upright).
+- **A taller Continue card:** the big card on Home is up to 1.5 times taller, so more of your project shows.
+- **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text.
 
 ## 24 December 2026

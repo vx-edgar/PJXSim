@@ -14,6 +14,8 @@ Starting, opening, copying and saving your work.
 
 ![The Home page](img/03-home.jpg)
 
+Only the projects scroll; the big card and the start buttons stay in place. In a very low window all of Home scrolls.
+
 The two small buttons beside **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Beside the name PJxSim is the version you are using; on the web it also has the day of its last update.
 
 The lists above the projects are filters: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
