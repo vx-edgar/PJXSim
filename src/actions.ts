@@ -5,8 +5,9 @@ import { signal } from '@preact/signals';
 import type { Store } from './store/store';
 import type { Viewport } from './scene/viewport';
 import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface, SurfaceKind, Vec3, ViewLayer } from './model/types';
-import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer } from './model/scene';
+import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
+import { everyStage, inOption, switchOption } from './model/options';
 import type { ProjectorModel } from './library/types';
 import { lastView, solo } from './core/view-prefs';
 import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
@@ -85,7 +86,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
   }
   // Delete these items. A deleted group takes everything inside it (Edgar); an anchor, an array and Ungroup hand their
   // members to their own parent.
-  function deleteIds(chosen: string[], withGroupContents: boolean) {
+  function deleteIds(chosen: string[], withGroupContents: boolean, label = '') {
     const ids = new Set(chosen);
     if (!ids.size) return toast('Select something to delete');
     if (withGroupContents) {
@@ -93,7 +94,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const inside = new Set([...p.nodes, ...p.effectors].filter((n) => ids.has(n.id)).map((n) => n.id)); // a group's, anchor's (a preset room) or effector's contents go too
       for (let grew = true; grew;) { grew = false; for (const x of all) if (x.parentId && inside.has(x.parentId) && !inside.has(x.id)) { inside.add(x.id); ids.add(x.id); grew = true; } }
     }
-    commit(ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`, (d) => {
+    commit(label || (ids.size === 1 ? 'Delete' : `Delete ${ids.size} items`), (d) => {
       // every copy of a component is equal: deleting the copy that holds it hands its role to a copy that stays
       if (withGroupContents) for (const c of d.nodes.filter((n) => n.component && ids.has(n.id))) {
         const other = d.instances.find((i) => i.componentId === c.id && !ids.has(i.id));
@@ -114,7 +115,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       d.instances = d.instances.filter((x) => !ids.has(x.id) && !gone.has(x.componentId));
       d.nodes = d.nodes.filter((x) => !ids.has(x.id));
       d.effectors = d.effectors.filter((x) => !ids.has(x.id)).map((e) => ({ ...e, sourceIds: e.sourceIds.filter((s) => !ids.has(s)) }));
-      const used = new Set([...d.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...d.projectors.map((x) => x.patternOptions?.imageAssetId), d.logoAssetId]);
+      const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap((s) => [s.model?.assetId, s.image]), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
       for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
       if (d.settings.acuitySeatId && ids.has(d.settings.acuitySeatId)) d.settings.acuitySeatId = d.seats[0]?.id ?? null;
     });
@@ -151,7 +152,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     addProjector(model?: ProjectorModel, lensId?: string) {
       const p0 = store.project.value;
       const n = p0.projectors.length, home = newHome();
-      let prj: Projector = createProjector({ layerId: p0.activeLayerId, color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
+      let prj: Projector = createProjector({ color: PALETTE[n % PALETTE.length], name: `PJ ${n + 1}`, position: [0, 0, 0] });
       if (model) prj = applyModel(prj, model, lensId ?? model.lenses[0].id);
       commit(`Add ${prj.name}`, (d) => { d.projectors.push(onActiveLayer(d, prj)); nestNew(d, home, prj.id); });
       select([prj.id]);
@@ -234,12 +235,22 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     setViewLayerOf(ids: string[], layerId: string | undefined) {
       commit('Assign layer', (d) => { for (const x of everyPosed(d)) if (ids.includes(x.id)) { if (layerId) x.viewLayerId = layerId; else delete x.viewLayerId; } });
     },
-    setLayerOf(ids: string[], layerId: string | undefined) {
-      commit('Move to layer', (d) => {
-        for (const x of d.surfaces) if (ids.includes(x.id)) x.layerId = layerId;
-        for (const x of d.projectors) if (ids.includes(x.id)) x.layerId = layerId ?? '';
-        for (const x of d.instances) if (ids.includes(x.id)) x.layerId = layerId;
+    // Items (with what they hold) go to another design option, at the same place.
+    moveToOption(ids: string[], option: string) {
+      const p = store.project.value, there = inOption(p, option), clip = collectClip(p, ids, true), all = new Set(withContents(p, ids));
+      if (there === p) return;
+      if (clip.instances.some((i) => !there.nodes.some((n) => n.id === i.componentId))) return toast('That option doesn’t have this component. Press Explode or Make unique first');
+      // a clip can't carry these: they stay here, loose
+      const stay = new Set([...p.measurements, ...p.effectors.filter((e) => e.sourceIds.some((s) => !all.has(s)))].map((x) => x.id).filter((id) => all.has(id)));
+      if (stay.size === all.size) return toast('Select what it belongs to as well');
+      store.withMerge(newId('move'), () => {
+        commit('Move to option', (d) => {
+          switchOption(d, option); pasteClip(d, clip, [0, 0, 0]); switchOption(d, p.activeLayerId);
+          for (const x of [...d.measurements, ...d.effectors]) if (stay.has(x.id)) delete x.parentId;
+        });
+        deleteIds([...all].filter((id) => !stay.has(id)), true, 'Move to option');
       });
+      toast(`Moved to “${p.layers.find((l) => l.id === option)!.name}”`, 2000);
     },
     // Hang elements from a node (or from nothing). World positions stay as they are.
     setParent(ids: string[], parentId: string | undefined) {
@@ -456,7 +467,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
             shiftHMin: Math.min(L.shiftHMin, t.shiftH), shiftHMax: Math.max(L.shiftHMax, t.shiftH), shiftVMin: Math.min(L.shiftVMin, t.shiftV), shiftVMax: Math.max(L.shiftVMax, t.shiftV) });
           if (old) { Object.assign(old, t, { limits: limits(old.limits) }); ids.push(old.id); continue; }
           const n = d.projectors.length;
-          const prj = createProjector({ layerId: d.activeLayerId, color: PALETTE[n % PALETTE.length], parentId: group.id, ...t });
+          const prj = createProjector({ color: PALETTE[n % PALETTE.length], parentId: group.id, ...t });
           prj.limits = limits(prj.limits);
           d.projectors.push(prj); ids.push(prj.id); added++;
         }
@@ -540,7 +551,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       } catch (err) { toast(`Could not export ${format.toUpperCase()}: ${(err as Error).message}`, 8000); }
       finally { busy(); }
     },
-    setLayer(id: string) { commit('Switch layer', (d) => { d.activeLayerId = id; }); select([]); },
+    setLayer(id: string) { commit('Switch layer', (d) => switchOption(d, id)); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
     litProjectors: () => litProjectors(store.project.value, solo.value), // as the light goes: fold mirrors applied (model/fold.ts)
     allItems: () => allItems(store.project.value),

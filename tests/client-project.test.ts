@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { clientProject, clientVideos, openingView } from '../src/share/client-project';
 import { resolveScene, measureOffset } from '../src/model/scene';
 import { createSeat, createSurface, emptyProject } from '../src/model/project';
+import { inOption, stageOf } from '../src/model/options';
 import { createProjector } from '../src/model/projector';
 import type { Asset, Effector, Instance, Project, SavedView, SceneNode } from '../src/model/types';
 
@@ -14,13 +15,13 @@ function scene(): Project {
   const p = emptyProject();
   p.nodes.push(node('comp', { component: true, position: [4, 0, 0] }), node('room'));
   p.surfaces.push(
-    createSurface('wall', { id: 'w', name: 'Wall', parentId: 'line', layerId: p.activeLayerId, position: [0, 0, -3], image: 'content' }),
+    createSurface('wall', { id: 'w', name: 'Wall', parentId: 'line', position: [0, 0, -3], image: 'content' }),
     createSurface('box', { id: 'b', name: 'Box', parentId: 'comp', position: [4.5, 0, 0], rotation: [0, 0.4, 0] }),
     createSurface('model', { id: 'm', name: 'Model', model: { assetId: 'model', units: 'm', upAxis: 'y' } }),
     createSurface('wall', { id: 'rw', name: 'Room wall', parentId: 'room', position: [0, 0, 8] }), createSurface('door', { id: 'd', name: 'Door', parentId: 'room', position: [0, 0, 8] }));
   p.effectors.push({ id: 'line', name: 'Line', effect: 'line', sourceIds: ['w'], visible: true, position: [0, 0, 0], count: 3, step: [7, 0, 0], angleDeg: 360, axis: 'x' } as Effector);
   p.instances.push({ id: 'inst', name: 'Copy', componentId: 'comp', position: [-4, 0, 1], rotation: [0, 0, 0], visible: true, scale: [-1, 1, 1] } as Instance);
-  p.projectors.push(createProjector({ id: 'p1', layerId: p.activeLayerId, position: [0, 2, 5], pattern: 'surface' }), createProjector({ id: 'p2', layerId: p.activeLayerId, position: [3, 2, 5], pattern: 'image', patternOptions: { imageAssetId: 'pattern' } }));
+  p.projectors.push(createProjector({ id: 'p1', position: [0, 2, 5], pattern: 'surface' }), createProjector({ id: 'p2', position: [3, 2, 5], pattern: 'image', patternOptions: { imageAssetId: 'pattern' } }));
   p.assets = { content: asset('c'), logo: asset('l'), model: asset('m'), pattern: asset('p'), unused: asset('u') };
   p.logoAssetId = 'logo';
   p.views.push(view('v1', 'Front'), view('v2', 'Top', { kind: 'top', position: [0, 100, 0] }));
@@ -30,13 +31,14 @@ function scene(): Project {
 
 describe('client project', () => {
   it('leaves out hidden items and other options', () => {
-    const off = emptyProject().activeLayerId + 'x';
-    for (const f of [{ visible: false }, { viewLayerId: 'vl' }, { layerId: off }, { parentId: 'gone' }]) {
-      const p = scene(); p.viewLayers = [{ id: 'vl', name: 'Secret layer', color: '#fff', visible: false, locked: false }]; p.layers.push({ id: off, name: 'Secret option' });
+    for (const f of [{ visible: false }, { viewLayerId: 'vl' }, { parentId: 'gone' }, null]) { // null: on another option
+      const p = scene(); p.viewLayers = [{ id: 'vl', name: 'Secret layer', color: '#fff', visible: false, locked: false }];
       p.nodes.push(node('gone', { visible: false, name: 'Secret group' }));
-      p.surfaces.push(createSurface('wall', { name: 'Secret wall', image: 'unused', ...f }));
+      const wall = createSurface('wall', { name: 'Secret wall', image: 'unused', ...f });
+      if (f) p.surfaces.push(wall); else p.layers.push({ id: 'off', name: 'Secret option', stage: { ...stageOf(), surfaces: [wall] } });
       const text = JSON.stringify(clientProject(p));
       expect(text).toContain('Room wall'); expect(text).not.toContain('Secret'); expect(Object.keys(clientProject(p).assets)).not.toContain('unused');
+      if (!f) { const there = JSON.stringify(clientProject(inOption(p, 'off'))); expect(there).toContain('Secret wall'); expect(there).not.toContain('Room wall'); }
     }
   });
   it('flattens live copies', () => {
@@ -67,7 +69,7 @@ describe('client project', () => {
   });
   it('videos: no path from this computer, and two files of one name stay two', () => {
     const p = scene(); p.projectors[1] = { ...p.projectors[1], pattern: 'video', patternOptions: { video: { name: 'a.mp4', path: 'C:\\two\\a.mp4' } } };
-    p.projectors.push(createProjector({ layerId: p.activeLayerId, pattern: 'grid', patternOptions: { video: { name: 'unused.mp4' } } }));
+    p.projectors.push(createProjector({ pattern: 'grid', patternOptions: { video: { name: 'unused.mp4' } } }));
     p.surfaces[2].video = { name: 'a.mp4', path: 'C:\\one\\a.mp4' };
     const c = clientProject(p);
     expect(JSON.stringify(c)).not.toContain('C:'); expect(clientVideos(p).map((v) => [v.name, v.ref.path])).toEqual([['a.mp4', 'C:\\two\\a.mp4'], ['2-a.mp4', 'C:\\one\\a.mp4']]);

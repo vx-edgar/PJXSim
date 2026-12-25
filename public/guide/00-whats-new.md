@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Options are fully separate:** each design option now has its own surfaces, models, anchors and arrays as well as its projectors. See [Design options](24-layers-and-options.md#design-options).
 - **Ask to edit:** ask the person who has a shared project open to let you in. When they press **Approve**, their work is saved and you can edit. See [Ask to edit](34-shared-folder.md#ask-to-edit).
 - **Snapshots of a shared project:** each time someone releases it, a copy of where they left off is kept under **Versions**. **Add as option** turns it into a design option. See [Snapshots](34-shared-folder.md#snapshots).
 - **Release edit:** hand a project in the shared folder to the other person without closing it; they press **Edit** and go on from your latest version. See [When someone has it open](34-shared-folder.md#when-someone-has-it-open).

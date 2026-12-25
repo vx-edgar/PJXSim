@@ -104,8 +104,7 @@ A request lapses about five minutes after you close PJxSim.
 
 **Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) named after the person and the time. You can then switch between the two layouts. Undo takes it back.
 
-- The option takes the projectors the snapshot showed, each as a single item: projectors that were switched off are left out, and arrays and component copies become separate projectors.
-- Walls and models are shared by all options, so they stay as they are now. A message names the ones that changed since. Press **Open** to see the snapshot whole.
+- The option holds everything the snapshot had: surfaces, models, projectors, anchors and arrays, switched-off items too. Your other options stay as they are.
 
 ![Snapshots under Versions](img/34-snapshots.jpg)
 

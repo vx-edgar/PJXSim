@@ -29,7 +29,6 @@ import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, Component
 import { StartScreen } from './StartScreen';
 import { Guide, openGuide } from './Guide';
 import { Wizard } from './Wizard';
-import { Versions } from './Versions';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
 function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
@@ -132,7 +131,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <DuplicateAsk />
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Wizard />}
-      {o === 'versions' && <Versions />}
+      {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}

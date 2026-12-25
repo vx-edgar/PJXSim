@@ -11,7 +11,7 @@ let counter = 0;
 export function createProjector(fields: Partial<Projector> = {}): Projector {
   const n = counter++;
   return {
-    id: newId('prj'), name: `Projector ${n + 1}`, color: PALETTE[n % PALETTE.length], layerId: '',
+    id: newId('prj'), name: `Projector ${n + 1}`, color: PALETTE[n % PALETTE.length],
     position: [0, 2, 6], pan: 0, tilt: 0, roll: 0,
     throwRatio: 1.5, shiftH: 0, shiftV: 0, lumens: 10000, resX: 1920, resY: 1200,
     brand: 'Generic', model: 'Custom projector', lensName: 'Zoom lens',

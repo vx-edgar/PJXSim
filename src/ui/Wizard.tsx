@@ -39,7 +39,7 @@ export function Wizard() {
     p.name = KINDS.find((k) => k.kind === kind)!.name;
     p.surfaces = buildPreset(kind, dims);
     if (kind === 'room') p.nodes = [presetAnchor(kind, dims, p.surfaces)]; // its sizes stay editable
-    if (placed) p.projectors = placed.projectors.map((x) => ({ ...x, layerId: p.activeLayerId }));
+    if (placed) p.projectors = placed.projectors;
     store.load(p);
     overlay.value = null;
     vp.sync.whenLoaded().then(() => vp.frameAll());

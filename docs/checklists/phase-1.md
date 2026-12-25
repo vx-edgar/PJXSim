@@ -59,7 +59,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Surface stats: select one surface. Expect lit, blend and shadow percentages and min / avg / max for that surface only.
 
 ## Design options (layers)
-- Option menu → Duplicate this option. Expect a copy with the same projectors.
+- Option menu → Duplicate this option. Expect a copy that looks the same.
+- In the copy, move an anchor, change an array's count and move a wall, then switch back to Option A. Expect nothing changed there.
+- Pick a wall, Placement › Option, another option. Expect it gone here and there at the same place.
+- Open a project saved by 1.3.0 with two options. Expect both to look as before.
 - Move a projector in the copy, then switch back to Option A. Expect A unchanged.
 - Rename and delete an option. Expect the last option can't be deleted.
 
@@ -358,7 +361,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open a project your partner has open: it says who has it. Open to look works, and Save is refused.
 - [ ] Turn the internet off, change something, Save: "Waiting to upload". Turn it on: it uploads by itself.
 - [ ] Change the same project on two devices: Save asks which one to keep. Keep both gives two files.
-- [ ] After a handover, press Versions and Add as option on a snapshot: a new option with that person's projectors opens, and Option A is unchanged. Undo takes it back. While you are only looking, the button is off.
+- [ ] After a handover, press Versions and Add as option on a snapshot: a new option with that person's whole scene opens, and Option A is unchanged. Undo takes it back. While you are only looking, the button is off.
 
 ## Share links (24 December)
 

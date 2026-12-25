@@ -6,6 +6,7 @@ import { app } from '../ui/app-parts';
 import { SURFACE_LAYER } from '../analysis/shadowmaps';
 import { clientOptions } from '../share/client-project';
 import { changes, toItems, type Cursor, type Items } from '../share/live';
+import { inOption } from '../model/options';
 import type { Project, Share, Vec3 } from '../model/types';
 import { NeedSignIn, Offline, me, signedIn, token } from './auth';
 import { driveConfig, liveNote, livePaused } from './config';
@@ -53,7 +54,7 @@ async function tick() {
   const p = app.store.project.value, all = links(p), on = all.length > 0 && !livePaused.value && signedIn.value && editing(p), keep = new Set(on ? all.map((s) => s.room!) : []);
   for (const room of [...open.keys()]) if (!keep.has(room)) { open.delete(room); await send('DELETE', room).catch(() => {}); }
   if (on) for (const s of all) {
-    const room = s.room!, options = s.options.filter((o) => p.layers.some((l) => l.id === o.id)), items = toItems(clientOptions(options.map((o) => ({ ...p, activeLayerId: o.id }))).projects);
+    const room = s.room!, options = s.options.filter((o) => p.layers.some((l) => l.id === o.id)), items = toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects);
     const option = options.findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
     const was = open.get(room), now = Date.now(), text = JSON.stringify(cursor), page = pages.get(room);
     if (!was) await send('PUT', room, { by: me.value?.name || 'Editor', at: now, cursor, items, ...(page ? { page } : {}) });

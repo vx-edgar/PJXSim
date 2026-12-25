@@ -49,7 +49,7 @@ export function nextViewName(views: { name: string }[]) {
 export function emptyProject(): Project {
   const layer = createLayer('Option A');
   return {
-    schemaVersion: 2, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], cameras: [], measurements: [], nodes: [], effectors: [], instances: [], views: [],
+    schemaVersion: 3, id: newId('prj'), name: 'Untitled', surfaces: [], projectors: [], seats: [], cameras: [], measurements: [], nodes: [], effectors: [], instances: [], views: [],
     layers: [layer], activeLayerId: layer.id,
     settings: {
       mode: 'coverage', pixelUnit: 'mm', brightnessUnit: 'lux',
@@ -60,7 +60,7 @@ export function emptyProject(): Project {
   };
 }
 
-// Projectors that shine: on the active layer (or on every layer), switched on, effector copies included.
+// Projectors that shine: on the active option, switched on, effector copies included.
 export const activeProjectors = (p: Project) => resolveScene(p).projectors;
 // What the light does: a projector with a fold mirror shines as its mirror image (model/fold.ts). Analysis reads these.
 // Solo isolates one projector, a single effector copy included. One that is gone or switched off counts as no solo.
