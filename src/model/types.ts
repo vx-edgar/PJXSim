@@ -162,7 +162,7 @@ export interface Project {
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
   viewLayers?: ViewLayer[];
   activeViewLayerId?: string; // the display layer new items go on; none (or a deleted layer) = Default
-  defaultViewId?: string; // the saved view a share preview opens on, and goes back to with Reset view
+  defaultViewId?: string; // the starred view: a share preview opens on it (and Reset view goes back to it), and it is the main picture of both reports
   logoAssetId?: string; // image shown on the report, and on test patterns that ask for the logo
   shares?: Share[]; // what was given to clients, with the PINs so they can be looked up again; never in a client's file, and Undo leaves it alone
   report?: ReportDesign; // report layout choices (src/report/design.ts); none = the person's default

@@ -140,6 +140,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
+| [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |

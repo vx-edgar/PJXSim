@@ -444,3 +444,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, sign in on Home, close PJxSim completely and open it again: the shared projects are there without signing in.
 - [ ] After the web client secret is in Settings and you signed in once: open PJxSim on the iPad two hours later. The shared projects are there without signing in.
 - [ ] Settings, Shared folder, Sign out on this device: opening it again asks for Google.
+
+## Starred view leads the reports (25 December)
+
+- [ ] Star a saved view and open the report in both layouts: that view is the big picture on the first page, also when it is not ticked under Views.
+- [ ] Clear the star: the first page is as before.

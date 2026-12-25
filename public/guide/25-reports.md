@@ -20,6 +20,14 @@ The report covers the active [design option](24-layers-and-options.md#design-opt
 
 In the claude.ai preview installed as an app, Claude first asks you to allow the app access to this computer, and asks again after an update. If you don't allow it, or inside Claude, **Open report** saves an `.html` file: double-click it to open it in your browser.
 
+## The main picture
+
+**What it is for:** choosing the big picture on the first page of both reports.
+
+**How to use it:** press the **star** beside a [saved view](04-moving-around.md#saved-views). The report shows it as you saved it, with its own analysis. With no star, the Technical report uses the first view you ticked, and the Presentation cover the 3D view on screen.
+
+![The starred view on the cover](img/25-pres-cover.jpg)
+
 ## Technical report
 
 **What it is for:** building the rig and checking every number.
