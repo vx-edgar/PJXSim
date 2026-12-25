@@ -1,8 +1,9 @@
 // Signing in with Google. Desktop: the person's own browser, back to the app on 127.0.0.1 (src-tauri/src/google.rs), and a
-// long-lived key kept in the Mac Keychain / Windows Credential Manager. Web page: Google's own sign-in window, good for an hour.
+// long-lived key kept in the Mac Keychain / Windows Credential Manager. Web page: Google's own sign-in window, good for an hour,
+// or until signing out when the web client's secret is in Settings; that long-lived key is then in this browser's storage (Edgar's choice).
 import { signal } from '@preact/signals';
 import { isDesktop } from '../core/platform';
-import { driveConfig } from './config';
+import { driveConfig, type DriveConfig } from './config';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive openid email profile'; // the narrower drive.file would not show files the other person made
 const TOKEN = 'https://oauth2.googleapis.com/token', ME = 'pjx:drive:me';
@@ -23,16 +24,24 @@ function hold(token: string, seconds: number) {
 }
 export function dropToken() { held = null; localStorage.removeItem(SESSION); signedIn.value = false; }
 
+// The long-lived key.
+const KEPT = 'pjx:drive:refresh';
+const kept = async () => (isDesktop ? invoke<string | null>('google_kept') : localStorage.getItem(KEPT));
+const keep = async (secret: string | null) => { if (isDesktop) await invoke('google_keep', { secret }); else if (secret) localStorage.setItem(KEPT, secret); else localStorage.removeItem(KEPT); };
+
 const invoke = async <T,>(cmd: string, args?: Record<string, unknown>): Promise<T> => (await import('@tauri-apps/api/core')).invoke<T>(cmd, args);
 const url64 = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const random = () => url64(crypto.getRandomValues(new Uint8Array(32)));
 
 export interface GoogleIds { webId: string; desktopId: string; desktopSecret: string }
-async function exchange(c: GoogleIds, body: Record<string, string>): Promise<{ access_token: string; expires_in: number; refresh_token?: string }> {
-  const r = await fetch(TOKEN, { method: 'POST', body: new URLSearchParams({ client_id: c.desktopId, client_secret: c.desktopSecret, ...body }) }).catch(() => { throw new Offline(); });
+type Pass = { access_token: string; expires_in: number; refresh_token?: string };
+async function exchange(c: GoogleIds & { webSecret?: string }, body: Record<string, string>): Promise<Pass> {
+  const app = isDesktop ? { client_id: c.desktopId, client_secret: c.desktopSecret } : { client_id: c.webId, client_secret: c.webSecret ?? '' };
+  const r = await fetch(TOKEN, { method: 'POST', body: new URLSearchParams({ ...app, ...body }) }).catch(() => { throw new Offline(); });
   const j = await r.json().catch(() => ({}));
   if (j.error === 'invalid_grant') throw new NeedSignIn(); // taken back or expired
-  if (!r.ok) throw new Error(`Google sign-in: ${j.error_description ?? j.error ?? r.status}`);
+  if (j.error === 'invalid_client') throw new Error(`Google does not know this ${isDesktop ? 'desktop' : 'web'} client secret. Check it in Settings → Shared folder`);
+  if (!r.ok) throw Object.assign(new Error(`Google sign-in: ${j.error_description ?? j.error ?? r.status}`), { code: j.error });
   return j;
 }
 async function desktopSignIn(c: GoogleIds, scope: string, more: Record<string, string>) {
@@ -54,25 +63,32 @@ export const readyWeb = () => (script ??= new Promise<void>((done, fail) => {
   s.onerror = () => { script = undefined; s.remove(); fail(new Offline()); };
   document.head.append(s);
 }));
-async function webSignIn(c: GoogleIds, scope: string, more: Record<string, string | undefined>) {
+async function webAsk(kind: 'initTokenClient' | 'initCodeClient', client_id: string, scope: string, more: Record<string, string | undefined>) {
   await readyWeb();
-  return new Promise<{ access_token: string; expires_in: string }>((done, fail) => {
+  return new Promise<any>((done, fail) => {
     const no = (why: string) => fail(new Error(why === 'popup_failed_to_open' ? 'The browser blocked the Google window. Allow pop-ups for this page, then try again' : 'Google sign-in was cancelled'));
-    (window as any).google.accounts.oauth2.initTokenClient({
-      client_id: c.webId, scope, ...more,
-      callback: (t: any) => (t.access_token ? done(t) : no('')),
+    const g = (window as any).google.accounts.oauth2[kind]({
+      client_id, scope, ...more,
+      callback: (t: any) => (t.access_token || t.code ? done(t) : no('')),
       error_callback: (e: any) => no(e?.type),
-    }).requestAccessToken();
+    });
+    if (kind === 'initCodeClient') g.requestCode(); else g.requestAccessToken();
   });
+}
+const webSignIn = (c: GoogleIds, scope: string, more: Record<string, string | undefined>): Promise<Pass> => webAsk('initTokenClient', c.webId, scope, more);
+// Google's window always asks for a long-lived key here. Its answer belongs to 'postmessage' (came from the window) or, as Google's guide now says, to this page's origin.
+async function webSignInKept(c: DriveConfig, login_hint?: string): Promise<Pass> {
+  const { code } = await webAsk('initCodeClient', c.webId, SCOPE, { login_hint, ux_mode: 'popup' }), trade = (redirect_uri: string) => exchange(c, { grant_type: 'authorization_code', code, redirect_uri });
+  return trade('postmessage').catch((e) => { if (e.code === 'redirect_uri_mismatch') return trade(location.origin); throw e; });
 }
 
 let asking: Promise<string> | null = null;
 export const signIn = () => (asking ??= (async () => {
   const c = driveConfig.value!, login_hint = me.value?.email;
-  if (!isDesktop) { const t = await webSignIn(c, SCOPE, { login_hint, prompt: '' }); return hold(t.access_token, +t.expires_in); }
-  const t = await desktopSignIn(c, SCOPE, { access_type: 'offline', prompt: 'consent', ...(login_hint ? { login_hint } : {}) });
-  if (t.refresh_token) await invoke('google_keep', { secret: t.refresh_token });
-  return hold(t.access_token, t.expires_in);
+  const t = isDesktop ? await desktopSignIn(c, SCOPE, { access_type: 'offline', prompt: 'consent', ...(login_hint ? { login_hint } : {}) })
+    : c.webSecret ? await webSignInKept(c, login_hint) : await webSignIn(c, SCOPE, { login_hint, prompt: '' });
+  if (t.refresh_token) await keep(t.refresh_token);
+  return hold(t.access_token, +t.expires_in);
 })().finally(() => { asking = null; }));
 
 // Only who someone is, nothing of their Drive, so Google shows no warning: for the access codes (src/access). Kept apart from the folder's sign-in.
@@ -83,17 +99,16 @@ let renewing: Promise<string> | null = null;
 export async function token(): Promise<string> {
   if (held && held.until > Date.now()) return held.token;
   signedIn.value = false;
-  if (!isDesktop) throw new NeedSignIn();
   return (renewing ??= (async () => {
-    const secret = await invoke<string | null>('google_kept');
+    const secret = await kept();
     if (!secret) throw new NeedSignIn();
-    const t = await exchange(driveConfig.value!, { grant_type: 'refresh_token', refresh_token: secret }).catch(async (e) => { if (e instanceof NeedSignIn) await invoke('google_keep', { secret: null }); throw e; });
+    const t = await exchange(driveConfig.value!, { grant_type: 'refresh_token', refresh_token: secret }).catch(async (e) => { if (e instanceof NeedSignIn) await keep(null); throw e; });
     return hold(t.access_token, t.expires_in);
   })().finally(() => { renewing = null; }));
 }
 export async function signOut() {
-  const t = isDesktop ? await invoke<string | null>('google_kept').catch(() => null) : held?.token;
-  if (isDesktop) await invoke('google_keep', { secret: null });
+  const t = (await kept().catch(() => null)) ?? held?.token;
+  await keep(null);
   if (t) void fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ token: t }) }).catch(() => {});
   dropToken(); setMe(null);
 }

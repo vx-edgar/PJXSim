@@ -3,7 +3,7 @@
 import { signal } from '@preact/signals';
 
 // The IDs come from Edgar's own Google registration and are never in the code: each device gets them from a setup code.
-export interface DriveConfig { folder: string; webId: string; desktopId: string; desktopSecret: string; apiKey: string; liveUrl: string; liveKey: string } // live*: the free Firebase database that carries the live cursor; empty = live links follow Save only
+export interface DriveConfig { folder: string; webId: string; desktopId: string; desktopSecret: string; apiKey: string; liveUrl: string; liveKey: string; webSecret?: string } // webSecret: keeps the web version signed in until signing out; without it an hour. live*: the free Firebase database that carries the live cursor; empty = live links follow Save only
 export interface DriveRef { id?: string; rev?: string; name: string; at?: number; waiting?: boolean } // a project's file on Drive; no id: made offline, not up yet. rev: the version our copy is based on
 const KEY = 'pjx:drive';
 const read = (): DriveConfig | null => { try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return c?.folder ? c : null; } catch { return null; } };
@@ -18,13 +18,13 @@ export const folderId = (text: string) => /\/folders\/([\w-]{10,})/.exec(text)?.
 
 // One line to paste on the other devices.
 const PREFIX = 'PJXDRIVE-';
-export const setupCode = (c: DriveConfig) => PREFIX + btoa(JSON.stringify([c.folder, c.webId, c.desktopId, c.desktopSecret, c.apiKey, c.liveUrl, c.liveKey]));
+export const setupCode = (c: DriveConfig) => PREFIX + btoa(JSON.stringify([c.folder, c.webId, c.desktopId, c.desktopSecret, c.apiKey, c.liveUrl, c.liveKey, ...(c.webSecret ? [c.webSecret] : [])])); // the web secret only when there is one: older apps read seven parts
 export function readSetupCode(text: string): DriveConfig | null {
   try {
     const at = text.indexOf(PREFIX), v = at < 0 ? null : JSON.parse(atob(text.slice(at + PREFIX.length).trim()));
-    if (!Array.isArray(v) || v.length !== 7 || v.some((x) => typeof x !== 'string') || !folderId(v[0])) return null;
-    const [folder, webId, desktopId, desktopSecret, apiKey, liveUrl, liveKey] = v;
-    return { folder, webId, desktopId, desktopSecret, apiKey, liveUrl, liveKey };
+    if (!Array.isArray(v) || v.length < 7 || v.length > 8 || v.some((x) => typeof x !== 'string') || !folderId(v[0])) return null;
+    const [folder, webId, desktopId, desktopSecret, apiKey, liveUrl, liveKey, webSecret] = v;
+    return { folder, webId, desktopId, desktopSecret, apiKey, liveUrl, liveKey, ...(webSecret ? { webSecret } : {}) };
   } catch { return null; }
 }
 

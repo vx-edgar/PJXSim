@@ -22,7 +22,21 @@ Each project shows its **author**, the Google account that first saved it in the
 
 Only projects directly in the folder show, not those in folders inside it. **On this device** still lists what you worked on here.
 
-On the web version and the iPad, Google's sign-in lasts about an hour, also when you close PJxSim and open it again; press the button again after that. The desktop app stays signed in.
+On the web version and the iPad, Google's sign-in lasts about an hour, also when you close PJxSim and open it again; press the button again after that, or see [Stay signed in on the web and the iPad](#stay-signed-in-on-the-web-and-the-ipad). The desktop app stays signed in.
+
+## Stay signed in on the web and the iPad
+
+**What it is for:** signing in once per device instead of every hour.
+
+**How to use it**
+
+1. On a computer, open your [Google clients](https://console.cloud.google.com/auth/clients) and click the one of type **Web application**. Copy its **client secret**. If Google shows only its last characters, press **Add secret** and copy the new one straight away.
+2. In PJxSim, open **Settings**, **Shared folder**, **Change the folder or IDs**. Paste it in **Web client secret**, press **Use this folder**, and sign in.
+3. Press **Copy the setup code** and send it to your iPad. There, open the same place, paste it in **Setup code**, press **Use this code**, and sign in once more.
+
+![The web client secret in Settings](img/34-stay.jpg)
+
+PJxSim then stays signed in until you press **Sign out on this device**. The key that does this opens your whole Google Drive and stays in the browser of that device, so lock the device with a passcode. If you lose it, remove PJxSim on [your Google account page](https://myaccount.google.com/connections).
 
 ## Delete a project
 
@@ -69,7 +83,7 @@ You do this once. It takes about fifteen minutes. Google renames its menus now a
 2. Open [the Drive API page](https://console.cloud.google.com/apis/enableflow;apiid=drive.googleapis.com) and press **Enable**.
 3. Open [Branding](https://console.cloud.google.com/auth/branding) and press **Get started**. App name `PJxSim`, your email, **External**, your email again, agree, **Create**.
 4. In [Branding](https://console.cloud.google.com/auth/branding), add the home page `https://vx-edgar.github.io/PJXSim/` and the privacy policy `https://vx-edgar.github.io/PJXSim/privacy.html`, and press **Save**. Leave the logo empty: Google wants to verify an app that has one. Then open [Audience](https://console.cloud.google.com/auth/audience) and press **Publish app**. It must say **In production**; in "Testing" Google signs you out every seven days.
-5. Open [Clients](https://console.cloud.google.com/auth/clients) and press **Create client**. Choose **Web application**. Under **Authorized JavaScript origins** add `https://vx-edgar.github.io`. Press **Create** and copy the client ID: this is the **Web client ID**.
+5. Open [Clients](https://console.cloud.google.com/auth/clients) and press **Create client**. Choose **Web application**. Under **Authorized JavaScript origins** add `https://vx-edgar.github.io`. Press **Create** and copy the client ID: this is the **Web client ID**. Copy the client secret too if you want to [stay signed in](#stay-signed-in-on-the-web-and-the-ipad).
 6. Press **Create client** again and choose **Desktop app**. Copy the client ID and the client secret straight away.
 7. Open [Credentials](https://console.cloud.google.com/apis/credentials), then **Create credentials**, **API key**. Restrict it to the **Google Drive API**, and to the website `https://vx-edgar.github.io/*`. Copy the key.
 
