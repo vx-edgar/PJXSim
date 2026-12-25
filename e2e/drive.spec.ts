@@ -257,7 +257,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   const live = await share('Live link', 'For the client');
   await page.keyboard.press('Control+z'); expect((await project(page)).shares).toHaveLength(2); // Undo is about the stage
   const at = (link: string) => drive.files.get(/#([\w-]+)\./.exec(link)![1])!, was = [at(frozen).headRevisionId, at(live).headRevisionId];
-  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString()).not.toMatch(/4821|Festival/);
+  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString().replace(/data-box>[\w+/=]+/, '')).not.toMatch(/4821|Festival/); // the locked part is random letters: 4821 can turn up there by chance
   await page.keyboard.press('Control+y'); await rename(page, 'Later wall'); await save(page);
   await expect.poll(() => at(live).headRevisionId, { timeout: 90_000 }).not.toBe(was[1]); expect(at(frozen).headRevisionId).toBe(was[0]);
 
