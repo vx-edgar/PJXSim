@@ -8,7 +8,7 @@ import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
-import { driveAsk } from '../drive/config';
+import { driveAsk, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
@@ -136,6 +136,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}
+      {turnAsk.value && <div class="turn-ask" role="alert"><span><strong>{turnAsk.value.name}</strong> {turnAsk.value.name.startsWith('You') ? 'ask' : 'asks'} to edit this project</span>
+        <button class="btn primary" data-help="drive.approve" onClick={turnAsk.value.yes}>Approve</button><button class="btn" data-help="drive.refuse" onClick={turnAsk.value.no}>Not now</button></div>}
       {driveAsk.value && <Lazy key="drive-ask" name="Question" load={() => import('./DriveParts').then((m) => m.DriveAsk)} />}
       {o === 'symmetry' && <SymmetryPicker />}
       {o === 'spread' && <SpreadPicker />}

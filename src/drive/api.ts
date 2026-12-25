@@ -37,6 +37,7 @@ export const meta = async (id: string): Promise<DriveFile> => {
 };
 export const content = (id: string) => call(`${API}/files/${id}?alt=media&supportsAllDrives=true`);
 export const patch = (id: string, body: object, keepalive = false) => call(`${API}/files/${id}?supportsAllDrives=true`, { ...json('PATCH', body), keepalive });
+export const copy = (id: string, body: object) => call(`${API}/files/${id}/copy?fields=id&supportsAllDrives=true`, json('POST', body));
 export const makeFolder = async (name: string, parent: string): Promise<string> => (await call(`${API}/files?fields=id&supportsAllDrives=true`, json('POST', { name, parents: [parent], mimeType: 'application/vnd.google-apps.folder' })).then((r) => r.json())).id;
 export const about = async (): Promise<{ displayName: string; emailAddress: string }> => (await call(`${API}/about?fields=user(displayName,emailAddress)`).then((r) => r.json())).user;
 export const letAnyoneRead = (id: string) => call(`${API}/files/${id}/permissions?supportsAllDrives=true`, json('POST', { role: 'reader', type: 'anyone' }));

@@ -29,7 +29,8 @@ export function readSetupCode(text: string): DriveConfig | null {
 }
 
 // Beside the project name: where the project on screen stands.
-export const driveNote = signal<{ text: string; tone: 'ok' | 'wait' | 'look'; turn?: { label: 'Release edit' | 'Edit'; go: () => void } } | null>(null); // turn: hand the file over, or take it
+export const driveNote = signal<{ text: string; tone: 'ok' | 'wait' | 'look'; turn?: { label: string; help: string; go: () => void } } | null>(null); // turn: hand the file over, ask for it, or take it
+export const turnAsk = signal<{ name: string; yes: () => void; no: () => void } | null>(null); // someone asks to edit the project open here
 
 // The database's address without a slash at the end; '' when it isn't one of Google's.
 export const databaseUrl = (text: string) => /^https:\/\/[\w-]+(\.[\w-]+)?\.(firebasedatabase\.app|firebaseio\.com)(?=\/?$)/.exec(text.trim())?.[0] ?? '';
