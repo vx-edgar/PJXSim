@@ -361,7 +361,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open a project your partner has open: it says who has it. Open to look works, and Save is refused.
 - [ ] While you only look: the mouse pointer is a padlock over the 3D view (on the iPad: an amber View only beside Ask to edit). Click a wall or projector. No handles, grey fields, no right-click menu, and Delete does nothing.
 - [ ] Your partner moves something and switches the option: both show on your screen within a second, without a Save.
+- [ ] Your partner moves the mouse over the 3D view: their cursor, with their name, follows on your screen in real time.
 - [ ] Ask to edit, and your partner approves: your handles and fields work, and now they only look.
+- [ ] Change something in a shared project and press Home without saving: "Released" shows, and your partner can press Edit and has your last change.
 - [ ] Turn the internet off, change something, Save: "Waiting to upload". Turn it on: it uploads by itself.
 - [ ] Change the same project on two devices: Save asks which one to keep. Keep both gives two files.
 - [ ] After a handover, press Versions and Add as option on a snapshot: a new option with that person's whole scene opens, and Option A is unchanged. Undo takes it back. While you are only looking, the button is off.

@@ -30,7 +30,8 @@ import type { OpeningView } from '../share/client-project';
 import { contrastRatio, contrastWord } from '../model/photometry';
 import { hoverValue } from './hover';
 import { listen } from './live';
-import { withItems, type Cursor, type Room } from '../share/live';
+import { createHand } from './hand';
+import { withItems, type Room } from '../share/live';
 import { STOPS, luxAtStop, nearestStop, stopOfLux } from './ambient';
 
 type Tip = { x: number; y: number; value: { lux: number; pitch: number } | null };
@@ -93,35 +94,23 @@ async function boot() {
   }
 
   // ---- a live link: the editor's cursor and changes ----
-  const editor = signal<{ by: string; option: number | null; newer: boolean } | null>(null), hand = document.createElement('div');
-  hand.className = 'v-cursor'; hand.hidden = true; hand.innerHTML = '<svg width="20" height="22" viewBox="0 0 20 22"><path d="M2 2l15 8-7 1.500L6.500 18z" fill="#ffb020" stroke="#111" stroke-width="1.500" stroke-linejoin="round"/></svg><b></b>';
+  const editor = signal<{ by: string; option: number | null; newer: boolean } | null>(null);
   if (d.live) {
-    const aim = new THREE.Vector3(), now3 = new THREE.Vector3(), v = new THREE.Vector3();
-    let shown: Record<string, string> | undefined, moving = 0;
+    const hand = createHand(vp);
+    let shown: Record<string, string> | undefined;
     const has = { asset: (id: string) => !!d.assets[id], video: (n: string) => parts.has(n), person: (id: string) => personFiles(id as PersonId).every((f) => d.files[f]) };
-    const place = () => { // follows the spot while the client looks around
-      moving = hand.hidden ? 0 : requestAnimationFrame(place);
-      now3.lerp(aim, 0.25); v.copy(now3).project(vp.camera);
-      const b = vp.pad.getBoundingClientRect(), out = v.z > 1 || Math.abs(v.x) > 1 || Math.abs(v.y) > 1;
-      hand.style.visibility = out ? 'hidden' : ''; hand.style.transform = `translate(${b.left + (v.x + 1) / 2 * b.width}px, ${b.top + (1 - v.y) / 2 * b.height}px)`;
-    };
-    const cursor = (c: Cursor | null | undefined) => {
-      const on = !!c && c.option === option.value;
-      if (on) { aim.fromArray(c.at); if (hand.hidden) now3.copy(aim); }
-      hand.hidden = !on; if (on && !moving) place();
-    };
     let last: Room | null = null;
+    const cursor = () => { const c = last?.cursor; hand.show(c && c.option === option.value ? c.at : null, last?.by); };
     listen(d.live, (room) => {
       last = room;
       editor.value = room && { by: room.by ?? 'Editor', option: room.cursor?.option ?? null, newer: (room.page ?? 0) > d.live!.stamp };
-      if (room) hand.querySelector('b')!.textContent = room.by ?? 'Editor';
       if (room?.items && room.items !== shown) {
         shown = room.items;
         d.shows.forEach((_, i) => { const q = withItems(projects[i], i, shown!, has), same = JSON.stringify(q) === JSON.stringify(projects[i]); projects[i] = q; if (!same && i === option.value) put(q); });
       }
-      cursor(room?.cursor);
+      cursor();
     });
-    option.subscribe(() => cursor(last?.cursor));
+    option.subscribe(cursor);
   }
   async function read(x: number, y: number) {
     const mine = ++turn, b = vp.pad.getBoundingClientRect(), s = store.project.value.settings;
@@ -230,7 +219,7 @@ async function boot() {
   }
   const root = document.createElement('div');
   root.id = 'app';
-  document.body.append(root, hand);
+  document.body.append(root);
   render(<Page />, root);
   await vp.sync.whenLoaded();
   home();

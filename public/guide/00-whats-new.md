@@ -2,6 +2,8 @@
 
 ## 25 December 2026
 
+- **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).
+- **The editor's cursor:** while you only look at a shared project, you see the cursor of the person who edits, with their name. See [Looking only](34-shared-folder.md#looking-only).
 - **Projector series start folded:** the library shows the list of series; click one to see its models. A search opens the series that match. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **Floor plan:** add a floor with a picture of your drawing on it, from a file or pasted from the clipboard, show or hide it, and see projector light land on it. Crop, rotate and straighten the picture, and set its brightness, contrast and grayscale. See [Floor plan](08-surfaces.md#floor-plan).
 - **Your author name:** choose the name others see on your shared projects, instead of the one of your Google account. See [Your author name](34-shared-folder.md#your-author-name).
