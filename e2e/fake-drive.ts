@@ -7,6 +7,8 @@ export const FOLDER = 'folder-of-projects', SITE = 'https://vx-edgar.github.io/P
 export const CONFIG = { folder: FOLDER, webId: 'web.test', desktopId: 'desktop.test', desktopSecret: 's', apiKey: 'KEY', liveUrl: '', liveKey: 'LIVE' };
 interface File { id: string; name: string; parents: string[]; properties: Record<string, string>; modifiedTime: string; headRevisionId: string; mimeType?: string; data: Buffer; anyone?: boolean; by: string; owner: string; trashed?: boolean }
 
+const account = (who: string) => `id-${who.toLowerCase().replace(/\W/g, '-')}`;
+
 export class FakeDrive {
   files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); /** long-lived keys Google still takes */ keys = new Set<string>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
   named = (name: string) => [...this.files.values()].find((f) => f.name === name);
@@ -18,7 +20,7 @@ export class FakeDrive {
     this.files.set(f.id, f);
     return f;
   }
-  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by }, owners: [{ displayName: owner }] });
+  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by, permissionId: account(by) }, owners: [{ displayName: owner, permissionId: account(owner) }] });
   private search(q: string) {
     const parent = /'([^']+)' in parents/.exec(q)?.[1], name = /name = '((?:\\.|[^'])*)'/.exec(q)?.[1]?.replace(/\\(.)/g, '$1');
     return [...this.files.values()].filter((f) => !f.trashed && (!parent || f.parents.includes(parent)) && (!name || f.name === name));
@@ -46,7 +48,7 @@ export class FakeDrive {
       if (u.searchParams.get('key')) return f?.anyone && u.searchParams.get('key') === CONFIG.apiKey ? r.fulfill({ body: f.data, headers: cors }) : no(404);
       if (q.headers().authorization !== 'Bearer T') return no(401);
       if (u.pathname.startsWith('/upload/')) { const to = `u${++this.n}`; this.pending.set(to, { id, info: q.postDataJSON(), by: who }); return json(r, {}, { Location: `https://www.googleapis.com/up?to=${to}` }); }
-      if (u.pathname.endsWith('/about')) return json(r, { user: { displayName: who, emailAddress: email } });
+      if (u.pathname.endsWith('/about')) return json(r, { user: { displayName: who, emailAddress: email, permissionId: account(who) } });
       if (u.pathname.endsWith('/permissions')) { f!.anyone = true; return json(r, {}); }
       if (method === 'DELETE') { this.files.delete(id!); return r.fulfill({ status: 204, headers: cors }); }
       if (method === 'PATCH') { if (q.postDataJSON().trashed && f!.owner !== who) return no(403); return json(r, this.shown(this.put(id, q.postDataJSON(), null, who), who)); }

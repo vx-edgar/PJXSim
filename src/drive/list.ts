@@ -26,11 +26,35 @@ export function readHolder(f: { properties?: Record<string, string> }, now = Dat
   return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
 }
 
+// ---- author names ----
+// The name each person chose in Settings, in the properties of the _pjxsim folder: everyone who uses the shared folder reads it, on every device.
+const AUTHOR = 'pjxName', chosen = new Map<string, string>(), accounts = new Map<string, string>(); // account → chosen name; Google name → account
+const nameOf = (u?: api.User) => chosen.get(u?.permissionId ?? '') ?? u?.displayName;
+// Who saved it last. Saves from before pjxWho hold only a name; when that is someone's Google name, their chosen name shows instead.
+export const savedBy = (f: api.DriveFile): string => { const p = f.properties, by = p?.pjxBy; return chosen.get(p?.pjxWho ?? accounts.get(by ?? '') ?? '') ?? by ?? nameOf(f.lastModifyingUser) ?? ''; };
+export const byMe = () => ({ pjxBy: (me.value?.name ?? '').slice(0, 30), pjxWho: me.value?.id ?? '' });
+export function readNames(files: api.DriveFile[]) {
+  chosen.clear();
+  for (const [k, v] of Object.entries(files.find((f) => f.name === PICTURES)?.properties ?? {})) if (k.startsWith(AUTHOR) && v) chosen.set(k.slice(AUTHOR.length), v);
+  const people = [...files.flatMap((f) => [...(f.owners ?? []), f.lastModifyingUser]), { displayName: me.value?.google, permissionId: me.value?.id }];
+  for (const u of people) if (u?.displayName && u.permissionId) accounts.set(u.displayName.slice(0, 30), u.permissionId);
+  const m = me.value, name = m && (chosen.get(m.id ?? '') ?? m.google);
+  if (name && name !== m.name) setMe({ ...m, name });
+}
+// Empty: back to the Google name.
+export async function setAuthor(text: string) {
+  await refresh(); // so me has its id, and no older list comes in after this
+  if (!me.value?.id) throw new Error(drive.error.value || 'no internet');
+  const name = text.replace(/[|\s]+/g, ' ').trim().slice(0, 30);
+  await api.patch((await pictureFolder(true))!, { properties: { [AUTHOR + me.value.id]: name || null } });
+  await refresh();
+}
+
 export const stem = (file: string) => file.replace(/\.pjx(\.json)?$/i, '');
 export const toEntry = (f: api.DriveFile): DriveEntry => ({
-  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: f.owners?.[0]?.displayName,
+  id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: nameOf(f.owners?.[0]),
   // our own note of the last save: Drive's "last changed by" also counts someone opening it here
-  at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: f.properties?.pjxBy ?? f.lastModifyingUser?.displayName ?? '',
+  at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: savedBy(f),
 });
 const LIST = () => `drive:list:${driveConfig.value?.folder}`;
 type Kept = { at: number; entries: DriveEntry[] };
@@ -43,8 +67,9 @@ async function work() {
   if (!drive.entries.value) { const kept: Kept | undefined = await get(LIST()); if (kept) { drive.entries.value = kept.entries.map((e) => ({ ...e, holder: undefined })); drive.listedAt.value = kept.at; } }
   drive.state.value = 'loading';
   try {
-    if (!me.value) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress }); }
-    const files = (await api.find(api.inFolder(c.folder))).filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    if (!me.value?.id) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress, id: u.permissionId, google: u.displayName }); }
+    const all = await api.find(api.inFolder(c.folder)), files = all.filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    readNames(all);
     const old = new Map(drive.entries.value?.map((e) => [e.id, e.thumb]));
     drive.entries.value = files.map(toEntry).map((e) => ({ ...e, thumb: old.get(e.id) })).sort((a, b) => b.at - a.at);
     drive.listedAt.value = Date.now(); drive.state.value = 'ok';

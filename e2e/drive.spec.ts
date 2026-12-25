@@ -271,6 +271,24 @@ test('every control of the shared folder has help', async ({ browser }) => {
   await ana.context.close();
 });
 
+test('an author name chosen in Settings shows everywhere instead of the Google name, for everyone', async ({ browser }) => {
+  const drive = new FakeDrive(), weird = 'ana.98.x', ana = await person(browser, drive, weird), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
+  drive.put(undefined, { name: 'Old show.pjx', parents: [FOLDER], properties: { pjxBy: weird } }, Buffer.from('{}'), weird); // saved before there were author names
+  drive.put(undefined, { name: 'Bens show.pjx', parents: [FOLDER], properties: { pjxBy: weird } }, Buffer.from('{}'), 'Ben Lee');
+  await signIn(a); await expect(card(a, 'Old show').locator('.who-by')).toHaveText(weird); await saveShared(a, 'Opera house');
+  await openSettings(a, 'Shared folder'); const field = a.getByLabel('Author name'); await expect(field).toHaveValue(weird);
+  await field.fill('  Ana | Cruz '); await field.press('Enter'); await expect(a.locator('.toast', { hasText: 'Your author name is Ana Cruz' })).toBeVisible(); await expect(field).toHaveValue('Ana Cruz');
+  await a.getByRole('button', { name: 'Done' }).click(); await rename(a, 'Back wall'); await save(a);
+  await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxBy).toBe('Ana Cruz'); expect(drive.named('Opera house.pjx')!.properties.pjxOpen).toContain('Ana Cruz');
+  await signIn(b); for (const n of ['Old show', 'Opera house']) await expect(card(b, n).locator('.who-by')).toHaveText('Ana Cruz');
+  await expect(card(b, 'Bens show').locator('.when')).toContainText('by Ana Cruz'); await expect(b.locator('.drive-list')).not.toContainText(weird);
+  await a.reload(); await card(a, 'Opera house').click(); await expect(note(a)).toContainText('Saved to Shared folder'); await openSettings(a, 'Shared folder'); await expect(field).toHaveValue('Ana Cruz');
+  await field.fill(''); await field.press('Enter'); await expect(field).toHaveValue(weird); // cleared: the Google name again
+  await ana.context.route('https://www.googleapis.com/**', (r) => r.abort());
+  await field.fill('Nobody'); await field.press('Enter'); await expect(a.locator('.toast', { hasText: 'Could not change your name' })).toBeVisible(); await expect(field).toHaveValue(weird);
+  await ana.context.close(); await ben.context.close();
+});
+
 test('settings: a setup code sets up the other device', async ({ page }) => {
   await freshPreset(page); await openSettings(page, 'Shared folder');
   await page.getByLabel('Setup code').fill('hello'); await page.getByRole('button', { name: 'Use this code' }).click();

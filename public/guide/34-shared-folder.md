@@ -16,7 +16,7 @@ Your projects in one Google Drive folder, on every device, for you and the perso
 
 ![Save asks where the project should live](img/34-save.jpg)
 
-Each project shows its **author**, the Google account that first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
+Each project shows its **author**, the person who first saved it in the folder, and the date and hour it was last saved. If someone else saved it last, their name follows the hour. Press the **List** button beside **Search** to see them as a list.
 
 ![The shared folder as a list](img/34-list.jpg)
 
@@ -37,6 +37,16 @@ On the web version and the iPad, Google's sign-in lasts about an hour, also when
 ![The web client secret in Settings](img/34-stay.jpg)
 
 PJxSim then stays signed in until you press **Sign out on this device**. The key that does this opens your whole Google Drive and stays in the browser of that device, so lock the device with a passcode. If you lose it, remove PJxSim on [your Google account page](https://myaccount.google.com/connections).
+
+## Your author name
+
+**What it is for:** showing your own name instead of the one of your Google account.
+
+**How to use it:** open **Settings**, **Shared folder** and type it in **Author name**, then press **Enter**. You need internet and to be signed in.
+
+![Author name in Settings](img/34-author.jpg)
+
+Everyone who uses the folder sees it: on **Home**, when you have a project open, on [snapshots](#snapshots) and beside [the live cursor](#the-live-cursor). It also covers the projects you saved before, and your other devices take it by themselves. Clear the field to go back to the Google name.
 
 ## Rename a shared project
 

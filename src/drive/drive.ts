@@ -11,7 +11,7 @@ import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
-import { ASK, STALE, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, stem, waiting, type Holder, type Waiting } from './list';
+import { ASK, STALE, byMe, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, savedBy, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -135,7 +135,7 @@ const wrote = (p: Project, r: DriveRef) => { files().wrote(p, undefined, undefin
 // The file has a name we didn't give it: it was renamed on Home or in Google Drive. Ours follows, unless it was renamed here too.
 const followName = (f: api.DriveFile) => { const p = app.store.project.value, r = refOf(p); if (r?.id === f.id && p.name === r.name && stem(fileName(p.name)) !== stem(f.name)) files().follow(stem(f.name)); };
 async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
-  const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, pjxBy: (me.value?.name ?? '').slice(0, 30), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
+  const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
   await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
   if (gone.value === f.id) gone.value = ''; // put back from the Bin
   if (app.store.project.value.id === p.id) {
@@ -156,7 +156,7 @@ async function later(p: Project, r: DriveRef, data: string, e: unknown) {
 let flushing: Promise<void> | null = null;
 type Side = 'both' | 'mine' | 'theirs' | null;
 const choose = async (name: string, f: api.DriveFile): Promise<Side> => {
-  const by = f.properties?.pjxBy && f.properties.pjxBy !== me.value?.name ? f.properties.pjxBy : 'the other device', at = parseInt(f.properties?.pjxAt ?? '', 36);
+  const saver = savedBy(f), by = saver && saver !== me.value?.name ? saver : 'the other device', at = parseInt(f.properties?.pjxAt ?? '', 36);
   const { id } = await ask({ title: `“${name}” was changed in two places`, text: `The shared folder has a newer version from ${by}${at ? ` (${clock(at)})` : ''}. Which one stays as “${name}”?`, options: [
     { id: 'both', label: 'Keep both', note: `The one in the shared folder stays. Yours is saved beside it as “${name} (${me.value?.name.split(' ')[0] ?? 'mine'})”.` },
     { id: 'mine', label: 'Use mine', note: 'Yours replaces it. Google Drive keeps the other one for a while under “Manage versions”.' },

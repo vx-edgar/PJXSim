@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Your author name:** choose the name others see on your shared projects, instead of the one of your Google account. See [Your author name](34-shared-folder.md#your-author-name).
 - **Options are fully separate:** each design option now has its own surfaces, models, anchors and arrays as well as its projectors. See [Design options](24-layers-and-options.md#design-options).
 - **Ask to edit:** ask the person who has a shared project open to let you in. When they press **Approve**, their work is saved and you can edit. See [Ask to edit](34-shared-folder.md#ask-to-edit).
 - **Snapshots of a shared project:** each time someone releases it, a copy of where they left off is kept under **Versions**. **Add as option** turns it into a design option. See [Snapshots](34-shared-folder.md#snapshots).

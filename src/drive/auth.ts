@@ -7,9 +7,10 @@ import { driveConfig, type DriveConfig } from './config';
 
 const SCOPE = 'https://www.googleapis.com/auth/drive openid email profile'; // the narrower drive.file would not show files the other person made
 const TOKEN = 'https://oauth2.googleapis.com/token', ME = 'pjx:drive:me';
-export interface Me { name: string; email: string }
+export interface Me { name: string; email: string; id?: string; google?: string } // name: the author name chosen in Settings, else google, the account's own. id: missing when kept by an older version
 export const me = signal<Me | null>((() => { try { return JSON.parse(localStorage.getItem(ME) ?? 'null'); } catch { return null; } })()); // kept, so the page knows who to ask for again
 export const setMe = (m: Me | null) => { me.value = m; if (m) localStorage.setItem(ME, JSON.stringify(m)); else localStorage.removeItem(ME); };
+globalThis.window?.addEventListener('storage', (e) => { if (e.key === ME) me.value = JSON.parse(e.newValue ?? 'null'); }); // the desktop's Home is a window of its own
 
 export class NeedSignIn extends Error { constructor() { super('Sign in to Google first'); } }
 export class Offline extends Error { constructor() { super('No internet'); } }

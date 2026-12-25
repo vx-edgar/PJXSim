@@ -454,3 +454,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Star a saved view and open the report in both layouts: that view is the big picture on the first page, also when it is not ticked under Views.
 - [ ] Clear the star: the first page is as before.
+
+## Author name (25 December)
+
+- [ ] Settings, Shared folder: type a name in Author name and press Enter. Home shows it as the author of your projects, old ones too.
+- [ ] The other person's Home shows it after up to half a minute, and so do your other devices.
+- [ ] Clear the field: the name of your Google account is back.
