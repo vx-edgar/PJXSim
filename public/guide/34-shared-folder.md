@@ -82,6 +82,28 @@ It leaves the folder for everyone and goes to the **Bin** of your Google Drive, 
 
 ![Release edit, and Edit for the other person](img/34-release.jpg)
 
+### Ask to edit
+
+**What it is for:** asking the person who has the project open to let you edit it.
+
+**How to use it:**
+
+1. Open the project **to look** and press **Ask to edit** beside its name. **Cancel** takes the request back.
+2. The person who edits sees your name within about ten seconds, with **Approve** and **Not now**.
+3. **Approve** saves their changes and hands the project over. You can edit by yourself, from their latest version. With **Not now** they go on, and you are told so.
+
+![Ben asks to edit, and Ana can approve](img/34-ask.jpg)
+
+A request lapses about five minutes after you close PJxSim.
+
+### Snapshots
+
+**What it is for:** going back to where someone left off, before the next person's changes.
+
+**How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request. Open the project, press **Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
+
+![Snapshots under Versions](img/34-snapshots.jpg)
+
 Only one person edits at a time. What you change after releasing is not saved while the other person has it, so press **Edit** first.
 
 The note also goes away when they open another project, and at the latest five minutes after they close PJxSim. If a project was changed in two places anyway, PJxSim asks which one to keep, or keeps both.

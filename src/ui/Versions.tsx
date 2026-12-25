@@ -1,12 +1,17 @@
+import type { FunctionComponent } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { listHistory, restore } from '../store/autosave';
 import { toast } from '../actions';
+import { driveConfig } from '../drive/config';
 
 export function Versions() {
   const { store, flushAutosave } = app;
   const [list, setList] = useState<{ at: number; label: string }[] | null>(null);
   useEffect(() => { flushAutosave().then(() => listHistory(store.project.value.id)).then(setList); }, []);
+  const shared = driveConfig.value && app.actions.file.entry(store.project.value.id)?.drive?.id;
+  const [Snapshots, setSnapshots] = useState<FunctionComponent<{ id: string }> | null>(null); // the Drive code loads only for a shared project
+  useEffect(() => { if (shared) import('./SnapshotList').then((m) => setSnapshots(() => m.SnapshotList), () => {}); }, []);
   const close = () => { overlay.value = null; };
   return (
     <div class="overlay" role="dialog" aria-label="Earlier versions" onClick={(e) => e.target === e.currentTarget && close()}>
@@ -27,6 +32,7 @@ export function Versions() {
             ))}
           </ul>
         )}
+        {shared && Snapshots && <Snapshots id={shared} />}
         <div class="dialog-foot"><button class="btn" onClick={close}>Close</button></div>
       </div>
     </div>

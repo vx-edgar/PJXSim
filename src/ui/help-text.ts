@@ -471,6 +471,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'How to set up': { tip: 'Open the Claude connector chapter', desc: 'Opens the user guide at the Claude connector chapter: installing it in Claude Desktop or Claude Code, and what Claude can do.' },
   'Use in this project': { tip: 'Apply these snap steps here' }, Done: { tip: 'Close settings' },
   'Download CSV': { tip: 'Every projector parameter as CSV' }, 'Open report': { tip: 'Open the report to print or save as PDF' },
+  'snapshot.open': { name: 'Open', tip: 'Open this snapshot', desc: 'Opens it as a project of its own, so the shared project stays as it is.' },
   'versions.restore': { name: 'Restore', tip: 'Go back to this version', desc: 'The current state is kept as a version first, so you can return to it.' },
   Close: { tip: 'Close' }, Cancel: { tip: 'Close without changes' }, Back: { tip: 'Back' },
   'symmetry.axis': { name: 'Mirror plane', tip: 'Mirror across this plane' },
@@ -482,8 +483,12 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
-  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
   'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
+  'drive.ask': { name: 'Ask to edit', tip: 'Ask the person who edits to let you in', desc: 'They see your request within about ten seconds. When they approve, their work is saved and you can edit by yourself, from their latest version.' },
+  'drive.unask': { name: 'Cancel', tip: 'Take your request back', desc: 'You go on looking only.' },
+  'drive.approve': { name: 'Approve', tip: 'Let this person edit', desc: 'Saves your changes to the shared folder, keeps a snapshot of where you left off under Versions, then hands the project over. You can look on, and ask for it back.' },
+  'drive.refuse': { name: 'Not now', tip: 'Go on editing', desc: 'Nothing changes for you. The other person is told that you are still editing.' },
   'drive.note': { name: 'Shared folder', tip: 'Where this project stands', desc: 'Green: the last save is in the shared folder. Amber: it waits to upload, or you are looking only because someone else has it open.' },
   'live.note': { name: 'Live', tip: 'Pause or resume the live view', desc: 'Your client sees your cursor and your changes as you work, through the live link. Click to pause: their stage stays as it is until you click again. A Save still updates the link.' },
   'home.shared': { name: 'Shared folder', tip: 'Projects on Google Drive', desc: 'Every project in the folder you share, newest first, on every device you sign in on. A tag shows who has a project open.' },

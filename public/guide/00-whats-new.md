@@ -2,6 +2,8 @@
 
 ## 25 December 2026
 
+- **Ask to edit:** ask the person who has a shared project open to let you in. When they press **Approve**, their work is saved and you can edit. See [Ask to edit](34-shared-folder.md#ask-to-edit).
+- **Snapshots of a shared project:** each time someone releases it, a copy of where they left off is kept under **Versions**. See [Snapshots](34-shared-folder.md#snapshots).
 - **Release edit:** hand a project in the shared folder to the other person without closing it; they press **Edit** and go on from your latest version. See [When someone has it open](34-shared-folder.md#when-someone-has-it-open).
 - **Your starred view leads the reports:** the saved view with the star is the big picture on the first page of both reports. See [The main picture](25-reports.md#the-main-picture).
 - **Accent colour:** choose the colour of the icons and section titles in Settings. See [Units and view](28-settings.md#units-and-view).

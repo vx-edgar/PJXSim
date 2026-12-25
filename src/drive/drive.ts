@@ -7,10 +7,11 @@ import { newId } from '../core/ids';
 import { parseProject, serializeProject } from '../model/file';
 import { listRecent, loadHistory, openRecent } from '../store/autosave';
 import type { Project } from '../model/types';
-import { ask, driveConfig, driveNote, type DriveRef } from './config';
+import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
-import { STALE, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, stem, waiting, type Holder, type Waiting } from './list';
+import { keepSnapshot } from './snapshots';
+import { ASK, STALE, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -23,21 +24,48 @@ const who = (h: Holder) => (mine(h) ? `You (on ${h.device})` : h.name || 'Someon
 const cut = (e: unknown) => e instanceof Offline || e instanceof NeedSignIn; // not now, but later
 
 // ---- who has it open ----
-let held: string | null = null, looking: { id: string; by: string } | null = null; // by '': nobody has it now
-const note = (at: number) => ({ properties: { pjxOpen: holderNote({ session, at, device, name: me.value?.name ?? '' }) } });
+let held: string | null = null, looking: { id: string; by: string; asked?: boolean } | null = null; // by '': nobody has it now; asked: waiting for them to let us edit
+const mineNote = (at = Date.now()) => holderNote({ session, at, device, name: me.value?.name ?? '' });
+const note = (at: number) => ({ properties: { pjxOpen: mineNote(at) } });
 async function hold(f: api.DriveFile) {
   if (held && held !== f.id) release();
   await api.patch(f.id, { ...note(Date.now()), modifiedTime: f.modifiedTime }); // opening it is not a change
   held = f.id; looking = null;
 }
 function release(leaving = false) {
+  turnAsk.value = null;
   if (!held) return;
   const id = held; held = null;
   if (leaving) { void api.patch(id, { properties: { pjxOpen: null } }, true).catch(() => {}); return; } // a page that closes gets one request out
   void api.meta(id).then((f) => (other(f) ? undefined : api.patch(id, { properties: { pjxOpen: null }, modifiedTime: f.modifiedTime }))).catch(() => {}); // else it lapses by itself
 }
-// Release edit: everything goes up first, so the next person starts from it.
+// Ask to edit: a note on the file, which the person who edits sees at their next look.
+async function askTurn(on: boolean) {
+  const l = looking;
+  if (!l) return;
+  try {
+    const f = await api.meta(l.id);
+    await api.patch(l.id, { properties: { [ASK]: on ? mineNote() : null }, modifiedTime: f.modifiedTime });
+    if (looking === l) { looking = { ...l, asked: on }; status(); }
+  } catch (e) { toast(`Could not ask: ${e instanceof Offline ? 'no internet' : (e as Error).message}`, 7000); }
+}
+async function refuse(id: string) {
+  turnAsk.value = null;
+  try { await api.patch(id, { properties: { [ASK]: null }, modifiedTime: (await api.meta(id)).modifiedTime }); } catch { /* it is asked again at the next look */ }
+}
+async function take(id: string) {
+  await openDrive(id);
+  if (held === id) toast('You can edit now', 4000);
+}
+// Release edit: everything goes up first, so the next person starts from it, and a snapshot is kept of where we left off.
+let going = false;
 async function letGo() {
+  if (going) return;
+  going = true;
+  try { await handOver(turnAsk.value?.name); } finally { going = false; }
+}
+async function handOver(asked?: string) {
+  turnAsk.value = null;
   const id = held, p = app.store.project.value;
   if (!id || refOf(p)?.id !== id) return;
   const up = () => { const e = files().entry(p.id); return !!e?.saved && !e.drive?.waiting; };
@@ -45,19 +73,35 @@ async function letGo() {
   if (held !== id) return;
   if (!up()) { toast('Not released: your changes are not in the shared folder yet', 7000); return; }
   await beating;
+  await keepSnapshot(await api.meta(id)).catch((e) => { toast(`No snapshot was kept: ${(e as Error).message || 'no internet'}`, 9000); });
+  if (held !== id) return;
   held = null;
-  try { await api.patch(id, { properties: { pjxOpen: null } }); } catch (e) { held = id; toast(`Not released: ${e instanceof Offline ? 'no internet' : (e as Error).message}`, 7000); return; }
-  looking = { id, by: '' }; status(); toast('Released. The other editor can press Edit now', 5000);
+  try { await api.patch(id, { properties: { pjxOpen: null, [ASK]: null } }); } catch (e) { held = id; toast(`Not released: ${e instanceof Offline ? 'no internet' : (e as Error).message}`, 7000); return; }
+  looking = { id, by: '' }; status(); toast(asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
 }
 // Looking only: say when it is free, or who has it now.
 async function watch() {
+  if (held) return heed(held);
   const l = looking;
   if (!l || document.visibilityState !== 'visible') return;
   try {
-    const h = other(await api.meta(l.id)), by = h ? who(h) : '';
-    if (looking !== l || by === l.by) return;
-    looking = { id: l.id, by }; status();
+    const f = await api.meta(l.id), h = other(f), by = h ? who(h) : '', mark = l.asked && readHolder(f, Date.now(), ASK);
+    if (looking !== l) return;
+    if (l.asked && !by) { looking = { id: l.id, by }; status(); await take(l.id); return; }
+    if (l.asked && (!mark || mark.session !== session)) { looking = { id: l.id, by }; status(); toast(mark ? `${mark.name || 'Someone'} asked to edit too, after you` : `${by} ${by.startsWith('You') ? 'are' : 'is'} still editing. You can ask again later`, 7000); return; }
+    if (mark && mark.at < Date.now() - STALE * 0.4) await api.patch(l.id, { properties: { [ASK]: mineNote() }, modifiedTime: f.modifiedTime }); // still here
+    if (by === l.by) return;
+    looking = { ...l, by }; status();
     if (!by) toast(`“${app.store.project.value.name}” is free now. Press Edit to work on it`, 9000);
+  } catch { /* the next look tries again */ }
+}
+// Editing: does someone ask for it?
+async function heed(id: string) {
+  try {
+    const a = readHolder(await api.meta(id), Date.now(), ASK);
+    if (held !== id || going) return;
+    if (!a || a.session === session) { turnAsk.value = null; return; }
+    if (turnAsk.value?.name !== who(a)) turnAsk.value = { name: who(a), yes: () => void letGo(), no: () => void refuse(id) };
   } catch { /* the next look tries again */ }
 }
 let beating: Promise<void> = Promise.resolve();
@@ -76,11 +120,12 @@ async function beat() {
 export const editing = (p: Project) => { const r = refOf(p); return !r || held === r.id; };
 
 function status() {
-  const p = app.store.project.value, r = refOf(p), turn = r?.id && r.id === held ? { label: 'Release edit' as const, go: () => void letGo() } : undefined;
+  const p = app.store.project.value, r = refOf(p), turn = r?.id && r.id === held ? { label: 'Release edit', help: 'drive.release', go: () => void letGo() } : undefined;
   driveNote.value = !r ? null
     : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
-    : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', go: () => void openDrive(looking!.id) } }
-    : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look' }
+    : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
+    : looking && looking.id === r.id && looking.asked ? { text: `Asked ${looking.by} to let you edit`, tone: 'look', turn: { label: 'Cancel', help: 'drive.unask', go: () => void askTurn(false) } }
+    : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
       : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait', turn }
         : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok', turn };
 }
