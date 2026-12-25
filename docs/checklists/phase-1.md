@@ -402,3 +402,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up and the item turns; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
 - [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.
+
+## Throw ratio used in the report (25 December)
+
+- [ ] Open the report in both layouts: the lens list shows the throw ratio used, then the range of the lens. Two zooms on the same lens show as lowest – highest.

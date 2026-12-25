@@ -32,6 +32,27 @@ test('presentation report', async ({ page, context }) => {
   }
 });
 
+test('the throw ratio used comes before the lens range in both layouts', async ({ page, context }) => {
+  await freshPreset(page);
+  const used = await page.evaluate(() => {
+    const { app } = (window as any).__pjx;
+    app.store.commit('Zoom', (d: any) => { d.projectors[0].throwRatio += 0.1; });
+    const t = app.store.project.value.projectors.map((x: any) => x.throwRatio.toFixed(2)).sort();
+    return t[0] === t[t.length - 1] ? `${t[0]}:1` : `${t[0]} – ${t[t.length - 1]}:1`;
+  });
+  const open = async () => (await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]))[0];
+  await toolBtn(page, 'Report').click();
+  const tech = await open(), lenses = tech.locator('section', { has: tech.getByRole('heading', { name: 'Projectors and lenses' }) });
+  await expect(lenses.locator('th').nth(4)).toHaveText('Throw used', { timeout: 30_000 });
+  await expect(lenses.locator('th').nth(5)).toHaveText('Throw range');
+  await expect(lenses.locator('td').nth(4)).toHaveText(used);
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  const pres = await open(), card = pres.locator('.card', { hasText: 'Throw ratio range' }).first();
+  await expect(card.locator('tr').nth(0)).toHaveText(`Throw ratio used${used}`, { timeout: 30_000 });
+  await expect(card.locator('tr').nth(1)).toContainText('Throw ratio range');
+});
+
 test('logo on both layouts, and off again', async ({ page, context }) => {
   await freshPreset(page);
   await toolBtn(page, 'Report').click();
