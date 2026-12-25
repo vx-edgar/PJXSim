@@ -113,6 +113,27 @@ test('delete from Home: only your own projects, into the Bin; the one on screen 
   await ana.context.close(); await ben.context.close();
 });
 
+test('rename from Home: the file, the copy here and the one the other person has open', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), page = ana.page, title = (p: Page) => p.getByLabel('Project name');
+  await signIn(page); await saveShared(page, 'Opera');
+  const rev = drive.named('Opera.pjx')!.headRevisionId, others = drive.put(undefined, { name: 'Taken.pjx', parents: [FOLDER] }, Buffer.from('{}'), 'Ben Lee');
+  // Ben renames Ana's project while she has it open
+  await signIn(ben.page); await card(ben.page, 'Opera').hover(); await ben.page.getByRole('button', { name: 'Rename Opera' }).click();
+  await ben.page.getByLabel('New name').fill('Mall/Dubai'); await ben.page.getByLabel('New name').press('Enter');
+  await expect(card(ben.page, 'Mall_Dubai')).toBeVisible(); await expect.poll(() => drive.named('Mall_Dubai.pjx')?.headRevisionId).toBe(rev);
+  // her next Save keeps his name
+  await rename(page, 'Back wall'); await save(page); await expect.poll(() => drive.named('Mall_Dubai.pjx')?.data.toString()).toContain('Back wall');
+  await expect(title(page)).toHaveValue('Mall_Dubai'); expect(drive.named('Opera.pjx')).toBeUndefined();
+  // she renames it in the list: the project on screen follows and has nothing to save; a name in use gets a number
+  await toolBtn(page, 'Home').click(); await page.getByRole('radio', { name: 'List' }).click(); await card(page, 'Mall_Dubai').hover();
+  await page.getByRole('button', { name: 'Rename Mall_Dubai' }).click(); await page.getByLabel('New name').fill('Taken'); await page.getByLabel('New name').press('Enter');
+  await expect(title(page)).toHaveValue('Taken 2'); expect(drive.named('Taken 2.pjx')).toBeTruthy(); expect(drive.named('Taken.pjx')!.id).toBe(others.id);
+  await expect(page.locator('.unsaved-dot.on')).toHaveCount(0);
+  // Ben, who has never opened it, gets the new name too
+  await ben.page.reload(); await card(ben.page, 'Taken 2').click(); await ben.page.getByRole('button', { name: 'Open to look' }).click(); await expect(title(ben.page)).toHaveValue('Taken 2');
+  await ana.context.close(); await ben.context.close();
+});
+
 test('Home as thumbnails or a list, with author, date and hour; the choice is remembered', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, at = new Date(2026, 11, 24, 18, 27).getTime();
   drive.put(undefined, { name: 'Opera.pjx', parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: 'Ana Cruz' } }, Buffer.from('{}'), 'Ben Lee'); // Ben's project, last saved by Ana
@@ -236,7 +257,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   const live = await share('Live link', 'For the client');
   await page.keyboard.press('Control+z'); expect((await project(page)).shares).toHaveLength(2); // Undo is about the stage
   const at = (link: string) => drive.files.get(/#([\w-]+)\./.exec(link)![1])!, was = [at(frozen).headRevisionId, at(live).headRevisionId];
-  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString()).not.toMatch(/4821|Festival/);
+  expect(JSON.stringify([...drive.files.values()].map((f) => [f.name, f.properties]))).not.toContain('4821'); expect(at(frozen).data.toString().replace(/data-box>[\w+/=]+/, '')).not.toMatch(/4821|Festival/); // the locked part is random letters: 4821 can turn up there by chance
   await page.keyboard.press('Control+y'); await rename(page, 'Later wall'); await save(page);
   await expect.poll(() => at(live).headRevisionId, { timeout: 90_000 }).not.toBe(was[1]); expect(at(frozen).headRevisionId).toBe(was[0]);
 

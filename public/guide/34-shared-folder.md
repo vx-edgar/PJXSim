@@ -38,6 +38,16 @@ On the web version and the iPad, Google's sign-in lasts about an hour, also when
 
 PJxSim then stays signed in until you press **Sign out on this device**. The key that does this opens your whole Google Drive and stays in the browser of that device, so lock the device with a passcode. If you lose it, remove PJxSim on [your Google account page](https://myaccount.google.com/connections).
 
+## Rename a shared project
+
+**What it is for:** giving a project a better name for everyone.
+
+**How to use it:** on **Home**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**.
+
+![A project being renamed on Home](img/03-rename.jpg)
+
+Everyone who uses the folder can do this, also while someone has the project open: theirs takes the new name at their next Save. If the folder has a project with that name already, the new one gets a number. You need internet and to be signed in. A name changed under **On this device** goes to the shared folder at the next Save.
+
 ## Delete a project
 
 **What it is for:** clearing old projects out of the shared folder without opening Google Drive.

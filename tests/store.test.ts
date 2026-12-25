@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
 import { createStore } from '../src/store/store';
-import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent } from '../src/store/autosave';
+import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent, renameRecent, loadHistory } from '../src/store/autosave';
 import { emptyProject } from '../src/model/project';
 
 const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
@@ -87,6 +87,20 @@ test('a duplicate is a project of its own, with its model files and picture', as
   expect(copy.assets.d1.data).toBe('model');
   s.load(copy); rename(s, 'Changed'); await saver.flush();
   expect((await openRecent(p.id)).name).toBe('Show');
+  saver.stop();
+});
+
+test('a rename from Home keeps its place and date, and is one undo step', async () => {
+  const p = emptyProject(), s = createStore(p), saver = startAutosave(s);
+  rename(s, 'Old'); await saver.flush();
+  s.load(emptyProject()); rename(s, 'Newer'); await saver.flush();
+  const before = await listRecent();
+  await renameRecent(p.id, 'Mall');
+  expect(await listRecent()).toEqual(before.map((r) => (r.id === p.id ? { ...r, name: 'Mall' } : r)));
+  const now = await openRecent(p.id);
+  expect(now.name).toBe('Mall');
+  s.load(now, await loadHistory(now)); s.undo();
+  expect(s.project.value.name).toBe('Old');
   saver.stop();
 });
 

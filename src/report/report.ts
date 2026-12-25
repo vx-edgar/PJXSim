@@ -116,6 +116,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
   const meter = await lightMeter(shown.map((x) => x.id));
   const shots: Shot[] = views.map((v) => { const img = vp.snapshot(v, 1400, 900, s.brightnessUnit); return { title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img, light: viewLight(meter(vp.shotCamera), s) }; });
+  const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
+  const hero = star ? shots[views.indexOf(star)]?.img ?? vp.snapshot(star, 1400, 900, s.brightnessUnit) : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
   const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p]] as ['brightness' | 'pixels', Project][])
     .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: vp.snapshot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit) })) : [];
@@ -128,7 +130,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const pages: string[] = [];
 
   // 1 summary
-  pages.push(`<section class="page summary"><div class="hero">${shots[0] ? `<img src="${shots[0].img}" alt="">` : ''}</div><div>
+  pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}</div><div>
 <div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${all ? `<div><b>${all.coveredPct.toFixed(0)}%</b>of surfaces lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
 <div><b>${b(all.lux.avg)}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>

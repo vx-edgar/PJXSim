@@ -6,7 +6,7 @@ import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast } from '../actions';
 import { filePaths } from '../core/platform';
-import { StartScreen, runPick, type HomePick } from './StartScreen';
+import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
 import { Guide } from './Guide';
 import { Toasts } from './Overlays';
 import { openRecent, loadHistory } from '../store/autosave';
@@ -29,6 +29,7 @@ export async function startHomeWindow(): Promise<boolean> {
     void runPick(payload);
   });
   await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await saveForRestart()); }); // Home is about to restart the app for an update
+  await listen<HomeRename>('home:rename', async ({ payload }) => { await emitTo(LABEL, 'home:renamed', await runRename(payload).then(() => '', (e) => (e as Error).message)); });
   // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
   const openWaiting = async () => {
     const files = await invoke<{ name: string; path: string; text: string | null; error: string | null }[]>('take_opened');
@@ -107,6 +108,16 @@ export async function saveInMain(): Promise<boolean> {
     once<boolean>('home:saved', (e) => resolve(e.payload)).then(() => emitTo('main', 'home:save')).catch(reject);
     setTimeout(() => resolve(false), 20_000);
   });
+}
+
+// From the Home window: the main window renames, because the project may be the one open there.
+export async function renameInMain(r: HomeRename): Promise<void> {
+  const { once, emitTo } = await import('@tauri-apps/api/event');
+  const wrong = await new Promise<string>((resolve, reject) => {
+    once<string>('home:renamed', (e) => resolve(e.payload)).then(() => emitTo('main', 'home:rename', r)).catch(reject);
+    setTimeout(() => resolve('PJxSim did not answer'), 20_000);
+  });
+  if (wrong) throw new Error(wrong);
 }
 
 // In the Home window itself (index.html#home): just Home and the guide; a pick goes to the main window.

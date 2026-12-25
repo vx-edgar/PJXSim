@@ -148,6 +148,16 @@ export async function duplicateRecent(id: string) {
   if (thumb) await saveThumb(copy.id, thumb);
 }
 
+// A new name for a project that isn't open, written into its latest save: it keeps its place and date in the list. One undo step.
+export async function renameRecent(id: string, name: string) {
+  const [latest] = await listHistory(id), data: string | undefined = latest && await get(verKey(id, latest.at));
+  if (!data) throw new Error('This project is no longer in the browser');
+  const undo: { past: string[] } | undefined = await get(`undo:${id}`);
+  await set(verKey(id, latest.at), serializeProject({ ...parseProject(data), name }));
+  await set(`undo:${id}`, { past: [...(undo?.past ?? []), data].slice(-UNDO_KEEP), future: [] });
+  await set(RECENT, (await listRecent()).map((r) => (r.id === id ? { ...r, name } : r)));
+}
+
 // shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
 export async function forgetRecent(id: string) {
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));

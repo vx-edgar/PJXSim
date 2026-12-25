@@ -42,7 +42,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 ![The Scene list](img/05-scene-list.jpg)
 
-- The **arrow** (3) opens or closes a group.
+- The **arrow** (3) opens or closes a group or an effector.
 - The **dot** (4) puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
 - The **lock** (6) shows on a locked item; click it to unlock.
