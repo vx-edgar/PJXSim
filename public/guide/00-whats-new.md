@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Release edit:** hand a project in the shared folder to the other person without closing it; they press **Edit** and go on from your latest version. See [When someone has it open](34-shared-folder.md#when-someone-has-it-open).
 - **Your starred view leads the reports:** the saved view with the star is the big picture on the first page of both reports. See [The main picture](25-reports.md#the-main-picture).
 - **Accent colour:** choose the colour of the icons and section titles in Settings. See [Units and view](28-settings.md#units-and-view).
 - **Front or rear projection:** set any wall or motorized screen to **Rear** and its image shows on the side away from the projector. See [Front or rear projection](08-surfaces.md#front-or-rear-projection).

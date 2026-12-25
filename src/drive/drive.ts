@@ -23,7 +23,7 @@ const who = (h: Holder) => (mine(h) ? `You (on ${h.device})` : h.name || 'Someon
 const cut = (e: unknown) => e instanceof Offline || e instanceof NeedSignIn; // not now, but later
 
 // ---- who has it open ----
-let held: string | null = null, looking: { id: string; by: string } | null = null;
+let held: string | null = null, looking: { id: string; by: string } | null = null; // by '': nobody has it now
 const note = (at: number) => ({ properties: { pjxOpen: holderNote({ session, at, device, name: me.value?.name ?? '' }) } });
 async function hold(f: api.DriveFile) {
   if (held && held !== f.id) release();
@@ -36,6 +36,31 @@ function release(leaving = false) {
   if (leaving) { void api.patch(id, { properties: { pjxOpen: null } }, true).catch(() => {}); return; } // a page that closes gets one request out
   void api.meta(id).then((f) => (other(f) ? undefined : api.patch(id, { properties: { pjxOpen: null }, modifiedTime: f.modifiedTime }))).catch(() => {}); // else it lapses by itself
 }
+// Release edit: everything goes up first, so the next person starts from it.
+async function letGo() {
+  const id = held, p = app.store.project.value;
+  if (!id || refOf(p)?.id !== id) return;
+  const up = () => { const e = files().entry(p.id); return !!e?.saved && !e.drive?.waiting; };
+  if (!up()) await app.actions.saveProjectFile(); // a clash asks here, as any Save does
+  if (held !== id) return;
+  if (!up()) { toast('Not released: your changes are not in the shared folder yet', 7000); return; }
+  await beating;
+  held = null;
+  try { await api.patch(id, { properties: { pjxOpen: null } }); } catch (e) { held = id; toast(`Not released: ${e instanceof Offline ? 'no internet' : (e as Error).message}`, 7000); return; }
+  looking = { id, by: '' }; status(); toast('Released. The other editor can press Edit now', 5000);
+}
+// Looking only: say when it is free, or who has it now.
+async function watch() {
+  const l = looking;
+  if (!l || document.visibilityState !== 'visible') return;
+  try {
+    const h = other(await api.meta(l.id)), by = h ? who(h) : '';
+    if (looking !== l || by === l.by) return;
+    looking = { id: l.id, by }; status();
+    if (!by) toast(`“${app.store.project.value.name}” is free now. Press Edit to work on it`, 9000);
+  } catch { /* the next look tries again */ }
+}
+let beating: Promise<void> = Promise.resolve();
 async function beat() {
   if (!held) return;
   const id = held;
@@ -51,12 +76,13 @@ async function beat() {
 export const editing = (p: Project) => { const r = refOf(p); return !r || held === r.id; };
 
 function status() {
-  const p = app.store.project.value, r = refOf(p);
+  const p = app.store.project.value, r = refOf(p), turn = r?.id && r.id === held ? { label: 'Release edit' as const, go: () => void letGo() } : undefined;
   driveNote.value = !r ? null
     : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
+    : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', go: () => void openDrive(looking!.id) } }
     : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look' }
-      : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait' }
-        : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok' };
+      : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait', turn }
+        : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok', turn };
 }
 const wrote = (p: Project, r: DriveRef) => { files().wrote(p, undefined, undefined, r); status(); };
 
@@ -192,7 +218,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
     let look = false;
     if (h) {
       const a = await ask({ title: `${who(h)} ${mine(h) ? 'have' : 'has'} “${name}” open`, text: 'If it is edited in two places, one of them would lose work. Choose how to open it.', options: [
-        { id: 'look', label: 'Open to look', note: 'See everything. Save stays off until it is closed there.' },
+        { id: 'look', label: 'Open to look', note: 'See everything. Save stays off until they release it.' },
         { id: 'copy', label: 'Open a copy', note: `Makes “${name} copy” in the shared folder for you to edit.` },
         ...(mine(h) ? [{ id: 'take', label: 'Edit here', note: `Takes over from ${h.device}. Save there first.` }] : [])] });
       if (!a.id) return;
@@ -227,11 +253,12 @@ export async function start() {
     if (p.id !== id) { id = p.id; const r = refOf(p); if (held && held !== r?.id) release(); if (looking && looking.id !== r?.id) looking = null; status(); }
     else if (label !== 'load') void claim(p);
   });
-  setInterval(() => { void beat(); void flush(); }, STALE * 0.4);
+  setInterval(() => { beating = beat(); void flush(); }, STALE * 0.4);
+  setInterval(() => void watch(), 8000);
   window.addEventListener('online', () => { void flush(); status(); });
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { void beat(); void flush(); } }); // an iPad stops the page while another app is up
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up
   effect(() => { signedIn.value; status(); });
   signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
   void flush();

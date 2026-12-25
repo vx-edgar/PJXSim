@@ -46,6 +46,29 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await ana.context.close(); await ben.context.close();
 });
 
+test('Release edit saves and hands the project over; Edit takes it, with the latest version', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
+  const release = (p: Page) => p.getByRole('button', { name: 'Release edit' }), edit = (p: Page) => p.getByRole('button', { name: 'Edit', exact: true }), file = () => drive.named('Opera house.pjx')!;
+  await signIn(a); await saveShared(a, 'Opera house');
+  await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click();
+  await expect(note(b)).toContainText('Looking only: Ana Cruz'); await expect(release(b)).toHaveCount(0); await expect(edit(b)).toHaveCount(0);
+  await rename(a, 'From Ana'); await release(a).click(); // not saved yet: Release does it
+  await expect(note(a)).toContainText('Free to edit'); expect(file().data.toString()).toContain('From Ana'); expect(file().properties.pjxOpen).toBeUndefined();
+  await expect(note(b)).toContainText('Free to edit', { timeout: 15_000 });
+  await edit(b).click(); await expect(release(b)).toBeVisible(); expect(await wall(b)).toBe('From Ana');
+  await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 }); await expect(edit(a)).toHaveCount(0);
+  await rename(a, 'Too late'); await save(a); await expect(a.locator('.toast', { hasText: 'Not saved' })).toBeVisible();
+  await a.keyboard.press('Control+z');
+  await rename(b, 'From Ben'); await release(b).click(); await expect(note(b)).toContainText('Free to edit');
+  await expect(edit(a)).toBeVisible({ timeout: 15_000 }); expect(file().data.toString()).toContain('From Ben');
+  await edit(a).click();
+  await expect(release(a)).toBeVisible(); expect(await wall(a)).toBe('From Ben');
+  // no way to save: nothing is released
+  await rename(a, 'Kept'); await ana.context.route('https://www.googleapis.com/**', (r) => r.abort()); await release(a).click();
+  await expect(a.locator('.toast', { hasText: 'Not released' })).toBeVisible(); expect(file().properties.pjxOpen).toContain('Ana');
+  await ana.context.close(); await ben.context.close();
+});
+
 test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, why = 'ana.cruz@example.com can’t open the shared folder';
   await signIn(page); await saveShared(page, 'Museum');

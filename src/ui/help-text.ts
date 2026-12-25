@@ -482,6 +482,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Confirm size': { tip: 'Keep this size and remove the references' },
 
   // ---------- Home page
+  'drive.release': { name: 'Release edit', tip: 'Let the other editor work on this project', desc: 'Saves your changes to the shared folder, then lets go of the project. Whoever has it open to look can then press Edit, and so can you.' },
+  'drive.edit': { name: 'Edit', tip: 'Work on this project now', desc: 'Nobody is editing this project. Press it to get the latest version and edit it; the others only look until you press Release edit.' },
   'drive.note': { name: 'Shared folder', tip: 'Where this project stands', desc: 'Green: the last save is in the shared folder. Amber: it waits to upload, or you are looking only because someone else has it open.' },
   'live.note': { name: 'Live', tip: 'Pause or resume the live view', desc: 'Your client sees your cursor and your changes as you work, through the live link. Click to pause: their stage stays as it is until you click again. A Save still updates the link.' },
   'home.shared': { name: 'Shared folder', tip: 'Projects on Google Drive', desc: 'Every project in the folder you share, newest first, on every device you sign in on. A tag shows who has a project open.' },
