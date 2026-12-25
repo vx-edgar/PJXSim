@@ -140,6 +140,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
+| [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
@@ -149,6 +150,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
 | [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping a link |
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
+| [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
 | [Delete a project](34-shared-folder.md#delete-a-project) | Take your own projects out of the shared folder, from Home |
 | [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |

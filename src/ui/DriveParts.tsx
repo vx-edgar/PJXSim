@@ -2,13 +2,13 @@
 import { useEffect, useState } from 'preact/hooks';
 import { ask, driveAsk } from '../drive/config';
 import { me, readyWeb, signIn } from '../drive/auth';
-import { bin, drive, here, loadWaiting, refresh, waiting, type DriveEntry } from '../drive/list';
+import { bin, drive, here, loadWaiting, refresh, renameFile, waiting, type DriveEntry } from '../drive/list';
 import { isDesktop, toast } from '../actions';
 import { GoogleMark } from './GoogleMark';
-import { IconTrash } from './icons';
+import { IconPencil, IconTrash } from './icons';
 import { HomeFilters, filtering, passes } from './HomeFilter';
 import { registerHelp } from './help';
-import { ago, asList, ListHead, when, type DriveListProps } from './StartScreen';
+import { ago, asList, ListHead, NameField, when, type DriveListProps } from './StartScreen';
 
 export function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -27,7 +27,8 @@ async function remove(e: DriveEntry) {
     options: [{ id: 'delete', label: 'Delete', note: 'A copy opened on a device stays there, under On this device.' }] });
   if (a.id) await bin(e).then(() => toast(`“${e.name}” is in the Bin of your Google Drive`, 6000), (x) => toast(`Could not delete it: ${(x as Error).message}`, 8000));
 }
-export function DriveList({ q, f, setF, go }: DriveListProps) {
+export function DriveList({ q, f, setF, go, rename }: DriveListProps) {
+  const [naming, setNaming] = useState('');
   useEffect(() => {
     void loadWaiting(); void refresh();
     const t = setInterval(() => void refresh(), 30_000), on = () => void refresh();
@@ -42,12 +43,13 @@ export function DriveList({ q, f, setF, go }: DriveListProps) {
     {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
     {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} waits to go to Google Drive.` : `${waits.length} projects wait to go to Google Drive.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself when you are online and signed in.'}</span></span></p>}
     {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
-      {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id);
-        return <li key={e.id} class={far ? 'far' : ''}><button class="recent-open" data-help="drive.project" disabled={far} onClick={() => go({ kind: 'drive', id: e.id })}>
+      {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id), edit = naming === e.id, Row = edit ? 'div' : 'button';
+        return <li key={e.id} class={far ? 'far' : ''}><Row class="recent-open" data-help={edit ? undefined : "drive.project"} disabled={!edit && far} onClick={() => { if (!edit) go({ kind: 'drive', id: e.id }); }}>
           {e.thumb ? <img src={e.thumb} alt="" /> : <span class="thumb-empty" />}
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
-          <span class="recent-name">{e.name}</span><span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span></button>
-          {e.mine && !off && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}><IconTrash size={12} /></button>}</li>; })}
+          {edit ? <NameField name={e.name} done={(to) => { setNaming(''); if (to) rename(async () => ({ kind: 'drive', id: e.id, name: await renameFile(e.id, to) })); }} /> : <span class="recent-name">{e.name}</span>}<span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span></Row>
+          {!off && <span class="recent-acts"><button class="btn icon ghost" data-help="start.rename" aria-label={`Rename ${e.name}`} onClick={() => setNaming(e.id)}><IconPencil size={12} /></button>
+          {e.mine && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e)}><IconTrash size={12} /></button>}</span>}</li>; })}
     </ul></> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : filtering(f) ? 'No project matches these filters.' : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}
     {isDesktop && driveAsk.value && <DriveAsk />}
   </div>;

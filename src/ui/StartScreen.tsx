@@ -1,17 +1,17 @@
 // Home: the page the app opens on. Recent projects (kept in this browser) and the ways to start one.
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
 import { driveConfig } from '../drive/config';
-import { listRecent, openRecent, forgetRecent, duplicateRecent, loadHistory, type RecentEntry } from '../store/autosave';
+import { listRecent, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { newProject } from '../store/defaults';
 import { openGuide } from './Guide';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPlus, IconPreset, IconSearch } from './icons';
+import { IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch } from './icons';
 
 export const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -31,6 +31,8 @@ export const ListHead = ({ second }: { second: string }) => <div class="list-hea
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const contents = (r: RecentEntry) => r.projectors == null ? '' : `${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
 
+const CARD = 'card'; // the big card is being renamed, not a project in the list
+
 // What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
 export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
 export async function runPick(pick: HomePick) {
@@ -47,7 +49,27 @@ export async function runPick(pick: HomePick) {
   else if (pick.kind === 'open') { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }
 }
 
-export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void }
+export type HomeRename = { kind: 'recent' | 'drive'; id: string; name: string };
+// drive: its file has the new name already, and the copy on this device follows.
+export async function runRename({ kind, id: which, name }: HomeRename) {
+  const { store, actions: { file } } = app, shared = kind === 'drive', id = shared ? file.ofDrive(which) : which;
+  if (!id) return;
+  if (store.project.value.id === id) {
+    if (shared) file.follow(name); else store.commit('Rename project', (d) => { d.name = name; });
+    if (!await app.flushAutosave()) throw new Error('the change could not be kept in this browser');
+  } else if (!shared) { await renameRecent(id, name); file.touched(id); }
+  else if ((await listRecent()).some((r) => r.id === id)) { await renameRecent(id, name); file.link(id, { ...file.entry(id)!.drive!, name }); }
+}
+// The name as a text box: Enter or a click elsewhere keeps it, Escape or an empty one does not.
+export function NameField({ name, done }: { name: string; done: (name?: string) => void }) {
+  const box = useRef<HTMLInputElement>(null), over = useRef(false);
+  useEffect(() => { box.current!.focus(); box.current!.select(); }, []);
+  const end = (v = '') => { if (over.current) return; over.current = true; done(v.trim() && v.trim() !== name ? v.trim() : undefined); }; // once: closing blurs
+  return <input ref={box} class="field name-field" data-help="start.name" aria-label="New name" defaultValue={name} onClick={(e) => e.stopPropagation()} onBlur={(e) => end(e.currentTarget.value)}
+    onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') end(e.currentTarget.value); if (e.key === 'Escape') end(); }} />;
+}
+
+export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void; rename: (change: () => Promise<HomeRename>) => void }
 // standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
 export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
@@ -56,13 +78,21 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   useEffect(() => { if (driveConfig.value) void import('./DriveParts').then((m) => setDriveList(() => m.DriveList)); }, []);
   useEffect(() => { listRecent().then(setRecent); }, []);
   const close = () => { overlay.value = null; };
-  const go = (p: HomePick) => (send ? send(p) : void runPick(p));
+  const [naming, setNaming] = useState(''), renamed = useRef(Promise.resolve()); // a project opens after its new name is kept
+  const go = async (p: HomePick) => { if ('id' in p) await renamed.current; if (send) send(p); else void runPick(p); };
+  const rename = (change: () => Promise<HomeRename>) => {
+    renamed.current = renamed.current.then(async () => {
+      const r = await change();
+      await (send ? (await import('./home-window')).renameInMain(r) : runRename(r));
+    }).catch((e) => { toast(`Could not rename it: ${(e as Error).message}`, 8000); }).then(async () => setRecent(await listRecent()));
+  };
+  const nameField = (r: RecentEntry) => <NameField name={r.name} done={(name) => { setNaming(''); if (name) rename(async () => ({ kind: 'recent', id: r.id, name })); }} />;
   const here = { ...f, author: '' }; // the author of a project on this device isn't known
   const shown = recent?.filter((r) => r.name.toLowerCase().includes(q.trim().toLowerCase()) && passes(here, r.at));
   const open = (r: RecentEntry) => go({ kind: 'recent', id: r.id });
   const forget = async (r: RecentEntry) => { await forgetRecent(r.id); setRecent(await listRecent()); };
   const duplicate = async (r: RecentEntry) => {
-    try { await duplicateRecent(r.id); setRecent(await listRecent()); } catch (e) { toast((e as Error).message); }
+    try { await renamed.current; await duplicateRecent(r.id); setRecent(await listRecent()); } catch (e) { toast((e as Error).message); }
   };
   const last = q ? undefined : recent?.[0];
   const rest = last && !asList.value && !filtering(here) ? shown!.slice(1) : shown; // the list is complete
@@ -83,10 +113,11 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}>User guide</button>
       </header>
       <div class="home-hero">
-        {last && <div class="continue" onClick={() => open(last)}>{/* anywhere on the card; its Open button does it through here too */}
+        {last && <div class="continue" onClick={() => { if (naming !== CARD) void open(last); }}>{/* anywhere on the card; its Open button does it through here too */}
           {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
           <div class="continue-foot">
-            <div><div class="eyebrow">Continue</div><div class="continue-name">{last.name}</div><div class="muted small">{when(last.at)}{contents(last) && ` · ${contents(last)}`}</div></div>
+            <div><div class="eyebrow">Continue</div>{naming === CARD ? nameField(last) : <div class="continue-name">{last.name}</div>}<div class="muted small">{when(last.at)}{contents(last) && ` · ${contents(last)}`}</div></div>
+            <button class="btn" data-help="start.rename" onClick={(e) => { e.stopPropagation(); setNaming(CARD); }}><IconPencil size={14} />Rename</button>
             <button class="btn" data-help="start.duplicate" onClick={(e) => { e.stopPropagation(); void duplicate(last); }}><IconCopy size={14} />Duplicate</button>
             <button class="btn primary" data-help="home.continue">Open</button>
           </div>
@@ -106,21 +137,23 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         </div>
         <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
       </div>
-      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
+      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
         <HomeFilters f={here} set={setF} times={recent!.map((r) => r.at)} />
         {!shown.length ? <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No project matches these filters.'}</p> : <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
-          {rest!.map((r) => (
+          {rest!.map((r) => { const Row = naming === r.id ? 'div' : 'button'; return ( // no text box inside a button
             <li key={r.id}>
-              <button class="recent-open" data-help="start.recent" onClick={() => open(r)}>
+              <Row class="recent-open" data-help={naming === r.id ? undefined : "start.recent"} onClick={() => { if (naming !== r.id) void open(r); }}>
                 {r.thumb ? <img src={r.thumb} alt="" /> : <span class="thumb-empty" />}
-                <span class="recent-name">{r.name}</span>
+                {naming === r.id ? nameField(r) : <span class="recent-name">{r.name}</span>}
                 <span class="muted small when">{when(r.at)}</span>
                 <span class="muted small who-by">{contents(r)}</span>
-              </button>
-              <button class="btn icon ghost duplicate" data-help="start.duplicate" aria-label={`Duplicate ${r.name}`} onClick={() => duplicate(r)}><IconCopy size={12} /></button>
+              </Row>
+              <span class="recent-acts">
+              <button class="btn icon ghost" data-help="start.rename" aria-label={`Rename ${r.name}`} onClick={() => setNaming(r.id)}><IconPencil size={12} /></button>
+              <button class="btn icon ghost" data-help="start.duplicate" aria-label={`Duplicate ${r.name}`} onClick={() => duplicate(r)}><IconCopy size={12} /></button>
               <button class="btn icon ghost forget" data-help="start.forget" aria-label={`Remove ${r.name} from recent`} onClick={() => forget(r)}><IconClose size={12} /></button>
-            </li>
-          ))}
+              </span>
+            </li>); })}
         </ul></>}</>}
     </div>
   );

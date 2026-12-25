@@ -93,7 +93,7 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 
 ![The saved views list](img/04-saved-views.jpg)
 
-- The **star** (1) makes it the default view: the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
+- The **star** (1) makes it the default view: it is the main picture of both [reports](25-reports.md#the-main-picture), and the [share preview](26-share-preview.md) opens on it. One view at a time has the star.
 - The **highlighted** view is the one you last opened, saved or updated. It stays lit when you move the camera, so you know which one to update.
 - **Update** (2, the round arrow) replaces the view with what you see now, under the same name.
 - **Rename** (3, the pencil) changes its name. The **×** deletes it.

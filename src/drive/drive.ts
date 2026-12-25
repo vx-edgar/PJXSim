@@ -10,7 +10,7 @@ import type { Project } from '../model/types';
 import { ask, driveConfig, driveNote, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
-import { STALE, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, waiting, type Holder, type Waiting } from './list';
+import { STALE, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, saveWaiting, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
 const device = /iPad|iPhone/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? 'iPad' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : 'browser';
@@ -87,13 +87,8 @@ function status() {
 const wrote = (p: Project, r: DriveRef) => { files().wrote(p, undefined, undefined, r); status(); };
 
 // ---- saving ----
-const fileName = (name: string) => `${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjx`;
-async function freeName(name: string): Promise<string> {
-  const taken = new Set((await api.find(api.inFolder(driveConfig.value!.folder))).map((f) => f.name.toLowerCase()));
-  let free = name;
-  for (let n = 2; taken.has(fileName(free).toLowerCase()); n++) free = `${name} ${n}`;
-  return free;
-}
+// The file has a name we didn't give it: it was renamed on Home or in Google Drive. Ours follows, unless it was renamed here too.
+const followName = (f: api.DriveFile) => { const p = app.store.project.value, r = refOf(p); if (r?.id === f.id && p.name === r.name && stem(fileName(p.name)) !== stem(f.name)) files().follow(stem(f.name)); };
 async function send(p: Pick<Project, 'id'>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
   const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, pjxBy: (me.value?.name ?? '').slice(0, 30), pjxAt: Date.now().toString(36) } }, new Blob([data], { type: 'application/octet-stream' }));
   await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
@@ -153,7 +148,7 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
     } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
     return 'done';
   }
-  const data = serializeProject(p);
+  let data = serializeProject(p);
   try {
     if (!r.id) { const free = await freeName(p.name); wrote(p, await send(p, data, undefined, free)); toast(`Saved ${free} to the shared folder`, 2500); return 'done'; }
     let f: api.DriveFile;
@@ -171,6 +166,8 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
       else if (side === 'theirs') await fetchOpen(f);
       if (side !== 'mine') return 'done';
     }
+    followName(f);
+    p = app.store.project.value; data = serializeProject(p);
     wrote(p, await send(p, data, r.id, p.name));
     toast(`Saved ${p.name} to the shared folder`, 2500);
   } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
@@ -186,8 +183,8 @@ async function work() {
       if (!w.clash) { await saveWaiting(waiting.value.map((x) => (x.project === w.project ? { ...x, clash: true } : x))); toast(`“${w.name}” was changed in two places. Open it from the shared folder to choose`, 9000); }
       continue;
     }
-    const name = w.id ? w.name : await freeName(w.name);
-    const r = await send({ id: w.project }, w.data, w.id, name), p = app.store.project.value;
+    const name = f ? stem(f.name) : await freeName(w.name);
+    const r = { ...await send({ id: w.project }, w.data, w.id, name), name: w.name }, p = app.store.project.value;
     if (p.id === w.project && serializeProject(p) === w.data) wrote(p, r); else { files().link(w.project, r); status(); }
     toast(`Uploaded ${name} to the shared folder`, 3000);
   } catch (e) { if (cut(e)) return; if (!(e instanceof api.Gone)) toast(`Could not upload ${w.name}: ${(e as Error).message}`, 8000); }
@@ -199,6 +196,7 @@ async function fetchOpen(f: api.DriveFile) {
   const busy = toast(`Opening ${f.name}…`, 0);
   try {
     const p = parseProject(await api.content(f.id).then((r) => r.text()));
+    if (stem(fileName(p.name)) !== stem(f.name)) p.name = stem(f.name); // renamed since it was saved
     await app.flushAutosave();
     void show(p);
     wrote(p, { id: f.id, rev: f.headRevisionId, name: p.name, at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime) });
@@ -216,7 +214,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
       toast(e instanceof api.Gone ? 'This project is no longer in the shared folder. This is the copy on this device' : e instanceof NeedSignIn ? 'Opened the copy on this device. Sign in to Google on Home to get the latest' : 'No internet: this is the copy on this device', 7000);
       return;
     }
-    const name = f.name.replace(/\.pjx(\.json)?$/i, ''), h = other(f);
+    const name = stem(f.name), h = other(f);
     let look = false;
     if (h) {
       const a = await ask({ title: `${who(h)} ${mine(h) ? 'have' : 'has'} “${name}” open`, text: 'If it is edited in two places, one of them would lose work. Choose how to open it.', options: [
@@ -228,13 +226,13 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
       look = a.id === 'look';
     }
     const r = local ? files().entry(local)?.drive : undefined, changed = !!local && (!files().entry(local)!.saved || !!r?.waiting);
-    if (local && r?.rev === f.headRevisionId) await openLocal();
+    if (local && r?.rev === f.headRevisionId) { await openLocal(); followName(f); }
     else if (local && changed) {
       const side = await choose(name, f);
       if (!side) return;
       if (side === 'theirs') await fetchOpen(f);
       else {
-        await openLocal();
+        await openLocal(); followName(f);
         const p = app.store.project.value;
         if (side === 'both') { await saveWaiting(waiting.value.filter((w) => w.project !== p.id)); await beside(p, `${name} (${me.value?.name.split(' ')[0] ?? 'mine'})`); return; }
         wrote(p, await send(p, serializeProject(p), id, p.name)); return;

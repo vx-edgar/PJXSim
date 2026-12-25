@@ -3,6 +3,7 @@
 ## 25 December 2026
 
 - **Release edit:** hand a project in the shared folder to the other person without closing it; they press **Edit** and go on from your latest version. See [When someone has it open](34-shared-folder.md#when-someone-has-it-open).
+- **Your starred view leads the reports:** the saved view with the star is the big picture on the first page of both reports. See [The main picture](25-reports.md#the-main-picture).
 - **Accent colour:** choose the colour of the icons and section titles in Settings. See [Units and view](28-settings.md#units-and-view).
 - **Front or rear projection:** set any wall or motorized screen to **Rear** and its image shows on the side away from the projector. See [Front or rear projection](08-surfaces.md#front-or-rear-projection).
 - **Test patterns for domes and globes:** **Degree grid**, **Compass colours** and **Triangle mesh**, plus the moving **Degree sweep**, **Compass chase** and **Triangle wave**, appear in the Test patterns panel when there is a dome or globe, and show only on those. See [Dome and globe patterns](15-test-patterns.md#dome-and-globe-patterns).
@@ -19,7 +20,9 @@
 - **Hide the side panels:** a button at each end of the title bar folds the left and the right panel away, so the 3D view gets their room. The handle on each panel's edge does it too: tap it, or drag it. See [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels).
 - **A new layout for an iPad held upright**, any size: the tools are down the left edge, and the Scene list and the inspector share one column on the right. **Side panel** folds it away, and the bar under the list makes the list taller or shorter. See [Held upright](28-settings.md#held-upright).
 - **A taller Continue card:** the big card on Home is up to 1.5 times taller, so more of your project shows.
+- **Rename a project on Home:** press **Rename** on the big card, or the pencil on a thumbnail or a line of the list, also in the shared folder. See [Rename a project](03-home-and-projects.md#rename-a-project).
 - **Projects on Home scroll by themselves:** the big card and the start buttons stay in place. See [Home](03-home-and-projects.md#home).
+- **Bigger open and close arrows** in the Scene list, for groups and effectors.
 - **Bigger menus on an iPad:** lists that open from a button have taller lines and bigger text. The analysis modes are one list there too.
 - **Stay signed in on the web and the iPad:** paste one more line from your Google registration and you sign in once per device. See [Stay signed in](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad).
 - **Fixed: signing in to Google every time:** on the web and the iPad you stay signed in for Google's hour, also when you close PJxSim and open it again.
