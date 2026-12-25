@@ -56,9 +56,39 @@ test.describe('tablet', () => {
     expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBe('Y'); // up in three.js
     await page.waitForTimeout(300);
     const deg = +(await z.inputValue()); expect(deg).toBeGreaterThan(20);
+    await expect(box.getByText(`+${deg}°`)).toBeVisible();
     await send('touchEnd');
     expect((await prj(page)).pan).toBeCloseTo(was.pan + deg * Math.PI / 180, 3);
     await expect(z).toHaveValue('0'); expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBeNull();
+    // the real angles, as the inspector shows them
+    for (const [axis, label] of [['X', 'Tilt'], ['Y', 'Roll'], ['Z', 'Pan']]) await expect(box.getByLabel(`Angle ${axis}`)).toHaveText(`${+(await page.locator('.right').getByLabel(label).inputValue())}°`);
     await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect((await prj(page)).pan).toBeCloseTo(was.pan, 6); // one undo step
+    // a slide to the right makes that axis's own angle bigger, for a projector and for a wall
+    for (const kind of ['projectors', 'surfaces']) for (const i of [0, 1, 2]) {
+      const got = await page.evaluate(([kind, i]) => { const { app } = (window as any).__pjx, id = app.store.project.value[kind][0].id;
+        app.store.commit('level', (d: any) => { const x = d[kind][0]; if ('pan' in x) x.pan = x.tilt = x.roll = 0; else x.rotation = [0, 0, 0]; }); app.actions.select([id]); app.refreshHandles();
+        app.turn('xyz'[i as number], 20); app.endTurn(); return new Promise((r) => { app.vp.invalidate(); setTimeout(() => r([...document.querySelectorAll('.turn-sliders output')].map((o) => o.textContent)), 200); }); }, [kind, i] as const);
+      expect(got, `${kind} ${i}`).toEqual([0, 1, 2].map((j) => (j === i ? '20°' : '0°')));
+    }
+  });
+});
+
+for (const touch of [true, false]) test.describe(touch ? 'report on a tablet' : 'report with a mouse', () => {
+  test.use(touch ? { isMobile: true, hasTouch: true, viewport: { width: 1194, height: 790 } } : {});
+  test(touch ? 'Back to PJxSim closes the report, or loads the app again where a page may not close' : 'no back button: it is a normal tab', async ({ page, context, browserName }) => {
+    test.skip(touch && browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    const open = async () => { await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: /report/i }).click();
+      const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+      await tab.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); return tab; };
+    let tab = await open(); const back = tab.getByRole('button', { name: 'Back to PJxSim' });
+    if (!touch) return expect(back).toHaveCount(0);
+    expect((await back.boundingBox())!.height).toBeGreaterThan(30);
+    await tab.emulateMedia({ media: 'print' }); await expect(back).toBeHidden(); await tab.emulateMedia({ media: 'screen' });
+    await Promise.all([tab.waitForEvent('close'), back.tap()]);
+    await expect(page.locator('.viewbar')).toBeVisible(); // the app is still there
+    tab = await open(); await tab.evaluate(() => { window.close = () => {}; });
+    await tab.getByRole('button', { name: 'Back to PJxSim' }).tap();
+    await expect(tab.getByText('Flat wall').first()).toBeVisible({ timeout: 20000 });
   });
 });

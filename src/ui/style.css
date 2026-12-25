@@ -612,8 +612,8 @@ button.set-row:focus-visible, .section-list li:focus-visible { outline-offset: -
 .pane-look { pointer-events: auto; position: absolute; top: 100%; left: -1px; right: -1px; height: var(--strip); justify-content: center; border-radius: 0; border-color: var(--line); }
 .viewport-wrap > :is(.legend, .active-layer, .clearance-panel, .import-check) { bottom: calc(12px + var(--strip)); }
 .slider .slider-reset { margin-left: auto; display: grid; place-items: center; width: 24px; height: 18px; padding: 0; color: var(--text); background: none; border: 0; border-radius: var(--r-s); cursor: pointer; } .slider-reset:hover { background: var(--hover); } .slider .slider-reset:disabled { opacity: .3; cursor: default; background: none; }
-.turn-sliders { position: fixed; z-index: 8; width: 300px; padding: 4px 12px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: 14px; touch-action: none; }
-.turn-sliders label { display: flex; align-items: center; gap: 10px; height: 44px; } .turn-sliders b { width: 14px; color: var(--axis); font-size: 16px; } .turn-sliders input { flex: 1; min-width: 0; accent-color: var(--axis); } .turn-sliders output { width: 48px; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; } .turn-sliders .on output { color: var(--axis); font-weight: 700; }
+.turn-sliders { position: fixed; z-index: 8; width: 350px; max-width: calc(100vw - 12px); padding: 4px 12px; background: rgba(29, 29, 29, .92); border: 1px solid var(--line); border-radius: 14px; touch-action: none; }
+.turn-sliders label { display: flex; align-items: center; gap: 10px; height: 44px; } .turn-sliders b { width: 14px; color: var(--axis); font-size: 16px; } .turn-sliders input { flex: 1; min-width: 0; accent-color: var(--axis); } .turn-sliders .turned { width: 44px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .turn-sliders output { width: 60px; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; } .turn-sliders .on output { color: var(--axis); font-weight: 700; }
 
 /* arrows beside the number field being edited, and dragging in the field (Stepper.tsx) */
 input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:focus, :disabled) { cursor: ns-resize; } input.field.sliding { border-color: var(--lamp); }
@@ -638,10 +638,10 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .seg > button, .touch .seg .menu > .btn, .touch .seg.small > button { height: 38px; min-width: 38px; padding: 0 9px; justify-content: center; }
 .touch .viewbar, .touch .toolbar { padding: 4px 6px; gap: 5px; }
 .touch .menu-list { min-width: 270px; max-height: calc(100vh - 16px); overflow-y: auto; padding: 0; border-radius: 14px; box-shadow: 0 16px 50px rgba(0, 0, 0, .6); }
-.touch .menu-item { height: 52px; padding: 0 18px; font-size: 17px; border-radius: 0; } .touch .menu-list > .menu-item + .menu-item, .touch .menu-list > .menu-row + .menu-row { border-top: 1px solid var(--line); } .touch .menu-item kbd { display: none; } .touch .menu-item svg { transform: scale(1.3); } .touch .menu-empty { margin: 14px 18px; font-size: 15px; } .touch .menu-form { padding: 12px; } .touch .menu-list hr { margin: 0; }
+.touch .menu-item { height: 52px; padding: 0 18px; font-size: 17px; border-radius: 0; } .touch .menu-list > .menu-item + .menu-item, .touch .menu-list > .menu-row + .menu-row { border-top: 1px solid var(--line); } .touch .menu-item kbd { display: none; } .touch .menu-item svg { transform: scale(1.3); } .touch .menu-empty { margin: 14px 18px; font-size: 15px; } .touch .menu-form { padding: 12px; } .touch .menu-list.context { min-width: 340px; } .touch .context > :is(.menu-head, .menu-row) { padding: 7px 18px; } .touch .menu-list hr { margin: 0; }
 .touch .check { min-height: 40px; margin: 0; } .touch :is(.check input, .layer-row input[type=radio]) { width: 20px; height: 20px; } .touch .settings .check input { width: 46px; height: 28px; border-radius: 14px; }
 .touch .settings .check input::before { width: 24px; height: 24px; } .touch .settings .check input:checked::before { transform: translateX(18px); }
-.touch input[type=range] { height: 36px; } .touch .slider .slider-reset { width: 44px; height: 36px; margin-block: -8px; }
+.touch input[type=range] { height: 36px; touch-action: none; /* the panel stays still while it slides */ } .touch .slider .slider-reset { width: 44px; height: 36px; margin-block: -8px; }
 .touch .scrub { touch-action: pan-y; } /* a finger scrolling the inspector may start on a label */
 .touch .tabs button { min-height: 42px; } .touch .library .tabs button { height: 40px; font-size: 12.5px; }
 .touch .row-main { height: 42px; } .touch .row .btn.icon { width: 36px; height: 42px; min-width: 0; opacity: .8; } .touch .row .twisty { width: 28px; height: 42px; min-width: 0; }
@@ -653,6 +653,7 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .combo-list { max-height: 420px; padding: 0; border-radius: 14px; } .touch .combo-list li { min-height: 52px; align-items: center; padding: 8px 16px; font-size: 16px; } .touch .combo-list li + li { border-top: 1px solid var(--line); } .touch .info-head { min-height: 42px; } .touch .clearance-panel li button.link { padding: 10px 0; }
 .touch .cube-modes button { min-width: 38px; height: 38px; padding: 0 8px; place-items: center; }
 .touch .cube-stage { width: 104px; height: 104px; } .touch .cube { --h: 34px; width: 68px; height: 68px; }
+.touch .tree .row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* press and hold opens the item's menu, not Safari's */
 .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; } .touch .viewport-wrap:has(> .pane) > .active-layer { bottom: calc(60px + var(--strip)); }
 .touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }

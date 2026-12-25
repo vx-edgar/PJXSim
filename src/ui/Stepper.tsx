@@ -20,19 +20,48 @@ addEventListener('dragstart', (e) => { if ((e.target as Element).matches?.(NUMBE
 addEventListener('contextmenu', (e) => { if (macMenu) { e.preventDefault(); e.stopPropagation(); } }, true); // Ctrl + click on a Mac asks for the menu: here Ctrl is fine steps
 
 // By finger or Pencil the first tap only makes the field big, with its arrows; the second one types, so the keyboard opens (Edgar).
-let tap: { el: HTMLInputElement; x: number; y: number; moved: boolean } | null = null;
-document.addEventListener('touchstart', (e) => { const t = e.target as HTMLInputElement, p = e.touches[0]; tap = t.matches?.(NUMBER) && !t.disabled && e.touches.length === 1 ? { el: t, x: p.clientX, y: p.clientY, moved: false } : null; }, { passive: true });
+// Its first move decides: a quick swipe up or down scrolls the panel, anything else (sideways, after a short hold, on the big field, the Pencil) changes the value and the panel stays still (Edgar).
+let tap: { el: HTMLInputElement; x: number; y: number; at: number; moved: boolean; slides?: boolean; free?: () => void } | null = null;
+const panelOf = (el: Element) => { let box = el.parentElement; while (box && !/auto|scroll|hidden/.test(getComputedStyle(box).overflowY)) box = box.parentElement; return box; };
+function lockScroll(el: Element) { // also stops a scroll that Safari has already begun, which preventDefault can't
+  const box = panelOf(el); if (!box) return;
+  const was = box.style.overflowY; box.style.overflowY = 'hidden';
+  return () => { box.style.overflowY = was; };
+}
+document.addEventListener('touchstart', (e) => { tap?.free?.(); const t = e.target as HTMLInputElement, p = e.touches[0]; tap = t.matches?.(NUMBER) && !t.disabled && e.touches.length === 1 ? { el: t, x: p.clientX, y: p.clientY, at: e.timeStamp, moved: false } : null; }, { passive: true });
 document.addEventListener('touchmove', (e) => {
   if (!tap) return;
-  const p = e.touches[0]; if (Math.hypot(p.clientX - tap.x, p.clientY - tap.y) > 5) tap.moved = true;
-  if (e.cancelable && ((p as Touch & { touchType?: string }).touchType === 'stylus' || tap.el === input.value)) e.preventDefault(); // the Pencil, or a finger on the big field: any direction changes the value, the panel stays
+  const p = e.touches[0], dx = Math.abs(p.clientX - tap.x), dy = Math.abs(p.clientY - tap.y);
+  if (Math.hypot(dx, dy) > 5) tap.moved = true;
+  if (tap.slides === undefined && dx + dy > 1) {
+    tap.slides = dx > dy || e.timeStamp - tap.at > 200 || tap.el === input.value || (p as Touch & { touchType?: string }).touchType === 'stylus';
+    if (tap.slides) tap.free = lockScroll(tap.el);
+  }
+  if (tap.slides && e.cancelable) e.preventDefault();
 }, { passive: false });
+document.addEventListener('touchcancel', () => { tap?.free?.(); tap = null; });
 document.addEventListener('touchend', (e) => {
-  const t = tap; tap = null;
+  const t = tap; tap = null; t?.free?.();
   if (!t || (!t.moved && t.el === input.value)) return; // the second tap: the browser opens the keyboard
   if (e.cancelable) e.preventDefault();
   if (!t.moved) { (document.activeElement as HTMLElement | null)?.blur?.(); grow(t.el); }
 }, { passive: false });
+
+// A new value can add or take away lines above its control (a warning, the aim): the panel follows, so the control stays under the finger or the mouse. Chrome does that by itself, Safari doesn't.
+function holdStill(el: Element) {
+  const box = panelOf(el), middle = () => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; }, y = middle(); let end = Infinity;
+  const frame = (now: number) => {
+    if (!box || !el.isConnected || now > end) return;
+    const off = middle() - y; if (Math.abs(off) >= 1) box.scrollTop += off;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  return () => { end = performance.now() + 200; }; // the last value is still being drawn
+}
+document.addEventListener('pointerdown', (e) => { const t = e.target as Element, el = t.closest?.('aside :is(input[type=range], .shift-pad)');
+  if (!el) return;
+  const done = holdStill(el), up = () => { done(); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); });
 
 function shrink() { const el = input.value; if (!el) return; el.classList.remove('big'); el.style.width = el.style.marginLeft = el.style.marginRight = ''; input.value = null; }
 function grow(el: HTMLInputElement) {
@@ -54,22 +83,24 @@ function nudge(el: HTMLInputElement, dir: number, e: Keys) {
   el.value = String(+Math.min(el.max === '' ? Infinity : +el.max, Math.max(el.min === '' ? -Infinity : +el.min, v)).toFixed(4));
   el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
 }
-// Drag = one step per 6 pixels: up for more with a mouse (Edgar); up or right by touch, where a finger going up or down over a small field scrolls the panel. On an arrow (dir) a press is one step and holding keeps going.
+// Drag = one step per 6 pixels: up for more with a mouse (Edgar); up or right by touch, unless the finger is scrolling the panel. On an arrow (dir) a press is one step and holding keeps going.
 function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElement) {
   if (e.button !== 0) return;
   macMenu = e.ctrlKey; b.setPointerCapture(e.pointerId);
-  const scrolls = !dir && e.pointerType === 'touch' && el !== input.value;
-  let used = !dir, slid = false, at = 0, t: ReturnType<typeof setTimeout> | undefined;
-  if (dir) t = setTimeout(function again() { used = true; el.classList.add('sliding'); nudge(el, dir, e); t = setTimeout(again, 90); }, 450);
+  const waits = !dir && e.pointerType === 'touch'; // until the touch listeners above know that it isn't a scroll
+  let used = !dir, at = 0, t: ReturnType<typeof setTimeout> | undefined;
+  let done: (() => void) | undefined;
+  if (dir) t = setTimeout(function again() { used = true; done ??= holdStill(el); el.classList.add('sliding'); nudge(el, dir, e); t = setTimeout(again, 90); }, 450);
   const move = (m: PointerEvent) => {
     const dx = m.clientX - e.clientX, dy = e.clientY - m.clientY, to = Math.trunc((e.pointerType === 'mouse' ? dy : dx + dy) / 6);
-    if (to === at || !slid && scrolls && Math.abs(dx) < 1.5 * Math.abs(dy)) return;
-    used = slid = true; clearTimeout(t);
+    if (to === at || waits && !tap?.slides) return;
+    used = true; done ??= holdStill(el); clearTimeout(t);
     if (!el.classList.contains('sliding')) { if (!dir && document.activeElement === el) { el.blur(); if (tablet()) grow(el); } el.classList.add('sliding'); } // blur: no text selection, no keyboard
     for (const d = Math.sign(to - at); at !== to; at += d) nudge(el, d, m);
   };
   const up = () => {
-    clearTimeout(t); if (!used) nudge(el, dir, e);
+    clearTimeout(t); if (!used) { done ??= holdStill(el); nudge(el, dir, e); }
+    done?.();
     el.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' })); // ends the undo step
     if (el.classList.contains('sliding')) { el.classList.remove('sliding'); el.dispatchEvent(new Event('change', { bubbles: true })); } // shows the stored value
     b.removeEventListener('pointermove', move); b.removeEventListener('lostpointercapture', up);

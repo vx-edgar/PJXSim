@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { freshPreset } from './helpers';
 
 const px = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position[0] as number);
@@ -80,4 +80,30 @@ test('the plain number fields step by their own step and stay in range', async (
   await s.getByRole('button', { name: 'Up' }).click(); await expect(snap).toHaveValue('10');
   for (let i = 0; i < 3; i++) await s.getByRole('button', { name: 'Down' }).click();
   await expect(snap).toHaveValue('1');
+});
+
+test.describe('scrolling the inspector by finger', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 1194, height: 790 } });
+  test('it stays still while a value changes; a quick swipe still scrolls', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+    await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' }); // as in Safari
+    const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
+    const drag = async (l: Locator, path: [number, number][], hold = 0) => { // did the value change, did the panel move
+      await l.evaluate((e) => e.scrollIntoView({ block: 'center' })); await page.waitForTimeout(150);
+      const top = async () => (await l.boundingBox())!.y; // lines may come and go above it: where it stands on the screen counts
+      const b = (await l.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2, was = [await l.inputValue(), await top()] as const;
+      await send('touchStart', [x, y]); await page.waitForTimeout(hold);
+      for (const [mx, my] of path) { await send('touchMove', [x + mx, y + my]); await page.waitForTimeout(16); }
+      await send('touchEnd'); await page.waitForTimeout(500);
+      return { changed: (await l.inputValue()) !== was[0], scrolled: Math.abs((await top()) - was[1]) > 2 };
+    };
+    const up = Array.from({ length: 12 }, (_, i): [number, number] => [0, -8 * (i + 1)]), field = page.getByLabel('Tilt').first(), still = { changed: true, scrolled: false };
+    expect(await drag(field, up), 'quick swipe').toEqual({ changed: false, scrolled: true });
+    expect(await drag(field, up, 300), 'hold, then up').toEqual(still);
+    expect(await drag(field, [[8, 0], [20, 0], [30, 0], ...up.map(([, y]): [number, number] => [40, y])]), 'sideways, then up').toEqual(still);
+    expect(await drag(page.getByRole('slider', { name: 'Shift vertical' }), [[10, 0], [30, 0], ...up.map(([, y]): [number, number] => [40, y])]), 'slider').toEqual(still);
+    expect(await drag(field, up), 'the lock is off again').toEqual({ changed: false, scrolled: true });
+  });
 });
