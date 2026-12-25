@@ -34,6 +34,14 @@ const contents = (r: RecentEntry) => r.projectors == null ? '' : `${plural(r.pro
 
 const CARD = 'card'; // the big card is being renamed, not a project in the list
 
+// The Home button: the last state is saved, a shared project is released, and no project stays open behind Home.
+export async function goHome() {
+  const { store } = app, kept = await app.flushAutosave(), p = store.project.value; // first, so its card is up to date
+  const drive = driveConfig.value && await import('../drive/drive').catch((e) => { toast((e as Error).message); });
+  overlay.value = 'start';
+  if (kept && !drive?.goHome() && store.project.value === p) store.close(newProject());
+}
+
 // What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
 export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
 export async function runPick(pick: HomePick) {

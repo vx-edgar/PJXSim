@@ -364,6 +364,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Your partner moves the mouse over the 3D view: their cursor, with their name, follows on your screen in real time.
 - [ ] Ask to edit, and your partner approves: your handles and fields work, and now they only look.
 - [ ] Change something in a shared project and press Home without saving: "Released" shows, and your partner can press Edit and has your last change.
+- [ ] Press Home in any project: nothing is open behind it. Open on the big card brings the project back as you left it, and Undo still works.
 - [ ] Turn the internet off, change something, Save: "Waiting to upload". Turn it on: it uploads by itself.
 - [ ] Change the same project on two devices: Save asks which one to keep. Keep both gives two files.
 - [ ] After a handover, press Versions and Add as option on a snapshot: a new option with that person's whole scene opens, and Option A is unchanged. Undo takes it back. While you are only looking, the button is off.

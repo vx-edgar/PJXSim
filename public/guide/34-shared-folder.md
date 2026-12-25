@@ -107,7 +107,7 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 2. The other person, who has it **open to look**, sees **Free to edit** within about ten seconds and presses **Edit**. They get your latest version.
 3. They press **Release edit** when it is your turn again.
 
-Going to **Home** does the same by itself: PJxSim saves the last state, then releases the project. Open it again, or press **Edit**, to go on. If the save can't go up, for example without internet, the project stays yours until it has.
+Going to **Home** does the same by itself: PJxSim saves the last state, releases the project and closes it. Open it again to go on. If the save can't go up, for example without internet, the project stays yours until it has.
 
 ![Release edit, and Edit for the other person](img/34-release.jpg)
 

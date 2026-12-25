@@ -1,4 +1,5 @@
 import { app, listSide, overlay, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
+import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
@@ -12,7 +13,7 @@ import type { SurfaceKind } from '../model/types';
 import { FORMATS_3D } from '../export/formats';
 import { signal } from '@preact/signals';
 import { UpdateButton } from './update';
-import { driveConfig, driveNote, looking, liveNote, livePaused, setLivePaused } from '../drive/config';
+import { driveNote, looking, liveNote, livePaused, setLivePaused } from '../drive/config';
 import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
@@ -66,7 +67,7 @@ export function ActionBar() {
   return (
     <nav class="actionbar" aria-label="Tools">
       <G name="File">
-        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={() => { overlay.value = 'start'; if (driveConfig.value) void import('../drive/drive').then((m) => m.goHome()); }} />
+        <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
         <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
