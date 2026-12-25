@@ -71,7 +71,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 ![The arrows beside the field being edited](img/06-arrows.jpg)
 
-**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number, or in any direction on the big one or with an Apple Pencil, changes it without opening the keyboard.
+**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number changes it without opening the keyboard; hold it for a moment, tap it first or use an Apple Pencil to drag in any direction. The panel stays still while a value changes. A quick swipe up or down still scrolls it.
 
 ![Position, anchor point and duplicate fields](img/06-fields.jpg)
 
