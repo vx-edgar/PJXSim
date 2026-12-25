@@ -1,7 +1,7 @@
 // Settings: tabs on the left, the open tab's cards on the right. Loaded when first opened, so the tabs' help is registered here, not in help-text.ts.
 import type { ComponentChildren } from 'preact';
 import { app, overlay, settingsTab } from './app-parts';
-import { defaults, resetDefaults } from '../store/defaults';
+import { ACCENT, defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
 import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconOpen, IconSpark, IconBlend, IconLock } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
@@ -39,11 +39,15 @@ const gpuName = () => {
 
 // The tabs, in groups. A new one needs a line here and its cards in PAGES.
 const TABS = [
-  [['general', 'General', IconGear, 'Updates, units, dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
+  [['general', 'General', IconGear, 'Updates, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
   [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
   [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['access', 'Access codes', IconLock, 'Who may use PJxSim'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJxSim']],
 ] as const;
 for (const [id, name, , tip] of TABS.flat()) registerHelp(`settings.tab.${id}`, { name, tip });
+const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
+const ACCENT_DESC = 'The colour of the icons and the section titles, in this app only: projects, reports and share previews stay as they are. Red is the default. A very dark colour is shown lighter, so the icons stay visible.';
+for (const [n] of ACCENTS) registerHelp(`settings.accent.${n}`, { name: `Accent colour: ${n}`, tip: n === 'Red' ? 'Red (default)' : n, desc: ACCENT_DESC });
+registerHelp('settings.accent.custom', { name: 'Accent colour: your own', tip: 'Pick any colour', desc: ACCENT_DESC });
 registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order too. The Claude connector and your projects stay as they are.' });
 
 // A rounded card of rows, with its title above and a note below. "group-block" lets the help find "Units › mm".
@@ -55,7 +59,7 @@ const Switch = ({ label, on, set }: { label: string; on: boolean; set: (v: boole
 const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...defaults.value, ...patch }; };
 
 function General() {
-  const d = defaults.value;
+  const d = defaults.value, own = !ACCENTS.some(([, c]) => c === d.accent);
   return <>
     <Card title="Update" note={<span role="status">{updateState.value || 'Saves your work, installs the new build and restarts.'}</span>}>
       <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
@@ -66,6 +70,10 @@ function General() {
       </div></div>
     </Card>
     <Card title="View" note="With beams off, only the selected projector shows its beam.">
+      <div class="set-row"><span>Accent colour</span><div class="accents" role="radiogroup" aria-label="Accent colour">
+        {ACCENTS.map(([n, c]) => <button key={n} role="radio" aria-label={n} aria-checked={d.accent === c} class={d.accent === c ? 'on' : ''} data-help={`settings.accent.${n}`} style={{ background: c }} onClick={() => set({ accent: c })} />)}
+        <label class={own ? 'on' : ''} data-help="settings.accent.custom" style={own ? { background: d.accent } : undefined}><input type="color" aria-label="Your own accent colour" data-help="settings.accent.custom" value={d.accent} onInput={(e) => set({ accent: e.currentTarget.value })} /></label>
+      </div></div>
       <label class="f set-row"><span>Dimension colour</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label>
       <Switch label="Projector beams" on={d.beams} set={(beams) => set({ beams })} />
     </Card>

@@ -422,6 +422,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a wall, press Rear under Projection: from the projector's side the image turns faint, from the other side it is bright and a test pattern reads the right way round.
 - [ ] The same on a motorized screen. Front puts it back; Undo too.
 
+## Accent colour (25 December)
+
+- [ ] Settings, General: pick another Accent colour. The icons and section titles change at once, and stay after closing the app. Red puts it back.
+- [ ] Press the last circle and pick any colour, also a very dark one: the icons stay visible.
+
 ## Taller Continue card, scrolling projects (25 December)
 
 - [ ] On Home the big card is 1.5 times taller, on the computer and on the iPad.

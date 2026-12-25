@@ -18,7 +18,7 @@ function Picture({ spread, circle }: { spread: 'start' | 'centre'; circle: boole
     return Array.from({ length: n }, (_, j) => {
       const t = spread === 'centre' ? j - (n - 1) / 2 : j - 1.5; // centre: balanced on the line; start: on from the original
       const [x, yy] = circle ? [66 + 52 * Math.sin(t * 0.55), y + 40 - 40 * Math.cos(t * 0.55)] : [66 + t * 22, y];
-      return <circle key={j} cx={x} cy={yy} r="7" fill={j === slot ? '#ff4040' : '#8a8a8a'} />;
+      return <circle key={j} cx={x} cy={yy} r="7" style={{ fill: j === slot ? 'var(--brand)' : '#8a8a8a' }} />;
     });
   };
   return (
