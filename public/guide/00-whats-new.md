@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Accent colour:** choose the colour of the icons and section titles in Settings. See [Units and view](28-settings.md#units-and-view).
 - **Front or rear projection:** set any wall or motorized screen to **Rear** and its image shows on the side away from the projector. See [Front or rear projection](08-surfaces.md#front-or-rear-projection).
 - **Test patterns for domes and globes:** **Degree grid**, **Compass colours** and **Triangle mesh**, plus the moving **Degree sweep**, **Compass chase** and **Triangle wave**, appear in the Test patterns panel when there is a dome or globe, and show only on those. See [Dome and globe patterns](15-test-patterns.md#dome-and-globe-patterns).
 - **Drag a number to change it:** press on any number field and drag up or down, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. See [Exact values](06-moving.md#exact-values-in-the-inspector).
