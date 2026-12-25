@@ -30,11 +30,28 @@
 | **Scan grid** | Animated: two bright bars cross a numbered grid, with name, resolution and timecode. For blend seams and sync |
 | **Diagonal scan** | Animated: one bright line sweeps from corner to corner every 4 seconds. For seams and lining up images |
 | **Radar** | Animated: a turning sweep with range rings. For the centre, edges and curved surfaces. The small gauges are decoration |
+| **Degree grid**, **Compass colours**, **Triangle mesh** | Only on [domes and globes](#dome-and-globe-patterns) |
 | **Image** | A picture of your own |
 | **Video** | A video file, linked rather than stored |
 | **Surface content** | The [image or video on each surface](10-content.md); black elsewhere |
 
 ![Scan grid and Diagonal scan](img/15-animated.jpg)
+
+## Dome and globe patterns
+
+**What it is for:** lining up projectors on a dome or a globe, where a flat grid bends.
+
+**How to use it:** add a **Dome** or a **Sphere**. The **Test patterns** panel then has a **Dome and globe** group. Pick one for a projector, or select the dome or globe itself and pick it as its [content](10-content.md).
+
+- **Degree grid**: a line every 5° and 15°, with bearings along the amber line and heights on the way up. The red line is the front.
+- **Compass colours**: 12 numbered colour wedges of 30°. Wedge 1 is the front.
+- **Triangle mesh**: numbered triangles that keep about the same size up to the top.
+
+The pattern belongs to the dome or globe, so the images of several projectors meet in one picture. It shows on domes and globes only; other surfaces stay black. Imported models don't count as a dome or globe.
+
+![The Dome and globe group in the panel, with Compass colours on a globe](img/15-globe.jpg)
+
+![Degree grid inside a dome](img/15-dome.jpg)
 
 ## Pattern options
 

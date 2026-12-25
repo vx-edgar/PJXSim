@@ -3,12 +3,13 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
-  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, uv as meshUv,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
 import { RAMP_STOPS, MODE_INDEX, ROW, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
+import { GLOBE_PATTERNS } from './globe-patterns';
 import { DIMMEST, UNLIT } from '../model/photometry';
 
 const blankArray = () => { const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; };
@@ -24,6 +25,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   };
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
+  const globeTex = GLOBE_PATTERNS.map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
   const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
   const S = RAMP_STOPS.map((c) => vec3(...c));
   const ramp = (t: any) => {
@@ -57,7 +59,15 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
 
   // content: this surface's own image / video texture node, for projectors on the 'surface' pattern (null: none, the lens shows black)
   // skin: a person's own colours
-  const colour = (content: any, skin: any = null) => Fn(() => {
+  // globe: a dome or globe (as shader.ts): what its normal is multiplied by, and the pattern it has as its own content (-1: none)
+  const colour = (content: any, skin: any = null, globe: { axes: Vec3; own: number } | null = null) => Fn(() => {
+    const picture = globe && (() => {
+      const g = normalize(varying(normalGeometry)).mul(vec3(...globe.axes)).toVar();
+      const guv = vec2(atan(g.x, g.z).div(6.28318531).add(0.5), asin(clamp(g.y, -1, 1)).div(3.14159265).add(0.5)).toVar();
+      const slope = (v: any) => { const s = v.toVar(); s.x.subAssign(round(s.x)); return s; }; // no seam where the bearing wraps round
+      const gx = slope(dFdx(guv)), gy = slope(dFdy(guv));
+      return (k: number) => (globeTex[k].sample(guv) as any).grad(gx, gy).rgb;
+    })();
     const n = normalize(normalWorldGeometry).mul(faceDirection).toVar();
     const shade = float(0.55).add(abs(dot(n, normalize(vec3(0.3, 0.8, 0.5)))).mul(0.45)).toVar();
     const base = vec3(0.34).mul(shade).toVar();
@@ -110,7 +120,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       If(t.x.greaterThan(1.5), () => { // the surface's own content (black if none), under this projector's border / ID / logo
         patterns.addAssign(1);
         const ov = patternTex.sample(uv).depth(int(t.z)).toVar();
-        pv.assign(mix(content ? content.sample(meshUv()).rgb : vec3(0), ov.rgb, ov.a));
+        const own = (picture && globe!.own >= 0 ? picture(globe!.own) : content ? content.sample(meshUv()).rgb : vec3(0)).toVar();
+        If(t.x.greaterThan(2.5), () => { // a dome and globe pattern: black on any other surface
+          own.assign(vec3(0));
+          if (picture) GLOBE_PATTERNS.forEach((_, k) => If(abs(t.x.sub(3 + k)).lessThan(0.5), () => { own.assign(picture(k)); }));
+        });
+        pv.assign(mix(own, ov.rgb, ov.a));
       })
         .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(uv).depth(int(t.z)).rgb); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
@@ -161,12 +176,13 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   // the same material for a surface with its own content; all uniforms and textures above are shared
   const withContent = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(texture(t))(); return m; };
   const withSkin = (t: THREE.Texture) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(null, texture(t))(); return m; };
-  return { material, u, dataTex, shadowTex, patternTex, withContent, withSkin, lookC };
+  const withGlobe = (content: THREE.Texture | null, axes: Vec3, own: number) => { const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide }); m.colorNode = colour(content && texture(content), null, { axes, own })(); return m; };
+  return { material, u, globeTex, withGlobe, dataTex, shadowTex, patternTex, withContent, withSkin, lookC };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 
 export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors: Projector[], shadow: THREE.Texture, eye: Vec3 | null,
-  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0) {
+  patterns?: { texture: THREE.Texture; layers: Map<string, number> }, brightest = 0, globes: THREE.Texture[] = []) {
   const { u } = a, s = project.settings;
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
@@ -183,6 +199,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   u.look.value = look.pattern; u.lookK.value.set(...look.dir, look.overMix); look.colours.forEach((c, i) => { a.lookC[i].value = c; });
   a.shadowTex.value = shadow;
   if (patterns) a.patternTex.value = patterns.texture;
+  globes.forEach((t, i) => { a.globeTex[i].value = t; });
   u.hasEye.value = eye ? 1 : 0;
   if (eye) u.eye.value.fromArray(eye);
   let tex = a.dataTex.value as THREE.DataTexture;

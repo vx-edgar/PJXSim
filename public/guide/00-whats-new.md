@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Test patterns for domes and globes:** **Degree grid**, **Compass colours** and **Triangle mesh** appear in the Test patterns panel when there is a dome or globe, and show only on those. See [Dome and globe patterns](15-test-patterns.md#dome-and-globe-patterns).
 - **Drag a number to change it:** press on any number field and drag, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. On an iPad the field you tap gets bigger, with big arrows. See [Exact values](06-moving.md#exact-values-in-the-inspector).
 
 ## 24 December 2026

@@ -4,6 +4,7 @@ import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { SURFACE_PATTERN_COLOUR, drawPattern, patternOptions } from '../analysis/patterns';
+import { drawGlobeThumb, globeIndex, isGlobe } from '../analysis/globe-patterns';
 import { contentTargets } from '../model/scene';
 import { pickVideo } from '../core/video';
 import { IconChevron } from './icons';
@@ -14,6 +15,7 @@ const SECTIONS: [string, [Kind, string, string][]][] = [ // pattern, name, help 
   ['Still', [['', 'None', 'None'], ['grid', 'Grid', 'Test pattern › Grid'], ['checker', 'Checkerboard', 'Checkerboard'], ['bars', 'Colour bars', 'Colour bars'], ['white', 'Full white', 'Full white']]],
   ['UV map', [['uv-colour', 'UV colour grid', 'UV colour grid'], ['uv-dark', 'UV dark with axes', 'UV dark with axes'], ['uv-corners', 'UV four corners', 'UV four corners']]],
   ['Animated', [['scan', 'Scan grid', 'Scan grid'], ['diagonal', 'Diagonal scan', 'Diagonal scan'], ['radar', 'Radar', 'Radar']]],
+  ['Dome and globe', [['globe-degrees', 'Degree grid', 'Degree grid'], ['globe-compass', 'Compass colours', 'Compass colours'], ['globe-mesh', 'Triangle mesh', 'Triangle mesh']]],
   ['Your content', [['image', 'Image', 'Test pattern › Image'], ['video', 'Video', 'Test pattern › Video'], ['surface', 'Surface content', 'Test pattern › Surface content']]],
 ];
 const nameOf = (k: string) => SECTIONS.flatMap(([, l]) => l).find(([x]) => x === k)?.[1] ?? 'Mixed';
@@ -30,7 +32,8 @@ function Thumb({ kind, p }: { kind: Kind; p: Projector }) {
   const w = 192, h = 108; // one shape for all, so they line up
   const [loaded, setLoaded] = useState(0);
   useEffect(() => {
-    if (!own) drawPattern(ref.current!.getContext('2d')!, w, h, { ...p, pattern: kind as TestPattern, patternOptions: { ...o, cellsX: Math.min(o.cellsX ?? 16, 16) }, name: '', resX: 480, resY: 270 }, project, () => setLoaded((n) => n + 1));
+    if (globeIndex(kind) >= 0) drawGlobeThumb(ref.current!.getContext('2d')!, kind);
+    else if (!own) drawPattern(ref.current!.getContext('2d')!, w, h, { ...p, pattern: kind as TestPattern, patternOptions: { ...o, cellsX: Math.min(o.cellsX ?? 16, 16) }, name: '', resX: 480, resY: 270 }, project, () => setLoaded((n) => n + 1));
   }, [kind, p.color, JSON.stringify(o), loaded]);
   return own ? <svg class="pat-thumb" viewBox="0 0 64 46" aria-hidden="true"><path d={GLYPH[kind]} /></svg> : <canvas class="pat-thumb" ref={ref} width={w} height={h} aria-hidden="true" />;
 }
@@ -68,6 +71,8 @@ export function PatternPanel() {
     store.commit('Test pattern', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.pattern = k || undefined; if (k) d.settings.mode = 'coverage'; });
     if (k === 'video' && !patternOptions(prj[0]).video) void pickVideo().then((video) => { if (video) store.commit('Projector video', (d) => { for (const x of d.projectors) if (ids.includes(x.id)) x.patternOptions = { ...x.patternOptions, video }; }); });
   };
+  // the dome and globe patterns are offered only where there is one: on the stage for a projector, the selected surfaces themselves
+  const globe = globeIndex(value) >= 0 || (s ? ss.every(isGlobe) : project.surfaces.some(isGlobe));
   const drag = (e: PointerEvent) => {
     if ((e.target as Element).closest('button')) return;
     const r = ref.current!.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
@@ -78,7 +83,7 @@ export function PatternPanel() {
   return <div class="pat-panel" role="dialog" aria-label="Test patterns" ref={ref} style={at ? { left: `${at.x}px`, top: `${at.y}px`, right: 'auto' } : undefined}>
     <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={drag}><strong>Test patterns <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
       <button class="btn ghost" aria-label="Close" onClick={() => { open.value = false; }}>×</button></div>
-    <div class="pat-list">{SECTIONS.map(([title, list]) => s && title === 'Your content' ? null : <section key={title}><h4>{title}</h4>
+    <div class="pat-list">{SECTIONS.map(([title, list]) => (s && title === 'Your content') || (!globe && title === 'Dome and globe') ? null : <section key={title}><h4>{title}</h4>
       <div class="pat-grid" role="radiogroup" aria-label={title}>{list.map(([k, n, help]) => <button key={k} class={`pat-card ${value === k ? 'on' : ''}`} role="radio" aria-checked={value === k} data-help={help} onClick={() => pick(k)}>
         <Thumb kind={k} p={p} /><span>{n}</span></button>)}</div></section>)}</div>
   </div>;

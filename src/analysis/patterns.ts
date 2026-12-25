@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { PatternOptions, Project, Projector } from '../model/types';
 import { videoFor } from '../core/video';
+import { globeIndex } from './globe-patterns';
 
 export const DEFAULT_PATTERN: PatternOptions = {
   cellsX: 16, cellsY: null, line: '#ffffff', lineWidth: 2, background: null, circle: true, cross: true,
@@ -34,7 +35,7 @@ export function drawPattern(ctx: CanvasRenderingContext2D, w: number, h: number,
   const px = (n: number) => Math.max(1, n * k);
   if (o.color && COLOURED.has(p.pattern!)) p = { ...p, color: o.color };
   ctx.save();
-  if (p.pattern === 'surface') { ctx.clearRect(0, 0, w, h); drawOverlays(ctx, w, h, p, project, onImage, o, px); ctx.restore(); return; } // only the marks, over each surface's own content
+  if (p.pattern === 'surface' || globeIndex(p.pattern) >= 0) { ctx.clearRect(0, 0, w, h); drawOverlays(ctx, w, h, p, project, onImage, o, px); ctx.restore(); return; } // only the marks, over each surface's own content or the dome and globe pictures (globe-patterns.ts)
   ctx.fillStyle = o.background ?? dark(p.color);
   ctx.fillRect(0, 0, w, h);
   const cellsY = o.cellsY ?? Math.max(1, Math.round(o.cellsX * h / w));
