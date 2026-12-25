@@ -1,6 +1,6 @@
 # Two people editing one project at the same time: design
 
-Status: written for Edgar's approval on 25 December 2026. Nothing is built. Pictures (mock-ups): `docs/edit-together/` in the project files.
+Status: on hold by Edgar since 25 December 2026, not approved. Nothing is built. Release edit (turn-taking) was built instead. Pictures (mock-ups): `docs/edit-together/` in the project files.
 
 ## What Edgar asked for
 

@@ -54,13 +54,27 @@ It leaves the folder for everyone and goes to the **Bin** of your Google Drive, 
 
 **How to use it:** a project in use says who has it, and opening it asks:
 
-- **Open to look** shows everything; Save stays off until they close it.
+- **Open to look** shows everything; Save stays off until they release it.
 - **Open a copy** makes your own copy beside it.
 - **Edit here** appears when it is open on another device of yours.
 
 ![Someone has it open](img/34-open.jpg)
 
-The note goes away when they open another project, and at the latest five minutes after they close PJxSim. If a project was changed in two places anyway, PJxSim asks which one to keep, or keeps both.
+### Release edit
+
+**What it is for:** handing the project to the other person, without closing it.
+
+**How to use it:**
+
+1. When you are done, press **Release edit** beside the project name. It saves your changes first.
+2. The other person, who has it **open to look**, sees **Free to edit** within about ten seconds and presses **Edit**. They get your latest version.
+3. They press **Release edit** when it is your turn again.
+
+![Release edit, and Edit for the other person](img/34-release.jpg)
+
+Only one person edits at a time. What you change after releasing is not saved while the other person has it, so press **Edit** first.
+
+The note also goes away when they open another project, and at the latest five minutes after they close PJxSim. If a project was changed in two places anyway, PJxSim asks which one to keep, or keeps both.
 
 ## Without internet
 

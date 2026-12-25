@@ -151,7 +151,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
 | [Stay signed in on the web and the iPad](34-shared-folder.md#stay-signed-in-on-the-web-and-the-ipad) | Sign in to Google once per device, not every hour |
 | [Delete a project](34-shared-folder.md#delete-a-project) | Take your own projects out of the shared folder, from Home |
-| [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work |
+| [When someone has it open](34-shared-folder.md#when-someone-has-it-open) | Two people never overwrite each other's work; **Release edit** hands the project over |
 | [Without internet](34-shared-folder.md#without-internet) | Working on a site with no connection |
 | [The live cursor](34-shared-folder.md#the-live-cursor) | Your client sees your cursor, with your name, as you work |
 | [Opening PJxSim with a code](35-access-codes.md#opening-pjxsim-with-a-code) | Only people with a code can use the app |
