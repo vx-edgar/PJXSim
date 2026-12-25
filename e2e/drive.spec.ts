@@ -69,6 +69,30 @@ test('Release edit saves and hands the project over; Edit takes it, with the lat
   await ana.context.close(); await ben.context.close();
 });
 
+test('Ask to edit: the editor says not now, then approves; it saves, keeps a snapshot and hands over', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
+  const button = (p: Page, name: string) => p.getByRole('button', { name, exact: true }), card2 = a.locator('.turn-ask'), file = () => drive.named('Opera house.pjx')!;
+  const snaps = () => [...drive.files.values()].filter((f) => f.properties.pjxSnap === file().id);
+  await signIn(a); await saveShared(a, 'Opera house');
+  await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click();
+  await button(b, 'Ask to edit').click(); await expect(note(b)).toContainText('Asked Ana Cruz');
+  await expect(card2).toContainText('Ben Lee asks to edit', { timeout: 15_000 });
+  await button(b, 'Cancel').click(); await expect(button(b, 'Ask to edit')).toBeVisible(); await expect(card2).toHaveCount(0, { timeout: 15_000 });
+  await button(b, 'Ask to edit').click(); await button(a, 'Not now').click({ timeout: 15_000 });
+  await expect(b.locator('.toast', { hasText: 'Ana Cruz is still editing' })).toBeVisible({ timeout: 15_000 }); await expect(button(a, 'Release edit')).toBeVisible();
+  await rename(a, 'Where Ana left off'); await button(b, 'Ask to edit').click(); await button(a, 'Approve').click({ timeout: 15_000 });
+  await expect(button(b, 'Release edit')).toBeVisible({ timeout: 20_000 }); expect(await wall(b)).toBe('Where Ana left off'); // by itself
+  await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 });
+  expect(snaps()).toHaveLength(1); expect(snaps()[0].properties).toMatchObject({ pjxBy: 'Ana Cruz', pjxOpen: '', pjxAsk: '' }); expect(snaps()[0].data.toString()).toContain('Where Ana left off');
+  // released with nothing changed: the same version is not kept twice
+  await button(b, 'Release edit').click(); await button(b, 'Edit').click(); await expect(button(b, 'Release edit')).toBeVisible(); expect(snaps()).toHaveLength(1);
+  await rename(b, 'Ben went on'); await save(b);
+  await b.evaluate(() => { (window as any).__pjx.overlay.value = 'versions'; });
+  const row = b.locator('.versions li', { hasText: 'Ana Cruz' }); await expect(row).toHaveCount(1); await row.getByRole('button', { name: 'Open' }).click();
+  await expect.poll(() => wall(b)).toBe('Where Ana left off'); await expect(note(b)).toHaveCount(0); expect(file().data.toString()).toContain('Ben went on');
+  await ana.context.close(); await ben.context.close();
+});
+
 test('an account the folder is not shared with is told so, and keeps its work', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, why = 'ana.cruz@example.com can’t open the shared folder';
   await signIn(page); await saveShared(page, 'Museum');

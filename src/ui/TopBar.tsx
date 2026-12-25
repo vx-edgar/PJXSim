@@ -35,7 +35,7 @@ export function TopBar() {
       <input class="project-name" aria-label="Project name" value={p.name}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
       {driveNote.value && <span class={`drive-note ${driveNote.value.tone}`} data-help="drive.note" role="status">{driveNote.value.text}</span>}
-      {driveNote.value?.turn && <button class="btn small" data-help={driveNote.value.turn.label === 'Edit' ? 'drive.edit' : 'drive.release'} onClick={driveNote.value.turn.go}>{driveNote.value.turn.label}</button>}
+      {driveNote.value?.turn && <button class="btn small" data-help={driveNote.value.turn.help} onClick={driveNote.value.turn.go}>{driveNote.value.turn.label}</button>}
       {liveNote.value && <button class={`live-note ${liveNote.value.tone}`} data-help="live.note" aria-pressed={!livePaused.value} onClick={() => setLivePaused(!livePaused.value)}><i />{liveNote.value.text}</button>}
       <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
       <div class="spacer" />

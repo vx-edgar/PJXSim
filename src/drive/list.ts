@@ -12,7 +12,8 @@ export const drive = { entries: signal<DriveEntry[] | null>(null), state: signal
 
 // ---- who has it open: a note in the file's own properties, renewed while it is open ----
 export const STALE = 5 * 60_000;
-const NOTE = 'pjxOpen', bytes = (s: string) => new TextEncoder().encode(s).length;
+export const NOTE = 'pjxOpen', ASK = 'pjxAsk'; // ASK: the same note, of someone who asks to edit
+const bytes = (s: string) => new TextEncoder().encode(s).length;
 // Drive allows 124 bytes for the key and the text together.
 export function holderNote(h: Holder): string {
   let name = [...h.name.replace(/\|/g, ' ')];
@@ -20,8 +21,8 @@ export function holderNote(h: Holder): string {
   while (bytes(NOTE) + bytes(text()) > 124 && name.length) name = name.slice(0, -1);
   return text();
 }
-export function readHolder(f: { properties?: Record<string, string> }, now = Date.now()): Holder | undefined {
-  const [session, at, device, name] = (f.properties?.[NOTE] ?? '').split('|'), t = parseInt(at, 36);
+export function readHolder(f: { properties?: Record<string, string> }, now = Date.now(), key = NOTE): Holder | undefined {
+  const [session, at, device, name] = (f.properties?.[key] ?? '').split('|'), t = parseInt(at, 36);
   return session && t > now - STALE ? { session, at: t, device: device ?? '', name: name ?? '' } : undefined;
 }
 
