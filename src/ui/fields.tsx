@@ -36,7 +36,7 @@ function NumRaw({ label, value, mixed, onCommit, step = 0.01, min, max, digits =
   const latest = useRef<number | string>(shown);
   const wheel = useRef(0), wheelRest = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   latest.current = shown;
-  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el && !wheelRest.current) el.value = String(shown); }); // not mid-wheel: the field leads
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el && !wheelRest.current && !el.classList.contains('sliding')) el.value = String(shown); }); // not mid-wheel or mid-drag (Stepper.tsx): the field leads
   const clampV = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
   // At most one edit per frame however fast the wheel, keys or typing go: each edit redraws the scene and shadows, which on a
   // big model can take longer than a wheel tick. The first edit applies at once; ticks within that frame fold into one more.
@@ -71,7 +71,7 @@ function NumRaw({ label, value, mixed, onCommit, step = 0.01, min, max, digits =
   return (
     <label class="f">
       <span class="scrub" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
-      <input ref={ref} class="field" type="number" step="any" min={min} max={max} defaultValue={String(shown)} placeholder={mixed ? 'Mixed' : undefined} disabled={disabled}
+      <input ref={ref} class="field" data-steps type="number" step="any" min={min} max={max} defaultValue={String(shown)} placeholder={mixed ? 'Mixed' : undefined} disabled={disabled}
         onContextMenu={reset == null || disabled ? undefined : (e) => { e.preventDefault(); apply(clampV(reset)); done(); }}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}

@@ -390,3 +390,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, move, turn and scale something with its handles: no text box, no keyboard.
 - [ ] Turn the iPad upright: the 3D view is on top, the Scene list and the inspector side by side under it.
 - [ ] Scroll the inspector with a finger that starts on a field's label: the value doesn't change.
+
+## Number fields (25 December)
+
+- [ ] On the Mac and on Windows, press on a number in the inspector and drag right, then left: the value goes up, then down. One Undo takes the whole drag back.
+- [ ] The same with Shift held (coarse) and with Ctrl held (fine). On the Mac no right-click menu opens with Ctrl.
+- [ ] Click a number: two small arrows open beside it. Press, hold and drag them.
+- [ ] On the iPad, tap a number: it gets bigger, with big arrows. Tap the number between them for steps of 1, 0.1 or 10.
+- [ ] On the iPad, drag sideways on a number: it changes and the keyboard stays away.

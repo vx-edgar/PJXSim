@@ -1,0 +1,79 @@
+import { expect, test, type Page } from '@playwright/test';
+import { freshPreset } from './helpers';
+
+const px = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].position[0] as number);
+
+for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () => {
+  test.use({ isMobile: touch, hasTouch: touch, viewport: { width: 1194, height: 790 } });
+  test('the arrows and a drag in the field change the value', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+    const field = page.getByRole('group', { name: 'Position' }).or(page.locator('[data-section=Position]')).locator('input.field[type=number]').first();
+    await field.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    const small = (await field.boundingBox())!, next = page.locator('[data-section=Position] input.field[type=number]').nth(1), nextWas = (await next.boundingBox())!;
+    await (touch ? field.tap() : field.click());
+    const up = page.locator('.stepper').getByRole('button', { name: 'Up' }), was = await px(page);
+    await expect(up).toBeVisible();
+    const tall = (await field.boundingBox())!.height; if (touch) expect(tall).toBeGreaterThan(small.height * 1.3); else expect(tall).toBe(small.height); // bigger on a tablet only (Edgar)
+    expect(await next.boundingBox()).toEqual(nextWas); // nothing around it moves
+    expect(await page.evaluate(() => { // the arrows cover no other field
+      const s = document.querySelector('.stepper')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.inspector input, .inspector button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.left < s.right && r.right > s.left && r.top < s.bottom && r.bottom > s.top; }).map((e) => e.outerHTML.slice(0, 150));
+    })).toEqual([]);
+
+    await (touch ? up.tap() : up.click()); await expect.poll(() => px(page)).toBeCloseTo(was + 1, 1);
+    await expect(field).toBeFocused();
+    const by = page.locator('.stepper .by'); if (touch) { await by.tap(); await expect(by).toHaveText('0.1'); } else await page.keyboard.down('Control'); // fine steps
+
+    const b = (await up.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2;
+    if (touch) {
+      const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
+      await send('touchStart', [x, y]); for (let i = 1; i <= 6; i++) await send('touchMove', [x, y - i * 5]); await send('touchEnd');
+    } else { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y - 30, { steps: 6 }); await page.mouse.up(); await page.keyboard.up('Control'); }
+    await expect.poll(() => px(page)).toBeCloseTo(was + 1.5, 1);
+    await expect(field).toBeFocused();
+    await page.waitForTimeout(50);
+    await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect(await px(page)).toBeCloseTo(was + 1, 1); // the drag is one undo step
+
+    await field.blur(); await expect(page.locator('.stepper')).toHaveCount(0);
+    expect(await field.boundingBox()).toEqual(small);
+    await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect(await px(page)).toBeCloseTo(was, 3);
+
+    // in the field itself: 5 steps to the right, Shift = 10 each; the field doesn't keep the focus (no keyboard on a tablet)
+    const fx = small.x + 10, fy = small.y + small.height / 2;
+    if (touch) {
+      const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
+      await send('touchStart', [fx, fy]); for (let i = 1; i <= 12; i++) await send('touchMove', [fx + i * 5, fy]); await send('touchEnd');
+      await expect.poll(() => px(page)).toBeGreaterThan(was + 0.5); // steps of 0.1 are still picked
+    } else {
+      await field.click(); await field.press('ControlOrMeta+a'); // selected digits must not be dragged as text
+      await page.mouse.move(fx, fy); await page.mouse.down(); await page.mouse.move(fx + 30, fy, { steps: 6 }); await page.mouse.up();
+      await expect.poll(() => px(page)).toBeCloseTo(was + 5, 1);
+      await page.keyboard.down('Shift'); await page.mouse.move(fx, fy); await page.mouse.down(); await page.mouse.move(fx - 6, fy, { steps: 3 }); await page.mouse.up(); await page.keyboard.up('Shift');
+      await expect.poll(() => px(page)).toBeCloseTo(was - 5, 1);
+    }
+    await expect(field).not.toBeFocused(); await expect(field).toHaveValue(String(+(await px(page)).toFixed(3)));
+  });
+});
+
+test.describe('tablet held upright', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 820, height: 1106 } });
+  test('the arrows leave the next field free', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
+    const f = page.locator('[data-section=Position] input.field[type=number]');
+    await f.nth(1).tap(); await expect(page.locator('.stepper')).toBeVisible();
+    await f.nth(2).tap(); await expect(f.nth(2)).toBeFocused();
+  });
+});
+
+test('the plain number fields step by their own step and stay in range', async ({ page }) => {
+  await freshPreset(page);
+  const snap = page.getByLabel('Snap angle in degrees'); await snap.fill('5'); await snap.press('Enter'); await snap.focus();
+  const s = page.locator('.stepper'); await expect(s.locator('.by')).toHaveCount(0);
+  await s.getByRole('button', { name: 'Up' }).click(); await expect(snap).toHaveValue('10');
+  for (let i = 0; i < 3; i++) await s.getByRole('button', { name: 'Down' }).click();
+  await expect(snap).toHaveValue('1');
+});

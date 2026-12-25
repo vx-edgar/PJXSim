@@ -1,5 +1,9 @@
 # What's new
 
+## 25 December 2026
+
+- **Drag a number to change it:** press on any number field and drag, or use the two arrows that open beside the field you click. Hold **Shift** for coarse steps, **Ctrl/⌘** for fine ones. On an iPad the field you tap gets bigger, with big arrows. See [Exact values](06-moving.md#exact-values-in-the-inspector).
+
 ## 24 December 2026
 
 - **Every Panasonic projector:** the library now has all 93 projectors of Panasonic's lineup, listed under Panasonic's own series names. New: PT-VMZ52, the short-throw PT-VMZ7ST and PT-VMZ6ST, the PT-TMZ400 series and the PT-TW381R series. See [The projector library](13-adding-projectors.md#the-projector-library).
