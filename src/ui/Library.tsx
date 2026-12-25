@@ -142,7 +142,7 @@ export function Library() {
       <ul class="scroll models">
         {list.length === 0 && <li class="empty">{tab === 'mine' ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
         {bySeries(list).map(({ key, series, group, items }) => series
-          ? <li key={key} class="series"><details open><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
+          ? <li key={key} class="series"><details open={!!q.trim()}><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
             <ul class="models">{items.map(modelRow)}</ul></details></li>
           : items.map(modelRow))}
       </ul></>}
@@ -150,7 +150,7 @@ export function Library() {
   );
 }
 
-// Models in a row of the same maker's series (the order the library lists them in) go under one heading.
+// Models in a row of the same maker's series (the order the library lists them in) go under one heading, folded until clicked or searched.
 const bySeries = (list: ProjectorModel[]) => list.reduce<{ key: string; series?: string; group?: string; items: ProjectorModel[] }[]>((out, m) => {
   const key = m.series ? `${m.brand} ${m.series}` : '', last = out[out.length - 1];
   if (last && last.key === key) last.items.push(m); else out.push({ key: key || m.id, series: m.series, group: m.group, items: [m] });
