@@ -72,7 +72,7 @@ The look is used in every project, in the reports and in the share preview.
 
 **How to use it**
 
-1. Press **Brightness**. The colours show **lux**, added up over all projectors. Press **nits** for the light coming back off a matte white surface.
+1. Press **Brightness**. The colours show **lux**, added up over all projectors. Press **nits** for the light coming back, with each surface's [gain](08-surfaces.md#gain).
 2. Look for an even colour. A big step between two areas will show in the show content.
 
 ![Brightness (estimate)](img/18-brightness.jpg)
@@ -119,4 +119,4 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 
 ## About the estimates
 
-Brightness is lumens × **Optical efficiency**, spread over the image area and adjusted for the angle at which the light meets the surface. Set the optical efficiency in the inspector when nothing is selected; 0.85 is a typical planning value. Surface gain and lamp ageing are not included. Treat every lux and nits figure as a **planning estimate**, not a site measurement.
+Brightness is lumens × **Optical efficiency**, spread over the image area and adjusted for the angle at which the light meets the surface. Set the optical efficiency in the inspector when nothing is selected; 0.85 is a typical planning value. Nits also count each surface's [gain](08-surfaces.md#gain), seen from straight in front. Lamp ageing is not included. Treat every lux and nits figure as a **planning estimate**, not a site measurement.

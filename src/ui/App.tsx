@@ -2,13 +2,13 @@ import { MediaBar } from './MediaBar';
 import { AimPop } from './AimPop';
 import { PatternPanel } from './PatternPanel';
 import { ActionRing } from './ActionRing';
-import { ImportCheck } from './ImportCheck';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
+import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
 import { ActiveLayer, Outliner } from './Outliner';
@@ -110,7 +110,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer /><ImportCheck /></div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><CameraFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">

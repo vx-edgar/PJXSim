@@ -16,10 +16,11 @@
 | **Effector** | A live array: Line, Circle or Symmetry copies that follow their source. |
 | **Estimate** | Every lux and nits figure: worked out for planning, not measured on site. |
 | **Fold mirror** | A flat mirror in front of the lens that bounces the beam. |
+| **Gain** | How much light a surface sends back, compared with a matte white one (1). |
 | **Guide** | A dotted line left by the Tape tool, to snap to. |
 | **Lens shift** | Sliding the image without turning the projector, in percent of the image width (H) or height (V). |
 | **Lux** | Light falling on a surface (illuminance). |
-| **Nits** | Light coming off a surface (luminance), here for a matte white surface. |
+| **Nits** | Light coming off a surface (luminance): lux × gain ÷ π. |
 | **Nodal point** | Where the beam starts, behind the lens front. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |
 | **Pixel size** | The size of one projector pixel on the surface, in millimetres. |

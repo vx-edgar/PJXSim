@@ -9,7 +9,7 @@ import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
 import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
-import { SCREENS, screenParams } from '../library/data/screens';
+import { SCREENS, screenFields } from '../library/data/screens';
 import { CAMERA_KITS } from '../library/data/cameras';
 import { IconPlus, IconCamera, SurfaceGlyph, IconComponent } from './icons';
 import { componentOf, componentName, copiesOf } from '../model/scene';
@@ -36,7 +36,7 @@ function SurfaceList() {
       <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
     <Group title="Motorized screens">
     {SCREENS.map((x) => <details key={x.name} class="lenses screens"><summary data-help="library.screens"><b>{x.name}</b> <span class="muted small">{x.note}</span></summary>
-      {x.sizes.map((z) => <button key={z.id} class="lens" data-help="library.screen" onClick={() => app.actions.addSurface('screen', { name: `Screen ${z.w.toFixed(2)} × ${z.h.toFixed(2)} m`, screen: z.id, params: screenParams(z) })}>{z.label} <span class="muted">{z.aspect}</span></button>)}
+      {x.sizes.map((z) => <button key={z.id} class="lens" data-help="library.screen" onClick={() => app.actions.addSurface('screen', { name: `Screen ${z.w.toFixed(2)} × ${z.h.toFixed(2)} m`, ...screenFields(z) })}>{z.label} <span class="muted">{z.aspect}</span></button>)}
       <p class="small muted">Width × height of the fabric unless it says image. <Src href={x.source} text="size sheet" /></p></details>)}</Group>
     <Group title="Structures">
     {STRUCTURES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.structure" onClick={() => app.actions.addSurface(k)}>

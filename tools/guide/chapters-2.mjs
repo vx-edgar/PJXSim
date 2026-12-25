@@ -55,6 +55,7 @@ export default {
     await s.run(({ A }) => A.addProjector()); const at = await names(s);
     await place(s, [[at.surfaces[0], [0, 0, 1], { rear: true }], [at.projectors[0], [0, 5, 2], { pattern: 'scan' }, 180]]);
     await s.select(at.surfaces[0]); await s.sections('Surface'); await s.cam([5.2, -5, 3.6], [0.4, 1.4, 1.6]); await s.shot('08-rear', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('radio', { name: 'Rear' })]] });
+    await s.insp().getByRole('radio', { name: 'Front' }).click(); await s.cam([3.6, 5, 2.6], [0.4, 0, 1.7]); await s.shot('08-gain', { clip: ['.centre', RIGHT], marks: [[s.insp().getByLabel('Fabric'), 1], [s.insp().getByLabel('Gain', { exact: true }), 2, 't']] });
   },
   '09': async () => {
     const s = await flat({ width: 1900, height: 860 }, { place: false });

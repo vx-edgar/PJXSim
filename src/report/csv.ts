@@ -25,7 +25,7 @@ export function equipmentCsv(all: Project, layerId: string, facts?: (p: Projecto
   const lines = [row(['layer', 'name', 'brand', 'model', 'lens', 'lumens', 'resX', 'resY', 'x_m', 'y_m', 'z_m', 'pan_deg', 'tilt_deg', 'roll_deg', 'throw_ratio', 'shift_h_pct', 'shift_v_pct',
     'lens_throw_min', 'lens_throw_max', 'lens_shift_h_min', 'lens_shift_h_max', 'lens_shift_v_min', 'lens_shift_v_max',
     'throw_distance_m', 'image_w_m', 'image_h_m', 'pixel_mm_centre', 'lux_centre_estimate', 'child_of', 'test_pattern', 'colour',
-    'mirror_distance_m', 'mirror_tilt_deg', 'mirror_turn_deg', 'mirror_w_mm', 'mirror_h_mm', 'mirror_reflect_pct', 'stack_units', 'stack_side', 'stack_gap_m', 'ambient_lux', 'contrast_centre_estimate'])];
+    'mirror_distance_m', 'mirror_tilt_deg', 'mirror_turn_deg', 'mirror_w_mm', 'mirror_h_mm', 'mirror_reflect_pct', 'stack_units', 'stack_side', 'stack_gap_m', 'ambient_lux', 'contrast_centre_estimate', 'surface_gain', 'nits_centre_estimate'])];
   for (const p of list) {
     const L = p.limits, x = facts?.(p), m = p.mirror?.on ? p.mirror : undefined;
     lines.push(row([layer, p.name, p.brand, p.model, p.lensName, p.lumens, p.resX, p.resY,
@@ -33,7 +33,7 @@ export function equipmentCsv(all: Project, layerId: string, facts?: (p: Projecto
       p.throwRatio.toFixed(3), p.shiftH.toFixed(1), p.shiftV.toFixed(1),
       L.throwMin, L.throwMax, L.shiftHMin, L.shiftHMax, L.shiftVMin, L.shiftVMax,
       f(x?.distance, 3), f(x?.imageW, 3), f(x?.imageH, 3), f(x?.pixelMm, 2), f(x?.lux, 0), parent(p.parentId), p.pattern ?? '', p.color,
-      ...(m ? [m.distance.toFixed(3), toDeg(m.tilt).toFixed(1), toDeg(m.turn).toFixed(1), Math.round(m.width * 1000), Math.round(m.height * 1000), Math.round(m.reflect * 100)] : ['', '', '', '', '', '']), unitsOf(p), p.stack?.side ?? '', p.stack ? stackGap(p).toFixed(3) : '', ambient, ambient && x?.lux != null ? f(contrastRatio(x.lux, ambient), 1) : '']));
+      ...(m ? [m.distance.toFixed(3), toDeg(m.tilt).toFixed(1), toDeg(m.turn).toFixed(1), Math.round(m.width * 1000), Math.round(m.height * 1000), Math.round(m.reflect * 100)] : ['', '', '', '', '', '']), unitsOf(p), p.stack?.side ?? '', p.stack ? stackGap(p).toFixed(3) : '', ambient, ambient && x?.lux != null ? f(contrastRatio(x.lux, ambient), 1) : '', x?.gain ?? '', f(x?.nits, 0)]));
   }
   lines.push('', row(['brand', 'model', 'lens', 'quantity']), ...modelTotals(list).map(({ x, n }) => row([x.brand, x.model, x.lensName, n])));
   return lines.join('\n') + '\n';

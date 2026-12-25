@@ -18,12 +18,13 @@ import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { createAnalysisMaterial, updateAnalysisUniforms, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
+import { createAnalysisMaterial, gainOn, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
+import { gainOf } from '../library/data/screens';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor } from '../core/video';
@@ -36,7 +37,7 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string } | null;
+export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string; gain?: number } | null;
 
 const XRAY = 0.4; // how solid surfaces look in Wire
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
@@ -247,6 +248,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       }
       if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
       m.material = hasPlan(s) ? planMaterial(s!, size) : s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
+      m.onBeforeRender = useGain as typeof m.onBeforeRender;
       m.layers.set(SURFACE_LAYER);
     });
   }
@@ -324,6 +326,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
+    e.root.userData.gain = gainOf(s);
   }
 
   // A surface that takes no light, a screen's case and border: plain dark, whatever shines on it.
@@ -659,7 +662,7 @@ export function toSample(hit: THREE.Intersection, dir: THREE.Vector3) {
   if (n.dot(dir) > 0) n.negate(); // face the side the ray came from
   let o: THREE.Object3D | null = hit.object;
   while (o && !o.userData.pickId) o = o.parent;
-  return { point: hit.point.toArray() as Vec3, normal: n.toArray() as Vec3, distance: hit.distance, surfaceId: o?.userData.pickId as string | undefined };
+  return { point: hit.point.toArray() as Vec3, normal: n.toArray() as Vec3, distance: hit.distance, surfaceId: o?.userData.pickId as string | undefined, gain: gainOn(hit.object) };
 }
 
 export type Sync = ReturnType<typeof createSync>;

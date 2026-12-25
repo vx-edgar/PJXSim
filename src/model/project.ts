@@ -3,7 +3,7 @@ import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
 import { folded } from './fold';
-import { DEFAULT_SCREEN, screenById, screenParams } from '../library/data/screens';
+import { DEFAULT_SCREEN, screenById, screenFields, screenParams } from '../library/data/screens';
 
 export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   wall: { width: 6, height: 3.5 },
@@ -33,7 +33,7 @@ let count = 0;
 export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}): Surface {
   count++;
   return { id: newId('srf'), name: `${LABEL[kind]} ${count}`, kind, visible: true, position: [0, 0, 0], rotation: [0, 0, 0],
-    ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...(kind === 'screen' ? { screen: DEFAULT_SCREEN } : {}), ...(kind === 'person' ? { person: 'man-standing' as const } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
+    ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...(kind === 'screen' ? screenFields(screenById(DEFAULT_SCREEN)!) : {}), ...(kind === 'person' ? { person: 'man-standing' as const } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
 }
 
 export const createLayer = (name: string): Layer => ({ id: newId('lay'), name });

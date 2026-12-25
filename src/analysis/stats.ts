@@ -45,7 +45,7 @@ export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE
 
 export interface SurfaceStats {
   coveredPct: number; blendPct: number; shadowPct: number;
-  lux: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
+  lux: { min: number; avg: number; max: number }; nits: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
   lit: { lux: number; pix: number; area: number }[]; // every lit sample, for the legend's per-band shares
 }
 
@@ -62,7 +62,7 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
-export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false): SurfaceStats {
+export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false): Omit<SurfaceStats, 'nits'> {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
   const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;

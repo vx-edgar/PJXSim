@@ -62,3 +62,11 @@ test('ambient light never changes the projector lux, it lowers the contrast', ()
   expect(Number.isFinite(valueOf(s('contrast', 0), 'brightness', x))).toBe(true); // a dark room
   expect([contrastRatio(300, 750), 4, 7, 21].map(contrastWord)).toEqual(['washed out', 'weak', 'readable', 'strong']);
 });
+
+test('gain scales nits, never lux; a gain above 1 raises the Coverage reference, one below leaves it', () => {
+  near(nitsFromLux(500), 159.15, 0.01); near(nitsFromLux(500, 1.3), 206.9, 0.01);
+  const at = (gain?: number) => brightestLux([p], () => ({ point: [0, 0, 0], normal: wallN, gain }));
+  near(at(0.5), at()); near(at(1.5), 1.5 * at());
+  expect(valueOf({ pixelUnit: 'mm', brightnessUnit: 'nits' }, 'brightness', { lux: Math.PI, gain: 0.8, pix: 1 })).toBeCloseTo(0.8, 6);
+  expect(valueOf({ pixelUnit: 'mm', brightnessUnit: 'contrast', ambient: 10 }, 'brightness', { lux: 90, gain: 0.3, pix: 1 })).toBeCloseTo(10, 6);
+});

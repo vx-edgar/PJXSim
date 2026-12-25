@@ -220,7 +220,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'To centre': { tip: 'Anchor point to the middle of the item' },
 
   // ---------- inspector: nothing selected
-  'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Surface gain is not included; ambient light is set in the Brightness legend.' },
+  'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Each surface\'s gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.' },
 
   // ---------- inspector: projector
   'Projector › Model': { tip: 'Projector model from the library', desc: 'Sets lumens, resolution and the available lenses. If the old zoom or shift doesn\'t fit the new lens, it moves to the nearest limit.' },
@@ -291,7 +291,9 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Remove plan': { tip: 'Take the floor plan off this floor' },
   'Show picture': { tip: 'Show or hide the floor plan', desc: 'Hidden, the floor is plain grey again and the picture stays in the project. A share preview leaves a hidden one out.' },
   'surface.front': { name: 'Front projection', tip: 'Image on the side of the projector', desc: 'The projector and the audience are on the same side: the image shows on the side the light lands on. The other side stays plain.' },
-  'surface.rear': { name: 'Rear projection', tip: 'Image seen from the other side', desc: 'The projector stands behind the screen and the audience sees the image from the other side, the right way round (set the projector to rear mode on site). The projector\'s own side shows a faint copy. Brightness figures don\'t count what the screen material loses or gains.' },
+  'surface.rear': { name: 'Rear projection', tip: 'Image seen from the other side', desc: 'The projector stands behind the screen and the audience sees the image from the other side, the right way round (set the projector to rear mode on site). The projector\'s own side shows a faint copy. What the screen material lets through is its Gain: type the maker\'s rear figure.' },
+  Gain: { tip: 'Light it sends back; 1 = matte white', desc: 'Nits = lux × gain ÷ π, seen from straight in front. Lux and contrast stay as they are. Matte white screen 1, white paint about 0.8, concrete about 0.3. A fabric above 1 is brighter in front and dimmer from the side. Right-click: back to the usual value.' },
+  Fabric: { tip: 'The maker\'s fabrics for this screen', desc: 'Sets the gain the maker publishes for that fabric. Type another gain for your own.' },
   'surface.light': { name: 'Accepts light', tip: 'Untick: no light shows on it', desc: 'Off: projected light and shadows no longer show on this surface. It turns plain dark and is left out of the coverage, brightness and pixel figures and the report. It still blocks light for what is behind it.' },
   'Anchor › Length': { name: 'Room length', tip: 'Inside length of the room, along X', desc: 'The floor and the walls resize and stay joined. A door in a wall goes with its wall.' },
   'Anchor › Depth': { name: 'Room depth', tip: 'Inside depth of the room, along Y' }, 'Anchor › Wall height': { tip: 'Height of all four walls' },
@@ -394,7 +396,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Duplicate 1 m along › −Z': { name: 'Duplicate −Z', tip: 'Copy 1 m down', key: 'Ctrl/⌘ D repeats' },
 
   // ---------- legend and stats
-  mm: { tip: 'Pixel size in millimetres' }, 'px/m': { tip: 'Pixels per metre' }, lux: { tip: 'Illuminance (estimate)' }, nits: { tip: 'Luminance for a matte white surface (estimate)' },
+  mm: { tip: 'Pixel size in millimetres' }, 'px/m': { tip: 'Pixels per metre' }, lux: { tip: 'Illuminance (estimate)' }, nits: { tip: 'Luminance: lux × the surface\'s gain ÷ π (estimate)' },
   contrast: { tip: 'How well the image stands out in this room (estimate)', desc: '(projector lux + ambient lux) ÷ ambient lux. Set the ambient light below: the brighter the room, the weaker the map. The scale is fixed, so you can compare rooms.' },
   'Range low': { tip: 'Bottom of the colour scale' }, 'Range high': { tip: 'Top of the colour scale' },
   Auto: { tip: 'Range follows the lit surfaces' }, Fit: { tip: 'Set the range to the current values once' },

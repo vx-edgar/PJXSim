@@ -17,7 +17,7 @@ test('header is exact', () => {
   expect(lines[0]).toBe('layer,name,brand,model,lens,lumens,resX,resY,x_m,y_m,z_m,pan_deg,tilt_deg,roll_deg,throw_ratio,shift_h_pct,shift_v_pct,'
     + 'lens_throw_min,lens_throw_max,lens_shift_h_min,lens_shift_h_max,lens_shift_v_min,lens_shift_v_max,'
     + 'throw_distance_m,image_w_m,image_h_m,pixel_mm_centre,lux_centre_estimate,child_of,test_pattern,colour,'
-    + 'mirror_distance_m,mirror_tilt_deg,mirror_turn_deg,mirror_w_mm,mirror_h_mm,mirror_reflect_pct,stack_units,stack_side,stack_gap_m,ambient_lux,contrast_centre_estimate');
+    + 'mirror_distance_m,mirror_tilt_deg,mirror_turn_deg,mirror_w_mm,mirror_h_mm,mirror_reflect_pct,stack_units,stack_side,stack_gap_m,ambient_lux,contrast_centre_estimate,surface_gain,nits_centre_estimate');
 });
 
 test('angles in degrees, names quoted when needed', () => {
@@ -51,9 +51,9 @@ test('facts at the image centre: a 1.5:1 lens 6 m from a flat wall makes a 4 m w
   expect(f.lux).toBeCloseTo(10000 / 10, 0);
   const csv2 = equipmentCsv({ ...p, projectors: [prj] }, L, (q) => projectorFacts(q, probe, 1));
   expect(csv2.split('\n')[1]).toContain(',6.000,4.000,2.500,2.08,1000,');
-  expect(csv2.split('\n')[1]).toMatch(/,0,$/); // dark room: no contrast figure
+  expect(csv2.split('\n')[1]).toMatch(/,0,,,\d*$/); // dark room: no contrast figure
   const lit = equipmentCsv({ ...p, settings: { ...p.settings, ambient: 250 }, projectors: [prj] }, L, (q) => projectorFacts(q, probe, 1));
-  expect(lit.split('\n')[1]).toMatch(/,250,5\.0$/);
+  expect(lit.split('\n')[1]).toMatch(/,250,5\.0,,\d*$/);
 });
 
 test('positions are written with Z up (height last)', () => {

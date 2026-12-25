@@ -33,8 +33,8 @@ import { clearanceOf } from './Clearance';
 import { pickFiles, pickImage, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
-import { SCREENS, screenById, screenParams } from '../library/data/screens';
-import { CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
+import { SCREENS, fabricOf, gainOf, screenById, screenFields } from '../library/data/screens';
+import { takesLight, CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
 // A projector's anchor point is the lens nodal point: the beam starts there and moving it leaves the case where it is.
 function NodalFields({ p }: { p: Projector }) {
@@ -169,10 +169,23 @@ const ProjectionSide = ({ s }: { s: Surface }) => <div class="f"><span>Projectio
   <div class="seg" role="radiogroup" aria-label="Projection">{([[false, 'Front'], [true, 'Rear']] as const).map(([on, n]) => <button key={n} role="radio" data-help={`surface.${n.toLowerCase()}`} aria-checked={!!s.rear === on} class={!!s.rear === on ? 'on' : ''}
     onClick={() => edit<Surface>(s.id, `${n} projection`, (x) => { if (on) x.rear = true; else delete x.rear; })}>{n}</button>)}</div></div>;
 
+// How much light a surface sends back towards the viewers; one or several surfaces. A motorized screen offers its maker's fabrics.
+function GainFields({ ss }: { ss: Surface[] }) {
+  const s = ss[0], ids = new Set(ss.map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
+  const set = (gain: number, fabric?: string) => app.store.commit('Gain', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) { x.gain = gain; if (fabric) x.fabric = fabric; else delete x.fabric; } });
+  return <>
+    {fabrics && <label class="f"><span>Fabric</span><select class="field" value={f?.name ?? ''} onChange={(e) => { const z = fabrics.find((x) => x.name === e.currentTarget.value); if (z) set(z.gain, z.name); }}>
+      {!f && <option value="">Own gain</option>}{fabrics.map((x) => <option key={x.name} value={x.name}>{x.name} · gain {x.gain.toFixed(1)}</option>)}</select></label>}
+    <Num label="Gain" step={0.05} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
+    {f && <p class="muted small">{f.name}: gain {f.gain.toFixed(1)}, viewing angle {f.angle}°. {s.rear && 'Sold for front projection: type a rear gain. '}<a href={f.source} target="_blank" rel="noreferrer">maker's sheet</a></p>}
+  </>;
+}
+
 function NodeFields({ n }: { n: SceneNode }) {
   const set = (label: string, fn: (x: SceneNode) => void) => edit<SceneNode>(n.id, label, fn);
   const move = (position: Vec3, rotation?: Vec3) => app.store.commit(rotation ? 'Rotate' : 'Move', (d) => { const x = findPosed(d, n.id)!; const o = rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as SceneNode).rotation = rotation; }) : position; moveNode(d, n.id, o, rotation); });
   const members = descendants(app.store.project.value, n.id).length, models = contentTargets(app.store.project.value, [n.id]);
+  const lit = descendants(app.store.project.value, n.id).filter((x): x is Surface => 'params' in x && takesLight(x as Surface));
   return <>
     <Group id="Group" title={n.type === 'group' ? 'Group' : 'Anchor'}>
       <label class="f"><span>Name</span><input class="field" value={n.name} onChange={(e) => set('Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
@@ -182,6 +195,7 @@ function NodeFields({ n }: { n: SceneNode }) {
       <p class="muted small">{members} item{members === 1 ? '' : 's'} inside. Moving or turning it carries them along.</p>
       <label class="check"><input type="checkbox" checked={n.visible} onChange={() => app.actions.toggleEnabled([n.id])} /> On</label>
     </Group>
+    {lit.length > 0 && <Group title="Surface"><GainFields ss={lit} /></Group>}
     {models.length > 0 && <ContentFields ss={models} />}
     <Position x={n} onCommit={(v) => move(v)}><PivotFields id={n.id} pivot={n.pivot} /></Position>
     <Group title="Rotation">
@@ -284,9 +298,10 @@ function SelectionActions({ ids }: { ids: string[] }) {
 function MultiFields({ ids }: { ids: string[] }) {
   const { actions, store } = app;
   const p = store.project.value;
-  const prj = p.projectors.filter((x) => ids.includes(x.id));
+  const prj = p.projectors.filter((x) => ids.includes(x.id)), lit = p.surfaces.filter((x) => ids.includes(x.id) && takesLight(x));
   return <>
     <SelectionActions ids={ids} />
+    {lit.length > 0 && <Group title="Surface"><GainFields ss={lit} /></Group>}
     {prj.length > 1 && <ProjectorsFields list={prj} />}
     {prj.length === 1 && <Group title="Projector"><StackFields ids={[prj[0].id]} /></Group>}
     {prj.length > 1 && <MirrorFields list={prj} />}
@@ -601,7 +616,7 @@ function DoorFields({ s, walls }: { s: Surface; walls: Surface[] }) {
 function ScreenFields({ s }: { s: Surface }) {
   const p = s.params, m = (v: number) => fmtLen(v);
   return <Group title="Geometry">
-    <label class="f"><span>Screen size</span><select class="field" value={s.screen ?? ''} onChange={(e) => { const z = screenById(e.currentTarget.value); if (z) edit<Surface>(s.id, 'Screen size', (x) => { x.screen = z.id; x.params = screenParams(z); }); }}>
+    <label class="f"><span>Screen size</span><select class="field" value={s.screen ?? ''} onChange={(e) => { const z = screenById(e.currentTarget.value); if (z) edit<Surface>(s.id, 'Screen size', (x) => { const own = x.gain !== undefined && !x.fabric && x.gain; Object.assign(x, screenFields(z, x.fabric)); if (own) { x.gain = own; delete x.fabric; } }); }}>
       {!screenById(s.screen) && <option value={s.screen ?? ''}>{s.screen ?? 'Own size'}</option>}
       {SCREENS.map((x) => <optgroup key={x.name} label={x.name}>{x.sizes.map((z) => <option key={z.id} value={z.id}>{z.label} · {z.aspect}</option>)}</optgroup>)}</select></label>
     <p class="muted small">Image area {m(p.width)} × {m(p.height)}. Black border: sides {m(p.side)}, top {m(p.top)}, bottom {m(p.bottom)}. Case {m(p.caseLength)} long; its top is {m(s.position[1] + p.height + p.top + p.bottom + p.caseHeight)} above the floor.</p>
@@ -837,6 +852,7 @@ function SurfaceFields({ s }: { s: Surface }) {
       </>}
       {!isStructure(s.kind) && <LightCheck s={s} />}
       {canRear(s) && !s.noLight && <ProjectionSide s={s} />}
+      {takesLight(s) && <GainFields ss={[s]} />}
     </Group>}
     {s.kind === 'floor' && <PlanFields s={s} />}
     {s.kind === 'person' ? null : isStructure(s.kind) ? <StructureFields s={s} /> : <>{s.kind === 'door' ? <Group title="Geometry"><DoorFields s={s} walls={app.store.project.value.surfaces.filter((x) => x.kind === 'wall')} /></Group> : s.kind === 'screen' ? <ScreenFields s={s} /> : <GeometryFields s={s} />}
@@ -926,7 +942,7 @@ function ProjectSettings() {
     <Group title="Project">
       <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
-      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Surface gain is not included; ambient light is set in the Brightness legend.</p>
+      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Each surface's gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.</p>
       <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (M move, R rotate); press Delete to remove it. Fly with W A S D.</p>
     </Group>
   );

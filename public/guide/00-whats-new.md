@@ -2,6 +2,7 @@
 
 ## 25 December 2026
 
+- **Gain for every surface:** set how much light a surface sends back; it counts in the nits and in Coverage. Motorized screens come with the gain their maker publishes, and a choice of fabric. See [Gain](08-surfaces.md#gain).
 - **Projector series start folded:** the library shows the list of series; click one to see its models. A search opens the series that match. See [The projector library](13-adding-projectors.md#the-projector-library).
 - **Floor plan:** add a floor with a picture of your drawing on it, from a file or pasted from the clipboard, show or hide it, and see projector light land on it. Crop, rotate and straighten the picture, and set its brightness, contrast and grayscale. See [Floor plan](08-surfaces.md#floor-plan).
 - **Your author name:** choose the name others see on your shared projects, instead of the one of your Google account. See [Your author name](34-shared-folder.md#your-author-name).

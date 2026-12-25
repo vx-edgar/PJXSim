@@ -33,14 +33,15 @@ export function luxAt(p: Projector, point: Vec3, normal: Vec3, efficiency = 1, o
 }
 
 // Coverage dims each projector against the brightest one: the most light any of them puts at its own image centre.
-// `centre`: where that is on the surfaces (null: it hits nothing). Tiny when none lands, 0 without projectors.
-export const brightestLux = (list: Projector[], centre: (id: string) => { point: Vec3; normal: Vec3 } | null, efficiency = 1) =>
-  list.reduce((m, p) => { const h = centre(p.id); return h ? Math.max(m, luxAt(p, h.point, h.normal, efficiency)) : m; }, list.length ? 1e-6 : 0);
+// `centre`: where that is on the surfaces (null: it hits nothing). A surface with gain above 1 raises it, so its image still fits; one below 1 just looks darker. Tiny when none lands, 0 without projectors.
+export const brightestLux = (list: Projector[], centre: (id: string) => { point: Vec3; normal: Vec3; gain?: number } | null, efficiency = 1) =>
+  list.reduce((m, p) => { const h = centre(p.id); return h ? Math.max(m, luxAt(p, h.point, h.normal, efficiency) * Math.max(1, h.gain ?? 1)) : m; }, list.length ? 1e-6 : 0);
 export const DIMMEST = 0.08; // light level (of 1) kept by the weakest projector in Coverage, so what it covers still shows
 export const UNLIT = 0.15; // Coverage draws the bare wall this dark, so weak light still looks like light; ambient light lifts it
 
-// Luminance of a matte (gain 1) surface.
-export const nitsFromLux = (lux: number) => lux / Math.PI;
+// Luminance towards a viewer straight in front. Gain: what the surface sends back, against a matte white reference (1). It never changes the lux.
+// shortcut: one gain for every viewing angle, right for matte surfaces; a high-gain fabric is dimmer from the side, so take its half-gain angle in when viewers' seats should count.
+export const nitsFromLux = (lux: number, gain = 1) => (lux * gain) / Math.PI;
 
 // Typical ambient light on a projection surface, lux: planning values, not site measurements. Indoor values are the
 // maintained illuminances of EN 12464-1 (via engineeringtoolbox.com/light-level-rooms-d_708.html); street: EN 13201
