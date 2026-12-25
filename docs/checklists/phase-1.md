@@ -406,6 +406,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
 - [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.
 
+## Throw ratio used in the report (25 December)
+
+- [ ] Open the report in both layouts: the lens list shows one throw ratio for each projector, then the range of its lens.
+
 ## Front or rear projection (25 December)
 
 - [ ] Select a wall, press Rear under Projection: from the projector's side the image turns faint, from the other side it is bright and a test pattern reads the right way round.

@@ -36,7 +36,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - **Photometric pages**: brightness, contrast and pixel size with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
-- **Projectors and lenses list**: how many of each, for hire.
+- **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
 - **Through each lens**: the view from every projector.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.

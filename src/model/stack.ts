@@ -16,10 +16,10 @@ export const unitsOf = (p: Pick<Projector, 'stack'>) => p.stack?.units ?? 1;
 export const countUnits = (list: Pick<Projector, 'stack'>[]) => list.reduce((a, p) => a + unitsOf(p), 0);
 export const totalLumens = (p: Pick<Projector, 'stack' | 'lumens'>) => p.lumens * unitsOf(p);
 
-// One line per model and lens, stacked units counted: x is the first projector of that kind.
+// One line per model and lens, stacked units counted: x is the first projector of that kind, list all of them.
 export function modelTotals(list: Projector[]) {
-  const q = new Map<string, { x: Projector; n: number; lumens: number }>();
-  for (const x of list) { const k = `${x.brand}|${x.model}|${x.lensName}`, e = q.get(k) ?? { x, n: 0, lumens: 0 }; e.n += unitsOf(x); e.lumens += totalLumens(x); q.set(k, e); }
+  const q = new Map<string, { x: Projector; n: number; lumens: number; list: Projector[] }>();
+  for (const x of list) { const k = `${x.brand}|${x.model}|${x.lensName}`, e = q.get(k) ?? { x, n: 0, lumens: 0, list: [] }; e.n += unitsOf(x); e.lumens += totalLumens(x); e.list.push(x); q.set(k, e); }
   return [...q.values()];
 }
 
