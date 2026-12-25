@@ -90,3 +90,25 @@ for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () 
     if (touch && process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   });
 });
+
+test('Scene list: press and hold, or right-click, opens the item\'s menu with Delete; scrolling and a tap don\'t', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'real touches need Chromium');
+  await freshPreset(page);
+  const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
+  const names = () => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value; return [...p.surfaces, ...p.projectors].map((x: any) => x.name); });
+  const row = (n: string) => page.locator('.tree .row', { hasText: n }), menu = page.locator('.menu-list.context'), was = await names();
+  const mid = async (n: string) => { const b = (await row(n).boundingBox())!; return [b.x + 90, b.y + b.height / 2]; };
+  let [x, y] = await mid('PJ 1');
+  await send('touchStart', [x, y]); await send('touchEnd'); await page.waitForTimeout(600); await expect(menu).toHaveCount(0); // a tap selects
+  await send('touchStart', [x, y]); await send('touchMove', [x, y + 30]); await page.waitForTimeout(600); await expect(menu).toHaveCount(0); await send('touchEnd');
+  [x, y] = await mid('PJ 2');
+  await send('touchStart', [x, y]); await expect(menu).toBeVisible(); await send('touchEnd'); await page.waitForTimeout(300);
+  await expect(menu).toBeVisible(); await expect(row('PJ 2')).toHaveAttribute('aria-selected', 'true'); expect(await names()).toEqual(was); // the lifted finger pressed nothing
+  await expect(menu.getByRole('menuitem', { name: 'Add projector' })).toHaveCount(0);
+  await menu.getByRole('menuitem', { name: 'Delete' }).tap();
+  expect(await names()).toEqual(was.filter((n) => n !== 'PJ 2')); await expect(menu).toHaveCount(0);
+  // the mouse: a row of the selection keeps the whole selection
+  await page.evaluate(() => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select([p.surfaces[0].id, p.projectors[0].id]); });
+  await row('PJ 1').click({ button: 'right' }); await menu.getByRole('menuitem', { name: 'Delete' }).click();
+  expect(await names()).toEqual([]);
+});

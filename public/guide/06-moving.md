@@ -38,7 +38,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 ![The Rotate handles](img/06-rotate.jpg)
 
-**On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
+**On an iPad** three sliders, X, Y and Z, are under the rings. Slide one to turn about that axis: its ring lights up. The number on the right is the item's real angle, the same as in the inspector (for a projector X is **Tilt**, Y is **Roll** and Z is **Pan**); the small number is how far you have turned. Let go and the slider returns to the middle, ready for the next turn. With **Snap** on it goes in snap steps.
 
 ![The three rotate sliders on an iPad](img/06-rotate-ipad.jpg)
 
@@ -71,7 +71,7 @@ The tool bar under the view holds the tools. Each has a key.
 
 ![The arrows beside the field being edited](img/06-arrows.jpg)
 
-**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number, or in any direction on the big one or with an Apple Pencil, changes it without opening the keyboard.
+**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number changes it without opening the keyboard; hold it for a moment, tap it first or use an Apple Pencil to drag in any direction. The panel stays still while a value changes. A quick swipe up or down still scrolls it.
 
 ![Position, anchor point and duplicate fields](img/06-fields.jpg)
 

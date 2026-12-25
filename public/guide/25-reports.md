@@ -14,7 +14,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 1. Press **Report** and choose the layout at the top.
 2. Tick the views and pages you want.
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
-4. Press **Print or save as PDF** there.
+4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
 
 The report covers the active [design option](24-layers-and-options.md#design-options). Every brightness figure is marked as an estimate.
 

@@ -84,6 +84,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 2. Press **Share**, then **Add to Home Screen**. PJxSim gets its own icon and opens full screen.
 3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **Open** and pick it.
 
+- Press and hold an item in the Scene list for its menu, with Delete.
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
 - The link always has the newest release. Close PJxSim and open it again to get it.
 - It needs internet to open.
