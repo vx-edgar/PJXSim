@@ -516,3 +516,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Put a person in front of the wall in a beam: **People clear of the beams** says FAIL with the name.
 - [ ] The **Plan** and **Section** page: compare two dimensions with the **Measure** tool.
 - [ ] A building lit from the front: **Lit** is about what you see on the front, no longer a third.
+
+## Technical report: any facade (26 December)
+
+- [ ] A building with parts at different depths: the **Faces** page gives each a letter, its size and how far it stands out. Compare one step with the **Measure** tool.
+- [ ] **Each projector on each face**: the distances match the 3D view, also with different lenses.
+- [ ] Fill in **Light loss to allow** and **Evenness of 9 points**: page 1 checks them and names the weakest face; **To close before approval** lists what is open.
+- [ ] **Room left in each lens**: a zoom outside its range is red.
+- [ ] **Loads**: compare the power and weight of one projector with the maker's sheet.
+- [ ] The last page has your assumptions, revision and room to sign.

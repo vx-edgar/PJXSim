@@ -70,6 +70,14 @@ function shutOff() {
   };
 }
 
+// For the report's pages by face: every lit point with the projectors that light it, and the shares lit, in blend and in shadow of any set of points on the stage.
+export async function faceLight(ids: string[]) {
+  const s = app.store.project.value.settings, projectors = app.actions.litProjectors(), roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
+  const hits = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, s.efficiency, 128, !!s.blend, undefined, true);
+  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors), hidden = shutOff();
+  return { projectors, hits, samples: samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
+}
+
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.
 async function compute(ids?: string[], stale: () => boolean = () => false): Promise<{ stats: SurfaceStats; scope: string } | null | undefined> {
   const p = app.store.project.value;

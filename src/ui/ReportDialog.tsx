@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
-import { resolveDesign, PRES_PAGES, TEXT_FIELDS, DETAILS, TARGETS, textOf, type TextKey } from '../report/design';
+import { resolveDesign, PRES_PAGES, TEXT_FIELDS, DETAILS, TECH_TEXT, TARGETS, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { cameraFigures } from './camera-figures';
 import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
@@ -12,7 +12,7 @@ import { projectorFacts } from '../report/facts';
 import { download, toast } from '../actions';
 import type { ReportDesign } from '../model/types';
 
-const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer']);
+const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer', 'excluded']);
 
 export function ReportDialog() {
   const p = app.store.project.value;
@@ -24,7 +24,7 @@ export function ReportDialog() {
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
-  const PAGE_TICKS = ['settingOut', 'photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures', 'cameras'] as const;
+  const PAGE_TICKS = ['settingOut', 'faces', 'points', 'photometric', 'surfaces', 'schedule', 'lenses', 'lensRoom', 'power', 'lensViews', 'structures', 'cameras', 'approval'] as const;
   const allNone = (on: (v: boolean) => void) => <span class="all-none">
     <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
@@ -61,16 +61,23 @@ export function ReportDialog() {
           )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
           <h4>Pages {allNone((v) => setO({ ...o, ...Object.fromEntries(PAGE_TICKS.map((k) => [k, v])) }))}</h4>
           {tick('settingOut', 'Plan and section with dimensions')}
+          {tick('faces', 'Faces, blend and canvas')}
+          {tick('points', 'Nine points to measure on site')}
           {tick('photometric', 'Photometric pages: brightness, contrast and pixel size with stepped scales')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
           {tick('lenses', 'Projectors and lenses list')}
+          {tick('lensRoom', 'Room left in each lens')}
+          {tick('power', 'Power, heat, noise, weight and signal')}
           {tick('lensViews', 'Through each lens')}
           {tick('structures', 'Structures: truss and scaffold pieces')}
           {tick('cameras', 'Calibration cameras')}
+          {tick('approval', 'Assumptions, site checks and approval')}
           </div><div>
           <h4>Details <span class="muted small">on page 1</span></h4>
           {TEXT_FIELDS.filter(([k]) => DETAILS.includes(k)).map(field)}
+          <h4>On the approval page</h4>
+          {TEXT_FIELDS.filter(([k]) => TECH_TEXT.includes(k) && !DETAILS.includes(k)).map(field)}
           <h4>Targets <span class="muted small">page 1 says pass or fail; blank = not checked</span></h4>
           {TARGETS.map(([k, label, unit]) => (
             <label key={k} class="f"><span>{label} <i>{unit}</i></span><input class="field" type="number" min="0" step="any" aria-label={label} value={d.targets[k] ?? ''}
@@ -92,7 +99,7 @@ export function ReportDialog() {
           </div>
           <div class="pres-text">
             <h4>Text <span class="muted small">blank = automatic</span></h4>
-            {TEXT_FIELDS.map(field)}
+            {TEXT_FIELDS.filter(([k]) => !TECH_TEXT.includes(k) || DETAILS.includes(k)).map(field)}
           </div>
         </div>}
         <div class="dialog-foot">

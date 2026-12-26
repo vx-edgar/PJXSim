@@ -6,21 +6,25 @@ import { throughPlate } from '../model/fold';
 import { sub } from '../core/vec';
 import type { TargetKey } from './design';
 
-export interface Check { item: string; target: string; design: string; pass: boolean; }
-export interface Figures { lit: number; lux: number; contrast: number | null; pixel: number }
+export interface Check { key: TargetKey | 'limits' | 'people'; item: string; target: string; design: string; pass: boolean; }
+export interface Figures { ambient?: number; lit: number; lux: number; contrast: number | null; pixel: number; worst?: Partial<Record<'lit' | 'lux' | 'pixel' | 'even', { value: number; face: string } | null>> } // worst: of the weakest face, when the stage has several; judged instead of the whole
 
 // One line per target the person typed. Judged on the rounded figure, the one that is printed.
 export function targetChecks(t: Partial<Record<TargetKey, number>>, f: Figures): Check[] {
-  const line = (item: string, target: number | undefined, value: number | null, digits: number, most: boolean, show: (v: string) => string, est = ''): Check[] => {
+  const line = (key: TargetKey, item: string, target: number | undefined, value: number | null, digits: number, most: boolean, show: (v: string) => string, est = ''): Check[] => {
     if (target == null || value == null) return [];
     const v = +value.toFixed(digits);
-    return [{ item, target: `${most ? '≤' : '≥'} ${show(String(target))}`, design: show(value.toFixed(digits)) + est, pass: most ? v <= target : v >= target }];
+    return [{ key, item, target: `${most ? '≤' : '≥'} ${show(String(target))}`, design: show(value.toFixed(digits)) + est, pass: most ? v <= target : v >= target }];
   };
+  const w = f.worst ?? {}, on = (k: 'lit' | 'lux' | 'pixel' | 'even', word: string) => (w[k]?.face ? `, ${word} (${w[k]!.face})` : ''), lux = w.lux?.value ?? f.lux;
+  const contrast = f.contrast == null || !w.lux || !f.ambient ? f.contrast : (lux + f.ambient) / f.ambient;
   return [
-    ...line('Surfaces lit', t.lit, f.lit, 0, false, (v) => `${v}%`),
-    ...line('Average brightness', t.lux, f.lux, 0, false, (v) => `${v} lux`, ' est.'),
-    ...line('Average contrast in the ambient light', t.contrast, f.contrast, 1, false, (v) => `${v}:1`, ' est.'),
-    ...line('Average pixel size', t.pixel, f.pixel, 1, true, (v) => `${v} mm`),
+    ...line('lit', `Surfaces lit${on('lit', 'least lit face')}`, t.lit, w.lit?.value ?? f.lit, 0, false, (v) => `${v}%`),
+    ...line('lux', `Average brightness${on('lux', 'darkest face')}`, t.lux, lux, 0, false, (v) => `${v} lux`, ' est.'),
+    ...line('loss', `Average after ${t.loss}% light loss`, t.loss ? t.lux : undefined, lux * (1 - (t.loss ?? 0) / 100), 0, false, (v) => `${v} lux`, ' est.'),
+    ...line('even', `Evenness, lowest ÷ highest of 9 points${on('even', 'least even face')}`, t.even, w.even?.value ?? null, 0, false, (v) => `${v}%`, ' est.'),
+    ...line('contrast', `Average contrast in the ambient light${on('lux', 'darkest face')}`, t.contrast, contrast, 1, false, (v) => `${v}:1`, ' est.'),
+    ...line('pixel', `Average pixel size${on('pixel', 'coarsest face')}`, t.pixel, w.pixel?.value ?? f.pixel, 1, true, (v) => `${v} mm`),
   ];
 }
 

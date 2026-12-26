@@ -196,3 +196,27 @@ test('technical report: details, pass or fail, plan and section', async ({ page,
   const width = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width as number);
   await expect(tab.locator('.drawing').first().getByText(`${width.toFixed(2)} m`)).toBeVisible();
 });
+
+test('technical report on a stepped facade: faces, nine points, lens room, power and approval', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('step', (d: any) => { // two wings, the right one 2 m nearer
+    const w = d.surfaces[0], half = w.params.width / 2; w.name = 'Left wing'; w.params.width = half; w.position = [-half / 2, 0, 0];
+    d.surfaces.push({ ...JSON.parse(JSON.stringify(w)), id: 'right', name: 'Right wing', position: [half / 2, 0, 2] });
+  }));
+  await toolBtn(page, 'Report').click();
+  for (const [k, v] of [['Average brightness, at least', '1'], ['Light loss to allow', '20'], ['Evenness of 9 points, at least', '10'], ['Average pixel size, at most', '0.1'], ['What changed', 'Right wing moved']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
+  const faces = sheet('Faces');
+  await expect(faces.locator('tr', { hasText: 'A Left wing' })).toBeVisible({ timeout: 30_000 });
+  await expect(faces.locator('tr', { hasText: 'B Right wing' })).toContainText('2.00');
+  await expect(sheet('Checks').locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
+  await expect(sheet('Checks').locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
+  await expect(sheet('To close before approval').locator('.close')).toContainText('Pixels are larger than the target');
+  await expect(sheet('Design against site').locator('.nine')).toHaveCount(2);
+  await expect(sheet('Room left in each lens').locator('.room')).not.toHaveCount(0);
+  await expect(sheet('Loads').locator('tr.total')).toContainText('W');
+  await expect(sheet('Revisions')).toContainText('Right wing moved');
+  // nothing runs off a page
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+});
