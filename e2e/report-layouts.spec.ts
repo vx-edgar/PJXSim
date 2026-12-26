@@ -179,3 +179,20 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y);
   await expect(page.locator('.readout')).toContainText(/Contrast in 500 lx ambient\s*[\d.]+:1/);
 });
+
+test('technical report: details, pass or fail, plan and section', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  for (const [k, v] of [['Client', 'Example Events'], ['Document no.', 'EX-001'], ['Lit, at least', '100'], ['Average brightness, at least', '1']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.targets)).toEqual({ lit: 100, lux: 1 });
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const checks = tab.locator('table.checks');
+  await expect(tab.locator('.details')).toContainText('Example Events', { timeout: 30_000 });
+  await expect(tab.locator('.sheet').nth(1)).toContainText('EX-001 · Rev 00');
+  await expect(checks.locator('tr', { hasText: 'Surfaces lit' })).toContainText('FAIL');
+  await expect(checks.locator('tr', { hasText: 'Average brightness' })).toContainText('PASS');
+  await expect(tab.locator('.drawing svg .zero')).toHaveCount(2);
+  // the width of the wall is on the plan as a dimension
+  const width = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width as number);
+  await expect(tab.locator('.drawing').first().getByText(`${width.toFixed(2)} m`)).toBeVisible();
+});

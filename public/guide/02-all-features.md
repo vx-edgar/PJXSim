@@ -145,6 +145,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
+| [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
+| [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |

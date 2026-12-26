@@ -194,10 +194,12 @@ export default {
   },
   '25': async () => {
     let s = await town({ width: 1600, height: 1100 });
-    await s.tool('Report').click(); await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
+    await s.tool('Report').click(); await s.wait();
+    for (const [k, v] of [['Client', 'City Council'], ['Location', 'Old Town Hall'], ['Document no.', 'OTH-PJ-001'], ['Revision', 'Rev A'], ['Lit, at least', '90'], ['Average brightness, at least', '100'], ['Average pixel size, at most', '10']]) { const f = s.page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+    await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
     const pages = async (list) => { const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1300, height: 950 }); await t.addStyleTag({ content: 'body > button, .print { display: none !important }' }); await t.waitForTimeout(1500);
       for (const [f, sel, i] of list) { const l = t.locator(sel).nth(i); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `${IMG}/${f}.jpg`, type: 'jpeg', quality: 80 }); console.log(f); } await t.close(); };
-    await pages([['25-tech-first', '.sheet', 0], ['25-tech-light', '.sheet', 2], ['25-tech-schedule', '.sheet', 6]]);
+    await pages([['25-tech-first', '.sheet', 0], ['25-tech-plan', '.sheet', 2], ['25-tech-light', '.sheet', 3], ['25-tech-schedule', '.sheet', 7]]);
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
     await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);

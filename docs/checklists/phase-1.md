@@ -509,3 +509,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as a wireframe with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
 - [ ] A view that already shows the lit side, such as the 3D view through the opening, looks as before.
 - [ ] Back in the project, the 3D view is as you left it: no wireframe, the same selection.
+
+## Technical report: checks, plan and section (26 December)
+
+- [ ] Report > Technical: fill in **Details** and **Targets**, open it. Page 1 shows the details and a **Checks** table with PASS or FAIL; every page has the document number and revision.
+- [ ] Put a person in front of the wall in a beam: **People clear of the beams** says FAIL with the name.
+- [ ] The **Plan** and **Section** page: compare two dimensions with the **Measure** tool.
+- [ ] A building lit from the front: **Lit** is about what you see on the front, no longer a third.

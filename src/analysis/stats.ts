@@ -4,7 +4,7 @@ import type { Projector, Vec3 } from '../model/types';
 import { blendWeight, luxAt, optics, pixelSizeAt } from '../model/photometry';
 import { sub, dot, scale } from '../core/vec';
 
-export interface Sample { point: Vec3; normal: Vec3; area: number; }
+export interface Sample { point: Vec3; normal: Vec3; area: number; surface?: string; } // surface: the one it is on, so each decides on its own which side is the lit one
 const MAX_SAMPLES = 20000;
 
 // Area-weighted points on a mesh in world space: each triangle is split into n x n sub-triangles
@@ -62,26 +62,33 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
-export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false): Omit<SurfaceStats, 'nits'> {
+export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false, shutOff?: (p: Projector, point: Vec3) => boolean): Omit<SurfaceStats, 'nits'> {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
   const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
+  // Unlit faces turned away from every projector (the back and far sides of a building) are left out of the area: no projector there could
+  // light them, so they are neither missed nor in shadow. Normals may be reversed, so the side with the most light is taken as the outside.
+  // shortcut: one answer per surface; a model with faces reversed here and there counts some of them on the wrong side.
+  const outside = new Map<string | undefined, number>(), dark: { s: Sample; front: boolean; back: boolean; blocked: Projector[] }[] = [];
   for (const s of samples) {
-    total += s.area;
-    let count = 0, blocked = false, lux = 0, pix = Infinity, wSum = 0, luxW = 0;
+    let front = false, back = false, side = 0, count = 0, lux = 0, pix = Infinity, wSum = 0, luxW = 0;
+    const blocked: Projector[] = [];
     for (let i = 0; i < projectors.length; i++) {
       const p = projectors[i], o = opt[i];
       // Faces count from either side, as the shader draws them (models often have reversed faces).
-      const toLens = sub(p.position, s.point), n = dot(s.normal, toLens) < 0 ? scale(s.normal, -1) : s.normal;
+      const toLens = sub(p.position, s.point), away = dot(s.normal, toLens) < 0, n = away ? scale(s.normal, -1) : s.normal;
+      if (away) back = true; else front = true;
       const l = luxAt(p, s.point, n, efficiency, o);
       if (l <= 0) continue;
       const w = blended ? blendWeight(p, s.point, o) : 0;
       wSum += w; // as the shader: a shadowed image keeps its share of the blend
-      if (occluded(p, s.point)) { blocked = true; continue; }
-      count++; lux += l; luxW += w * l;
+      if (occluded(p, s.point)) { blocked.push(p); continue; }
+      count++; side += away ? -1 : 1; lux += l; luxW += w * l;
       pix = Math.min(pix, pixelSizeAt(p, s.point, n, o)!);
     }
-    if (count === 0) { if (blocked) shadow += s.area; continue; }
+    if (count === 0) { dark.push({ s, front, back, blocked }); continue; }
+    total += s.area;
+    outside.set(s.surface, (outside.get(s.surface) ?? 0) + s.area * Math.sign(side));
     if (blended && wSum > 0) lux = luxW / wSum;
     covered += s.area;
     if (count > 1) blend += s.area;
@@ -90,6 +97,15 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);
     pixMin = Math.min(pixMin, pix); pixMax = Math.max(pixMax, pix);
   }
+  const facing = dark.filter(({ s, front, back }) => { const o = outside.get(s.surface) ?? 0; return !o || (o > 0 ? front : back); });
+  // Likewise what no beam gets near, such as the inside of a building behind its lit front. Asked for some 200 points: neighbours share the answer.
+  const hiders = facing.filter((x) => x.blocked.length), step = Math.ceil(hiders.length / 200);
+  let inside = false;
+  hiders.forEach(({ s, blocked }, i) => {
+    if (shutOff && i % step === 0) inside = blocked.every((p) => shutOff(p, s.point));
+    if (!inside) { total += s.area; shadow += s.area; }
+  });
+  for (const { s, blocked } of facing) if (!blocked.length) total += s.area;
   const pct = (a: number) => (total ? (100 * a) / total : 0);
   return {
     coveredPct: pct(covered), blendPct: pct(blend), shadowPct: pct(shadow),

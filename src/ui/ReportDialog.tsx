@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { app, overlay } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
-import { resolveDesign, PRES_PAGES, TEXT_FIELDS, textOf, type TextKey } from '../report/design';
+import { resolveDesign, PRES_PAGES, TEXT_FIELDS, DETAILS, TARGETS, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { cameraFigures } from './camera-figures';
 import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
@@ -24,16 +24,22 @@ export function ReportDialog() {
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
   );
-  const PAGE_TICKS = ['photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures', 'cameras'] as const;
+  const PAGE_TICKS = ['settingOut', 'photometric', 'surfaces', 'schedule', 'lenses', 'lensViews', 'structures', 'cameras'] as const;
   const allNone = (on: (v: boolean) => void) => <span class="all-none">
     <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
   const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
+  const field = ([k, label]: (typeof TEXT_FIELDS)[number]) => (
+    <label key={k} class="f"><span>{label}</span>
+      {LONG.has(k)
+        ? <textarea class="field" rows={k === 'overview' || k === 'disclaimer' ? 3 : 2} aria-label={label} value={textOf(d, k)} placeholder={k === 'overview' || k === 'assessment' ? 'Written from the project' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />
+        : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? reportDate() : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
+    </label>);
   const pres = d.layout === 'presentation', logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   return (
     <div class="overlay" role="dialog" aria-label="Report" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div class={`dialog${pres ? ' wide' : ''}`}>
+      <div class="dialog wide">
         <h2>Projection report</h2>
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
           {([['technical', 'Technical (A4, full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
@@ -47,12 +53,14 @@ export function ReportDialog() {
         </div>
         {!pres && <>
           <p class="muted">A4 landscape pages. Open it, then use “Print or save as PDF”.</p>
+          <div class="report-pres"><div>
           <h4>Views</h4>
           {p.views.length ? p.views.map((v) => (
             <label key={v.id} class="check"><input type="checkbox" checked={ids.includes(v.id)}
               onChange={(e) => setO({ ...o, viewIds: e.currentTarget.checked ? [...ids, v.id] : ids.filter((x) => x !== v.id) })} /> {v.name}</label>
           )) : <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Save your own under “Saved views” above the 3D view.</p>}
           <h4>Pages {allNone((v) => setO({ ...o, ...Object.fromEntries(PAGE_TICKS.map((k) => [k, v])) }))}</h4>
+          {tick('settingOut', 'Plan and section with dimensions')}
           {tick('photometric', 'Photometric pages: brightness, contrast and pixel size with stepped scales')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
@@ -60,6 +68,15 @@ export function ReportDialog() {
           {tick('lensViews', 'Through each lens')}
           {tick('structures', 'Structures: truss and scaffold pieces')}
           {tick('cameras', 'Calibration cameras')}
+          </div><div>
+          <h4>Details <span class="muted small">on page 1</span></h4>
+          {TEXT_FIELDS.filter(([k]) => DETAILS.includes(k)).map(field)}
+          <h4>Targets <span class="muted small">page 1 says pass or fail; blank = not checked</span></h4>
+          {TARGETS.map(([k, label, unit]) => (
+            <label key={k} class="f"><span>{label} <i>{unit}</i></span><input class="field" type="number" min="0" step="any" aria-label={label} value={d.targets[k] ?? ''}
+              onInput={(e) => { const v = e.currentTarget.valueAsNumber; save('Report targets', (x) => { if (v >= 0) x.targets[k] = v; else delete x.targets[k]; }, k); }} /></label>))}
+          {d.targets.contrast != null && !p.settings.ambient && <p class="muted small">Contrast is checked once an ambient light is set in the Brightness legend.</p>}
+          </div></div>
         </>}
         {pres && <div class="report-pres">
           <div>
@@ -75,12 +92,7 @@ export function ReportDialog() {
           </div>
           <div class="pres-text">
             <h4>Text <span class="muted small">blank = automatic</span></h4>
-            {TEXT_FIELDS.map(([k, label]) => (
-              <label key={k} class="f"><span>{label}</span>
-                {LONG.has(k)
-                  ? <textarea class="field" rows={k === 'overview' || k === 'disclaimer' ? 3 : 2} aria-label={label} value={textOf(d, k)} placeholder={k === 'overview' || k === 'assessment' ? 'Written from the project' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />
-                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? reportDate() : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
-              </label>))}
+            {TEXT_FIELDS.map(field)}
           </div>
         </div>}
         <div class="dialog-foot">

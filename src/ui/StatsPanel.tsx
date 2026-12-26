@@ -5,6 +5,10 @@ import { app, fmt } from './app-parts';
 import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
+import { rayDirection } from '../model/frustum';
+import { beamStart } from '../model/fold';
+import { add, scale, sub } from '../core/vec';
+import type { Projector, Vec3 } from '../model/types';
 import { solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
@@ -15,17 +19,17 @@ import { averageInView } from '../analysis/view-light';
 // (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
 const sampleCache = new WeakMap<THREE.Mesh, { key: string; samples: Sample[] }>();
 function samplesFor(ids: string[]): Sample[] {
-  const meshes: THREE.Mesh[] = [];
+  const meshes: { m: THREE.Mesh; id: string }[] = [];
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
     root?.updateMatrixWorld(true);
-    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push(m); });
+    root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push({ m, id }); });
   }
   const max = Math.max(2000, Math.round(60000 / meshes.length));
-  return meshes.flatMap((m) => {
+  return meshes.flatMap(({ m, id }) => {
     const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
     let c = sampleCache.get(m);
-    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max) }; sampleCache.set(m, c); }
+    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max).map((s) => ({ ...s, surface: id })) }; sampleCache.set(m, c); }
     return c.samples;
   });
 }
@@ -53,6 +57,19 @@ export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, 
   return (camera, through) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through);
 }
 
+// Is a shadowed point shut off from a projector's light altogether (inside a building), not just behind something in the beam?
+// It is when a surface stands between it and every one of 18 places in that beam.
+function shutOff() {
+  const places = new Map<Projector, Vec3[]>(), probe = app.vp.probe, at = [0.1, 0.5, 0.9];
+  return (p: Projector, point: Vec3) => {
+    if (!places.has(p)) places.set(p, at.flatMap((u) => at.flatMap((v) => {
+      const dir = rayDirection(p, u, v), { from } = beamStart(p, dir), far = probe(from, dir)?.distance ?? 20;
+      return [0.5, 0.9].map((k) => add(from, scale(dir, k * far)));
+    })));
+    return places.get(p)!.every((q) => { const d = sub(point, q), hit = probe(q, d); return !!hit && hit.distance < Math.hypot(...d) - 0.02; });
+  };
+}
+
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.
 async function compute(ids?: string[], stale: () => boolean = () => false): Promise<{ stats: SurfaceStats; scope: string } | null | undefined> {
   const p = app.store.project.value;
@@ -63,7 +80,7 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const shares = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend);
+  const shares = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);

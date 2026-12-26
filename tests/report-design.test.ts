@@ -69,3 +69,16 @@ test('on a dark page: a plate for black see-through logos, rounded corners for w
   expect(look('jjjjjjjj', 'jjkjkjjj', 'jjjjjjjj')).toBe('round'); // JPG white
   expect(look('kkkkkkkk', 'kkwkwkkk', 'kkkkkkkk')).toBe(''); // solid black background: as it is
 });
+
+test('a section runs the height up the picture', () => {
+  const pts: [number, number, number][] = [[-5, 0, 0], [5, 10, 24]];
+  const side = planFrame(pts, 1500, 1180, 1.3, 'left'), front = planFrame(pts, 1500, 1180, 1.3, 'front');
+  expect(side.xy([0, 10, 0])[1]).toBeLessThan(side.xy([0, 0, 0])[1]);
+  expect(side.xy([0, 0, 24])[0]).toBeGreaterThan(side.xy([0, 0, 0])[0]);
+  expect(front.xy([5, 0, 0])[0]).toBeGreaterThan(front.xy([-5, 0, 0])[0]);
+});
+
+test('targets stay with the job, never come from the default', () => {
+  expect(resolveDesign({ targets: { lit: 90 } }).targets).toEqual({ lit: 90 });
+  expect(resolveDesign(undefined, { targets: { lit: 90 } }).targets).toEqual({});
+});
