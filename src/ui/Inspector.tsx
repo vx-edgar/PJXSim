@@ -658,9 +658,10 @@ function GeometryFields({ s }: { s: Surface }) {
   });
   const resizeParam = (key: string, n: number) => set(key === 'angleDeg' && s.kind === 'dome' ? 'Slice' : 'Resize', (x) => {
     n = key === 'angleDeg' ? Math.min(360, Math.max(1, n)) : Math.max(0.01, n);
-    const r = n / x.params[key];
-    if (linked && key !== 'angleDeg') for (const j of Object.keys(x.params)) if (j !== 'angleDeg') x.params[j] = Math.max(0.01, x.params[j] * r);
-    x.params[key] = n;
+    if (!linked || key === 'angleDeg') { x.params[key] = n; return; }
+    const sizes = Object.keys(x.params).filter((j) => j !== 'angleDeg');
+    const r = Math.max(n / x.params[key], ...sizes.map((j) => 0.01 / x.params[j])); // the smallest side stops all of them at 1 cm: every key typed is an edit, and a 0 on the way must not lose the shape
+    for (const j of sizes) x.params[j] *= r;
   });
   return <Group title="Geometry">
     {s.model
