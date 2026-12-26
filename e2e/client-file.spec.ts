@@ -277,6 +277,8 @@ test.describe('the file', () => {
     expect(cells(rows)).toEqual(cells(used)); expect(cells(rows).at(-1)![1]).toBe('4'); // the stack counts as 2
     await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
     await btn(page, 'Report').click(); await page.getByRole('button', { name: 'Close' }).click(); await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Licenses' }).click(); await expect(page.getByRole('dialog', { name: 'Open source licenses' })).toContainText(/three [\d.]+ \(MIT\)[^]*Permission is hereby granted/);
+    await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(bad).toEqual([]);
     await context.close();
   });

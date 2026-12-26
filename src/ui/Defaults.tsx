@@ -3,7 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { app, overlay, settingsTab } from './app-parts';
 import { ACCENT, defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
-import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconOpen, IconSpark, IconBlend, IconLock } from './icons';
+import { IconCube, IconGear, IconGrip, IconLayers, IconMagnet, IconOpen, IconSpark, IconBlend, IconLock, IconBook } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss } from '../analysis/looks';
@@ -14,6 +14,7 @@ import { connectorOn, connectorState, connectorKey, connectorLast, parseKey } fr
 import { openGuideAt } from './Guide';
 import { DriveSettings } from './DriveSettings';
 import { AccessSettings } from './AccessSettings';
+import { LicensesPage } from './Licenses';
 import { accessIds, kept, lock } from '../access/access';
 import { UpdateButton, updateState, version } from './update';
 
@@ -42,6 +43,7 @@ const TABS = [
   [['general', 'General', IconGear, 'Updates, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
   [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
   [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['access', 'Access codes', IconLock, 'Who may use PJxSim'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJxSim']],
+  [['licenses', 'Open source licenses', IconBook, 'The open source parts PJxSim is made with']],
 ] as const;
 for (const [id, name, , tip] of TABS.flat()) registerHelp(`settings.tab.${id}`, { name, tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
@@ -157,7 +159,7 @@ const Claude = () => <>
   <Card><button class="set-row" onClick={() => openGuideAt('32-claude-connector.md')}>How to set up</button></Card>
 </>;
 
-const PAGES = { general: General, look: Look, graphics: Graphics, inspector: InspectorLayout, snapping: Snapping, drive: () => <DriveSettings Card={Card} />, access: () => <AccessSettings Card={Card} />, claude: Claude };
+const PAGES = { general: General, look: Look, graphics: Graphics, inspector: InspectorLayout, snapping: Snapping, drive: () => <DriveSettings Card={Card} />, access: () => <AccessSettings Card={Card} />, claude: Claude, licenses: () => <LicensesPage Card={Card} /> };
 
 export function DefaultsPage() {
   const close = () => { overlay.value = null; }, shown = TABS.map((g) => g.filter(([id]) => id !== 'access' || (lock ? kept.value?.owner : accessIds()))), tabs = shown.flat(), tab = tabs.some(([id]) => id === settingsTab.value) ? settingsTab.value : 'general', Page = PAGES[tab];

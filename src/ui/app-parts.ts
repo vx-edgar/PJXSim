@@ -21,7 +21,7 @@ export const shut = signal<Partial<Record<PanelSide, boolean>>>(JSON.parse(globa
 export const setShut = (side: PanelSide, on: boolean) => { shut.value = { ...shut.value, [side]: on }; localStorage.setItem('pjx:shut', JSON.stringify(shut.value)); };
 export const listSide = () => (upright.value ? 'side' : 'left'); // where the Scene list and Library are now
 // The open tab of Settings; it stays on the last one used.
-export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'drive' | 'access' | 'claude'>('general');
+export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'drive' | 'access' | 'claude' | 'licenses'>('general');
 // Panels sprinkles add; rendered in the right column.
 export const sprinklePanels = signal<{ id: string; title: string; render: (el: HTMLElement) => void | (() => void) }[]>([]);
 
