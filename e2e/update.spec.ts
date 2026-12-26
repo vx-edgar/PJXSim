@@ -43,7 +43,7 @@ const fakeDesktop = (page: Page, prerelease = true) => page.addInitScript((prere
   };
 }, prerelease);
 const finish = (page: Page) => page.evaluate(() => (window as any).finishDownload());
-const calls = (page: Page) => page.evaluate(() => ((window as any).calls as string[]).filter((c) => c !== 'home window'));
+const calls = (page: Page) => page.evaluate(() => ((window as any).calls as string[]).filter((c) => !['home window', 'home:ready', 'home:toasts'].includes(c)));
 const rename = (page: Page, name: string) => page.evaluate((n) => (window as any).__pjx.app.store.commit('Rename', (d: any) => { d.name = n; }), name);
 
 test('a new pre-release shows a button that saves edits made during the download, installs and restarts', async ({ page }) => {

@@ -495,3 +495,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Settings, Open source licenses: the parts are listed; press one and its license opens.
 - [ ] Make a share preview, open it and press Licenses at the bottom: the notices show, and Escape or Close goes back.
+
+## Home window (26 December)
+
+- [ ] Desktop app: press Home. Only the Home window is on screen; the main window comes back when you open a project, or when you close Home.
+- [ ] Desktop app on the Mac: do the same with the main window in full screen (the green button). No empty black screen stays behind, and it goes back to full screen.
+- [ ] Drag Home bigger and smaller, on the desktop and in the browser: the projects and buttons rearrange to fit. Close and open it: the size is kept.
+- [ ] In the browser nothing of the stage shows behind Home.
+- [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).

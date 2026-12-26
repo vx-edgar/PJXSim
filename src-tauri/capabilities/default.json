@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main and Home windows: native open / save dialogs, reading or writing only the files picked there (also after a restart), Update, and Home opening the main window; reading the Claude connector key (~/.pjxsim/connector.json) and nothing else",
+  "description": "Main and Home windows: native open / save dialogs, reading or writing only the files picked there (also after a restart), Update, and Home opening and hiding the main window; reading the Claude connector key (~/.pjxsim/connector.json) and nothing else",
   "windows": [
     "main",
     "home"
@@ -25,6 +25,8 @@
     "updater:default",
     "process:allow-restart",
     "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-set-fullscreen",
     "core:window:allow-set-focus",
     "core:window:allow-close",
     "core:webview:allow-create-webview-window"

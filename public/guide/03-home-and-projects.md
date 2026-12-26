@@ -16,13 +16,17 @@ Starting, opening, copying and saving your work.
 
 Only the projects scroll; the big card and the start buttons stay in place. In a very low window all of Home scrolls.
 
+Drag an edge or the bottom right corner to make Home bigger or smaller. What is inside follows its size, and the device remembers it. In the browser, double-click an edge to go back to the usual size.
+
+The details of a project say how many projectors, surfaces and options it has. For projects in the shared folder they show the options only; one saved before this was added shows them after its next save.
+
 The two small buttons beside **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Beside the name PJxSim is the version you are using; on the web it also has the day of its last update.
 
 The lists above the projects are filters: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
 
 The **Home** button in the tool strip brings it back at any time. It keeps your last state and closes the project; **Open** on the big card takes you back to it, with its undo steps. **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
-In the desktop app Home is a window of its own; closing it at start-up quits the app.
+In the desktop app Home is a window of its own, and the main window is hidden while it is open. Closing Home without picking a project quits the app at start-up; later it brings the main window back.
 
 ## Start from a preset
 

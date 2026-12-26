@@ -1,10 +1,11 @@
-// Desktop only: Home is its own window, 60 % of the screen, like a launcher. The main window stays hidden behind it at
-// start-up (the last project loads there) and shows once a project is picked; closing Home without a pick quits.
+// Desktop only: Home is its own window, like a launcher. The main window is hidden while Home is up (at start-up the last
+// project loads there) and shows once a project is picked. Closing Home without a pick quits at start-up, else it brings the main window back.
 import { render } from 'preact';
 import { effect } from '@preact/signals';
 import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
-import { toast } from '../actions';
+import { toast, toasts } from '../actions';
+import { driveAsk, turnAsk } from '../drive/config';
 import { filePaths } from '../core/platform';
 import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
 import { Guide } from './Guide';
@@ -12,8 +13,21 @@ import { Toasts } from './Overlays';
 import { openRecent, loadHistory } from '../store/autosave';
 import type { SavedView } from '../model/types';
 
-const LABEL = 'home';
-let picked = false;
+const LABEL = 'home', SIZE = 'pjx:home-window';
+let up = false; // Home is open and nothing was picked yet
+
+// macOS leaves an empty black desktop behind when a full screen window is hidden, so it leaves full screen first and goes back after.
+let full = false;
+async function hideMain() {
+  const main = (await import('@tauri-apps/api/window')).getCurrentWindow();
+  if (await main.isFullscreen()) { full = true; await main.setFullscreen(false); await new Promise((r) => setTimeout(r, 1000)); } // its animation
+  if (up) await main.hide(); // unless a project was picked meanwhile
+}
+async function showMain() {
+  const main = (await import('@tauri-apps/api/window')).getCurrentWindow();
+  await main.show(); await main.setFocus();
+  if (full) { full = false; await main.setFullscreen(true); }
+}
 
 // In the main window: open Home whenever the app asks for it (start-up, the Home button, Back from the wizard).
 // True: the app was started by double-clicking a .pjx file, which is open now, so no Home and no last project.
@@ -24,8 +38,8 @@ export async function startHomeWindow(): Promise<boolean> {
   const { invoke } = await import('@tauri-apps/api/core');
   const main = getCurrentWindow();
   await listen<HomePick>('home:pick', async ({ payload }) => {
-    picked = true;
-    await main.show(); await main.setFocus();
+    up = false;
+    await showMain();
     void runPick(payload);
   });
   await listen('home:save', async () => { await emitTo(LABEL, 'home:saved', await saveForRestart()); }); // Home is about to restart the app for an update
@@ -34,8 +48,8 @@ export async function startHomeWindow(): Promise<boolean> {
   const openWaiting = async () => {
     const files = await invoke<{ name: string; path: string; text: string | null; error: string | null }[]>('take_opened');
     if (!files.length) return false;
-    picked = true;
-    await main.show(); await main.setFocus();
+    up = false;
+    await showMain();
     void WebviewWindow.getByLabel(LABEL).then((home) => home?.close());
     const f = files[files.length - 1]; // one project at a time: the last one picked
     if (f.text === null) toast(`Could not open ${f.name}: ${f.error}`, 8000);
@@ -43,6 +57,17 @@ export async function startHomeWindow(): Promise<boolean> {
     return true;
   };
   await listen('file:opened', () => { void openWaiting(); });
+  // The main window's messages show on Home while it is hidden, and it comes back for a question that needs an answer.
+  const tell = () => { const list = toasts.value; if (up) void emitTo(LABEL, 'home:toasts', list); };
+  effect(tell);
+  await listen('home:ready', tell);
+  let asked = false;
+  effect(() => {
+    const ask = !!(driveAsk.value || turnAsk.value);
+    if (ask === asked) return;
+    asked = ask;
+    if (up) void (ask ? showMain() : hideMain());
+  });
   const opened = await openWaiting();
   effect(() => {
     if (overlay.value !== 'start') return;
@@ -51,14 +76,21 @@ export async function startHomeWindow(): Promise<boolean> {
       if (open) return open.setFocus();
       const visible = await main.isVisible();
       // four project cards wide, the shape Home has in the browser
-      const w = Math.min(896, screen.availWidth);
-      const h = Math.max(560, Math.round(screen.availHeight * 0.92));
+      const kept: { w: number; h: number } | null = JSON.parse(localStorage.getItem(SIZE) ?? 'null'); // the size Home was last given
+      const w = Math.min(kept?.w ?? 896, screen.availWidth);
+      const h = Math.min(kept?.h ?? Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
       const home = new WebviewWindow(LABEL, {
         url: 'index.html#home', title: 'PJxSim', width: w, height: h, center: true,
-        resizable: false, maximizable: false, minimizable: !visible, parent: visible ? main : undefined, backgroundColor: '#161616',
+        minWidth: 640, minHeight: 480, backgroundColor: '#161616',
       });
-      picked = false;
-      home.once('tauri://destroyed', () => { if (!visible && !picked) void main.close(); }); // closed at start-up without a pick: quit
+      up = true;
+      home.once('tauri://created', () => { if (visible) void hideMain().then(() => { if (up) void home.setFocus(); }); });
+      home.once('tauri://error', (e) => { up = false; void showMain(); toast(`Home window: ${e.payload}`, 8000); });
+      home.once('tauri://destroyed', () => { // closed without a pick
+        if (!up) return;
+        up = false;
+        void (visible ? showMain() : main.close());
+      });
     });
   });
   return opened;
@@ -69,8 +101,8 @@ export async function showMainWindow() {
   const [{ WebviewWindow }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/webviewWindow'), import('@tauri-apps/api/window')]);
   const main = getCurrentWindow();
   if (await main.isVisible()) return;
-  picked = true;
-  await main.show(); await main.setFocus();
+  up = false;
+  await showMain();
   await (await WebviewWindow.getByLabel(LABEL))?.close();
   await new Promise((r) => setTimeout(r, 300)); // let the 3D view take its size
 }
@@ -122,10 +154,14 @@ export async function renameInMain(r: HomeRename): Promise<void> {
 
 // In the Home window itself (index.html#home): just Home and the guide; a pick goes to the main window.
 export async function bootHomeWindow(el: HTMLElement) {
-  const [{ emitTo }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/event'), import('@tauri-apps/api/window')]);
+  const [{ emitTo, listen }, { getCurrentWindow }] = await Promise.all([import('@tauri-apps/api/event'), import('@tauri-apps/api/window')]);
   const send = async (p: HomePick) => { await emitTo('main', 'home:pick', p); await getCurrentWindow().close(); };
   document.body.classList.add('home-window');
   render(<HomeWindow send={send} />, el);
+  addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth, h: innerHeight })));
+  let seen = -1;
+  await listen<{ id: number; text: string }[]>('home:toasts', ({ payload }) => { for (const t of payload) if (t.id > seen) { seen = t.id; toast(t.text, 8000); } });
+  await emitTo('main', 'home:ready');
 }
 
 function HomeWindow({ send }: { send: (p: HomePick) => void }) {
