@@ -1,5 +1,5 @@
 // Pictures of chapters 08 on. See shots.mjs.
-import { blank, flat, empty, town, plainTown, goView, bars, VIEW, DIALOG } from './scenes.mjs';
+import { blank, flat, empty, town, zones, plainTown, goView, bars, VIEW, DIALOG } from './scenes.mjs';
 import { here, IMG } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -190,9 +190,12 @@ export default {
     let s = await town(); await s.run(({ A, commit, P }) => { A.addViewLayer(); A.addViewLayer(); commit((d) => { d.viewLayers[0].name = 'Audience'; d.viewLayers[1].name = 'Projectors'; d.viewLayers[1].locked = true; d.activeViewLayerId = d.viewLayers[0].id; }); const p = P(); A.setViewLayerOf(p.surfaces.filter((x) => x.kind === 'person').map((x) => x.id), p.viewLayers[0].id); A.setViewLayerOf(p.projectors.map((x) => x.id), p.viewLayers[1].id); }); await s.page.getByRole('tab', { name: 'Layers' }).click(); await s.wait();
     const r = s.page.locator('.layer-row', { has: s.page.locator('input[value="Audience"]') }).or(s.page.locator('.layer-row').nth(1)).first();
     await s.shot('24-layers', { clip: { x: 0, y: 78, width: 268, height: 300 } });
-    s = await flat(); await s.run(({ commit }) => commit((d) => { d.layers[0].name = 'Two projectors'; })); await s.page.locator('.topbar .menu .btn').click(); await s.wait(); await s.page.getByRole('menuitem', { name: 'Duplicate this option' }).click(); await s.wait(); if (!await s.page.locator('.menu-list').count()) await s.page.locator('.topbar .menu .btn').click(); await s.wait(); await s.shot('24-options', { clip: { x: 1200, y: 0, width: 400, height: 260 } });
+    s = await flat(); await s.run(({ commit }) => commit((d) => { d.layers[0].name = 'Two projectors'; })); const options = s.page.locator('.topbar').getByRole('button', { name: /^Option/ }); await options.click(); await s.wait(); await s.page.getByRole('menuitem', { name: 'Duplicate this option' }).click(); await s.wait(); if (!await s.page.locator('.menu-list').count()) await options.click(); await s.wait(); await s.shot('24-options', { clip: { x: 1200, y: 0, width: 400, height: 260 } });
+    s = await zones(); await s.page.locator('.topbar').getByRole('button', { name: /^Zone/ }).click(); await s.wait(); await s.shot('24-zones', { clip: { x: 1100, y: 0, width: 500, height: 420 } });
   },
   '25': async () => {
+    const z = await zones(); await z.tool('Report').click(); const [all] = await Promise.all([z.page.context().waitForEvent('page'), z.page.getByRole('button', { name: /^Open all/ }).click()]);
+    await all.setViewportSize({ width: 1300, height: 900 }); await all.getByRole('navigation', { name: 'Zones' }).waitFor({ timeout: 60000 }); await all.getByRole('button', { name: 'Main stage' }).click(); await all.waitForTimeout(1500); await all.screenshot({ path: `${IMG}/25-zones.jpg`, type: 'jpeg', quality: 80 }); await all.close();
     let s = await town({ width: 1600, height: 1100 });
     await s.tool('Report').click(); await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
     const pages = async (list) => { const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1300, height: 950 }); await t.addStyleTag({ content: 'body > button, .print { display: none !important }' }); await t.waitForTimeout(1500);

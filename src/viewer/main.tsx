@@ -208,7 +208,7 @@ async function boot() {
         {list.value === 'views' && <div class="v-list" role="group" aria-label="Saved views">{p.views.map((v: SavedView) => <button key={v.id} class={now.value === v.id ? 'v-b now' : 'v-b'} onClick={() => go(v, v.id)}>{v.name}{v.id === p.defaultViewId && <span title="Opening view"> ★</span>}</button>)}</div>}
         {room.value && <AmbientSlider />}
         <div class="v-bar" role="group" aria-label="Show">
-          {d.shows.length > 1 && <><button class={list.value === 'options' ? 'v-b on' : 'v-b'} aria-expanded={list.value === 'options'} onClick={() => { list.value = list.value === 'options' ? '' : 'options'; }}>Option: {d.shows[option.value].name}</button><i /></>}
+          {d.shows.length > 1 && <><button class={list.value === 'options' ? 'v-b on' : 'v-b'} aria-expanded={list.value === 'options'} onClick={() => { list.value = list.value === 'options' ? '' : 'options'; }}>{d.shows[0].zone ? 'Zone' : 'Option'}: {d.shows[option.value].name}</button><i /></>}
           {p.views.length > 0 && <><button class={list.value === 'views' ? 'v-b on' : 'v-b'} aria-expanded={list.value === 'views'} onClick={() => { list.value = list.value === 'views' ? '' : 'views'; }}>Views</button><i /></>}
           <B on={showing('brightness', 'lux')} go={() => show('brightness', 'lux')}>Lux</B>
           <B on={showing('brightness', 'nits')} go={() => show('brightness', 'nits')}>Nits</B>

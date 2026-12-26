@@ -503,3 +503,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag Home bigger and smaller, on the desktop and in the browser: the projects and buttons rearrange to fit. Close and open it: the size is kept.
 - [ ] In the browser nothing of the stage shows behind Home.
 - [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).
+
+## Zones (26 December)
+
+- [ ] Open a project with a model and press Zones, New zone with the same model: the model is there without the projectors, and the menu says Zone 2. Pick Zone 1: the projectors are back, from the same camera.
+- [ ] New empty zone, then import another model: the other zones don't change.
+- [ ] Rename, duplicate and delete a zone; Undo brings a deleted zone back.
+- [ ] Save, close and open the project: every zone is there.
+- [ ] Report, Open all zone reports: a tab for each zone, with its own name, projectors, views and page numbers. Print or save as PDF saves the zone you see, in both layouts, on the desktop and on the iPad.
+- [ ] Share preview: tick two of three zones. The client can open those two, and the third is nowhere in the file.
+- [ ] Shared folder: while you look on, open another zone, and see the other person's changes arrive in theirs.

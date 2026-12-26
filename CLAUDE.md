@@ -37,7 +37,8 @@ Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://v
 - Access codes (`src/access/`, `src/ui/AccessLock.tsx`, `AccessSettings.tsx`): a build with the GitHub secret `PJX_ACCESS` opens only after Google sign-in and a code; without it, for everyone. The codes live in the Firebase database and its rules decide (`tools/firebase/rules.json`, the same text as in guide chapter 35; check a change with `tools/firebase/check-rules.mjs`).
 - Open source licenses: after changing `package.json` or `Cargo.toml` run `node tools/licenses/build.mjs` (needs cargo); it writes `public/licenses.json` for Settings and the share previews, and `tests/licenses.test.ts` fails when it is out of date. Nothing under GPL / AGPL goes in the app.
 - Design options: `project.surfaces`, `.projectors`, `.nodes`… are the active option's own; the others wait in `layers[].stage`. Read or switch another one only through `src/model/options.ts` (`inOption`, `switchOption`, `everyStage`).
-- Project file: `schemaVersion` 3. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
+- Zones (projects inside the project): the project's own fields are the open zone's; the others wait in `zones[].data`. Read or switch another one only through `inZone` (`src/model/options.ts`) and `src/model/zones.ts`. Option ids are unique over all zones, so `inOption` and `everyOption` reach every zone. A new per-scene field of `Project` goes in `OF_ZONE`. Reports and share previews put each one on stage with `src/share/on-stage.ts`.
+- Project file: `schemaVersion` 3, or 4 once it has zones. Bump it on a breaking change and add a migration in `src/model/file.ts`; older files must keep opening.
 
 ## Help and the user guide
 

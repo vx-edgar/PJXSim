@@ -13,3 +13,11 @@ export const town = async (size, view = 'From the square') => { const s = await 
 export const goView = (s, name) => s.run(({ A, P }, n) => A.goToView(P().views.find((v) => v.name === n).id), name).then(() => s.wait(1800));
 export const plainTown = async (size, view) => { const s = await town(size, view); await s.run(({ commit }) => commit((d) => { d.projectors.forEach((p) => { delete p.pattern; }); d.settings.blend = false; })); await s.wait(1500); return s; };
 
+// The town hall as Main stage, the same building with one projector as Entrance, and a curved screen of its own as Lounge.
+export const zones = async (size) => {
+  const s = await town(size), pick = async (name) => { await s.page.locator('.topbar').getByRole('button', { name: /^Zone/ }).click(); await s.page.getByRole('menuitem', { name }).click(); await s.wait(); };
+  await pick('New zone with the same model');
+  await s.run(({ commit }) => commit((d) => { d.name = 'City festival'; d.zones[0].name = 'Main stage'; d.zones[1].name = 'Entrance'; d.projectors.push(structuredClone(d.zones[0].data.projectors[0])); }));
+  await pick('New empty zone'); await s.run(({ A, commit }) => { commit((d) => { d.zones[2].name = 'Lounge'; }); A.addSurface('curved'); A.addProjector(); });
+  await pick(/Main stage/); await s.wait(2000); return s;
+};

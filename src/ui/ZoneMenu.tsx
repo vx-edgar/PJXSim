@@ -18,7 +18,7 @@ export function ZoneMenu() {
   const add = (from: 'empty' | 'model' | 'copy') => store.commit(from === 'copy' ? 'Duplicate zone' : 'New zone', (d) => addZone(d, from === 'copy' ? `${active?.name ?? 'Zone 1'} copy` : nextViewName(zones.length ? zones : [{ name: 'Zone 1' }], 'Zone'), from));
   if (renaming) return <input class="field layer-rename" aria-label="Zone name" value={active?.name} autoFocus onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') setRenaming(false); }} />;
   return (
-    <Menu help="zone.menu" label={active ? <span>Zone: <b>{active.name}</b></span> : 'Zones'} align="right">
+    <Menu help="zone.menu" label={active ? <span class="zone-name">Zone: <b>{active.name}</b></span> : 'Zones'} align="right">
       {(close) => <>
         {zones.map((z) => <MenuItem key={z.id} help="zone.pick" onClick={() => { actions.setZone(z.id); close(); }}>{z === active ? '● ' : '○ '}{z.name}</MenuItem>)}
         {zones.length > 0 && <hr />}

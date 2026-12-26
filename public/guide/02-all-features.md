@@ -138,11 +138,13 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Symmetry](23-live-copies.md#symmetry) | A mirrored left and right side |
 | [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
+| [Zones](24-layers-and-options.md#zones) | Planning the entrance, the main stage and the lounge in one project, each in its own scene |
 
 ## Share
 
 | Feature | What it is for |
 |---|---|
+| [A report for every zone](25-reports.md#a-report-for-every-zone) | Handing each area of a big project its own document |
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |

@@ -36,7 +36,7 @@ Before you send it:
 
 **What it is for:** showing one or several [design options](24-layers-and-options.md), and keeping the others to yourself.
 
-**How to use it:** tick them under **Options your client sees**. With more than one, your client picks from **Option** at the bottom and compares them from the same spot, on one colour scale. While the page is made, the stage shows each ticked option for a moment.
+**How to use it:** tick them under **Options your client sees**. With more than one, your client picks from **Option** at the bottom and compares them from the same spot, on one colour scale. In a project with [zones](24-layers-and-options.md#zones) you tick zones here, and each opens from its own view. While the page is made, the stage shows each ticked option for a moment.
 
 ![The client picks an option](img/26-share-options.jpg)
 
