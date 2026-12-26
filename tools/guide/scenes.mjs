@@ -13,3 +13,19 @@ export const town = async (size, view = 'From the square') => { const s = await 
 export const goView = (s, name) => s.run(({ A, P }, n) => A.goToView(P().views.find((v) => v.name === n).id), name).then(() => s.wait(1800));
 export const plainTown = async (size, view) => { const s = await town(size, view); await s.run(({ commit }) => commit((d) => { d.projectors.forEach((p) => { delete p.pattern; }); d.settings.blend = false; })); await s.wait(1500); return s; };
 
+
+// An 8 m dome lit by four projectors inside and four outside. For run(); expects the project to hold one dome and one projector.
+export const eventDome = ({ commit }) => {
+  const pjx = window.__pjx, copy = (x) => JSON.parse(JSON.stringify(x)), { surfaces: [w], projectors: [pj] } = pjx.app.store.project.value;
+  const mk = (id, name, color, model, lens, position, target, throwRatio) => {
+    const m = pjx.findModel(model), l = m.lenses.find((x) => x.name.includes(lens)), { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax } = l, v = target.map((x, i) => x - position[i]);
+    return { ...copy(pj), id, name, color, position, pan: Math.atan2(-v[0], -v[2]), tilt: Math.atan2(v[1], Math.hypot(v[0], v[2])), roll: 0, shiftH: 0, shiftV: 0, throwRatio, brand: m.brand, model: m.model, lensName: l.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+      limits: { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax }, ref: { modelId: m.id, lensId: l.id }, hardware: { body: m.body, ...(l.shape && { lens: l.shape }), ...(l.fit && { fit: l.fit }) }, pattern: undefined, parentId: undefined };
+  };
+  const ring = (r, y, off) => [0, 1, 2, 3].map((i) => { const a = off + (i * Math.PI) / 2; return [Math.sin(a) * r, y, Math.cos(a) * r]; });
+  commit((d) => {
+    d.name = 'Event dome'; d.settings.blend = true; d.settings.ambient = 1; d.surfaces = [{ ...copy(w), name: 'Dome', position: [0, 0, 0], params: { radius: 8 } }];
+    d.projectors = [...ring(5.5, 1.4, Math.PI / 4).map((p, i) => mk(`in${i}`, `IN ${i + 1}`, ['#ff6b4a', '#ffb02e', '#ff5fa2', '#c77dff'][i], 'panasonic-pt-rq25k', 'LEW50', p, [-p[0] * 0.75, 5.2, -p[2] * 0.75], 0.65)),
+      ...ring(26, 2, 0).map((p, i) => mk(`ex${i}`, `OUT ${i + 1}`, ['#3fb6ff', '#38d9c0', '#7ee06a', '#5b7cff'][i], 'panasonic-pt-rq35k2', 'LEW10', p, [0, 4, 0], 1.45))];
+  });
+};

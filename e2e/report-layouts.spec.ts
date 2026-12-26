@@ -220,3 +220,32 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   // nothing runs off a page
   expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
 });
+
+test('technical report on a dome lit inside and outside: each side on its own', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('dome', (d: any) => { // one projector in the middle looking up, one far in front, square on the seam's axis
+    const w = d.surfaces[0], q = JSON.parse(JSON.stringify(d.projectors[0])), at = (id: string, name: string, position: number[], pan: number, tilt: number, throwRatio: number) => ({ ...JSON.parse(JSON.stringify(q)), id, name, position, pan, tilt, roll: 0, shiftH: 0, shiftV: 0, throwRatio, stack: undefined, parentId: undefined });
+    d.surfaces = [{ ...w, kind: 'dome', name: 'Dome', position: [0, 0, 0], rotation: [0, 0, 0], params: { radius: 5 } }];
+    d.projectors = [at('in', 'IN', [0, 0.5, 0], 0, Math.PI / 2, 0.8), at('out', 'OUT', [-20, 2, 0], -Math.PI / 2, 0, 1.6)];
+    d.settings.ambient = 0; d.settings.blend = true;
+  }));
+  await toolBtn(page, 'Report').click();
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
+  const both = sheet('Inside and outside').locator('table.sides');
+  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: 30_000 });
+  await expect(both.locator('tr', { hasText: 'Content size' })).toContainText(/Domemaster [\d,]+ × [\d,]+ px.*360° × 90° map/);
+  await expect(both.locator('tr', { hasText: 'Lit' }).first()).not.toContainText('100%');
+  await expect(tab.locator('.kpis').first()).not.toContainText('lit'); // no average over both sides
+  await expect(sheet('A Dome, inside, looking straight up from the middle').locator('svg.ball')).toHaveCount(2);
+  await expect(sheet('B Dome, outside, from the four sides').locator('svg.ball')).toHaveCount(10);
+  const lands = sheet('Dome, section through both rigs');
+  await expect(lands.locator('tr', { hasText: 'OUT' })).toContainText('outside');
+  await expect(lands.locator('tr', { hasText: 'OUT' }).locator('td').nth(4)).toHaveText(/^15\./); // the near skin: it used to shine through the seam to the far one
+  await expect(sheet('Projector schedule').locator('tr', { hasText: 'OUT' }).locator('td').nth(10)).toHaveText(/^15\./);
+  await expect(tab.getByRole('heading', { name: 'Blend', exact: true })).toHaveCount(0);
+  await expect(sheet('Design against site').locator('table.site')).toHaveCount(2);
+  await expect(sheet('Surfaces').locator('tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor((window as any).__pjx.app.store.project.value.surfaces[0].id) && (window as any).__pjx.app.vp.probe([0, 2, 0], [0, 0, 1])?.distance)).toBeCloseTo(4.58, 1); // the dome is whole again after its cut-open picture
+});

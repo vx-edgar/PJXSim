@@ -75,7 +75,7 @@ export async function faceLight(ids: string[]) {
   const s = app.store.project.value.settings, projectors = app.actions.litProjectors(), roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const hits = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, s.efficiency, 128, !!s.blend, undefined, true);
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors), hidden = shutOff();
-  return { projectors, hits, samples: samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
+  return { projectors, hits, occluded, samples: samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
 }
 
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.

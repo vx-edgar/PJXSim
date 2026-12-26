@@ -72,9 +72,35 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - **Blend**: how much two images overlap, in metres and in pixels.
 - **Plan and section**: a section for each side of the building that is lit.
 - **Checks** judge the weakest face, so a dark wing can't hide behind a bright one.
-- Light that only glances off a side wall is not a face; the note under the table says how much there is. Curved parts, such as a dome, are one face without a size.
+- Light that only glances off a side wall is not a face; the note under the table says how much there is. Curved parts are one face without a size; a dome or a globe has [pages of its own](#domes-inside-and-outside).
 
 ![Each projector on each face, and the blends](img/25-tech-blend.jpg)
+
+## Domes inside and outside
+
+**What it is for:** a dome or a globe that is lit from inside, from outside, or both.
+
+**How to use it:** nothing to set. The report sees which side each projector shines on and keeps the two sides apart on every page. It works for the dome and globe shapes, for slices, and for an imported dome that is part of a ball.
+
+![Inside and outside next to each other](img/25-dome-sides.jpg)
+
+- **Inside and outside**: each side in its own picture, the inside cut open, with its projectors, light, pixel size and **content size**: a domemaster for the inside, a map all the way round for the outside.
+- **Inside, looking straight up**: a round map with the top in the middle and the front at the bottom. Left and right change places, as in every domemaster.
+
+![The inside as a round map](img/25-dome-inside.jpg)
+
+- **Outside**: the four sides and from above.
+
+![The outside from the four sides and from above](img/25-dome-outside.jpg)
+
+- **Section**: both rigs in one cut, with the distances, and a table of where each image lands.
+
+![Section through both rigs](img/25-dome-section.jpg)
+
+- **Points to measure**: 13 on each side, on three rings and the top. See [Nine points to measure](#nine-points-to-measure).
+- **To close before approval** on page 1 names the parts that stay dark, such as the top.
+
+An imported dome that is stretched, or cut into many separate parts, is still one curved face.
 
 ## Nine points to measure
 

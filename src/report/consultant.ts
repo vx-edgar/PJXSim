@@ -1,7 +1,8 @@
 // The pages of the Technical report a consultant, a rigger and an electrician ask for: the faces of the building one by one, nine points to
 // measure, how much room the lenses have left, power and weight, and the approval page. Loaded with the report.
-import type { Tri, Face, Hit } from './faces';
+import type { Tri, Face, Hit, Spot } from './faces';
 import { blends, cornersOf, depthOfLight, evenness, findFaces, levelShift, mean, ninePoints, place, projectorsOn, views, zoomRoom } from './faces';
+import { ballsOf, content, darkParts, domePages, domePoints, sideStudy } from './dome';
 import { frameFrom, lines, textOf } from './design';
 import { esc } from './report';
 import { tags, W, text, type Design, type Pt, type Shoot } from './setting-out';
@@ -18,6 +19,7 @@ import power from '../library/data/power.json';
 import { cross, normalize, sub } from '../core/vec';
 import type { Projector, Surface, Vec3 } from '../model/types';
 import * as THREE from 'three';
+export { DOME_CSS, sidesOf, sidesTable } from './dome';
 
 type Facts = Map<string, ReturnType<typeof projectorFacts>>;
 const n = (v: number | null | undefined, d = 0) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
@@ -64,13 +66,15 @@ function* triangles(ids: string[]): Generator<Tri> {
 
 // Everything the pages below need, worked out once.
 export async function study(prj: Projector[], shown: Surface[], facts: Facts) {
-  const ids = shown.map((x) => x.id), s = app.store.project.value.settings, { projectors, hits, samples, shares } = await faceLight(ids);
-  const { faces, stray } = hits.length ? findFaces(hits as Hit[], triangles(ids)) : { faces: [], stray: 0 }, name = new Map(shown.map((x) => [x.id, x.name]));
+  const ids = shown.map((x) => x.id), s = app.store.project.value.settings, light = await faceLight(ids), { projectors, hits, samples, shares } = light;
+  const { faces, stray } = hits.length ? findFaces(hits as Hit[], triangles(ids), ballsOf(shown, samples)) : { faces: [], stray: 0 }, name = new Map(shown.map((x) => [x.id, x.name]));
   const on = projectorsOn(faces, projectors, tipOffset, s.efficiency), overlaps = blends(faces, projectors);
   const rows = faces.map((f) => {
+    const by = on.filter((x) => x.face === f), round = f.round && sideStudy(f, light, by, s.efficiency, !!s.blend);
+    if (round) return { f, name: `${name.get(f.surface!)}, ${round.side === 'in' ? 'inside' : 'outside'}`, share: round.s, lux: round.s.lux.avg, pix: round.s.pixelMm.avg, spots: round.spots as Spot[], by, round };
     const near = f.flat ? samples.filter((x) => Math.abs(x.normal[0] * f.n[0] + x.normal[1] * f.n[1] + x.normal[2] * f.n[2]) > 0.985 && inside(f, x.point)) : [];
     return { f, name: (f.surface && name.get(f.surface)) || (f.flat ? '' : shown.length === 1 ? shown[0].name : 'Curved and small parts'), share: near.length ? shares(near) : null,
-      lux: mean(f.hits, (h) => h.lux), pix: mean(f.hits, (h) => h.pix), spots: f.flat ? ninePoints(f) : [], by: on.filter((x) => x.face === f) };
+      lux: mean(f.hits, (h) => h.lux), pix: mean(f.hits, (h) => h.pix), spots: f.flat ? ninePoints(f) : [], by, round: undefined };
   });
   const lens = prj.map((x, i) => { const m = findModel(x.ref.modelId), l = m?.lenses.find((k) => k.id === x.ref.lensId); return { x, m, l, depth: depthOfLight(projectors[i], i, faces, l?.info), facts: facts.get(x.id)! }; });
   // with several faces every target is judged on the weakest one, so a dim wing can't hide behind a bright one
@@ -91,9 +95,10 @@ export function toClose(st: Study, fails: Partial<Record<Check['key'], boolean>>
   if (fails.limits) l.push('A zoom, a lens shift or an image size is outside its lens: change the lens or the position.');
   if (fails.people) l.push('People stand in a beam. Raise the projectors, or keep the audience behind them.');
   if (fails.lit) l.push('Part of the surfaces stays dark: aim, move or add projectors.');
+  l.push(...darkParts(st));
   if (fails.lux) l.push('Too little light for the target: a smaller image, more lumens or a stack.');
   else if (fails.loss) l.push('Bright enough when new, not after the light loss.');
-  if (fails.even) l.push(`The light is uneven${st.worst.even?.face ? `, most on face ${st.worst.even.face}` : ''}: see the nine points.`);
+  if (fails.even) l.push(`The light is uneven${st.worst.even?.face ? `, most on face ${st.worst.even.face}` : ''}: see the points to measure.`);
   if (fails.contrast) l.push('Too little contrast: less ambient light, or more projector light.');
   if (fails.pixel) l.push('Pixels are larger than the target: a shorter throw, a longer lens or more projectors.');
   if (wide.length) l.push(`Images overlap by more than half (${some([...new Set(wide.map((o) => `${name(o.a)} and ${name(o.b)}`))], 2)}). Say if this is a wide blend, or brightness and backup.`);
@@ -114,41 +119,42 @@ export function facesPages(st: Study, shoot: Shoot): string[] {
   const size = (f: Face) => (f.box[1] - f.box[0]) * (f.box[3] - f.box[2]), one = views(st.faces).length === 1;
   const amb = st.ambient, main = new Map(views(st.faces).flatMap((w) => { const m = w.faces.reduce((a, b) => (size(b) > size(a) ? b : a)); return w.faces.map((f) => [f, m] as const); }));
   const pics = drawing(st, shoot, one ? 560 : 900, 'coverage', (faces, xy) => faces.map((f) => `<path class="edge" d="M${cornersOf(f).map(xy).map((p) => p.map((v) => v.toFixed(1))).join('L')}Z"/>`).join('') + tags(faces, xy));
-  const list = st.rows.map(({ f, name, share, lux, pix, by }) => {
+  const list = st.rows.map(({ f, name, share, lux, pix, by, round }) => {
     const [a, b, lo, hi] = f.box, m = main.get(f), off = m ? f.off - m.off : 0;
-    return cells([`<b>${f.key}</b> ${esc(name)}`, some(by.map((x) => esc(st.prj[x.p].name)), 4), f.flat ? `${n(b - a, 2)} × ${n(hi - lo, 2)}` : '–', !f.flat ? '–' : m === f ? 'main' : Math.abs(off) < 0.05 ? '0' : `${off > 0 ? '+' : '−'}${n(Math.abs(off), 2)}`,
+    return cells([`<b>${f.key}</b> ${esc(name)}`, some(by.map((x) => esc(st.prj[x.p].name)), 4), f.flat ? `${n(b - a, 2)} × ${n(hi - lo, 2)}` : round ? `Ø ${n(2 * round.ball.r, 2)}` : '–', !f.flat ? '–' : m === f ? 'main' : Math.abs(off) < 0.05 ? '0' : `${off > 0 ? '+' : '−'}${n(Math.abs(off), 2)}`,
       share ? `${n(share.coveredPct)}%` : '–', share ? `${n(share.blendPct)}%` : '–', share ? `${n(share.shadowPct)}%` : '–', n(lux), ...(amb ? [`${n(contrastRatio(lux, amb), 1)}:1`] : []), n(pix, 1),
-      f.flat ? `${Math.round(((b - a) * 100) / pix) * 10} × ${Math.round(((hi - lo) * 100) / pix) * 10}` : '–'], 2);
+      f.flat ? `${Math.round(((b - a) * 100) / pix) * 10} × ${Math.round(((hi - lo) * 100) / pix) * 10}` : round ? content(round) : '–'], 2);
   });
-  const table: Block = { title: 'Faces', rows: list, size: 1.05, head: heads(['Face', 'Lit by', 'W × H m', 'Stands out m', 'Lit', 'Blend', 'Shadow', 'Avg lux est.', ...(amb ? ['Contrast est.'] : []), 'Pixel mm', 'Canvas px'], 2),
-    note: `A face is one flat part, with its windows and other recesses up to 0.4 m (less on a small wall). Stands out: in front of (+) or behind (−) the main face that looks the same way. Canvas: the face at its average pixel size, for the content team.${st.stray >= 1 ? ` ${n(st.stray)}% of the light lands elsewhere: side walls, ledges and other small parts.` : ''}` };
-  const pages: string[] = [], first = flow([table], 12), fits = list.length <= 7;
+  const table: Block = { title: 'Faces', rows: st.faces.every((f) => f.round) ? [] : list, // a dome alone has all of this on its own pages
+     size: 1.05, head: heads(['Face', 'Lit by', 'W × H m', 'Stands out m', 'Lit', 'Blend', 'Shadow', 'Avg lux est.', ...(amb ? ['Contrast est.'] : []), 'Pixel mm', 'Canvas px'], 2),
+    note: `A face is one flat part, with its windows and other recesses up to 0.4 m (less on a small wall), or one side of a dome. Stands out: in front of (+) or behind (−) the main face that looks the same way. Canvas: the face at its average pixel size, for the content team.${st.stray >= 1 ? ` ${n(st.stray)}% of the light lands elsewhere: side walls, ledges and other small parts.` : ''}` };
+  const pages: string[] = [], first = flow([table], 12), fits = first.length > 0 && list.length <= 7;
   for (let i = 0; i < pics.length; i += 2) pages.push(`<section class="page"><div class="drawings${one ? ' one' : ''}">${pics.slice(i, i + 2).map((x) => x.html).join('')}</div>${i === 0 && fits ? first[0].replace(/^<section class="page">|<\/section>$/g, '') : ''}</section>`);
   if (!fits || !pics.length) pages.push(...flow([table]));
   const by: Block = { title: 'Each projector on each face', cls: 'wide', head: heads(['Projector', 'Lens', 'Face', 'Share of its light', 'Throw used', 'Lens to face m', 'Off square', 'Image width there m', 'Pixel mm', 'Lux est., alone'], 3),
     rows: st.on.map((x) => { const p = st.prj[x.p]; return cells([dot_(p), esc(p.lensName), x.face.key, `${n(x.share)}%`, `${n(p.throwRatio, 2)}:1`, n(x.distance, 2), x.angle == null ? '–' : `${n(x.angle)}°`, n(x.width, 2), n(x.pixel, 1), n(x.lux)], 3); }),
-    note: 'Lens to face: square to the face, from the front of the lens. Off square: how far the projector is turned or tilted away from facing it; the image needs that much keystone or warp correction.' };
+    note: 'Lens to face: square to the face, from the front of the lens. On a dome both are taken where the middle of the image lands. Off square: how far the projector is turned or tilted away from facing it; the image needs that much keystone or warp correction.' };
   // a big show has hundreds of pairs: the ones that need a blend zone come first, the rest is counted
   const beside = st.overlaps.filter((o) => o.side === 'side by side' || o.side === 'one above the other'), listed = st.overlaps.length <= 40 ? st.overlaps : beside.slice(0, 40), unlisted = st.overlaps.length - listed.length;
   const blend: Block = { title: 'Blend', head: heads(['Between', 'Face', 'How', 'Overlap m', 'Share of the smaller image', 'Overlap px'], 3),
     rows: listed.map((o) => cells([`${dot_(st.prj[o.a])} and ${dot_(st.prj[o.b])}`, o.face.key, o.side, n(o.metres, 2), `${n(o.share)}%`, o.side === 'same area' ? 'all' : `about ${Math.round(o.pixels / 10) * 10}`], 3)), note: `Overlap in pixels of the first projector.${unlisted ? ` ${unlisted} more overlaps are not listed, most of them of images that lie on each other.` : ''}` };
-  return [...pages, ...flow([by, blend])];
+  return [...domePages(st), ...pages, ...flow([by, blend])];
 }
 
 export function pointsPages(st: Study, shoot: Shoot): string[] {
-  if (!st.faces.some((f) => f.flat)) return [];
+  const domes = domePoints(st); if (!st.faces.some((f) => f.flat)) return domes;
   const label = (faces: Face[], xy: (p: Vec3) => Pt) => { const put: Pt[] = []; return faces.flatMap((f) => st.rows.find((r) => r.f === f)!.spots.map((s, i) => {
     if (s.lux == null) return ''; // dark, or behind a nearer face
     const [x, y] = xy(s.point); if (put.some((q) => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 34)) return '';
     put.push([x, y]); return `<circle class="spot" cx="${x}" cy="${y}" r="6"/>${text(x, y - 14, `${f.key}${i + 1}`)}`;
   })).join(''); };
-  return drawing(st, shoot, 1000, 'brightness', label).flatMap(({ w, html }) => {
+  return [...domes, ...drawing(st, shoot, 1000, 'brightness', label).flatMap(({ w, html }) => {
     const cards = w.faces.map((f) => {
       const { spots } = st.rows.find((r) => r.f === f)!, lit = spots.flatMap((s) => (s.lux == null ? [] : [s.lux])), e = evenness(spots);
       return `<div class="nine"><b>Face ${f.key}</b> <small>average ${n(lit.reduce((a, b) => a + b, 0) / lit.length)} lux · lowest ÷ highest ${e == null ? '–' : `${n(e)}%`}</small><table>${[0, 3, 6].map((r) => `<tr>${[0, 1, 2].map((c) => `<td><small>${r + c + 1}</small> <b>${n(spots[r + c].lux)}</b><i></i></td>`).join('')}</tr>`).join('')}</table></div>`;
     });
     return Array.from({ length: Math.ceil(cards.length / 6) }, (_, i) => `<section class="page points"><div>${html}<p class="note">Lux from the projectors only, a planning estimate, around nine points spread evenly over each face. –: no light there, or behind another part.</p></div><div><h2>Design against site</h2><div class="nines">${cards.slice(i * 6, i * 6 + 6).join('')}</div><p class="note">Write the lux you measure on the line in each box, with the ambient light taken off.</p></div></section>`);
-  });
+  })];
 }
 
 const bar = (v: number, lo: number, hi: number, f: (x: number) => string) => (hi > lo ? `<div class="room"><i style="left:${(100 * place(v, lo, hi)).toFixed(1)}%"></i></div><small><span>${f(lo)}</span><b${v < lo - 1e-3 || v > hi + 1e-3 ? ' class="fail"' : ''}>${f(v)}</b><span>${f(hi)}</span></small>` : `<small><b>${f(v)}</b> fixed</small>`);
@@ -203,7 +209,7 @@ export function approvalPage(st: Study, d: Design): string {
     ['Projector light', `${st.prj.length ? some([...new Set(st.prj.map((x) => `${x.lumens.toLocaleString('en-US')} lm`))], 3) : '–'}, new`, 'Maker’s sheet'], ['Optical efficiency', `${s.efficiency}`, s.efficiency === 1 ? 'No loss taken into account' : 'As set in the project'],
     ['Light loss', d.targets.loss ? `${d.targets.loss}% allowed` : 'Not included', d.targets.loss ? 'Target for this job' : 'Set it under Targets'], ['Edge blend', s.blend ? 'On: the overlap is as bright as the rest' : 'Off: the overlap is brighter', 'As set in the project']];
   const site = [`Measure ${st.faces.filter((f) => f.flat).length > 1 ? `the width, height and step of each face (${st.faces.filter((f) => f.flat).map((f) => f.key).join(', ')})` : 'the width and height of the wall'}`, 'Mark the zero point and measure every lens from it', 'Measure the ambient light at show time', 'Test one projector on the real wall finish',
-    ...(far ? [`Confirm nothing blocks the light, up to ${n(Math.ceil(far))} m away: trees, lamps, flags, vehicles`] : []), 'Confirm the power at every position', 'Confirm the permission for the projector positions', 'Agree the audience area and the barriers'];
+    ...(far ? [`Confirm nothing blocks the light, up to ${n(Math.ceil(far))} m away: trees, lamps, flags, vehicles`] : []), ...(st.rows.some((r) => r.round && st.rows.some((q) => q !== r && q.round?.ball.id === r.round!.ball.id)) ? ['Test if light passes through the dome’s skin: one projector on, the other side dark', 'Agree if the inside and the outside show at the same time'] : []), 'Confirm the power at every position', 'Confirm the permission for the projector positions', 'Agree the audience area and the barriers'];
   const blank = (k: number, l: number) => `<tr>${Array.from({ length: l }, () => '<td>&nbsp;</td>').join('')}</tr>`.repeat(k);
   return `<section class="page cols2"><div><h2>What this design assumes</h2><table>${heads(['Assumption', 'Value', 'Source'], 3)}${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>
 <h2>Not in this document</h2><ul>${lines(textOf(d, 'excluded')).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>

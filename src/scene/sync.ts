@@ -600,10 +600,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
-  let unitOverride: Project['settings']['brightnessUnit'] | undefined;
+  let unitOverride: Project['settings']['brightnessUnit'] | undefined, only: Set<string> | null = null; // only: a report picture with some of the projectors shining
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
-    const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value);
+    const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value).filter((x) => !only || only.has(x.id));
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, brightnessUnit: unitOverride ?? p0.settings.brightnessUnit, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
@@ -618,7 +618,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       animCost += (performance.now() - t0 - animCost) * 0.2;
     }
     // of every projector, also with one on Solo: it keeps the brightness it has in the show
-    const brightest = still || seen ? 0 : brightestLux(litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
+    const brightest = still || seen ? 0 : brightestLux(only ? list : litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
     if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
     else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
   }
@@ -662,6 +662,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) shadowsDirty = true; // the maps hold the other set of lenses
       modeOverride = m; unitOverride = unit;
     },
+    setOnly: (ids: Set<string> | null) => { only = ids; shadowsDirty = true; },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
   };

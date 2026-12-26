@@ -146,12 +146,16 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const seen = await pro.study(prj, shown, facts);
   const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst } : null);
 
+  const sides = pro.sidesTable(seen); // a dome lit inside and outside has no single average
+
+  const split = shown.flatMap((x) => pro.sidesOf(seen, x.id) ?? []).map((x) => ({ name: `${esc(x.name)}: `, r: x.r })), parts = sides && split.length ? split : all ? [{ name: '', r: all }] : [];
+
   // 1 summary
   pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}${detailsHtml(design)}${pro.toClose(seen, checks.fails)}</div><div>
 <div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
-${all ? `<div><b>${all.coveredPct.toFixed(0)}%</b>lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
-<div><b>${b(all, 'avg')}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>
-${all ? '<p class="note">Of the area the projectors can face: the back and the inside of a building do not count.</p>' : ''}
+${all && !sides ? `<div><b>${all.coveredPct.toFixed(0)}%</b>lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
+<div><b>${b(all, 'avg')}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>${sides}
+${all && !sides ? '<p class="note">Of the area the projectors can face: the back and the inside of a building do not count.</p>' : ''}
 ${checks.html}
 <h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
 ${used.slice(0, 12).map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
@@ -169,15 +173,15 @@ ${extra}</div></section>`);
   // 3 photometric pages
   for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? 'Pixel size' : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
 <div>${scaleHtml(ph.q, ph.mode, all)}
-${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${ph.mode === 'pixels'
-    ? `<tr><th>Pixel mm</th><td class="n">${all.pixelMm.min.toFixed(1)}</td><td class="n">${all.pixelMm.avg.toFixed(1)}</td><td class="n">${all.pixelMm.max.toFixed(1)}</td></tr>`
-    : `<tr><th>${nits ? 'Nits' : 'Lux'}</th><td class="n">${b(all, 'min')}</td><td class="n">${b(all, 'avg')}</td><td class="n">${b(all, 'max')}</td></tr>${s.ambient ? `<tr><th>Contrast</th>${[all.lux.min, all.lux.avg, all.lux.max].map((v) => `<td class="n">${contrastRatio(v, s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`}</table>` : ''}${ph.con ? `${all ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
+${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels'
+    ? `<tr><th>${name}Pixel mm</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.pixelMm[k].toFixed(1)}</td>`).join('')}</tr>`
+    : `<tr><th>${name}${nits ? 'Nits' : 'Lux'}</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${b(r, k)}</td>`).join('')}</tr>${s.ambient ? `<tr><th>${name}Contrast</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${contrastRatio(r.lux[k], s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`).join('')}</table>` : ''}${ph.con ? `${all && !sides ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
 </div></div></section>`);
 
   // 4 surfaces
   if (opts.surfaces && shown.length) {
     const rows: { name: string; gain: number; r: SurfaceStats | undefined }[] = [];
-    for (const x of shown) rows.push({ name: x.rear ? `${x.name} (rear projection)` : x.name, gain: gainOf(x), r: (await computeStats([x.id]))?.stats });
+    for (const x of shown) for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: x.rear ? `${x.name} (rear projection)` : x.name, gain: gainOf(x), r: (await computeStats([x.id]))?.stats });
     for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
 ${rows.slice(i, i + 22).map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
@@ -253,7 +257,7 @@ table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margi
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
 .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 64mm; }
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
-figure { margin: 0; } ${SETTING_OUT_CSS} ${pro.CONSULTANT_CSS} figcaption { margin-top: 1mm; }
+figure { margin: 0; } ${SETTING_OUT_CSS} ${pro.CONSULTANT_CSS} ${pro.DOME_CSS} figcaption { margin-top: 1mm; }
 .pgrid { display: grid; grid-template-columns: 170mm 1fr; gap: 6mm; } .pgrid img { height: 110mm; }
 .hist { height: 22mm; border-bottom: 1px solid #999; } .hist-ticks { display: flex; justify-content: space-between; font-size: 7.5pt; color: #5a5a5a; }
 table.scale caption { text-align: left; font-weight: 600; font-size: 10pt; margin-bottom: 1.5mm; } table.scale td { border: 0; padding: .5mm 1.4mm; font-size: 9.5pt; }

@@ -525,3 +525,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Room left in each lens**: a zoom outside its range is red.
 - [ ] **Loads**: compare the power and weight of one projector with the maker's sheet.
 - [ ] The last page has your assumptions, revision and room to sign.
+
+## Technical report: domes inside and outside (26 December)
+
+- [ ] A dome with projectors inside and outside: page 1 shows **inside** and **outside** next to each other, not one average.
+- [ ] **Inside, looking straight up**: the front is at the bottom, left and right change places. Compare one image with the 3D view.
+- [ ] **Outside**: the four sides and from above match the 3D view.
+- [ ] **Section through both rigs**: compare two distances with the **Measure** tool.
+- [ ] The **content size** of each side is what your content team expects.
+- [ ] **Design against site** has 13 points for each side.
+- [ ] One of your own imported domes gets the same pages.

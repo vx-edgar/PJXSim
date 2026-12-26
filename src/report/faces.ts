@@ -6,6 +6,7 @@ import { basis } from '../model/projector';
 import { frustumAtUnit, projectPoint } from '../model/frustum';
 import { luxAt, optics, pixelSizeAt } from '../model/photometry';
 import { cross, dot, length, normalize, sub } from '../core/vec';
+import { sideOf, strike, type Ball, type Side } from './ball';
 
 export type Hit = LitSample & { point: Vec3; normal: Vec3; by: number[] }; // by: the projectors that light it
 export interface Tri { n: Vec3; p: [Vec3, Vec3, Vec3]; surface: string; } // a triangle of the model, in the world
@@ -17,6 +18,7 @@ export interface Face {
   box: [number, number, number, number]; // from / to along u, from / to along v
   deep?: number;                     // how far behind it its windows are, when they are deeper than a ledge
   surface?: string;                  // the surface it is (most) part of
+  round?: { ball: Ball; side: Side }; // the inside or the outside of a dome or a globe
   light: number; hits: Hit[];        // light: what lands on it, lux × m²
 }
 export interface View { n: Vec3; u: Vec3; v: Vec3; faces: Face[] } // faces that look the same way
@@ -37,11 +39,15 @@ const depthOf = (hits: Hit[]) => {
   return Math.min(0.4, Math.max(0.05, d * 0.025));
 };
 
+const CURVED = { flat: false, n: [0, 0, 1] as Vec3, u: [1, 0, 0] as Vec3, v: [0, 1, 0] as Vec3, off: 0, box: [0, 0, 0, 0] as Face['box'] };
 // Judged by the light it gets, so what only glances off a side wall is not a face; that is `stray`, in % of all the light.
 const MIN_FACE = 0.03, MIN_VIEW = 0.08, MAX_FACES = 24, lumens = (h: Hit) => h.lux * h.area;
-export function findFaces(hits: Hit[], tris: Iterable<Tri> = []): { faces: Face[]; stray: number } {
-  const total = sum(hits, lumens), least = total * MIN_FACE, band = depthOf(hits), found: Omit<Face, 'key'>[] = [];
-  let left = hits; const rest: Hit[] = [];
+export function findFaces(all: Hit[], tris: Iterable<Tri> = [], balls: Ball[] = []): { faces: Face[]; stray: number } {
+  const total = sum(all, lumens), least = total * MIN_FACE, found: Omit<Face, 'key'>[] = [];
+  const skins = balls.flatMap((ball) => (['in', 'out'] as const).map((side) => ({ ball, side, hits: [] as Hit[] })));
+  const hits = skins.length ? all.filter((h) => { for (const ball of balls) { const side = sideOf(ball, h); if (side) { skins.find((x) => x.ball === ball && x.side === side)!.hits.push(h); return false; } } return true; }) : all;
+  const round = skins.map((x) => ({ ...CURVED, surface: x.ball.id, round: { ball: x.ball, side: x.side }, light: sum(x.hits, lumens), hits: x.hits })).filter((f) => f.light >= least && f.light > 0);
+  const band = depthOf(hits); let left = hits; const rest: Hit[] = [];
   while (left.length && found.length < MAX_FACES) {
     // the direction most of the light still left lands on
     const dirs = new Map<string, { a: number; s: Vec3 }>();
@@ -65,8 +71,8 @@ export function findFaces(hits: Hit[], tris: Iterable<Tri> = []): { faces: Face[
   }
   rest.push(...left);
   const faces = windows(measured(found, tris, band, least));
-  const ordered = views(faces).filter((w) => sum(w.faces, (f) => f.light) >= total * MIN_VIEW).flatMap((w) => w.faces), curved = sum(rest, lumens);
-  if (curved > total * MIN_VIEW) ordered.push({ flat: false, n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0], off: 0, box: [0, 0, 0, 0], light: curved, hits: rest });
+  const ordered: Omit<Face, 'key'>[] = [...round, ...views(faces).filter((w) => sum(w.faces, (f) => f.light) >= total * MIN_VIEW).flatMap((w) => w.faces)], curved = sum(rest, lumens);
+  if (curved > total * MIN_VIEW) ordered.push({ ...CURVED, light: curved, hits: rest });
   return { faces: ordered.map((f, i) => ({ key: letter(i), ...f })), stray: total ? 100 * (1 - sum(ordered, (f) => f.light) / total) : 0 };
 }
 // The panes of a wall full of windows are deeper than a ledge, but never beyond its edges: part of that wall, not a face.
@@ -130,14 +136,17 @@ export const corner = (f: Face) => at(f, f.box[0] + Math.min(1, 0.12 * (f.box[1]
 
 // What one projector does on one face. p: as its light goes (folded by a mirror); front: from the beam start to the lens front.
 export interface OnFace { p: number; face: Face; share: number; distance: number | null; angle: number | null; width: number; pixel: number; lux: number }
+// What projector i alone brings to some hits: light that only just reaches past an edge counts for next to nothing.
+const alone = (p: Projector, i: number, o: ReturnType<typeof optics>, l: Hit[]) => sum(l, (h) => (h.by.includes(i) ? luxAt(p, h.point, h.normal, 1, o) * h.area : 0));
 export function projectorsOn(faces: Face[], projectors: Projector[], front: (p: Projector) => number, efficiency: number): OnFace[] {
-  const opt = projectors.map(optics), all = projectors.map((_, i) => sum(faces, (f) => sum(f.hits.filter((h) => h.by.includes(i)), lumens)));
+  const opt = projectors.map(optics), all = projectors.map((p, i) => sum(faces, (f) => alone(p, i, opt[i], f.hits)));
   return projectors.flatMap((p, i) => faces.flatMap((face) => {
-    const own = face.hits.filter((h) => h.by.includes(i)), light = sum(own, lumens);
+    const own = face.hits.filter((h) => h.by.includes(i)), light = alone(p, i, opt[i], own);
     if (light < 0.02 * all[i] || !own.length) return []; // a sliver
+    const hit = face.round && strike(face.round.ball, face.round.side, p);
     const few = own.filter((_, k) => k % Math.ceil(own.length / 400) === 0), { forward } = opt[i].b;
-    return [{ p: i, face, share: (100 * light) / all[i], distance: face.flat ? dot(p.position, face.n) - face.off - front(p) : null,
-      angle: face.flat ? (Math.acos(Math.min(1, Math.max(-1, -dot(forward, face.n)))) * 180) / Math.PI : null,
+    return [{ p: i, face, share: (100 * light) / all[i], distance: face.flat ? dot(p.position, face.n) - face.off - front(p) : hit ? hit.distance - front(p) : null,
+      angle: face.flat ? (Math.acos(Math.min(1, Math.max(-1, -dot(forward, face.n)))) * 180) / Math.PI : hit?.off ?? null,
       width: frustumAtUnit(p).width * mean(few, (h) => dot(sub(h.point, p.position), forward)),
       pixel: mean(few, (h) => pixelSizeAt(p, h.point, h.normal, opt[i]) ?? 0), lux: mean(few, (h) => luxAt(p, h.point, h.normal, efficiency, opt[i])) }];
   }));
@@ -146,17 +155,20 @@ export function projectorsOn(faces: Face[], projectors: Projector[], front: (p: 
 // Two images on one face: how much of the smaller one lies in the other, and how wide that is on the wall and in pixels.
 export interface Blend { a: number; b: number; face: Face; share: number; side: 'side by side' | 'one above the other' | 'same area' | 'inside the larger'; metres: number; pixels: number }
 export function blends(faces: Face[], projectors: Projector[]): Blend[] {
-  const out: Blend[] = [], opt = projectors.map(optics);
+  const out: Blend[] = [], opt = projectors.map(optics), all = projectors.map((p, i) => sum(faces, (f) => alone(p, i, opt[i], f.hits)));
   for (const face of faces) {
-    const own = projectors.map((_, i) => face.hits.filter((h) => h.by.includes(i))), area = own.map((l) => sum(l, (h) => h.area));
+    const own = projectors.map((_, i) => face.hits.filter((h) => h.by.includes(i))), area = own.map((l) => sum(l, (h) => h.area)), sliver = own.map((l, i) => alone(projectors[i], i, opt[i], l) <= 0.02 * all[i]);
     projectors.forEach((pa, a) => { for (let b = a + 1; b < projectors.length; b++) {
-      if (!own[a].length || !own[b].length) continue;
+      if (sliver[a] || sliver[b]) continue; // or no light at all
       const both = own[a].filter((h) => h.by.includes(b)), share = (100 * sum(both, (h) => h.area)) / Math.min(area[a], area[b]);
       if (share < 1 || both.length < 4) continue;
-      const apart = [face.u, face.v].map((x) => Math.abs(mean(own[a], (h) => dot(h.point, x)) - mean(own[b], (h) => dot(h.point, x)))), k = apart[0] >= apart[1] ? 0 : 1;
+      const middle = (l: Hit[]) => [0, 1, 2].map((i) => mean(l, (h) => h.point[i])) as Vec3, step = sub(middle(own[b]), middle(own[a])); // from one image to the other
+      const ball = face.round?.ball, tilt = ball && dot(normalize(step), ball.up), k = (tilt == null ? Math.abs(dot(step, face.u)) >= Math.abs(dot(step, face.v)) : Math.abs(tilt) < 0.7) ? 0 : 1;
+      const way = ball ? normalize(step) : [face.u, face.v][k], outward = ball && normalize(cross(way, cross(sub(middle(both), ball.c), way))); // on a ball: along the skin
+      const along = (h: Hit) => (ball ? Math.atan2(dot(sub(h.point, ball.c), way), dot(sub(h.point, ball.c), outward!)) * ball.r : dot(h.point, way));
       const run = (l: number[]) => { const s = l.sort((x, y) => x - y); return s[Math.ceil(s.length * 0.99) - 1] - s[Math.floor(s.length * 0.01)]; }; // stray points left out
       const in_a = both.map((h) => projectPoint(pa, h.point, opt[a].b, opt[a].f)).filter((h) => !!h);
-      const metres = run(both.map((h) => dot(h.point, [face.u, face.v][k])));
+      const metres = run(both.map(along));
       if (metres < 0.1) continue; // edges that only touch
       out.push({ a, b, face, share, side: share > 90 ? (Math.min(area[a], area[b]) > 0.7 * Math.max(area[a], area[b]) ? 'same area' : 'inside the larger') : k ? 'one above the other' : 'side by side', metres,
         pixels: in_a.length ? run(in_a.map((h) => (k ? h!.v : h!.u))) * (k ? pa.resY : pa.resX) : 0 });
