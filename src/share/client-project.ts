@@ -1,5 +1,5 @@
 // The scene as a share preview shows it: a plain project with only what is on the stage now. No folders, live copies,
-// hidden items or design options that were not ticked, so nothing Edgar's client shouldn't see is in the file.
+// hidden items, zones or design options that were not ticked, so nothing Edgar's client shouldn't see is in the file.
 import { assetsOf } from '../model/picture';
 import { resolveScene, ancestors, measureOffset, viewLayerOn } from '../model/scene';
 import { eyesOf } from '../model/people';
@@ -61,7 +61,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
   const loose = <T extends { parentId?: string; viewLayerId?: string }>({ parentId: _, viewLayerId: __, ...x }: T) => x;
 
   const used = new Set([p.logoAssetId, ...surfaces.flatMap(assetsOf), ...projectors.map((x) => x.patternOptions?.imageAssetId)]);
-  const { report: _, activeViewLayerId: __, shares: ___, ...rest } = p;
+  const { report: _, activeViewLayerId: __, shares: ___, zones: ____, activeZoneId: _____, ...rest } = p;
   return { videos: [...videos.values()], project: {
     ...rest, settings: clone(p.settings), layers: p.layers.filter((l) => l.id === p.activeLayerId), viewLayers: [], nodes: [], effectors: [], instances: [], sprinkles: {},
     surfaces, projectors, measurements, seats: r.seats.map(loose), cameras: r.cameras.map(loose), views: p.views.map((v) => fromSeat(p, clone(v))),

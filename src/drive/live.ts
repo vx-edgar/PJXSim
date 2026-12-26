@@ -6,7 +6,7 @@ import { app } from '../ui/app-parts';
 import { SURFACE_LAYER } from '../analysis/shadowmaps';
 import { clientOptions } from '../share/client-project';
 import { changes, toItems, type Cursor, type Items } from '../share/live';
-import { inOption } from '../model/options';
+import { everyOption, inOption } from '../model/options';
 import type { Project, Share, Vec3 } from '../model/types';
 import { NeedSignIn, Offline, me, signedIn, token } from './auth';
 import { driveConfig, liveNote, livePaused } from './config';
@@ -48,7 +48,7 @@ function under([x, y]: [number, number]): Vec3 {
 // ---- rooms ----
 interface Open { p: Project; items: Items; cursor: string; by: string; told: number }
 const open = new Map<string, Open>(), pages = new Map<string, number>(); // pages: made since, not told yet
-const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => p.layers.some((l) => l.id === o.id)));
+const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => everyOption(p).some((l) => l.id === o.id)));
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
 
 async function tick() {
@@ -56,8 +56,8 @@ async function tick() {
   const rooms: { room: string; share?: Share }[] = [...(on ? links(p).map((share) => ({ room: share.room!, share })) : []), ...(team ? [{ room: team }] : [])], keep = new Set(rooms.map((x) => x.room));
   for (const room of [...open.keys()]) if (!keep.has(room)) { open.delete(room); await send('DELETE', room).catch(() => {}); }
   for (const { room, share } of rooms) {
-    const was = open.get(room), options = share?.options.filter((o) => p.layers.some((l) => l.id === o.id)) ?? [], items = share ? toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects) : was?.p === p ? was.items : toPieces(p);
-    const option = (share ? options : p.layers).findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
+    const was = open.get(room), options = share?.options.filter((o) => everyOption(p).some((l) => l.id === o.id)) ?? [], items = share ? toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects) : was?.p === p ? was.items : toPieces(p);
+    const option = (share ? options : everyOption(p)).findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
     const now = Date.now(), by = me.value?.name || 'Editor', text = JSON.stringify(cursor), page = pages.get(room);
     if (!was) await send('PUT', room, { by, at: now, cursor, items, ...(page ? { page } : {}) });
     else {

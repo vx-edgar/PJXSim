@@ -39,11 +39,11 @@ export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}):
 export const createLayer = (name: string): Layer => ({ id: newId('lay'), name });
 export const createSeat = (fields: Partial<Seat> = {}): Seat => ({ id: newId('seat'), name: 'Seat', position: [0, 0, 8], eyeHeight: 1.2, ...fields });
 
-// The name a new saved view gets: the first "View n" not taken yet.
-export function nextViewName(views: { name: string }[]) {
+// The name a new saved view (or zone) gets: the first "View n" not taken yet.
+export function nextViewName(views: { name: string }[], word = 'View') {
   let n = views.length + 1;
-  while (views.some((v) => v.name === `View ${n}`)) n++;
-  return `View ${n}`;
+  while (views.some((v) => v.name === `${word} ${n}`)) n++;
+  return `${word} ${n}`;
 }
 
 export function emptyProject(): Project {

@@ -112,7 +112,7 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 
 ![Surface stats](img/18-stats.jpg)
 
-- **Lit**: the share of the area that gets light.
+- **Lit**: the share of the area that gets light. The back, the far sides and the inside of a building don't count: no projector there could light them.
 - **Blend**: the share lit by two or more projectors.
 - **In shadow**: the share a projector aims at but something blocks.
 - **Lux**, **Contrast** and **Pixel mm**: the lowest, average and highest value. Lux is an estimate.

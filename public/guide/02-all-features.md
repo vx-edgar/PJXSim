@@ -138,13 +138,23 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Symmetry](23-live-copies.md#symmetry) | A mirrored left and right side |
 | [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
+| [Zones](24-layers-and-options.md#zones) | Planning the entrance, the main stage and the lounge in one project, each in its own scene |
 
 ## Share
 
 | Feature | What it is for |
 |---|---|
+| [A report for every zone](25-reports.md#a-report-for-every-zone) | Handing each area of a big project its own document |
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
+| [Facades with several faces](25-reports.md#facades-with-several-faces) | Buildings that step in and out, lit from several distances with different lenses |
+| [Domes inside and outside](25-reports.md#domes-inside-and-outside) | A dome or globe lit from inside, from outside or both, with content sizes |
+| [Nine points to measure](25-reports.md#nine-points-to-measure) | Comparing the design with a light meter on site |
+| [Lens room](25-reports.md#lens-room) | Seeing what the installer can still correct with zoom and shift |
+| [Power and weight](25-reports.md#power-and-weight) | The electrician, the rigger and the hire list |
+| [Assumptions and approval](25-reports.md#assumptions-and-approval) | Agreeing on the design and signing it |
+| [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
+| [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |

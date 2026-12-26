@@ -1,16 +1,12 @@
 // The user guide that ships with the app: Markdown pages in public/guide/, listed in public/guide/index.json.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Fragment } from 'preact';
-import { signal } from '@preact/signals';
 import { overlay } from './app-parts';
+import { guideChapter, guideFrom, openGuide } from './guide-open';
 import { markdown, slug } from './markdown';
 import { IconClose } from './icons';
 
 interface Chapter { part: string; file: string; title: string; text: string; }
-// Where the guide returns to when closed, and which chapter it opens on.
-export const guideFrom = signal<typeof overlay.value>(null);
-export const guideChapter = signal(1); // 0 is What's new
-export const openGuide = (chapter = guideChapter.value) => { if (overlay.value !== 'guide') guideFrom.value = overlay.value; guideChapter.value = chapter; overlay.value = 'guide'; };
 
 let loaded: Promise<Chapter[]> | null = null;
 const load = () => loaded ??= fetch('guide/index.json').then((r) => r.json()).then((list: Omit<Chapter, 'text'>[]) =>

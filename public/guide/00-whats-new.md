@@ -2,6 +2,16 @@
 
 ## 26 December 2026
 
+- **Zones:** split a project into parts such as Entrance, Main stage and Lounge. Each is a project of its own inside the project, with its own scene, options and saved views, and the same model or a different one. See [Zones](24-layers-and-options.md#zones).
+- **A report for every zone:** one press makes a separate report for each zone. See [A report for every zone](25-reports.md#a-report-for-every-zone).
+- **Pass or fail in the Technical report:** type what the client asked for, and page 1 says if the design meets it. It also checks the lens limits and warns when people stand in a beam. See [Pass or fail](25-reports.md#pass-or-fail).
+- **Plan and section with dimensions:** a new page of the Technical report, measured from a marked zero point, with the place of every lens. See [Technical report](25-reports.md#technical-report).
+- **Reports for buildings with several faces:** the Technical report finds the faces of a facade that steps in and out, and gives each its size, step, light, canvas, projectors and blends. The checks judge the weakest face. See [Facades with several faces](25-reports.md#facades-with-several-faces).
+- **Domes in the Technical report:** a dome or globe lit from inside, outside or both gets its own pages, with each side apart: a round map, a cut-open picture, a section with both rigs, content sizes and points to measure. See [Domes inside and outside](25-reports.md#domes-inside-and-outside).
+- **Fixed: light through the seam of a dome:** a projector aimed exactly at the line where a dome, globe or column closes shone through it, and showed too long a throw.
+- **More pages in the Technical report:** [nine points to measure](25-reports.md#nine-points-to-measure), [lens room](25-reports.md#lens-room), [power and weight](25-reports.md#power-and-weight), and [assumptions and approval](25-reports.md#assumptions-and-approval), with a list on page 1 of what to close first.
+- **Client, document number and revision** are now on the Technical report too. See [Client, document number and revision](25-reports.md#client-document-number-and-revision).
+- **Lit and In shadow no longer count the back of a building**, its far sides or its inside: only what the projectors can face. The figures of projects with a model go up. See [Surface stats](18-analysis.md#surface-stats).
 - **The report shows the projection inside a dome:** a view that would only show the outer shell is drawn as an X-ray wireframe, with the light showing through. Plan and Elevation now also fit the whole stage. See [Technical report](25-reports.md#technical-report).
 - **The Info panel starts folded**, so it no longer covers the inspector. Click **Info** at the bottom right to open it. See [Help while you work](01-getting-started.md#help-while-you-work).
 - **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Home](03-home-and-projects.md#home).

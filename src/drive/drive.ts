@@ -7,6 +7,7 @@ import { newId } from '../core/ids';
 import { newProject } from '../store/defaults';
 import { parseProject, serializeProject } from '../model/file';
 import { listRecent, loadHistory, openRecent } from '../store/autosave';
+import { everyOption } from '../model/options';
 import type { Project } from '../model/types';
 import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
@@ -164,8 +165,8 @@ const wrote = (p: Project, r: DriveRef) => { files().wrote(p, undefined, undefin
 // ---- saving ----
 // The file has a name we didn't give it: it was renamed on Home or in Google Drive. Ours follows, unless it was renamed here too.
 const followName = (f: api.DriveFile) => { const p = app.store.project.value, r = refOf(p); if (r?.id === f.id && p.name === r.name && stem(fileName(p.name)) !== stem(f.name)) files().follow(stem(f.name)); };
-async function send(p: Pick<Project, 'id'> & Partial<Pick<Project, 'layers'>>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
-  const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: Date.now().toString(36), pjxOptions: String((p.layers ?? JSON.parse(data).layers).length) } }, new Blob([data], { type: 'application/octet-stream' }));
+async function send(p: Pick<Project, 'id'> & Partial<Project>, data: string, id: string | undefined, name: string): Promise<DriveRef> {
+  const f = await api.upload(id, { name: fileName(name), ...(id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: Date.now().toString(36), pjxOptions: String(everyOption(p.layers ? p as Project : JSON.parse(data)).length) } }, new Blob([data], { type: 'application/octet-stream' }));
   await saveWaiting(waiting.value.filter((w) => w.project !== p.id));
   if (gone.value === f.id) gone.value = ''; // put back
   if (app.store.project.value.id === p.id) {

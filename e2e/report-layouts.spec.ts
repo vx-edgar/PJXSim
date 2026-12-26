@@ -179,3 +179,73 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y);
   await expect(page.locator('.readout')).toContainText(/Contrast in 500 lx ambient\s*[\d.]+:1/);
 });
+
+test('technical report: details, pass or fail, plan and section', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  for (const [k, v] of [['Client', 'Example Events'], ['Document no.', 'EX-001'], ['Lit, at least', '100'], ['Average brightness, at least', '1']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.targets)).toEqual({ lit: 100, lux: 1 });
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const checks = tab.locator('table.checks');
+  await expect(tab.locator('.details')).toContainText('Example Events', { timeout: 30_000 });
+  await expect(tab.locator('.sheet').nth(1)).toContainText('EX-001 · Rev 00');
+  await expect(checks.locator('tr', { hasText: 'Surfaces lit' })).toContainText('FAIL');
+  await expect(checks.locator('tr', { hasText: 'Average brightness' })).toContainText('PASS');
+  await expect(tab.locator('.drawing svg .zero')).toHaveCount(2);
+  // the width of the wall is on the plan as a dimension
+  const width = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width as number);
+  await expect(tab.locator('.drawing').first().getByText(`${width.toFixed(2)} m`)).toBeVisible();
+});
+
+test('technical report on a stepped facade: faces, nine points, lens room, power and approval', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('step', (d: any) => { // two wings, the right one 2 m nearer
+    const w = d.surfaces[0], half = w.params.width / 2; w.name = 'Left wing'; w.params.width = half; w.position = [-half / 2, 0, 0];
+    d.surfaces.push({ ...JSON.parse(JSON.stringify(w)), id: 'right', name: 'Right wing', position: [half / 2, 0, 2] });
+  }));
+  await toolBtn(page, 'Report').click();
+  for (const [k, v] of [['Average brightness, at least', '1'], ['Light loss to allow', '20'], ['Evenness of 9 points, at least', '10'], ['Average pixel size, at most', '0.1'], ['What changed', 'Right wing moved']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
+  const faces = sheet('Faces');
+  await expect(faces.locator('tr', { hasText: 'A Left wing' })).toBeVisible({ timeout: 30_000 });
+  await expect(faces.locator('tr', { hasText: 'B Right wing' })).toContainText('2.00');
+  await expect(sheet('Checks').locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
+  await expect(sheet('Checks').locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
+  await expect(sheet('To close before approval').locator('.close')).toContainText('Pixels are larger than the target');
+  await expect(sheet('Design against site').locator('.nine')).toHaveCount(2);
+  await expect(sheet('Room left in each lens').locator('.room')).not.toHaveCount(0);
+  await expect(sheet('Loads').locator('tr.total')).toContainText('W');
+  await expect(sheet('Revisions')).toContainText('Right wing moved');
+  // nothing runs off a page
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+});
+
+test('technical report on a dome lit inside and outside: each side on its own', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('dome', (d: any) => { // one projector in the middle looking up, one far in front, square on the seam's axis
+    const w = d.surfaces[0], q = JSON.parse(JSON.stringify(d.projectors[0])), at = (id: string, name: string, position: number[], pan: number, tilt: number, throwRatio: number) => ({ ...JSON.parse(JSON.stringify(q)), id, name, position, pan, tilt, roll: 0, shiftH: 0, shiftV: 0, throwRatio, stack: undefined, parentId: undefined });
+    d.surfaces = [{ ...w, kind: 'dome', name: 'Dome', position: [0, 0, 0], rotation: [0, 0, 0], params: { radius: 5 } }];
+    d.projectors = [at('in', 'IN', [0, 0.5, 0], 0, Math.PI / 2, 0.8), at('out', 'OUT', [-20, 2, 0], -Math.PI / 2, 0, 1.6)];
+    d.settings.ambient = 0; d.settings.blend = true;
+  }));
+  await toolBtn(page, 'Report').click();
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
+  const both = sheet('Inside and outside').locator('table.sides');
+  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: 30_000 });
+  await expect(both.locator('tr', { hasText: 'Content size' })).toContainText(/Domemaster [\d,]+ × [\d,]+ px.*360° × 90° map/);
+  await expect(both.locator('tr', { hasText: 'Lit' }).first()).not.toContainText('100%');
+  await expect(tab.locator('.kpis').first()).not.toContainText('lit'); // no average over both sides
+  await expect(sheet('A Dome, inside, looking straight up from the middle').locator('svg.ball')).toHaveCount(2);
+  await expect(sheet('B Dome, outside, from the four sides').locator('svg.ball')).toHaveCount(10);
+  const lands = sheet('Dome, section through both rigs');
+  await expect(lands.locator('tr', { hasText: 'OUT' })).toContainText('outside');
+  await expect(lands.locator('tr', { hasText: 'OUT' }).locator('td').nth(4)).toHaveText(/^15\./); // the near skin: it used to shine through the seam to the far one
+  await expect(sheet('Projector schedule').locator('tr', { hasText: 'OUT' }).locator('td').nth(10)).toHaveText(/^15\./);
+  await expect(tab.getByRole('heading', { name: 'Blend', exact: true })).toHaveCount(0);
+  await expect(sheet('Design against site').locator('table.site')).toHaveCount(2);
+  await expect(sheet('Surfaces').locator('tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor((window as any).__pjx.app.store.project.value.surfaces[0].id) && (window as any).__pjx.app.vp.probe([0, 2, 0], [0, 0, 1])?.distance)).toBeCloseTo(4.58, 1); // the dome is whole again after its cut-open picture
+});

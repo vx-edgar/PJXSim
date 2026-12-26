@@ -504,8 +504,44 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] In the browser nothing of the stage shows behind Home.
 - [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).
 
+## Zones (26 December)
+
+- [ ] Open a project with a model and press Zones, New zone with the same model: the model is there without the projectors, and the menu says Zone 2. Pick Zone 1: the projectors are back, from the same camera.
+- [ ] New empty zone, then import another model: the other zones don't change.
+- [ ] Rename, duplicate and delete a zone; Undo brings a deleted zone back.
+- [ ] Save, close and open the project: every zone is there.
+- [ ] Report, Open all zone reports: a tab for each zone, with its own name, projectors, views and page numbers. Print or save as PDF saves the zone you see, in both layouts, on the desktop and on the iPad.
+- [ ] Share preview: tick two of three zones. The client can open those two, and the third is nowhere in the file.
+- [ ] Shared folder: while you look on, open another zone, and see the other person's changes arrive in theirs.
+
 ## Projection inside a dome in the report (26 December)
 
 - [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as a wireframe with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
 - [ ] A view that already shows the lit side, such as the 3D view through the opening, looks as before.
 - [ ] Back in the project, the 3D view is as you left it: no wireframe, the same selection.
+
+## Technical report: checks, plan and section (26 December)
+
+- [ ] Report > Technical: fill in **Details** and **Targets**, open it. Page 1 shows the details and a **Checks** table with PASS or FAIL; every page has the document number and revision.
+- [ ] Put a person in front of the wall in a beam: **People clear of the beams** says FAIL with the name.
+- [ ] The **Plan** and **Section** page: compare two dimensions with the **Measure** tool.
+- [ ] A building lit from the front: **Lit** is about what you see on the front, no longer a third.
+
+## Technical report: any facade (26 December)
+
+- [ ] A building with parts at different depths: the **Faces** page gives each a letter, its size and how far it stands out. Compare one step with the **Measure** tool.
+- [ ] **Each projector on each face**: the distances match the 3D view, also with different lenses.
+- [ ] Fill in **Light loss to allow** and **Evenness of 9 points**: page 1 checks them and names the weakest face; **To close before approval** lists what is open.
+- [ ] **Room left in each lens**: a zoom outside its range is red.
+- [ ] **Loads**: compare the power and weight of one projector with the maker's sheet.
+- [ ] The last page has your assumptions, revision and room to sign.
+
+## Technical report: domes inside and outside (26 December)
+
+- [ ] A dome with projectors inside and outside: page 1 shows **inside** and **outside** next to each other, not one average.
+- [ ] **Inside, looking straight up**: the front is at the bottom, left and right change places. Compare one image with the 3D view.
+- [ ] **Outside**: the four sides and from above match the 3D view.
+- [ ] **Section through both rigs**: compare two distances with the **Measure** tool.
+- [ ] The **content size** of each side is what your content team expects.
+- [ ] **Design against site** has 13 points for each side.
+- [ ] One of your own imported domes gets the same pages.

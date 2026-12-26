@@ -58,6 +58,22 @@ test('two projectors stacked at one spot are checked for shadows separately', ()
   expect(st.blendPct).toBeCloseTo(50, 0);
 });
 
+test('the back and far sides of a building are neither lit nor in shadow, also when its faces are reversed', () => {
+  const box = new THREE.BoxGeometry(4, 2, 3), inFront = (_p: unknown, p: number[]) => p[2] < 1.5 - 1e-6; // only the front face sees the projector
+  const at = { ...full, position: [0, 0, 5.5] as [number, number, number] };
+  const st = surfaceStats(sampleSurface(box, new THREE.Matrix4(), 0.1), [at], inFront, 1);
+  expect(st.coveredPct).toBeCloseTo(100);
+  expect(st.shadowPct).toBe(0);
+  const inOut = sampleSurface(box, new THREE.Matrix4(), 0.1).map((s) => ({ ...s, normal: s.normal.map((v) => -v) as [number, number, number] }));
+  expect(surfaceStats(inOut, [at], inFront, 1).coveredPct).toBeCloseTo(100);
+  // a second wall inside, behind the front: shadow, unless it is known to be shut off from the beam
+  const hollow = [...sampleSurface(box, new THREE.Matrix4(), 0.1), ...sampleSurface(wall, new THREE.Matrix4(), 0.1)];
+  expect(surfaceStats(hollow, [at], inFront, 1).shadowPct).toBeCloseTo(50, 0);
+  expect(surfaceStats(hollow, [at], inFront, 1, false, () => true).coveredPct).toBeCloseTo(100);
+  // something in front of half of the front face still counts as shadow
+  expect(surfaceStats(sampleSurface(box, new THREE.Matrix4(), 0.1), [at], (p, x) => inFront(p, x) || x[0] < 0, 1).shadowPct).toBeCloseTo(50, 0);
+});
+
 test('band shares: area per equal band, out-of-range values in the end bands', async () => {
   const { bandShares } = await import('../src/analysis/stats');
   const v = [{ v: -5, area: 1 }, { v: 10, area: 1 }, { v: 55, area: 2 }, { v: 99, area: 1 }, { v: 500, area: 5 }];

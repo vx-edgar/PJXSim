@@ -6,8 +6,8 @@ import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
 import type { OpeningView } from './client-project';
 
-// One design option. Its project has no assets: they are in ClientData, once for all options. lit: for the scale's histogram and the average contrast, with edge blending on and off.
-export interface ClientShow { name: string; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string }
+// One design option. zone: options of one zone share their place, so the client's camera stays; view: where another zone opens. Its project has no assets: they are in ClientData, once for all options. lit: for the scale's histogram and the average contrast, with edge blending on and off.
+export interface ClientShow { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string }
 export interface ClientData {
   shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
   nits: [number, number]; // the scale's range in nits; the one in lux is in the settings

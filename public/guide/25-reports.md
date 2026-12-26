@@ -16,9 +16,23 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
 4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
 
-The report covers the active [design option](24-layers-and-options.md#design-options). Every brightness figure is marked as an estimate.
+The report covers the active [design option](24-layers-and-options.md#design-options) of the open [zone](24-layers-and-options.md#zones). Every brightness figure is marked as an estimate.
 
 In the claude.ai preview installed as an app, Claude first asks you to allow the app access to this computer, and asks again after an update. If you don't allow it, or inside Claude, **Open report** saves an `.html` file: double-click it to open it in your browser.
+
+## A report for every zone
+
+**What it is for:** handing each area of a big project its own document.
+
+**How to use it**
+
+1. Split the project into [zones](24-layers-and-options.md#zones).
+2. Press **Report**, choose the layout, and press **Open all zone reports**. The button says how many there are.
+3. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
+
+![The reports of three zones](img/25-zones.jpg)
+
+Each report has the zone's name in its title and counts only that zone: its projectors, surfaces, views, figures and page numbers. The views you ticked count for the open zone; the others show all their saved views, or a 3D view, plan and elevation when they have none. In the Presentation, every zone has its own pages and text: open a zone to change them. **Open report** still makes the report of the open zone alone.
 
 ## The main picture
 
@@ -45,13 +59,113 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 ![A dome lit on its inside: every view is an X-ray](img/25-xray.jpg)
 
+- **Plan and section with dimensions**: seen from above and from the side, with the distance of every lens to the **zero point** (0 / 0 / 0) in red, the size of the building, and a table of where each lens hangs. Dimensions run to the lens, not to the case.
+
+![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
+
 - **Photometric pages**: brightness, contrast and pixel size with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
+- **Room left in each lens**: see [Lens room](#lens-room).
+- **Power, heat, noise, weight and signal**: see [Power and weight](#power-and-weight).
 - **Through each lens**: the view from every projector.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.
+
+## Facades with several faces
+
+**What it is for:** a building that steps in and out, turns a corner or has a tower, lit from several distances with different lenses.
+
+**How to use it:** nothing to set. The report finds the flat faces that get light, gives each a letter (A, B, C…), and uses it on every page.
+
+![Every face straight on, with its size, step, light and canvas](img/25-tech-faces.jpg)
+
+- **Faces**: the size of each face, how far it stands in front of or behind the main one, its light, pixel size and the **canvas** in pixels for the content team.
+- **Each projector on each face**: distance, angle, image width, pixel size and lux of every projector on every face it reaches.
+- **Blend**: how much two images overlap, in metres and in pixels.
+- **Plan and section**: a section for each side of the building that is lit.
+- **Checks** judge the weakest face, so a dark wing can't hide behind a bright one.
+- Light that only glances off a side wall is not a face; the note under the table says how much there is. Curved parts are one face without a size; a dome or a globe has [pages of its own](#domes-inside-and-outside).
+
+![Each projector on each face, and the blends](img/25-tech-blend.jpg)
+
+## Domes inside and outside
+
+**What it is for:** a dome or a globe that is lit from inside, from outside, or both.
+
+**How to use it:** nothing to set. The report sees which side each projector shines on and keeps the two sides apart on every page. It works for the dome and globe shapes, for slices, and for an imported dome that is part of a ball.
+
+![Inside and outside next to each other](img/25-dome-sides.jpg)
+
+- **Inside and outside**: each side in its own picture, the inside cut open, with its projectors, light, pixel size and **content size**: a domemaster for the inside, a map all the way round for the outside.
+- **Inside, looking straight up**: a round map with the top in the middle and the front at the bottom. Left and right change places, as in every domemaster.
+
+![The inside as a round map](img/25-dome-inside.jpg)
+
+- **Outside**: the four sides and from above.
+
+![The outside from the four sides and from above](img/25-dome-outside.jpg)
+
+- **Section**: both rigs in one cut, with the distances, and a table of where each image lands.
+
+![Section through both rigs](img/25-dome-section.jpg)
+
+- **Points to measure**: 13 on each side, on three rings and the top. See [Nine points to measure](#nine-points-to-measure).
+- **To close before approval** on page 1 names the parts that stay dark, such as the top.
+
+An imported dome that is stretched, or cut into many separate parts, is still one curved face.
+
+## Nine points to measure
+
+**What it is for:** comparing the design with a light meter on site.
+
+**How to use it:** measure at the numbered points of each face and write the lux on the dotted line, with the ambient light taken off. The printed figure is the estimate.
+
+![Nine points on every face](img/25-tech-points.jpg)
+
+## Lens room
+
+**What it is for:** seeing what the installer can still correct with zoom and shift.
+
+The dot shows where each setting stands between the limits of its lens; a figure in red is outside. **Lit depth** is how far apart the nearest and the farthest lit parts are, and **Blur** how soft they get when the focus is set between them, an estimate for a perfect lens. A tilted projector shows the vertical shift that would let it stand level.
+
+![Room left in each lens](img/25-tech-room.jpg)
+
+## Power and weight
+
+**What it is for:** the electrician, the rigger and the hire list.
+
+It shows the power, current, heat, noise and weight of each model with the totals, then what each position needs, and a signal path for up to 24 projectors. Figures come from the makers' spec sheets. A dash means the library has no figure.
+
+![Power, heat, noise and weight](img/25-tech-power.jpg)
+
+## Assumptions and approval
+
+**What it is for:** the last page, to agree on the design and sign it.
+
+**How to use it:** in the Report window, fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
+
+![Assumptions, site checks and approval](img/25-tech-approval.jpg)
+
+## Pass or fail
+
+**What it is for:** seeing on page 1 if the design does what the client asked for.
+
+**How to use it**
+
+1. In the Report window, choose **Technical** and fill in **Targets**: the share lit, the average brightness and contrast at least, the pixel size at most, the **light loss** to allow (lamps age, lenses collect dust) and the **evenness** of the nine points. Leave one blank and it is not checked.
+2. Press **Open report**. **Checks** on page 1 lists each target, the figure of your design, and **PASS** or **FAIL**.
+
+- Two lines need no target: every zoom, shift and image size is within the limits of its lens, and no person on the stage stands in a beam. The names of those who do are under the table.
+- Contrast is only checked with an ambient light above 0 lx.
+- The targets are saved with the project.
+
+## Client, document number and revision
+
+**What it is for:** telling the crew which job and which version they are holding.
+
+**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They stand under the picture on page 1; the document number and revision are at the top of every page. The Presentation uses the same ones.
 
 ## Presentation report
 

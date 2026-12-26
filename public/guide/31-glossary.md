@@ -33,3 +33,4 @@
 | **Throw ratio** | Distance from the lens to the image ÷ image width. Lower means a wider image. |
 | **UV map** | How a flat picture is wrapped around a 3D model. |
 | **Z up** | Z is the vertical axis everywhere in the app; X is left / right, Y is front / back. |
+| **Zone** | A project inside the project, such as the entrance or the main stage, with its own scene, options and report. |

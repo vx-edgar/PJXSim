@@ -113,6 +113,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     const p = project();
     return {
       name: p.name, units: 'metres, Z up, degrees', analysis: p.settings.mode, brightness_unit: p.settings.brightnessUnit, pixel_unit: p.settings.pixelUnit,
+      zone: p.zones?.find((z) => z.id === p.activeZoneId)?.name, zones: p.zones?.map((z) => z.name),
       design_option: p.layers.find((l) => l.id === p.activeLayerId)?.name,
       projectors: app.actions.activeProjectors().filter((x) => p.projectors.some((y) => y.id === x.id)).map(describeProjector),
       surfaces: p.surfaces.map(describeSurface),
