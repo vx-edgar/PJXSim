@@ -7,6 +7,13 @@ import { buildStructure } from './structures';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export function buildSurfaceGeometry(s: Surface): THREE.BufferGeometry {
+  const g = shape(s);
+  if (s.kind !== 'dome' && s.kind !== 'sphere' && s.kind !== 'column') return g;
+  // three.js leaves a crack of 1e-16 where a round shape closes: light aimed exactly at it went through
+  const a = g.attributes.position.array; for (let i = 0; i < a.length; i++) if (Math.abs(a[i]) < 1e-6) a[i] = 0;
+  return g;
+}
+function shape(s: Surface): THREE.BufferGeometry {
   const p = s.params;
   switch (s.kind) {
     case 'wall': return s.holes ? wallWithHoles(p.width, p.height, s.holes) : new THREE.PlaneGeometry(p.width, p.height).translate(0, p.height / 2, 0);

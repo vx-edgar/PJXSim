@@ -166,7 +166,7 @@ export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire:
 // A named camera preset saved from the stage, with the analysis it shows (used by the report). No look (saved by an older version): the display stays as it is.
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
 // Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
-export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; logo?: boolean; }
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; logo?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
 export interface Project extends Stage { // its own lists are the active option's, in the active zone
   schemaVersion: 3 | 4; // 4: it has zones, which older versions can't keep
   id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;

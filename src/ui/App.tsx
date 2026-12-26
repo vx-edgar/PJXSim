@@ -25,7 +25,7 @@ import { Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
-import { Guide, openGuide } from './Guide';
+import { openGuide } from './guide-open';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
 function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
@@ -138,7 +138,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'symmetry' && <Lazy key="symmetry" name="Symmetry" load={() => import('./SymmetryPicker').then((m) => m.SymmetryPicker)} />}
       {o === 'spread' && <SpreadPicker />}
       {o === 'model-editor' && <Lazy key="model-editor" name="the projector editor" load={() => import('./ModelEditor').then((m) => m.ModelEditor)} />}
-      {o === 'guide' && <Guide />}
+      {o === 'guide' && <Lazy key="guide" name="the user guide" load={() => import('./Guide').then((m) => m.Guide)} />}
       {dropping && <div class="dropzone"><p>Drop to import<br /><span class="muted">OBJ, GLB, glTF, DAE, FBX, SKP, a projector table (.csv) or a .pjx project</span></p></div>}
       <Toasts />
     </div>

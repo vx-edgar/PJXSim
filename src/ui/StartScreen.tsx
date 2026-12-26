@@ -8,7 +8,7 @@ import { listRecent, countOptions, openRecent, forgetRecent, duplicateRecent, re
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { hasWork } from '../model/options';
 import { newProject } from '../store/defaults';
-import { openGuide } from './Guide';
+import { openGuide } from './guide-open';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
