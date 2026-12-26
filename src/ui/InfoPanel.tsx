@@ -2,7 +2,7 @@
 import { signal } from '@preact/signals';
 import { hovered } from './help';
 
-const open = signal(localStorage.getItem('pjx:info') !== 'closed');
+const open = signal(localStorage.getItem('pjx:info') === 'open');
 
 export function InfoPanel() {
   const h = hovered.value;

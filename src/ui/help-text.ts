@@ -532,6 +532,6 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Open a project file…': { tip: 'Open a .pjx file' }, 'Empty project': { tip: 'Start with an empty scene' },
 
   // ---------- 3D view and Info panel
-  info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. Click the title to fold it away.' },
+  info: { name: 'Info', tip: 'Fold or unfold this panel', desc: 'Shows what the control under the mouse does. It starts folded; click the title to open it or fold it away.' },
   viewport: { name: '3D view', tip: '3D view', desc: 'Click to select. Left or middle drag pans, right drag orbits around the point under the cursor, wheel zooms. Right-click for actions (on a touch screen, press and hold); Ctrl + right-click turns the camera to look at that spot. Alt/⌥-click a surface to aim the selected projector there.' },
 };
