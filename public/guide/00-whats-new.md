@@ -2,6 +2,7 @@
 
 ## 26 December 2026
 
+- **The report shows the projection inside a dome:** a view that would only show the outer shell is drawn as an X-ray wireframe, with the light showing through. Plan and Elevation now also fit the whole stage. See [Technical report](25-reports.md#technical-report).
 - **The Info panel starts folded**, so it no longer covers the inspector. Click **Info** at the bottom right to open it. See [Help while you work](01-getting-started.md#help-while-you-work).
 - **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Home](03-home-and-projects.md#home).
 - **Only Home while Home is open:** in the desktop app the main window hides until you pick a project, and in the browser the stage no longer shows behind it.

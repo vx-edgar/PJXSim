@@ -2,7 +2,7 @@
 // Which pages and the editable text come from project.report (src/report/design.ts).
 import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats, lightMeter } from '../ui/StatsPanel';
+import { computeStats } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord } from '../model/photometry';
 import { resolveScene } from '../model/scene';
@@ -10,7 +10,7 @@ import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
-import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, viewLight, GAIN_NOTE } from './report';
+import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, photographer, GAIN_NOTE } from './report';
 import { rangeFor } from '../core/view-prefs';
 import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
@@ -40,10 +40,10 @@ export async function presentationHtml(): Promise<string> {
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), persp = std[0], front = std[2];
-  const cache = new Map<string, string>(), light = new Map<string, string>(), meter = await lightMeter(shown.map((x) => x.id)); // light: small print per picture
+  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s); // light: small print per picture
   const shot = (v: View, mode = v.mode, w = W, h = H, unit = s.brightnessUnit) => {
     const k = JSON.stringify([v, mode, w, h, unit]);
-    if (!cache.has(k)) { cache.set(k, vp.snapshot({ ...v, mode }, w, h, unit)); light.set(cache.get(k)!, viewLight(meter(vp.shotCamera), s)); }
+    if (!cache.has(k)) { const x = shoot({ ...v, mode }, w, h, unit); cache.set(k, x.img); light.set(x.img, x.light); }
     return cache.get(k)!;
   };
   const side = (() => { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage' as const, ...v }; })();

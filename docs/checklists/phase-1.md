@@ -503,3 +503,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag Home bigger and smaller, on the desktop and in the browser: the projects and buttons rearrange to fit. Close and open it: the size is kept.
 - [ ] In the browser nothing of the stage shows behind Home.
 - [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).
+
+## Projection inside a dome in the report (26 December)
+
+- [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as a wireframe with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
+- [ ] A view that already shows the lit side, such as the 3D view through the opening, looks as before.
+- [ ] Back in the project, the 3D view is as you left it: no wireframe, the same selection.
