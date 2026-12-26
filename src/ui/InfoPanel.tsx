@@ -9,7 +9,7 @@ export function InfoPanel() {
   const toggle = () => { open.value = !open.value; localStorage.setItem('pjx:info', open.value ? 'open' : 'closed'); };
   return (
     <section class={`info${open.value ? '' : ' folded'}`} aria-label="Info" aria-live="polite">
-      <button class="info-head" data-help="info" aria-expanded={open.value} onClick={toggle}>
+      <button class="info-head" data-help="info" aria-label="Info" aria-expanded={open.value} onClick={toggle}>
         <span>Info</span>{h && !open.value && <span class="muted small info-peek">{h.name}</span>}<span class="muted">{open.value ? '▾' : '▸'}</span>
       </button>
       {open.value && (h
