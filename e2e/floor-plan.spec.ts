@@ -86,3 +86,13 @@ test('a floor plan can be pasted; without a picture, paste still copies the floo
   await page.keyboard.press('ControlOrMeta+c'); await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('PJxSim'); await page.keyboard.press('ControlOrMeta+v'); // the newer copy wins over the picture
   await expect.poll(floors).toBe(2); await expect(box).toHaveCount(0);
 });
+
+test('typing a new width keeps the shape of the plan, also through 0 on the way', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan', params: { width: 10, depth: 5 } }); });
+  const size = () => page.evaluate(() => { const { width, depth } = (window as any).__pjx.app.store.project.value.surfaces[0].params; return [width, depth].map((v: number) => +v.toFixed(3)); });
+  const width = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Geometry$/ }) }).getByLabel(/^Width\b/);
+  await width.click(); await width.press('ControlOrMeta+a'); await width.pressSequentially('0.8', { delay: 100 }); // each key is an edit: 0 first
+  await width.press('Enter'); await expect.poll(size).toEqual([0.8, 0.4]);
+  await width.fill('12'); await width.press('Enter'); await expect.poll(size).toEqual([12, 6]);
+});
