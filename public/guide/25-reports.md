@@ -45,13 +45,87 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 ![A dome lit on its inside: every view is an X-ray](img/25-xray.jpg)
 
+- **Plan and section with dimensions**: seen from above and from the side, with the distance of every lens to the **zero point** (0 / 0 / 0) in red, the size of the building, and a table of where each lens hangs. Dimensions run to the lens, not to the case.
+
+![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
+
 - **Photometric pages**: brightness, contrast and pixel size with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
+- **Room left in each lens**: see [Lens room](#lens-room).
+- **Power, heat, noise, weight and signal**: see [Power and weight](#power-and-weight).
 - **Through each lens**: the view from every projector.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.
+
+## Facades with several faces
+
+**What it is for:** a building that steps in and out, turns a corner or has a tower, lit from several distances with different lenses.
+
+**How to use it:** nothing to set. The report finds the flat faces that get light, gives each a letter (A, B, C…), and uses it on every page.
+
+![Every face straight on, with its size, step, light and canvas](img/25-tech-faces.jpg)
+
+- **Faces**: the size of each face, how far it stands in front of or behind the main one, its light, pixel size and the **canvas** in pixels for the content team.
+- **Each projector on each face**: distance, angle, image width, pixel size and lux of every projector on every face it reaches.
+- **Blend**: how much two images overlap, in metres and in pixels.
+- **Plan and section**: a section for each side of the building that is lit.
+- **Checks** judge the weakest face, so a dark wing can't hide behind a bright one.
+- Light that only glances off a side wall is not a face; the note under the table says how much there is. Curved parts, such as a dome, are one face without a size.
+
+![Each projector on each face, and the blends](img/25-tech-blend.jpg)
+
+## Nine points to measure
+
+**What it is for:** comparing the design with a light meter on site.
+
+**How to use it:** measure at the numbered points of each face and write the lux on the dotted line, with the ambient light taken off. The printed figure is the estimate.
+
+![Nine points on every face](img/25-tech-points.jpg)
+
+## Lens room
+
+**What it is for:** seeing what the installer can still correct with zoom and shift.
+
+The dot shows where each setting stands between the limits of its lens; a figure in red is outside. **Lit depth** is how far apart the nearest and the farthest lit parts are, and **Blur** how soft they get when the focus is set between them, an estimate for a perfect lens. A tilted projector shows the vertical shift that would let it stand level.
+
+![Room left in each lens](img/25-tech-room.jpg)
+
+## Power and weight
+
+**What it is for:** the electrician, the rigger and the hire list.
+
+It shows the power, current, heat, noise and weight of each model with the totals, then what each position needs, and a signal path for up to 24 projectors. Figures come from the makers' spec sheets. A dash means the library has no figure.
+
+![Power, heat, noise and weight](img/25-tech-power.jpg)
+
+## Assumptions and approval
+
+**What it is for:** the last page, to agree on the design and sign it.
+
+**How to use it:** in the Report window, fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
+
+![Assumptions, site checks and approval](img/25-tech-approval.jpg)
+
+## Pass or fail
+
+**What it is for:** seeing on page 1 if the design does what the client asked for.
+
+**How to use it**
+
+1. In the Report window, choose **Technical** and fill in **Targets**: the share lit, the average brightness and contrast at least, the pixel size at most, the **light loss** to allow (lamps age, lenses collect dust) and the **evenness** of the nine points. Leave one blank and it is not checked.
+2. Press **Open report**. **Checks** on page 1 lists each target, the figure of your design, and **PASS** or **FAIL**.
+
+- Two lines need no target: every zoom, shift and image size is within the limits of its lens, and no person on the stage stands in a beam. The names of those who do are under the table.
+- Contrast is only checked with an ambient light above 0 lx.
+- The targets are saved with the project.
+
+## Client, document number and revision
+
+**What it is for:** telling the crew which job and which version they are holding.
+
+**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They stand under the picture on page 1; the document number and revision are at the top of every page. The Presentation uses the same ones.
 
 ## Presentation report
 

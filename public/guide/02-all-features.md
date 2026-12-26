@@ -145,6 +145,13 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |
+| [Facades with several faces](25-reports.md#facades-with-several-faces) | Buildings that step in and out, lit from several distances with different lenses |
+| [Nine points to measure](25-reports.md#nine-points-to-measure) | Comparing the design with a light meter on site |
+| [Lens room](25-reports.md#lens-room) | Seeing what the installer can still correct with zoom and shift |
+| [Power and weight](25-reports.md#power-and-weight) | The electrician, the rigger and the hire list |
+| [Assumptions and approval](25-reports.md#assumptions-and-approval) | Agreeing on the design and signing it |
+| [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
+| [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |

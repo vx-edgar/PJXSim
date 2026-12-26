@@ -24,6 +24,21 @@ const PLAN = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"
 // Drags the bottom right corner of the crop frame in.
 const cropPlan = async (s) => { const g = await s.page.locator('[data-grip=se]').boundingBox(), x = g.x + g.width / 2, y = g.y + g.height / 2; await s.page.mouse.move(x, y); await s.page.mouse.down(); await s.page.mouse.move(x - 250, y - 40, { steps: 5 }); await s.page.mouse.up(); await s.wait(300); };
 
+// a facade in four depths with a different projector, lens and distance for each part (chapter 25)
+const stepped = ({ commit }) => {
+  const { app, findModel } = window.__pjx, wall = app.store.project.value.surfaces[0], pj = app.store.project.value.projectors[0], copy = (x) => JSON.parse(JSON.stringify(x));
+  const box = (id, name, x, z, width, height, depth) => ({ ...copy(wall), id, name, kind: 'box', assetId: undefined, part: undefined, position: [x, 0, z], rotation: [0, 0, 0], scale: undefined, params: { width, height, depth } });
+  commit((d) => {
+    d.name = 'Stepped facade'; d.settings.blend = true; d.settings.ambient = 2; d.nodes = []; d.views = []; d.effectors = [];
+    d.surfaces = [box('a', 'Main building', 0, -3, 14, 12, 6), box('b', 'Left wing', -12, 0, 8, 9, 12), box('c', 'Right wing', 12, 1.5, 8, 9, 15), box('t', 'Tower', 0, 1, 4, 16, 3)];
+    d.projectors = [['panasonic-pt-rq35k2', 'ET-D3LEW10', [-12, 2, 30], 40, 1.7], ['panasonic-pt-rq25k', '', [-4, 2, 30], 40, 2], ['panasonic-pt-rq35k2', 'ET-D3LES20', [4, 2, 42], 35, 2.3], ['panasonic-pt-rz990', '', [12, 2, 24], 0, 1.75, 0.12]].map(([id, lens, position, shiftV, throwRatio, tilt = 0], i) => {
+      const m = findModel(id), l = m.lenses.find((x) => x.name === lens) ?? m.lenses[0], { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax } = l;
+      return { ...copy(pj), id: `p${i}`, name: `PJ ${i + 1}`, color: ['#ff6b4a', '#3fb6ff', '#7ee06a', '#ffcc33'][i], position, pan: 0, tilt, roll: 0, shiftH: 0, shiftV, throwRatio, brand: m.brand, model: m.model, lensName: l.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+        limits: { throwMin, throwMax, shiftHMin, shiftHMax, shiftVMin, shiftVMax }, ref: { modelId: m.id, lensId: l.id }, parentId: undefined, pattern: undefined, stack: undefined, hardware: { body: m.body, ...(l.shape && { lens: l.shape }), ...(l.fit && { fit: l.fit }) } };
+    });
+  });
+};
+
 export default {
   '08': async () => {
     let s = await empty();
@@ -194,10 +209,15 @@ export default {
   },
   '25': async () => {
     let s = await town({ width: 1600, height: 1100 });
-    await s.tool('Report').click(); await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
+    await s.tool('Report').click(); await s.wait();
+    for (const [k, v] of [['Client', 'City Council'], ['Location', 'Old Town Hall'], ['Document no.', 'OTH-PJ-001'], ['Revision', 'Rev A'], ['Lit, at least', '90'], ['Average brightness, at least', '100'], ['Average pixel size, at most', '10']]) { const f = s.page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+    await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
     const pages = async (list) => { const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1300, height: 950 }); await t.addStyleTag({ content: 'body > button, .print { display: none !important }' }); await t.waitForTimeout(1500);
-      for (const [f, sel, i] of list) { const l = t.locator(sel).nth(i); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `${IMG}/${f}.jpg`, type: 'jpeg', quality: 80 }); console.log(f); } await t.close(); };
-    await pages([['25-tech-first', '.sheet', 0], ['25-tech-light', '.sheet', 2], ['25-tech-schedule', '.sheet', 6]]);
+      for (const [f, sel, i] of list) { const l = typeof i === 'string' ? t.locator(sel, { has: t.getByRole('heading', { name: i, exact: true }) }).first() : t.locator(sel).nth(i); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `${IMG}/${f}.jpg`, type: 'jpeg', quality: 80 }); console.log(f); } await t.close(); };
+    await pages([['25-tech-first', '.sheet', 0], ['25-tech-plan', '.sheet', 'Plan'], ['25-tech-light', '.sheet', 'Brightness (estimate)'], ['25-tech-schedule', '.sheet', 'Projector schedule'], ['25-tech-approval', '.sheet', 'Approval']]);
+    await s.page.keyboard.press('Escape'); await s.run(stepped); await s.wait(2000); await s.tool('Report').click(); await s.wait();
+    await pages([['25-tech-faces', '.sheet', 'Faces'], ['25-tech-blend', '.sheet', 'Blend'], ['25-tech-points', '.sheet', 'Design against site'], ['25-tech-room', '.sheet', 'Room left in each lens'], ['25-tech-power', '.sheet', 'Loads']]);
+    s = await town({ width: 1600, height: 1100 });
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
     await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
