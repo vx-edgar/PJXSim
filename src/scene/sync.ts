@@ -117,21 +117,25 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // Wire, like SketchUp's X-ray: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
   let wire = structureWire.value; // as drawn now: split view changes it from view to view
+  // A report picture with the light inside (snapshot in viewport.ts): lit faces solid, everything else only as lines. 0 = off, else uXray in shader.ts.
+  let inside: 0 | 1 | 2 = 0;
   function xray(m: THREE.Material) {
-    const on = wire;
-    m.transparent = on; m.opacity = on ? XRAY : 1; m.depthWrite = !on; m.forceSinglePass = true; m.needsUpdate = true;
+    const on = wire, solid = inside > 0 && m !== darkMat;
+    m.transparent = on; m.opacity = on && !solid ? XRAY : 1; m.depthWrite = !on || solid; m.alphaTest = solid && nodeAnalysis ? 0.5 : 0; m.forceSinglePass = true; m.needsUpdate = true;
   }
   const edgeCache = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>(), edgeLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.75 });
+  const netCache: typeof edgeCache = new WeakMap(), netLine = new THREE.LineBasicMaterial({ color: 0xd8dbe0, transparent: true, opacity: 0.22 });
   function xrayEdges(root: THREE.Object3D) {
     const meshes: THREE.Mesh[] = [], on = wire;
     root.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.material !== structMat) meshes.push(m); });
-    for (const m of meshes) {
-      const old = m.userData.edges as THREE.LineSegments | undefined;
-      if (old) old.visible = on;
-      if (old || !on) continue;
-      let g = edgeCache.get(m.geometry);
-      if (!g) edgeCache.set(m.geometry, g = new THREE.EdgesGeometry(m.geometry, 20));
-      const l = m.userData.edges = new THREE.LineSegments(g, edgeLine);
+    // edges: the sharp ones. net: every facet of a round shape, which has no sharp ones (not on heavy models: too many lines)
+    for (const m of meshes) for (const [key, show, angle, cache, line] of [['edges', on, 20, edgeCache, edgeLine], ['net', on && inside > 0 && m.geometry.getAttribute('position')?.count < 20000, 1, netCache, netLine]] as const) {
+      const old = m.userData[key] as THREE.LineSegments | undefined;
+      if (old) old.visible = show;
+      if (old || !show) continue;
+      let g = cache.get(m.geometry);
+      if (!g) cache.set(m.geometry, g = new THREE.EdgesGeometry(m.geometry, angle));
+      const l = m.userData[key] = new THREE.LineSegments(g, line);
       l.raycast = () => {}; // clicks and snaps go to the surface
       m.add(l);
     }
@@ -625,7 +629,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     wire = on;
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
     if (structMat) { structMat.wireframe = on; structMat.needsUpdate = true; }
-    if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on ? XRAY : 1; // shared by the content materials
+    if (!nodeAnalysis) (material as THREE.ShaderMaterial).uniforms.uOpacity.value = on && !inside ? XRAY : 1; // shared by the content materials
     for (const e of surfaces.values()) xrayEdges(e.root);
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
@@ -636,6 +640,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     animating,
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
+    setInside: (to: 0 | 1 | 2) => {
+      const flip = !to !== !inside;
+      inside = to;
+      if (nodeAnalysis) nodeAnalysis.u.xray.value = to; else (material as THREE.ShaderMaterial).uniforms.uXray.value = to;
+      if (flip) setWire(wire);
+    },
     probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export

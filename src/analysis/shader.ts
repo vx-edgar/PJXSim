@@ -52,6 +52,7 @@ const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler2DArray;
 uniform float uOpacity; // below 1 in Wire: see-through
+uniform int uXray;       // report picture with the light inside: 1 = only lit faces are drawn, 2 = the same through their back; 0 = off
 layout(location = 0) out vec4 fragColor;
 uniform int uCount;
 uniform int uMode;
@@ -213,10 +214,10 @@ void main() {
     }
     float dist = length(d);
     float cosT = abs(dot(n, -d / dist)); // either side of a face takes light, whichever side the viewer sees (as model/photometry)
-    bool lensSide = dot(faceN, -d) * viewSide > 0.0;
+    bool through = uXray == 2 && uRear == 0, lensSide = dot(faceN, -d) * viewSide > 0.0 != through;
     if (cosT <= 0.0 || (!lensSide && uRear == 0)) continue; // you see the side the lens doesn't: no light, no shadow
     // light fades out smoothly where a curved surface turns away from the lens (the smooth normal, not the facets: Edgar)
-    float fade = smoothstep(0.06, 0.3, uRear == 1 ? cosT : dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
+    float fade = smoothstep(0.06, 0.3, uRear == 1 || through ? cosT : dot(n, -d / dist)); // starts past the facets' own tilt, so no step shows
     if (uRear == 1 && lensSide) fade *= ${REAR_BACK}; // the projector's side of a rear screen: a faint copy
     vec2 uv = vec2((x - fr.x) / (fr.y - fr.x), (y - fr.z) / (fr.w - fr.z));
     float w = max(1e-6, min(uv.x, 1.0 - uv.x) * min(uv.y, 1.0 - uv.y)); // product: side-by-side images ramp straight across
@@ -256,6 +257,7 @@ void main() {
     pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
   }
 
+  if (uXray > 0 && count == 0 && (uHasSkin == 0 || (uHasSkin == 2 && uXray == 1))) discard; // people stay, and a floor plan under the light
   bool blended = uBlend == 1 && wSum > 0.0;
   if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
   vec3 col = base;
@@ -306,7 +308,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
-      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uRear: { value: 0 }, uRearOn: { value: 1 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 },
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });

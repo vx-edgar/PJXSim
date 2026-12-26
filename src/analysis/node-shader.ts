@@ -20,7 +20,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
-    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'),
+    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), xray: uniform(0, 'int'),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
   const gain = uniform(1).onObjectUpdate(({ object }: any) => gainOn(object)); // of the surface being drawn (uGain in shader.ts)
@@ -118,9 +118,10 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       });
       const dist = length(d).toVar();
       const cosT = abs(dot(n, d.negate().div(dist))).toVar(); // either side of a face takes light, as model/photometry
-      const far = dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0);
+      const through = u.xray.equal(2), away = dot(faceN, d.negate()).mul(viewSide).lessThanEqual(0); // through: as shader.ts
+      const far = rear ? away : select(through, away.not(), away);
       If(cosT.lessThanEqual(0).or(rear ? far.and(rear.not()) : far), () => { Continue(); }); // you see the side the lens doesn't
-      const facing = smoothstep(0.06, 0.3, dot(n, d.negate().div(dist))); // smooth fade where a curved surface turns away (as shader.ts)
+      const facing = smoothstep(0.06, 0.3, select(through, cosT, dot(n, d.negate().div(dist)))); // smooth fade where a curved surface turns away (as shader.ts)
       const fade = rear ? select(rear, smoothstep(0.06, 0.3, cosT).mul(select(far, float(1), float(REAR_BACK))), facing) : facing;
       const uv = vec2(x.sub(fr.x).div(fr.y.sub(fr.x)), y.sub(fr.z).div(fr.w.sub(fr.z))).toVar();
       const w = max(1e-6, min(uv.x, uv.x.oneMinus()).mul(min(uv.y, uv.y.oneMinus())));
@@ -191,7 +192,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     if (plan) If(count.greaterThan(0).or(shadowed.equal(1).and(u.mode.equal(0))), () => { col.mulAssign(ink); }); // its lines show through the light (as shader.ts)
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
-    return vec4(col.mul(u.dim), 1);
+    // X-ray: what takes no light is left out (alphaTest, on only then); people stay, and a floor plan under the light
+    return vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1)));
   });
 
   const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
