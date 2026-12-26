@@ -1,6 +1,6 @@
-# Layers and design options
+# Layers, options and zones
 
-**Layers** hide or lock things you don't want to touch. **Options** hold different layouts to compare.
+**Layers** hide or lock things you don't want to touch. **Options** hold different layouts to compare. **Zones** split a big project into parts, each with its own scene and report.
 
 ## Display layers
 
@@ -33,8 +33,31 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 
 - Each option has its own scene: surfaces, models, projectors, anchors, arrays, seats, cameras and measurements. Moving an anchor in one option changes nothing in the others.
 - To move an item to another option, pick it in **Option** under Placement. It keeps its place, and what it holds goes along. To have it in both, copy it, switch option and paste.
-- Saved views, display layers and settings are the same for all options.
+- Saved views, display layers and settings are the same for all options of a [zone](#zones).
 - Projects saved by an older version open with a copy of the shared surfaces, anchors and arrays in every option, so each looks as it did.
 - In a project from the shared folder, a snapshot of where someone left off can become an option. See [Snapshots](34-shared-folder.md#snapshots).
 - **Rename…** changes its name, and **Delete this option** removes it with everything in it. The last one can't be deleted.
 - The report, the CSV and the share preview cover the active option.
+
+## Zones
+
+**What it is for:** planning the entrance, the main stage and the lounge in one project, without everything in one scene, and with a report for each.
+
+**How to use it**
+
+1. Open the **Zones** menu at the top right, beside Option.
+2. Press **New zone with the same model** to start in the same venue, without its projectors, or **New empty zone** to start with nothing and import another model. What you already had becomes **Zone 1**.
+3. Press **Rename zone…** to give the open zone its name.
+4. Pick a zone in the menu to open it. The filled dot marks the open one.
+
+![The Zone menu](img/24-zones.jpg)
+
+- A zone is a project inside the project: it has its own scene, options, saved views, display layers, analysis settings, and report pages and text. The name, the logo and the file are shared.
+- Only the open zone is in the scene, so a big project stays light. Each zone keeps its camera while the project is open.
+- A model used in several zones is stored once in the file. Moving or hiding it in one zone changes nothing in the others.
+- Light from one zone does not reach another. Plan surfaces that share light in the same zone.
+- **Duplicate this zone** copies everything in it. To bring a few items to another zone, copy them, open that zone and paste.
+- **Delete this zone** removes the zone with everything in it; Undo brings it back.
+- Projects with zones need PJxSim with zones: an older version says it can't open them. Projects without zones open everywhere as before.
+
+See [a report for every zone](25-reports.md#a-report-for-every-zone).

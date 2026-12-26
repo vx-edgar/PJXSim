@@ -5,7 +5,7 @@ import { createProjector } from './projector';
 import { STAGE, stageOf } from './options';
 import { effectorOfCopy, untieEnd } from './scene';
 
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const NOT_A_PROJECT = 'Not a PJxSim project file';
 
 export const serializeProject = (p: Project) => JSON.stringify(p);
@@ -19,6 +19,7 @@ export function parseProject(text: string): Project {
   const p: Project = v === 1 ? fromV1(raw) : raw;
   const base = emptyProject();
   const out = { ...base, ...p, settings: { ...base.settings, ...p.settings } };
+  for (const z of out.zones ?? []) if (z.data) z.data.settings = { ...base.settings, ...z.data.settings };
   if (v > 2) return out;
   // Effectors became folders: sources not yet inside one move into their effector (same folder as before).
   for (const e of out.effectors) for (const x of [...out.surfaces, ...out.projectors, ...out.seats, ...out.cameras])

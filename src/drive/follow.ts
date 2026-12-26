@@ -1,6 +1,7 @@
 // Looking on while someone else edits: their stage and their cursor as they work (through the free Firebase database, src/drive/live.ts), else as of their last Save.
 import { app } from '../ui/app-parts';
 import { parseProject } from '../model/file';
+import { everyOption } from '../model/options';
 import { followLook } from '../store/look';
 import type { Project } from '../model/types';
 import type { Cursor, Items } from '../share/live';
@@ -26,7 +27,7 @@ const live = (n: NonNullable<typeof now>) => { const p = n.items && fromPieces(n
 let hand: ReturnType<typeof createHand> | undefined;
 function point() {
   const p = app.store.project.value, c = now?.items && now.cursor;
-  if (c && p.layers[c.option]?.id === p.activeLayerId) (hand ??= createHand(app.vp)).show(c.at, now!.by); else hand?.show(null);
+  if (c && everyOption(p)[c.option]?.id === p.activeLayerId) (hand ??= createHand(app.vp)).show(c.at, now!.by); else hand?.show(null);
 }
 
 // At every look at the file while looking only. free: nobody edits it. wrote: this project now matches that version of the file.

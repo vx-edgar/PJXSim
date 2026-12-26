@@ -16,9 +16,23 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
 4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
 
-The report covers the active [design option](24-layers-and-options.md#design-options). Every brightness figure is marked as an estimate.
+The report covers the active [design option](24-layers-and-options.md#design-options) of the open [zone](24-layers-and-options.md#zones). Every brightness figure is marked as an estimate.
 
 In the claude.ai preview installed as an app, Claude first asks you to allow the app access to this computer, and asks again after an update. If you don't allow it, or inside Claude, **Open report** saves an `.html` file: double-click it to open it in your browser.
+
+## A report for every zone
+
+**What it is for:** handing each area of a big project its own document.
+
+**How to use it**
+
+1. Split the project into [zones](24-layers-and-options.md#zones).
+2. Press **Report**, choose the layout, and press **Open all zone reports**. The button says how many there are.
+3. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
+
+![The reports of three zones](img/25-zones.jpg)
+
+Each report has the zone's name in its title and counts only that zone: its projectors, surfaces, views, figures and page numbers. The views you ticked count for the open zone; the others show all their saved views, or a 3D view, plan and elevation when they have none. In the Presentation, every zone has its own pages and text: open a zone to change them. **Open report** still makes the report of the open zone alone.
 
 ## The main picture
 

@@ -32,6 +32,8 @@ import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
+import { inZone, projectTitle } from '../model/options';
+import { onStage } from '../share/on-stage';
 import type { AnalysisMode, Project, SavedView, Settings } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -218,9 +220,9 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);
 
   const total = pages.length, logo = await logoHtml(p, resolveDesign(p.report, loadDefaultDesign()).logo, false);
-  const head = (i: number) => `<header>${logo}<h1>${esc(p.name)}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
+  const head = (i: number) => `<header>${logo}<h1>${esc(projectTitle(p))}</h1><span>Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
   const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(p.name)} report</title><style>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(projectTitle(p))} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }
 .sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
@@ -258,11 +260,31 @@ const withBack = (html: string) => (document.documentElement.classList.contains(
 .print { top: 10px; height: 48px; padding: 0 20px; font: 600 18px system-ui, sans-serif; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 12px; } .print.back { left: 10px; right: auto; }
 @media screen { body { padding-top: 60px; } }</style><button class="print back" onclick="window.close(); setTimeout(() => location.replace('${location.href.split('#')[0].replace(/'/g, '%27')}'), 400)">‹ Back to PJxSim</button>`) : html);
 
-export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical') {
+// One page with a tab for each zone's report. Each is a document of its own in there, so its Print button makes a PDF of that zone only.
+const zonesPage = (name: string, list: { zone: string; title: string; html: string }[]) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(list[0].title)}</title><style>
+body { margin: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; font: 14px system-ui, -apple-system, sans-serif; background: #1d1d1d; color: #fff; }
+nav { display: flex; gap: 6px; align-items: center; padding: 8px 12px; overflow-x: auto; } nav b { margin-right: 8px; white-space: nowrap; }
+nav button { font: inherit; color: inherit; background: none; border: 1px solid #555; border-radius: 8px; padding: 6px 12px; white-space: nowrap; cursor: pointer; } nav button[aria-pressed=true] { background: #fff; color: #111; }
+iframe { flex: 1; border: 0; background: #d9d9d9; } iframe[hidden] { display: none; }
+</style></head><body><nav aria-label="Zones"><b>${esc(name)}</b>${list.map((x, i) => `<button aria-pressed="${!i}" data-title="${esc(x.title)}" onclick="show(${i})">${esc(x.zone)}</button>`).join('')}</nav>
+${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc="${esc(x.html)}"></iframe>`).join('\n')}
+<script>function show(n) { document.querySelectorAll('iframe').forEach(function (f, i) { f.hidden = i !== n; }); document.querySelectorAll('nav button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); if (i === n) document.title = b.dataset.title; }); }</script>
+</body></html>`;
+
+// everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
+export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false) {
+  const own = app.store.project.value, one = (o = opts) => (layout === 'presentation' ? presentationHtml() : reportHtml(o));
+  const all = async () => {
+    const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];
+    await onStage(zones.map((z) => inZone(own, z.id)), async (p) => {
+      list.push({ zone: zones[list.length].name, title: `${projectTitle(p)} report`, html: await one(p === own || !opts ? opts : { ...opts, viewIds: defaultReportOptions(p).viewIds }) });
+    });
+    return zonesPage(own.name, list);
+  };
   const make = async () => { // the report counts every projector, whatever is soloed on screen
     const was = solo.value, sel = app.store.selection.value;
     solo.value = null; app.actions.select([]); // nor the blue of what is selected
-    try { return await (layout === 'presentation' ? presentationHtml() : reportHtml(opts)); } finally { solo.value = was; app.actions.select(sel); }
+    try { return await (everyZone ? all() : one()); } finally { solo.value = was; app.actions.select(sel); }
   };
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const close = toast('Making the report…', 0);

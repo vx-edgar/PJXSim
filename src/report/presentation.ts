@@ -16,6 +16,7 @@ import { valueOf } from '../ui/Legend';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
 import { logoHtml } from './logo';
+import { projectTitle } from '../model/options';
 import type { Projector, SavedView, Vec3 } from '../model/types';
 
 const W = 1600, H = 900;
@@ -29,7 +30,7 @@ export async function presentationHtml(): Promise<string> {
   const d = resolveDesign(p.report, loadDefaultDesign());
   const logo = await logoHtml(p, d.logo, true);
   const raw = (k: TextKey) => textOf(d, k);
-  const title = raw('title') || p.name, kicker = raw('kicker'), rev = raw('revision');
+  const title = raw('title') || projectTitle(p), kicker = raw('kicker'), rev = raw('revision');
   const date = raw('date') || reportDate(); // the day the report is made, unless a date is typed
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));

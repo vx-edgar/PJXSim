@@ -25,7 +25,7 @@ test('rejects files that are not projects', () => {
 });
 
 test('rejects files from a newer version', () => {
-  const p = { ...emptyProject(), schemaVersion: 4 };
+  const p = { ...emptyProject(), schemaVersion: 5 };
   expect(() => parseProject(JSON.stringify(p))).toThrow('saved by a newer version');
 });
 

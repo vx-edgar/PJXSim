@@ -147,6 +147,9 @@ export interface Layer { id: string; name: string; stage?: Stage; } // a design 
 // A display layer (Layers tab): elements are assigned to one; hidden = not drawn and gives no light; locked = can't be clicked in the view.
 // Elements with no viewLayerId are on the built-in Default layer, which is always shown and unlocked.
 export interface ViewLayer { id: string; name: string; color: string; visible: boolean; locked: boolean; }
+// A zone: a project inside the project, with a scene, options, views and settings of its own. data: its parts while another zone is open (model/options.ts).
+export interface Zone { id: string; name: string; data?: ZoneData; }
+export type ZoneData = Stage & Pick<Project, 'layers' | 'activeLayerId' | 'views' | 'defaultViewId' | 'viewLayers' | 'activeViewLayerId' | 'settings' | 'report'>;
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
 export interface Settings {
   mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
@@ -164,9 +167,11 @@ export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire:
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
 // Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
 export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; logo?: boolean; }
-export interface Project extends Stage { // its own lists are the active option's
-  schemaVersion: 3; id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
+export interface Project extends Stage { // its own lists are the active option's, in the active zone
+  schemaVersion: 3 | 4; // 4: it has zones, which older versions can't keep
+  id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;
   assets: Record<string, Asset>; sprinkles: Record<string, unknown>;
+  zones?: Zone[]; activeZoneId?: string; // none = the project is one scene
   viewLayers?: ViewLayer[];
   activeViewLayerId?: string; // the display layer new items go on; none (or a deleted layer) = Default
   defaultViewId?: string; // the starred view: a share preview opens on it (and Reset view goes back to it), and it is the main picture of both reports
