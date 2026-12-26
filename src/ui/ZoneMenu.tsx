@@ -1,0 +1,37 @@
+// Zones: projects inside the project, each with its own scene (model/zones.ts). Beside the design options, top right.
+import { useState } from 'preact/hooks';
+import { app, overlay } from './app-parts';
+import { looking } from '../drive/config';
+import { Menu, MenuItem } from './Menu';
+import { nextViewName } from '../model/project';
+import { addZone, deleteZone } from '../model/zones';
+
+export function ZoneMenu() {
+  const { store, actions } = app;
+  const p = store.project.value, look = looking.value, zones = p.zones ?? [];
+  const active = zones.find((z) => z.id === p.activeZoneId);
+  const [renaming, setRenaming] = useState(false);
+  const rename = (name: string) => {
+    setRenaming(false);
+    if (name.trim() && name !== active?.name) store.commit('Rename zone', (d) => { d.zones!.find((z) => z.id === d.activeZoneId)!.name = name.trim(); });
+  };
+  const add = (from: 'empty' | 'model' | 'copy') => store.commit(from === 'copy' ? 'Duplicate zone' : 'New zone', (d) => addZone(d, from === 'copy' ? `${active?.name ?? 'Zone 1'} copy` : nextViewName(zones.length ? zones : [{ name: 'Zone 1' }], 'Zone'), from));
+  if (renaming) return <input class="field layer-rename" aria-label="Zone name" value={active?.name} autoFocus onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') setRenaming(false); }} />;
+  return (
+    <Menu help="zone.menu" label={active ? <span>Zone: <b>{active.name}</b></span> : 'Zones'} align="right">
+      {(close) => <>
+        {zones.map((z) => <MenuItem key={z.id} help="zone.pick" onClick={() => { actions.setZone(z.id); close(); }}>{z === active ? '● ' : '○ '}{z.name}</MenuItem>)}
+        {zones.length > 0 && <hr />}
+        <MenuItem help="zone.new" disabled={look} onClick={() => { add('empty'); close(); }}>New empty zone</MenuItem>
+        <MenuItem help="zone.model" disabled={look} onClick={() => { add('model'); close(); }}>New zone with the same model</MenuItem>
+        <MenuItem help="zone.copy" disabled={look} onClick={() => { add('copy'); close(); }}>{active ? 'Duplicate this zone' : 'Duplicate as a new zone'}</MenuItem>
+        {active && <>
+          <MenuItem help="zone.rename" disabled={look} onClick={() => { setRenaming(true); close(); }}>Rename zone…</MenuItem>
+          <MenuItem help="zone.delete" disabled={look || zones.length < 2} onClick={() => { store.commit('Delete zone', (d) => deleteZone(d, d.activeZoneId!)); close(); }}>Delete this zone</MenuItem>
+          <hr />
+          <MenuItem help="zone.reports" onClick={() => { overlay.value = 'report'; close(); }}>Report for every zone…</MenuItem>
+        </>}
+      </>}
+    </Menu>
+  );
+}

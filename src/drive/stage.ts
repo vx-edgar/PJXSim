@@ -2,6 +2,7 @@
 // Pictures, models and share links stay out: those come with the file itself, at each Save.
 import { key, type Items } from '../share/live';
 import { everyStage } from '../model/options';
+import { SCHEMA_VERSION } from '../model/file';
 import type { Project } from '../model/types';
 
 const OUT = new Set(['assets', 'shares']);
@@ -30,7 +31,7 @@ export function fromPieces(items: Items, base: Project): Project | null {
     }
   } catch { return null; }
   const p = out as Project;
-  if (p.id !== base.id || p.schemaVersion !== base.schemaVersion || !p.settings || Object.keys(base).some((k) => list((base as any)[k]) && k !== 'shares' && k !== 'viewLayers' && !out[k])) return null;
+  if (p.id !== base.id || !(p.schemaVersion <= SCHEMA_VERSION) || !p.settings || Object.keys(base).some((k) => list((base as any)[k]) && k !== 'shares' && k !== 'viewLayers' && k !== 'zones' && !out[k])) return null;
   const has = (id?: string | null) => !!id && id in base.assets;
   for (const st of everyStage(p)) { // added since the last Save: shown after the next one
     st.surfaces = st.surfaces.filter((s) => !s.model || has(s.model.assetId));

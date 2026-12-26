@@ -3,6 +3,7 @@ import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
+import { ZoneMenu } from './ZoneMenu';
 import { AppLogo } from './icons';
 import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconSidePanel, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { leftTab, showTab } from './Outliner';
@@ -49,6 +50,7 @@ export function TopBar() {
         <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
         <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
       </div>
+      <ZoneMenu />
       <LayerMenu />
     </header>
   );

@@ -74,7 +74,7 @@ async function boot() {
     vp.orbit.touches.ONE = flat ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
     now.value = id; list.value = ''; tip.value = null;
   }
-  const home = () => go({ ...d.view, look: d.view.look ?? d.look }, p.defaultViewId);
+  const home = () => { const { view } = d.shows[option.value]; go({ ...view, look: view.look ?? d.look }, p.defaultViewId); };
 
   // ---- the number under the pointer ----
   type Tester = Awaited<ReturnType<typeof createOcclusionTester>>;
@@ -86,9 +86,10 @@ async function boot() {
   ray.layers.set(SURFACE_LAYER);
   let turn = 0;
   const hide = () => { turn++; tip.value = null; };
-  // Another option, seen from the same spot with the same switches on.
+  // Another option, seen from the same spot with the same switches on; one in another zone, from that zone's own view.
   function pick(i: number) {
-    list.value = ''; option.value = i; put(projects[i]);
+    const moved = d.shows[i].zone !== d.shows[option.value].zone;
+    list.value = ''; option.value = i; put(projects[i]); if (moved) home();
   }
   function put(q: typeof p) { // on stage, with the client's own switches
     const { mode, brightnessUnit, blend, ambient, ranges } = store.project.value.settings;

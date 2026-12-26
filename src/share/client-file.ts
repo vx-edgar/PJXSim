@@ -10,11 +10,12 @@ import { download, toast } from '../core/platform';
 import { videoBlob } from '../core/video';
 import { packedMeshes } from '../library/meshes';
 import { personFiles } from '../scene/people';
-import { inOption, switchOption } from '../model/options';
+import { everyOption, inOption } from '../model/options';
 import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
 import type { Asset, Project, VideoRef } from '../model/types';
-import { clientOptions, openingView } from './client-project';
+import { clientOptions, openingView, type OpeningView } from './client-project';
+import { onStage } from './on-stage';
 import { base64, clientHtml, pack, takePictures, thinLit, type ClientData, type ClientVideo } from './payload';
 import { packModels } from './pack-model';
 import { lockPage } from './lock';
@@ -74,37 +75,24 @@ async function shrink(urls: string[], room: number): Promise<string[]> {
 
 export interface ClientPage { html: Blob; open: Blob; pin: boolean; videos: boolean } // html: what the client gets; open: the same without the lock, for the owner's own look
 export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live'] } // options: the design options the client can pick from, first one first; none = the one on stage
-interface Taken { name: string; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
+interface Taken { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
 
-// Pictures and figures need the option on stage, so each one is put there for a moment. Meanwhile the app takes no input: an edit would land in the wrong option.
-async function takeEach(options: string[], view: (p: Project) => ReturnType<typeof openingView>): Promise<Taken[]> {
-  const { store, vp } = app, own = store.project.value, page = document.getElementById('app'), stop = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
-  const away = options.length > 1 || options[0] !== own.activeLayerId, out: Taken[] = [];
-  let p = own;
-  if (away) { page?.setAttribute('inert', ''); window.addEventListener('keydown', stop, true); }
-  const only = solo.value;
-  try {
-    for (const id of options) {
-      if (away) { p = inOption(own, id); store.peek(p); vp.sync.resync(); }
-      await vp.sync.whenLoaded();
-      const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view(p), 1400, 900, 'lux');
-      solo.value = null; // like Open report: the figures are for the whole show
-      let report: string;
-      try { report = await reportHtml(); } finally { solo.value = only; }
-      out.push({ name: p.layers.find((l) => l.id === id)!.name, project: p, lit, report, poster });
-    }
-  } finally {
-    if (away) {
-      if (store.project.value === p) store.peek(own); else store.commit('Switch layer', (d) => switchOption(d, own.activeLayerId), { amend: true }); // changed meanwhile (Claude connector): keep that
-      vp.sync.resync(); page?.removeAttribute('inert'); window.removeEventListener('keydown', stop, true);
-    }
-  }
+async function takeEach(options: string[]): Promise<Taken[]> {
+  const { vp } = app, own = app.store.project.value, names = everyOption(own), out: Taken[] = [], only = solo.value;
+  await onStage(options.map((id) => inOption(own, id)), async (p) => {
+    const view = openingView(p, { ...vp.orbitView(), mode: p.settings.mode });
+    const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view, 1400, 900, 'lux');
+    solo.value = null; // like Open report: the figures are for the whole show
+    let report: string;
+    try { report = await reportHtml(); } finally { solo.value = only; }
+    out.push({ ...names.find((o) => o.id === p.activeLayerId)!, project: p, lit, report, poster, view });
+  });
   return out;
 }
 
 async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<ClientPage | null> {
   const { store, vp } = app, p = store.project.value;
-  let ids = options.filter((id) => p.layers.some((l) => l.id === id));
+  let ids = options.filter((id) => everyOption(p).some((l) => l.id === id));
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
   if (!ids.length) ids = [p.activeLayerId];
   await vp.sync.whenLoaded();
@@ -114,11 +102,10 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
   if (missing.length) { toast(`Can’t make the share preview: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return null; }
   const page: string = await asset('client-page.json').then((r) => r.json()).catch(() => { throw new Error('The client page is missing from this build'); });
 
-  const look = vp.orbitView().look!, view = openingView(projects[0], { ...vp.orbitView(), mode: p.settings.mode });
-  const taken = await takeEach(ids, () => view), only = solo.value;
+  const look = vp.orbitView().look!, taken = await takeEach(ids), { view } = taken[0], only = solo.value;
   const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
-  const shows = taken.map((x, i) => ({ name: x.name, lit: x.lit, report: takePictures(x.report, at).report,
+  const shows = taken.map((x, i) => ({ name: x.name, zone: x.zone, view: x.view, lit: x.lit, report: takePictures(x.report, at).report,
     project: { ...projects[i], assets: {}, settings: { ...ranges, blend: view.look?.blend ?? p.settings.blend, mode: view.mode } } }));
 
   const bodies = projects.flatMap((x) => x.projectors).flatMap((x) => [x.hardware?.body.mesh, x.hardware?.lens?.mesh]).filter((k) => k !== undefined);

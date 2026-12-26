@@ -9,6 +9,7 @@ import type { Asset, Effector, Instance, Project, Projector, SceneNode, Surface,
 import { descendants, editSpread, bakeEffector, findPosed, detachInstance, makeMaster, makeUnique, explodeCopy, componentOf, componentName, copiesOf, pivotWorld, sortedChildren, isLocked, untieEnd, anchorForNew, nestNew, isInside, onActiveLayer, withContents } from './model/scene';
 import { collectClip, pasteClip, holdersOf, type Clip } from './model/clipboard';
 import { everyStage, inOption, switchOption } from './model/options';
+import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
 import { lastView, solo } from './core/view-prefs';
 import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
@@ -68,6 +69,17 @@ export const OPEN_ACCEPT = '.pjx,.json'; // .json: files saved before .pjx (.pjx
 export function createActions(store: Store, vp: Viewport, saveNow: () => Promise<unknown> = async () => {}) {
   const commit = store.commit;
   const file = createProjectFile(store);
+  // Another zone came on stage, also by Undo or from the person who edits: its own camera, or all of it the first time.
+  let seen = store.project.value;
+  const cams = new Map<string | undefined, ReturnType<typeof vp.orbitView>>();
+  store.subscribe((p) => {
+    const was = seen; seen = p;
+    if (p.id !== was.id) return cams.clear();
+    if (p.activeZoneId === was.activeZoneId) return;
+    cams.set(was.activeZoneId ?? p.zones?.[0].id, vp.orbitView()); // no zones yet: what was there is the first one now
+    const { look: _, ...cam } = cams.get(p.activeZoneId) ?? {};
+    void vp.sync.whenLoaded().then(() => { if (store.project.value.activeZoneId !== p.activeZoneId) return; if ('kind' in cam) vp.applyView(cam); else vp.frameAll(); });
+  });
   let saving: Promise<unknown> = Promise.resolve();
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
@@ -565,6 +577,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       } catch (err) { toast(`Could not export ${format.toUpperCase()}: ${(err as Error).message}`, 8000); }
       finally { busy(); }
     },
+    setZone(id: string) { commit('Switch zone', (d) => switchZone(d, id)); select([]); },
     setLayer(id: string) { commit('Switch layer', (d) => switchOption(d, id)); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
     litProjectors: () => litProjectors(store.project.value, solo.value), // as the light goes: fold mirrors applied (model/fold.ts)

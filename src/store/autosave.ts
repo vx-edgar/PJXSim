@@ -3,6 +3,7 @@
 // versions hold the project without them, each under its own key, so a save never rewrites big data.
 import { get, set, del, update } from 'idb-keyval';
 import type { Project } from '../model/types';
+import { everyOption } from '../model/options';
 import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
 import { newId } from '../core/ids';
@@ -38,7 +39,7 @@ async function save(p: Project, label: string, h?: History) {
   await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
-  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length, options: p.layers.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length, options: everyOption(p).length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
 }
 
 // The picture on Home, on its own: drawing it costs a full-quality frame, so it waits for a quiet moment.
@@ -106,7 +107,7 @@ export async function countOptions(): Promise<RecentEntry[]> {
   const found = new Map<string, number>();
   for (const r of await listRecent()) if (r.options == null) try {
     const [latest] = await listHistory(r.id), data: string | undefined = latest && await get(verKey(r.id, latest.at));
-    if (data) found.set(r.id, parseProject(data).layers.length);
+    if (data) found.set(r.id, everyOption(parseProject(data)).length);
   } catch { /* an unreadable save: no number */ }
   if (found.size) await update<RecentEntry[]>(RECENT, (list) => (list ?? []).map((r) => (r.options == null && found.has(r.id) ? { ...r, options: found.get(r.id) } : r)));
   return listRecent();

@@ -10,6 +10,7 @@ import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
 import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
 import { download, toast } from '../actions';
+import { projectTitle } from '../model/options';
 import type { ReportDesign } from '../model/types';
 
 const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer']);
@@ -30,11 +31,11 @@ export function ReportDialog() {
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
   const ids = o.viewIds === 'standard' ? [] : o.viewIds;
   const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
-  const pres = d.layout === 'presentation', logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
+  const pres = d.layout === 'presentation', zones = p.zones?.length ?? 0, logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   return (
     <div class="overlay" role="dialog" aria-label="Report" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class={`dialog${pres ? ' wide' : ''}`}>
-        <h2>Projection report</h2>
+        <h2>Projection report{zones > 1 && <span class="muted"> · {projectTitle(p)}</span>}</h2>
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
           {([['technical', 'Technical (A4, full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
@@ -79,17 +80,18 @@ export function ReportDialog() {
               <label key={k} class="f"><span>{label}</span>
                 {LONG.has(k)
                   ? <textarea class="field" rows={k === 'overview' || k === 'disclaimer' ? 3 : 2} aria-label={label} value={textOf(d, k)} placeholder={k === 'overview' || k === 'assessment' ? 'Written from the project' : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />
-                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? p.name : k === 'date' ? reportDate() : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
+                  : <input class="field" aria-label={label} value={textOf(d, k)} placeholder={k === 'title' ? projectTitle(p) : k === 'date' ? reportDate() : ''} onInput={(e) => save('Report text', (x) => { x.text[k] = e.currentTarget.value; }, k)} />}
               </label>))}
           </div>
         </div>}
         <div class="dialog-foot">
           {pres && <button class="btn" title="New projects start with these pages and the house text (study type, prepared by, objectives, scope, requirements, disclaimer)"
             onClick={() => { saveDefaultDesign(d); toast('Saved as your default for new projects'); }}>Save as my default</button>}
-          <button class="btn" onClick={() => download(`${p.name}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
-          <button class="btn" onClick={() => download(`${p.name}-structures.csv`, structuresCsv(p, p.activeLayerId), 'text/csv')}>Structures CSV</button>
-          {p.cameras.length > 0 && <button class="btn" onClick={async () => download(`${p.name}-cameras.csv`, camerasCsv(p, await cameraFigures()), 'text/csv')}>Cameras CSV</button>}
-          <button class="btn primary" onClick={() => { openReport(o, d.layout); close(); }}>Open report</button>
+          <button class="btn" onClick={() => download(`${projectTitle(p)}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
+          <button class="btn" onClick={() => download(`${projectTitle(p)}-structures.csv`, structuresCsv(p, p.activeLayerId), 'text/csv')}>Structures CSV</button>
+          {p.cameras.length > 0 && <button class="btn" onClick={async () => download(`${projectTitle(p)}-cameras.csv`, camerasCsv(p, await cameraFigures()), 'text/csv')}>Cameras CSV</button>}
+          <button class={zones > 1 ? 'btn' : 'btn primary'} onClick={() => { openReport(o, d.layout); close(); }}>Open report</button>
+          {zones > 1 && <button class="btn primary" data-help="report.zones" onClick={() => { openReport(o, d.layout, true); close(); }}>Open all {zones} zone reports</button>}
         </div>
       </div>
     </div>
