@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
 import { driveConfig } from '../drive/config';
-import { listRecent, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
+import { listRecent, countOptions, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
 import { hasWork } from '../model/options';
 import { newProject } from '../store/defaults';
@@ -29,8 +29,8 @@ const VIEW = 'pjx:home-view';
 export const asList = signal(globalThis.localStorage?.getItem(VIEW) === 'list');
 const setAsList = (on: boolean) => { asList.value = on; localStorage.setItem(VIEW, on ? 'list' : 'thumbs'); };
 export const ListHead = ({ second }: { second: string }) => <div class="list-head muted small" aria-hidden="true"><span>Name</span><span>{second}</span><span>Last saved</span></div>;
-const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const contents = (r: RecentEntry) => r.projectors == null ? '' : `${plural(r.projectors, 'projector')} · ${plural(r.surfaces ?? 0, 'surface')}`;
+export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const contents = (r: RecentEntry) => r.projectors == null ? '' : [plural(r.projectors, 'projector'), plural(r.surfaces ?? 0, 'surface'), r.options && plural(r.options, 'option')].filter(Boolean).join(' · ');
 
 const CARD = 'card'; // the big card is being renamed, not a project in the list
 
@@ -79,14 +79,33 @@ export function NameField({ name, done }: { name: string; done: (name?: string) 
     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') end(e.currentTarget.value); if (e.key === 'Escape') end(); }} />;
 }
 
-export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void; rename: (change: () => Promise<HomeRename>) => void; forget: (id: string) => Promise<void> }
+// In the browser: Home's frame, resized by its edges or its corner. It stays centred, so both sides move. This device remembers the size; double-click goes back.
+const SIZE = 'pjx:home-size';
+const size = signal<{ w?: number; h?: number }>(JSON.parse(globalThis.localStorage?.getItem(SIZE) ?? '{}'));
+const setSize = (s: typeof size.value) => { size.value = s; localStorage.setItem(SIZE, JSON.stringify(s)); };
+function HomeFrame({ children, close }: { children: ComponentChildren; close: () => void }) {
+  const pressed = useRef<EventTarget | null>(null); // a drag that ends outside Home is not a click there
+  const move = (side: string) => (e: PointerEvent) => {
+    if (!(e.buttons & 1) || pressed.current !== e.currentTarget) return;
+    const w = Math.round(Math.abs(e.clientX - innerWidth / 2) * 2), h = Math.round(Math.abs(e.clientY - innerHeight / 2) * 2);
+    setSize({ ...size.value, ...(/[ew]/.test(side) && { w: Math.min(Math.max(560, w), innerWidth) }), ...(/[ns]/.test(side) && { h: Math.min(Math.max(420, h), innerHeight) }) });
+  };
+  const { w, h } = size.value;
+  return <div class="overlay home-backdrop" onPointerDown={(e) => { pressed.current = e.target; }} onClick={(e) => e.target === e.currentTarget && pressed.current === e.target && close()}>
+    <div class="home-frame" style={{ '--hw': w && `${w}px`, '--hh': h && `${h}px` }}>{children}
+      {['n', 'e', 's', 'w', 'se'].map((side) => <div key={side} class={`home-edge ${side}`} role="separator" aria-label="Resize Home" title="Drag to resize"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }} onPointerMove={move(side)} onDblClick={() => setSize({})} />)}
+    </div></div>;
+}
+
+export interface DriveListProps { q: string; f: HomeFilter; setF: (f: HomeFilter) => void; go: (p: HomePick) => void; rename: (change: () => Promise<HomeRename>) => void; forget: (id: string) => Promise<void>; recent: RecentEntry[] | null }
 // standalone: Home fills its own desktop window, and a pick goes to `send` instead of running here.
 export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const [recent, setRecent] = useState<RecentEntry[] | null>(null);
   const [q, setQ] = useState(''), [f, setF] = useState<HomeFilter>(NO_FILTER);
   const [shared, setShared] = useState(!!driveConfig.value), [DriveList, setDriveList] = useState<null | ((p: DriveListProps) => ComponentChildren)>(null);
   useEffect(() => { if (driveConfig.value) void import('./DriveParts').then((m) => setDriveList(() => m.DriveList)); }, []);
-  useEffect(() => { listRecent().then(setRecent); }, []);
+  useEffect(() => { listRecent().then((l) => { setRecent(l); if (l.some((r) => r.options == null)) void countOptions().then(setRecent, () => {}); }); }, []);
   const close = () => { overlay.value = null; };
   const [naming, setNaming] = useState(''), renamed = useRef(Promise.resolve()); // a project opens after its new name is kept
   const go = async (p: HomePick) => { if ('id' in p) await renamed.current; if (send) send(p); else void runPick(p); };
@@ -147,7 +166,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         </div>
         <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
       </div>
-      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} forget={forget} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
+      {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} forget={forget} recent={recent} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
         <HomeFilters f={here} set={setF} times={recent!.map((r) => r.at)} />
         {!shown.length ? <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No project matches these filters.'}</p> : <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
           {rest!.map((r) => { const Row = naming === r.id ? 'div' : 'button'; return ( // no text box inside a button
@@ -167,5 +186,5 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
         </ul></>}</>}
     </div>
   );
-  return send ? page : <div class="overlay home-backdrop" onClick={(e) => e.target === e.currentTarget && close()}>{page}</div>;
+  return send ? <div class="home-frame standalone">{page}</div> : <HomeFrame close={close}>{page}</HomeFrame>;
 }

@@ -64,3 +64,33 @@ for (const [name, view] of [['upright', { width: 1024, height: 1366 }], ['wide',
   });
   expect(off.cropped).toBeLessThan(off.stretched / 2);
 });
+test('Home is resized by its edges and corner, remembers the size, and hides the stage behind it', async ({ page }) => {
+  await seed(page, 30); const home = page.locator('.home'), box = async () => (await home.boundingBox())!;
+  const drag = async (side: string, x: number, y: number) => { const b = (await page.locator(`.home-edge.${side}`).boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(x, y, { steps: 4 }); await page.mouse.up(); };
+  await expect(page.locator('.home-backdrop')).toHaveCSS('background-color', 'rgb(12, 12, 12)');
+  const first = await box(); expect(first.width).toBe(896);
+  await drag('e', 1320, 450); expect(await box()).toMatchObject({ width: 1200, height: first.height }); // centred: both sides move; the pointer ends outside, and Home stays
+  await drag('se', 1100, 750); expect(await box()).toMatchObject({ width: 760, height: 600 });
+  await page.reload(); await expect(home).toBeVisible(); expect(await box()).toMatchObject({ width: 760, height: 600 });
+  await drag('se', 725, 455); expect(await box()).toMatchObject({ width: 560, height: 420 });
+  await page.locator('.home-edge.se').dblclick(); expect(await box()).toEqual(first);
+  await page.mouse.click(20, 450); await expect(home).toHaveCount(0); // a click beside it still closes it
+});
+test('what is inside Home follows its size: buttons beside the card when wide, projects in sight when low', async ({ page }) => {
+  await page.setViewportSize({ width: 1700, height: 1000 }); await seed(page, 30);
+  const size = async (w: number, h: number) => { await page.evaluate(([w, h]) => localStorage.setItem('pjx:home-size', JSON.stringify({ w, h })), [w, h]); await page.reload(); await expect(page.locator('.recent-open').first()).toBeVisible(); };
+  const at = async (s: string) => (await page.locator(s).first().boundingBox())!;
+  await size(1500, 900); expect((await at('.starts')).x).toBeGreaterThan((await at('.continue')).x + (await at('.continue')).width);
+  for (const [w, h] of [[896, 900], [896, 640], [1300, 560], [620, 700], [560, 420]] as const) {
+    await size(w, h); if (h > 500) await expect(page.locator('.recent-open').first()).toBeInViewport({ ratio: 0.5 });
+    expect(await page.locator('.home').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);
+  }
+});
+test('Home says how many options a project has, also for one saved before that was kept', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Options', (d: any) => { d.layers.push({ id: 'b', name: 'B', stage: {} }, { id: 'c', name: 'C', stage: {} }); }));
+  await toolBtn(page, 'Home').click(); await expect(page.locator('.continue')).toContainText('3 options');
+  await page.evaluate(() => new Promise<void>((ok) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const s = o.result.transaction('keyval', 'readwrite').objectStore('keyval'), g = s.get('recent');
+    g.onsuccess = () => { for (const r of g.result) delete r.options; s.put(g.result, 'recent').onsuccess = () => ok(); }; }; }));
+  await page.reload(); await expect(page.locator('.continue')).toContainText('3 options');
+});

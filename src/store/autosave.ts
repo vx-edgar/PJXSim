@@ -1,14 +1,14 @@
 // Autosave to IndexedDB: a moment after each change, and at once when the page is hidden or closed.
 // Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
 // versions hold the project without them, each under its own key, so a save never rewrites big data.
-import { get, set, del } from 'idb-keyval';
+import { get, set, del, update } from 'idb-keyval';
 import type { Project } from '../model/types';
 import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
 import { newId } from '../core/ids';
 
 const DELAY = 800, PICTURE = 10_000, KEEP = 20, RECENT = 'recent';
-export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; }
+export interface RecentEntry { id: string; name: string; at: number; thumb?: string; projectors?: number; surfaces?: number; options?: number; }
 interface VersionInfo { at: number; label: string; }
 
 let lastAt = 0;
@@ -38,7 +38,7 @@ async function save(p: Project, label: string, h?: History) {
   await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
-  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
+  await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length, options: p.layers.length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
 }
 
 // The picture on Home, on its own: drawing it costs a full-quality frame, so it waits for a quiet moment.
@@ -101,6 +101,16 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
 }
 
 export const listRecent = async (): Promise<RecentEntry[]> => (await get(RECENT)) ?? [];
+// Projects last saved before the list held their number of design options: counted once, from the latest save.
+export async function countOptions(): Promise<RecentEntry[]> {
+  const found = new Map<string, number>();
+  for (const r of await listRecent()) if (r.options == null) try {
+    const [latest] = await listHistory(r.id), data: string | undefined = latest && await get(verKey(r.id, latest.at));
+    if (data) found.set(r.id, parseProject(data).layers.length);
+  } catch { /* an unreadable save: no number */ }
+  if (found.size) await update<RecentEntry[]>(RECENT, (list) => (list ?? []).map((r) => (r.options == null && found.has(r.id) ? { ...r, options: found.get(r.id) } : r)));
+  return listRecent();
+}
 
 export async function listHistory(id: string): Promise<VersionInfo[]> {
   return index.get(id) ?? (await get(`versions:${id}`)) ?? [];

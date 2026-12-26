@@ -264,8 +264,12 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .page { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: 248px 1fr; background: var(--ground); }
 .page .spacer { flex: 1; }
 .guide-nav { display: flex; flex-direction: column; gap: 8px; padding: 20px 14px; background: var(--panel); border-right: 1px solid var(--line); min-height: 0; }
-.home-backdrop { z-index: 40; }
-.home { width: min(896px, 100vw - 24px); height: calc(100vh - 48px); display: flex; flex-direction: column; overflow-y: auto; padding: 14px 20px 20px; background: var(--ground); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); }
+.home-backdrop { z-index: 40; background: #0c0c0c; } /* the stage does not show behind Home */
+.home-frame { position: relative; width: min(var(--hw, 896px), 100vw - 24px); height: min(var(--hh, 100vh), 100vh - 48px); }
+.home-edge { position: absolute; touch-action: none; } .home-edge:is(.e, .w) { top: 0; bottom: 0; width: 10px; cursor: ew-resize; } .home-edge:is(.n, .s) { left: 0; right: 0; height: 10px; cursor: ns-resize; }
+.home-edge.e { right: -5px; } .home-edge.w { left: -5px; } .home-edge.n { top: -5px; } .home-edge.s { bottom: -5px; }
+.home-edge.se { right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; } .home-edge.se::before { content: ''; position: absolute; right: 5px; bottom: 5px; width: 8px; height: 8px; border: solid #6a6a6a; border-width: 0 2px 2px 0; border-radius: 0 0 4px; } .home-edge.se:hover::before { border-color: var(--text); }
+.home { width: 100%; height: 100%; display: flex; flex-direction: column; overflow-y: auto; padding: 14px 20px 20px; background: var(--ground); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 24px 80px rgba(0, 0, 0, .6); }
 .home .spacer { flex: 1; }
 /* only the projects scroll; in a window too low for that, all of Home does */
 .home > * { flex: none; } .home > .recent, .home > .drive-list { flex: 1 1 0; min-height: 190px; } .drive-list:not(:has(.recent)) { flex: none; } .drive-list { display: flex; flex-direction: column; } .drive-list > .recent { flex: 1 1 0; min-height: 0; }
@@ -294,6 +298,16 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .home-search svg { width: 18px; height: 18px; }
 .home-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; }
 .home-empty { margin-top: 30px; }
+/* what is inside follows the size of Home itself, not of the screen */
+.home-frame { container: home / size; }
+@container home (min-width: 1px) { .continue img, .continue .thumb-empty { max-height: clamp(130px, 100cqh - 500px, 390px); } } /* the picture gives way first, so projects stay in sight */
+@container home (max-height: 720px) { .starts { grid-template-columns: repeat(4, 1fr); } .start-tile { gap: 8px; padding: 6px 8px; } .start-tile .small { display: none; } .continue img, .continue .thumb-empty { max-height: clamp(130px, 100cqh - 440px, 390px); } }
+@container home (max-width: 700px) { .home { padding-inline: 14px; } .recent:not(.list) { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } .home-top .btn { padding: 0 4px; } .continue-foot { background: linear-gradient(transparent, rgba(0, 0, 0, .8) 50px); } .home-top { flex-wrap: wrap; gap: 4px; } .start-tile .small { display: none; } .continue-foot { flex-wrap: wrap; gap: 8px; } .continue-foot > div { flex-basis: 100%; } .home-head { flex-wrap: wrap; } .home-search { flex-basis: 160px; flex-grow: 1; }
+  .list-head, .recent.list .recent-open { grid-template-columns: 56px minmax(0, 1fr) auto 24% 22%; column-gap: 8px; } }
+@container home (max-width: 700px) and (max-height: 720px) { .starts { grid-template-columns: 1fr 1fr; } }
+@container home (min-width: 1150px) { /* wide: the start buttons stand beside the big card */
+  .home-hero:has(.continue) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); } .home-hero:has(.continue) .starts { grid-template-columns: 1fr; } .starts { grid-template-columns: repeat(4, 1fr); }
+  .continue img, .continue .thumb-empty { max-height: clamp(200px, 100cqh - 430px, 520px); } .recent:not(.list) { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
 .recent { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
 .recent li { position: relative; }
 .recent-open { width: 100%; display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 0; background: none; border: 0; cursor: pointer; }
@@ -311,7 +325,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .recent.list .recent-open { padding: 6px 100px 6px 6px; } .recent.list .recent-open > * { grid-row: 1; }
 .recent.list :is(img, .thumb-empty) { grid-column: 1; margin: 0; border-radius: 3px; outline: 0; } .recent.list :is(.recent-name, .name-field) { grid-column: 2; }
 .recent.list .drive-tag { position: static; grid-column: 3; max-width: 130px; } .recent.list .drive-tag:has(.who) { max-width: 29px; } .recent.list :is(.when, .who-by) { padding: 0; line-height: 1.35; overflow-wrap: anywhere; }
-.recent.list .who-by { grid-column: 4; } .recent.list .when { grid-column: 5; }
+.recent.list .opts { grid-column: 4; grid-row: 2; padding: 0; } .recent.list .recent-open:has(.opts) > :not(.who-by, .opts) { grid-row: 1 / 3; } .recent.list .who-by { grid-column: 4; } .recent.list .when { grid-column: 5; }
 .recent.list .recent-acts { top: 50%; transform: translateY(-50%); }
 .guide-nav { gap: 8px; }
 .guide-title { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 14px; padding: 0 2px 0 8px; margin-bottom: 8px; }
@@ -473,7 +487,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 .info-body p { margin: 0; color: #bdbdbd; }
 /* Desktop: Home in its own window (home-window.tsx) fills it, no floating frame */
 body.home-window { overflow: hidden; }
-.home.standalone { position: fixed; inset: 0; width: auto; height: auto; border: 0; border-radius: 0; box-shadow: none; }
+.home-frame.standalone { position: fixed; inset: 0; width: auto; height: auto; } .home.standalone { border: 0; border-radius: 0; box-shadow: none; }
 
 /* report dialog: logo (mid grey behind it, so white and black logos both show) */
 .report-logo { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 8px 0; } .report-logo .check { margin: 0; }
@@ -678,7 +692,7 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; } .touch .viewport-wrap:has(> .pane) > .active-layer { bottom: calc(60px + var(--strip)); }
 .touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }
-.touch .recent-acts .btn { opacity: 1; } .touch .home:not(.standalone) { width: calc(100vw - 48px); }
+.touch .recent-acts .btn { opacity: 1; } .touch .home-frame { width: min(var(--hw, 100vw), 100vw - 48px); } .touch .home-edge.se { width: 36px; height: 36px; }
 @media (max-width: 900px) { .touch .home { padding: 14px; } .touch .home-search { flex-basis: 221px; }
   .touch .home .list-head, .touch .recent.list .recent-open { grid-template-columns: 60px minmax(0, 1fr) auto 15% 27%; column-gap: 8px; } }
 .touch .list-head, .touch .recent.list .recent-open { padding-right: 146px; } /* no hover to bring them up */
