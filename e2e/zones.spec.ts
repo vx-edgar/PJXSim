@@ -45,7 +45,7 @@ test('one report for each zone, with its own projectors and views', async ({ pag
     await expect(one.locator('body')).toContainText(/· Zone 1/i); await expect(one.locator('body')).toContainText('Front row'); await expect(one.locator('body')).toContainText('PJ 2'); await expect(one.locator('body')).not.toContainText('Lounge PJ');
     await expect(tab.locator('iframe[title="Lounge"]')).toBeHidden(); await tab.getByRole('button', { name: 'Lounge' }).click(); await expect(tab.locator('iframe[title="Lounge"]')).toBeVisible();
     await expect(two.locator('body')).toContainText('Lounge PJ'); await expect(two.locator('body')).not.toContainText('Front row'); expect(await tab.title()).toMatch(/· Lounge report$/);
-    if (layout === 'Technical') for (const z of [one, two]) await expect(z.getByRole('heading', { name: 'Approval', exact: true })).toHaveCount(1); // every zone gets the whole report
+    if (layout === 'Technical') for (const z of [one, two]) await expect(z.locator('h1, h2, h3').getByText('Approval', { exact: true })).toHaveCount(1); // every zone gets the whole report
     await tab.close();
   }
   expect(await camera(page)).toEqual(at);
