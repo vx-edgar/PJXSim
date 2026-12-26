@@ -49,7 +49,9 @@ type Shot = { title: string; sub: string; img: string; mode: AnalysisMode; light
 // When no views are saved: the current 3D view in coverage, top and front, plus the two photometric looks.
 export function standardViews(): Omit<SavedView, 'id'>[] {
   const vp = app.vp, was = vp.view.value, here = vp.currentView();
-  const flat = (k: 'top' | 'front') => { vp.setView(k); return vp.currentView()!; };
+  const box = vp.sceneBox(), side = (a: 'x' | 'y' | 'z') => box.max[a] - box.min[a];
+  // the whole stage in the picture: a flat view shows 20 / zoom metres high, and the report's wide frames crop a quarter of that
+  const flat = (k: 'top' | 'front') => { vp.setView(k); const v = vp.currentView()!; return box.isEmpty() ? v : { ...v, zoom: Math.min(v.zoom, 20 / Math.max(1.45 * side(k === 'top' ? 'z' : 'y'), side('x') / 1.4)) }; };
   const top = flat('top'), front = flat('front');
   if (here) vp.applyView(here); else vp.setView(was);
   const persp = here ?? top;
@@ -107,6 +109,16 @@ export const viewLight = (light: { lux: number; nits: number } | null, s: Settin
   : `Avg ${s.brightnessUnit === 'nits' ? `${light.nits.toFixed(0)} nits` : `${light.lux.toFixed(0)} lux`}${s.ambient ? ` · contrast ${ratio(light.lux, s.ambient)} in ${s.ambient} lx ambient` : ''} (estimate)`;
 const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
 
+// Takes the report's pictures, each with its small print. Light that a view hides (the inside of a dome seen from outside) is shown as an X-ray.
+export async function photographer(ids: string[], s: Settings) {
+  const meter = await lightMeter(ids), vp = app.vp;
+  return (v: Omit<SavedView, 'id'>, w: number, h: number, unit = s.brightnessUnit) => {
+    const img = vp.snapshot(v, w, h, unit), seen = meter(vp.shotCamera), all = meter(vp.shotCamera, true);
+    if (!all || (seen?.area ?? 0) > 0.05 * all.area) return { img, light: viewLight(seen, s) };
+    return { img: vp.snapshot(v, w, h, unit, undefined, true), light: `X-ray, the light is inside · ${viewLight(all, s)}` };
+  };
+}
+
 export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', amb = s.ambient ?? 0;
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
@@ -119,13 +131,13 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const meter = await lightMeter(shown.map((x) => x.id));
-  const shots: Shot[] = views.map((v) => { const img = vp.snapshot(v, 1400, 900, s.brightnessUnit); return { title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, img, light: viewLight(meter(vp.shotCamera), s) }; });
+  const shoot = await photographer(shown.map((x) => x.id), s);
+  const shots: Shot[] = views.map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, ...shoot(v, 1400, 900) }));
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
-  const hero = star ? shots[views.indexOf(star)]?.img ?? vp.snapshot(star, 1400, 900, s.brightnessUnit) : shots[0]?.img;
+  const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
   const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p]] as ['brightness' | 'pixels', Project][])
-    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: vp.snapshot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit) })) : [];
+    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: shoot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit).img })) : [];
   const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
   const api = createAppApi(app);
@@ -270,9 +282,9 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     return zonesPage(own.name, list);
   };
   const make = async () => { // the report counts every projector, whatever is soloed on screen
-    const was = solo.value;
-    solo.value = null;
-    try { return await (everyZone ? all() : one()); } finally { solo.value = was; }
+    const was = solo.value, sel = app.store.selection.value;
+    solo.value = null; app.actions.select([]); // nor the blue of what is selected
+    try { return await (everyZone ? all() : one()); } finally { solo.value = was; app.actions.select(sel); }
   };
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const close = toast('Making the report…', 0);

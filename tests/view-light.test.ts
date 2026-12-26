@@ -33,3 +33,10 @@ test('average nits take in the gain of each surface', () => {
   const c = cam(new THREE.PerspectiveCamera(50, 1.5, 0.05, 2000), 0), r = averageInView(c, [{ ...at(-1, 100), gain: 0.5 }, { ...at(1, 100), gain: 1.5 }, { ...at(0, 100), gain: 1.3 }], clear)!;
   expect(r.lux).toBeCloseTo(100, 6); expect(r.nits).toBeCloseTo((100 * 1.1) / Math.PI, 6);
 });
+
+test('an X-ray picture counts the light on the far side and behind a surface, not a wall seen edge-on', () => {
+  const c = cam(new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000), 0), shell = () => ({ point: [0, 0, 5] as Vec3, normal: [0, 0, 1] as Vec3, distance: 1 });
+  const samples = [at(-1, 100), at(1, 300, 1, -1), { ...at(0, 9000), normal: [1, 0, 0] as Vec3 }];
+  expect(averageInView(c, samples, shell)).toBeNull();
+  expect(averageInView(c, samples, shell, undefined, undefined, true)).toMatchObject({ lux: 200, area: 2 });
+});

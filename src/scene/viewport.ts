@@ -423,7 +423,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
   let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit'], type: 'image/jpeg' | 'image/png' = 'image/jpeg'): string {
+  // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit'], type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
     sync.setModeOverride(s.mode, unit);
     fullQuality();
@@ -432,8 +433,18 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
     if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
-    sync.beforeRender(eye()); sync.paint(lookOf(activePane.value));
+    sync.beforeRender(eye()); sync.paint({ ...lookOf(activePane.value), ...(inside && { wire: true }) });
+    if (inside) sync.setInside(2);
     renderer.render(scene, camera);
+    if (inside) { // light seen through the back of a surface first, then over it what faces the camera (the far wall, not the near one)
+      const bg = scene.background, g = grid.visible;
+      scene.background = null; grid.visible = false; renderer.autoClear = false; // a background would wipe the first drawing
+      renderer.clearDepth();
+      sync.setInside(1);
+      renderer.render(scene, camera);
+      scene.background = bg; grid.visible = g; renderer.autoClear = true;
+      sync.setInside(0);
+    }
     shotCamera = camera.clone();
     const url = renderer.domElement.toDataURL(type, 0.9);
     sync.setModeOverride(null);

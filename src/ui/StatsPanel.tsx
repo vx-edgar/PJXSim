@@ -46,11 +46,11 @@ export function computeStats(ids?: string[]) {
   return run.res;
 }
 
-// For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen.
-export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera) => ReturnType<typeof averageInView>> {
+// For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen. through: as an X-ray picture shows them.
+export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, through?: boolean) => ReturnType<typeof averageInView>> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
-  return (camera) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)));
+  return (camera, through) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through);
 }
 
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.

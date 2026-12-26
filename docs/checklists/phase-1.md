@@ -513,3 +513,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Report, Open all zone reports: a tab for each zone, with its own name, projectors, views and page numbers. Print or save as PDF saves the zone you see, in both layouts, on the desktop and on the iPad.
 - [ ] Share preview: tick two of three zones. The client can open those two, and the third is nowhere in the file.
 - [ ] Shared folder: while you look on, open another zone, and see the other person's changes arrive in theirs.
+
+## Projection inside a dome in the report (26 December)
+
+- [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as a wireframe with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
+- [ ] A view that already shows the lit side, such as the 3D view through the opening, looks as before.
+- [ ] Back in the project, the 3D view is as you left it: no wireframe, the same selection.

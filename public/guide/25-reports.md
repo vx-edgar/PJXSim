@@ -55,6 +55,10 @@ Each report has the zone's name in its title and counts only that zone: its proj
 ![The projector schedule](img/25-tech-schedule.jpg)
 
 - **Views**: tick the [saved views](04-moving-around.md#saved-views) to lay out. With none, you get 3D, plan and elevation. Under each picture is the **average lux and contrast** of the lit surfaces in it.
+- **X-ray**: when a view would hide the projection, such as a dome lit on its inside seen from above, both reports draw the surfaces as a wireframe with the light showing through. The line under the picture then starts with **X-ray**. Text seen from behind reads backwards.
+
+![A dome lit on its inside: every view is an X-ray](img/25-xray.jpg)
+
 - **Photometric pages**: brightness, contrast and pixel size with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
