@@ -1,5 +1,9 @@
 # What's new
 
+## 26 December 2026
+
+- **Fixed: a new width keeps the shape:** typing a size that starts with 0, such as 0.8, could turn a floor plan or another surface square. With **Keep proportions** ticked, the other sizes now always follow. See [Floor plan](08-surfaces.md#floor-plan).
+
 ## 25 December 2026
 
 - **Nits in the share preview:** clients can switch the scale to **Nits** and point at a surface to read it. See [What the client can do](26-share-preview.md#what-the-client-can-do).
