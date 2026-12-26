@@ -25,6 +25,15 @@ const START = (code: string) => `<script type="application/octet-stream" id="pjx
     })();
   </script>`;
 
+// The licenses of the open source parts that are in this page, from the list Settings shows.
+function licenses(modules: string[]) {
+  const used = new Set(modules.map((m) => /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(m)?.[1])), { parts, texts } = JSON.parse(readFileSync(here('public/licenses.json'), 'utf8'));
+  const mine = parts.filter((p: any) => p.where === 'app' && used.has(p.name)), gone = [...used].filter((n) => n && !mine.some((p: any) => p.name === n));
+  if (!mine.length || gone.length) throw new Error(`client page: no license for ${gone.join(', ') || 'anything'}. Run node tools/licenses/build.mjs`);
+  return [...mine.map((p: any) => `${p.name} ${p.version} (${p.license})\n${p.url}\n\n${p.texts.map((t: number) => texts[t]).join('\n\n')}`),
+    'People figures: made with the MakeHuman project\'s assets, released under CC0 1.0\nhttps://github.com/makehumancommunity/makehuman/blob/master/LICENSE.md'].join(`\n\n${'-'.repeat(60)}\n\n`).replace(/<\//g, '<\\/'); // it sits in a script element
+}
+
 // In writeBundle, not generateBundle: earlier the code still holds Vite's __VITE_PRELOAD__ mark and models fail to load.
 const oneFile = (): Plugin => ({
   name: 'client-page',
@@ -35,7 +44,7 @@ const oneFile = (): Plugin => ({
     const icon = Buffer.from(readFileSync(here('src-tauri/icons/icon.svg'))).toString('base64');
     const html = read('viewer.html').replace(/\s*<script type="module"[^>]*><\/script>/, '').replace(/\s*<link rel="stylesheet"[^>]*>/g, '')
       .replace('<!--pjx-icon-->', () => `<link rel="icon" href="data:image/svg+xml;base64,${icon}">\n  <style>${css.map((f) => read(f.fileName)).join('\n')}</style>`)
-      .replace('</body>', () => `  ${START(gzipSync(read(js[0].fileName), { level: 9 }).toString('base64'))}\n</body>`);
+      .replace('</body>', () => `  <script type="text/plain" id="pjx-licenses">${licenses(js.flatMap((f) => Object.keys(f.modules)))}</script>\n  ${START(gzipSync(read(js[0].fileName), { level: 9 }).toString('base64'))}\n</body>`);
     writeFileSync(here('dist/client-page.json'), JSON.stringify(html));
   },
 });

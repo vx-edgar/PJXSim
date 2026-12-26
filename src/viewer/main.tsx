@@ -145,7 +145,7 @@ async function boot() {
   const show = (mode: AnalysisMode, unit?: Unit) => { const off = showing(mode, unit); set((s) => { s.mode = off ? 'coverage' : mode; if (unit) inUnit(s, unit); }); hide(); };
 
   // ---- page ----
-  const equipment = signal(false), room = signal(false), report = signal(false), touch = matchMedia('(pointer: coarse)').matches;
+  const equipment = signal(false), room = signal(false), report = signal(false), licenses = signal(false), touch = matchMedia('(pointer: coarse)').matches;
   const count = <T,>(items: T[], name: (x: T) => string) => { const n = new Map<string, number>(); for (const x of items) n.set(name(x), (n.get(name(x)) ?? 0) + 1); return [...n]; };
   const more = (): [string, [string, number][]][] => [
     ['Calibration cameras', count(p.cameras, (c) => `${c.model}, ${c.lens}`)],
@@ -187,7 +187,11 @@ async function boot() {
     return <div class="v-report" role="dialog" aria-label="Technical report"><div><b>Technical report</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { report.value = false; }}>Close</button></div>
       <iframe title="Technical report" srcdoc={putPictures(d.shows[option.value].report, d.pictures)} onLoad={(e) => e.currentTarget.contentWindow?.addEventListener('keydown', esc)} /></div>;
   }
-  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (report.value) report.value = false; else { list.value = ''; equipment.value = false; room.value = false; } } };
+  function Licenses() { // the notices the open source parts in this page ask for (put in by vite.viewer.config.ts)
+    return <div class="v-report" role="dialog" aria-label="Open source licenses"><div><b>Open source licenses</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { licenses.value = false; }}>Close</button></div>
+      <pre tabIndex={0}>{document.getElementById('pjx-licenses')!.textContent}</pre></div>;
+  }
+  const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (licenses.value) licenses.value = false; else if (report.value) report.value = false; else { list.value = ''; equipment.value = false; room.value = false; } } };
   addEventListener('keydown', esc);
 
   function Page() {
@@ -218,9 +222,10 @@ async function boot() {
           {videos.length > 0 && <button class="v-b" onClick={() => videos.forEach((v) => { if (isPlaying(v) === playing) togglePlay(v); })}>{playing ? <><IconPause />Pause</> : <><IconPlay />Play</>}</button>}
           <button class="v-b" onClick={home}>Reset view</button>
         </div>
-        <p>{touch ? 'One finger to look around · Two fingers to slide or zoom' : 'Drag to look around · Right-drag to slide · Scroll to zoom'}</p>
+        <p>{touch ? 'One finger to look around · Two fingers to slide or zoom' : 'Drag to look around · Right-drag to slide · Scroll to zoom'} · <button onClick={() => { licenses.value = true; }}>Licenses</button></p>
       </footer>
       {report.value && <Report />}
+      {licenses.value && <Licenses />}
     </div>;
   }
   const root = document.createElement('div');

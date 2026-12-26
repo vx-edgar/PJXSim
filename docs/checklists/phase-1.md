@@ -489,3 +489,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select several walls and pick a material: all of them get it. Type a gain: the slider goes away.
 - [ ] The technical report shows each surface's gain; the CSV has surface_gain and nits_centre_estimate at the end.
 - [ ] Open a share preview and press **Nits**: the scale is in nits, and pointing at a surface shows its nits, lux and gain.
+
+## Open source licenses (26 December)
+
+- [ ] Settings, Open source licenses: the parts are listed; press one and its license opens.
+- [ ] Make a share preview, open it and press Licenses at the bottom: the notices show, and Escape or Close goes back.

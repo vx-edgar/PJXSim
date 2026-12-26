@@ -9,7 +9,7 @@
 .v-app > .legend { z-index: 3; inset: 76px 22px auto auto; width: 320px; max-width: calc(100% - 44px); }
 @media (max-width: 700px) { .v-app .legend.scale .bands, .v-app .legend.scale > p { display: none; } }
 .v-app footer { position: absolute; z-index: 3; inset: auto 0 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 12px 16px; background: linear-gradient(#1110, #111c); pointer-events: none; }
-.v-app footer p { margin: 0; color: var(--muted); font-size: 11.5px; }
+.v-app footer p { margin: 0; color: var(--muted); font-size: 11.5px; } .v-app footer p button { padding: 4px; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; pointer-events: auto; }
 .v-bar { display: flex; gap: 4px; align-items: center; max-width: 100%; overflow-x: auto; padding: 5px; background: #1d1d1df2; border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
 .v-bar i { flex: none; width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
 .v-b { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 13px; border: 0; border-radius: 7px; background: none; color: var(--text); font-size: 13.5px; white-space: nowrap; cursor: pointer; }
@@ -26,6 +26,7 @@
 .v-report { position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; background: var(--ground); }
 .v-report > div { display: flex; align-items: center; justify-content: space-between; padding: 6px 14px 6px 20px; font-size: 14px; border-bottom: 1px solid var(--line); } .v-report .v-b { background: var(--hover); }
 .v-report iframe { flex: 1; border: 0; background: #d9d9d9; }
+.v-report pre { flex: 1; margin: 0; padding: 16px 20px; overflow: auto; white-space: pre-wrap; font-size: 12px; line-height: 1.5; user-select: text; }
 .v-ambient { width: min(860px, 100%); padding: 9px 14px 8px; background: #1d1d1df2; border: 1px solid var(--line); border-radius: 10px; pointer-events: auto; }
 .v-ambient > div:first-child { display: flex; gap: 14px; align-items: baseline; } .v-ambient span { color: #b5b5b5; font-size: 12px; font-variant-numeric: tabular-nums; } .v-ambient span:last-child:not(:nth-child(2)) { margin-left: auto; }
 .v-ambient input { display: block; width: calc(100% - 100% / var(--n)); margin: 6px auto 3px; accent-color: var(--lamp); }

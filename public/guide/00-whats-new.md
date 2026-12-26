@@ -1,5 +1,9 @@
 # What's new
 
+## 26 December 2026
+
+- **Open source licenses:** a tab in Settings lists the open source parts PJxSim is made with, and share previews carry their notices. See [Open source licenses](28-settings.md#open-source-licenses).
+
 ## 25 December 2026
 
 - **Nits in the share preview:** clients can switch the scale to **Nits** and point at a surface to read it. See [What the client can do](26-share-preview.md#what-the-client-can-do).

@@ -62,6 +62,14 @@ The owner makes codes here for the people who may use PJxSim. See [Give and canc
 
 **Let Claude use PJxSim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
 
+## Open source licenses
+
+**What it is for:** seeing which open source parts PJxSim is made with, and the license of each.
+
+**How to use it:** open the **Open source licenses** tab and press a name to read its license. A share preview has the ones it needs too: press **Licenses** at the bottom of it.
+
+![Open source licenses](img/28-licenses.jpg)
+
 ## The desktop app
 
 **What it is for:** PJxSim in its own window on Mac or Windows, without internet.
