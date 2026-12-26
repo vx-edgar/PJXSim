@@ -27,6 +27,8 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.addSurface('floor', { name: 'Floor plan', plan: 'x' }); });
   expect(await missing(page)).toEqual([]);
 
+  await expect(page.locator('.info-body')).toHaveCount(0); // folded until asked for
+  await page.locator('.info-head').click();
   await page.locator('.inspector label.f', { hasText: 'Width' }).first().hover();
   await expect(page.locator('.info')).toContainText('Width');
   await toolBtn(page, 'Report').hover();

@@ -98,7 +98,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
-- Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Tap one and the **Info** panel says what it does.
+- Buttons, menus and fields are bigger than with a mouse, for a finger or an Apple Pencil, and the tools show icons only. Open the **Info** panel at the bottom right and tap one to read what it does.
 - Dragging a handle doesn't open the box to type a value, so the keyboard stays away. Type exact values in the inspector, a tape's length too.
 - Tap a number once to make it bigger with arrows, twice to type. The Rotate handles have three sliders under them. See [Moving, rotating and scaling](06-moving.md).
 - **Coverage**, at the end of the view bar, opens the list of [analysis modes](18-analysis.md).

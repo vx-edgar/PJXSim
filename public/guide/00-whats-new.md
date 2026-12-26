@@ -2,6 +2,10 @@
 
 ## 26 December 2026
 
+- **The Info panel starts folded**, so it no longer covers the inspector. Click **Info** at the bottom right to open it. See [Help while you work](01-getting-started.md#help-while-you-work).
+- **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Home](03-home-and-projects.md#home).
+- **Only Home while Home is open:** in the desktop app the main window hides until you pick a project, and in the browser the stage no longer shows behind it.
+- **Options on Home:** the details of each project say how many [options](24-layers-and-options.md#design-options) it has.
 - **Open source licenses:** a tab in Settings lists the open source parts PJxSim is made with, and share previews carry their notices. See [Open source licenses](28-settings.md#open-source-licenses).
 - **Fixed: a new width keeps the shape:** typing a size that starts with 0, such as 0.8, could turn a floor plan or another surface square. With **Keep proportions** ticked, the other sizes now always follow. See [Floor plan](08-surfaces.md#floor-plan).
 

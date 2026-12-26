@@ -51,7 +51,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | 5 | **3D view** | The stage, with the view cube at the top right and the legend at the bottom right |
 | 6 | **Tool bar** | Move, Rotate, Scale, Anchor point, Select only, Measure and Tape, what clicks select, snapping, Blend and Clearance |
 | 7 | **Inspector** | The settings of whatever is selected, with **Surface stats** under it |
-| 8 | **Info** | Explains whatever is under the mouse |
+| 8 | **Info** | Explains whatever is under the mouse; click it to open |
 
 Drag the inner edge of a side panel to make it wider; double-click the edge to reset it. On screens under 1700 pixels wide the bars use short names and icons, so **3D** is Perspective, **Wire** is Wireframe and **Views** is Saved views.
 
@@ -62,7 +62,7 @@ Drag the inner edge of a side panel to make it wider; double-click the edge to r
 **How to use it**
 
 1. Hold the mouse over any button or field. A short tooltip shows next to it.
-2. Read the **Info** panel at the bottom right for the full explanation and the shortcut. Click its title to fold it away.
+2. For the full explanation and the shortcut, click **Info** at the bottom right to open its panel. Click it again to fold it away; the app remembers your choice.
 3. Press **F1**, or **Guide** in the tool strip, to open this guide. **Esc** takes you back.
 
 ![A tooltip and the Info panel](img/01-help.jpg)

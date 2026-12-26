@@ -8,7 +8,7 @@ import { NeedSignIn, Offline, me, setMe } from './auth';
 const ARCHIVE = 'Archive'; // the subfolder deleted projects go to
 export const PICTURES = '_pjxsim'; // the subfolder with Home's pictures, <file id>.jpg
 export interface Holder { session: string; at: number; device: string; name: string }
-export interface DriveEntry { id: string; name: string; at: number; by: string; author?: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean }
+export interface DriveEntry { id: string; name: string; at: number; by: string; author?: string; rev?: string; holder?: Holder; thumb?: string; mine?: boolean; options?: number }
 export const drive = { entries: signal<DriveEntry[] | null>(null), state: signal<'idle' | 'loading' | 'ok' | 'offline' | 'signin' | 'error'>('idle'), listedAt: signal(0), error: signal('') };
 
 // ---- who has it open: a note in the file's own properties, renewed while it is open ----
@@ -56,6 +56,7 @@ export const toEntry = (f: api.DriveFile): DriveEntry => ({
   id: f.id, name: stem(f.name), rev: f.headRevisionId, holder: readHolder(f), mine: f.ownedByMe, author: nameOf(f.owners?.[0]),
   // our own note of the last save: Drive's "last changed by" also counts someone opening it here
   at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime), by: savedBy(f),
+  options: Number(f.properties?.pjxOptions) || undefined, // none until the file is saved again, on files from before this was noted
 });
 const LIST = () => `drive:list:${driveConfig.value?.folder}`;
 type Kept = { at: number; entries: DriveEntry[] };

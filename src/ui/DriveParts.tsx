@@ -8,7 +8,7 @@ import { GoogleMark } from './GoogleMark';
 import { IconPencil, IconTrash } from './icons';
 import { HomeFilters, filtering, passes } from './HomeFilter';
 import { registerHelp } from './help';
-import { ago, asList, ListHead, NameField, when, type DriveListProps } from './StartScreen';
+import { ago, asList, ListHead, NameField, plural, when, type DriveListProps } from './StartScreen';
 
 export function SignIn() {
   const [busy, setBusy] = useState(false);
@@ -31,7 +31,7 @@ async function remove(e: DriveEntry, forget: DriveListProps['forget']) {
   if (forgets) await forget(kept);
   toast(`“${e.name}” is in the Archive folder of the shared folder`, 6000);
 }
-export function DriveList({ q, f, setF, go, rename, forget }: DriveListProps) {
+export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListProps) {
   const [naming, setNaming] = useState('');
   useEffect(() => {
     void loadWaiting(); void refresh();
@@ -47,11 +47,11 @@ export function DriveList({ q, f, setF, go, rename, forget }: DriveListProps) {
     {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
     {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} waits to go to Google Drive.` : `${waits.length} projects wait to go to Google Drive.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself when you are online and signed in.'}</span></span></p>}
     {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
-      {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id), edit = naming === e.id, Row = edit ? 'div' : 'button';
+      {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id), edit = naming === e.id, options = e.options ?? recent?.find((r) => r.id === kept.get(e.id))?.options, Row = edit ? 'div' : 'button';
         return <li key={e.id} class={far ? 'far' : ''}><Row class="recent-open" data-help={edit ? undefined : "drive.project"} disabled={!edit && far} onClick={() => { if (!edit) go({ kind: 'drive', id: e.id }); }}>
           {e.thumb ? <img src={e.thumb} alt="" /> : <span class="thumb-empty" />}
           {(wait || far || e.holder) && <span class="drive-tag">{wait ? <><i class="dot wait" />{wait.clash ? 'Changed in two places' : 'Waiting to upload'}</> : far ? 'Needs internet' : <><i class="who">{initials(e.holder!.name)}</i>Open on {e.holder!.name.split(' ')[0] || 'someone'}’s {e.holder!.device}</>}</span>}
-          {edit ? <NameField name={e.name} done={(to) => { setNaming(''); if (to) rename(async () => ({ kind: 'drive', id: e.id, name: await renameFile(e.id, to) })); }} /> : <span class="recent-name">{e.name}</span>}<span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span></Row>
+          {edit ? <NameField name={e.name} done={(to) => { setNaming(''); if (to) rename(async () => ({ kind: 'drive', id: e.id, name: await renameFile(e.id, to) })); }} /> : <span class="recent-name">{e.name}</span>}<span class="muted small when">{when(e.at)}{e.author && e.by && e.by !== e.author && ` by ${e.by}`}</span><span class="muted small who-by">{e.author ?? e.by}</span>{!!options && <span class="muted small opts">{plural(options, 'option')}</span>}</Row>
           {!off && <span class="recent-acts"><button class="btn icon ghost" data-help="start.rename" aria-label={`Rename ${e.name}`} onClick={() => setNaming(e.id)}><IconPencil size={12} /></button>
           {e.mine && <button class="btn icon ghost forget" data-help="drive.delete" aria-label={`Delete ${e.name}`} onClick={() => void remove(e, forget)}><IconTrash size={12} /></button>}</span>}</li>; })}
     </ul></> : s !== 'signin' && <p class="muted home-empty">{q ? `No project matches “${q}”.` : filtering(f) ? 'No project matches these filters.' : 'No projects in the shared folder yet. Open one and press Save as to put it here.'}</p>)}

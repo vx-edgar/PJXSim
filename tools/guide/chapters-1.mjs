@@ -18,7 +18,7 @@ export default {
     await s.shot('01-overlap', { clip: VIEW });
     await s.mode('Coverage'); await s.select('PJ 1');
     await s.shot('01-screen', { marks: [['.project-name', 1, 'c'], ['.actionbar', 2, 'c'], ['.outliner', 3, 'c'], ['.viewbar', 4, 'c'], [VIEW, 5, 'c'], ['.toolbar', 6, 'c'], [s.insp(), 7, 'c'], ['.info', 8, 'c']] });
-    await s.select(); await s.tool('Report').hover(); await s.wait(1200);
+    await s.select(); await s.page.locator('.info-head').click(); await s.tool('Report').hover(); await s.wait(1200);
     const b = await s.box(s.tool('Report'));
     await s.shot('01-help', { mouse: [b.x + 8, b.y + 8], marks: [['.tip'], ['.info']] });
   },
