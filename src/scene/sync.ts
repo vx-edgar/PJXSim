@@ -422,7 +422,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function dispose(o: THREE.Object3D) {
     const l = lights.get(o);
     if (l) { (l.mesh.children[0] as THREE.LineSegments | undefined)?.geometry.dispose(); l.mesh.removeFromParent(); lights.delete(o); } // the copy itself is shared
-    if (!o.userData.person) o.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // people share theirs
+    if (!o.userData.person) o.traverse((c) => { // people share theirs
+      (c as THREE.Mesh).geometry?.dispose();
+      if (c instanceof THREE.Sprite) { c.material.map?.dispose(); c.material.dispose(); } // a label's picture
+    });
     o.removeFromParent();
   }
 
@@ -623,6 +626,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
+    for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
     selectionBoxes.clear();
     const p = store.project.value;
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }

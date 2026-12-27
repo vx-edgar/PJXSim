@@ -1,5 +1,13 @@
 # What's new
 
+## 28 December 2026
+
+- **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.
+- **Faster figures with many projectors:** the lux, nits and pixel size figures come several times sooner on a show of 50 or 100 projectors, and use much less memory.
+- **Safer Save on Mac and Windows:** the new file is complete before it replaces the old one, so a crash or a full disk never spoils your project.
+- **Safer project files:** a project file from someone else can no longer run code in a report.
+- **Less work when nothing moves, and no memory that grows while you drag.**
+
 ## 27 December 2026
 
 - **Save to the shared folder is done at once:** the project is saved on this device first and uploads by itself while you go on working, however big its models are. See [Saving](34-shared-folder.md#saving).

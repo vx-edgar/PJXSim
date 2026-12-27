@@ -98,7 +98,9 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   if (!shares) return undefined;
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale, false, pause);
+  // about 65,000 points for all lenses together: each point is checked against every lens, so with 256 x 256 for each the work grew with their number squared
+  const size = Math.max(32, Math.round(256 / Math.sqrt(projectors.length)));
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, size, !!p.settings.blend, stale, false, pause);
   if (stale()) return undefined;
   const area = lit.reduce((a, x) => a + x.area, 0), span = (of: (x: LitSample) => number) => area
     ? { min: lit.reduce((a, x) => Math.min(a, of(x)), Infinity), avg: lit.reduce((a, x) => a + of(x) * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, of(x)), 0) }

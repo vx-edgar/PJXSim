@@ -62,7 +62,8 @@ export async function download(name: string, text: string | Uint8Array, type = '
 // Write a file saved or opened before, without asking. False: not possible (moved drive, no permission), so ask where.
 export async function writeAt(path: string, text: string): Promise<boolean> {
   try {
-    if (isDesktop) await (await import('@tauri-apps/plugin-fs')).writeTextFile(path, text);
+    if (isDesktop) await (await import('@tauri-apps/api/core')).invoke('save_file', new TextEncoder().encode(text), // src-tauri/src/lib.rs: never leaves half a file
+      { headers: { path: JSON.stringify(path).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`) } }); // a header takes plain letters only
     else await (await (globalThis as any).claude.use('desktop')).fs.writeFile(path, text);
     return true;
   } catch { return false; }

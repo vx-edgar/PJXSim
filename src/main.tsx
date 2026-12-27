@@ -72,6 +72,7 @@ async function boot() {
   if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));
   const every = computed(() => defaults.value.autosave); // on its own: another setting doesn't start the wait again
   effect(() => { if (!every.value) return; const t = setInterval(actions.autosaveFile, every.value * 60_000); return () => clearInterval(t); }); // Settings → Autosave
+  if (isDesktop) void import('./ui/close-window').then((m) => m.guardClose()).catch(() => {});
   startConnector(); // Settings → Claude connector (off by default)
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }

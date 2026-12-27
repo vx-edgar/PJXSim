@@ -16,6 +16,7 @@ const fakeDesktop = (page: Page) => page.addInitScript(() => {
     invoke: async (cmd: string, a: any, o: any) => {
       if (cmd === 'take_opened') return w.opened ?? [];
       if (cmd === 'plugin:dialog|save') { w.dialogs.push(a.options.defaultPath); return w.answer; }
+      if (cmd === 'save_file') { if (w.locked) throw 'forbidden path'; w.touch(JSON.parse(o.headers.path), new TextDecoder().decode(a), Date.now()); return; }
       if (cmd === 'plugin:fs|write_text_file') { if (w.locked) throw 'forbidden path'; w.touch(decodeURIComponent(o.headers.path), new TextDecoder().decode(a), Date.now()); return; }
       if (cmd === 'plugin:fs|stat') { const f = disk()[a.path]; if (!f) throw 'no such file'; return { mtime: f.time }; }
       if (cmd.includes('|get_all_')) return [];

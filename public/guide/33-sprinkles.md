@@ -24,7 +24,7 @@ export default {
 - `app.library.all()`, `addCustom(model)`: the projector library.
 - `app.ui.addPanel({ id, title, render })`, `app.ui.toast(text)`: a panel in the right column, and short messages.
 - `app.analysis.register({ id, label, compute })`: a line in the hover readout.
-- `app.report.addSection({ id, render })`: a section of HTML in the report.
+- `app.report.addSection({ id, render })`: a section of HTML in the report. Scripts and links to files on the internet don't work in there; put pictures in as `data:` addresses.
 - `app.help.register(id, { name, tip, desc, key })`: tooltip and Info panel text for your own controls.
 
 ## Help for your controls

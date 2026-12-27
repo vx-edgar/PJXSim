@@ -10,7 +10,7 @@ import { countUnits, totalLumens } from '../model/stack';
 import { bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { projectorFacts } from './facts';
-import { esc, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, photographer, GAIN_NOTE } from './report';
+import { esc, GUARD, PRINT, MODE_NAME, standardViews, legendLine, fitAutoRanges, inLight, inContrast, ratio, photographer, GAIN_NOTE } from './report';
 import { rangeFor } from '../core/view-prefs';
 import { valueOf } from '../ui/Legend';
 import { PICTURE_MODES, STANDARD, tableRows, textPages, type Piece } from './pages';
@@ -78,7 +78,7 @@ export async function presentationHtml(): Promise<string> {
   // A picture of a page of the person's own, and the lines that go with it.
   const own = (v: PagePicture, w: number, h: number) => {
     const file = v.asset ? p.assets[v.asset] : undefined;
-    if (file) return { src: `data:${file.format};base64,${file.data}`, title: v.caption ?? '', small: '' };
+    if (file) return { src: esc(`data:${file.format};base64,${file.data}`), title: v.caption ?? '', small: '' };
     const view = pageView(p, v.view, [persp, std[1], front, side]), { mode, unit } = pageMode(view, v.mode), src = shot(view, mode, w, h, unit), name = PICTURE_MODES.find(([k]) => k === (v.mode ?? mode))![1];
     return { src, title: v.caption || view.name, small: [`${name} · ${v.mode === 'stretch' ? 'green up to 1.5, amber up to 2, red over 2 (long side ÷ short side of a pixel)' : mode === 'brightness' || mode === 'pixels' ? scaleLine(mode, unit) : legendLine(mode)}`, light.get(src)].filter(Boolean).join('<br>') };
   };
@@ -211,7 +211,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
     if (pg.bare) return `<section class="pg bare">${pg.html.replace('{{n}}', num)}</section>`;
     return `<section class="pg">${logo}<div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2><div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
   }).join('\n');
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}</style></head><body><button class="print" onclick="print()">Print or save as PDF</button>
+  return `<!doctype html><html><head>${GUARD}<title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}</style></head><body>${PRINT}
 ${body}</body></html>`;
 }
 

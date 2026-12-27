@@ -9,7 +9,7 @@ import { parseProject, projectBlob, serializeProject } from '../model/file';
 import { fillAssets, keepAssets, listRecent, loadHistory, openRecent, withoutAssetData } from '../store/autosave';
 import { everyOption } from '../model/options';
 import type { Project } from '../model/types';
-import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
+import { ask, driveConfig, driveNote, turnAsk, uploading, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
@@ -307,9 +307,9 @@ async function work() {
   for (let w: Waiting | undefined; (w = waiting.value.find((x) => !tried.has(x.at)));) {
     tried.add(w.at);
     const one = goUp(w);
-    sending = { project: w.project, done: one.catch(() => {}) };
+    sending = { project: w.project, done: one.catch(() => {}) }; uploading.value = true;
     try { await one; } catch (e) { if (cut(e)) return; if (!(e instanceof api.Gone)) toast(`Could not upload ${w.name}: ${(e as Error).message}`, 8000); }
-    finally { sending = null; }
+    finally { sending = null; uploading.value = false; }
   }
 }
 async function goUp(w: Waiting) {
@@ -405,12 +405,7 @@ export async function start() {
   window.addEventListener('online', () => { void flush(); status(); });
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
-  window.addEventListener('beforeunload', (e) => { if (sending) e.preventDefault(); }); // the browser asks: leave, or stay until it is up
-  if (isDesktop) void import('@tauri-apps/api/window').then(({ getCurrentWindow }) => { let told = false; const w = getCurrentWindow(); return w.onCloseRequested(async (e) => { // the desktop's window doesn't ask: the first click says so, the second closes
-    if (!sending || told) return;
-    told = true; setTimeout(() => { told = false; }, 15_000); e.preventDefault();
-    await w.show(); toast('Still uploading to the shared folder. Close again to quit: it goes on when you next open PJxSim', 12_000);
-  }); }).catch(() => {});
+  window.addEventListener('beforeunload', (e) => { if (sending) e.preventDefault(); }); // the browser asks: leave, or stay until it is up. The desktop: ui/close-window.ts
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up
   effect(() => { void signedIn.value; void gone.value; untracked(status); });
   signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
