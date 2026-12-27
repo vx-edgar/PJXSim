@@ -20,17 +20,20 @@
 | **Guide** | A dotted line left by the Tape tool, to snap to. |
 | **Lens shift** | Sliding the image without turning the projector, in percent of the image width (H) or height (V). |
 | **Lux** | Light falling on a surface (illuminance). |
+| **NDI** | A way to send live video over a normal network. NDI® is a registered trademark of Vizrt NDI AB. |
 | **Nits** | Light coming off a surface (luminance): lux × gain ÷ π. |
 | **Nodal point** | Where the beam starts, behind the lens front. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |
 | **Pixel size** | The size of one projector pixel on the surface, in millimetres. |
+| **Pixel stretch** | The long side of a pixel on the surface ÷ its short side. 1 is square. |
 | **Protrusion** | How far the lens front stands out from the case front (Panasonic's L1). |
-| **Seat** | A viewer's eye point, for the audience view and Sharpness. |
+| **Seat** | A viewer's eye point, for the audience view and Acuity. |
 | **Share preview** | One file your client opens in a browser to look around the stage. |
 | **Sprinkle** | A feature of your own, written in JavaScript and loaded by the app. |
 | **Stack** | Two or more of the same projector on one image, for more light. |
 | **Throw distance** | From the lens front to the surface, along the beam. |
 | **Throw ratio** | Distance from the lens to the image ÷ image width. Lower means a wider image. |
 | **UV map** | How a flat picture is wrapped around a 3D model. |
+| **Warp** | Bending the picture before it leaves the projector, so that it lands straight on the surface. |
 | **Z up** | Z is the vertical axis everywhere in the app; X is left / right, Y is front / back. |
 | **Zone** | A project inside the project, such as the entrance or the main stage, with its own scene, options and report. |

@@ -51,6 +51,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [Simple shapes](08-surfaces.md#simple-shapes) | Building a stage fast, without a 3D program |
 | [Floor plan](08-surfaces.md#floor-plan) | Placing projectors, walls and seats on the real drawing of the room, and seeing where the light lands on it |
+| [A page of a PDF](08-surfaces.md#a-page-of-a-pdf) | Using the architect's PDF as the floor plan, at its real size |
 | [Edit the picture](08-surfaces.md#edit-the-picture) | Cleaning up a scan or photo of a floor plan: cut off the title block, turn it the right way, make faint lines stand out |
 | [Ready-made sets](08-surfaces.md#ready-made-sets) | A complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block |
 | [Surface settings](08-surfaces.md#surface-settings) | The name, size and use of one surface |
@@ -63,6 +64,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, or switching off a part you don't need |
 | [Fix the size or direction later](09-models.md#fix-the-size-or-direction-later) | A model that came in tiny, huge or lying on its side |
 | [Show an image or video](10-content.md#show-an-image-or-video) | Seeing your real show content on the building, cut by shadows and only where the light reaches |
+| [Live NDI source](10-content.md#live-ndi-source) | Seeing the live output of a media server or camera on the surface, in the Mac and Windows app |
 | [Play videos](10-content.md#play-videos) | Checking movement and timing on the surface |
 | [UV maps](10-content.md#uv-maps) | Checking how a picture wraps around a model before you make the content |
 | [People](11-people-and-seats.md#people) | Real-size figures that show the scale of the stage and the shadows people cast in the beams |
@@ -108,14 +110,16 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Change the look](18-analysis.md#change-the-look) | Ten coverage looks, or projector colours |
 | [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
 | [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
+| [Pixel stretch](18-analysis.md#pixel-stretch) | Finding where a steep angle pulls the pixels long |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
-| [Sharpness](18-analysis.md#sharpness) | Checking if people can see single pixels |
+| [Acuity](18-analysis.md#acuity) | Checking if people can see single pixels |
 | [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value |
 | [Surface stats](18-analysis.md#surface-stats) | The totals in numbers |
 | [Ambient light](19-ambient-and-blend.md#ambient-light) | Planning for the light that is already there, such as street lamps or room lights, which washes the image out |
 | [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |
 | [See the picture wash out](19-ambient-and-blend.md#see-the-picture-wash-out) | Showing a client why the lights have to go down |
 | [Blend](19-ambient-and-blend.md#blend) | Seeing the stage with edge blending, the fade that the projectors or the media server apply on site |
+| [Warp preview](19-ambient-and-blend.md#warp-preview) | Seeing how much the picture must bend to land straight, for each projector |
 | [Add a camera](20-calibration-cameras.md#add-a-camera) | Testing which kit sees the whole screen |
 | [Place and aim a camera](20-calibration-cameras.md#place-and-aim-a-camera) | Finding a spot that sees everything |
 | [Look through a camera](20-calibration-cameras.md#look-through-a-camera) | Checking its picture |
@@ -156,6 +160,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
 | [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
+| [Pages of your own](25-reports.md#pages-of-your-own) | Adding your concept, a comparison or a table to the Presentation |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
 | [Choose the options](26-share-preview.md#choose-the-options) | Showing one or several design options, and keeping the others to yourself |

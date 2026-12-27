@@ -12,7 +12,7 @@ test('full journey', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Create project' }).click();
   expect(await count(page, 'Projectors')).toBe(2);
 
-  for (const mode of ['Overlap', 'Pixel size', 'Brightness', 'Sharpness', 'Coverage']) {
+  for (const mode of ['Overlap', 'Pixels', 'Density', 'Stretch', 'Acuity', 'Brightness', 'Coverage']) {
     await page.getByRole('radio', { name: mode }).click();
     await page.waitForTimeout(150);
   }
@@ -24,10 +24,11 @@ test('full journey', async ({ page, context }) => {
   await page.keyboard.press('Escape');
   expect(await count(page, 'Measurements')).toBe(1);
 
-  // seat and the sharpness view
+  // seat and the Acuity map
   await toolBtn(page, 'Seat').click();
-  await page.getByRole('radio', { name: 'Sharpness' }).click();
-  await expect(page.locator('.legend')).toContainText('Sharpness from seat');
+  await page.getByRole('radio', { name: 'Pixels' }).click();
+  await page.getByRole('radio', { name: 'Acuity' }).click();
+  await expect(page.locator('.legend')).toContainText('Acuity from seat');
 
   // duplicate the design option
   await page.getByRole('button', { name: /^Option:/ }).click();
@@ -66,11 +67,11 @@ test('full journey', async ({ page, context }) => {
   // multi-page report: every sheet prints as exactly one A4 page
   const [rep] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await rep.waitForLoadState();
-  await expect(rep.locator('h1').first()).toBeVisible();
+  await expect(rep.locator('h1').first()).toBeVisible({ timeout: 30_000 });
   const sheets = await rep.locator('.sheet').count();
   expect(sheets).toBeGreaterThanOrEqual(5); // summary, views, 2 photometric, schedule, lenses, lens views...
   await expect(rep.locator('table.used tr.total')).toContainText('Total');
-  await expect(rep.locator('table.scale')).toHaveCount(2);
+  await expect(rep.locator('table.scale')).toHaveCount(3);
   if (test.info().project.name === 'chromium') {
     const pdf = await rep.pdf({ preferCSSPageSize: true });
     const pages = (pdf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;

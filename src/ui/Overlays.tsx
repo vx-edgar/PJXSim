@@ -4,7 +4,7 @@ import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../co
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
-import { app, upright } from './app-parts';
+import { app, openWarp, upright } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
 import { KINDS, allOfKind, type Kind } from '../model/pick';
@@ -15,7 +15,7 @@ import { solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
-import { towards, blendWeight, luxAt, nitsFromLux, pixelSizeAt, contrastRatio, contrastWord } from '../model/photometry';
+import { towards, blendWeight, luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
 import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend } from './icons';
 import { gainOf } from '../library/data/screens';
 import type { SurfaceKind } from '../model/types';
@@ -28,9 +28,11 @@ export function Readout() {
   const on = resolveScene(p).surfaces.find((x) => x.id === h.surfaceId);
   const rows = app.actions.litProjectors().map((x) => {
     const n = on?.rear ? towards(x, h.point, h.normal) : h.normal, lux = luxAt(x, h.point, n, s.efficiency);
-    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, n) } : null;
-  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null }[];
+    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, n), shape: pixelShapeAt(x, h.point, n) } : null;
+  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null; shape: ReturnType<typeof pixelShapeAt> }[];
   if (s.blend) { const W = rows.reduce((a, r) => a + r.w, 0); for (const r of rows) r.lux *= r.w / W; } // each image's share after the blend
+  const best = s.mode === 'pixels' || s.mode === 'acuity' ? rows.reduce<typeof rows[number] | null>((a, r) => (r.pix && r.pix < (a?.pix ?? Infinity) ? r : a), null) : null; // the finest pixel here, as the map shows it
+  const eye = best && app.vp.eye(), seat = p.seats.find((x) => x.id === s.acuitySeatId) ?? p.seats[0], arcmin = eye ? acuityOf(best!.pix!, h.point, eye) : 0;
   const dark = !!on?.noLight, gain = on ? gainOf(on) : 1;
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
@@ -40,6 +42,12 @@ export function Readout() {
           <span>{(nits ? nitsFromLux(r.lux, gain) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
       ))}
       {!dark && rows.length > 1 && <div class="readout-row total">Together<span>{((sum) => (nits ? nitsFromLux(sum, gain) : sum))(rows.reduce((a, r) => a + r.lux, 0)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
+      {!dark && best?.shape && <>
+        <div class="readout-row total">Pixel, long × short side<span>{best.shape.long.toFixed(1)} × {best.shape.short.toFixed(1)}</span><span>mm</span></div>
+        <div class="readout-row total">Stretch<span>{best.shape.stretch.toFixed(2)}</span><span>{best.shape.stretch <= STRETCH_OK ? 'fine' : best.shape.stretch <= STRETCH_MAX ? 'stretched' : 'too stretched'}</span></div>
+        <div class="readout-row total">Density<span>{Math.round(1000 / best.pix!)}</span><span>px/m</span></div>
+        {eye && <div class="readout-row total">Acuity from {seat?.name ?? 'this view'}<span>{arcmin.toFixed(1)}′</span><span>{arcmin < 1 ? 'not visible' : arcmin < 2 ? 'just visible' : 'visible'}</span></div>}
+      </>}
       {!dark && !s.ambient && rows.length > 0 && <div class="readout-row total">Contrast<span>dark room</span><span>set an ambient light in Brightness</span></div>}
       {!dark && !!s.ambient && rows.length > 0 && (() => { const c = contrastRatio(rows.reduce((a, r) => a + r.lux, 0), s.ambient); return (
         <div class="readout-row total">Contrast in {s.ambient} lx ambient<span>{c.toFixed(1)}:1</span><span>{contrastWord(c)}</span></div>); })()}
@@ -98,6 +106,7 @@ export function ContextMenu() {
         {alone && <><div class="menu-head"><b>{alone.name}</b><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
+        {prj && item('Warp preview…', () => openWarp(prj.id))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}

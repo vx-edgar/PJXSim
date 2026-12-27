@@ -1,7 +1,7 @@
 // Per-surface numbers for the inspector and report, sampled on the CPU. Brightness is an ESTIMATE.
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
-import { blendWeight, luxAt, optics, pixelSizeAt } from '../model/photometry';
+import { blendWeight, luxAt, optics, pixelShapeAt, pixelSizeAt, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { sub, dot, scale } from '../core/vec';
 
 export interface Sample { point: Vec3; normal: Vec3; area: number; surface?: string; } // surface: the one it is on, so each decides on its own which side is the lit one
@@ -46,7 +46,8 @@ export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE
 export interface SurfaceStats {
   coveredPct: number; blendPct: number; shadowPct: number;
   lux: { min: number; avg: number; max: number }; nits: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
-  lit: { lux: number; pix: number; area: number }[]; // every lit sample, for the legend's per-band shares
+  stretch: { min: number; avg: number; max: number }; // of the finest pixel at each spot, long side ÷ short side
+  lit: { lux: number; pix: number; stretch?: number; area: number }[]; // every lit sample, for the legend's per-band shares
 }
 
 // Share of the lit area in each of `steps` equal bands between lo and hi (values outside fall in the end bands),
@@ -63,15 +64,15 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
 }
 
 export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false, shutOff?: (p: Projector, point: Vec3) => boolean): Omit<SurfaceStats, 'nits'> {
-  let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0;
+  let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0, strSum = 0;
   const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
-  let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0;
+  let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0, strMin = Infinity, strMax = 0;
   // Unlit faces turned away from every projector (the back and far sides of a building) are left out of the area: no projector there could
   // light them, so they are neither missed nor in shadow. Normals may be reversed, so the side with the most light is taken as the outside.
   // shortcut: one answer per surface; a model with faces reversed here and there counts some of them on the wrong side.
   const outside = new Map<string | undefined, number>(), dark: { s: Sample; front: boolean; back: boolean; blocked: Projector[] }[] = [];
   for (const s of samples) {
-    let front = false, back = false, side = 0, count = 0, lux = 0, pix = Infinity, wSum = 0, luxW = 0;
+    let front = false, back = false, side = 0, count = 0, lux = 0, pix = Infinity, stretch = 1, wSum = 0, luxW = 0;
     const blocked: Projector[] = [];
     for (let i = 0; i < projectors.length; i++) {
       const p = projectors[i], o = opt[i];
@@ -84,7 +85,8 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
       wSum += w; // as the shader: a shadowed image keeps its share of the blend
       if (occluded(p, s.point)) { blocked.push(p); continue; }
       count++; side += away ? -1 : 1; lux += l; luxW += w * l;
-      pix = Math.min(pix, pixelSizeAt(p, s.point, n, o)!);
+      const mm = pixelSizeAt(p, s.point, n, o)!;
+      if (mm < pix) { pix = mm; stretch = pixelShapeAt(p, s.point, n, o)!.stretch; }
     }
     if (count === 0) { dark.push({ s, front, back, blocked }); continue; }
     total += s.area;
@@ -92,10 +94,11 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     if (blended && wSum > 0) lux = luxW / wSum;
     covered += s.area;
     if (count > 1) blend += s.area;
-    luxSum += lux * s.area; pixSum += pix * s.area;
-    lit.push({ lux, pix, area: s.area });
+    luxSum += lux * s.area; pixSum += pix * s.area; strSum += stretch * s.area;
+    lit.push({ lux, pix, stretch, area: s.area });
     luxMin = Math.min(luxMin, lux); luxMax = Math.max(luxMax, lux);
     pixMin = Math.min(pixMin, pix); pixMax = Math.max(pixMax, pix);
+    strMin = Math.min(strMin, stretch); strMax = Math.max(strMax, stretch);
   }
   const facing = dark.filter(({ s, front, back }) => { const o = outside.get(s.surface) ?? 0; return !o || (o > 0 ? front : back); });
   // Likewise what no beam gets near, such as the inside of a building behind its lit front. Asked for some 200 points: neighbours share the answer.
@@ -111,8 +114,17 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
     coveredPct: pct(covered), blendPct: pct(blend), shadowPct: pct(shadow),
     lux: covered ? { min: luxMin, avg: luxSum / covered, max: luxMax } : { min: 0, avg: 0, max: 0 },
     pixelMm: covered ? { min: pixMin, avg: pixSum / covered, max: pixMax } : { min: 0, avg: 0, max: 0 },
+    stretch: covered ? { min: strMin, avg: strSum / covered, max: strMax } : { min: 0, avg: 0, max: 0 },
     lit,
   };
+}
+
+export const STRETCH_KEYS = [['#3ccf6e', `up to ${STRETCH_OK}`], ['#f2c033', `${STRETCH_OK} – ${STRETCH_MAX}`], ['#e8452c', `over ${STRETCH_MAX}`]] as const;
+// Share of the lit area, %, with pixels that are fine, stretched and too stretched (the three colours of the stretch map).
+export function stretchShares(lit: SurfaceStats['lit']): [number, number, number] {
+  const out: [number, number, number] = [0, 0, 0], total = lit.reduce((a, x) => a + x.area, 0);
+  for (const { stretch = 1, area } of lit) out[stretch <= STRETCH_OK ? 0 : stretch <= STRETCH_MAX ? 1 : 2] += (100 * area) / total;
+  return out;
 }
 
 // Auto legend range: the lit values between the darkest and brightest 2 % of the area, widened to round numbers.

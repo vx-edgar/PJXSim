@@ -34,7 +34,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 
 ![Overlap mode](img/01-overlap.jpg)
 
-**6. Check brightness and pixel size.** Press **Brightness** for an estimate in lux, or **Pixel size** to see how big one pixel is on the surface.
+**6. Check brightness and pixel size.** Press **Brightness** for an estimate in lux, or **Pixels** to see how big one pixel is on the surface.
 
 **7. Save and share.** Your work is kept automatically. Press **Save** (Ctrl/⌘ S) for a project file, **Report** for a PDF, or **Share preview** for a file your client can look around in.
 

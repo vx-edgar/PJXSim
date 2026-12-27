@@ -22,6 +22,7 @@ import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
 import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
 import { createProjectFile } from './store/project-file';
+import { pageAssets } from './report/pages';
 import { driveConfig } from './drive/config';
 export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
@@ -53,7 +54,7 @@ export function readImage(f: File): Promise<Asset | null> {
 
 // Files no option uses any more.
 export function dropUnused(d: Project) {
-  const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap(assetsOf), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId]);
+  const used = new Set([...everyStage(d).flatMap((o) => [...o.surfaces.flatMap(assetsOf), ...o.projectors.map((x) => x.patternOptions?.imageAssetId)]), d.logoAssetId, ...pageAssets(d)]);
   for (const k of Object.keys(d.assets)) if (!used.has(k)) delete d.assets[k];
 }
 

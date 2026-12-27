@@ -73,6 +73,10 @@ describe('client project', () => {
     const p = scene(), now = { ...view('', ''), position: [5, 5, 5] as [number, number, number] };
     expect(openingView({ ...p, defaultViewId: 'v2' }, now)).toMatchObject({ kind: 'top', position: p.views[1].position }); expect(openingView({ ...p, defaultViewId: 'gone' }, now)).toEqual(now); expect(openingView(p, now)).toEqual(now);
   });
+  it('a live NDI source stays out: the client is not on this network', () => {
+    const p = scene(); p.projectors[1] = { ...p.projectors[1], pattern: 'video', patternOptions: { video: { name: 'SERVER (Out)', ndi: true } } }; p.surfaces[2].video = { name: 'SERVER (Out)', ndi: true };
+    expect(JSON.stringify(clientProject(p))).not.toContain('SERVER'); expect(clientVideos(p)).toEqual([]);
+  });
   it('videos: no path from this computer, and two files of one name stay two', () => {
     const p = scene(); p.projectors[1] = { ...p.projectors[1], pattern: 'video', patternOptions: { video: { name: 'a.mp4', path: 'C:\\two\\a.mp4' } } };
     p.projectors.push(createProjector({ pattern: 'grid', patternOptions: { video: { name: 'unused.mp4' } } }));

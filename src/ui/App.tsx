@@ -131,6 +131,8 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
+      {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
+      {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}
       {turnAsk.value && <div class="turn-ask" role="alert"><span><strong>{turnAsk.value.name}</strong> {turnAsk.value.name.startsWith('You') ? 'ask' : 'asks'} to edit this project</span>
         <button class="btn primary" data-help="drive.approve" onClick={turnAsk.value.yes}>Approve</button><button class="btn" data-help="drive.refuse" onClick={turnAsk.value.no}>Not now</button></div>}

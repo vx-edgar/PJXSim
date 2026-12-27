@@ -7,7 +7,7 @@ export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: num
   shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
 export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface' | 'scan' | 'diagonal' | 'radar' | 'uv-colour' | 'uv-dark' | 'uv-corners' | 'globe-degrees' | 'globe-compass' | 'globe-mesh' | 'globe-sweep' | 'globe-chase' | 'globe-wave'; // globe-: only on domes and globes // scan, diagonal, radar: animated // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
-export interface VideoRef { name: string; path?: string; }
+export interface VideoRef { name: string; path?: string; ndi?: true; } // ndi: a live NDI source of this name (core/ndi.ts), no file
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
 export interface PatternOptions {
   cellsX: number; cellsY: number | null; // grid / checker cells across; null = square cells
@@ -151,8 +151,9 @@ export interface ViewLayer { id: string; name: string; color: string; visible: b
 export interface Zone { id: string; name: string; data?: ZoneData; }
 export type ZoneData = Stage & Pick<Project, 'layers' | 'activeLayerId' | 'views' | 'defaultViewId' | 'viewLayers' | 'activeViewLayerId' | 'settings' | 'report'>;
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
+export type ShotUnit = Settings['brightnessUnit'] | Settings['pixelUnit']; // what a report picture's colours measure
 export interface Settings {
-  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
+  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m' | 'stretch'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
   ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
@@ -166,7 +167,11 @@ export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire:
 // A named camera preset saved from the stage, with the analysis it shows (used by the report). No look (saved by an older version): the display stays as it is.
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
 // Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
-export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean }[]; text?: Record<string, string>; logo?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean; own?: CustomPage }[]; text?: Record<string, string>; logo?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
+// A page of the person's own (src/report/pages.ts). text: paragraphs, or the rows of a table.
+export interface CustomPage { kind: 'picture' | 'mixed' | 'two' | 'four' | 'text' | 'table'; title: string; pictures: PagePicture[]; text: string; }
+// One picture: an uploaded image (asset), else a view: a saved one's id or a standard one ('std:…'), in its own analysis or this mode.
+export interface PagePicture { asset?: string; view?: string; mode?: AnalysisMode | 'stretch' | 'contrast'; caption?: string; }
 export interface Project extends Stage { // its own lists are the active option's, in the active zone
   schemaVersion: 3 | 4; // 4: it has zones, which older versions can't keep
   id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;

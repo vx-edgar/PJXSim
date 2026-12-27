@@ -35,7 +35,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 1. Press **Surface › Floor plan** in the tool strip, or click it in **Library › Surfaces**.
 2. In the inspector, under **Floor plan**, press **Choose a plan…**. The picture window opens.
-3. Press **Choose a file…** for a PNG or JPG, or paste a picture you copied, such as a screenshot of a PDF drawing, with **Paste picture**, **⌘V** or **Ctrl+V**. Crop or adjust it if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
+3. Press **Choose a file…** for a PNG, a JPG or a [PDF](#a-page-of-a-pdf), or paste a picture you copied with **Paste picture**, **⌘V** or **Ctrl+V**. Crop or adjust it if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
 4. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
 5. Untick **Show picture** to hide the drawing; it stays in the project.
 
@@ -44,6 +44,26 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 - You see the drawing without a projector. Projector light falls on top, and the lines stay readable under the colours, in every analysis mode.
 - Untick **Accepts light** to keep it as a drawing only: no light shows on it and it is left out of the figures.
 - Any floor can have a plan, also the floor of a ready-made room. That one keeps the size of the room, so the drawing is stretched to fit it.
+
+## A page of a PDF
+
+**What it is for:** using the architect's drawing as it comes, at its real size, without making a screenshot first.
+
+**How to use it**
+
+1. Under **Floor plan**, press **Choose a plan…**, then **Choose a file…**, and pick the PDF.
+2. Click the page you need. A PDF with one page opens it straight away. **Other page…** goes back to the pages.
+3. Type the **Drawing scale** printed on the drawing, such as 100 for 1 : 100. The window shows how wide the floor becomes.
+4. Crop or adjust it if you like, then press **Use picture**.
+
+![The pages of a PDF](img/08-pdf-pages.jpg)
+
+![The drawing scale of the page, and the real width it gives](img/08-pdf.jpg)
+
+- The real width is worked out from the paper size of the PDF. A drawing that was printed smaller, such as an A1 on A3, gives a wrong size: check a length you know with the **Measure** tool, and type the right **Width** under **Geometry**.
+- The page is stored as a picture, at most 4096 pixels on its long side. The PDF itself is not kept in the project.
+- The floor of a ready-made room keeps its own size, so it has no drawing scale.
+- A PDF with a password can't be opened: save a copy without it.
 
 ## Edit the picture
 

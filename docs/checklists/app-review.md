@@ -22,10 +22,10 @@ Galing sa review laban sa Mapping Matter at VIOSO. Wala pang nagagawa rito. I-ti
 - [ ] 12. Brightness per surface: min / avg / max, histogram, lux / nits / ft-L / fc (estimate).
 - [ ] 13. Screen gain bawat surface, ambient light, contrast ratio.
 - [ ] 14. Export: scene OBJ / GLB, equipment list (CSV / PDF), previz fly-through video.
-- [ ] 15. Floor plan import: PDF o image sa sahig sa 1:1.
+- [x] 15. Floor plan import: PDF o image sa sahig sa 1:1.
 - [ ] 16. Mas malaking projector library (Epson, Barco, Christie, Sony, NEC...).
 - [ ] 17. Projection mirrors.
 - [ ] 18. Truss at mounts.
 - [ ] 19. Auto-optimise: mungkahing bilang, model, lens at puwesto para sa target na brightness at pixel size.
-- [ ] 20. Warp at blend preview.
+- [x] 20. Warp at blend preview.
 - [ ] 21. Share links at sabay na pag-edit (kailangan ng hosting, kumpirmahin muna kay Edgar).

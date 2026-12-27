@@ -5,7 +5,7 @@ import type { Projector, Vec3 } from '../model/types';
 import type { Probe } from '../scene/sync';
 import { rayDirection, imageSizeAt } from '../model/frustum';
 import { basis } from '../model/projector';
-import { luxAt, nitsFromLux, pixelSizeAt } from '../model/photometry';
+import { luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt } from '../model/photometry';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 
@@ -13,6 +13,7 @@ export interface ProjectorFacts {
   distance: number | null;   // lens to the surface at the image centre, m
   imageW: number | null; imageH: number | null; // image size on a plane square to the lens at that depth, m
   pixelMm: number | null; lux: number | null;   // at the image centre (lux is an estimate)
+  stretch: number | null;    // that pixel's long side ÷ short side
   nits: number | null;       // the same light as the surface's gain sends it back (an estimate)
   gain?: number;             // of the surface it lands on
   hitSurface?: string; point?: Vec3; // where the image centre lands
@@ -23,9 +24,9 @@ export function projectorFacts(real: Projector, probe: Probe, efficiency: number
   // a folded beam is traced from where it leaves the mirror; its throw distance runs lens → mirror → surface
   const k = p.fold ? dot(sub(p.fold.c, p.position), p.fold.n) / dot(dir, p.fold.n) : 0;
   const hit = probe(add(p.position, scale(dir, k)), dir);
-  if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, lux: null, nits: null };
+  if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, stretch: null, lux: null, nits: null };
   const depth = dot(sub(hit.point as Vec3, p.position), basis(p).forward);
   const img = imageSizeAt(p, depth);
   const lux = luxAt(p, hit.point, hit.normal, efficiency);
-  return { distance: throwDistance(p, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), lux, nits: nitsFromLux(lux, hit.gain), gain: hit.gain, hitSurface: hit.surfaceId, point: hit.point as Vec3 };
+  return { distance: throwDistance(p, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), stretch: pixelShapeAt(p, hit.point, hit.normal)?.stretch ?? null, lux, nits: nitsFromLux(lux, hit.gain), gain: hit.gain, hitSurface: hit.surfaceId, point: hit.point as Vec3 };
 }

@@ -56,6 +56,16 @@ export default {
     await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Surface', 'Floor plan', 'Geometry'); await s.cam([1.5, -13, 12], [0.5, 0, 0]); await s.wait(900);
     await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Edit picture…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
     await s.page.getByRole('button', { name: 'Edit picture…' }).click(); await s.wait(500); await cropPlan(s); await s.shot('08-picture', { clip: '.dialog.picture' }); await s.page.keyboard.press('Escape');
+    { // the same drawing as a PDF: three A3 pages at 1 : 50
+      const maker = await s.page.context().newPage(), sheet = (n, turn = '') => `<div style="position:relative;width:420mm;height:296mm;break-after:page"><div style="position:absolute;left:30mm;top:30mm;width:320mm;${turn}">${PLAN.replace('width="1600" height="1000"', 'viewBox="0 0 1600 1000" width="100%"')}</div><b style="position:absolute;right:12mm;bottom:12mm;font:7mm sans-serif">${n} · A3 · 1 : 50</b></div>`;
+      await maker.setContent(`<body style="margin:0">${sheet('Ground floor')}${sheet('First floor', 'transform:scaleX(-1)')}${sheet('Second floor', 'transform:scaleY(-1)')}`);
+      const buffer = await maker.pdf({ width: '420mm', height: '297mm', printBackground: true }); await maker.close();
+      await s.page.getByRole('button', { name: 'Edit picture…' }).click(); const chosen = s.page.waitForEvent('filechooser'); await s.page.getByRole('button', { name: 'Choose a file…' }).click();
+      await (await chosen).setFiles({ name: 'gallery.pdf', mimeType: 'application/pdf', buffer }); await s.page.waitForFunction(() => document.querySelectorAll('.picture-pages canvas').length > 2); await s.wait(300);
+      await s.shot('08-pdf-pages', { clip: '.dialog.picture' });
+      await s.page.getByRole('button', { name: 'Page 1', exact: true }).click(); await s.page.getByLabel('Drawing scale').fill('50'); await s.wait(500);
+      await s.shot('08-pdf', { clip: '.dialog.picture', marks: [[s.page.getByLabel('Drawing scale')]] }); await s.page.keyboard.press('Escape');
+    }
     s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
     await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
     s = await blank(); await s.preset('Dome'); await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Geometry');
@@ -89,6 +99,22 @@ export default {
     await s.select('Screen wall'); await s.sections('Content');
     const [f] = await Promise.all([s.page.waitForEvent('filechooser'), s.page.getByRole('button', { name: 'Choose a video…' }).click()]);
     await f.setFiles({ name: 'intro.webm', mimeType: 'video/webm', buffer: readFileSync(here('../../e2e/fixtures/red.webm')) }); await s.wait(1500); await s.select(); await s.shot('10-video', { clip: '.mediabar', pad: 40 });
+  },
+  '10-ndi': async () => { // the desktop app with its Rust side played here: the source sends the facade's own content
+    const s = await blank({ width: 1600, height: 860, init: () => {
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      window.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => 1, unregisterCallback() {},
+        invoke: async (cmd, a) => cmd === 'ndi_sources' ? ['MEDIA-SERVER (Output 1)', 'MEDIA-SERVER (Output 2)', 'STAGE-CAM (Front of house)'] : cmd === 'ndi_frame' ? (await new Promise((r) => setTimeout(r, 200)), window.picture) : cmd.includes('is_visible') ? true : cmd === 'take_opened' || cmd.includes('get_all_') ? [] : null };
+    } });
+    await s.run(async ({ app, A, commit, pjx }, text) => {
+      app.store.load(JSON.parse(text)); pjx.overlay.value = null;
+      const p = app.store.project.value, f = p.surfaces.find((x) => x.name === 'Facade'), i = p.assets[f.image], img = new Image(); img.src = `data:${i.format};base64,${i.data}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const k = c.getContext('2d'); k.drawImage(img, 0, 0);
+      const b = new ArrayBuffer(12 + c.width * c.height * 4); new Uint32Array(b, 0, 3).set([c.width, c.height, 1]); new Uint8Array(b, 12).set(k.getImageData(0, 0, c.width, c.height).data); window.picture = b;
+      commit((d) => { const x = d.surfaces.find((y) => y.id === f.id); delete x.image; x.video = { name: 'MEDIA-SERVER (Output 1)', ndi: true }; });
+    }, readFileSync(here('town-hall.pjx'), 'utf8'));
+    await goView(s, 'From the square'); await s.select('Facade'); await s.sections('Content'); await s.wait(1500); await s.shot('10-ndi-live', { clip: ['.centre', RIGHT], marks: [[s.section('Content')]] });
+    await s.page.getByRole('button', { name: 'Replace NDI…' }).click(); await s.page.getByRole('button', { name: 'STAGE-CAM (Front of house)' }).waitFor(); await s.wait(); await s.shot('10-ndi', { clip: DIALOG });
   },
   '11': async () => {
     let s = await town(); await tab(s, 'People'); await s.wait(1200); await s.shot('11-library', { clip: LEFT });
@@ -161,11 +187,15 @@ export default {
   },
   '18': async () => {
     const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
-    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixel size', 'pixels'], ['Brightness', 'brightness'], ['Sharpness', 'sharpness']]) { await s.mode(m); if (m === 'Pixel size') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
+    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixels', 'pixels'], ['Acuity', 'acuity'], ['Brightness', 'brightness']]) { await (m === 'Acuity' ? s.page.locator('.legend').getByRole('radio', { name: m }).dispatchEvent('click') : s.mode(m)); if (m === 'Pixels') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.getByRole('tab', { name: 'Coverage look' }).click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
     await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
     const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
     await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });
+    // stretch: one projector square on, one from the side
+    const f = await flat({ width: 1700, height: 900 }); await f.run(({ commit }) => commit((d) => { d.projectors.length = 2; d.projectors.forEach((p) => { delete p.pattern; }); Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'stretch' }); Object.assign(d.projectors[1], { position: [11, 1.5, 3.2], throwRatio: 1.6 }); }));
+    await f.run(({ A, P }) => { const p = P(); A.aimPointTo(p.projectors[1].id, [2.4, 1.6, p.surfaces[0].position[2]]); A.select([]); }); await f.cam([3, -15, 4], [2, 0, 1.4]); await f.wait(1800);
+    const [u, v] = await f.at([3.2, 0, 1.7]); await f.page.mouse.move(u, v, { steps: 3 }); await f.wait(900); await f.shot('18-stretch', { clip: VIEW, mouse: null });
   },
   '19': async () => {
     let s = await town({ width: 1700, height: 900 }); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();
@@ -226,6 +256,19 @@ export default {
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
     await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
+  },
+  '25-own': async () => {
+    const s = await town({ width: 1600, height: 1100 }), L = (n) => s.page.getByRole('group', { name: 'Page', exact: true }).getByLabel(n, { exact: true });
+    await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.locator('.report-pres').getByRole('button', { name: 'None', exact: true }).click();
+    await s.page.getByRole('button', { name: 'Add page: Compare two' }).click(); await L('Page title').fill('Coverage and brightness');
+    for (const i of [1, 2]) await L(`Picture ${i}`).selectOption({ label: 'From the square' });
+    await L('Caption 1').fill('What the audience sees'); await L('Caption 2').fill('How bright it is'); await s.wait(800); await s.shot('25-own-edit', { clip: DIALOG });
+    const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.pg').first().waitFor({ timeout: 60000 }); await t.waitForTimeout(800);
+    await t.locator('.pg').first().screenshot({ path: `${IMG}/25-own-page.jpg`, type: 'jpeg', quality: 80 }); await t.close();
+  },
+  '19-warp': async () => {
+    const s = await town(); await s.select('PJ 1'); await s.page.getByRole('button', { name: 'Warp preview…' }).click(); await s.page.locator('.warp-pics img').nth(1).waitFor(); await s.wait(1500); await s.shot('19-warp', { clip: DIALOG });
+    await s.page.getByRole('radio', { name: 'Grid' }).click(); await s.wait(2500); await s.shot('19-warp-grid', { clip: DIALOG });
   },
   '27': async () => { const s = await town(); const b = s.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Export 3D' }); await b.click(); await s.wait(); await s.shot('27-export', { clip: [b, '.menu-list'], pad: 10 }); },
   '28': async () => {

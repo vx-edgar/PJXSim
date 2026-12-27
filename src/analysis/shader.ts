@@ -1,5 +1,5 @@
 // One shader colours every surface for the active analysis mode.
-// Per-point maths mirrors src/model/photometry.ts (luxAt, pixelSizeAt, acuityAt): keep them in step.
+// Per-point maths mirrors src/model/photometry.ts (luxAt, pixelSizeAt, pixelShapeAt, acuityAt): keep them in step.
 // Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
 import * as THREE from 'three';
 import { rangeFor, coverageLook } from '../core/view-prefs';
@@ -82,6 +82,8 @@ in vec3 vLocalN;
 #endif
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
+uniform int uOut;            // warp preview: draw what this projector sends out, in its own picture (-1 = off)
+uniform float uGrid;         // warp preview: a grid of this many metres in place of the surfaces' own content (0 = off)
 uniform int uRear;           // 1 = rear projection: the image shows on the side away from the lens (0 in Cameras: a camera looks at the image side)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
 uniform vec3 uLookC[6];      // gradient start / middle / end, overlap, line, shadow
@@ -101,10 +103,23 @@ vec3 ramp(float t) {
 
 float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
 
+// Long side ÷ short side of a pixel on the surface (model/photometry.ts, pixelShapeAt), from how fast its two coordinates change.
+float pixelStretch(vec3 a, vec3 b, vec3 n) {
+  a -= n * dot(a, n); b -= n * dot(b, n);
+  float aa = dot(a, a), bb = dot(b, b), ab = dot(a, b), s = aa + bb, det = max(aa * bb - ab * ab, 1e-12);
+  return (s + sqrt(max(s * s - 4.0 * det, 0.0))) / (2.0 * sqrt(det));
+}
 // A line every period metres; px = metres per screen pixel, so it stays smooth and fades out when too fine to draw.
 float rule(float x, float period, float width, float px) {
   float d = abs(fract(x / period - 0.5) - 0.5) * period;
   return (1.0 - smoothstep(width, width + 1.3 * px, d)) * clamp(period / (4.0 * px), 0.0, 1.0);
+}
+// Straight lines on the surface, every uGrid metres, with faint ones half way.
+vec3 warpGrid(vec3 n, float px) {
+  vec3 an = abs(n);
+  vec2 p = an.z >= an.x && an.z >= an.y ? vWorld.xy : an.x >= an.y ? vWorld.zy : vWorld.xz;
+  float w = uGrid * 0.02, h = uGrid * 0.5;
+  return vec3(0.03 + 0.97 * max(max(rule(p.x, uGrid, w, px), rule(p.y, uGrid, w, px)), 0.15 * max(rule(p.x, h, w * 0.6, px), rule(p.y, h, w * 0.6, px))));
 }
 // Coverage in the chosen look. edge = metres to the nearest image edge, frame = how much of an image's edge line is here, uv = place in the image.
 vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, float px) {
@@ -184,12 +199,13 @@ void main() {
   vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
   float viewSide = dot(faceN, cameraPosition - vWorld);
   int count = 0;
+  vec3 outC = vec3(0.0); float outW = 1.0;
   float edge = 1e9, frame = 0.0, frameW = 0.0; vec2 uvW = vec2(0.0); // for the coverage look
   float px1 = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
   bool shadowed = false;
   vec3 colorSum = vec3(0.0);
   float lux = 0.0;
-  float pix = 1e9;
+  float pix = 1e9, stretch = 1.0;
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
   float cover = 0.0;
@@ -246,17 +262,27 @@ void main() {
 #else
       if (t.x > 2.5) own.rgb = vec3(0.0); // the dome and globe patterns light nothing else
 #endif
+      if (uGrid > 0.0) own.rgb = warpGrid(n, px1);
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(at, t.z)).rgb; }
+    if (i == uOut) { outC = pv; outW = w; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
     lux += l; luxW += w * l;
     pv *= dimmed(l); patternSum += pv; patternW += w * pv;
-    pix = min(pix, 1000.0 * sqrt(area / r.w * cosA / cosT));
+    float own = 1000.0 * sqrt(area / r.w * cosA / cosT);
+    if (own < pix) { // the finest image counts
+      pix = own;
+      if (uMode == 2 && uPixelUnit == 2) stretch = pixelStretch((r.xyz - x * f.xyz) * u.w / (fr.y - fr.x), (u.xyz - y * f.xyz) * r.w / u.w / (fr.w - fr.z), n);
+    }
   }
 
+  if (uOut >= 0) { // black where its light meets nothing
+    fragColor = linearToOutputTexel(vec4(uHasSkin == 1 ? vec3(0.0) : outC * (uBlend == 1 && wSum > 0.0 ? outW / wSum : 1.0), 1.0));
+    return;
+  }
   if (uXray > 0 && count == 0 && (uHasSkin == 0 || (uHasSkin == 2 && uXray == 1))) discard; // people stay, and a floor plan under the light
   bool blended = uBlend == 1 && wSum > 0.0;
   if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
@@ -280,6 +306,8 @@ void main() {
       float arcmin = pix / 1000.0 / length(uEye - vWorld) * 3437.7468;
       col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
     } else if (shadowed) col = base * 0.5;
+  } else if (count > 0 && uMode == 2 && uPixelUnit == 2) {
+    col = (stretch <= 1.5 ? vec3(0.24, 0.81, 0.43) : stretch <= 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
   } else if (count > 0) {
     float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux * uGain / 3.14159265 : lux;
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
@@ -308,7 +336,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
-      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 }, uOut: { value: -1 }, uGrid: { value: 0 },
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });
@@ -351,7 +379,7 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
-  u.uPixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
+  u.uPixelUnit.value = s.pixelUnit === 'stretch' ? 2 : s.pixelUnit === 'px/m' ? 1 : 0;
   u.uBrightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
@@ -380,13 +408,13 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up, forward, frustum, colour, pattern,
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up + pixels across, forward, frustum, colour, pattern,
 // then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
-    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, 0, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
+    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, p.resX, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
       globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
       ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });

@@ -22,6 +22,8 @@
         }
       ]
     },
+    "opener:allow-open-url",
+    "opener:allow-default-urls",
     "updater:default",
     "process:allow-restart",
     "core:window:allow-show",

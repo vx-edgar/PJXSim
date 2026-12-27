@@ -3,12 +3,13 @@ import { placeTip } from './tip-place';
 // A control is found by its data-help id, else by its name (aria-label, field label, title or text), so most
 // controls need no markup. Entries live in help-text.ts; sprinkles add their own with app.help.register().
 import { signal } from '@preact/signals';
-import { HELP_TEXT } from './help-text';
 
 export interface HelpEntry { name?: string; tip: string; desc?: string; key?: string; }
 export interface HelpShown { name: string; tip: string; desc?: string; key?: string; known?: boolean; }
 
-export const helpEntries = signal<Record<string, HelpEntry>>({ ...HELP_TEXT });
+export const helpEntries = signal<Record<string, HelpEntry>>({});
+// The built-in texts are large, so they come just after the app is on screen; entries registered meanwhile keep their place on top.
+export const loadHelp = () => import('./help-text').then(({ HELP_TEXT }) => { helpEntries.value = { ...HELP_TEXT, ...helpEntries.value }; });
 export const registerHelp = (id: string, e: HelpEntry) => { helpEntries.value = { ...helpEntries.value, [id]: e }; };
 export const hovered = signal<HelpShown | null>(null);
 
@@ -42,6 +43,7 @@ export function helpFor(c: Element): HelpShown | null {
 // One listener for the whole page: feeds the Info panel and shows our own tooltip (native titles are moved
 // to data-tip so the two never show together).
 export function installHelp() {
+  void loadHelp();
   const tip = document.createElement('div');
   tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
   document.body.appendChild(tip);

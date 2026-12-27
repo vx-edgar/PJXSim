@@ -20,7 +20,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
-    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), xray: uniform(0, 'int'),
+    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
   const gain = uniform(1).onObjectUpdate(({ object }: any) => gainOn(object)); // of the surface being drawn (uGain in shader.ts)
@@ -41,6 +41,10 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   // Coverage in the chosen look (as shader.ts: rule and paintLook)
   const rule = (x: any, period: number, width: number, px1: any) => smoothstep(width, px1.mul(1.3).add(width), abs(fract(x.div(period).sub(0.5)).sub(0.5)).mul(period)).oneMinus().mul(clamp(float(period / 4).div(px1), 0, 1));
   const plane = (n: any) => { const an: any = abs(n), p = positionWorld; return select(an.z.greaterThanEqual(an.x).and(an.z.greaterThanEqual(an.y)), p.xy, select(an.x.greaterThanEqual(an.y), p.zy, p.xz)); };
+  const warpGrid = (n: any, px1: any) => { // as shader.ts
+    const p = plane(n).toVar(), w = u.grid.mul(0.02), h = u.grid.mul(0.5), line = (x: any, every: any, wide: any) => smoothstep(wide, px1.mul(1.3).add(wide), abs(fract(x.div(every).sub(0.5)).sub(0.5)).mul(every)).oneMinus().mul(clamp(every.div(px1.mul(4)), 0, 1));
+    return vec3(max(max(line(p.x, u.grid, w), line(p.y, u.grid, w)), max(line(p.x, h, w.mul(0.6)), line(p.y, h, w.mul(0.6))).mul(0.15)).mul(0.97).add(0.03));
+  };
   const relief = (n: any) => clamp(dot(n, normalize(vec3(0.35, 0.55, 0.75))), 0, 1).mul(0.58).add(0.42);
   const lookShadow = (n: any, px1: any) => { const p = plane(n); return lookC[5].mul(mix(1, 2.6, rule(p.x.add(p.y), 0.22, 0.03, px1).mul(0.6))).mul(relief(n).mul(0.4).add(0.6)); };
   const lookLight = (n: any, over: any, edge: any, frame: any, uv: any, px1: any) => {
@@ -95,8 +99,9 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
     const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
+    const outC = vec3(0).toVar(), outW = float(1).toVar(); // warp preview (uOut in shader.ts)
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
-    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), cover = float(0).toVar();
+    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), cover = float(0).toVar();
     const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
@@ -148,15 +153,26 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
           own.assign(vec3(0));
           if (picture) GLOBE_PATTERNS.forEach((_, k) => If(abs(t.x.sub(3 + k)).lessThan(0.5), () => { own.assign(picture(k)); }));
         });
+        If(u.grid.greaterThan(0), () => { own.assign(warpGrid(n, px1)); });
         pv.assign(mix(own, ov.rgb, ov.a));
       })
         .ElseIf(t.x.greaterThan(0.5), () => { patterns.addAssign(1); pv.assign(patternTex.sample(at).depth(int(t.z)).rgb); });
+      If(i.equal(u.out), () => { outC.assign(pv); outW.assign(w); });
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
       const l = a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
       lux.addAssign(l); luxW.addAssign(w.mul(l));
       pv.mulAssign(dimmed(l)); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
-      pix.assign(min(pix, sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000)));
+      const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
+      If(own.lessThan(pix), () => {
+        pix.assign(own);
+        If(u.mode.equal(2).and(u.pixelUnit.equal(2)), () => { // the finest image counts (as shader.ts, pixelStretch)
+          const flat = (v: any) => v.sub(n.mul(dot(v, n))).toVar();
+          const s = flat(r.xyz.sub(f.xyz.mul(x)).mul(up.w).div(fr.y.sub(fr.x))), t2 = flat(up.xyz.sub(f.xyz.mul(y)).mul(r.w).div(up.w).div(fr.w.sub(fr.z)));
+          const sum = dot(s, s).add(dot(t2, t2)).toVar(), det = max(dot(s, s).mul(dot(t2, t2)).sub(dot(s, t2).mul(dot(s, t2))), 1e-12).toVar();
+          stretch.assign(sum.add(sqrt(max(sum.mul(sum).sub(det.mul(4)), 0))).div(sqrt(det).mul(2)));
+        });
+      });
     });
     const blended = u.blend.equal(1).and(wSum.greaterThan(0));
     If(blended, () => { lux.assign(luxW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
@@ -181,6 +197,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
         const arcmin = pix.div(1000).div(length(u.eye.sub(positionWorld))).mul(3437.7468);
         col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
+    }).ElseIf(count.greaterThan(0).and(u.mode.equal(2)).and(u.pixelUnit.equal(2)), () => {
+      col.assign(select(stretch.lessThanEqual(1.5), vec3(0.24, 0.81, 0.43), select(stretch.lessThanEqual(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
     }).ElseIf(count.greaterThan(0), () => {
       const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.mul(gain).div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
@@ -193,7 +211,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     // X-ray: what takes no light is left out (alphaTest, on only then); people stay, and a floor plan under the light
-    return vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1)));
+    const seen = vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1)));
+    return select(u.out.greaterThanEqual(0), vec4(skin ? vec3(0) : outC.mul(select(blended, outW.div(max(wSum, 1e-6)), float(1))), 1), seen);
   });
 
   const material = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide });
@@ -212,7 +231,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   const { u } = a, s = project.settings;
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
-  u.pixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
+  u.pixelUnit.value = s.pixelUnit === 'stretch' ? 2 : s.pixelUnit === 'px/m' ? 1 : 0;
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);

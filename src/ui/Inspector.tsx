@@ -6,7 +6,7 @@ import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
-import { app, deg, rad, fmt, overlay, symmetryTarget } from './app-parts';
+import { app, deg, rad, fmt, ndiPick, openWarp, overlay, symmetryTarget } from './app-parts';
 import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
@@ -22,6 +22,8 @@ import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
+import { ndiNote } from '../core/ndi';
+import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
@@ -522,6 +524,7 @@ function ProjectorFields({ p }: { p: Projector }) {
     <div class="actions">
       <label class="check"><input type="checkbox" checked={p.visible !== false} onChange={() => app.actions.toggleEnabled([p.id])} /> On</label>
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
+      {p.visible !== false && <button class="btn" data-help="warp" onClick={() => openWarp(p.id)}>Warp preview…</button>}
     </div>
   </>;
 }
@@ -680,9 +683,10 @@ function GeometryFields({ s }: { s: Surface }) {
 function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; onPick: (v: VideoRef) => void; onRemove?: () => void }) {
   const pick = () => { void pickVideo().then((x) => { if (x) onPick(x); }); };
   return <div class="actions wrap">
-    <button class="btn" onClick={pick}>{v ? 'Replace video…' : 'Choose a video…'}</button>
+    <button class="btn" onClick={pick}>{v && !v.ndi ? 'Replace video…' : 'Choose a video…'}</button>
+    {isDesktop && <button class="btn" data-help="ndi" onClick={() => { ndiPick.value = onPick; overlay.value = 'ndi'; }}>{v?.ndi ? 'Replace NDI…' : 'NDI source…'}</button>}
     {v && onRemove && <button class="btn ghost" onClick={onRemove}>Remove</button>}
-    {v && <span class="muted small">{v.name}{videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
+    {v && <span class="muted small">{v.name}{v.ndi ? ` · NDI, ${ndiNote(v.name)}` : videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
   </div>;
 }
 
@@ -905,7 +909,7 @@ function SeatFields({ s }: { s: Seat }) {
     <Group title="Seat">
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => edit<Seat>(s.id, 'Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
-      <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
+      <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the Acuity map</label>
     </Group>
     <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
     <Placement ids={[s.id]} parentId={s.parentId} />
