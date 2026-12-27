@@ -1,6 +1,7 @@
 // Colour key for the current analysis, with editable range and unit.
 import { app } from './app-parts';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { IconChevron } from './icons';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
@@ -30,38 +31,48 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     return () => { live = false; clearTimeout(t); };
   }, [store.project.value, measured, solo.value, held.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
+  // Folds to its title; switching to another analysis opens it again (Acuity counts as Pixels). A share preview has no fold.
+  const group = s.mode === 'acuity' ? 'pixels' : s.mode, [open, setOpen] = useState(true);
+  useLayoutEffect(() => setOpen(true), [group]);
+  const title = { coverage: 'Coverage', overlap: 'Overlap', cameras: 'What the cameras see', acuity: store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view',
+    pixels: flat ? 'Pixel stretch' : s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density', brightness: s.brightnessUnit === 'contrast' ? 'Contrast' : 'Brightness' }[s.mode];
+  const unit = s.mode === 'pixels' && !flat ? s.pixelUnit : s.mode === 'brightness' && s.brightnessUnit !== 'contrast' ? s.brightnessUnit : '';
+  const name = <><b>{title}</b>{unit && <span class="scale-unit">{unit}</span>}{s.mode === 'brightness' && <span class="muted small">estimate</span>}</>;
+  const fold = !readOnly && <button class="btn ghost legend-fold" data-help="legend.fold" aria-label={open ? 'Fold legend' : 'Open legend'} aria-expanded={open}
+    onClick={() => { setOpen(!open); requestAnimationFrame(() => document.querySelector<HTMLElement>('.legend-fold')?.focus()); }}>{!open && name}<IconChevron size={14} /></button>;
+  if (!open) return <div class={`legend folded${ramped ? ' scale' : ''}`}>{fold}</div>;
   const look = s.mode === 'coverage' && lookCss(coverageLook.value);
   if (look) return (
-    <div class="legend"><b>Coverage</b>
+    <div class="legend">{name}
       <span class="key"><i class="wide" style={{ background: look.light }} />lit, dimmer = less light</span>
-      <span class="key" data-help="legend.blend"><i style={{ background: s.blend ? look.light : look.over }} />{s.blend ? 'blend (faded)' : 'blend'}</span><span class="key"><i style={{ background: look.shadow }} />shadow</span></div>
+      <span class="key" data-help="legend.blend"><i style={{ background: s.blend ? look.light : look.over }} />{s.blend ? 'blend (faded)' : 'blend'}</span><span class="key"><i style={{ background: look.shadow }} />shadow</span>{fold}</div>
   );
   if (s.mode === 'coverage') return (
-    <div class="legend"><b>Coverage</b>
+    <div class="legend">{name}
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour, dimmer = less light</span>
-      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span><span class="key"><i class="shadowed" />shadow</span></div>
+      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span><span class="key"><i class="shadowed" />shadow</span>{fold}</div>
   );
   if (s.mode === 'overlap') return (
-    <div class="legend"><b>Overlap</b>
-      <span class="key"><i style={{ background: '#3ccf6e' }} />1</span><span class="key"><i style={{ background: '#f2d43a' }} />2</span><span class="key"><i style={{ background: '#e8452c' }} />3+</span></div>
+    <div class="legend">{name}
+      <span class="key"><i style={{ background: '#3ccf6e' }} />1</span><span class="key"><i style={{ background: '#f2d43a' }} />2</span><span class="key"><i style={{ background: '#e8452c' }} />3+</span>{fold}</div>
   );
   if (s.mode === 'cameras') return (
-    <div class="legend"><b>What the cameras see</b>
+    <div class="legend">{name}
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />camera colour</span>
       <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
-      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
+      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}{fold}</div>
   );
   const pixelKinds = !readOnly && <PixelKinds s={s} commit={commit} />;
   if (flat) { const part = stats?.lit.length ? stretchShares(stats.lit) : null; return (
-    <div class="legend" role="group" aria-label="Pixel stretch scale"><b>Pixel stretch</b>{pixelKinds}
+    <div class="legend" role="group" aria-label="Pixel stretch scale">{name}{pixelKinds}
       {STRETCH_KEYS.map(([c, t], i) => <span key={c} class="key"><i style={{ background: c }} />{t}{part && <span class="muted small">{part[i].toFixed(0)} %</span>}</span>)}
-      <span class="muted small">long side ÷ short side, 1 = square</span></div>
+      <span class="muted small">long side ÷ short side, 1 = square</span>{fold}</div>
   ); }
   if (s.mode === 'acuity') return (
-    <div class="legend"><b>{store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view'}</b>{pixelKinds}
+    <div class="legend">{name}{pixelKinds}
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
       <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
-      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
+      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}{fold}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const contrast = !pix && s.brightnessUnit === 'contrast'; // fixed scale: no range controls
@@ -69,7 +80,6 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const [lo, hi] = rangeFor(s, key);
   // typing a value takes over from Auto, starting from the range on show
   const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [lo, hi] as [number, number]; r[i] = v; d.ranges[key] = r; d.autoRange = false; });
-  const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const steps = s.steps ?? 8;
   const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
@@ -80,11 +90,8 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const top = Math.max(1, ...(shares ?? [1]));
   return (
     <div class="legend scale" role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
-      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={label} />}
       <div class="scale-head">
-        <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : contrast ? 'Contrast' : 'Brightness'}</b>
-        {!contrast && <span class="scale-unit">{unit}</span>}
-        {!pix && <span class="muted small">estimate</span>}
+        {name}
         {pix ? pixelKinds : !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
           {(['lux', 'nits', 'contrast'] as const).map((u) => {
             const on = s.brightnessUnit === u;
@@ -94,7 +101,9 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
             })}>{u}</button>;
           })}
         </div>}
+        {fold}
       </div>
+      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={label} />}
       {steps > 0 ? (
         <ol class="bands" aria-label="Colour steps, highest first">
           {bands.map((i) => (

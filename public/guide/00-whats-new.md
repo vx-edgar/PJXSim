@@ -2,6 +2,7 @@
 
 ## 27 December 2026
 
+- **Fold the legend:** the arrow on the Brightness legend, and on those of the other analyses, folds it to its title so you see more of the stage. It opens by itself when you switch analysis. See [The legend](18-analysis.md#the-legend).
 - **Through lens keeps the projector's shape:** the whole picture shows in a frame of its own aspect ratio, never cut or stretched, on any screen. See [Look through a lens](04-moving-around.md#look-through-a-lens).
 - **Selection dropdown in the left panel:** **Everything** and **All** are now at the bottom of the left panel, which leaves more room in the tool bar. See [Select every item of a type](05-selecting.md#select-every-item-of-a-type).
 - **New buttons and tabs:** what is on takes your accent colour on a soft tint, and every other icon is grey. The analysis modes have icons. See [Accent colour](28-settings.md#units-and-view).
