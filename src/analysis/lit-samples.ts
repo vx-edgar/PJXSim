@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { blendWeight, luxAt, optics, pixelShapeAt, pixelSizeAt } from '../model/photometry';
-import { placeCamera, SURFACE_LAYER, BODY_LAYER, bodiesExcept } from './shadowmaps';
+import { placeCamera, SURFACE_LAYER, BODY_LAYER, bodiesExcept, drawEach } from './shadowmaps';
 import { createSlicer } from '../core/slice';
 import { isNodeRenderer, readFloats, renderTarget, kit, type AnyRenderer } from './gpu';
 
@@ -36,20 +36,28 @@ function materials(renderer: AnyRenderer) {
 export interface LitSample { lux: number; gain?: number; /* of its surface; none = 1 */ pix: number; stretch?: number; /* of that pixel */ area: number; point?: Vec3; normal?: Vec3; by?: number[]; } // point, normal (turned to the lens) and by (the projectors that light it) only when asked: they are heavy to keep
 
 // `counted`: the meshes whose lit area is wanted (all others still cast shadows). `stale`: checked now and then; true ends the run early.
-export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256, blend = false, stale: () => boolean = () => false, where = false): Promise<LitSample[]> {
+export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], counted: Set<THREE.Object3D>, efficiency: number, size = 256, blend = false, stale: () => boolean = () => false, where = false, pause?: () => Promise<void>): Promise<LitSample[]> {
   if (!projectors.length) return [];
   const { lens, mats } = materials(renderer);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); // projector cases block light too
-  const meshes: { m: THREE.Mesh; mat: THREE.Material | THREE.Material[] }[] = [];
-  scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (o.layers.isEnabled(SURFACE_LAYER) || o.layers.isEnabled(BODY_LAYER))) meshes.push({ m, mat: m.material }); });
-  const prevTarget = renderer.getRenderTarget(), prevBackground = scene.background, prevOverride = scene.overrideMaterial;
-  const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
-  scene.background = null; scene.overrideMaterial = null;
-  renderer.setClearColor(0x000000, 0);
+  let meshes: { m: THREE.Mesh; mat: THREE.Material | THREE.Material[] }[] = [];
   // draw every view first (one target each) and put the scene back before any read, which may wait on WebGPU
-  const drawn = projectors.map((p) => {
+  const drawn = await drawEach(projectors, () => {
+    meshes = [];
+    scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (o.layers.isEnabled(SURFACE_LAYER) || o.layers.isEnabled(BODY_LAYER))) meshes.push({ m, mat: m.material }); });
+    const prevTarget = renderer.getRenderTarget(), prevBackground = scene.background, prevOverride = scene.overrideMaterial;
+    const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
+    scene.background = null; scene.overrideMaterial = null;
+    renderer.setClearColor(0x000000, 0);
+    return () => {
+      bodiesExcept();
+      for (const { m, mat } of meshes) m.material = mat;
+      scene.background = prevBackground; scene.overrideMaterial = prevOverride;
+      (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+    };
+  }, (p) => {
     placeCamera(camera, p);
     lens.fromArray(p.position);
     bodiesExcept(p.id);
@@ -60,11 +68,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
       return rt;
     });
     return { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), targets };
-  });
-  bodiesExcept();
-  for (const { m, mat } of meshes) m.material = mat;
-  scene.background = prevBackground; scene.overrideMaterial = prevOverride;
-  (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+  }, pause);
   const views: { m: THREE.Matrix4; pos: Float32Array; nrm: Float32Array }[] = [];
   for (const d of drawn) {
     views.push({ m: d.m, pos: await readFloats(renderer, d.targets[0], size), nrm: await readFloats(renderer, d.targets[1], size) });

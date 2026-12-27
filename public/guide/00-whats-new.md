@@ -2,6 +2,7 @@
 
 ## 27 December 2026
 
+- **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
 - **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).
 - **Loading icon while saving:** the Save icon spins until the save is done.
 - **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).

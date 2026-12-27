@@ -592,3 +592,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Press **Save**: its icon spins, and turns back when the save is done.
 - [ ] **Settings**, **General**, **Autosave every** 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.
+
+## Big models that move like small ones (27 December)
+
+- [ ] Open a project with a big model. Orbit, pan and zoom: it moves at once, a little plainer, and is sharp again when you stop.
+- [ ] Drag the model, then the big floor plan: smooth, with the light and the shadows following.
+- [ ] Hold the mouse still while dragging: after a moment the picture gets sharp.
+- [ ] Let go: no freeze; Surface stats says **updating…** and fills in by itself.
+- [ ] The same in **Wireframe**, with a picture or video on the model, and in a share preview.

@@ -31,6 +31,16 @@ You can also type the model's **Position** and **Rotation** on the card.
 
 ![The sizes of an imported model](img/09-fields.jpg)
 
+## Big models
+
+**What it is for:** working with a big or very detailed model as if it were a small one.
+
+**How to use it:** nothing to switch on. Just after a model loads, the app makes a lighter copy of it in the background. While you orbit, pan, zoom or drag, you see that copy; when you stop, or hold still for a moment, the full model is back.
+
+![The same building while the view turns, and once it stops](img/09-light-copy.jpg)
+
+Surface stats, reports, saved pictures and 3D exports always use the full model.
+
 ## Good to know
 
 - Keep models light: the venue's surfaces are enough. Furniture and small detail slow the view without changing the plan.

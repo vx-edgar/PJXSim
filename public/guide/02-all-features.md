@@ -64,6 +64,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Import a model](09-models.md#import-a-model) | Projecting on your own 3D file: OBJ, GLB / glTF, DAE (Collada), FBX or SKP (SketchUp) |
 | [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, or switching off a part you don't need |
 | [Fix the size or direction later](09-models.md#fix-the-size-or-direction-later) | A model that came in tiny, huge or lying on its side |
+| [Big models](09-models.md#big-models) | Moving round a big or very detailed model as if it were a small one |
 | [Show an image or video](10-content.md#show-an-image-or-video) | Seeing your real show content on the building, cut by shadows and only where the light reaches |
 | [Live NDI source](10-content.md#live-ndi-source) | Seeing the live output of a media server or camera on the surface, in the Mac and Windows app |
 | [Play videos](10-content.md#play-videos) | Checking movement and timing on the surface |
