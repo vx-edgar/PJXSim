@@ -40,7 +40,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .grab::before { content: ''; width: 5px; height: 46px; border-radius: 3px; background: #8a8a8a; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); } .grab:hover::before { background: var(--lamp); }
 .grab.at-left { left: -7px; } .grab.at-right { right: -7px; } .left-shut .grab.at-left { left: 0; } .right-shut .grab.at-right, .side-shut .grab.at-right { right: 0; }
 .splitter:hover, .splitter:active { background: linear-gradient(90deg, transparent 3px, #6a6a6a 3px, #6a6a6a 4px, transparent 4px); }
-.left-foot { flex: none; margin-top: auto; padding: 7px 12px; border-top: 1px solid var(--line); } .left-foot .seg { display: flex; } .left-foot .seg .field { flex: 1; min-width: 0; max-width: none; }
+.left-foot { flex: none; margin-top: auto; padding: 7px 12px; border-top: 1px solid var(--line); } .left-foot .seg { display: flex; } .left-foot .seg .field.field { flex: 1; min-width: 0; max-width: none; } .left-foot .seg > button { flex: none; }
 .outliner .library { flex: 1; min-height: 0; border-bottom: 0; }
 .surface-lib .model-add { width: 100%; }
 .surface-lib .model-name { display: inline-flex; align-items: center; gap: 8px; }
