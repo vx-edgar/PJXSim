@@ -107,7 +107,7 @@ test('no update information: a plain message, and the button can be pressed agai
   await expect(button).toBeEnabled();
 });
 
-test('in the browser: Check for updates keeps the work and reloads; not while offline or when the work cannot be kept', async ({ page, context }) => {
+test('in the browser: Check for updates stays in Settings; a newer page reloads with the work kept, not while offline or when it cannot be kept', async ({ page, context }) => {
   await freshPreset(page); await openSettings(page, 'General');
   const card = page.locator('.set-page .group-block', { has: page.locator('h4', { hasText: 'Update' }) }), button = card.getByRole('button', { name: 'Check for updates' });
   await expect(card).toContainText(/Version \d+\.\d+\.\d+ \(web, /);
@@ -115,12 +115,20 @@ test('in the browser: Check for updates keeps the work and reloads; not while of
   const name = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0]?.name);
   const same = () => page.evaluate(() => !!(window as any).same);
   await context.setOffline(true); await button.click(); await expect(card).toContainText('Could not look for updates'); await context.setOffline(false);
+  await button.click(); await expect(card).toContainText('You have the latest version.'); expect(await same()).toBe(true); // nothing newer: Settings stays as it is
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/latest.png` });
+  // a newer page on the site: its script has another name
+  await page.route('/', async (r) => { if (r.request().isNavigationRequest()) return r.continue(); const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace(/index-[\w-]+\.js/, 'index-newer.js') }); });
   await page.evaluate(() => { const { app } = (window as any).__pjx; (window as any).real = app.flushAutosave; app.flushAutosave = async () => false; });
   await button.click(); await expect(card).toContainText('Not reloaded'); expect(await same()).toBe(true);
   // an edit from just now, before autosave has written it
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.flushAutosave = (window as any).real; app.store.commit('Rename', (d: any) => { d.projectors[0].name = 'Just now'; }); });
   await Promise.all([page.waitForEvent('load'), button.click()]);
-  await expect(page.locator('.home')).toContainText('You have the latest version.');
+  await expect(card).toContainText('You have the latest version.'); await expect(page.locator('.home')).toHaveCount(0); // back in Settings
   expect(await same()).toBe(false); await expect.poll(name).toBe('Just now');
   await page.reload(); await expect(page.locator('.home')).toBeVisible(); await expect(page.locator('.home')).not.toContainText('You have the latest version.'); // said once
+  // pressed on Home: back on Home
+  const home = page.locator('.home').getByRole('button', { name: 'Check for updates' });
+  await Promise.all([page.waitForEvent('load'), home.click()]);
+  await expect(page.locator('.home')).toContainText('You have the latest version.');
 });

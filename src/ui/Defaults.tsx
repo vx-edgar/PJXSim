@@ -63,7 +63,7 @@ const set = (patch: Partial<typeof defaults.value>) => { defaults.value = { ...d
 function General() {
   const d = defaults.value, own = !ACCENTS.some(([, c]) => c === d.accent);
   return <>
-    <Card title="Update" note={<span role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Keeps your work and reloads the page with the latest version.')}</span>}>
+    <Card title="Update" note={<span role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Looks for a newer version. If there is one, the page reloads with your work kept.')}</span>}>
       <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     </Card>
     <Card title="Saving" note={isDesktop ? 'Saves the open project to its own file or the shared folder when it has changes. Save a new project once yourself first.' : 'Saves the open project to the shared folder when it has changes. Save a new project there once yourself first. A browser can’t write to a .pjx file on its own.'}>
