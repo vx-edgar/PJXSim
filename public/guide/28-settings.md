@@ -94,7 +94,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 - Press and hold an item in the Scene list for its menu, with Delete.
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
-- The link always has the newest release. Press **Check for updates** on Home to get it: your work is kept and the page reloads.
+- The link always has the newest release. Press **Check for updates** on Home or in Settings to get it: your work is kept and the page reloads.
 - It needs internet to open.
 - Anyone with the link can open the app, but not your projects: they stay on the device you made them on.
 - Clearing Safari's data can delete the projects kept there, so save a `.pjx` file of important work.
@@ -125,4 +125,4 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 **Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.
 
-**In the browser and on an iPad,** press **Check for updates**. It keeps your work, reloads the page with the latest version and opens Home; **Continue** takes you back to your project. Without internet nothing reloads.
+**In the browser and on an iPad,** press **Check for updates**. If you have the latest version it says so and nothing else changes. If there is a newer one, it keeps your work, reloads the page and comes back to where you pressed it, Settings or Home. Without internet nothing reloads.

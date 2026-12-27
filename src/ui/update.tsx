@@ -2,7 +2,7 @@
 // shows a button (title bar, Home, Settings) that downloads it, saves the project, installs and restarts where the person was.
 import { signal } from '@preact/signals';
 import type { Update } from '@tauri-apps/plugin-updater';
-import { app } from './app-parts';
+import { app, overlay } from './app-parts';
 import { isDesktop, toast } from '../actions';
 import { IconRefresh } from './icons';
 
@@ -31,16 +31,22 @@ const saveWork = async () => {
   if (!await (app ? saveForRestart() : saveInMain())) throw new Error('your last changes could not be kept. Save the project to a file, then try again');
 };
 
-// On the web (Edgar): get the newest page and start it, with the project kept as it is. Nothing reloads while offline or when the work can't be kept.
+// On the web (Edgar): reload only when the site has a newer page, with the project kept as it is, and come back to Settings when it was
+// pressed there. Nothing reloads while offline or when the work can't be kept.
 const FRESH = 'pjx:fresh';
-if (!isDesktop && sessionStorage.getItem(FRESH)) { sessionStorage.removeItem(FRESH); updateState.value = 'You have the latest version.'; }
+const LATEST = 'You have the latest version.';
+export const settingsOver = isDesktop ? null : sessionStorage.getItem(FRESH); // the project that was open behind Settings (main.tsx)
+if (settingsOver) { sessionStorage.removeItem(FRESH); updateState.value = LATEST; }
 async function reloadPage() {
   if ((globalThis as any).claude?.use) { updateState.value = 'This preview is always the latest build.'; return; }
-  updateState.value = 'Getting the latest version…';
-  try { if (!(await fetch(location.href.split('#')[0], { cache: 'reload' })).ok) throw 0; } // also replaces the browser's own copy of the page
+  updateState.value = 'Checking…';
+  let page: string;
+  try { const r = await fetch(location.href.split('#')[0], { cache: 'reload' }); if (!r.ok) throw 0; page = await r.text(); } // also replaces the browser's own copy of the page
   catch { updateState.value = NO_ANSWER; return; }
+  const running = document.querySelector('script[type=module][src]')?.getAttribute('src'); // its name changes with every build, the version number doesn't
+  if (running && page.includes(running)) { updateState.value = LATEST; return; }
   if (!await app.flushAutosave()) { updateState.value = 'Not reloaded: your last changes could not be kept. Save the project to a file, then try again.'; return; }
-  sessionStorage.setItem(FRESH, '1');
+  sessionStorage.setItem(FRESH, overlay.value === 'defaults' ? app.store.project.value.id : 'home');
   location.reload();
 }
 
