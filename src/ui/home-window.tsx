@@ -75,9 +75,9 @@ export async function startHomeWindow(): Promise<boolean> {
     void WebviewWindow.getByLabel(LABEL).then(async (open) => {
       if (open) return open.setFocus();
       const visible = await main.isVisible();
-      // four project cards wide, the shape Home has in the browser
+      // the side menu and three project cards, the shape Home has in the browser
       const kept: { w: number; h: number } | null = JSON.parse(localStorage.getItem(SIZE) ?? 'null'); // the size Home was last given
-      const w = Math.min(kept?.w ?? 896, screen.availWidth);
+      const w = Math.min(kept?.w ?? 1120, screen.availWidth);
       const h = Math.min(kept?.h ?? Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
       const home = new WebviewWindow(LABEL, {
         url: 'index.html#home', title: 'PJxSim', width: w, height: h, center: true,
