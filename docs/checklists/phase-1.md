@@ -328,7 +328,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Settings with tabs
 
-- [ ] Tool strip → Settings: tabs on the left, the settings of the open tab on the right. Click each tab.
+- [ ] Tool strip → Settings: tabs on top, the settings of the open tab below. Click each tab.
 - [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
 - [ ] Settings › General: the Dimension colour is bright yellow-green, and so is a new measurement on the stage.
 - [ ] Inspector tab: drag a section and switch one off. The inspector follows.
@@ -503,7 +503,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Open source licenses (26 December)
 
-- [ ] Settings, Open source licenses: the parts are listed; press one and its license opens.
+- [ ] Settings, Licenses: the parts are listed; press one and its license opens.
 - [ ] Make a share preview, open it and press Licenses at the bottom: the notices show, and Escape or Close goes back.
 
 ## Home window (26 December)

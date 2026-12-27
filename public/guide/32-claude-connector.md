@@ -43,7 +43,7 @@ Claude Desktop and Claude Code can both have it; the second one to start shares 
 
 ## Switch it on in PJxSim
 
-1. Open **Settings** (tool strip › File › Settings) and open the **Claude connector** tab on the left.
+1. Open **Settings** (tool strip › File › Settings) and open the **Claude connector** tab.
 2. Switch on **Let Claude use PJxSim**.
 3. **Desktop app:** the key is read from `.pjxsim/connector.json` by itself. **Browser:** open that file (on a Mac, Finder › Go › Go to Folder… and type `~/.pjxsim`; on Windows, `%USERPROFILE%\.pjxsim`) and paste its text into **Connector key**.
 4. The dot turns green and the line says **Connected**. A **Claude** button appears in the title bar while the connector is on; its dot is green when Claude is connected, grey while waiting for Claude to start, and orange when the key is missing or wrong. Click it to open this tab.
