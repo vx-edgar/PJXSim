@@ -17,12 +17,16 @@ struct Feed { latest: Mutex<Latest>, arrived: Condvar, asked: Mutex<Instant> }
 struct Hub { ndi: Ndi, finder: Finder, feeds: HashMap<String, Arc<Feed>> }
 static HUB: Mutex<Option<Hub>> = Mutex::new(None);
 
-// On a Mac the installers put the library in places an app doesn't search by itself; on Windows they set NDI_RUNTIME_DIR_V6.
+// Where the installers put the library, for when the usual search misses it. On a Mac only the NDI runtime puts it in a shared
+// place; NDI Tools keeps it inside its own apps. On Windows both set NDI_RUNTIME_DIR_V6, which an app that was already open doesn't see.
+const PLACES: &[&str] = if cfg!(target_os = "macos") {
+  &["/usr/local/lib/libndi.dylib", "/Library/NDI SDK for Apple/lib/macOS/libndi.dylib", "/Applications/NDI Scan Converter.app/Contents/Frameworks/libndi.dylib"]
+} else if cfg!(windows) {
+  &[r"C:\Program Files\NDI\NDI 6 Tools\Runtime\Processing.NDI.Lib.x64.dll", r"C:\Program Files\NDI\NDI 6 Runtime\v6\Processing.NDI.Lib.x64.dll"]
+} else { &[] };
+
 fn start() -> grafton_ndi::Result<Ndi> {
-  let first = Ndi::new();
-  if first.is_ok() || !cfg!(target_os = "macos") { return first; }
-  ["/usr/local/lib/libndi.dylib", "/Library/NDI SDK for Apple/lib/macOS/libndi.dylib"].into_iter().filter(|p| Path::new(p).exists())
-    .find_map(|p| Ndi::with_options(&RuntimeOptions::new().library_path(p)).ok()).map_or(first, Ok)
+  Ndi::new().or_else(|e| PLACES.iter().filter(|p| Path::new(p).exists()).find_map(|p| Ndi::with_options(&RuntimeOptions::new().library_path(p)).ok()).ok_or(e))
 }
 
 fn with_hub<T>(work: impl FnOnce(&mut Hub) -> Result<T, String>) -> Result<T, String> {
