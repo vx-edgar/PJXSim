@@ -73,7 +73,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   Side: { tip: 'Side elevation', desc: 'Looks along X without perspective.' },
   'view.layout': { name: 'Layout', tip: 'One view, two, or four at once', desc: 'Splits the view: two side by side, two stacked, or four like a CAD program with the perspective view bottom right. Click in a pane to make it the active one; the view bar, the cube and the zoom buttons work on it.' },
   'view.pane': { name: 'View in this pane', tip: 'Choose what this pane shows', desc: 'Perspective, isometric, a flat view, through any projector\'s lens or camera, or from any seat or person. Each pane keeps its own angle and zoom.' },
-  'view.lens': { name: 'Through lens', tip: 'Look through a projector or camera', desc: 'Shows the scene exactly as one projector or calibration camera sees it: what is in its picture and what blocks it.' },
+  'view.lens': { name: 'Through lens', tip: 'Look through a projector or camera', desc: 'Shows the scene exactly as one projector or calibration camera sees it: what is in its picture and what blocks it. The frame is its whole picture in its true shape; what lies outside is dimmed.' },
   'view.lens.pick': { name: 'Through lens', tip: 'Look through this one' },
   Grid: { tip: 'Floor grid on / off', key: 'G', desc: 'Shows or hides the 1 m floor grid.' },
   Beams: { tip: 'All beams on / off', key: 'B', desc: 'Draws the light cone of every projector. The selected projector always shows its beam.' },

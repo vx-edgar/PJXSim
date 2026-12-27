@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { CAMERA_KITS } from '../src/library/data/cameras';
 import { aimCamera, cameraAspect, cameraLens, cameraPicture, cameraPixelAt, cameraView, createCamera, fitLens, fovMismatch, squarePixelFovV, type Spot } from '../src/model/camera';
 import { cornersAt, projectPoint } from '../src/model/frustum';
+import { createProjector } from '../src/model/projector';
 import { emptyProject } from '../src/model/project';
 import { parseProject, serializeProject } from '../src/model/file';
 import { collectClip, pasteClip } from '../src/model/clipboard';
@@ -44,6 +45,14 @@ describe('calibration cameras', () => {
     const [w, h] = size(own);
     expect(size(3)[1]).toBeCloseTo(h, 9); expect(size(3)[0]).toBeCloseTo(3 * h, 9);
     expect(size(0.5)[0]).toBeCloseTo(w, 9); expect(size(0.5)[1]).toBeCloseTo(w / 0.5, 9);
+  });
+  it('fits a shifted projector picture in the middle of any view', () => {
+    const p = createProjector({ throwRatio: 2.4, shiftH: 12, shiftV: 40, resX: 3840, resY: 2400 }), own = 1.6;
+    for (const a of [0.7, 1.13, own, 3]) {
+      const x = Math.min(1, own / a) / 2, y = Math.min(1, a / own) / 2; // half of the picture, in parts of the view
+      const at = cornersAt(p, 10).map((q) => projectPoint(fitLens(p, a), q)!).flatMap((h) => [Math.abs(h.u - 0.5), Math.abs(h.v - 0.5)]);
+      at.forEach((v, i) => expect(v).toBeCloseTo(i % 2 ? y : x, 6));
+    }
   });
   it('counts what it sees, what is hidden, and what lies behind', () => {
     const c = cam('CK_W56-4'), spot = (x: number, n: Vec3 = [0, 0, 1]): Spot => ({ point: [x, 0, -10], normal: n, mm: 10 });

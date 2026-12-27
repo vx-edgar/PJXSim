@@ -44,7 +44,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Views
 - Click Top, Front and Side. Expect flat views that fit the scene.
-- Choose Through lens → a projector. Expect the view from that lens, matching its beam.
+- Choose Through lens → a projector. Expect the view from that lens, matching its beam, in a frame of the projector's own aspect ratio whatever the window's shape.
 - Add a seat (Add → Seat), then From seat → that seat. Expect the view from its eye height.
 - Press F with something selected. Expect the view to frame it.
 
