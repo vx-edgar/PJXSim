@@ -29,7 +29,7 @@ jobs:
           echo '<fontconfig><alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' | sudo tee /etc/fonts/conf.d/56-inter.conf
           fc-match system-ui | grep Inter
       - run: npm run build
-      - run: npm run e2e -- --project=chromium --workers=1 --retries=1 --shard=${{ matrix.part }}/8
+      - run: npm run e2e -- --project=chromium --workers=1 --retries=1 --reporter=list --shard=${{ matrix.part }}/8
   desktop:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest

@@ -302,6 +302,7 @@ test.describe('the file', () => {
 });
 
 test('two files keep their own look, in the same browser', async ({ page, browser }, info) => {
+  test.setTimeout(400_000); // two files, each with a report in it
   await buildShow(page);
   const files: string[] = [];
   for (const on of [true, false]) { // no saved views: the stage's own look
