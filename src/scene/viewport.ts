@@ -246,7 +246,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
-  const fullRatio = () => (fastView.value ? 1 : stillRatio(size.value.w, size.value.h, window.devicePixelRatio));
+  const fullRatio = () => stillRatio(size.value.w, size.value.h, fastView.value ? Math.min(1, window.devicePixelRatio) : window.devicePixelRatio);
   const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
   function resize() {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);

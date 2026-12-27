@@ -38,5 +38,5 @@ it('a still view is as sharp as the screen, up to the pixels of a 4K picture', (
   expect(stillRatio(1440, 900, 2)).toBe(2); expect(stillRatio(1440, 900, 1)).toBe(1); expect(stillRatio(390, 800, 3)).toBe(2);
   const r = stillRatio(3240, 2000, 2); // most of an 8K display
   expect(r).toBeGreaterThan(1.1); expect(3240 * r * 2000 * r).toBeLessThanOrEqual(3840 * 2160 + 1);
-  expect(stillRatio(5000, 3000, 2)).toBe(1); // never blurrier than one pixel for each point
+  const huge = stillRatio(5120, 2880, 1); expect(5120 * huge * 2880 * huge).toBeLessThanOrEqual(3840 * 2160 + 1); // 4K is the most, on any screen
 });
