@@ -9,7 +9,7 @@ import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { SavedView, ShotUnit, Vec3, ViewLook } from '../model/types';
 import { createSync, type WarpLook } from './sync';
-import { createPacer } from './pacer';
+import { createPacer, stillRatio } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
 import { eyesOf } from '../model/people';
 import { resolveScene } from '../model/scene';
@@ -246,10 +246,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
+  const fullRatio = () => (fastView.value ? 1 : stillRatio(size.value.w, size.value.h, window.devicePixelRatio));
   const rectOf = (i: number): PaneRect => rects().find((r) => r.i === i) ?? { i, x: 0, y: 0, ...size.value };
   function resize() {
     const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight);
     if (size.value.w !== w || size.value.h !== h) size.value = { w, h };
+    if (renderer.getPixelRatio() > fullRatio()) renderer.setPixelRatio(fullRatio()); // before the picture grows with the window
     renderer.setSize(w, h);
     panes.forEach((q, i) => {
       const r = rectOf(i), a = r.w / r.h;
@@ -289,7 +291,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // Draw only when something changed, and at a lower pixel ratio while things move: with many projectors the
   // analysis shader runs once per pixel per projector, so idle frames and full-res drags were most of the GPU load.
   // On a slow machine the pacer lowers the ratio further (pacer.ts).
-  const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
+  const movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
   const pacer = createPacer();
   let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);

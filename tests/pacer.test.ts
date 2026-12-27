@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPacer } from '../src/scene/pacer';
+import { createPacer, stillRatio } from '../src/scene/pacer';
 
 const move = (p: ReturnType<typeof createPacer>, cost: (scale: number) => number, n = 60) => { p.start(); for (let i = 0; i < n; i++) p.frame(cost(p.scale)); };
 
@@ -32,4 +32,11 @@ describe('pacer: sharpness while moving', () => {
       for (let i = 0; i < 90; i++) { p.frame(i % 40 === at ? 150 : 18); expect(p.scale).toBe(1); expect(p.gap).toBeLessThan(16); }
     }
   });
+});
+
+it('a still view is as sharp as the screen, up to the pixels of a 4K picture', () => {
+  expect(stillRatio(1440, 900, 2)).toBe(2); expect(stillRatio(1440, 900, 1)).toBe(1); expect(stillRatio(390, 800, 3)).toBe(2);
+  const r = stillRatio(3240, 2000, 2); // most of an 8K display
+  expect(r).toBeGreaterThan(1.1); expect(3240 * r * 2000 * r).toBeLessThanOrEqual(3840 * 2160 + 1);
+  expect(stillRatio(5000, 3000, 2)).toBe(1); // never blurrier than one pixel for each point
 });
