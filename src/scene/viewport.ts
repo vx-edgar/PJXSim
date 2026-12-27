@@ -294,6 +294,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // On a slow machine the pacer lowers the ratio further (pacer.ts).
   const movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
   const pacer = createPacer();
+  // A playing video or a moving pattern draws the whole view again and again: as sharp as a still one only where the graphics card keeps up.
+  const player = createPacer();
+  let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
   let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void paneLooks.value; invalidate(); });
@@ -314,24 +317,28 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     frameHooks.forEach((f) => f());
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
-    if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
-    const now = performance.now(), big = sync.lightCopies() > 0;
+    const now = performance.now();
+    if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; playUntil = now + 300; } // videos and animated patterns move on their own
+    const big = sync.lightCopies() > 0;
     // With big models a change not drawn yet is still movement, however long the last picture took, and holding still with the button down waits a little longer.
     const moving = now - lastChange < (big && held.value ? 700 : 250) || (big && lastChange > lastDraw);
     if (moving && !wasMoving) { pacer.start(); running = false; }
-    wasMoving = moving;
+    const plays = !moving && now < playUntil;
+    if (plays && !playing) { player.start(); played = false; }
+    wasMoving = moving; playing = plays;
     if (!moving && !sharp && sync.nextShadow()) return;
-    const want = moving ? movingRatio() : fullRatio();
+    const want = moving ? movingRatio() : plays ? fullRatio() * player.scale : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; onlyActive = false; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
-    if (moving && now - lastDraw < pacer.gap) return; // at most ~60 redraws a second, ~30 where the machine can't keep up
+    if (moving && now - lastDraw < pacer.gap || plays && sharp && now - lastDraw < player.gap) return; // at most ~60 redraws a second, ~30 where the machine can't keep up
     if (dirty || (!moving && !sharp) || now - lastDraw > 500) {
       if (!moving || !dirty) onlyActive = false;
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
+      if (plays && played && player.gap < 30) player.frame(now - lastDraw);
       quick = moving && quickBodies.value;
       sync.setLight(moving); render(); sync.setLight(false);
-      dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving;
-    } else running = false;
+      dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving; played = plays;
+    } else running = played = false;
   });
 
   function frame(ids?: string[], keepAngle = false) {

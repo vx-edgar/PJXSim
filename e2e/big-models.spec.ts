@@ -30,7 +30,7 @@ const watch = (page: Page) => page.evaluate(() => {
   const R = (window as any).__pjx.app.vp.renderer, was = R.render.bind(R), seen = (window as any).SEEN = { view: [] as number[], maps: [] as number[] };
   R.render = (s: any, c: any) => {
     const n = () => R.info.render.triangles, had = R.isWebGPURenderer ? n() : 0; was(s, c); // the WebGPU renderer adds up over a frame
-    const t = R.getRenderTarget(); if (!t || t.width === 1024) seen[t ? 'maps' : 'view'].push(n() >= had ? n() - had : n());
+    const t = R.getRenderTarget(); if (!t || t.width === 1024 || t.width === 512) seen[t ? 'maps' : 'view'].push(n() >= had ? n() - had : n());
   };
 });
 const seen = (page: Page) => page.evaluate(() => (window as any).SEEN as { view: number[]; maps: number[] });

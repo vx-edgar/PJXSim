@@ -29,6 +29,10 @@ test('unsupported extension gives a clear message', async () => {
   await expect(loadModelFile(new File(['x'], 'thing.3ds'))).rejects.toThrow("PJxSim can't open .3ds files. Use OBJ, GLB, glTF, DAE, FBX or SKP.");
 });
 
+test('a .gltf with its shapes in a second file asks for a GLB', async () => {
+  await expect(loadModelFile(new File(['{"asset":{"version":"2.0"},"buffers":[{"byteLength":4,"uri":"site.bin"}]}'], 'site.gltf'))).rejects.toThrow('Export it as GLB');
+});
+
 test('a broken SketchUp file explains the DAE route', async () => {
   await expect(loadModelFile(file('corrupt.skp'))).rejects.toThrow("This SketchUp file couldn't be read. In SketchUp, use File → Export → 3D Model → COLLADA (.dae) and import that.");
 });
