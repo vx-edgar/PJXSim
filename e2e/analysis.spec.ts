@@ -101,6 +101,23 @@ test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', asyn
   expect(ms.triangles).toBeGreaterThan(190_000);
 });
 
+test('every legend folds to its title, and switching analysis opens it again', async ({ page }) => {
+  await freshPreset(page);
+  const legend = page.locator('.legend'), fold = legend.getByRole('button', { name: 'Fold legend' }), unfold = legend.getByRole('button', { name: 'Open legend' });
+  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'steps'], ['Brightness', 'Brightness', 'Ambient light']]) {
+    await page.getByRole('radio', { name: mode, exact: true }).click();
+    await expect(legend).toContainText(inside); // open, although the one before was left folded
+    await fold.click();
+    await expect(legend).toContainText(title); await expect(legend).not.toContainText(inside);
+    await expect(unfold).toBeFocused();
+  }
+  await expect(legend).toContainText('estimate');
+  await unfold.click(); await expect(legend).toContainText('Ambient light');
+  // the four maps under Pixels keep their own arrow
+  await page.getByRole('radio', { name: 'Pixels', exact: true }).click();
+  for (const kind of ['Stretch', 'Acuity']) { await legend.getByRole('radio', { name: kind }).click(); await fold.click(); await unfold.click(); await expect(legend.getByRole('radio', { name: kind })).toBeChecked(); }
+});
+
 test('stepped legend: bands with shares, Fit spreads the scene over the steps', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'From a preset' }).click();

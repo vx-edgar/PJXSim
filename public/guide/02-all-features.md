@@ -115,7 +115,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Pixel stretch](18-analysis.md#pixel-stretch) | Finding where a steep angle pulls the pixels long |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
 | [Acuity](18-analysis.md#acuity) | Checking if people can see single pixels |
-| [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value |
+| [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value; it folds to its title |
 | [Surface stats](18-analysis.md#surface-stats) | The totals in numbers |
 | [Ambient light](19-ambient-and-blend.md#ambient-light) | Planning for the light that is already there, such as street lamps or room lights, which washes the image out |
 | [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |

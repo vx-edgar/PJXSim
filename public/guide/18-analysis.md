@@ -114,8 +114,11 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 1. Look at the bars: each shows how much of the lit surface falls in that colour.
 2. Look at the curve on top: its peaks are the values most of the surface gets. Dips and long tails mean the picture is uneven.
 3. Change the scale with **from** and **to**, and the number of colours with **steps**. **Auto** follows the stage as you work; **Fit** sets the scale once.
+4. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
 
 ![The Brightness legend](img/18-legend.jpg)
+
+![The legend folded to its title](img/18-legend-folded.jpg)
 
 ## Surface stats
 
