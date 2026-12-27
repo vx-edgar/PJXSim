@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { blendWeight, luxAt, optics, pixelShapeAt, pixelSizeAt, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { sub, dot, scale } from '../core/vec';
+import { createSlicer } from '../core/slice';
 
 export interface Sample { point: Vec3; normal: Vec3; area: number; surface?: string; } // surface: the one it is on, so each decides on its own which side is the lit one
 const MAX_SAMPLES = 20000;
@@ -63,7 +64,20 @@ export function bandShares(values: { v: number; area: number }[], lo: number, hi
   return out.map((a) => (100 * a) / total);
 }
 
-export function surfaceStats(samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended = false, shutOff?: (p: Projector, point: Vec3) => boolean): Omit<SurfaceStats, 'nits'> {
+type StatsArgs = [samples: Sample[], projectors: Projector[], occluded: (p: Projector, point: Vec3) => boolean, efficiency: number, blended?: boolean, shutOff?: (p: Projector, point: Vec3) => boolean];
+export function surfaceStats(...args: StatsArgs): Omit<SurfaceStats, 'nits'> {
+  for (const run = steps(...args); ;) { const r = run.next(); if (r.done) return r.value; }
+}
+// The same, handing the page back every few milliseconds; null when `stale` said to stop.
+export async function surfaceStatsSliced(stale: () => boolean, ...args: StatsArgs) {
+  const slice = createSlicer();
+  for (const run = steps(...args); ;) {
+    const r = run.next();
+    if (r.done) return r.value;
+    if (slice.due()) { await slice.rest(); if (stale()) return null; }
+  }
+}
+function* steps(...[samples, projectors, occluded, efficiency, blended = false, shutOff]: StatsArgs): Generator<void, Omit<SurfaceStats, 'nits'>> {
   let total = 0, covered = 0, blend = 0, shadow = 0, luxSum = 0, pixSum = 0, strSum = 0;
   const lit: SurfaceStats['lit'] = [], opt = projectors.map(optics);
   let luxMin = Infinity, luxMax = 0, pixMin = Infinity, pixMax = 0, strMin = Infinity, strMax = 0;
@@ -72,6 +86,7 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
   // shortcut: one answer per surface; a model with faces reversed here and there counts some of them on the wrong side.
   const outside = new Map<string | undefined, number>(), dark: { s: Sample; front: boolean; back: boolean; blocked: Projector[] }[] = [];
   for (const s of samples) {
+    yield;
     let front = false, back = false, side = 0, count = 0, lux = 0, pix = Infinity, stretch = 1, wSum = 0, luxW = 0;
     const blocked: Projector[] = [];
     for (let i = 0; i < projectors.length; i++) {
@@ -104,10 +119,11 @@ export function surfaceStats(samples: Sample[], projectors: Projector[], occlude
   // Likewise what no beam gets near, such as the inside of a building behind its lit front. Asked for some 200 points: neighbours share the answer.
   const hiders = facing.filter((x) => x.blocked.length), step = Math.ceil(hiders.length / 200);
   let inside = false;
-  hiders.forEach(({ s, blocked }, i) => {
-    if (shutOff && i % step === 0) inside = blocked.every((p) => shutOff(p, s.point));
+  for (let i = 0; i < hiders.length; i++) {
+    const { s, blocked } = hiders[i];
+    if (shutOff && i % step === 0) { inside = true; for (const p of blocked) { yield; if (!(inside = shutOff(p, s.point))) break; } }
     if (!inside) { total += s.area; shadow += s.area; }
-  });
+  }
   for (const { s, blocked } of facing) if (!blocked.length) total += s.area;
   const pct = (a: number) => (total ? (100 * a) / total : 0);
   return {

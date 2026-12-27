@@ -10,6 +10,7 @@ import { distanceMaterial, readFloats, renderTarget, isNodeRenderer, type AnyRen
 export const SURFACE_LAYER = 0;
 export const HELPER_LAYER = 1; // projector gizmos, grid, handles: never cast shadows
 export const BODY_LAYER = 2; // a solid stand-in for each projector's case, seen only from the lenses: it blocks the others' light
+export const LIGHT_LAYER = 3; // light copies of big models, drawn while something moves (scene/light-model.ts)
 export const bodies = new Map<string, THREE.Object3D>(); // projector id → its stand-in (gizmos.ts)
 // A lens never sees its own case; undefined shows them all again.
 export const bodiesExcept = (id?: string) => bodies.forEach((o, k) => { o.visible = k !== id; });
@@ -35,7 +36,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
   let target = makeTarget(4);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
-  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); camera.layers.enable(LIGHT_LAYER);
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 
@@ -82,29 +83,43 @@ export function createShadowMaps(renderer: AnyRenderer) {
   };
 }
 
+// Draws something from every projector with the scene set up for it, all in one go; with `pause`, one at a time and the page free in between.
+export async function drawEach<T>(projectors: Projector[], setUp: () => () => void, draw: (p: Projector) => T, pause?: () => Promise<void>): Promise<T[]> {
+  const out: T[] = [];
+  for (const some of pause ? projectors.map((p) => [p]) : [projectors]) {
+    if (out.length) await pause!();
+    const putBack = setUp();
+    try { for (const p of some) out.push(draw(p)); } finally { putBack(); }
+  }
+  return out;
+}
+
 // CPU-side shadow test for the stats panel and report: each projector's distance map rendered small and read back,
 // so a check costs one lookup instead of a ray through every triangle (which takes minutes on a 200k-triangle model).
-export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], size = 256) {
+export async function createOcclusionTester(renderer: AnyRenderer, scene: THREE.Scene, projectors: Projector[], size = 256, pause?: () => Promise<void>) {
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
   const dist = distanceMaterial(renderer);
-  const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, prevBackground = scene.background;
-  const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
-  scene.overrideMaterial = dist.material; scene.background = null;
-  renderer.setClearColor(0x000000, 0);
   // draw every map first (one target each) and put the scene back before any read, which may wait on WebGPU
-  const drawn = projectors.map((p) => {
+  const drawn = await drawEach(projectors, () => {
+    const prevTarget = renderer.getRenderTarget(), prevOverride = scene.overrideMaterial, prevBackground = scene.background;
+    const clear = new THREE.Color(); renderer.getClearColor(clear); const prevAlpha = renderer.getClearAlpha();
+    scene.overrideMaterial = dist.material; scene.background = null;
+    renderer.setClearColor(0x000000, 0);
+    return () => {
+      bodiesExcept();
+      scene.overrideMaterial = prevOverride; scene.background = prevBackground;
+      (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+    };
+  }, (p) => {
     const rt = renderTarget(renderer, size, {});
     placeCamera(camera, p);
     dist.lens.fromArray(p.position);
     bodiesExcept(p.id);
     (renderer as THREE.WebGLRenderer).setRenderTarget(rt as THREE.WebGLRenderTarget); renderer.clear(); renderer.render(scene, camera);
     return { p, rt, m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse) };
-  });
-  bodiesExcept();
-  scene.overrideMaterial = prevOverride; scene.background = prevBackground;
-  (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+  }, pause);
   const maps = new Map<string, { m: THREE.Matrix4; data: Float32Array }>();
   for (const d of drawn) { maps.set(d.p.id, { m: d.m, data: await readFloats(renderer, d.rt, size) }); d.rt.dispose(); }
   const v = new THREE.Vector3();

@@ -2,15 +2,16 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
-import { sampleSurface, surfaceStats, type Sample, type SurfaceStats } from '../analysis/stats';
+import { sampleSurface, surfaceStats, surfaceStatsSliced, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { rayDirection } from '../model/frustum';
 import { beamStart } from '../model/fold';
 import { add, scale, sub } from '../core/vec';
 import type { Projector, Vec3 } from '../model/types';
-import { solo } from '../core/view-prefs';
+import { held, solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
+import { createSlicer } from '../core/slice';
 import { createOcclusionTester } from '../analysis/shadowmaps';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { averageInView } from '../analysis/view-light';
@@ -18,20 +19,22 @@ import { averageInView } from '../analysis/view-light';
 // Samples depend only on the mesh and where it stands, so they are kept until either changes
 // (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
 const sampleCache = new WeakMap<THREE.Mesh, { key: string; samples: Sample[] }>();
-function samplesFor(ids: string[]): Sample[] {
+async function samplesFor(ids: string[]): Promise<Sample[]> {
   const meshes: { m: THREE.Mesh; id: string }[] = [];
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
     root?.updateMatrixWorld(true);
     root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push({ m, id }); });
   }
-  const max = Math.max(2000, Math.round(60000 / meshes.length));
-  return meshes.flatMap(({ m, id }) => {
+  const max = Math.max(20, Math.round(60000 / meshes.length)), slice = createSlicer(), out: Sample[][] = [];
+  for (const { m, id } of meshes) {
+    if (slice.due()) await slice.rest();
     const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
     let c = sampleCache.get(m);
     if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max).map((s) => ({ ...s, surface: id })) }; sampleCache.set(m, c); }
-    return c.samples;
-  });
+    out.push(c.samples);
+  }
+  return out.flat();
 }
 
 // Same project and same surfaces: the answer can't have changed (a click that only selects a projector costs nothing).
@@ -75,7 +78,7 @@ export async function faceLight(ids: string[]) {
   const s = app.store.project.value.settings, projectors = app.actions.litProjectors(), roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const hits = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, s.efficiency, 128, !!s.blend, undefined, true);
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors), hidden = shutOff();
-  return { projectors, hits, occluded, samples: samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
+  return { projectors, hits, occluded, samples: await samplesFor(ids), shares: (samples: Sample[]) => surfaceStats(samples, projectors, occluded, s.efficiency, !!s.blend, hidden) };
 }
 
 // null: nothing to measure; undefined: a newer edit made this run pointless, so it stopped.
@@ -87,11 +90,15 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   const chosen = (ids ?? (surfaces.some((s) => sel.has(s.id)) ? surfaces.filter((s) => sel.has(s.id)) : surfaces).map((s) => s.id)).filter((id) => targets.has(id));
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
-  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const shares = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
+  // the panel's own run draws one lens at a time and waits while something is being dragged; the report's draws them all at once
+  const pause = ids ? undefined : async () => { do await new Promise((r) => setTimeout(r, held.value ? 100 : 0)); while (held.value && !stale()); };
+  const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors, 256, pause);
+  if (stale()) return undefined;
+  const shares = await surfaceStatsSliced(stale, await samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
+  if (!shares) return undefined;
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale, false, pause);
   if (stale()) return undefined;
   const area = lit.reduce((a, x) => a + x.area, 0), span = (of: (x: LitSample) => number) => area
     ? { min: lit.reduce((a, x) => Math.min(a, of(x)), Infinity), avg: lit.reduce((a, x) => a + of(x) * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, of(x)), 0) }
@@ -106,10 +113,11 @@ export function StatsPanel() {
   const p = store.project.value, sel = store.selection.value;
   const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null), [busy, setBusy] = useState(false);
   useEffect(() => {
+    if (held.value) return;
     let live = true; // a later edit wins over a slow earlier answer
     const t = setTimeout(() => { setBusy(true); void computeStats().then((r) => { if (live && r !== undefined) { setRes(r); setBusy(false); } }); }, 300); // let drags settle first
     return () => { live = false; clearTimeout(t); };
-  }, [p, sel, solo.value]);
+  }, [p, sel, solo.value, held.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;

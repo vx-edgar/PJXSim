@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
+import { held, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -14,7 +14,7 @@ import { cameraLens, fitLens } from '../model/camera';
 import { eyesOf } from '../model/people';
 import { resolveScene } from '../model/scene';
 import { litProjectors } from '../model/project';
-import { placeCamera, HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
+import { placeCamera, HELPER_LAYER, LIGHT_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createScaleReference } from './scale-reference';
 
@@ -70,7 +70,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
     const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
     fixed.coordinateSystem = renderer.coordinateSystem; // its lens frustum is set by hand (placeCamera), in the renderer's clip space
-    for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
+    for (const c of [persp, ortho, fixed]) { c.layers.enable(HELPER_LAYER); c.layers.enable(LIGHT_LAYER); }
     return { persp, ortho, fixed, camera: persp as THREE.Camera, view: 'persp' as ViewKind, target: new THREE.Vector3(0, 1.5, 0),
       // Leaving the perspective view remembers it, so coming back resumes where you were.
       lastPersp: null as { pos: THREE.Vector3; target: THREE.Vector3 } | null,
@@ -298,6 +298,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });
   pad.addEventListener('pointermove', (e) => { if (e.buttons) viewMoved(); }, { passive: true }); // just passing over changes nothing; what lights up under the mouse asks for its own redraw
+  pad.addEventListener('pointerdown', () => { held.value = true; }, { capture: true });
+  for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, () => { held.value = false; }, { capture: true });
   const lastCam = new THREE.Matrix4();
   // A tenth of a pixel or less is standing still: the last of the glide must not keep the view in its moving look.
   const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
@@ -310,9 +312,12 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
     if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
-    const now = performance.now(), moving = now - lastChange < 250;
+    const now = performance.now(), big = sync.lightCopies() > 0;
+    // With big models a change not drawn yet is still movement, however long the last picture took, and holding still with the button down waits a little longer.
+    const moving = now - lastChange < (big && held.value ? 700 : 250) || (big && lastChange > lastDraw);
     if (moving && !wasMoving) { pacer.start(); running = false; }
     wasMoving = moving;
+    if (!moving && !sharp && sync.nextShadow()) return;
     const want = moving ? movingRatio() : fullRatio();
     if (renderer.getPixelRatio() !== want) { renderer.setPixelRatio(want); dirty = true; onlyActive = false; }
     // also redraw when movement stops (to sharpen), and twice a second as a safety net for changes nobody announced
@@ -321,7 +326,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       if (!moving || !dirty) onlyActive = false;
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
       quick = moving && quickBodies.value;
-      render();
+      sync.setLight(moving); render(); sync.setLight(false);
       dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving;
     } else running = false;
   });
