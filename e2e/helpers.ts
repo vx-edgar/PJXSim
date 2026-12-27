@@ -17,6 +17,11 @@ export async function viewportCentre(page: Page) {
 }
 // A button of the tool strip under the title bar.
 export const toolBtn = (page: Page, name: string) => page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true });
+// Save as and Save a copy are in the list that opens when the mouse rests on Save.
+export async function saveMenu(page: Page, name: string) {
+  await page.mouse.move(700, 500); await toolBtn(page, 'Save').hover(); // after a click on Save it opens only once the mouse has left
+  await page.getByRole('menuitem', { name }).click();
+}
 // Open Settings on one of its tabs.
 export async function openSettings(page: Page, tab: string) {
   await toolBtn(page, 'Settings').click();
