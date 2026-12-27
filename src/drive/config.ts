@@ -4,7 +4,7 @@ import { computed, signal } from '@preact/signals';
 
 // The IDs come from Edgar's own Google registration and are never in the code: each device gets them from a setup code.
 export interface DriveConfig { folder: string; webId: string; desktopId: string; desktopSecret: string; apiKey: string; liveUrl: string; liveKey: string; webSecret?: string } // webSecret: keeps the web version signed in until signing out; without it an hour. live*: the free Firebase database that carries the live cursor; empty = live links follow Save only
-export interface DriveRef { id?: string; rev?: string; name: string; at?: number; waiting?: boolean } // a project's file on Drive; no id: made offline, not up yet. rev: the version our copy is based on
+export interface DriveRef { id?: string; rev?: string; name: string; at?: number; waiting?: boolean; key?: string } // a project's file on Drive; no id: not up yet, and key says which upload makes it. rev: the version our copy is based on
 const KEY = 'pjx:drive';
 const read = (): DriveConfig | null => { try { const c = JSON.parse(localStorage.getItem(KEY) ?? 'null'); return c?.folder ? c : null; } catch { return null; } };
 export const driveConfig = signal<DriveConfig | null>(read());

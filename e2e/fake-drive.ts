@@ -10,7 +10,7 @@ interface File { id: string; name: string; parents: string[]; properties: Record
 const account = (who: string) => `id-${who.toLowerCase().replace(/\W/g, '-')}`;
 
 export class FakeDrive {
-  files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); /** long-lived keys Google still takes */ keys = new Set<string>(); private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
+  files = new Map<string, File>(); /** people the folder is not shared with */ shut = new Set<string>(); /** long-lived keys Google still takes */ keys = new Set<string>(); /** bytes a second an upload gets; 0: at once */ speed = 0; private n = 0; private pending = new Map<string, { id?: string; info: any; by: string }>();
   named = (name: string) => [...this.files.values()].find((f) => f.name === name);
   put(id: string | undefined, info: any, data: Buffer | null, by: string): File {
     const old = id ? this.files.get(id)! : undefined, props = { ...old?.properties, ...info.properties };
@@ -42,7 +42,7 @@ export class FakeDrive {
       const q = r.request(), u = new URL(q.url()), method = q.method(), id = /\/files\/([^/?]+)/.exec(u.pathname)?.[1];
       if (method === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       const f = id ? this.files.get(id) : undefined, no = (status: number) => r.fulfill({ status, json: { error: { message: `no ${status}` } }, headers: cors });
-      if (u.pathname === '/up') { const p = this.pending.get(u.searchParams.get('to')!)!; return json(r, this.shown(this.put(p.id, p.info, q.postDataBuffer() ?? Buffer.alloc(0), p.by), who)); }
+      if (u.pathname === '/up') { if (this.speed) await new Promise((r) => setTimeout(r, (q.postDataBuffer()?.length ?? 0) / this.speed * 1000)); if (q.frame().page().isClosed()) return; const p = this.pending.get(u.searchParams.get('to')!)!; return json(r, this.shown(this.put(p.id, p.info, q.postDataBuffer() ?? Buffer.alloc(0), p.by), who)); }
       if (id && !f) return no(404);
       if (this.shut.has(who) && (id || u.searchParams.has('q') || method === 'POST')) return no(404);
       if (u.searchParams.get('key')) return f?.anyone && u.searchParams.get('key') === CONFIG.apiKey ? r.fulfill({ body: f.data, headers: cors }) : no(404);

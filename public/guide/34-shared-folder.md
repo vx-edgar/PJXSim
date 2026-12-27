@@ -141,6 +141,19 @@ Only one person edits at a time. What you change after releasing is not saved wh
 
 The note also goes away when they open another project, and at the latest five minutes after they close PJxSim. If a project was changed in two places anyway, PJxSim asks which one to keep, or keeps both.
 
+## Saving
+
+**What it is for:** going on with your work straight after **Save**, also with a big model on a slow connection.
+
+**How to use it:** press **Save**. The project is saved on this device at once, and the amber light goes off. The upload follows by itself: the title bar says **Uploading to Shared folder**, then **Saved to Shared folder** with the time. You can keep working, save again, open another project or go to **Home** meanwhile.
+
+![The upload goes on while you work](img/34-upload.jpg)
+
+- The other person can edit only once the upload is done, so they always start from your last save. **Release edit** and **Home** wait for it.
+- If you open the project again from **Home** while it uploads, it is still yours to edit.
+- If you close PJxSim during an upload, it warns you first. Nothing is lost: the upload starts again the next time you open PJxSim on that device. On an iPad there is no warning, so wait for **Saved to Shared folder** before you close it.
+- A project with more than about 375 MB of models is too big for the shared folder.
+
 ## Without internet
 
 **What it is for:** working on a site with no connection.
