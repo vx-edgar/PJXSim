@@ -15,7 +15,7 @@ import { defaults } from './store/defaults';
 import { appleTouch } from './core/platform';
 import { createActions, toast, isDesktop } from './actions';
 import { createInteraction } from './scene/interact';
-import { startAutosave, listRecent, openRecent, loadHistory } from './store/autosave';
+import { startAutosave, recoverLeft, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
 import { loadMeshes } from './library/meshes';
 import { setApp, overlay, app, upright } from './ui/app-parts';
@@ -55,6 +55,7 @@ async function boot() {
   // Keep transform handles on the selection after undo / redo / delete.
   effect(() => { store.project.value; store.selection.value; looking.value; queueMicrotask(interaction.refresh); });
 
+  await recoverLeft().catch(() => {}); // the edit made just before the page was closed
   // The app opens on Home; the last project loads behind it, so "Back to …" is one click.
   // On the desktop Home is its own window and this one stays hidden until a project is picked.
   const fromFile = isDesktop && await import('./ui/home-window').then((m) => m.startHomeWindow()).catch(async (e) => { toast(`Home window: ${(e as Error).message}`); (await import('@tauri-apps/api/window')).getCurrentWindow().show(); return false; });

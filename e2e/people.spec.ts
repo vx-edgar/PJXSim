@@ -7,7 +7,7 @@ test('a person: shadow, detail by distance, view from their eyes', async ({ page
   await page.getByRole('button', { name: 'From a preset' }).click();
   await page.getByRole('button', { name: 'Create project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
-  const lit = () => page.evaluate(async () => { const { app, computeStats } = (window as any).__pjx; void computeStats; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
+  const lit = () => page.evaluate(async () => { const { app, computeStats } = (window as any).__pjx; void computeStats; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 200 && (document.querySelector('.stats .updating') || !document.querySelector('.stats .meter-value')); i++) await new Promise((r) => setTimeout(r, 100)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
   const centre = () => page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.centreOf(app.store.project.value.projectors[0].id)?.point; });
   const before = await lit(), plus = await centre();
   await page.getByRole('tab', { name: 'Library' }).click();

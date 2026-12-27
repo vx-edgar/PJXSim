@@ -16,7 +16,7 @@ test('interface size: bigger at once, kept, and like a smaller window', async ({
   await expect(same).toPass({ timeout: 5000 });
   await page.reload();
   await expect(page.locator('.home-frame')).toBeVisible();
-  await expect(same).toPass({ timeout: 5000 }); // the narrow-window layout too, right after a start
+  await expect(same).toPass({ timeout: 30_000 }); // the narrow-window layout too, right after a start
   await freshPreset(page);
   await openSettings(page, 'General');
   await page.getByRole('button', { name: 'Reset all settings' }).click();

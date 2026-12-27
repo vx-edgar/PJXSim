@@ -38,6 +38,17 @@ test('an edit made just before leaving the page is kept', async ({ page }) => {
   }
 });
 
+test('it is kept also while something else is reading the browser\'s storage', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.flushAutosave());
+  await page.evaluate(() => new Promise<void>((done) => { indexedDB.open('keyval-store').onsuccess = (e) => { // reads on until the page is gone, so no write gets a turn
+    const s = (e.target as IDBOpenDBRequest).result.transaction('keyval').objectStore('keyval'), on = () => { s.get('x').onsuccess = on; }; on(); done(); }; }));
+  await rename(page, 'Left while reading');
+  await page.reload();
+  await expect.poll(() => last(page)).toBe('Left while reading');
+  expect(await page.evaluate(() => localStorage.getItem('pjx:left'))).toBeNull();
+});
+
 test('leaving during the first save of a project asks, and staying keeps it', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => (window as any).__pjx.app.flushAutosave());

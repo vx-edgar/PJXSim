@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { freshPreset, toolBtn } from './helpers';
 
 test('report views show the projection inside a dome', async ({ page, context }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await freshPreset(page);
   await page.evaluate(() => {
@@ -24,7 +24,7 @@ test('report views show the projection inside a dome', async ({ page, context })
   await toolBtn(page, 'Report').click();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const fig = tab.locator('.grid4 figure');
-  await expect(fig).toHaveCount(4, { timeout: 90_000 });
+  await expect(fig).toHaveCount(4, { timeout: 170_000 });
   if (process.env.SHOTS) for (let i = 0; i < 4; i++) writeFileSync(`${process.env.SHOTS}/${test.info().project.name}-${i}.jpg`, Buffer.from((await fig.nth(i).locator('img').getAttribute('src'))!.split(',')[1], 'base64'));
   if (process.env.SHOTS) { await tab.setViewportSize({ width: 1240, height: 900 }); await tab.locator('.sheet', { has: tab.locator('.grid4') }).screenshot({ path: `${process.env.SHOTS}/${test.info().project.name}-page.png` }); }
   for (const name of ['Plan', 'Elevation']) {

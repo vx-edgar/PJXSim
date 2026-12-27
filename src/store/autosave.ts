@@ -26,7 +26,7 @@ const serialized = new WeakMap<Project, string>(); // snapshots never change, so
 const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
 // Model and picture files, each written once. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob.
 const BIG = 32e6;
-export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
+export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([k, a]) => a.data && !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
 const readAsset = async (k: string): Promise<Asset | undefined> => {
   const a = await get<Omit<Asset, 'data'> & { data: string | Blob }>(`asset:${k}`);
   return a && { ...a, data: typeof a.data === 'string' ? a.data : await a.data.text() };
@@ -52,8 +52,20 @@ const putNow = (entries: [string, unknown][]) => quick()('readwrite', (s) => {
   return promisifyRequest(s.transaction);
 });
 
+// That transaction is dropped when it is still waiting for another one as the page ends, such as Home reading the list. So the project (not its
+// models) is also written in localStorage, which is done at once, and the next start puts it back when the database never got it.
+// shortcut: one place, so of two tabs closed together the last one has it, and up to about 5 MB; beyond that the transaction is on its own.
+const LEFT = 'pjx:left';
+const left = (): { id: string; at: number; label: string; data: string } | null => { try { return JSON.parse(localStorage.getItem(LEFT) ?? 'null'); } catch { return null; } };
+export async function recoverLeft() {
+  const x = left();
+  if (!x) return;
+  if (!(await listHistory(x.id)).some((v) => v.at >= x.at)) await save(parseProject(x.data), x.label);
+  localStorage.removeItem(LEFT);
+}
+
 async function save(p: Project, label: string, h?: History, leaving = false) {
-  const at = stamp(), key = verKey(p.id, at), data = serializeProject(withoutAssetData(p)), known = leaving && index.get(p.id);
+  const at = stamp(), key = verKey(p.id, at), data = ser(p), known = leaving && index.get(p.id);
   const next = [{ at, label }, ...(known || [])].slice(0, KEEP);
   const write = known ? putNow([[key, data], [`versions:${p.id}`, next]]) : set(key, data);
   if (known) index.set(p.id, next);
@@ -119,18 +131,20 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
     clearTimeout(pictureTimer);
     pictureTimer = setTimeout(picture, PICTURE);
   });
+  const stored = (p: Project) => Object.keys(p.assets).every((k) => storedAssets.has(k));
   // Gone for good, maybe: no time to wait in line behind a save that is still busy.
   const onHide = () => {
     const last = pending ?? writing;
-    if (!last) return;
+    if (!last || !stored(last.p)) return; // without its new model the project could not open again: the version before stays the last one
     clearTimeout(timer); pending = null;
+    try { localStorage.setItem(LEFT, JSON.stringify({ id: last.p.id, at: stamp(), label: last.label, data: ser(last.p) })); } catch { /* too big */ }
     void save(last.p, last.label, store.history(), true).catch(() => { pending ??= last; });
   };
   const onVisibility = () => { if (document.visibilityState === 'hidden') void flush(); };
   // A first save and a new model can't be written in a moment: the browser asks to leave or stay, and staying keeps them.
   const onLeave = (e: Event) => {
     const last = pending ?? writing;
-    if (!last || (index.get(last.p.id)?.length && Object.keys(last.p.assets).every((k) => storedAssets.has(k)))) return;
+    if (!last || (index.get(last.p.id)?.length && stored(last.p))) return;
     void flush(); e.preventDefault();
   };
   if (typeof window !== 'undefined') {
@@ -219,6 +233,7 @@ export async function renameRecent(id: string, name: string) {
 
 // shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
 export async function forgetRecent(id: string) {
+  if (left()?.id === id) localStorage.removeItem(LEFT);
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);

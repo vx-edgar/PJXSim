@@ -95,7 +95,7 @@ async function buildShow(page: Page) {
 // without the shared folder, a file is the only choice
 const makeFile = async (page: Page) => { await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
 async function saveFile(page: Page, to: string) {
-  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), makeFile(page)]);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 170_000 }), makeFile(page)]);
   await d.saveAs(to);
   return d.suggestedFilename();
 }

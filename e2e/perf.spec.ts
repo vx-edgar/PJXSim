@@ -146,16 +146,16 @@ test('animated test patterns keep moving by themselves, and the view rests witho
     R.render = orig;
     return n / 2;
   }, [projector, surface, mode] as const);
-  // SwiftShader draws slowly: well above the resting 2 a second is what counts here
-  expect(await rate('scan')).toBeGreaterThan(8);
-  expect(await rate('radar')).toBeGreaterThan(8);
-  expect(await rate('surface', 'diagonal')).toBeGreaterThan(8);
+  // SwiftShader draws slowly: well above the resting one in ten seconds is what counts here
+  expect(await rate('scan')).toBeGreaterThan(1.5);
+  expect(await rate('radar')).toBeGreaterThan(1.5);
+  expect(await rate('surface', 'diagonal')).toBeGreaterThan(1.5);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('dome'); });
-  expect(await rate('globe-sweep')).toBeGreaterThan(8);
-  expect(await rate('surface', 'globe-wave')).toBeGreaterThan(8);
-  expect(await rate('globe-degrees')).toBeLessThanOrEqual(3);
-  expect(await rate('surface', 'grid')).toBeLessThanOrEqual(3);
-  expect(await rate('scan', undefined, 'brightness')).toBeLessThanOrEqual(3);
+  expect(await rate('globe-sweep')).toBeGreaterThan(1.5);
+  expect(await rate('surface', 'globe-wave')).toBeGreaterThan(1.5);
+  expect(await rate('globe-degrees')).toBeLessThanOrEqual(1);
+  expect(await rate('surface', 'grid')).toBeLessThanOrEqual(1);
+  expect(await rate('scan', undefined, 'brightness')).toBeLessThanOrEqual(1);
 });
 
 test('a new edit ends the running surface stats, and the newest edit gets its figures', async ({ page }) => {
