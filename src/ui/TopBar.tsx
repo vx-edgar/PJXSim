@@ -56,6 +56,9 @@ export function TopBar() {
   );
 }
 
+// On its own, so that the strip around it (and the focus on Save) stays as it is while the icon changes.
+const SaveIcon = () => app.actions.file.saving.value ? <i class="saving" /> : <IconSave />;
+
 const libraryOn = () => leftTab.value === 'library' && !shut.value[listSide()];
 
 // The tool strip under the title bar (down the left edge on an upright tablet): the common commands as icon + text, in labelled groups.
@@ -71,7 +74,7 @@ export function ActionBar() {
       <G name="File">
         <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
-        <B icon={<IconSave />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
+        <B icon={<SaveIcon />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
         <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />

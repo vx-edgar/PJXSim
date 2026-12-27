@@ -2,6 +2,8 @@
 
 ## 27 December 2026
 
+- **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).
+- **Loading icon while saving:** the Save icon spins until the save is done.
 - **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).
 - **Pixel stretch:** a new map shows where a steep angle pulls the pixels long. It is one of four under the new **Pixels** button: Size, Density, Stretch and Acuity (it was called Sharpness). See [Pixel stretch](18-analysis.md#pixel-stretch).
 - **Warp preview:** see the picture each projector has to send out so that the content lands straight, beside the stage it makes, with or without the warp. See [Warp preview](19-ambient-and-blend.md#warp-preview).

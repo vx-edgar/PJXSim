@@ -584,3 +584,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Stop the source and start it again: the picture comes back by itself.
 - [ ] Without NDI Tools the window says what to install, and the link opens.
 - [ ] The same project on the web or iPad shows a card with the source's name.
+
+## Loading icon and autosave (27 December)
+
+- [ ] Press **Save**: its icon spins, and turns back when the save is done.
+- [ ] **Settings**, **General**, **Autosave every** 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.

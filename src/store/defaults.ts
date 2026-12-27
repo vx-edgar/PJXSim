@@ -6,11 +6,11 @@ import { lengthUnit, type LengthUnit } from '../core/length';
 import { showBeams, measureColor, coverageLook, fastView, proxyBodies, quickBodies } from '../core/view-prefs';
 import type { LookId } from '../analysis/looks';
 
-export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; proxy: boolean; quickBodies: boolean; measureColor: string; accent: string; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu';
-  sections: Record<string, { order?: string[]; shut?: string[] }>; } // inspector layout per kind of item (ui/sections.ts)
+export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; proxy: boolean; quickBodies: boolean; measureColor: string; accent: string; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number;
+  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
-const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, proxy: false, quickBodies: false, measureColor: '#c6ff00', accent: ACCENT, look: 'aurora', fastView: false, renderer: 'webgl', sections: {} });
+const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, proxy: false, quickBodies: false, measureColor: '#c6ff00', accent: ACCENT, look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, sections: {} });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');

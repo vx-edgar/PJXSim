@@ -23,7 +23,7 @@ import { newId } from './core/ids';
 import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
 import { createProjectFile } from './store/project-file';
 import { pageAssets } from './report/pages';
-import { driveConfig } from './drive/config';
+import { driveConfig, looking } from './drive/config';
 export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
@@ -81,7 +81,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     const { look: _, ...cam } = cams.get(p.activeZoneId) ?? {};
     void vp.sync.whenLoaded().then(() => { if (store.project.value.activeZoneId !== p.activeZoneId) return; if ('kind' in cam) vp.applyView(cam); else vp.frameAll(); });
   });
-  let saving: Promise<unknown> = Promise.resolve();
+  let saving: Promise<unknown> = Promise.resolve(), paused = ''; // paused: the project whose next save has a question, which autosave leaves to the person
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
 
@@ -549,22 +549,37 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     file,
     // Writes to the project's own file; asks where only the first time, with `as` (Save as), or when that file can't be used.
-    saveProjectFile(as = false) {
-      const p = store.project.value;
+    // auto: the timer of Settings → Autosave, which never asks anything and stays quiet when all is well.
+    saveProjectFile(as = false, auto = false) {
+      const p = store.project.value, from = Date.now();
+      file.saving.value++;
+      if (!auto) paused = '';
+      const pause = () => { paused = p.id; toast(`Autosave paused: “${p.name}” was changed elsewhere, or its file is gone or locked. Press Save to choose`, 12_000); };
       const save = async () => {
-        if (driveConfig.value && await (await import('./drive/drive')).save(p, as) === 'done') return;
+        await new Promise((r) => setTimeout(r, 30)); // lets the loading icon show before a big project keeps the page busy; no animation frame, a hidden window gets none
+        const drive = driveConfig.value && await (await import('./drive/drive')).save(p, as, auto);
+        if (drive === 'done') return;
+        if (drive === 'ask') return pause();
         const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
-          if (time && now && now > time + 2000) toast(`${name} was changed outside PJxSim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
-          else if (await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); toast(`Saved ${name}`, 2000); return; }
+          const newer = time && now && now > time + 2000;
+          if (newer && !auto) toast(`${name} was changed outside PJxSim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
+          else if (!newer && await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); if (!auto) toast(`Saved ${name}`, 2000); return; }
         }
+        if (auto) return pause();
         const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
         if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
       };
       return (saving = saving.then(save).then(() => {
-        if (driveConfig.value && !file.unsaved.value && !file.entry(p.id)?.drive?.waiting && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
-      }).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000))); // one at a time
+        if (!auto && driveConfig.value && !file.unsaved.value && !file.entry(p.id)?.drive?.waiting && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
+      }).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000)).finally(() => { setTimeout(() => file.saving.value--, from + 500 - Date.now()); })); // one at a time; a quick save still shows its icon for half a second
+    },
+    // Only a project that has a file of its own, with changes: a first save asks where, and a plain browser would download a copy each time.
+    async autosaveFile() {
+      const { id } = store.project.value, e = file.entry(id);
+      if (file.saving.value || !file.unsaved.value || looking.value || paused === id) return;
+      if (e?.path || (driveConfig.value && e?.drive)) await actions.saveProjectFile(false, true);
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {
