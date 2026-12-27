@@ -35,7 +35,7 @@ export function createShadowMaps(renderer: AnyRenderer) {
   let target = makeTarget(4);
   const camera = new THREE.PerspectiveCamera();
   camera.coordinateSystem = renderer.coordinateSystem;
-  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER);
+  camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); camera.layers.enable(3);
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 

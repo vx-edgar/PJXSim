@@ -6,6 +6,7 @@ import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
+import { held } from '../scene/viewport';
 import { computeStats } from './StatsPanel';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
@@ -24,11 +25,11 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
-    if (!measured || readOnly) return;
+    if (!measured || readOnly || held.value) return;
     let live = true;
     const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
-  }, [store.project.value, measured, solo.value]);
+  }, [store.project.value, measured, solo.value, held.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
   const look = s.mode === 'coverage' && lookCss(coverageLook.value);
   if (look) return (

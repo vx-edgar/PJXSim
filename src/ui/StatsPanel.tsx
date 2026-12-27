@@ -9,6 +9,7 @@ import { rayDirection } from '../model/frustum';
 import { beamStart } from '../model/fold';
 import { add, scale, sub } from '../core/vec';
 import type { Projector, Vec3 } from '../model/types';
+import { held } from '../scene/viewport';
 import { solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
 import { createOcclusionTester } from '../analysis/shadowmaps';
@@ -25,7 +26,7 @@ function samplesFor(ids: string[]): Sample[] {
     root?.updateMatrixWorld(true);
     root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !m.userData.structure) meshes.push({ m, id }); });
   }
-  const max = Math.max(2000, Math.round(60000 / meshes.length));
+  const max = Math.max(20, Math.round(60000 / meshes.length));
   return meshes.flatMap(({ m, id }) => {
     const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
     let c = sampleCache.get(m);
@@ -60,13 +61,13 @@ export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, 
 // Is a shadowed point shut off from a projector's light altogether (inside a building), not just behind something in the beam?
 // It is when a surface stands between it and every one of 18 places in that beam.
 function shutOff() {
-  const places = new Map<Projector, Vec3[]>(), probe = app.vp.probe, at = [0.1, 0.5, 0.9];
+  const places = new Map<Projector, Vec3[]>(), rough = app.vp.sync.probeRough, at = [0.1, 0.5, 0.9];
   return (p: Projector, point: Vec3) => {
     if (!places.has(p)) places.set(p, at.flatMap((u) => at.flatMap((v) => {
-      const dir = rayDirection(p, u, v), { from } = beamStart(p, dir), far = probe(from, dir)?.distance ?? 20;
+      const dir = rayDirection(p, u, v), { from } = beamStart(p, dir), far = Math.min(rough(from, dir), 1e4);
       return [0.5, 0.9].map((k) => add(from, scale(dir, k * far)));
     })));
-    return places.get(p)!.every((q) => { const d = sub(point, q), hit = probe(q, d); return !!hit && hit.distance < Math.hypot(...d) - 0.02; });
+    return places.get(p)!.every((q) => { const d = sub(point, q); return rough(q, d) < Math.hypot(...d) - 0.02; });
   };
 }
 
@@ -88,7 +89,9 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   if (!chosen.length) return null;
   const projectors = app.actions.litProjectors();
   const occluded = await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors);
-  const shares = surfaceStats(samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
+  const T0 = performance.now(), smp = samplesFor(chosen), T1 = performance.now();
+  const shares = surfaceStats(smp, projectors, occluded, p.settings.efficiency, !!p.settings.blend, shutOff());
+  ((window as any).ST ??= []).push([Math.round(T1 - T0), Math.round(performance.now() - T1)]);
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, 256, !!p.settings.blend, stale);
@@ -106,10 +109,11 @@ export function StatsPanel() {
   const p = store.project.value, sel = store.selection.value;
   const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null), [busy, setBusy] = useState(false);
   useEffect(() => {
+    if (held.value) return; // once it is let go
     let live = true; // a later edit wins over a slow earlier answer
     const t = setTimeout(() => { setBusy(true); void computeStats().then((r) => { if (live && r !== undefined) { setRes(r); setBusy(false); } }); }, 300); // let drags settle first
     return () => { live = false; clearTimeout(t); };
-  }, [p, sel, solo.value]);
+  }, [p, sel, solo.value, held.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;

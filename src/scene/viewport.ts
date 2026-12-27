@@ -53,6 +53,7 @@ export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRende
   return new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); // ask for the fast GPU on two-GPU machines
 }
 
+export const held = signal(false); // a button or finger is down in the view
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void, renderer: AnyRenderer) {
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
@@ -70,7 +71,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     const ortho = new THREE.OrthographicCamera(-10, 10, 10, -10, -1000, 1000);
     const fixed = new THREE.PerspectiveCamera(50, 1, 0.05, 2000); // lens and seat views
     fixed.coordinateSystem = renderer.coordinateSystem; // its lens frustum is set by hand (placeCamera), in the renderer's clip space
-    for (const c of [persp, ortho, fixed]) c.layers.enable(HELPER_LAYER);
+    for (const c of [persp, ortho, fixed]) { c.layers.enable(HELPER_LAYER); c.layers.enable(3); }
     return { persp, ortho, fixed, camera: persp as THREE.Camera, view: 'persp' as ViewKind, target: new THREE.Vector3(0, 1.5, 0),
       // Leaving the perspective view remembers it, so coming back resumes where you were.
       lastPersp: null as { pos: THREE.Vector3; target: THREE.Vector3 } | null,
@@ -264,9 +265,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   new ResizeObserver(resize).observe(el);
   resize();
 
-  let quick = false; // plain bodies while things move (Settings → Graphics)
+  let quick = false, moving3d = false; // plain bodies while things move (Settings → Graphics)
   function render() {
     updateFixedCamera();
+    sync.setLight(moving3d && !(window as any).NOLIGHT);
     sync.beforeRender(eye());
     const paint = (i: number) => { const l = lookOf(i); sync.paint({ ...l, proxy: l.proxy || quick }); };
     if (layout.value === 'one') { paint(activePane.value); renderer.render(scene, camera); return; }
@@ -291,6 +293,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // On a slow machine the pacer lowers the ratio further (pacer.ts).
   const fullRatio = () => (fastView.value ? 1 : Math.min(window.devicePixelRatio, 2)), movingRatio = () => Math.min(fullRatio(), 1) * pacer.scale;
   const pacer = createPacer();
+  pad.addEventListener('pointerdown', () => { held.value = true; }, { capture: true });
+  for (const ev of ['pointerup', 'pointercancel'] as const) window.addEventListener(ev, () => { held.value = false; }, { capture: true });
   let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void paneLooks.value; invalidate(); });
@@ -310,7 +314,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
     if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
-    const now = performance.now(), moving = now - lastChange < 250;
+    const now = performance.now(), moving = lastChange > lastDraw || now - lastChange < (held.value ? 700 : 250);
     if (moving && !wasMoving) { pacer.start(); running = false; }
     wasMoving = moving;
     const want = moving ? movingRatio() : fullRatio();
@@ -321,7 +325,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       if (!moving || !dirty) onlyActive = false;
       if (moving && running && pacer.gap < 30) pacer.frame(now - lastDraw);
       quick = moving && quickBodies.value;
-      render();
+      moving3d = moving; render(); moving3d = false; sync.setLight(false);
       dirty = onlyActive = false; lastDraw = now; sharp = !moving; running = moving;
     } else running = false;
   });

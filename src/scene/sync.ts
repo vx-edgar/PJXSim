@@ -31,6 +31,7 @@ import { playerFor, videoKey } from '../core/video';
 import { ndiFeed, wantNdi } from '../core/ndi';
 import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
+import { HEAVY, LIGHT_LAYER, lightModel, triangles } from './light-model';
 import { atShiftEdge } from '../model/shift';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -42,7 +43,8 @@ export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; di
 
 const XRAY = 0.4; // how solid surfaces look in Wire
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
-  const shadows = createShadowMaps(renderer);
+  const shadows = createShadowMaps(renderer), lightShadows = createShadowMaps(renderer);
+  const lights = new Map<string, { root: THREE.Group; inner: THREE.Object3D; mesh: THREE.Mesh; tint: THREE.Mesh }>(); let lightOn = false, lightDirty = true;
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
   const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
   const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
@@ -112,7 +114,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   scene.onBeforeRender = (r, _s, camera) => {
-    for (const b of selectionBoxes.children) b.visible = !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    for (const b of selectionBoxes.children) b.visible = !(b.userData.heavy && lightOn) && (!b.userData.of || b.userData.of !== camera.userData.eyesOf); // no box round your own eyes
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
 
@@ -303,6 +305,17 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
           entry.root.add(inner);
           xrayEdges(entry.root);
           shadowsDirty = true;
+          const size = triangles(inner);
+          if (size.n > 2000 || size.parts > 1) void (async () => {
+            const t = performance.now(), g = await lightModel(entry.root);
+            (globalThis as any).LIGHTMS = ((globalThis as any).LIGHTMS ?? 0) + performance.now() - t;
+            if (surfaces.get(s.id) !== entry) return;
+            let mat: THREE.Material = material; inner.traverse((c) => { if ((c as THREE.Mesh).isMesh) mat = (c as THREE.Mesh).material as THREE.Material; });
+            const mesh = new THREE.Mesh(g, mat), tint = new THREE.Mesh(g, selectTint);
+            mesh.onBeforeRender = useGain as typeof mesh.onBeforeRender;
+            for (const m of [mesh, tint]) { m.layers.set(LIGHT_LAYER); m.matrixAutoUpdate = false; m.visible = false; m.raycast = () => {}; scene.add(m); }
+            lights.set(s.id, { root: entry.root, inner, mesh, tint }); lightDirty = true;
+          })();
           entry.root.updateMatrixWorld(true); // the rays below read world matrices, which the next frame would only set after them
           modelsIn++; // beams already traced through the scene missed this model: trace them again
           updateSelection(); // the box can only be drawn once the model is in; beams re-reach
@@ -352,6 +365,16 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return structMat;
   }
 
+  // the stand-ins in place of the big models, or back
+  function setLight(on: boolean) {
+    lightOn = on && lights.size > 0;
+    for (const [id, l] of lights) {
+      if (surfaces.get(id)?.root !== l.root) { l.mesh.removeFromParent(); l.tint.removeFromParent(); l.mesh.geometry.dispose(); lights.delete(id); continue; }
+      l.inner.visible = !lightOn; l.mesh.visible = lightOn && l.root.visible; l.tint.visible = l.mesh.visible && !!l.root.userData.picked;
+      for (const m of [l.mesh, l.tint]) { m.matrix.copy(l.root.matrixWorld); m.matrixWorld.copy(l.root.matrixWorld); m.userData.gain = l.root.userData.gain; }
+    }
+    for (const b of selectionBoxes.children) if (b.userData.heavy) b.visible = !lightOn;
+  }
   function dispose(o: THREE.Object3D) {
     if (!o.userData.person) o.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // people share theirs
     o.removeFromParent();
@@ -421,6 +444,19 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     raycaster.far = Infinity;
     const hit = raycaster.intersectObjects(surfaceRoots().filter((r) => !r.userData.person), true)[0];
     return hit ? toSample(hit, raycaster.ray.direction) : null;
+  };
+  // As probe, on the stand-ins of the big models: one tree in place of one for each of their parts. Within some centimetres, good enough for "is it inside?".
+  const probeRough = (origin: Vec3, dir: Vec3) => {
+    raycaster.set(new THREE.Vector3(...origin), new THREE.Vector3(...dir).normalize()); raycaster.far = Infinity;
+    let best = Infinity; const hits: THREE.Intersection[] = [];
+    for (const [id, e] of surfaces) {
+      if (!e.root.visible || e.root.userData.person) continue;
+      const l = lights.get(id); hits.length = 0;
+      if (l) { l.mesh.geometry.boundsTree ?? l.mesh.geometry.computeBoundsTree(); l.mesh.matrixWorld.copy(e.root.matrixWorld); acceleratedRaycast.call(l.mesh, raycaster, hits); }
+      else raycaster.intersectObject(e.root, true, hits);
+      if (hits[0]) best = Math.min(best, hits[0].distance);
+    }
+    return best;
   };
   // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
   const probeFrom = (x: Projector, dir: Vec3) => {
@@ -557,7 +593,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
-    selectionBoxes.clear();
+    selectionBoxes.clear(); for (const e of surfaces.values()) e.root.userData.picked = false;
     const p = store.project.value;
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
@@ -579,12 +615,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       h.layers.set(HELPER_LAYER); h.userData.of = id;
       selectionBoxes.add(h);
       // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
-      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) e.root.traverse((m) => {
+      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) (e.root.userData.picked = true, e.root).traverse((m) => {
         if (!(m instanceof THREE.Mesh) || m.userData.person) return; // a person shows by the box alone
         m.updateWorldMatrix(true, false);
         const t = new THREE.Mesh(m.geometry, selectTint);
         t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
-        selectionBoxes.add(t);
+        t.userData.heavy = lights.has(k); selectionBoxes.add(t);
       });
     }
   }
@@ -615,10 +651,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
     const list = seen ? cameraLenses(p0) : litProjectors(p0, warp ? undefined : solo.value).filter((x) => !only || only.has(x.id)).map((x) => warp?.show(x) ?? x);
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
-    if (shadowsDirty) {
+    if (shadowsDirty) lightDirty = true;
+    if (lightOn) { if (lightDirty) { lightShadows.render(scene, list); lightDirty = false; } }
+    else if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
     }
+    const shadowTex = lightOn ? lightShadows.texture : shadows.texture;
     const still = p.settings.mode !== 'coverage', due = !still && animDue(), t0 = performance.now();
     if (due) { animFrame++; animAt = t0; }
     if (!still) globes.need([...list.map((x) => x.pattern), ...(list.some((x) => x.pattern === 'surface') ? ownGlobes : [])]);
@@ -629,8 +668,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     // of every projector, also with one on Solo: it keeps the brightness it has in the show
     const brightest = still || seen ? 0 : brightestLux(only ? list : litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadows.texture, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
   }
 
   store.subscribe(syncAll);
@@ -647,7 +686,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
-    animating,
+    animating, setLight,
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {
@@ -656,7 +695,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (nodeAnalysis) nodeAnalysis.u.xray.value = to; else (material as THREE.ShaderMaterial).uniforms.uXray.value = to;
       if (flip) setWire(wire);
     },
-    probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
+    probe, probeRough, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
