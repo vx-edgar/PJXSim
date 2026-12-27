@@ -362,7 +362,7 @@ test('measurement: lands in a Measurements folder, has handles, a note and a tex
   expect(m.a[1]).toBeCloseTo(m.b[1], 6); expect(m.a[2]).toBeCloseTo(m.b[2], 6); // held on the X line
   const folder = p.nodes.find((n: any) => n.id === m.parentId);
   expect(folder.name).toBe('Measurements');
-  await expect(page.locator('.outliner .row-main', { hasText: /^Measurements$/ }).locator('svg path')).toHaveAttribute('d', /^M2 11 11 2/); // ruler, not the anchor
+  await expect(page.locator('.outliner .row-main', { hasText: /^Measurements$/ }).locator('svg.hl')).toHaveAttribute('data-icon', 'IconRuler'); // ruler, not the anchor
   await page.keyboard.press('Escape');
   await page.locator('.outliner .row-main', { hasText: /^\d+\.\d+ m$/ }).first().click();
   await page.locator('.inspector').getByLabel('Note (second line)').fill('Stage left');

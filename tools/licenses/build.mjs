@@ -25,6 +25,8 @@ for (const [name, version] of npmParts()) {
   add('app', name, version, license, `https://www.npmjs.com/package/${name}`, found.length || !name.startsWith('@tauri-apps/') ? found : [tauri]);
 }
 
+add('app', 'Hairline (icon style)', '', 'MIT', 'https://github.com/lucasmarkes/hairline', [extra('hairline')]);
+
 const crates = new Map(), byName = new Map();
 for (const target of ['x86_64-pc-windows-msvc', 'aarch64-apple-darwin', 'x86_64-apple-darwin']) {
   const meta = JSON.parse(execFileSync('cargo', ['metadata', '--format-version', '1', '--locked', '--filter-platform', target], { cwd: 'src-tauri', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'] }));

@@ -2,6 +2,7 @@
 
 ## 27 December 2026
 
+- **New icons:** every icon is a small line drawing in 3D, a little bigger than before, with one part in the accent colour. Point at a button and its icon moves. They stay still when your computer is set to reduce motion.
 - **Check for updates stays in Settings:** in the browser and on an iPad it says when you have the latest version, and no longer goes to Home. See [Updates](28-settings.md#updates).
 - **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
 - **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).

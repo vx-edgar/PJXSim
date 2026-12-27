@@ -26,3 +26,12 @@ test('accent colour', async ({ page }) => {
   await group.getByRole('radio', { name: 'Red' }).click();
   expect(await icon(page)).toEqual([255, 64, 64]);
 });
+
+test('an icon moves when its button is pointed at, and comes back', async ({ page }) => {
+  await freshPreset(page);
+  const home = page.locator('.actionbar button svg').first(), rest = await home.innerHTML();
+  await page.getByRole('button', { name: 'Home', exact: true }).hover();
+  await expect.poll(() => home.innerHTML()).not.toBe(rest);
+  await page.mouse.move(700, 500);
+  await expect.poll(() => home.innerHTML()).toBe(rest);
+});

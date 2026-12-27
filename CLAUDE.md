@@ -44,6 +44,7 @@ Web version: `.github/workflows/web.yml` puts `dist/` on GitHub Pages (https://v
 
 - Every control has a tooltip and an Info panel text (bottom right) from `src/ui/help-text.ts`, found by the control's `data-help` id or its name (aria-label, field label, text, or `Group › Name`). A new button or field needs an entry; `e2e/help.spec.ts` fails on a visible control without one.
 - The user guide is Markdown in `public/guide/` (order in `index.json`), shown by `src/ui/Guide.tsx` (F1). One `##` per feature: **What it is for**, **How to use it**, a picture. When a feature changes, update its part, its line in `02-all-features.md` and its picture (`node tools/guide/shots.mjs 04 18` retakes chapters 04 and 18); `tests/guide.test.ts` checks links, pictures and that list.
+- Icons are line drawings in `src/ui/hairline.ts` (`ICONS`: parts back to front, `t` 0 at rest to 1 pointed at); `src/ui/icons.tsx` gives each its component. Style and maths from Hairline (MIT, `tools/licenses/extra/hairline.txt`).
 - The app opens on Home (`src/ui/StartScreen.tsx`); the last project loads behind it.
 
 ## Sprinkles

@@ -93,7 +93,7 @@ export function ActionBar() {
         <Menu label={<><SurfaceGlyph />Surface</>} title="Add a surface">
           {(close) => SURFACES.map(([k, n]) => <MenuItem key={n} onClick={() => { actions.addSurface(k, n === 'Floor plan' ? { name: n } : {}); close(); }}>{n}</MenuItem>)}
         </Menu>
-        <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
+        <B icon={<Beam />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
         <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />
         <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={libraryOn()} onClick={() => showTab(libraryOn() ? 'scene' : 'library')} />
       </G>
