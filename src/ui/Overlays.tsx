@@ -11,12 +11,12 @@ import { SelectFilter } from './SelectFilter';
 import { toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
 import { soloed } from '../model/project';
-import { solo } from '../core/view-prefs';
+import { shadowsOn, solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { towards, blendWeight, luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
-import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend } from './icons';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow } from './icons';
 import { gainOf } from '../library/data/screens';
 import type { SurfaceKind } from '../model/types';
 
@@ -176,9 +176,10 @@ export function ToolBar() {
         <input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /><span class="unit">{lenLabel()}</span>
         <input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /><span class="unit">°</span>
       </div>
-      <div class="seg" role="group" aria-label="Blend">
+      <div class="seg" role="group" aria-label="Blend and shadows">
         <button aria-label="Simulate blend" class={store.project.value.settings.blend ? 'on' : ''} aria-pressed={!!store.project.value.settings.blend} title="Simulate edge blending: overlapping images fade into each other, so the overlap is no brighter"
           onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
+        <button aria-label="Shadows" class={shadowsOn.value ? 'on' : ''} aria-pressed={shadowsOn.value} onClick={() => { shadowsOn.value = !shadowsOn.value; }}><IconShadow size={14} /><span class="tname">Shadows</span></button>
       </div>
       <ClearanceButton />
       {measuring() && <MeasureOptions />}
