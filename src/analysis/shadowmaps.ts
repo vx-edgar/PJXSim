@@ -40,23 +40,32 @@ export function createShadowMaps(renderer: AnyRenderer) {
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 
-  function makeTarget(depth: number) {
-    const t = renderTarget(renderer, SIZE, { depth, type, format: THREE.RedFormat });
+  function makeTarget(depth: number, size = SIZE) {
+    const t = renderTarget(renderer, size, { depth, type, format: THREE.RedFormat });
     t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter;
     return t;
   }
 
   return {
     get texture() { return target.texture; },
+    // Shadows off: gives the maps' memory back and leaves an empty point, which reads as nothing in the way. render() makes them again.
+    free() {
+      if (target.width === 1) return;
+      target.dispose(); target = makeTarget(2, 1); // two layers: three.js's WebGPU renderer takes a single one for a plain picture, not an array
+      const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha();
+      renderer.getClearColor(clear); renderer.setClearColor(0x000000, 0);
+      for (const i of [0, 1]) { (renderer as THREE.WebGLRenderer).setRenderTarget(target as THREE.WebGLRenderTarget, i); renderer.clear(); }
+      (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
+    },
     // Redraw all layers, or only the projectors named in `only` (used while dragging).
     render(scene: THREE.Scene, projectors: Projector[], only?: Set<string>) {
       if (type === THREE.FloatType && !isNodeRenderer(renderer) && !renderer.extensions.has('EXT_color_buffer_float')) {
         type = THREE.HalfFloatType; // some GPUs can't draw into 32-bit float textures; 16-bit is enough for distances
         target.dispose(); target = makeTarget(target.depth); only = undefined;
       }
-      if (projectors.length > target.depth) {
+      if (projectors.length > target.depth || target.width === 1) {
         target.dispose();
-        target = makeTarget(Math.max(projectors.length, target.depth * 2));
+        target = makeTarget(Math.max(projectors.length, target.width === 1 ? 4 : target.depth * 2));
         only = undefined;
       }
       const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha();

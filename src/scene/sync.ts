@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, measureColor, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
+import { solo, showBeams, measureColor, structureWire, proxyBodies, shadowsOn, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
@@ -698,10 +698,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value;
     return (modeOverride ?? p.settings.mode) === 'cameras' ? cameraLenses(p) : litProjectors(p, warp ? undefined : solo.value).filter((x) => !only || only.has(x.id)).map((x) => warp?.show(x) ?? x);
   }
+  const shadowed = () => shadowsOn.value || !!modeOverride || store.project.value.settings.mode === 'cameras'; // reports and exported pictures always have them, and Cameras is about what is hidden
   // After a move with light copies: draws one full shadow map that is still out of date; true while more are left. One in each
   // frame, with the last moving picture still up, so letting go of a big model is no halt.
   function nextShadow() {
-    if (!lights.size || !shadowsDirty) return false;
+    if (!lights.size || !shadowsDirty || !shadowed()) return false;
     const list = shining(), left: Set<string> = shadowsDirty === true ? new Set(list.map((x) => x.id)) : shadowsDirty, x = list.find((x) => left.has(x.id));
     if (!x || left.size < 2) return false; // the last one comes with the picture
     shadows.render(scene, list, new Set([x.id]));
@@ -711,7 +712,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras', list = shining();
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
-    if (lightOn) {
+    if (!shadowed()) { shadows.free(); lightShadows.free(); shadowsDirty = lightDirty = true; }
+    else if (lightOn) {
       if (lightDirty === true || lightDirty.size) lightShadows.render(scene, list, lightDirty === true ? undefined : lightDirty);
       lightDirty = new Set();
     } else if (shadowsDirty) {
@@ -744,6 +746,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     for (const root of lights.keys()) lightEdges(root);
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
+  effect(() => { void shadowsOn.value; untracked(() => onRedraw?.()); });
   effect(() => { void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
   syncAll(store.project.value);
 
@@ -761,6 +764,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
+    shadowSize: () => (shadows.texture.image as { width: number }).width, // (tests)
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
