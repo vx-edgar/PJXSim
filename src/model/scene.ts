@@ -40,6 +40,16 @@ export function setPose(x: Posed, m: Matrix4) {
   else if ('rotation' in x || isEffector(x)) { const e = new Euler().setFromQuaternion(q, 'XYZ'); x.rotation = [e.x, e.y, e.z]; }
 }
 
+// Moves an item by a matrix, a projector's aim lock point with it.
+function carry(x: Posed, m: Matrix4) {
+  setPose(x, m.clone().multiply(matrixOf(x)));
+  carryLock(x, m);
+}
+function carryLock(x: object, m: Matrix4) {
+  const y = x as Partial<Projector>;
+  if (y.aimLock) y.aimLock = new Vector3(...y.aimLock).applyMatrix4(m).toArray() as Vec3;
+}
+
 // ---- hierarchy ----
 const posedLists = (p: Project): Posed[][] => [p.nodes, p.effectors, p.instances, p.surfaces, p.projectors, p.seats, p.cameras, p.measurements];
 // Folders: anchors, groups and effectors can hold other items.
@@ -120,11 +130,14 @@ export function moveNode(p: Project, id: string, position: Vec3, rotation?: Vec3
   if (isMeasurement(n)) return withOffsets(p, [n], () => setPose(n, new Matrix4().setPosition(...position))); // a measurement holds nothing
   const before = matrixOf(n), carried = new Set(descendants(p, id));
   if (isEffector(n)) for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras]) if (n.sourceIds.includes(s.id)) carried.add(s); // sources in another folder still come along
+  // Inside an effector an aim lock is relative to it (Edgar), so the point comes along; under a plain anchor it stays on its spot in the room.
+  const arrays = isEffector(n) ? [n] : [...carried].filter(isEffector);
+  const relative = new Set(arrays.flatMap((e) => [e.id, ...e.sourceIds].flatMap((x) => [x, ...descendants(p, x).map((d) => d.id)])));
   withOffsets(p, carried, () => {
     n.position = position;
     if (rotation && ('rotation' in n || isEffector(n))) n.rotation = rotation;
     const delta = matrixOf(n).multiply(before.invert());
-    for (const d of carried) setPose(d, delta.clone().multiply(matrixOf(d)));
+    for (const d of carried) if (relative.has(d.id)) carry(d, delta); else setPose(d, delta.clone().multiply(matrixOf(d)));
   });
 }
 
@@ -174,7 +187,7 @@ export function editSpread(p: Project, id: string, fn: (e: Effector) => void) {
   if (m.equals(new Matrix4())) return;
   const carried = new Set<Posed>(descendants(p, id));
   for (const s of [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...p.nodes, ...p.effectors]) if (e.sourceIds.includes(s.id)) [s, ...descendants(p, s.id)].forEach((x) => carried.add(x));
-  withOffsets(p, carried, () => { for (const x of carried) setPose(x, m.clone().multiply(matrixOf(x))); });
+  withOffsets(p, carried, () => { for (const x of carried) carry(x, m); });
 }
 
 // Mirror image of a pose across the plane through c with normal X, Y or Z of the effector's own axes (turn): reflect the
@@ -187,7 +200,7 @@ function mirrorPose<T extends Element>(x: T, c: Vector3, axis: 'x' | 'y' | 'z', 
   const pos = new Vector3(...x.position).sub(c).applyMatrix4(S).add(c);
   const y = structuredClone(x);
   setPose(y, new Matrix4().compose(pos, new Quaternion().setFromRotationMatrix(rot), new Vector3(1, 1, 1)));
-  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; mirrorStack(y, axis === 'y' ? 1 : 0); }
+  if (isProjector(y)) { if (axis === 'y') y.shiftV = -y.shiftV; else y.shiftH = -y.shiftH; mirrorStack(y, axis === 'y' ? 1 : 0); carryLock(y, new Matrix4().makeTranslation(c.x, c.y, c.z).multiply(S).multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z))); }
   else if (isSurface(y)) { const f = y.flip ?? [1, 1, 1]; y.flip = axis === 'y' ? [f[0], -f[1], f[2]] : [-f[0], f[1], f[2]]; }
   return y;
 }
@@ -209,7 +222,7 @@ export function effectorCopies(p: Project, e: Effector, busy = new Set<string>()
   effectorTransforms(e).forEach(({ m, mirror }, k) => {
     for (const s of sources) {
       const y = mirror ? mirrorPose(s, new Vector3(...e.position), e.axis, new Matrix4().makeRotationFromEuler(new Euler(...(e.rotation ?? [0, 0, 0]), 'XYZ'))) : structuredClone(s);
-      if (!mirror) setPose(y, m.clone().multiply(matrixOf(s)));
+      if (!mirror) carry(y, m);
       y.id = copyId(e.id, k + 1, s.id);
       y.name = `${s.name} · ${e.name} ${k + 1}`;
       out.push(y);
@@ -273,10 +286,11 @@ export const copiesOf = (p: Project, compId: string): (SceneNode | Instance)[] =
 // Places a member by a matrix that may scale or mirror it (a copy's delta). Surfaces take the scale on their own axes and a
 // mirror as a local X flip; projectors and seats only move and turn (a projector is aimed mirrored, its image is never flipped).
 // shortcut: a non-uniform scale on a member turned against the copy's axes would skew it; the skew is dropped. Fine for the usual case.
-export function placeScaled(y: Element, m: Matrix4) {
+export function placeScaled(y: Element, m: Matrix4, delta?: Matrix4) {
   const pos = new Vector3(), q = new Quaternion(), s = new Vector3();
   m.decompose(pos, q, s); // a mirror comes out as a negative X scale
   setPose(y, new Matrix4().compose(pos, q, new Vector3(1, 1, 1)));
+  if (delta) carryLock(y, delta);
   const mirror = s.x < 0, k = [Math.abs(s.x), Math.abs(s.y), Math.abs(s.z)];
   if (isSurface(y)) {
     if (k.some((v) => Math.abs(v - 1) > 1e-9)) { const c = y.scale ?? [1, 1, 1]; y.scale = [c[0] * k[0], c[1] * k[1], c[2] * k[2]]; }
@@ -290,7 +304,7 @@ export function placeScaled(y: Element, m: Matrix4) {
 function carryScaled(p: Project, id: string, delta: Matrix4) {
   for (const d of descendants(p, id)) {
     const m = delta.clone().multiply(matrixOf(d));
-    if (isSurface(d) || isProjector(d) || 'eyeHeight' in d) placeScaled(d as Element, m);
+    if (isSurface(d) || isProjector(d) || 'eyeHeight' in d) placeScaled(d as Element, m, delta);
     else setPose(d, m); // shortcut: nested effectors and instances move and turn but keep their own step / scale
   }
 }
@@ -304,7 +318,7 @@ export function instanceCopies(p: Project, inst: Instance, effCopies: Element[] 
   return [...p.surfaces, ...p.projectors, ...p.seats, ...p.cameras, ...effCopies].filter((x) => inside(x) && !(isSurface(x) && !x.visible) && !(isProjector(x) && x.visible === false))
     .map((x) => {
       const y = structuredClone(x);
-      placeScaled(y, delta.clone().multiply(matrixOf(x)));
+      placeScaled(y, delta.clone().multiply(matrixOf(x)), delta);
       y.id = copyId(inst.id, 0, x.id); y.name = `${x.name} · ${inst.name}`;
       delete y.parentId;
       return y;

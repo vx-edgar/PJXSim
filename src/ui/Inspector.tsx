@@ -27,7 +27,7 @@ import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
-import { originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
+import { ancestors, isEffector, originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
 import { ProjectorsFields, shared, same } from './ProjectorsFields';
 import { tool } from '../scene/interact';
@@ -308,6 +308,13 @@ function SelectionActions({ ids }: { ids: string[] }) {
   </>;
 }
 
+// On / off for one projector or several (a dash when only some are locked).
+export function AimLock({ list }: { list: Projector[] }) {
+  const n = list.filter((x) => x.aimLock).length, all = n === list.length;
+  return <label class="check" data-help="projector.aimLock"><input type="checkbox" data-help="projector.aimLock" checked={all} indeterminate={n > 0 && !all}
+    disabled={!n && !list.some((x) => app.vp.sync.centreOf(x.id))} onChange={() => app.actions.setAimLock(!all, list.map((x) => x.id))} /> Lock aim</label>;
+}
+
 function MultiFields({ ids }: { ids: string[] }) {
   const { actions, store } = app;
   const p = store.project.value;
@@ -498,6 +505,7 @@ function ProjectorFields({ p }: { p: Projector }) {
     </Group>
     <Position x={p} onCommit={(v) => set('Move', { position: v })}><NodalFields p={p} /></Position>
     <Group title="Aim / Rotation">
+      <AimLock list={[p]} />
       <div class="xyz">
         <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
         <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
@@ -506,11 +514,10 @@ function ProjectorFields({ p }: { p: Projector }) {
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
       <Sub title="Image centre">
       <p class="muted small">{hit ? <>The <b>+</b> on the surface: {fmtLens(toUp(hit.point), ', ')}</> : 'Not aimed at a surface.'}</p>
-      {p.aimLock ? <>
+      {p.aimLock && <>
         <Vec sub label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
-        <p class="muted small">Move the projector anywhere: it keeps aiming here.</p>
-        <div class="actions"><button class="btn" onClick={() => edit<Projector>(p.id, 'Unlock aim', (x) => { delete x.aimLock; })}>Unlock aim</button></div>
-      </> : <div class="actions"><button class="btn" disabled={!hit} onClick={() => edit<Projector>(p.id, 'Lock aim', (x) => { x.aimLock = hit!.point; })}>Lock aim to this point</button></div>}
+        <p class="muted small">{ancestors(app.store.project.value, p).some(isEffector) ? 'Move the projector: it keeps aiming here. The array takes this point along, and each copy has its own.' : 'Move the projector anywhere: it keeps aiming here.'}</p>
+      </>}
       </Sub>
     </Group>
     <Group title="Light">

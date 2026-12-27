@@ -11,7 +11,7 @@ import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
-import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
+import { IconLock, IconUnlock, IconAimLock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -197,6 +197,7 @@ function SceneList() {
               </button>
               {extra(x)}
               <LayerDot x={x} />
+              {'aimLock' in x && x.aimLock && <button class="btn icon ghost aim-lock" data-help="scene.unlockAim" title="Aim locked: click to unlock" aria-label={`Unlock the aim of ${nameOf(x)}`} onClick={() => actions.setAimLock(false, [x.id])}><IconAimLock /></button>}
               {x.locked && <button class="btn icon ghost" data-help="scene.unlock" title="Locked in the view: click to unlock" aria-label={`Unlock ${nameOf(x)}`} onClick={() => actions.setLocked(false, [x.id])}><IconLock /></button>}
               <button class="btn icon ghost" data-help="scene.hide" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li></Fragment>

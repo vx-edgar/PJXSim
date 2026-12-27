@@ -1,8 +1,11 @@
 import { test, expect } from 'vitest';
+import { collectClip, pasteClip } from '../src/model/clipboard';
 import { emptyProject, createSurface, litProjectors } from '../src/model/project';
+import { Vector3 } from 'three';
 import { createProjector, basis } from '../src/model/projector';
-import { resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
-import type { Effector, Measurement, SceneNode, Vec3 } from '../src/model/types';
+import { rayDirection } from '../src/model/frustum';
+import { applyAimLocks, detachInstance, resolveScene, moveNode, editSpread, bakeEffector, pickTarget, pivotWorld, scaleSurface, canScale, measureOffset, untieEnd, anchorForNew, nestNew, originAnchor, fromAnchor, toWorld } from '../src/model/scene';
+import type { Effector, Measurement, Projector, SceneNode, Vec3 } from '../src/model/types';
 
 const close = (a: number[], b: number[]) => a.forEach((v, i) => expect(v).toBeCloseTo(b[i], 6));
 const eff = (f: Partial<Effector>): Effector => ({ id: 'eff', name: 'Array', effect: 'line', sourceIds: [], visible: true, position: [0, 0, 0], count: 3, step: [2, 0, 0], angleDeg: 360, axis: 'x', ...f });
@@ -454,4 +457,65 @@ test('the Measurements folder is not a home for new items', () => {
   p.nodes.push(node({ id: 'm', name: 'Measurements' }));
   p.measurements.push({ id: 'x', a: [0, 0, 0], b: [1, 0, 0], parentId: 'm' });
   expect(anchorForNew(p, ['m'])).toBeUndefined();
+});
+
+// ---- aim lock inside an effector: relative to the array, never the original's spot in the room ----
+const centreRay = (x: Projector) => rayDirection(x, 0.5, 0.5);
+const aimsAt = (x: Projector, at: Vec3) => close(centreRay(x), new Vector3(...at).sub(new Vector3(...x.position)).normalize().toArray());
+const lockedIn = (f: Partial<Effector>) => {
+  const p = emptyProject(), prj = createProjector({ position: [0, 3, 5], shiftV: 20, aimLock: [1, 1, 0], parentId: 'eff' });
+  p.projectors.push(prj); p.effectors.push(eff({ sourceIds: [prj.id], ...f })); applyAimLocks(p);
+  return { p, prj };
+};
+
+test('aim lock in an effector: each copy is locked to its own point, placed like the copy itself', () => {
+  const locks = (f: Partial<Effector>) => { const { p } = lockedIn(f); const r = resolveScene(p).projectors; r.forEach((x) => aimsAt(x, x.aimLock!)); return r.map((x) => x.aimLock!); };
+  const line = locks({ count: 3, step: [2, 0, 0] }); close(line[1], [3, 1, 0]); close(line[2], [5, 1, 0]);
+  const ring = locks({ effect: 'circle', count: 4 }); close(ring[1], [0, 1, -1]); close(ring[2], [-1, 1, 0]);
+  close(locks({ effect: 'mirror', axis: 'x' })[1], [-1, 1, 0]);
+  close(locks({ effect: 'mirror', axis: 'y' })[1], [1, -1, 0]);
+});
+
+test('aim lock: moving, turning or re-spreading the effector takes the aim point along', () => {
+  const { p, prj } = lockedIn({ effect: 'circle', count: 3 });
+  const was = centreRay(prj);
+  moveNode(p, 'eff', [4, 1, 0]); applyAimLocks(p);
+  close(prj.aimLock!, [5, 2, 0]); close(centreRay(prj), was);
+  moveNode(p, 'eff', [4, 1, 0], [0, Math.PI / 2, 0]); applyAimLocks(p);
+  close(prj.aimLock!, [4, 2, -1]); aimsAt(prj, prj.aimLock!);
+  const row = lockedIn({ count: 3, spread: 'centre' });
+  editSpread(row.p, 'eff', (e) => { e.count = 4; });
+  close(row.prj.aimLock!, [0, 1, 0]);
+});
+
+test('aim lock: an anchor round the effector takes the aim point along; a plain anchor, or the projector alone, keeps it', () => {
+  const { p, prj } = lockedIn({ parentId: 'n1' });
+  const lone = createProjector({ position: [0, 3, 5], aimLock: [1, 1, 0], parentId: 'n1' });
+  p.projectors.push(lone); p.nodes.push(node());
+  moveNode(p, 'n1', [2, 0, 0]);
+  close(prj.aimLock!, [3, 1, 0]); close(lone.aimLock!, [1, 1, 0]);
+  moveNode(p, prj.id, [0, 4, 6]);
+  close(prj.aimLock!, [3, 1, 0]);
+});
+
+test('aim lock: baking an effector and taking a component copy apart keep every aim', () => {
+  const { p } = lockedIn({ effect: 'circle', count: 4 });
+  const was = resolveScene(p).projectors.map(centreRay);
+  bakeEffector(p, 'eff', nid); applyAimLocks(p);
+  p.projectors.map(centreRay).forEach((r, i) => close(r, was[i]));
+  const q = emptyProject(), prj = createProjector({ position: [0, 3, 5], aimLock: [1, 1, 0], parentId: 'n1' });
+  q.nodes.push(node({ component: true })); q.projectors.push(prj);
+  q.instances.push({ id: 'ins', name: 'Copy', componentId: 'n1', position: [6, 0, 0], rotation: [0, 1, 0], visible: true }); applyAimLocks(q);
+  const copy = centreRay(resolveScene(q).projectors[1]);
+  detachInstance(q, 'ins', nid); applyAimLocks(q);
+  close(centreRay(q.projectors[1]), copy);
+});
+
+test('aim lock: a pasted array aims beside the first one, a pasted projector on the same spot', () => {
+  const { p, prj } = lockedIn({ count: 2 });
+  pasteClip(p, collectClip(p, ['eff']), [1, 0, 0]);
+  close(p.projectors[1].aimLock!, [2, 1, 0]);
+  const q = emptyProject(); q.projectors.push({ ...structuredClone(prj), parentId: undefined });
+  pasteClip(q, collectClip(q, [prj.id]), [1, 0, 0]);
+  close(q.projectors[1].aimLock!, [1, 1, 0]);
 });

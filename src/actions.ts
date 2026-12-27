@@ -463,6 +463,12 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     aimPointTo(id: string, point: Vec3, merge?: string) {
       commit('Aim', (d) => { const x = d.projectors.find((y) => y.id === id); if (!x) return; if (x.aimLock) x.aimLock = point; else Object.assign(x, aimCentreAt(x, point)); }, merge ? { merge } : undefined);
     },
+    // Aim lock on: each projector keeps aiming where its image centre lands now; one that hits nothing is left alone.
+    setAimLock(on: boolean, ids: string[]) {
+      const at = new Map(ids.map((id) => [id, vp.sync.centreOf(id)?.point]));
+      if (on && ![...at.values()].some(Boolean)) return toast('Not aimed at a surface: nothing to lock to');
+      commit(on ? 'Lock aim' : 'Unlock aim', (d) => { for (const x of d.projectors) if (at.has(x.id)) { if (!on) delete x.aimLock; else if (at.get(x.id)) x.aimLock ??= at.get(x.id); } });
+    },
     aimSelectedAt(point: Vec3) {
       const ids = new Set(sel());
       const { projectors, cameras } = store.project.value;

@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { app, deg, rad } from './app-parts';
 import { Num, Group } from './fields';
-import { CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, StackFields } from './Inspector';
+import { AimLock, CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, StackFields } from './Inspector';
 import { findModel } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { fromAnchor, originAnchor, toWorld, turnAboutPivot } from '../model/scene';
@@ -75,6 +75,7 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
       {list.some((x) => originAnchor(project, x)) && <p class="muted small">Inside an anchor, counted from that anchor.</p>}
     </Group>
     <Group title={title('Aim / Rotation')}>
+      <AimLock list={list} />
       <div class="xyz">{(['pan', 'tilt', 'roll'] as const).map((k) => <Num key={k} label={k[0].toUpperCase() + k.slice(1)} unit="°" digits={1} step={1} {...shared(list, (x) => deg(x[k]))} onCommit={(v) => turn({ [k]: rad(v) })} />)}</div>
     </Group>
   </>;
