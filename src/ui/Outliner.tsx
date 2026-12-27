@@ -2,6 +2,7 @@
 // Drag a row onto the top / bottom edge of another to put it before / after, onto the middle of a folder to put it inside,
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed.
+import { Fragment } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
 import { app, listSide, setShut } from './app-parts';
@@ -9,6 +10,7 @@ import { signal } from '@preact/signals';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
+import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
@@ -18,6 +20,9 @@ import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
 const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
+// A folder holding only measurements (e.g. the auto "Measurements" folder) reads as one.
+const onlyMeasures = (p: Project, x: Posed) => { const c = sortedChildren(p, x.id); return c.length > 0 && c.every((k) => 'a' in k); };
+const headOf = (p: Project, x: Posed): Kind => (kindOf(x) === 'folder' && onlyMeasures(p, x) ? 'measure' : kindOf(x));
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
@@ -32,8 +37,7 @@ function icon(x: Posed, p: Project) {
   if ('effect' in x) return <IconRepeat size={14} />;
   if (x.component) return <IconComponent size={14} />;
   if (x.type === 'group') return <IconGroup size={14} />;
-  const c = sortedChildren(p, x.id); // a folder holding only measurements (e.g. the auto "Measurements" folder) reads as one
-  return c.length && c.every((k) => 'a' in k) ? <IconRuler size={14} /> : <IconAnchor size={14} />;
+  return onlyMeasures(p, x) ? <IconRuler size={14} /> : <IconAnchor size={14} />;
 }
 function extra(x: Posed) {
   if ('pan' in x) return <span class="muted small lm">{x.stack ? `${x.stack.units} × ` : ''}{(x.lumens / 1000).toFixed(1)}k lm</span>;
@@ -97,6 +101,7 @@ function SceneList() {
   const [q, setQ] = useState('');
   const [kind, setKind] = useState<Kind>('all');
   const [inFolder, setInFolder] = useState('');
+  const [showFilters, setMore] = useState(false); // the two lists under the search; closing them clears them
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null); // where a Shift range starts
   const [drop, setDrop] = useState<{ id: string; where: 'before' | 'after' | 'into' } | null>(null);
@@ -106,7 +111,9 @@ function SceneList() {
   const kids = (id?: string) => sortedChildren(p, id);
   const hit = (x: Posed) => (!needle || nameOf(x).toLowerCase().includes(needle)) && (kind === 'all' || kindOf(x) === kind);
   const keep = (x: Posed): boolean => hit(x) || (isFolder(x) && kids(x.id).some(keep)); // a folder stays to show matches inside
-  const roots = inFolder ? kids(inFolder) : kids(undefined);
+  // the top of the list stands under a heading per type; inside a folder everything keeps the order you gave it
+  const groups = inFolder ? [{ name: '', items: kids(inFolder) }] : KINDS.map(([k, name]) => ({ name, items: kids(undefined).filter((x) => headOf(p, x) === k && keep(x)) })).filter((g) => g.items.length);
+  const heads = new Map(groups.map((g) => [g.items[0]?.id, g]));
 
   // the rows as shown, flattened, for Shift ranges
   const inSel = new Set(withContents(p, store.selection.value)); // a selected group lights up everything inside it
@@ -116,7 +123,7 @@ function SceneList() {
     rows.push({ x, depth });
     if (isFolder(x) && (filtering || !closed.has(x.id))) for (const c of kids(x.id)) walk(c, depth + 1);
   };
-  roots.forEach((x) => walk(x, 0));
+  groups.forEach((g) => g.items.forEach((x) => walk(x, 0)));
 
   const click = (e: MouseEvent, id: string) => {
     const s = store.selection.value, add = e.ctrlKey || e.metaKey;
@@ -153,13 +160,16 @@ function SceneList() {
   return (
     <>
       <h3 class="sr-only">Scene <span class="count">{rows.length}</span></h3>
-      <input class="field filter" type="search" placeholder="Filter by name" aria-label="Filter the scene list" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
-      <div class="filter-row">
+      <div class="find-row">
+        <input class="field filter" type="search" placeholder="Filter by name" aria-label="Filter the scene list" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+        <button class="btn icon ghost" data-help="scene.filters" aria-label="Filter by type or folder" aria-pressed={showFilters} onClick={() => { setMore(!showFilters); setKind('all'); setInFolder(''); }}><IconFilter /></button>
+      </div>
+      {showFilters && <div class="filter-row">
         <select class="field" aria-label="Show only this type" value={kind} onChange={(e) => setKind(e.currentTarget.value as Kind)}>
           {KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
         <select class="field" aria-label="Show only this folder" value={inFolder} onChange={(e) => setInFolder(e.currentTarget.value)}>
           <option value="">All folders</option>{folders.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
-      </div>
+      </div>}
       <ul class="scroll tree" role="tree" aria-multiselectable="true"
         onPointerMove={(e) => { const h = hold.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > 10) letGo(); }} onPointerUp={letGo} onPointerCancel={letGo}
         onDragOverCapture={(e) => { const m = contextMenu.value; if (m && Math.hypot(e.clientX - m.x, e.clientY - m.y) > 10) contextMenu.value = null; }} // held, then dragged: it is a drag after all
@@ -167,9 +177,10 @@ function SceneList() {
         onDrop={(e) => { const raw = e.dataTransfer?.getData(DRAG); if (raw) { e.preventDefault(); actions.setParent(JSON.parse(raw), undefined); } setDrop(null); }}>
         {rows.map(({ x, depth }) => {
           const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
-          const dz = drop?.id === x.id ? drop.where : null;
-          return (
-            <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
+          const dz = drop?.id === x.id ? drop.where : null, head = depth ? undefined : heads.get(x.id);
+          return (<Fragment key={x.id}>
+            {head?.name && <li role="none" class="tree-head"><span>{head.name}</span><span>{head.items.length}</span></li>}
+            <li role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
               class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
               onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
@@ -185,7 +196,7 @@ function SceneList() {
               <LayerDot x={x} />
               {x.locked && <button class="btn icon ghost" data-help="scene.unlock" title="Locked in the view: click to unlock" aria-label={`Unlock ${nameOf(x)}`} onClick={() => actions.setLocked(false, [x.id])}><IconLock /></button>}
               <button class="btn icon ghost" data-help="scene.hide" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
-            </li>
+            </li></Fragment>
           );
         })}
         {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Add a surface, import a model or pick a projector in the library.'}</li>}

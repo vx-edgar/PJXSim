@@ -14,6 +14,7 @@ test('filter the scene list, switch elements on and off', async ({ page }) => {
   await expect(rows).toHaveCount(1);
   await page.getByLabel('Filter the scene list').fill('');
   await expect(rows).toHaveCount(before);
+  await page.getByRole('button', { name: 'Filter by type or folder' }).click();
   await page.getByLabel('Show only this type').selectOption('projector');
   await expect(rows).toHaveCount(await count(page, 'Projectors'));
   await page.getByLabel('Show only this type').selectOption('all');

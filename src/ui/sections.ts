@@ -6,15 +6,17 @@ import { defaults } from '../store/defaults';
 export const SECTIONS = {
   projector: ['Projector', 'Lens', 'Position', 'Aim / Rotation', 'Test pattern', 'Light', 'Fold mirror', 'Selection', 'Duplicate'],
   surface: ['Person', 'Surface', 'Floor plan', 'Structure', 'Geometry', 'Content', 'Position', 'Rotation', 'Placement', 'Selection', 'Duplicate'],
-  group: ['Group', 'Content', 'Position', 'Rotation', 'Placement', 'Component', 'Duplicate'],
+  group: ['Group', 'Surface', 'Content', 'Position', 'Rotation', 'Placement', 'Component', 'Duplicate'],
   component: ['Component', 'Position', 'Rotation', 'Scale this copy', 'Placement', 'Duplicate'],
   effector: ['Effector', 'Position', 'Rotation', 'Placement', 'Repeat this effector', 'Duplicate'],
   seat: ['Selection', 'Seat', 'Position', 'Placement', 'Duplicate'],
   camera: ['Selection', 'Camera', 'Position', 'Rotation', 'Projector images it sees', 'Placement', 'Duplicate'],
   measurement: ['Measurement', 'Start', 'End', 'Placement', 'Duplicate'],
-  multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Fold mirror', 'Placement', 'Duplicate'],
+  multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Fold mirror', 'Surface', 'Placement', 'Duplicate'],
 } satisfies Record<string, string[]>;
 export type Kind = keyof typeof SECTIONS;
+// The sections open at the start, until Settings says otherwise (a person has no Surface section, everything else in that list has no Person).
+const START: Record<Kind, string[]> = { projector: ['Lens'], surface: ['Person', 'Surface'], group: ['Group'], component: ['Component'], effector: ['Effector'], seat: ['Seat'], camera: ['Camera'], measurement: ['Measurement'], multi: ['Selection'] };
 export const KIND_NAMES: Record<Kind, string> = { projector: 'Projectors', surface: 'Surfaces, models, structures and people', group: 'Groups and anchors', component: 'Components',
   effector: 'Arrays and symmetry', seat: 'Seats', camera: 'Calibration cameras', measurement: 'Measurements', multi: 'Several items selected' };
 
@@ -39,14 +41,19 @@ export const sectionOrder = (kind: Kind) => mergeOrder(SECTIONS[kind], defaults.
 export const orderOf = (kind: Kind, id: string) => { const i = sectionOrder(kind).indexOf(id); return i < 0 ? 100 : i; };
 export const resetSections = (kind: Kind) => { const { [kind]: _, ...rest } = defaults.value.sections; defaults.value = { ...defaults.value, sections: rest }; byHand.value = {}; };
 
-// Open or shut: what was folded by hand this session, else how the section starts.
-const byHand = signal<Record<string, boolean>>({});
-export const startsOpen = (kind: Kind, id: string) => !defaults.value.sections[kind]?.shut?.includes(id);
-export const isOpen = (kind: Kind | null, id: string) => byHand.value[`${kind}/${id}`] ?? (!kind || startsOpen(kind, id));
-export const setOpen = (kind: Kind | null, id: string, open: boolean) => { byHand.value = { ...byHand.value, [`${kind}/${id}`]: open }; };
+// Open or shut: what was opened by hand this session, else how the sections start. In the inspector, opening one shuts the others.
+const byHand = signal<Partial<Record<Kind, string[]>>>({}); // the open sections of a kind
+const folded = signal<string[]>([]); // sections outside the inspector (no kind) fold on their own
+export const startsOpen = (kind: Kind, id: string) => { const shut = defaults.value.sections[kind]?.shut; return shut ? !shut.includes(id) : START[kind].includes(id); };
+export const isOpen = (kind: Kind | null, id: string) => (kind ? byHand.value[kind]?.includes(id) ?? startsOpen(kind, id) : !folded.value.includes(id));
+export const setAllOpen = (kind: Kind, ids: string[]) => { byHand.value = { ...byHand.value, [kind]: ids }; };
+export const setOpen = (kind: Kind | null, id: string, open: boolean) => {
+  if (kind) setAllOpen(kind, open ? [id] : (byHand.value[kind] ?? SECTIONS[kind].filter((s) => startsOpen(kind, s))).filter((s) => s !== id));
+  else folded.value = [...folded.value.filter((s) => s !== id), ...(open ? [] : [id])];
+};
 export function setStartsOpen(kind: Kind, id: string, open: boolean) {
-  save(kind, { shut: [...(defaults.value.sections[kind]?.shut ?? []).filter((s) => s !== id), ...(open ? [] : [id])] });
-  setOpen(kind, id, open);
+  save(kind, { shut: SECTIONS[kind].filter((s) => (s === id ? !open : !startsOpen(kind, s))) });
+  const { [kind]: _, ...rest } = byHand.value; byHand.value = rest;
 }
 
 // Handlers for a section's title (inspector) or row (Settings): drag to move it among its [data-section] siblings, or Alt + ↑ / ↓.

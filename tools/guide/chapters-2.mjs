@@ -138,7 +138,7 @@ export default {
     await s.page.locator('.library .lenses summary').first().click(); await s.wait();
     await s.shot('13-library', { clip: LEFT, marks: [[s.page.getByLabel('Search projectors'), 1], [s.page.locator('.library .model-add').first(), 2, 'r'], [s.page.locator('.library .lens').first(), 3, 'r'], [s.page.locator('.library .lens-facts summary').first(), 4, 'r']] });
     await s.page.locator('.library .lens-facts summary').first().click(); await s.wait(); await s.page.locator('.library details.lens-facts').first().scrollIntoViewIfNeeded(); await s.shot('13-specs', { clip: LEFT });
-    s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
+    s = await flat(); await s.select('PJ 1'); await s.sections('Projector'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
   },
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
@@ -174,7 +174,7 @@ export default {
     s = await blank({ width: 1200, height: 700 }); s.page.setDefaultTimeout(40000); await s.preset('Dome'); await ring(s, 'dome', 'globe-degrees'); await s.select(); await s.run(({ vp }) => { vp.camera.fov = 80; vp.camera.updateProjectionMatrix(); }); await s.cam([0, -7.4, 1.6], [0, 2, 5]); await s.wait(1500); await s.shot('15-dome', { clip: VIEW });
   },
   '16': async () => {
-    let s = await flat(); await s.select('PJ 1'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Projector'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Projector')]] });
+    let s = await flat(); await s.select('PJ 1'); await s.sections('Projector'); await s.insp().getByLabel('Projectors in the stack').fill('3'); await s.page.keyboard.press('Enter'); await s.wait(); await s.cam([2, -17, 4.5], [-2, -8, 1.8]); await s.sections('Projector'); await s.shot('16-stack', { clip: ['.centre', RIGHT], marks: [[s.section('Projector')]] });
     s = await flat(); const p0 = await s.run(({ P }) => P().projectors[0].position); await s.select('PJ 1');
     await s.run(({ commit }) => commit((d) => { const q = d.projectors[0], z = q.position[2]; d.projectors = [q]; Object.assign(q, { position: [0, 0.6, z], pan: 0, tilt: Math.PI / 2, mirror: { on: true, distance: 0.6, tilt: Math.PI / 4, turn: 0, width: 0.9, height: 0.9, reflect: 0.95 } }); })); await s.wait(900);
     await s.sections('Fold mirror'); await s.page.getByRole('button', { name: 'Fit plate to beam' }).click().catch(() => {}); await s.wait(900); await s.cam([6, -p0[2] - 4, 3], [0, -p0[2] + 2.5, 1.5]); await s.shot('16-mirror', { clip: ['.centre', RIGHT], marks: [[s.section('Fold mirror')]] });

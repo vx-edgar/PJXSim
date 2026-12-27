@@ -37,7 +37,7 @@ The tabs are on the left; the settings of the open tab are on the right. With a 
 **How to use it**
 
 1. Open the **Inspector** tab and choose the kind under **Sections for**.
-2. Drag the rows into the order you want. Switch **Open** off for sections that should start folded.
+2. Drag the rows into the order you want. Switch **Open** on for the sections that should start open. After that, opening one folds the others.
 3. **Reset these sections** goes back to the built-in order.
 
 ![The order of the inspector sections](img/28-inspector.jpg)
