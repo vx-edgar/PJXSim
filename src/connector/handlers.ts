@@ -45,7 +45,7 @@ function describeProjector(p: Projector) {
     position: up(p.position), pan: r3(deg(p.pan)), tilt: r3(deg(p.tilt)), roll: r3(deg(p.roll)), group_id: p.parentId,
     lens_range: { throw: [p.limits.throwMin, p.limits.throwMax], shift_h_pct: [p.limits.shiftHMin, p.limits.shiftHMax], shift_v_pct: [p.limits.shiftVMin, p.limits.shiftVMax] },
     image_centre: f.point ? { on_surface: f.hitSurface, point: up(f.point), throw_distance: r3(f.distance!), image_size: [r3(f.imageW!), r3(f.imageH!)],
-      pixel_mm: f.pixelMm == null ? null : r3(f.pixelMm), lux_estimate: f.lux == null ? null : Math.round(f.lux), nits_estimate: f.nits == null ? null : Math.round(f.nits) } : null,
+      pixel_mm: f.pixelMm == null ? null : r3(f.pixelMm), pixel_stretch: f.stretch == null ? null : r3(f.stretch), lux_estimate: f.lux == null ? null : Math.round(f.lux), nits_estimate: f.nits == null ? null : Math.round(f.nits) } : null,
   };
 }
 const describeSurface = (s: Surface) => ({ id: s.id, name: s.name, kind: s.kind, on: s.visible, position: up(s.position), rotation: rotToUp(s.rotation).map((r) => r3(deg(r))),
@@ -132,7 +132,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     if (!r) return { note: 'No visible surfaces.' };
     const s = r.stats, span = (x: { min: number; avg: number; max: number }, d = 0) => ({ min: +x.min.toFixed(d), avg: +x.avg.toFixed(d), max: +x.max.toFixed(d) });
     return { scope: r.scope, covered_pct: +s.coveredPct.toFixed(1), blend_pct: +s.blendPct.toFixed(1), shadow_pct: +s.shadowPct.toFixed(1),
-      lux_estimate: span(s.lux), nits_estimate: span(s.nits), pixel_mm: span(s.pixelMm, 2), note: 'Brightness is a planning estimate, not a site measurement.' };
+      lux_estimate: span(s.lux), nits_estimate: span(s.nits), pixel_mm: span(s.pixelMm, 2), pixel_stretch: span(s.stretch, 2), note: 'Brightness is a planning estimate, not a site measurement.' };
   },
   search_library(a) {
     return searchModels(a.query ?? '', { brand: a.brand, minLumens: a.min_lumens }).slice(0, a.limit ?? 20).map((m) => ({

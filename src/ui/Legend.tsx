@@ -9,25 +9,26 @@ import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry
 import { computeStats } from './StatsPanel';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
-import { fitRange } from '../analysis/stats';
+import { fitRange, stretchShares, STRETCH_KEYS } from '../analysis/stats';
+import type { Settings } from '../model/types';
 
 // readOnly: the scale without its controls, for a share preview; its range and its samples (`lit`) come with the file.
 export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: LitSample[] }) {
   const { store } = app;
   const s = store.project.value.settings;
   const [live, setStats] = useState<Pick<SurfaceStats, 'lit'> | null>(null), stats = lit ? { lit } : live;
-  const ramped = s.mode === 'pixels' || s.mode === 'brightness';
+  const flat = s.mode === 'pixels' && s.pixelUnit === 'stretch', measured = s.mode === 'pixels' || s.mode === 'brightness', ramped = measured && !flat; // flat: three colours, no range
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
     if (!stats || !ramped || readOnly || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
     if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
-    if (!ramped || readOnly) return;
+    if (!measured || readOnly) return;
     let live = true;
     const t = setTimeout(() => computeStats(store.project.value.surfaces.length ? undefined : []).then((r) => { if (live && r !== undefined) setStats(r?.stats ?? null); }), 350);
     return () => { live = false; clearTimeout(t); };
-  }, [store.project.value, ramped, solo.value]);
+  }, [store.project.value, measured, solo.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
   const look = s.mode === 'coverage' && lookCss(coverageLook.value);
   if (look) return (
@@ -50,8 +51,14 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
       <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
       {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}</div>
   );
+  const pixelKinds = !readOnly && <PixelKinds s={s} commit={commit} />;
+  if (flat) { const part = stats?.lit.length ? stretchShares(stats.lit) : null; return (
+    <div class="legend" role="group" aria-label="Pixel stretch scale"><b>Pixel stretch</b>{pixelKinds}
+      {STRETCH_KEYS.map(([c, t], i) => <span key={c} class="key"><i style={{ background: c }} />{t}{part && <span class="muted small">{part[i].toFixed(0)} %</span>}</span>)}
+      <span class="muted small">long side ÷ short side, 1 = square</span></div>
+  ); }
   if (s.mode === 'acuity') return (
-    <div class="legend"><b>{store.project.value.seats.length ? 'Sharpness from seat' : 'Sharpness from this view'}</b>
+    <div class="legend"><b>{store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view'}</b>{pixelKinds}
       <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
       <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
       {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
@@ -78,13 +85,12 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
         <b>{pix ? (s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density') : contrast ? 'Contrast' : 'Brightness'}</b>
         {!contrast && <span class="scale-unit">{unit}</span>}
         {!pix && <span class="muted small">estimate</span>}
-        {!readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
-          {(pix ? (['mm', 'px/m'] as const) : (['lux', 'nits', 'contrast'] as const)).map((u) => {
-            const on = pix ? s.pixelUnit === u : s.brightnessUnit === u;
+        {pix ? pixelKinds : !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
+          {(['lux', 'nits', 'contrast'] as const).map((u) => {
+            const on = s.brightnessUnit === u;
             return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
               if (on) return;
-              if (pix) { d.pixelUnit = u as 'mm' | 'px/m'; d.ranges.pixels = u === 'mm' ? [0, 6] : [0, 1000]; }
-              else { d.brightnessUnit = u as 'lux' | 'nits' | 'contrast'; if (u !== 'contrast') d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; }
+              d.brightnessUnit = u; if (u !== 'contrast') d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500];
             })}>{u}</button>;
           })}
         </div>}
@@ -119,6 +125,18 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
       {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
     </div>
   );
+}
+
+// The four maps under Pixels. Acuity is an analysis of its own in the project, so older files and saved views keep it.
+const KINDS = [['mm', 'Size'], ['px/m', 'Density'], ['stretch', 'Stretch'], ['acuity', 'Acuity']] as const;
+function PixelKinds({ s, commit }: { s: Settings; commit: (label: string, fn: (d: Settings) => void) => void }) {
+  const now = s.mode === 'acuity' ? 'acuity' : s.pixelUnit;
+  return <div class="seg small" role="radiogroup" aria-label="Pixels">
+    {KINDS.map(([k, n]) => <button key={k} role="radio" data-help={`pixels.${k}`} aria-checked={now === k} class={now === k ? 'on' : ''} onClick={() => now !== k && commit('Pixels', (d) => {
+      d.mode = k === 'acuity' ? 'acuity' : 'pixels';
+      if (k !== 'acuity' && d.pixelUnit !== k) { d.pixelUnit = k; d.ranges.pixels = k === 'px/m' ? [0, 1000] : [0, 6]; }
+    })}>{n}</button>)}
+  </div>;
 }
 
 function Histogram({ values, lo, hi, label }: { values: { v: number; area: number }[]; lo: number; hi: number; label: (v: number) => string }) {

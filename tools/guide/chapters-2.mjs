@@ -171,11 +171,15 @@ export default {
   },
   '18': async () => {
     const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
-    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixel size', 'pixels'], ['Brightness', 'brightness'], ['Sharpness', 'sharpness']]) { await s.mode(m); if (m === 'Pixel size') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
+    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixels', 'pixels'], ['Acuity', 'acuity'], ['Brightness', 'brightness']]) { await (m === 'Acuity' ? s.page.locator('.legend').getByRole('radio', { name: m }).dispatchEvent('click') : s.mode(m)); if (m === 'Pixels') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.getByRole('tab', { name: 'Coverage look' }).click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
     await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
     const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
     await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });
+    // stretch: one projector square on, one from the side
+    const f = await flat({ width: 1700, height: 900 }); await f.run(({ commit }) => commit((d) => { d.projectors.length = 2; d.projectors.forEach((p) => { delete p.pattern; }); Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'stretch' }); Object.assign(d.projectors[1], { position: [11, 1.5, 3.2], throwRatio: 1.6 }); }));
+    await f.run(({ A, P }) => { const p = P(); A.aimPointTo(p.projectors[1].id, [2.4, 1.6, p.surfaces[0].position[2]]); A.select([]); }); await f.cam([3, -15, 4], [2, 0, 1.4]); await f.wait(1800);
+    const [u, v] = await f.at([3.2, 0, 1.7]); await f.page.mouse.move(u, v, { steps: 3 }); await f.wait(900); await f.shot('18-stretch', { clip: VIEW, mouse: null });
   },
   '19': async () => {
     let s = await town({ width: 1700, height: 900 }); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();
@@ -236,6 +240,15 @@ export default {
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
     await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
+  },
+  '25-own': async () => {
+    const s = await town({ width: 1600, height: 1100 }), L = (n) => s.page.getByRole('group', { name: 'Page', exact: true }).getByLabel(n, { exact: true });
+    await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.locator('.report-pres').getByRole('button', { name: 'None', exact: true }).click();
+    await s.page.getByRole('button', { name: 'Add page: Compare two' }).click(); await L('Page title').fill('Coverage and brightness');
+    for (const i of [1, 2]) await L(`Picture ${i}`).selectOption({ label: 'From the square' });
+    await L('Caption 1').fill('What the audience sees'); await L('Caption 2').fill('How bright it is'); await s.wait(800); await s.shot('25-own-edit', { clip: DIALOG });
+    const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.pg').first().waitFor({ timeout: 60000 }); await t.waitForTimeout(800);
+    await t.locator('.pg').first().screenshot({ path: `${IMG}/25-own-page.jpg`, type: 'jpeg', quality: 80 }); await t.close();
   },
   '27': async () => { const s = await town(); const b = s.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Export 3D' }); await b.click(); await s.wait(); await s.shot('27-export', { clip: [b, '.menu-list'], pad: 10 }); },
   '28': async () => {

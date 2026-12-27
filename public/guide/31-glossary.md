@@ -24,8 +24,9 @@
 | **Nodal point** | Where the beam starts, behind the lens front. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |
 | **Pixel size** | The size of one projector pixel on the surface, in millimetres. |
+| **Pixel stretch** | The long side of a pixel on the surface ÷ its short side. 1 is square. |
 | **Protrusion** | How far the lens front stands out from the case front (Panasonic's L1). |
-| **Seat** | A viewer's eye point, for the audience view and Sharpness. |
+| **Seat** | A viewer's eye point, for the audience view and Acuity. |
 | **Share preview** | One file your client opens in a browser to look around the stage. |
 | **Sprinkle** | A feature of your own, written in JavaScript and loaded by the app. |
 | **Stack** | Two or more of the same projector on one image, for more light. |

@@ -905,7 +905,7 @@ function SeatFields({ s }: { s: Seat }) {
     <Group title="Seat">
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => edit<Seat>(s.id, 'Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
       <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
-      <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the sharpness view</label>
+      <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the Acuity map</label>
     </Group>
     <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
     <Placement ids={[s.id]} parentId={s.parentId} />

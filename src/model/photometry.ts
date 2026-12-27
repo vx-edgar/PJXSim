@@ -68,6 +68,21 @@ export function pixelSizeAt(p: Projector, point: Vec3, normal: Vec3, o = optics(
   return 1000 * Math.sqrt((g.area / (p.resX * p.resY)) * (g.z / g.r) / g.cosT);
 }
 
+// The shape of one pixel on the surface, mm: its longest and shortest way across, and stretch = long ÷ short (1 = square, 2 = twice as long as wide).
+// How fast each pixel coordinate changes along the surface is a 2 × 2 matrix; its singular values are 1 ÷ short and 1 ÷ long, so √(long × short) is pixelSizeAt.
+export function pixelShapeAt(p: Projector, point: Vec3, normal: Vec3, o = optics(p)): { long: number; short: number; stretch: number } | null {
+  const g = geometry(p, point, normal, o);
+  if (!g) return null;
+  const { right, up, forward } = o.b, d = sub(point, p.position), onto = (axis: Vec3, step: number) => { // one pixel coordinate's gradient, laid onto the surface
+    const v = scale(sub(axis, scale(forward, dot(d, axis) / g.z)), 1 / (g.z * step));
+    return sub(v, scale(normal, dot(v, normal)));
+  };
+  const s = onto(right, o.f.width / p.resX), t = onto(up, o.f.height / p.resY), sum = dot(s, s) + dot(t, t), det = Math.sqrt(Math.max(dot(s, s) * dot(t, t) - dot(s, t) ** 2, 1e-12));
+  const q = Math.sqrt(Math.max(sum * sum - 4 * det * det, 0)), fast = Math.sqrt((sum + q) / 2);
+  return { long: (1000 * fast) / det, short: 1000 / fast, stretch: (sum + q) / (2 * det) };
+}
+export const STRETCH_OK = 1.5, STRETCH_MAX = 2; // green up to the first, amber up to the second, red above (the shaders use the same)
+
 export function pixelDensityAt(p: Projector, point: Vec3, normal: Vec3): number | null {
   const mm = pixelSizeAt(p, point, normal);
   return mm === null ? null : 1000 / mm;
@@ -76,8 +91,9 @@ export function pixelDensityAt(p: Projector, point: Vec3, normal: Vec3): number 
 // Angular size of one pixel from an eye point, in arcminutes (1 arcmin = 20/20 vision limit).
 export function acuityAt(p: Projector, point: Vec3, normal: Vec3, eye: Vec3): number | null {
   const mm = pixelSizeAt(p, point, normal);
-  return mm === null ? null : (mm / 1000 / length(sub(eye, point))) * ARCMIN_PER_RAD;
+  return mm === null ? null : acuityOf(mm, point, eye);
 }
+export const acuityOf = (mm: number, point: Vec3, eye: Vec3) => (mm / 1000 / length(sub(eye, point))) * ARCMIN_PER_RAD;
 
 // Simulated edge blend (Settings.blend): each image fades out towards its edges and overlapping images share the
 // light by these weights, so the total equals a single image (no hotspot). Same ramp as the analysis shader.

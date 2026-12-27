@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest';
 import { createProjector } from '../src/model/projector';
-import { brightestLux, contrastRatio, contrastWord, luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt } from '../src/model/photometry';
+import { brightestLux, contrastRatio, contrastWord, luxAt, nitsFromLux, pixelSizeAt, pixelDensityAt, acuityAt, pixelShapeAt } from '../src/model/photometry';
 import type { Vec3 } from '../src/model/types';
 import { near } from './helpers';
 import { valueOf } from '../src/ui/Legend';
@@ -39,6 +39,19 @@ test('oblique 60 deg surface: lux halves, pixel area doubles', () => {
   const n: Vec3 = [0, Math.sin(Math.PI / 3), Math.cos(Math.PI / 3)];
   near(luxAt(p, [0, 0, 0], n), 10000 / area * 0.5, 1e-6);
   near(pixelSizeAt(p, [0, 0, 0], n)! ** 2, (5000 / 1920) ** 2 * 2, 1e-6);
+});
+
+test('pixel shape: square straight on, twice as long as wide at 60 degrees, and long × short is the pixel area', () => {
+  const flat = pixelShapeAt(p, [0, 0, 0], wallN)!;
+  near(flat.stretch, 1); near(flat.long, 5000 / 1920);
+  for (const n of [[0, Math.sin(Math.PI / 3), 0.5], [Math.sin(Math.PI / 3), 0, 0.5]] as Vec3[]) {
+    const s = pixelShapeAt(p, [0, 0, 0], n)!;
+    near(s.stretch, 2, 1e-6); near(s.long, (2 * 5000) / 1920, 1e-6); near(s.short, 5000 / 1920, 1e-6);
+  }
+  const shifted = createProjector({ position: [2, 3, 5], pan: 0.5, tilt: -0.4, roll: 0.3, throwRatio: 0.8, shiftV: 30, resX: 1920, resY: 1200 }), at: Vec3 = [0.5, 1, 0];
+  const s = pixelShapeAt(shifted, at, wallN), mm = pixelSizeAt(shifted, at, wallN);
+  expect(mm).not.toBeNull(); near(Math.sqrt(s!.long * s!.short), mm!, 1e-6);
+  expect(pixelShapeAt(p, [0, 0, 0], [0, 0, -1])).toBeNull();
 });
 
 test('nits for a matte surface = lux / pi', () => {

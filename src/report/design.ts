@@ -38,7 +38,7 @@ const HOUSE_KEYS: TextKey[] = ['kicker', 'preparedBy', 'objectives', 'scope', 'o
 export function resolveDesign(saved?: ReportDesign, fallback?: ReportDesign): Required<ReportDesign> {
   const src = saved ?? fallback;
   const known = new Set<string>(PRES_PAGES.map(([id]) => id));
-  const pages = (src?.pages ?? []).filter((x) => known.has(x.id));
+  const pages = (src?.pages ?? []).filter((x) => known.has(x.id) || x.own);
   for (const [i, [id]] of PRES_PAGES.entries()) if (!pages.some((x) => x.id === id)) pages.splice(Math.min(i, pages.length), 0, { id, on: true });
   const text = saved ? { ...saved.text } : Object.fromEntries(HOUSE_KEYS.filter((k) => fallback?.text?.[k] != null).map((k) => [k, fallback!.text![k]]));
   return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, targets: { ...saved?.targets } };

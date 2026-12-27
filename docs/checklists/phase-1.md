@@ -52,9 +52,9 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Pick Coverage. Expect the Aurora look where light lands, brighter where two blend, dark where something blocks the light.
 - Put a box between a projector and the wall. Expect its shadow on the wall and "In shadow" above 0 % in Surface stats.
 - Pick Overlap. Expect green for one projector, yellow for two, red for three or more.
-- Pick Pixel size, switch mm and px/m in the legend and edit the range numbers. Expect the colours to follow.
+- Pick Pixels, switch Size and Density in the legend and edit the range numbers. Expect the colours to follow.
 - Pick Brightness and switch lux and nits. Expect the legend labelled "estimate" and the colours to follow.
-- Add a seat and pick Sharpness. Expect green where pixels are too small to see from that seat.
+- Add a seat and pick Pixels, then Acuity. Expect green where pixels are too small to see from that seat.
 - Hover a lit surface. Expect each projector's lux and pixel size at that point, and the total.
 - Surface stats: select one surface. Expect lit, blend and shadow percentages and min / avg / max for that surface only.
 
@@ -125,7 +125,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Make unique on a copy, then edit it. Expect the others not to follow. Explode a copy. Expect loose items; the other copies stay. ⌘C / ⌘V a copy. Expect another linked copy.
 - Library → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
-- Pick Brightness or Pixel size. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
+- Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
 
 ## Round 3 (Edgar's list)
@@ -164,14 +164,14 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select any surface or model → Geometry. Expect its sizes (W / D / H for a model, the shape's own sizes otherwise) and Scale X / Y / Z %. With Keep proportions on, changing one changes the rest in step; off, each changes alone.
 - Select a projector. Expect its beam rectangle labelled: width on the top edge, height on the left edge, throw ratio at the top-left corner.
 - Toolbar → Circle on a selection. Expect the ring centred on 0, 0, 0 until you move it.
-- Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixel size, Brightness and Sharpness look as they did without it.
+- Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixels and Brightness look as they did without it.
 
 ## Round 7 (Edgar's list)
 - Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Metres by default.
 - Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.
 - Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.
 - Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
-- Brightness or Pixel size with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.
+- Brightness or Pixels with steps on. Expect the legend's steps in clearly different colours (deep blue low to red high), and the surfaces blending smoothly between them with the projected value.
 - [ ] Select a dimension, open its inspector and change Colour. Only that dimension changes; "Use default" brings it back.
 - [ ] Settings > Dimension colour changes every dimension that has no colour of its own.
 - [ ] Select a dimension: no white box, the line turns thicker. Click away and it is thin again.
@@ -552,3 +552,18 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The **content size** of each side is what your content team expects.
 - [ ] **Design against site** has 13 points for each side.
 - [ ] One of your own imported domes gets the same pages.
+
+## Pixel stretch, density and acuity (27 December)
+
+- [ ] **Pixels** in the view bar, then **Size**, **Density**, **Stretch** and **Acuity** in the legend: each changes the colours.
+- [ ] Turn a projector to a steep angle in **Stretch**: green turns amber, then red. A wall 60° off square reads about 2.
+- [ ] Hold the mouse over a lit spot: the pixel's long and short side, stretch, density and acuity from your seat.
+- [ ] **Surface stats**, both reports and the CSV list the stretch.
+
+## Pages of your own in the Presentation report (27 December)
+
+- [ ] **Report**, **Presentation**, **Add a page**: each of the six templates opens its editor on the right.
+- [ ] Pick a saved view and another analysis in **Colours**: the small picture follows, and the report shows the same.
+- [ ] **Your own picture…** takes a photo. Duplicate, move and delete a page.
+- [ ] Paste a table from Excel.
+- [ ] **Save as my default**, then a new project: the pages are there, without this job's pictures.

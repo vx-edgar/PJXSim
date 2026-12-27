@@ -9,9 +9,13 @@ import { cameraFigures } from './camera-figures';
 import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
 import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
-import { download, toast } from '../actions';
+import { download, dropUnused, toast } from '../actions';
+import { newId } from '../core/ids';
 import { projectTitle } from '../model/options';
-import type { ReportDesign } from '../model/types';
+import { copyPage } from '../report/pages';
+import { AddPage, PageEditor } from './PageEditor';
+import { IconPencil } from './icons';
+import type { Project, ReportDesign } from '../model/types';
 
 const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer', 'excluded']);
 
@@ -19,8 +23,9 @@ export function ReportDialog() {
   const p = app.store.project.value;
   const [o, setO] = useState<ReportOptions>(defaultReportOptions(p));
   const d = resolveDesign(p.report, loadDefaultDesign());
-  const save = (label: string, fn: (x: Required<ReportDesign>) => void, merge = label) =>
-    app.store.commit(label, (draft) => { const x = resolveDesign(draft.report, loadDefaultDesign()); fn(x); draft.report = x; }, { merge: `report:${merge}` });
+  const save = (label: string, fn: (x: Required<ReportDesign>, draft: Project) => void, merge = label) =>
+    app.store.commit(label, (draft) => { const x = resolveDesign(draft.report, loadDefaultDesign()); draft.report = x; fn(x, draft); }, { merge: `report:${merge}` });
+  const [open, setOpen] = useState(''), own = d.pages.find((x) => x.id === open)?.own; // the person's own page being edited
   const close = () => { overlay.value = null; };
   const tick = (k: keyof Omit<ReportOptions, 'viewIds'>, label: string) => (
     <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => setO({ ...o, [k]: e.currentTarget.checked })} /> {label}</label>
@@ -64,7 +69,7 @@ export function ReportDialog() {
           {tick('settingOut', 'Plan and section with dimensions')}
           {tick('faces', 'Faces, blend and canvas')}
           {tick('points', 'Nine points to measure on site')}
-          {tick('photometric', 'Photometric pages: brightness, contrast and pixel size with stepped scales')}
+          {tick('photometric', 'Photometric pages: brightness, contrast, pixel size and stretch')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
           {tick('lenses', 'Projectors and lenses list')}
@@ -89,22 +94,28 @@ export function ReportDialog() {
         {pres && <div class="report-pres">
           <div>
             <h4>Pages <span class="muted small">tick to include, arrows to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
-            <ol class="page-list">{d.pages.map((pg, i) => (
-              <li key={pg.id}>
-                <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => save('Report pages', (x) => { x.pages[i].on = e.currentTarget.checked; }, `on${pg.id}`)} /> {PRES_PAGES.find((x) => x[0] === pg.id)?.[1]}</label>
-                <button class="btn small" aria-label={`Move ${pg.id} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                <button class="btn small" aria-label={`Move ${pg.id} down`} disabled={i === d.pages.length - 1} onClick={() => move(i, 1)}>↓</button>
-              </li>))}
+            <ol class="page-list">{d.pages.map((pg, i) => { const name = pg.own ? pg.own.title || 'Page' : pg.id; return (
+              <li key={pg.id} class={pg.id === open ? 'on' : ''}>
+                <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => { const on = e.currentTarget.checked; save('Report pages', (x) => { x.pages[i].on = on; }, `on${pg.id}`); }} /> {pg.own ? name : PRES_PAGES.find((x) => x[0] === pg.id)?.[1]}</label>
+                {pg.own && <><button class="btn small" data-help="page.edit" aria-label={`Edit page ${name}`} onClick={() => setOpen(pg.id)}><IconPencil /></button>
+                  <button class="btn small" data-help="page.copy" aria-label={`Duplicate page ${name}`} onClick={() => { const to = copyPage(pg.own!); save('Duplicate page', (x) => { x.pages.splice(i + 1, 0, to); }, to.id); setOpen(to.id); }}>⧉</button>
+                  <button class="btn small" data-help="page.delete" aria-label={`Delete page ${name}`} onClick={() => save('Delete page', (x, draft) => { x.pages.splice(i, 1); dropUnused(draft); }, `del${pg.id}`)}>×</button></>}
+                <button class="btn small" aria-label={`Move ${name} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
+                <button class="btn small" aria-label={`Move ${name} down`} disabled={i === d.pages.length - 1} onClick={() => move(i, 1)}>↓</button>
+              </li>); })}
             </ol>
+            <h4>Add a page <span class="muted small">goes before the conclusion</span></h4>
+            <AddPage onAdd={(pg) => { save('Add page', (x) => { const at = x.pages.findIndex((y) => y.id === 'summary' || y.id === 'conclusion' || y.id === 'thanks'); x.pages.splice(at < 0 ? x.pages.length : at, 0, pg); }, pg.id); setOpen(pg.id); }} />
             <p class="muted small">Views pages hold the standard 3D, plan and elevation views plus every saved view.</p>
           </div>
+          {own ? <PageEditor key={open} own={own} close={() => setOpen('')} edit={(label, fn, merge) => save(label, (x, draft) => { const y = x.pages.find((z) => z.id === open)?.own; if (y) fn(y, draft); }, `${open}:${merge ?? newId('edit')}`)} /> :
           <div class="pres-text">
             <h4>Text <span class="muted small">blank = automatic</span></h4>
             {TEXT_FIELDS.filter(([k]) => !TECH_TEXT.includes(k) || DETAILS.includes(k)).map(field)}
-          </div>
+          </div>}
         </div>}
         <div class="dialog-foot">
-          {pres && <button class="btn" title="New projects start with these pages and the house text (study type, prepared by, objectives, scope, requirements, disclaimer)"
+          {pres && <button class="btn" title="New projects start with these pages and the house text (study type, your own pages without this job's pictures, prepared by, objectives, scope, requirements, disclaimer)"
             onClick={() => { saveDefaultDesign(d); toast('Saved as your default for new projects'); }}>Save as my default</button>}
           <button class="btn" onClick={() => download(`${projectTitle(p)}-projectors.csv`, equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)), 'text/csv')}>Download CSV</button>
           <button class="btn" onClick={() => download(`${projectTitle(p)}-structures.csv`, structuresCsv(p, p.activeLayerId), 'text/csv')}>Structures CSV</button>

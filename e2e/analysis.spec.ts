@@ -232,3 +232,32 @@ test('a video on a surface has the same colour as an image of it', async ({ page
   expect(seen.image[2], JSON.stringify(seen)).toBeGreaterThan(100); // the content is really on the wall
   for (const i of [0, 1, 2]) expect(Math.abs(seen.video[i] - seen.image[i]), JSON.stringify(seen)).toBeLessThanOrEqual(6);
 });
+
+test('the stretch map, its share and the readout agree on a wall 60 degrees off square', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.projectors = d.projectors.slice(0, 1); d.settings.mode = 'pixels'; }));
+  await page.getByRole('radio', { name: 'Stretch' }).click();
+  const c = await viewportCentre(page), legend = page.getByRole('group', { name: 'Pixel stretch scale' });
+  // turns the wall under the projector, then reads the readout and the colour at the centre of the picture
+  const at = async (degrees: number) => {
+    await page.evaluate((a) => { const { app } = (window as any).__pjx; app.store.commit('turn', (d: any) => {
+      const s = d.surfaces[0], q = d.projectors[0]; Object.assign(q, { pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, position: [s.position[0], s.position[1] + 1.5, s.position[2] + 8] }); s.rotation = [0, (a * Math.PI) / 180, 0]; }); app.vp.setView('front'); }, degrees);
+    await page.waitForTimeout(900);
+    await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y); await page.waitForTimeout(400);
+    const stretch = Number((await page.locator('.readout').innerText()).match(/Stretch\s*([\d.]+)/)![1]);
+    const [r, g] = await page.evaluate(async ([x, y]) => {
+      const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, b = cv.getBoundingClientRect();
+      const img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
+      const s = document.createElement('canvas'); s.width = s.height = 1;
+      const k = s.getContext('2d')!; k.drawImage(img, ((x - b.left) / b.width) * cv.width, ((y - b.top) / b.height) * cv.height, 1, 1, 0, 0, 1, 1);
+      return [...k.getImageData(0, 0, 1, 1).data];
+    }, [c.x + 1, c.y + 1]);
+    return { stretch, colour: g > r * 1.3 ? 'green' : g > r * 0.6 ? 'amber' : 'red' };
+  };
+  const flat = await at(0), some = await at(55), steep = await at(65);
+  expect(flat.stretch).toBeLessThan(1.1); expect(flat.colour).toBe('green');
+  expect(some.stretch).toBeGreaterThan(1.6); expect(some.stretch).toBeLessThan(1.9); expect(some.colour).toBe('amber');
+  expect(steep.stretch).toBeGreaterThan(2.1); expect(steep.colour).toBe('red');
+  await expect(legend).toContainText('%');
+  await expect(page.locator('.stats')).toContainText('Pixel stretch');
+});

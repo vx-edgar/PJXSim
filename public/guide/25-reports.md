@@ -63,7 +63,7 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
-- **Photometric pages**: brightness, contrast and pixel size with their scales. The contrast page needs an ambient light above 0 lx.
+- **Photometric pages**: brightness, contrast, pixel size and pixel stretch with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
@@ -184,6 +184,27 @@ It shows the power, current, heat, noise and weight of each model with the total
 ![The illuminance page](img/25-pres-page.jpg)
 
 Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
+
+## Pages of your own
+
+**What it is for:** saying what the built-in pages don't, such as your concept, a comparison or a programme.
+
+**How to use it**
+
+1. In the Report window, choose **Presentation**. Under **Add a page**, press a template: **Full picture**, **Picture and text**, **Compare two**, **Four pictures**, **Text** or **Table**.
+2. Type a **Page title**. Pick each **Picture**: a standard view or one of your [saved views](04-moving-around.md#saved-views). **Colours** shows it in any analysis, whatever it was saved with. **Your own picture…** takes a photo or a render instead.
+3. Type captions and text. Start a line with **-** for a bullet. For a table, paste the cells from Excel or Sheets.
+4. Move the page with the arrows. The pencil edits it, the two squares duplicate it, **×** deletes it.
+
+![A page of your own in the Report window](img/25-own-edit.jpg)
+
+![The page in the report](img/25-own-page.jpg)
+
+- Views are taken fresh each time you open the report. If you delete a saved view, the page shows the 3D view.
+- Long text and long tables run on to another page.
+- **Save as my default** keeps your pages for new projects, without this job's saved views and pictures.
+- In a project with zones, every zone has its own pages.
+- An older version of PJxSim leaves these pages out, and drops them if you change the report there.
 
 ## Your logo
 

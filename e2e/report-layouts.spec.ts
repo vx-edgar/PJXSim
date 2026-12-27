@@ -162,8 +162,8 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   await tab.close();
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 500; d.settings.brightnessUnit = 'contrast'; }));
   tab = await open(/Technical/);
-  await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1);
-  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/]); // lux keeps its own page
+  await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1, { timeout: 30_000 });
+  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/, /^Pixel stretch/]); // lux keeps its own page
   await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
   const cap = tab.locator('.grid4 figcaption');
   await expect(cap.filter({ hasText: 'Plan' })).toContainText('No lit surface faces this view'); // the wall is edge-on
@@ -248,4 +248,52 @@ test('technical report on a dome lit inside and outside: each side on its own', 
   await expect(sheet('Surfaces').locator('tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
   expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor((window as any).__pjx.app.store.project.value.surfaces[0].id) && (window as any).__pjx.app.vp.probe([0, 2, 0], [0, 0, 1])?.distance)).toBeCloseTo(4.58, 1); // the dome is whole again after its cut-open picture
+});
+
+test('pages of your own: six templates, a saved view in another analysis, a picture, rename, duplicate, delete, my default', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('v', (d: any) => { d.views = [{ id: 'v1', name: 'From the street', mode: 'coverage', ...app.vp.currentView() }]; }); });
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('radio', { name: /Presentation/ }).click();
+  await page.locator('.report-pres').getByRole('button', { name: 'None', exact: true }).click(); // only the new ones
+  const add = (name: string) => page.getByRole('button', { name: `Add page: ${name}` }).click(), editor = page.getByRole('group', { name: 'Page', exact: true });
+  await add('Full picture');
+  await editor.getByLabel('Page title').fill('The big idea');
+  await editor.getByLabel('Picture', { exact: true }).selectOption({ label: 'From the street' });
+  await editor.getByLabel('Colours').selectOption('stretch');
+  await editor.getByLabel('Caption').fill('Seen from the taxi stand');
+  await expect(editor.locator('.thumb')).toHaveJSProperty('naturalWidth', 480);
+  // every control explains itself
+  expect(await page.evaluate(() => { const { helpFor, controlName } = (window as any).__pjx; return [...document.querySelectorAll('.dialog button,.dialog select,.dialog input,.dialog textarea')].filter((e) => (e.closest('.page-edit,.templates,.page-list li.on')) && !/^Move /.test(controlName(e).name) && !e.closest('label.check') && !helpFor(e)?.known).map((e) => controlName(e).name); })).toEqual([]);
+  await add('Compare two'); await add('Four pictures');
+  await add('Picture and text');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), editor.getByRole('button', { name: 'Your own picture' }).click()]);
+  const big = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 3000; c.height = 1500; c.getContext('2d')!.fillRect(0, 0, 9, 9); return c.toDataURL('image/jpeg').split(',')[1]; });
+  await chooser.setFiles({ name: 'render.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(big, 'base64') });
+  await expect(editor.getByLabel('Picture', { exact: true })).toHaveValue('file');
+  await editor.getByLabel('Page text').fill('First words\n- a point');
+  await add('Table'); await editor.getByLabel('Table rows').fill('Item\tQty\nCable\t12');
+  await add('Text'); await editor.getByLabel('Page text').fill('Closing words');
+  await page.getByRole('button', { name: 'Duplicate page Text' }).click();
+  await expect(editor.getByLabel('Page title')).toHaveValue('Text copy');
+  await page.getByRole('button', { name: 'Delete page Text copy' }).click(); await expect(editor).toHaveCount(0);
+
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  await expect(tab.locator('.pg')).toHaveCount(6, { timeout: 30_000 });
+  await expect(tab.locator('.pg').nth(0)).toContainText('The big idea'); await expect(tab.locator('.pg').nth(0)).toContainText('Seen from the taxi stand'); await expect(tab.locator('.pg').nth(0)).toContainText('Pixel stretch');
+  await expect(tab.locator('.pg').nth(1)).toContainText('(estimate)'); await expect(tab.locator('.pg').nth(1).locator('img')).toHaveCount(2);
+  await expect(tab.locator('.pg').nth(2).locator('img')).toHaveCount(4);
+  await expect(tab.locator('.pg').nth(3).locator('.li')).toHaveText('a point'); expect(await tab.locator('.pg').nth(3).locator('img').evaluate((x: HTMLImageElement) => x.naturalWidth)).toBe(1920);
+  await expect(tab.locator('.pg').nth(4).locator('td')).toHaveText(['Cable', '12']);
+  // nothing sticks out of its page (the big page number aside)
+  expect(await tab.locator('.pg .body').evaluateAll((all) => all.filter((x) => x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
+
+  // a new project starts with the pages, without this job's view and picture; deleting the page frees its picture
+  await toolBtn(page, 'Report').click();
+  await page.getByRole('button', { name: 'Save as my default' }).click();
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:reportDesign')!).pages.filter((x: any) => x.own).map((x: any) => x.own));
+  expect(kept.map((x: any) => x.title)).toEqual(['The big idea', 'Compare two', 'Four pictures', 'Picture and text', 'Table', 'Text']); expect(JSON.stringify(kept)).not.toContain('"v1"'); expect(JSON.stringify(kept)).not.toContain('asset');
+  const files = () => page.evaluate(() => Object.values((window as any).__pjx.app.store.project.value.assets).map((a: any) => a.fileName));
+  expect(await files()).toEqual(['render.jpg']);
+  await page.getByRole('button', { name: 'Delete page Picture and text' }).click(); expect(await files()).toEqual([]);
 });

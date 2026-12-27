@@ -13,7 +13,7 @@ import { aspect } from '../model/projector';
 import { cameraAspect, cameraLens } from '../model/camera';
 import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
-import { bandShares, fitRange, type SurfaceStats } from '../analysis/stats';
+import { bandShares, fitRange, stretchShares, STRETCH_KEYS, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
 import { bandCss } from '../analysis/shader';
 import { projectorFacts } from './facts';
@@ -34,10 +34,10 @@ import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
 import { inZone, projectTitle } from '../model/options';
 import { onStage } from '../share/on-stage';
-import type { AnalysisMode, Project, SavedView, Settings } from '../model/types';
+import type { AnalysisMode, Project, SavedView, Settings, ShotUnit } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Sharpness from seat', cameras: 'What the cameras see' };
+export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Acuity from seat', cameras: 'What the cameras see' };
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
@@ -63,6 +63,8 @@ export function standardViews(): Omit<SavedView, 'id'>[] {
 
 // Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
 function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStats | undefined) {
+  if (mode === 'pixels' && p.settings.pixelUnit === 'stretch') return `<table class="scale"><caption>Pixel stretch · long side ÷ short side</caption>${stretchShares(stats?.lit ?? []).map((v, i) => `<tr><td><i class="sq" style="background:${STRETCH_KEYS[i][0]}"></i></td><td class="n b">${STRETCH_KEYS[i][1]}</td><td class="barc"><span class="bar" style="width:${v}%;background:${STRETCH_KEYS[i][0]}"></span></td><td class="n">${v.toFixed(0)} %</td></tr>`).join('')}</table>
+<p class="note">Bars: share of the lit surface. 1 is a square pixel; 2 is twice as long as it is wide.</p>`;
   const s = p.settings, pix = mode === 'pixels', con = !pix && s.brightnessUnit === 'contrast', steps = s.steps || 8;
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
@@ -98,9 +100,10 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
   }
 }
 
-// Lux or nits for the report's brightness figures; contrast has pages of its own, whatever the legend shows now.
-export const inLight = (p: Project): Project => p.settings.brightnessUnit === 'contrast' ? { ...p, settings: { ...p.settings, brightnessUnit: 'lux' } } : p;
+// Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast and stretch have pages of its own, whatever the legend shows now.
+export const inLight = (p: Project): Project => ({ ...p, settings: { ...p.settings, ...(p.settings.brightnessUnit === 'contrast' && { brightnessUnit: 'lux' as const }), ...(p.settings.pixelUnit === 'stretch' && { pixelUnit: 'mm' as const }) } });
 export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
+const inStretch = (p: Project): Project => ({ ...p, settings: { ...p.settings, pixelUnit: 'stretch' } });
 export const GAIN_NOTE = 'Nits include each surface’s gain, seen from straight in front; lux does not depend on it.';
 type Span = SurfaceStats['lux'];
 export const ratio = (lux: number, ambient: number) => `${contrastRatio(lux, ambient).toFixed(1)}:1`;
@@ -112,7 +115,7 @@ const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 lo
 // Takes the report's pictures, each with its small print. Light that a view hides (the inside of a dome seen from outside) is shown as an X-ray.
 export async function photographer(ids: string[], s: Settings) {
   const meter = await lightMeter(ids), vp = app.vp;
-  return (v: Omit<SavedView, 'id'>, w: number, h: number, unit = s.brightnessUnit) => {
+  return (v: Omit<SavedView, 'id'>, w: number, h: number, unit: ShotUnit = v.mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
     const img = vp.snapshot(v, w, h, unit), seen = meter(vp.shotCamera), all = meter(vp.shotCamera, true);
     if (!all || (seen?.area ?? 0) > 0.05 * all.area) return { img, light: viewLight(seen, s) };
     return { img: vp.snapshot(v, w, h, unit, undefined, true), light: `X-ray, the light is inside · ${viewLight(all, s)}` };
@@ -136,8 +139,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p]] as ['brightness' | 'pixels', Project][])
-    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: shoot({ ...base, mode: m }, 1400, 900, q.settings.brightnessUnit).img })) : [];
+  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inStretch(p)]] as ['brightness' | 'pixels', Project][])
+    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: shoot({ ...base, mode: m }, 1400, 900, m === 'pixels' ? q.settings.pixelUnit : q.settings.brightnessUnit).img })) : [];
   const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
   const api = createAppApi(app);
@@ -173,9 +176,10 @@ ${extra}</div></section>`);
   if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot));
 
   // 3 photometric pages
-  for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? 'Pixel size' : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
+  for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? (ph.q.settings.pixelUnit === 'stretch' ? 'Pixel stretch' : 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
 <div>${scaleHtml(ph.q, ph.mode, all)}
-${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels'
+${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
+    ? `<tr><th>${name}Stretch</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.stretch[k].toFixed(1)}</td>`).join('')}</tr>` : ph.mode === 'pixels'
     ? `<tr><th>${name}Pixel mm</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.pixelMm[k].toFixed(1)}</td>`).join('')}</tr>`
     : `<tr><th>${name}${nits ? 'Nits' : 'Lux'}</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${b(r, k)}</td>`).join('')}</tr>${s.ambient ? `<tr><th>${name}Contrast</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${contrastRatio(r.lux[k], s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`).join('')}</table>` : ''}${ph.con ? `${all && !sides ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
 </div></div></section>`);
@@ -184,17 +188,17 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
   if (opts.surfaces && shown.length) {
     const rows: { name: string; gain: number; r: SurfaceStats | undefined }[] = [];
     for (const x of shown) for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: x.rear ? `${x.name} (rear projection)` : x.name, gain: gainOf(x), r: (await computeStats([x.id]))?.stats });
-    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th></tr>
-${rows.slice(i, i + 22).map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
+    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>
+${rows.slice(i, i + 22).map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
 
   // 5 projector schedule: every parameter
   if (opts.schedule && prj.length) {
     const parent = (id?: string) => (id ? esc(p.nodes.find((x) => x.id === id)?.name ?? '') : '');
     for (let i = 0; i < prj.length; i += 12) pages.push(`<section class="page"><h2>Projector schedule</h2><table class="wide">
-<tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw used</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th>${amb ? '<th class="n">Contrast est.</th>' : ''}<th>Child of</th></tr>
-${prj.slice(i, i + 12).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}${sizeNote(f, x)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.lux == null ? '–' : (nits ? f.nits! : f.lux).toFixed(0)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
-<p class="note">Distance, image size, pixel size${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
+<tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw used</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">Stretch</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th>${amb ? '<th class="n">Contrast est.</th>' : ''}<th>Child of</th></tr>
+${prj.slice(i, i + 12).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}${sizeNote(f, x)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.stretch == null ? '–' : f.stretch.toFixed(1)}</td><td class="n">${f.lux == null ? '–' : (nits ? f.nits! : f.lux).toFixed(0)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
+<p class="note">Distance, image size, pixel size, stretch (its long side ÷ short side)${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
   }
 
   // 6 lenses

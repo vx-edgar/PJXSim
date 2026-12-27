@@ -3,6 +3,8 @@
 ## 27 December 2026
 
 - **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).
+- **Pixel stretch:** a new map shows where a steep angle pulls the pixels long. It is one of four under the new **Pixels** button: Size, Density, Stretch and Acuity (it was called Sharpness). See [Pixel stretch](18-analysis.md#pixel-stretch).
+- **Pages of your own in the Presentation report:** six templates to fill with views, pictures, text or a table. See [Pages of your own](25-reports.md#pages-of-your-own).
 
 ## 26 December 2026
 

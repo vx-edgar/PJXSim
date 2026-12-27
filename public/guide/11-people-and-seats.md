@@ -35,12 +35,12 @@ See where the audience can stand, and what they see from there.
 
 ## Seats
 
-**What it is for:** a viewer's eye point without a figure, also used to judge [sharpness](18-analysis.md#sharpness).
+**What it is for:** a viewer's eye point without a figure, also used to judge [acuity](18-analysis.md#acuity).
 
 **How to use it**
 
 1. Press **Seat** in the tool strip and move it into place.
 2. Type the **Eye height** in the inspector.
-3. Press **View from this seat** to look from it, or tick **Use this seat for the sharpness view**.
+3. Press **View from this seat** to look from it, or tick **Use this seat for the Acuity map**.
 
 ![A seat in front of the wall](img/11-seat.jpg)

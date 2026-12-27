@@ -34,7 +34,7 @@ The client's browser can't play that kind of video. **H.264 MP4** plays everywhe
 
 ## Some buttons of the view bar or tool bar are missing
 
-The window is too narrow for all of them. The last analysis modes (Brightness, Sharpness, Cameras) or **Blend** and **Clearance** then fall off the right edge. Make the window wider, zoom the browser out (Ctrl/⌘ −), or drag the side panels narrower.
+The window is too narrow for all of them. The last analysis modes (Brightness, Cameras) or **Blend** and **Clearance** then fall off the right edge. Make the window wider, zoom the browser out (Ctrl/⌘ −), or drag the side panels narrower.
 
 ## The view is slow
 

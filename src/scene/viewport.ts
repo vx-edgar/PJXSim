@@ -7,7 +7,7 @@ import { anyVideoPlaying } from '../core/video';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
-import type { SavedView, Settings, Vec3, ViewLook } from '../model/types';
+import type { SavedView, ShotUnit, Vec3, ViewLook } from '../model/types';
 import { createSync } from './sync';
 import { createPacer } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
@@ -241,7 +241,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   function eye(): Vec3 | null {
     const p = store.project.value;
     const seat = p.seats.find((s) => s.id === p.settings.acuitySeatId) ?? p.seats[0];
-    // no seat: judge from where you look now, so Sharpness never shows a blank grey scene
+    // no seat: judge from where you look now, so Acuity never shows a blank grey scene
     return seat ? eyesOf(p, seat.id)!.eye : camera.position.toArray() as Vec3;
   }
 
@@ -424,7 +424,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
   // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: Settings['brightnessUnit'], type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false): string {
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: ShotUnit, type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
     sync.setModeOverride(s.mode, unit);
     fullQuality();

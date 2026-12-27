@@ -96,7 +96,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const faceN = cross(dFdx(positionWorld), dFdy(positionWorld)).toVar();
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
-    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), cover = float(0).toVar();
+    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), cover = float(0).toVar();
     const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
@@ -156,7 +156,16 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const l = a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
       lux.addAssign(l); luxW.addAssign(w.mul(l));
       pv.mulAssign(dimmed(l)); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
-      pix.assign(min(pix, sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000)));
+      const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
+      If(own.lessThan(pix), () => {
+        pix.assign(own);
+        If(u.mode.equal(2).and(u.pixelUnit.equal(2)), () => { // the finest image counts (as shader.ts, pixelStretch)
+          const flat = (v: any) => v.sub(n.mul(dot(v, n))).toVar();
+          const s = flat(r.xyz.sub(f.xyz.mul(x)).mul(up.w).div(fr.y.sub(fr.x))), t2 = flat(up.xyz.sub(f.xyz.mul(y)).mul(r.w).div(up.w).div(fr.w.sub(fr.z)));
+          const sum = dot(s, s).add(dot(t2, t2)).toVar(), det = max(dot(s, s).mul(dot(t2, t2)).sub(dot(s, t2).mul(dot(s, t2))), 1e-12).toVar();
+          stretch.assign(sum.add(sqrt(max(sum.mul(sum).sub(det.mul(4)), 0))).div(sqrt(det).mul(2)));
+        });
+      });
     });
     const blended = u.blend.equal(1).and(wSum.greaterThan(0));
     If(blended, () => { lux.assign(luxW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
@@ -181,6 +190,8 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
         const arcmin = pix.div(1000).div(length(u.eye.sub(positionWorld))).mul(3437.7468);
         col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
+    }).ElseIf(count.greaterThan(0).and(u.mode.equal(2)).and(u.pixelUnit.equal(2)), () => {
+      col.assign(select(stretch.lessThanEqual(1.5), vec3(0.24, 0.81, 0.43), select(stretch.lessThanEqual(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
     }).ElseIf(count.greaterThan(0), () => {
       const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.mul(gain).div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
@@ -212,7 +223,7 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   const { u } = a, s = project.settings;
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
-  u.pixelUnit.value = s.pixelUnit === 'px/m' ? 1 : 0;
+  u.pixelUnit.value = s.pixelUnit === 'stretch' ? 2 : s.pixelUnit === 'px/m' ? 1 : 0;
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);

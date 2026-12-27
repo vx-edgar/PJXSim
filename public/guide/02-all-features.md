@@ -109,8 +109,9 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Change the look](18-analysis.md#change-the-look) | Ten coverage looks, or projector colours |
 | [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
 | [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
+| [Pixel stretch](18-analysis.md#pixel-stretch) | Finding where a steep angle pulls the pixels long |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
-| [Sharpness](18-analysis.md#sharpness) | Checking if people can see single pixels |
+| [Acuity](18-analysis.md#acuity) | Checking if people can see single pixels |
 | [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value |
 | [Surface stats](18-analysis.md#surface-stats) | The totals in numbers |
 | [Ambient light](19-ambient-and-blend.md#ambient-light) | Planning for the light that is already there, such as street lamps or room lights, which washes the image out |
@@ -157,6 +158,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
 | [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
+| [Pages of your own](25-reports.md#pages-of-your-own) | Adding your concept, a comparison or a table to the Presentation |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
 | [Choose the options](26-share-preview.md#choose-the-options) | Showing one or several design options, and keeping the others to yourself |

@@ -6,16 +6,15 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 |---|---|
 | **Coverage** | Who lights what. Shows test patterns and content |
 | **Overlap** | Checking blends and finding gaps |
-| **Pixel size** | Checking resolution on the surface |
+| **Pixels** | Checking resolution on the surface: size, density, stretch and acuity |
 | **Brightness** | Checking it is bright enough and even (estimate) |
-| **Sharpness** | Checking whether a seat can see the pixels |
 | **Cameras** | What the [calibration cameras](20-calibration-cameras.md) see |
 
 ## Read a value
 
 **What it is for:** the exact figures at one spot.
 
-**How to use it:** hold the mouse over a lit surface. You see each projector's lux and pixel size there, the total, and the contrast in your ambient light.
+**How to use it:** hold the mouse over a lit surface. You see each projector's lux and pixel size there, the total, and the contrast in your ambient light. In **Pixels** you also see the long and short side of the pixel, its stretch, the pixels per metre and the acuity from your seat.
 
 ![The figures under the mouse](img/18-readout.jpg)
 
@@ -62,9 +61,23 @@ The look is used in every project, in the reports and in the share preview.
 
 **What it is for:** checking that the surface the audience sees closest gets enough resolution.
 
-**How to use it:** press **Pixel size**. The colours show how big one projector pixel is, in millimetres; press **px/m** in the legend for pixels per metre. Smaller is sharper. Where images overlap, the smallest pixel counts.
+**How to use it:** press **Pixels**, then **Size** in the legend. The colours show how big one projector pixel is, in millimetres: smaller is sharper. Press **Density** for pixels per metre: higher is sharper. Where images overlap, the smallest pixel counts.
 
 ![Pixel size](img/18-pixels.jpg)
+
+## Pixel stretch
+
+**What it is for:** finding where a steep angle pulls the pixels long, so text and round shapes lose detail one way.
+
+**How to use it:** press **Pixels**, then **Stretch** in the legend. Stretch is the long side of a pixel on the surface ÷ its short side.
+
+- **Green**, up to 1.5: fine. A square pixel is 1.
+- **Amber**, 1.5 to 2: stretched. A wall 60° off square to the lens gives about 2.
+- **Red**, over 2: too stretched. Move the projector to face that part, or light it from another one.
+
+![Pixel stretch](img/18-stretch.jpg)
+
+The colours are a rule of thumb, not a standard. Where images overlap, the smallest pixel counts. The legend shows the share of the lit surface in each colour, and both reports and the CSV list the stretch.
 
 ## Brightness
 
@@ -79,16 +92,16 @@ The look is used in every project, in the reports and in the share preview.
 
 For the effect of room and street light, see [Ambient light](19-ambient-and-blend.md#ambient-light).
 
-## Sharpness
+## Acuity
 
 **What it is for:** checking if people can see single pixels.
 
 **How to use it**
 
-1. Add a [seat](11-people-and-seats.md#seats) and tick **Use this seat for the sharpness view**. With no seat, it judges from where you are looking now.
-2. Press **Sharpness**. **Green**: too small to see. **Amber**: just visible. **Red**: visible pixels.
+1. Add a [seat](11-people-and-seats.md#seats) and tick **Use this seat for the Acuity map**. With no seat, it judges from where you are looking now.
+2. Press **Pixels**, then **Acuity** in the legend. **Green**: too small to see. **Amber**: just visible. **Red**: visible pixels.
 
-![Sharpness from the view](img/18-sharpness.jpg)
+![Acuity from the view](img/18-acuity.jpg)
 
 The limit is one arc-minute of the viewer's sight for green and two for amber.
 
@@ -115,7 +128,7 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 - **Lit**: the share of the area that gets light. The back, the far sides and the inside of a building don't count: no projector there could light them.
 - **Blend**: the share lit by two or more projectors.
 - **In shadow**: the share a projector aims at but something blocks.
-- **Lux**, **Contrast** and **Pixel mm**: the lowest, average and highest value. Lux is an estimate.
+- **Lux**, **Contrast**, **Pixel mm** and **Pixel stretch**: the lowest, average and highest value. Lux is an estimate.
 
 ## About the estimates
 

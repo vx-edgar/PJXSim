@@ -146,7 +146,7 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   await commit(a, 'd.surfaces[0].position = [3, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position).toEqual([3, 0, 1]);
   await expect(b.locator('.inspector h3')).toContainText('Screen wall'); await expect(b.locator('.unsaved-dot')).not.toHaveClass(/ on/);
   // Ben looks at another analysis: his own; an option Ana makes and switches to shows on his screen too
-  await b.getByRole('radio', { name: 'Pixel size' }).click(); await commit(a, 'd.surfaces[0].position = [4, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(4); expect((await project(b)).settings.mode).toBe('pixels'); expect((await project(a)).settings.mode).not.toBe('pixels');
+  await b.getByRole('radio', { name: 'Pixels' }).click(); await commit(a, 'd.surfaces[0].position = [4, 0, 1]'); await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(4); expect((await project(b)).settings.mode).toBe('pixels'); expect((await project(a)).settings.mode).not.toBe('pixels');
   await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem', { name: 'New empty option' }).click(); await expect(b.getByRole('button', { name: /Option: Option B/ })).toBeVisible(); expect(await count(b, 'Surfaces')).toBe(0);
   await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem').first().click(); await expect.poll(() => count(b, 'Surfaces')).toBe(n);
   // Ana's cursor with her name, on the same spot of the stage however Ben looks at it; not while he looks at another option

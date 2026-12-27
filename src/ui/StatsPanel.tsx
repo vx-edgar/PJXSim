@@ -96,7 +96,7 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   const area = lit.reduce((a, x) => a + x.area, 0), span = (of: (x: LitSample) => number) => area
     ? { min: lit.reduce((a, x) => Math.min(a, of(x)), Infinity), avg: lit.reduce((a, x) => a + of(x) * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, of(x)), 0) }
     : { min: 0, avg: 0, max: 0 };
-  const stats: SurfaceStats = { ...shares, lit, lux: span((x) => x.lux), nits: span((x) => nitsFromLux(x.lux, x.gain)), pixelMm: span((x) => x.pix) };
+  const stats: SurfaceStats = { ...shares, lit, lux: span((x) => x.lux), nits: span((x) => nitsFromLux(x.lux, x.gain)), pixelMm: span((x) => x.pix), stretch: span((x) => x.stretch ?? 1) };
   const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
   return { stats, scope };
 }
@@ -130,6 +130,7 @@ export function StatsPanel() {
           <tr><th>{nits ? 'Nits' : 'Lux'} <span class="est">estimate</span></th><td>{fmt(b.min, 0)}</td><td>{fmt(b.avg, 0)}</td><td>{fmt(b.max, 0)}</td></tr>
           {A > 0 && <tr data-help="stats.contrast"><th>Contrast</th><td>{c(s.lux.min)}</td><td>{c(s.lux.avg)}</td><td>{c(s.lux.max)}</td></tr>}
           <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
+          <tr><th>Pixel stretch</th><td>{fmt(s.stretch.min, 1)}</td><td>{fmt(s.stretch.avg, 1)}</td><td>{fmt(s.stretch.max, 1)}</td></tr>
         </tbody>
       </table>
     </section>

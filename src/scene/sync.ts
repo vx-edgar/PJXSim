@@ -7,7 +7,7 @@ import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import type { MeasureAnchor, Project, Projector, Surface, Vec3 } from '../model/types';
+import type { MeasureAnchor, Project, Projector, ShotUnit, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { stackOffsets } from '../model/stack';
@@ -598,13 +598,14 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && (animatedSurfaces().length > 0 || p.surfaces.some((s) => s.visible && ownGlobe(s) >= 0 && MOVING.has(s.pattern!))));
   }
 
+  const PIXEL_UNITS: ShotUnit[] = ['mm', 'px/m', 'stretch'];
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
-  let unitOverride: Project['settings']['brightnessUnit'] | undefined, only: Set<string> | null = null; // only: a report picture with some of the projectors shining
+  let unitOverride: ShotUnit | undefined, only: Set<string> | null = null; // only: a report picture with some of the projectors shining
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
     const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value).filter((x) => !only || only.has(x.id));
-    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, brightnessUnit: unitOverride ?? p0.settings.brightnessUnit, blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
+    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
@@ -657,7 +658,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       return o?.userData.pickId;
     },
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
-    setModeOverride: (m: Project['settings']['mode'] | null, unit?: Project['settings']['brightnessUnit']) => {
+    setModeOverride: (m: Project['settings']['mode'] | null, unit?: ShotUnit) => {
       const now = store.project.value.settings.mode;
       if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) shadowsDirty = true; // the maps hold the other set of lenses
       modeOverride = m; unitOverride = unit;

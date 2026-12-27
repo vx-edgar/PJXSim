@@ -1,6 +1,7 @@
 import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
 import { resolveDesign, stacks, planFrame, frameFrom, scaleSteps, scaleAt, range, textOf, PRES_PAGES } from '../src/report/design';
+import { copyPage, newPage, pageAssets, tableRows, textPages, withoutJob } from '../src/report/pages';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
   const all = resolveDesign();
@@ -81,4 +82,29 @@ test('a section runs the height up the picture', () => {
 test('targets stay with the job, never come from the default', () => {
   expect(resolveDesign({ targets: { lit: 90 } }).targets).toEqual({ lit: 90 });
   expect(resolveDesign(undefined, { targets: { lit: 90 } }).targets).toEqual({});
+});
+
+test('pages of your own stay in their place, and their pictures are kept with the project', () => {
+  const mine = newPage('two'), pic = newPage('picture'); pic.own.pictures = [{ asset: 'a1' }];
+  const d = resolveDesign({ pages: [{ id: 'cover', on: true }, mine, pic, { id: 'thanks', on: true }] });
+  expect(d.pages.filter((x) => x.own).map((x) => x.id)).toEqual([mine.id, pic.id]);
+  expect(d.pages.length).toBe(PRES_PAGES.length + 2);
+  expect(pageAssets({ report: { pages: d.pages }, zones: [{ id: 'z', name: 'Z', data: { report: { pages: [{ ...pic, own: { ...pic.own, pictures: [{ asset: 'a2' }] } }] } } }] } as any)).toEqual(['a1', 'a2']);
+  const copy = copyPage(mine.own); expect(copy.id).not.toBe(mine.id); expect(copy.own.pictures).toEqual(mine.own.pictures); expect(copy.own.pictures).not.toBe(mine.own.pictures);
+  // my default: the layout stays, a saved view and an uploaded picture of this job go
+  mine.own.pictures[0].view = 'view-7';
+  expect(withoutJob(d).pages!.flatMap((x) => x.own?.pictures ?? [])).toEqual([{ view: 'std:3d', mode: 'coverage' }, { view: 'std:3d', mode: 'brightness' }, { view: 'std:3d', mode: undefined }]);
+});
+
+test('a table reads cells copied from a spreadsheet or typed with |, and evens out short rows', () => {
+  expect(tableRows('Item\tQty\nProjector\t4\n\nLens')).toEqual([['Item', 'Qty'], ['Projector', '4'], ['Lens', '']]);
+  expect(tableRows('| Item | Qty |\n|---|---|\n| Cable | 2 |')).toEqual([['Item', 'Qty'], ['Cable', '2']]);
+  expect(tableRows('')).toEqual([]);
+});
+
+test('long text runs on to more pages without losing a word', () => {
+  const text = Array.from({ length: 40 }, (_, i) => `${i % 3 ? '' : '- '}Line ${i} ${'word '.repeat(i * 3)}`).join('\n'), pages = textPages(text, 900, 48);
+  expect(pages.length).toBeGreaterThan(2); expect(pages.every((p) => p.length)).toBe(true);
+  expect(pages.flat().map((x) => x.text).join(' ').split(/\s+/)).toEqual(text.replace(/^- /gm, '').split(/\s+/).filter(Boolean));
+  expect(textPages('', 900, 48)).toEqual([[]]);
 });

@@ -1,7 +1,7 @@
 // Domes and globes in the Technical report: a skin that is projected on from inside, from outside or both, each side worked out on its own.
 // Directions run from the middle of the ball in its own frame: X right, Y up its axis, Z to the front. Pure, so it is unit-tested; dome.ts draws it.
 import type { Projector, Vec3 } from '../model/types';
-import { blendWeight, luxAt, pixelSizeAt, type optics } from '../model/photometry';
+import { blendWeight, luxAt, pixelShapeAt, pixelSizeAt, type optics } from '../model/photometry';
 import { rayDirection } from '../model/frustum';
 import { cross, dot, normalize, scale, sub } from '../core/vec';
 
@@ -49,26 +49,28 @@ export function sideOf(b: Ball, h: { point: Vec3; normal: Vec3 }): Side | null {
 }
 
 // The light on one spot of one side, from the projectors that shine on that side.
-export interface Spill { by: number[]; lux: number; pix: number; dark: boolean } // dark: only in shadow
+export interface Spill { by: number[]; lux: number; pix: number; stretch: number; dark: boolean } // dark: only in shadow
 export type LightAt = (d: Vec3) => Spill | null; // d: direction in the ball's own frame; null: no light reaches for it
 export function lightOn(b: Ball, side: Side, list: number[], projectors: Projector[], opt: ReturnType<typeof optics>[], hidden: (p: Projector, at: Vec3, normal: Vec3) => boolean, efficiency: number, blended: boolean): LightAt {
   return (d) => {
     const w = toWorld(b, d), point = [0, 1, 2].map((i) => b.c[i] + w[i] * b.r) as Vec3, normal = side === 'in' ? scale(w, -1) : w, by: number[] = [];
-    let lux = 0, sum = 0, share = 0, pix = Infinity, any = false;
+    let lux = 0, sum = 0, share = 0, pix = Infinity, stretch = 1, any = false;
     for (const i of list) {
       const p = projectors[i], l = luxAt(p, point, normal, efficiency, opt[i]);
       if (l <= 0) continue;
       const k = blended ? blendWeight(p, point, opt[i]) : 0; any = true; share += k; // a shadowed image keeps its share of the blend
       if (hidden(p, point, normal)) continue;
-      by.push(i); lux += l; sum += k * l; pix = Math.min(pix, pixelSizeAt(p, point, normal, opt[i])!);
+      by.push(i); lux += l; sum += k * l;
+      const mm = pixelSizeAt(p, point, normal, opt[i])!;
+      if (mm < pix) { pix = mm; stretch = pixelShapeAt(p, point, normal, opt[i])!.stretch; }
     }
-    return any ? { by, lux: blended && share > 0 ? sum / share : lux, pix, dark: !by.length } : null;
+    return any ? { by, lux: blended && share > 0 ? sum / share : lux, pix, stretch, dark: !by.length } : null;
   };
 }
 
 // One side of the ball as a whole, from points spread evenly over it. there: is there a surface that way (a slice, a door)?
 export function survey(low: number, at: LightAt, there: (d: Vec3) => boolean, count = 12000) {
-  const floor = Math.sin(low * RAD), lit: { lux: number; pix: number; area: number }[] = [], rows = Array.from({ length: Math.ceil((90 - low) / 5) }, () => [0, 0]); // of each 5° ring: points, lit points
+  const floor = Math.sin(low * RAD), lit: { lux: number; pix: number; stretch: number; area: number }[] = [], rows = Array.from({ length: Math.ceil((90 - low) / 5) }, () => [0, 0]); // of each 5° ring: points, lit points
   let all = 0, blend = 0, shadow = 0;
   for (let i = 0; i < count; i++) {
     const y = floor + ((1 - floor) * (i + 0.5)) / count, a = i * 2.399963, r = Math.sqrt(1 - y * y), d: Vec3 = [Math.sin(a) * r, y, Math.cos(a) * r];
@@ -77,12 +79,12 @@ export function survey(low: number, at: LightAt, there: (d: Vec3) => boolean, co
     if (s?.dark) shadow++;
     if (!s || s.dark) continue;
     row[1]++; if (s.by.length > 1) blend++;
-    lit.push({ lux: s.lux, pix: s.pix, area: 1 });
+    lit.push({ lux: s.lux, pix: s.pix, stretch: s.stretch, area: 1 });
   }
-  const of = (k: 'lux' | 'pix') => { const l = lit.map((x) => x[k]).sort((x, y) => x - y); return l.length ? { min: l[0], avg: l.reduce((x, y) => x + y, 0) / l.length, max: l[l.length - 1], lo: l[Math.floor(l.length * 0.02)], hi: l[Math.floor(l.length * 0.98)] } : { min: 0, avg: 0, max: 0, lo: 0, hi: 0 }; };
+  const of = (k: 'lux' | 'pix' | 'stretch') => { const l = lit.map((x) => x[k]).sort((x, y) => x - y); return l.length ? { min: l[0], avg: l.reduce((x, y) => x + y, 0) / l.length, max: l[l.length - 1], lo: l[Math.floor(l.length * 0.02)], hi: l[Math.floor(l.length * 0.98)] } : { min: 0, avg: 0, max: 0, lo: 0, hi: 0 }; };
   const dim = (l: number[][]) => { const k = l.findIndex(([n, on]) => n > 0 && on > n / 10); return k < 0 ? 0 : k * 5; }, pct = (v: number) => (all ? (100 * v) / all : 0);
   // darkLow, darkTop: how many degrees from the rim up, and from the top down, stay dark (over 90%); turn: how much of the way round there is
-  return { coveredPct: pct(lit.length), blendPct: pct(blend), shadowPct: pct(shadow), lux: of('lux'), pixelMm: of('pix'), lit, darkLow: dim(rows), darkTop: dim([...rows].reverse()), turn: all / count > 0.95 ? 360 : Math.round((360 * all) / count) };
+  return { coveredPct: pct(lit.length), blendPct: pct(blend), shadowPct: pct(shadow), lux: of('lux'), pixelMm: of('pix'), stretch: of('stretch'), lit, darkLow: dim(rows), darkTop: dim([...rows].reverse()), turn: all / count > 0.95 ? 360 : Math.round((360 * all) / count) };
 }
 export type Survey = ReturnType<typeof survey>;
 

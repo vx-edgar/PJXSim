@@ -16,11 +16,11 @@ const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['s
 const MODES: [AnalysisMode, string, string][] = [
   ['coverage', 'Coverage', 'Where each projector lands, with shadows'],
   ['overlap', 'Overlap', 'How many projectors hit each spot'],
-  ['pixels', 'Pixel size', 'Size of one pixel on the surface'],
+  ['pixels', 'Pixels', 'Size, density, stretch and acuity of the pixels'],
   ['brightness', 'Brightness', 'Estimated light on the surface'],
-  ['acuity', 'Sharpness', 'Whether a seat can see single pixels'],
   ['cameras', 'Cameras', 'What the calibration cameras see'],
 ];
+const shown = (m: AnalysisMode) => (m === 'acuity' ? 'pixels' : m); // Acuity is one of the maps under Pixels, picked in the legend
 
 // Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
 const L = (long: string, short: string) => <><span class="long">{long}</span><span class="short">{short}</span></>;
@@ -36,7 +36,7 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
   const last = lastView.value === sv.id;
   return <div class={`menu-row${last ? ' last' : ''}`} aria-current={last}>
     <button class={`btn icon ghost star${star ? ' on' : ''}`} data-help="view.default" aria-label={`Default view ${sv.name}`} aria-pressed={star} onClick={() => actions.setDefaultView(sv.id)}>{star ? '★' : '☆'}</button>
-    <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === sv.mode)?.[1]}</span></MenuItem>
+    <MenuItem help="view.go" onClick={() => { actions.goToView(sv.id); close(); }}>{sv.name} <span class="muted small">{sv.kind === 'persp' ? '3D' : sv.kind} · {MODES.find((m) => m[0] === shown(sv.mode))?.[1]}</span></MenuItem>
     <button class="btn icon ghost" data-help="view.update" aria-label={`Update view ${sv.name}`} onClick={() => { actions.updateView(sv.id); close(); }}><IconRefresh /></button>
     <button class="btn icon ghost" data-help="view.rename" aria-label={`Rename view ${sv.name}`} onClick={() => setRenaming(true)}><IconPencil /></button>
     <button class="btn icon ghost" data-help="view.png" aria-label={`Export view ${sv.name} as PNG`} onClick={() => { close(); actions.exportView(sv.id); }}><IconPicture /></button>
@@ -46,9 +46,9 @@ function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
 
 export function ViewBar() {
   const { store, vp } = app;
-  const p = store.project.value, v = vp.view.value, mode = p.settings.mode;
+  const p = store.project.value, v = vp.view.value, mode = shown(p.settings.mode);
   const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
-  const setMode = (k: AnalysisMode) => store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' });
+  const setMode = (k: AnalysisMode) => k !== mode && store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' });
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
