@@ -480,6 +480,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Edit picture… opens it with the same settings; Reset all and Use picture brings the first picture and size back.
 - [ ] Copy a screenshot, open the picture window with Choose a plan…, and paste with Paste picture, then with ⌘V. With the window shut and the floor selected, ⌘V opens it with the screenshot.
 - [ ] Copy a floor plan with ⌘C and press ⌘V: you get a second floor, not an old screenshot.
+- [ ] Select a very big floor plan and look at it from far, at any angle: one even blue, no blocks or stripes.
+- [ ] Right-click a floor plan, also one in a group: **Edit picture…** opens the picture window with its settings.
+- [ ] Move, rotate and scale it with the handles: the blue goes away while you drag, the handles stay, and it is back when you let go.
 
 ## PDF floor plan (27 December)
 

@@ -8,6 +8,9 @@
 - **Pixel stretch:** a new map shows where a steep angle pulls the pixels long. It is one of four under the new **Pixels** button: Size, Density, Stretch and Acuity (it was called Sharpness). See [Pixel stretch](18-analysis.md#pixel-stretch).
 - **Warp preview:** see the picture each projector has to send out so that the content lands straight, beside the stage it makes, with or without the warp. See [Warp preview](19-ambient-and-blend.md#warp-preview).
 - **Live NDI source:** in the Mac and Windows app, a surface can show the live output of a media server, a camera or another computer. See [Live NDI source](10-content.md#live-ndi-source).
+- **Edit picture from the right-click menu:** right-click a floor plan to go back to crop, rotate, brightness and the rest. See [Edit the picture](08-surfaces.md#edit-the-picture).
+- **A clear view while you move, rotate or scale:** the blue highlight goes away during the drag and comes back when you let go. See [Move](06-moving.md#move).
+- **Fixed: blocks and stripes on a big floor plan:** the blue highlight of a selected floor no longer flickers against the picture.
 - **Pages of your own in the Presentation report:** six templates to fill with views, pictures, text or a table. See [Pages of your own](25-reports.md#pages-of-your-own).
 
 ## 26 December 2026
