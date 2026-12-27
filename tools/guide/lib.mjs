@@ -21,7 +21,7 @@ export class Shots {
     if (init) await page.addInitScript(init);
     page.setDefaultTimeout(8000);
     await page.goto(URL_);
-    await page.waitForFunction(() => !!window.__pjx);
+    await page.waitForFunction(() => !!window.__pjx, null, { timeout: 30_000 });
     return new Shots(page);
   }
   wait(ms = 700) { return this.page.waitForTimeout(ms); }

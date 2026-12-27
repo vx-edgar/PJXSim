@@ -309,7 +309,7 @@ test('Home as thumbnails or a list, with author, date and hour; the choice is re
   await signIn(page); const text = await page.evaluate((t) => new Date(t).toLocaleString(undefined, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }), at);
   await expect(card(page, 'Opera').locator('.when')).toHaveText(`${text} by Ana Cruz`); await expect(card(page, 'Opera').locator('.who-by')).toHaveText('Ben Lee');
   await expect(card(page, 'Opera').locator('.opts')).toHaveText('3 options');
-  await expect(page.locator('.home-top .brand')).toContainText(/Version \d+\.\d+\.\d+/);
+  await expect(page.locator('.home-top')).toContainText(/Version \d+\.\d+\.\d+/);
   await page.getByRole('radio', { name: 'List' }).click(); await expect(page.locator('.list-head')).toContainText('Author');
   const row = (await card(page, 'Opera').boundingBox())!; expect(row.height).toBeLessThan(60); expect(row.width).toBeGreaterThan(400);
   await page.reload(); await expect(page.locator('.recent.list')).toBeVisible();

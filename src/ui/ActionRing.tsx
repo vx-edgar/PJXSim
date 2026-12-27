@@ -1,5 +1,6 @@
 // The action ring: round buttons around the cursor (right-click in the view, or a click on a projector's "+").
 // The hovered action's name shows in the middle; "More" opens the full right-click menu.
+import { uiScale } from '../core/view-prefs';
 import { viewers } from '../model/people';
 import { useEffect, useState } from 'preact/hooks';
 import { app } from './app-parts';
@@ -55,7 +56,7 @@ export function ActionRing() {
   }
   slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId, projectorId: r.projectorId, planId: r.planId }; } });
   // keep the whole ring on screen
-  const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
+  const reach = RADIUS * uiScale.value, edge = reach + 30 * uiScale.value, x = Math.min(Math.max(r.x, edge), innerWidth - edge), y = Math.min(Math.max(r.y, edge), innerHeight - edge);
   return (
     <div class="action-ring" role="menu" aria-label="Actions" style={{ left: `${x}px`, top: `${y}px` }} onPointerDown={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
       <div class={`ring-name${alone ? ' with-solo' : ''}`} aria-hidden="true">{hot ?? (alone ? alone.name : prj ? prj.name : r.targetId ? 'Actions' : 'Stage')}</div>
@@ -63,7 +64,7 @@ export function ActionRing() {
       {slots.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
         return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}
-          style={{ transform: `translate(${Math.cos(a) * RADIUS}px, ${Math.sin(a) * RADIUS}px)` }}
+          style={{ transform: `translate(${Math.cos(a) * reach}px, ${Math.sin(a) * reach}px)` }}
           onPointerEnter={() => setHot(s.name)} onPointerLeave={() => setHot(null)}
           onClick={() => { ring.value = null; s.run(); refreshHandles(); }}><s.icon size={18} /></button>;
       })}

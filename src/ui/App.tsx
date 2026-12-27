@@ -5,6 +5,7 @@ import { ActionRing } from './ActionRing';
 import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
+import { rem, uiScale } from '../core/view-prefs';
 import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
@@ -40,7 +41,7 @@ function SprinklePanel({ panel }: { panel: { id: string; title: string; render: 
   return <section class="panel sprinkle" aria-label={panel.title}><h3>{panel.title}</h3><div ref={ref} class="sprinkle-body" /></section>;
 }
 
-// Side panes are resizable by dragging their inner edge, and on an upright tablet the list by the bar under it (its height); remembered in this browser.
+// Side panes are resizable by dragging their inner edge, and on an upright tablet the list by the bar under it (its height); remembered in this browser, as they are at Tight (Settings › Interface size).
 const PANES = { left: 264, right: 300, list: 380 };
 const paneWidths = signal<typeof PANES>({ ...PANES, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
 let dragged = false; // the click that ends a drag of the handle is not a tap on it
@@ -55,9 +56,9 @@ function Splitter({ side }: { side: keyof typeof PANES }) {
       if (!dragged && Math.abs(by) < 5) return;
       dragged = true;
       if (panel) { setShut(panel, start + by < 100); if (shut.value[panel]) return; } // dragged to the edge: away; out again: back
-      const w = Math.min(Math.max(180, start + by),
+      const w = Math.min(Math.max(180 * uiScale.value, start + by),
         list ? window.innerHeight * 0.7 : Math.max(240, upright.value ? window.innerWidth - 420 : window.innerWidth / 2 - 200));
-      paneWidths.value = { ...paneWidths.value, [side]: Math.round(w) };
+      paneWidths.value = { ...paneWidths.value, [side]: Math.round(w / uiScale.value) };
     };
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); localStorage.setItem('pjx:panes', JSON.stringify(paneWidths.value)); };
     window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
@@ -101,7 +102,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
 
   const o = overlay.value;
   return (
-    <div class={`app${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': `${widths.left}px`, '--rw': `${widths.right}px`, '--lh': `${widths.list}px` }}>
+    <div class={`app${looking.value ? ' looking' : ''}${upright.value ? ' upright' : ''}${(upright.value ? ['side'] as const : ['left', 'right'] as const).map((k) => (shut.value[k] ? ` ${k}-shut` : '')).join('')}`} ref={appEl} style={{ '--lw': rem(widths.left), '--rw': rem(widths.right), '--lh': rem(widths.list) }}>
       <TopBar />
       <ActionBar />
       <aside class="left"><Outliner /></aside>

@@ -10,21 +10,22 @@ Starting, opening, copying and saving your work.
 
 1. Click anywhere on the big card to continue your latest project (1).
 2. Or click a project under **Recent** (3). Type in **Search** (4) to find one by name: the results change with every letter.
-3. Or press one of the four start buttons (5): an empty project, a preset, a 3D model or a project file.
+3. Or press one of the four buttons under **Start** in the side menu (5): an empty project, a preset, a 3D model or a project file.
+4. Under **Projects** (7) you see where the projects come from: **On this device** and, once it is set up, the [shared folder](34-shared-folder.md).
 
 ![The Home page](img/03-home.jpg)
 
-Only the projects scroll; the big card and the start buttons stay in place. In a very low window all of Home scrolls.
+Only the projects scroll; the big card and the side menu stay in place. In a very low window the card scrolls too. In a narrow window the menu moves to the top.
 
 Drag an edge or the bottom right corner to make Home bigger or smaller. What is inside follows its size, and the device remembers it. In the browser, double-click an edge to go back to the usual size.
 
 The details of a project say how many projectors, surfaces and options it has. For projects in the shared folder they show the options only; one saved before this was added shows them after its next save.
 
-The two small buttons beside **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Beside the name PJxSim is the version you are using; on the web it also has the day of its last update.
+The two small buttons after **Search** show projects as **Thumbnails** or as a **List**, with the date and hour each was last saved. The device remembers which one you chose. Under the name PJxSim is the version you are using; on the web it also has the day of its last update.
 
-The lists above the projects are filters: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
+The lists beside **Search** are filters; in the shared folder they are one line lower: the **Date** each was last saved (today, the last 7 or 30 days, or a day you pick), the **Year** and, in the shared folder, the **Author**. They offer only the years and authors you have, and work together with **Search**. **Clear** shows everything again; the filters are also off the next time Home opens.
 
-The **Home** button in the tool strip brings it back at any time. It keeps your last state and closes the project; **Open** on the big card takes you back to it, with its undo steps. **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
+The **Home** button in the tool strip brings it back at any time. It keeps your last state and closes the project; **Open** on the big card takes you back to it, with its undo steps. At the bottom of the side menu, **What's new** (6) lists the changes in recent builds, **Check for updates** gets you the latest version ([Updates](28-settings.md#updates)), and **User guide** opens this guide. The **×** on a project removes it from this browser's storage; files you saved are not touched. You can also drop a 3D model or a project file anywhere on the window.
 
 In the desktop app Home is a window of its own, and the main window is hidden while it is open. Closing Home without picking a project quits the app at start-up; later it brings the main window back.
 
@@ -94,7 +95,7 @@ It saves only when there are changes, and never asks anything. If the file was c
 
 **How to use it**
 
-1. On Home, press **Duplicate** on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press the copy button.
+1. On Home, press the copy button on the big card (2 in the picture of Home). For another project, point at it under **Recent** and press its copy button.
 2. Open the copy, named "… copy", and change it freely.
 
 Undo steps and earlier versions stay with the original. To compare layouts inside one project, use [design options](24-layers-and-options.md#design-options) instead.
@@ -105,7 +106,7 @@ Undo steps and earlier versions stay with the original. To compare layouts insid
 
 **How to use it**
 
-1. On Home, press **Rename** on the big card. For another project, point at it, as a thumbnail or in the list, and press the pencil (on an iPad it is always there).
+1. On Home, press the pencil on the big card. For another project, point at it, as a thumbnail or in the list, and press its pencil (on an iPad it is always there).
 2. Type the name and press **Enter**, or click elsewhere. **Escape** keeps the old one.
 
 ![A project being renamed on Home](img/03-rename.jpg)

@@ -2,15 +2,23 @@
 
 Press **Settings** (the gear in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
 
-The tabs are on the left; the settings of the open tab are on the right. With a tab in focus, ↑ and ↓ move to the next one. Settings opens again on the last tab you used, until the app restarts. **Done** closes it; every change counts at once.
+The tabs are on top. Below them, each part of the open tab has its name on the left and its settings on the right (in a narrow window, under the name). With a tab in focus, ← and → move to the next one. Settings opens again on the last tab you used, until the app restarts. **Done** closes it; every change counts at once.
 
 ![Settings](img/28-settings.jpg)
+
+## Interface size
+
+**What it is for:** reading the app easily on a 4K or other high-resolution screen, where everything can look small.
+
+**How to use it:** on the **General** tab, pick **Tight** (the smallest, and how PJxSim comes), **Airy** (a quarter bigger) or **Comfy** (half as big again). Text, buttons, fields, panels, menus and the labels in the 3D view all grow at once. Reports and share previews stay as they are. On a small screen Tight leaves the most room for the 3D view.
+
+![The same 4K screen in Tight and in Comfy](img/28-interface-size.jpg)
 
 ## Units and view
 
 **What it is for:** working in the unit of your drawings, and the colours of the app.
 
-**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the icons and section titles (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the icons and the glow of what is on (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
 
 ## Coverage look
 
@@ -66,7 +74,7 @@ The owner makes codes here for the people who may use PJxSim. See [Give and canc
 
 **What it is for:** seeing which open source parts PJxSim is made with, and the license of each.
 
-**How to use it:** open the **Open source licenses** tab and press a name to read its license. A share preview has the ones it needs too: press **Licenses** at the bottom of it.
+**How to use it:** open the **Licenses** tab and press a name to read its license. A share preview has the ones it needs too: press **Licenses** at the bottom of it.
 
 ![Open source licenses](img/28-licenses.jpg)
 

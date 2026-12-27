@@ -1,9 +1,10 @@
 // The icon beside each inspector section's title, and the scene list's filter button.
 import type { ComponentType } from 'preact';
+import { rem } from '../core/view-prefs';
 import { IconCamera, IconCircleArray, IconComponent, IconCopy, IconCrosshair, IconCube, IconEye, IconGrid, IconGroup, IconLayers, IconMirror, IconMove, IconPerson, IconPicture, IconPointer, IconRepeat, IconRotate, IconRuler, IconScale, IconSeat } from './icons';
 
 const I = (d: string) => ({ size = 16 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>
+  <svg width={rem(size)} height={rem(size)} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={d} /></svg>
 );
 export const IconFilter = I('M2 4h12M4.5 8h7M6.5 12h3');
 const IconProjector = I('M1.5 4.5h13v7h-13zM10 6.2a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6zM4 8h1.5M3.5 11.5v1.5M12.5 11.5v1.5');

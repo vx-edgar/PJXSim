@@ -1,4 +1,4 @@
-// Home with many projects: the Continue card and the start buttons stay, only the projects scroll.
+// Home: a side menu, and beside it the Continue card and the projects. Only the projects scroll.
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset, toolBtn } from './helpers';
 
@@ -23,9 +23,9 @@ for (const [name, view] of [['computer', { width: 1920, height: 1080 }], ['table
     await list.evaluate((e) => { e.scrollTop = 0; });
   }
 });
-test('in a low window all of Home scrolls, so the projects stay reachable', async ({ page }) => {
+test('in a low window all beside the menu scrolls, so the projects stay reachable', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 560 }); await seed(page, 30);
-  await page.locator('.home-top').hover(); await page.mouse.wheel(0, 9000);
+  await page.locator('.home-head').hover(); await page.mouse.wheel(0, 9000);
   await expect(page.locator('.home .recent')).toBeInViewport({ ratio: 0.9 });
 });
 test('going to Home closes the project: nothing behind it, and Continue brings back the last state with its undo steps', async ({ page }) => {
@@ -68,7 +68,7 @@ test('Home is resized by its edges and corner, remembers the size, and hides the
   await seed(page, 30); const home = page.locator('.home'), box = async () => (await home.boundingBox())!;
   const drag = async (side: string, x: number, y: number) => { const b = (await page.locator(`.home-edge.${side}`).boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(x, y, { steps: 4 }); await page.mouse.up(); };
   await expect(page.locator('.home-backdrop')).toHaveCSS('background-color', 'rgb(12, 12, 12)');
-  const first = await box(); expect(first.width).toBe(896);
+  const first = await box(); expect(first.width).toBe(1120);
   await drag('e', 1320, 450); expect(await box()).toMatchObject({ width: 1200, height: first.height }); // centred: both sides move; the pointer ends outside, and Home stays
   await drag('se', 1100, 750); expect(await box()).toMatchObject({ width: 760, height: 600 });
   await page.reload(); await expect(home).toBeVisible(); expect(await box()).toMatchObject({ width: 760, height: 600 });
@@ -76,11 +76,13 @@ test('Home is resized by its edges and corner, remembers the size, and hides the
   await page.locator('.home-edge.se').dblclick(); expect(await box()).toEqual(first);
   await page.mouse.click(20, 450); await expect(home).toHaveCount(0); // a click beside it still closes it
 });
-test('what is inside Home follows its size: buttons beside the card when wide, projects in sight when low', async ({ page }) => {
+test('what is inside Home follows its size: the menu on the left, on top when narrow, projects in sight when low', async ({ page }) => {
   await page.setViewportSize({ width: 1700, height: 1000 }); await seed(page, 30);
   const size = async (w: number, h: number) => { await page.evaluate(([w, h]) => localStorage.setItem('pjx:home-size', JSON.stringify({ w, h })), [w, h]); await page.reload(); await expect(page.locator('.recent-open').first()).toBeVisible(); };
   const at = async (s: string) => (await page.locator(s).first().boundingBox())!;
-  await size(1500, 900); expect((await at('.starts')).x).toBeGreaterThan((await at('.continue')).x + (await at('.continue')).width);
+  await size(1500, 900); let menu = await at('.home-side'), card = await at('.continue'); expect(menu.x + menu.width).toBeLessThanOrEqual(card.x); expect(card.y).toBeLessThan(menu.y + 40);
+  await expect(page.getByRole('tab', { name: 'On this device' })).toContainText('30');
+  await size(700, 900); menu = await at('.home-side'); card = await at('.continue'); expect(menu.y + menu.height).toBeLessThanOrEqual(card.y);
   for (const [w, h] of [[896, 900], [896, 640], [1300, 560], [620, 700], [560, 420]] as const) {
     await size(w, h); if (h > 500) await expect(page.locator('.recent-open').first()).toBeInViewport({ ratio: 0.5 });
     expect(await page.locator('.home').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0);

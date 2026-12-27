@@ -1,4 +1,5 @@
 // The first screen of a build with access codes: sign in with Google, type the code once, and the app opens by itself from then on.
+import { rem } from '../core/view-prefs';
 import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { accessSignIn, keep, kept, recently, stale, standing, takeCode, type Standing } from '../access/access';
@@ -32,7 +33,7 @@ function Lock({ first, open }: { first: Standing; open: () => void }) {
   });
   if (at === 'ok') return null;
   return <main class="lock"><form class="dialog" aria-label="PJxSim" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-    <img src="./apple-touch-icon.png" alt="" width="56" height="56" />
+    <img src="./apple-touch-icon.png" alt="" style={{ width: rem(56), height: rem(56) }} />
     <h1>PJxSim</h1>
     <p class="muted" role="status">{TEXT[at]}</p>
     {at === 'signin' && <button type="button" class="btn primary big google" disabled={busy} onClick={signIn}><GoogleMark />{busy ? (isDesktop ? 'Waiting for your browser…' : 'Waiting for Google…') : 'Sign in with Google'}</button>}
