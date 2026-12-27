@@ -3,6 +3,7 @@
 import { signal, computed, type Signal, type ReadonlySignal } from '@preact/signals';
 import type { Project } from '../model/types';
 import { lookOnly } from './look';
+import { shadowsOn } from '../core/view-prefs';
 
 const LIMIT = 200;
 
@@ -59,6 +60,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
 
   const fresh = (p: Project, label: string, h?: { past: Project[]; future: Project[] }) => {
     past.value = h?.past ?? []; future.value = h?.future ?? []; lastMerge = undefined; selection.value = []; open.value = null;
+    if (p.id !== project.value.id) shadowsOn.value = true; // the same project coming in again (someone else's save) leaves the switch alone
     set(p, label);
   };
 

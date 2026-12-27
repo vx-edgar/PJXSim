@@ -74,6 +74,18 @@ It is a guide to the look, not a photo: the eye and the camera both adapt.
 
 It also changes the hover figures, the surface stats and the report. Overlap still counts the projectors. A shadow inside a blend shows as a dip, as it would on site. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
 
+## Shadows
+
+**What it is for:** seeing each whole image without what stands in its way. A big project also moves faster and uses less memory with shadows off.
+
+**How to use it:** press **Shadows** in the tool bar under the view, beside **Blend**. Press it again to bring the shadows back.
+
+![Shadows on: two columns block part of the light](img/19-shadows-on.jpg)
+
+![Shadows off: the whole image shows, and the legend says so](img/19-shadows-off.jpg)
+
+Only the 3D view changes. The stats, the hover figures, reports, share previews and exported pictures always count shadows, and so does **Cameras**. While shadows are off, the legend says **Shadows off**. They are on again every time you open a project.
+
 ## Warp preview
 
 **What it is for:** seeing the picture a projector has to send out so that the content lands straight on the surface. The more it is bent, the more pixels the warp costs you on site.
