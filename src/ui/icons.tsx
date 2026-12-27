@@ -1,6 +1,7 @@
+import { rem } from '../core/view-prefs';
 // Inline icons drawn for PJxSim: 16 px grid, 1.5 px strokes.
 const I = (d: string, extra?: any) => (p: { size?: number }) => (
-  <svg width={p.size ?? 16} height={p.size ?? 16} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{extra}<path d={d} /></svg>
+  <svg width={rem(p.size ?? 16)} height={rem(p.size ?? 16)} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{extra}<path d={d} /></svg>
 );
 export const IconUndo = I('M5 4 2 7l3 3M2 7h8a4 4 0 0 1 0 8H8');
 export const IconRedo = I('m11 4 3 3-3 3M14 7H6a4 4 0 0 0 0 8h2');
@@ -57,14 +58,14 @@ export const IconBlend = I('M1.5 4h8v8h-8zM6.5 4h8v8h-8z');
 // Projector: a body with a beam opening out of the lens. The beam takes the projector's colour.
 export function Beam({ color }: { color: string }) {
   return (
-    <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true">
+    <svg width={rem(18)} height={rem(14)} viewBox="0 0 18 14" aria-hidden="true">
       <path d="M7 7 17 1v12z" fill={color} opacity="0.45" />
       <rect x="1" y="4" width="7" height="6" rx="1.5" fill="none" stroke={color} stroke-width="1.5" />
     </svg>
   );
 }
 export function SurfaceGlyph() {
-  return <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M2 12 6 2h10l-4 10z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>;
+  return <svg width={rem(18)} height={rem(14)} viewBox="0 0 18 14" aria-hidden="true"><path d="M2 12 6 2h10l-4 10z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>;
 }
 export const IconCrosshair = I('M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4', <circle cx="8" cy="8" r="5" />);
 export const IconMore = I('M3.5 8h.01M8 8h.01M12.5 8h.01');
@@ -86,7 +87,7 @@ export const IconLayoutFour = I('M2 3h12v10H2zM8 3v10M2 8h12');
 
 /** The app icon (src-tauri/icons/icon.svg) without its rounded square. */
 export const AppLogo = () => (
-  <svg width="22" height="18" viewBox="164 244 660 536" aria-hidden="true">
+  <svg width={rem(22)} height={rem(18)} viewBox="164 244 660 536" aria-hidden="true">
     <path d="M690 318L434 512L690 706" fill="none" stroke="#FF4040" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
     <path d="M788 280V744" fill="none" stroke="#8A90A0" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" />
     <rect x="200" y="422" width="196" height="180" rx="44" fill="#8A90A0" />

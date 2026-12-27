@@ -278,7 +278,7 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
 
 // Metres per screen pixel at a place in the scene (`at` is overwritten).
 function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
-  const hpx = camera.userData.height || renderer.domElement.clientHeight || 1; // the pane's height
+  const hpx = (camera.userData.height || renderer.domElement.clientHeight || 1) / (camera.userData.ui ?? 1); // the pane's height, in pixels as big as Settings › Interface size makes them
   const cam = camera as THREE.PerspectiveCamera & THREE.OrthographicCamera;
   return cam.isPerspectiveCamera
     ? 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * at.applyMatrix4(cam.matrixWorldInverse).z * -1 / hpx

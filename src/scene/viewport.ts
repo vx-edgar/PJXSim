@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { held, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, type PaneLook } from '../core/view-prefs';
+import { held, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -82,8 +82,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let kept: ViewKind[] = ['top', 'front', 'side', 'persp']; // what the panes show when the split comes back
   let P = panes[3], { persp, ortho, fixed, camera } = P;
   // Split view: each view has its own Beams, Proxy and Wireframe, in a strip under it (ui/Panes.tsx; --strip in style.css is the same height)
-  const strip = document.documentElement.classList.contains('touch') ? 46 : 30;
-  const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h).map((r) => (layout.value === 'one' ? r : { ...r, h: Math.max(1, r.h - strip) }));
+  const strip = () => (document.documentElement.classList.contains('touch') ? 46 : 30) * uiScale.value;
+  const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h).map((r) => (layout.value === 'one' ? r : { ...r, h: Math.max(1, r.h - strip()) }));
   const appLook = (): PaneLook => ({ beams: showBeams.value, proxy: proxyBodies.value, wire: structureWire.value });
   const paneLooks = signal<PaneLook[]>(panes.map(appLook)), lookOf = (i: number) => (layout.value === 'one' ? appLook() : paneLooks.value[i]);
   const setPaneLook = (i: number, l: Partial<PaneLook>) => { paneLooks.value = paneLooks.value.map((x, k) => (k === i ? { ...x, ...l } : x)); };
@@ -255,13 +255,14 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       const r = rectOf(i), a = r.w / r.h;
       q.persp.aspect = a; q.persp.updateProjectionMatrix();
       q.ortho.left = -10 * a; q.ortho.right = 10 * a; q.ortho.top = 10; q.ortho.bottom = -10; q.ortho.updateProjectionMatrix();
-      for (const c of [q.persp, q.ortho, q.fixed]) c.userData.height = r.h; // labels keep their size on screen (gizmos.ts)
+      for (const c of [q.persp, q.ortho, q.fixed]) Object.assign(c.userData, { height: r.h, ui: uiScale.value }); // labels keep their size on screen (gizmos.ts)
     });
     const r = rectOf(activePane.value);
     Object.assign(pad.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
     invalidate();
   }
   new ResizeObserver(resize).observe(el);
+  uiScale.subscribe(resize);
   resize();
 
   let quick = false; // plain bodies while things move (Settings → Graphics)
@@ -435,6 +436,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     sync.setModeOverride(s.mode, unit);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
+    camera.userData.ui = 1; // Settings › Interface size is for the screen; resize() below puts it back
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();

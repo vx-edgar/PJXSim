@@ -6,6 +6,7 @@ import { useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
 import { app, listSide, setShut } from './app-parts';
 import { signal } from '@preact/signals';
+import { rem } from '../core/view-prefs';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
 import { IconLock, IconUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
@@ -170,7 +171,7 @@ function SceneList() {
           const dz = drop?.id === x.id ? drop.where : null;
           return (
             <li key={x.id} role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
-              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: `${4 + depth * 14}px` }} draggable
+              class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
               onPointerDown={(e) => press(e, x)} onContextMenu={(e) => { e.preventDefault(); menu(e, x); }}
               onDragStart={(e) => { e.dataTransfer!.setData(DRAG, JSON.stringify(dragIds(x.id))); e.dataTransfer!.effectAllowed = 'move'; }}
               onDragOver={(e) => { if (!e.dataTransfer?.types.includes(DRAG)) return; e.preventDefault(); e.stopPropagation(); const w = zone(e, x); if (dz !== w) setDrop({ id: x.id, where: w }); }}

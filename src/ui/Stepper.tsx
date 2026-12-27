@@ -1,6 +1,7 @@
 // Number fields (Edgar): the one you click or tap gets ▲ ▼ beside it to press, hold or drag, and dragging in the field itself changes it too.
 // On a tablet the field also grows. One set of listeners for the page, so every number field has it.
 import { signal } from '@preact/signals';
+import { rem, uiScale } from '../core/view-prefs';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 
 const input = signal<HTMLInputElement | null>(null);
@@ -67,7 +68,7 @@ function shrink() { const el = input.value; if (!el) return; el.classList.remove
 function grow(el: HTMLInputElement) {
   shrink(); input.value = el;
   if (!tablet()) return;
-  const r = el.getBoundingClientRect(), more = Math.max(0, WIDTH - r.width);
+  const r = el.getBoundingClientRect(), more = Math.max(0, WIDTH * uiScale.value - r.width);
   let box = el.parentElement;
   while (box && getComputedStyle(box).overflowX === 'visible') box = box.parentElement;
   const edge = (box ?? document.documentElement).getBoundingClientRect().right - 8;
@@ -137,7 +138,7 @@ export function Stepper() {
   if (!el) return null;
   const keep = (e: Event) => e.preventDefault(); // the field keeps the focus, so a tablet's keyboard stays as it is
   const arrow = (dir: number, name: string) => <button aria-label={name} data-help={dir > 0 ? 'stepper.up' : 'stepper.down'} onPointerDown={(e) => { e.preventDefault(); press(el, dir, e, e.currentTarget); }}>
-    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={dir > 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} /></svg></button>;
+    <svg viewBox="0 0 24 24" width={rem(22)} height={rem(22)} fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d={dir > 0 ? 'M5 15l7-7 7 7' : 'M5 9l7 7 7-7'} /></svg></button>;
   return <div class="stepper" role="group" aria-label="Change the number" ref={ref} onTouchStart={keep} onMouseDown={keep} onContextMenu={keep}>
     {arrow(1, 'Up')}
     {tablet() && el.dataset.steps != null && <button class="by" data-help="stepper.by" aria-label={`Steps of ${step.value}`} onPointerUp={() => { step.value = STEPS[(STEPS.indexOf(step.value) + 1) % 3]; }}>{step.value}</button>}

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import preact from '@preact/preset-vite';
+import { cssRem } from './tools/css-rem.ts';
 import { version } from './package.json' with { type: 'json' };
 import { accessLine, lineTrouble, readAccessLine } from './src/access/line.ts';
 
@@ -15,6 +16,6 @@ const access = ids && accessLine(process.env.TAURI_ENV_PLATFORM ? ids : { ...ids
 export default defineConfig({
   base: './',
   define: { __BUILD__: JSON.stringify({ version, at: Date.now() }) }, // Home shows it
-  plugins: [preact(), { name: 'access', transformIndexHtml: () => access ? [{ tag: 'meta', attrs: { name: 'pjx-access', content: access }, injectTo: 'head' }] : [] }],
+  plugins: [preact(), cssRem(), { name: 'access', transformIndexHtml: () => access ? [{ tag: 'meta', attrs: { name: 'pjx-access', content: access }, injectTo: 'head' }] : [] }],
   test: { include: ['tests/**/*.test.ts'], environment: 'node' },
 } as any);

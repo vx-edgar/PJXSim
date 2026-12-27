@@ -2,6 +2,9 @@
 
 ## 27 December 2026
 
+- **Interface size:** pick Tight, Airy or Comfy in Settings to make the whole app bigger on a 4K screen. See [Interface size](28-settings.md#interface-size).
+- **Settings with tabs on top:** the tabs are in one row, and each setting stands beside its name and what it does, in a wider window. See [Settings](28-settings.md).
+- **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).
 - **Check for updates stays in Settings:** in the browser and on an iPad it says when you have the latest version, and no longer goes to Home. See [Updates](28-settings.md#updates).
 - **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
 - **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).

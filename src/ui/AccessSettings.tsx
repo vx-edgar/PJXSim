@@ -21,7 +21,7 @@ export function AccessSettings({ Card }: { Card: (p: { title?: string; note?: Co
   useEffect(() => { if (!isDesktop) void readyWeb().catch(() => {}); if (k) void go(standing)(); }, []);
   const signIn = go(async () => { await accessSignIn(); await standing(); });
   const guide = <button class="btn ghost small" data-help="access.guide" onClick={() => openGuideAt('35-access-codes.md')}>How to set up</button>;
-  if (!k?.owner) return <Card note={<>{k ? 'Only the owner of PJxSim, named in the database’s rules, can make codes.' : 'For the owner of PJxSim: sign in with the account named in the database’s rules.'} {guide}</>}>
+  if (!k?.owner) return <Card title="Owner" note={<>{k ? 'Only the owner of PJxSim, named in the database’s rules, can make codes.' : 'For the owner of PJxSim: sign in with the account named in the database’s rules.'} {guide}</>}>
     <div class="set-row"><span>{k ? k.email : 'Not signed in'}</span><button class="btn primary google" data-help="access.signin" disabled={busy} onClick={signIn}><GoogleMark />Sign in with Google</button></div>
   </Card>;
   const free = codes?.filter((c) => !c.by && !c.off) ?? [];

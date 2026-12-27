@@ -55,27 +55,27 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await expect(page.locator('.home-empty')).toContainText('No project matches');
 });
 
-test('Settings: tabs on the left, contents on the right, each with help; it reopens on the last tab', async ({ page }) => {
+test('Settings: tabs on top, contents below, each with help; it reopens on the last tab', async ({ page }) => {
   await freshPreset(page);
   await toolBtn(page, 'Settings').click();
   const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel');
-  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Shared folder', 'Claude connector', 'Open source licenses']);
+  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Shared folder', 'Claude connector', 'Licenses']);
   for (const name of await tabs.allTextContents()) {
     await tabs.filter({ hasText: name }).click();
     await expect(panel).toHaveAccessibleName(name);
-    if (name === 'Open source licenses') { // the parts and their texts, opened one at a time
+    if (name === 'Licenses') { // the parts and their texts, opened one at a time
       await panel.getByText('three-bvh-csg').click();
       await expect(panel).toContainText('Permission is hereby granted'); await expect(panel).toContainText('MakeHuman');
     }
     expect(await missing(page), name).toEqual([]);
   }
-  await tabs.last().click(); await page.keyboard.press('ArrowUp'); // from the last tab
-  await expect(tabs.filter({ hasText: 'Claude connector' })).toBeFocused(); await page.keyboard.press('ArrowUp');
-  await expect(tabs.filter({ hasText: 'Shared folder' })).toBeFocused(); await page.keyboard.press('ArrowUp');
+  await tabs.last().click(); await page.keyboard.press('ArrowLeft'); // from the last tab
+  await expect(tabs.filter({ hasText: 'Claude connector' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
+  await expect(tabs.filter({ hasText: 'Shared folder' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
   await expect(tabs.filter({ hasText: 'Snapping' })).toBeFocused();
   await expect(panel).toContainText('Move step');
   const [side, main] = await Promise.all([tabs.first().boundingBox(), panel.boundingBox()]);
-  expect(side!.x + side!.width).toBeLessThanOrEqual(main!.x);
+  expect(side!.y + side!.height).toBeLessThanOrEqual(main!.y + 1);
   await page.getByRole('button', { name: 'Done' }).click();
   await toolBtn(page, 'Settings').click();
   await expect(panel).toHaveAccessibleName('Snapping');

@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
+import { rem, uiScale } from '../core/view-prefs';
 import { app, overlay } from './app-parts';
 import { driveConfig } from '../drive/config';
 import { listRecent, countOptions, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
@@ -12,7 +13,7 @@ import { openGuide } from './guide-open';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconClose, IconCopy, IconCube, IconGrid, IconList, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch } from './icons';
+import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconHistory, IconList, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch, IconSpark } from './icons';
 
 export const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -88,11 +89,11 @@ function HomeFrame({ children, close }: { children: ComponentChildren; close: ()
   const move = (side: string) => (e: PointerEvent) => {
     if (!(e.buttons & 1) || pressed.current !== e.currentTarget) return;
     const w = Math.round(Math.abs(e.clientX - innerWidth / 2) * 2), h = Math.round(Math.abs(e.clientY - innerHeight / 2) * 2);
-    setSize({ ...size.value, ...(/[ew]/.test(side) && { w: Math.min(Math.max(560, w), innerWidth) }), ...(/[ns]/.test(side) && { h: Math.min(Math.max(420, h), innerHeight) }) });
+    setSize({ ...size.value, ...(/[ew]/.test(side) && { w: Math.min(Math.max(560 * uiScale.value, w), innerWidth) / uiScale.value }), ...(/[ns]/.test(side) && { h: Math.min(Math.max(420 * uiScale.value, h), innerHeight) / uiScale.value }) });
   };
   const { w, h } = size.value;
   return <div class="overlay home-backdrop" onPointerDown={(e) => { pressed.current = e.target; }} onClick={(e) => e.target === e.currentTarget && pressed.current === e.target && close()}>
-    <div class="home-frame" style={{ '--hw': w && `${w}px`, '--hh': h && `${h}px` }}>{children}
+    <div class="home-frame" style={{ '--hw': w && rem(w), '--hh': h && rem(h) }}>{children}
       {['n', 'e', 's', 'w', 'se'].map((side) => <div key={side} class={`home-edge ${side}`} role="separator" aria-label="Resize Home" title="Drag to resize"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }} onPointerMove={move(side)} onDblClick={() => setSize({})} />)}
     </div></div>;
@@ -131,43 +132,48 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
     ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
     ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJxSim', () => go({ kind: 'open' })],
   ];
+  const tabs = ([[true, 'Shared folder', 'home.shared', <IconOpen size={15} />], [false, 'On this device', 'home.here', <IconHistory size={15} />]] as const).filter(([k]) => !k || driveConfig.value);
   const page = (
-    <div class={`home${send ? ' standalone' : ''}${!last && (q || driveConfig.value) ? ' shared-first' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home">
-      <header class="home-top">
-        <span class="brand"><AppLogo />PJxSim{version.value && <span class="muted small">Version {version.value}</span>}</span>
-        <div class="spacer" />
-        {updateState.value && <span class="muted small home-update">{updateState.value}</span>}
-        <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}>What's new</button>
-        <UpdateButton class="ghost" />
-        <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}>User guide</button>
-      </header>
-      <div class="home-hero">
-        {last && <div class="continue" onClick={() => { if (naming !== CARD) void open(last); }}>{/* anywhere on the card; its Open button does it through here too */}
-          {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
-          <div class="continue-foot">
-            <div><div class="eyebrow">Continue</div>{naming === CARD ? nameField(last) : <div class="continue-name">{last.name}</div>}<div class="muted small">{when(last.at)}{contents(last) && ` · ${contents(last)}`}</div></div>
-            <button class="btn" data-help="start.rename" onClick={(e) => { e.stopPropagation(); setNaming(CARD); }}><IconPencil size={14} />Rename</button>
-            <button class="btn" data-help="start.duplicate" onClick={(e) => { e.stopPropagation(); void duplicate(last); }}><IconCopy size={14} />Duplicate</button>
-            <button class="btn primary" data-help="home.continue">Open</button>
-          </div>
-        </div>}
+    <div class={`home${send ? ' standalone' : ''}`} role={send ? 'main' : 'dialog'} aria-label="Home">
+      <div class="home-side">
+        <header class="home-top"><span class="brand"><AppLogo />PJxSim</span>{version.value && <span class="muted small">Version {version.value}</span>}</header>
         <div class="starts" role="group" aria-label="Start something new">
-          {starts.map(([help, icon, name, note, go]) => <button key={help} class="start-tile" data-help={help} onClick={go}>
-            <span class="start-icon">{icon}</span><span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
+          <h4>Start</h4>
+          {starts.map(([help, icon, name, note, go]) => <button key={help} class="side-item start-tile" data-help={help} onClick={go}>
+            {icon}<span><b>{name}</b><span class="muted small">{note}</span></span></button>)}
+        </div>
+        <div class={`home-tabs${tabs.length > 1 ? '' : ' one'}`}>
+          <h4>Projects</h4>
+          <div role="tablist" aria-label="Projects">{tabs.map(([k, n, help, icon]) => <button key={n} role="tab" class="side-item" data-help={help} aria-selected={shared === k} onClick={() => setShared(k)}>
+            {icon}<span>{n}</span>{!k && !!recent?.length && <span class="muted small" aria-hidden="true">{recent.length}</span>}</button>)}</div>
+        </div>
+        <div class="home-help">
+          <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
+          <UpdateButton class="ghost" />
+          {updateState.value && <span class="muted small home-update" role="status">{updateState.value}</span>}
+          <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide</button>
         </div>
       </div>
+      <div class="home-main">
+      {last && <div class="continue" onClick={() => { if (naming !== CARD) void open(last); }}>{/* anywhere on the card; its Open button does it through here too */}
+        {last.thumb ? <img src={last.thumb} alt="" /> : <span class="thumb-empty" />}
+        <div class="continue-foot">
+          <div><div class="eyebrow">Continue</div>{naming === CARD ? nameField(last) : <div class="continue-name">{last.name}</div>}<div class="muted small">{when(last.at)}{contents(last) && ` · ${contents(last)}`}</div></div>
+          <button class="btn icon" data-help="start.rename" aria-label="Rename" onClick={(e) => { e.stopPropagation(); setNaming(CARD); }}><IconPencil size={14} /></button>
+          <button class="btn icon" data-help="start.duplicate" aria-label="Duplicate" onClick={(e) => { e.stopPropagation(); void duplicate(last); }}><IconCopy size={14} /></button>
+          <button class="btn primary" data-help="home.continue">Open</button>
+        </div>
+      </div>}
       <div class="home-head">
-        {driveConfig.value ? <div class="seg home-tabs" role="tablist" aria-label="Projects">
-          {([[true, 'Shared folder', 'home.shared'], [false, 'On this device', 'home.here']] as const).map(([k, n, help]) => <button key={n} role="tab" data-help={help} aria-selected={shared === k} class={shared === k ? 'on' : ''} onClick={() => setShared(k)}>{n}</button>)}
-        </div> : <div class="eyebrow">Recent</div>}
+        <h3>{shared ? 'Shared folder' : 'Recent'}</h3>
         <div class="spacer" />
+        {!shared && !!recent?.length && <HomeFilters f={here} set={setF} times={recent.map((r) => r.at)} />}
+        <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
         <div class="seg home-view" role="radiogroup" aria-label="View">
           {([[false, 'Thumbnails', 'home.thumbs', <IconGrid size={14} />], [true, 'List', 'home.list', <IconList size={14} />]] as const).map(([k, n, help, icon]) => <button key={n} role="radio" data-help={help} aria-label={n} aria-checked={asList.value === k} class={asList.value === k ? 'on' : ''} onClick={() => setAsList(k)}>{icon}</button>)}
         </div>
-        <label class="home-search"><IconSearch size={14} /><input type="search" data-help="home.search" aria-label="Search projects" placeholder="Search" value={q} onInput={(e) => setQ(e.currentTarget.value)} /></label>
       </div>
       {shared ? DriveList && <DriveList q={q} f={f} setF={setF} go={go} rename={rename} forget={forget} recent={recent} /> : shown === undefined ? <p class="muted">Loading…</p> : !recent!.length ? <p class="muted home-empty">Projects you work on are kept in this browser and listed here.</p> : <>
-        <HomeFilters f={here} set={setF} times={recent!.map((r) => r.at)} />
         {!shown.length ? <p class="muted home-empty">{q ? `No project matches “${q}”.` : 'No project matches these filters.'}</p> : <>{asList.value && <ListHead second="Contents" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
           {rest!.map((r) => { const Row = naming === r.id ? 'div' : 'button'; return ( // no text box inside a button
             <li key={r.id}>
@@ -184,6 +190,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
               </span>
             </li>); })}
         </ul></>}</>}
+      </div>
     </div>
   );
   return send ? <div class="home-frame standalone">{page}</div> : <HomeFrame close={close}>{page}</HomeFrame>;

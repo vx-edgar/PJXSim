@@ -1,4 +1,5 @@
 // Pick how a new line or circular array spreads: on from the original, or balanced on it (centre spread).
+import { rem } from '../core/view-prefs';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
 import type { Effector } from '../model/types';
@@ -22,7 +23,7 @@ function Picture({ spread, circle }: { spread: 'start' | 'centre'; circle: boole
     });
   };
   return (
-    <svg viewBox="0 0 132 96" width="132" height="96" aria-hidden="true">
+    <svg viewBox="0 0 132 96" width={rem(132)} height={rem(96)} aria-hidden="true">
       {spread === 'centre' && <path d="M66 4 V92" stroke="#5a5a5a" stroke-dasharray="3 3" />}
       {circle ? <>{row(3, 8)}{row(4, 46)}</> : <>{row(3, 28)}{row(4, 68)}</>}
     </svg>
