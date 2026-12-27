@@ -618,3 +618,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Right-click in the 3D view and in the scene list: the ring and the menu open at the mouse.
 - [ ] On the iPad: the same three sizes. **Tight** looks as before.
 - [ ] Make a report in **Comfy**: it looks the same as in **Tight**.
+
+## Fold the legend (27 December)
+
+- [ ] Press **Brightness**: the legend is open. Press its arrow: only the title stays. Press the title: it opens again.
+- [ ] The same in **Coverage**, **Overlap**, **Pixels** (all four maps) and **Cameras**.
+- [ ] Fold it, then switch to another analysis: the new legend is open.

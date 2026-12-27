@@ -190,6 +190,7 @@ export default {
     for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixels', 'pixels'], ['Acuity', 'acuity'], ['Brightness', 'brightness']]) { await (m === 'Acuity' ? s.page.locator('.legend').getByRole('radio', { name: m }).dispatchEvent('click') : s.mode(m)); if (m === 'Pixels') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.getByRole('tab', { name: 'Coverage look' }).click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
     await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
+    await s.page.getByRole('button', { name: 'Fold legend' }).click(); await s.wait(); await s.shot('18-legend-folded', { clip: L, pad: 6 }); await s.page.getByRole('button', { name: 'Open legend' }).click();
     const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
     await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });
     // stretch: one projector square on, one from the side
