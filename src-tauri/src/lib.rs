@@ -1,5 +1,6 @@
 // The desktop shell: one window running the same web app as dist/, plus native file dialogs.
 mod google;
+mod ndi;
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -53,7 +54,7 @@ pub fn run() {
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from this repo's public releases
     .manage(Opened(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).filter(|p| is_project(p)).collect())))
-    .invoke_handler(tauri::generate_handler![open_report, take_opened, google::google_sign_in, google::google_kept, google::google_keep])
+    .invoke_handler(tauri::generate_handler![open_report, take_opened, google::google_sign_in, google::google_kept, google::google_keep, ndi::ndi_sources, ndi::ndi_frame])
     .build(tauri::generate_context!())
     .expect("error while starting PJxSim")
     .run(|_app, _event| {

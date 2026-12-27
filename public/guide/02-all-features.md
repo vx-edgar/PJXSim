@@ -64,6 +64,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Work with a model's parts](09-models.md#work-with-a-model-s-parts) | Giving one façade its own content, or switching off a part you don't need |
 | [Fix the size or direction later](09-models.md#fix-the-size-or-direction-later) | A model that came in tiny, huge or lying on its side |
 | [Show an image or video](10-content.md#show-an-image-or-video) | Seeing your real show content on the building, cut by shadows and only where the light reaches |
+| [Live NDI source](10-content.md#live-ndi-source) | Seeing the live output of a media server or camera on the surface, in the Mac and Windows app |
 | [Play videos](10-content.md#play-videos) | Checking movement and timing on the surface |
 | [UV maps](10-content.md#uv-maps) | Checking how a picture wraps around a model before you make the content |
 | [People](11-people-and-seats.md#people) | Real-size figures that show the scale of the stage and the shadows people cast in the beams |

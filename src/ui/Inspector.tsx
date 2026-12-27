@@ -6,7 +6,7 @@ import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
-import { app, deg, rad, fmt, openWarp, overlay, symmetryTarget } from './app-parts';
+import { app, deg, rad, fmt, ndiPick, openWarp, overlay, symmetryTarget } from './app-parts';
 import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
@@ -22,6 +22,8 @@ import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
+import { ndiNote } from '../core/ndi';
+import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
@@ -681,9 +683,10 @@ function GeometryFields({ s }: { s: Surface }) {
 function VideoPick({ v, onPick, onRemove }: { v: VideoRef | null | undefined; onPick: (v: VideoRef) => void; onRemove?: () => void }) {
   const pick = () => { void pickVideo().then((x) => { if (x) onPick(x); }); };
   return <div class="actions wrap">
-    <button class="btn" onClick={pick}>{v ? 'Replace video…' : 'Choose a video…'}</button>
+    <button class="btn" onClick={pick}>{v && !v.ndi ? 'Replace video…' : 'Choose a video…'}</button>
+    {isDesktop && <button class="btn" data-help="ndi" onClick={() => { ndiPick.value = onPick; overlay.value = 'ndi'; }}>{v?.ndi ? 'Replace NDI…' : 'NDI source…'}</button>}
     {v && onRemove && <button class="btn ghost" onClick={onRemove}>Remove</button>}
-    {v && <span class="muted small">{v.name}{videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
+    {v && <span class="muted small">{v.name}{v.ndi ? ` · NDI, ${ndiNote(v.name)}` : videoMissing(v) ? ' · not loaded: choose it again' : ''}</span>}
   </div>;
 }
 

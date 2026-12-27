@@ -3,6 +3,7 @@
 import { assetsOf } from '../model/picture';
 import { resolveScene, ancestors, measureOffset, viewLayerOn } from '../model/scene';
 import { eyesOf } from '../model/people';
+import { videoKey } from '../core/video';
 import { clone } from '../store/store';
 import type { Asset, Project, SavedView, Vec3, VideoRef } from '../model/types';
 
@@ -16,7 +17,6 @@ export function openingView(p: Project, current: OpeningView): OpeningView {
   return rest;
 }
 
-const videoKey = (v: VideoRef) => v.path ?? v.name;
 export const clientProject = (p: Project): Project => build(p).project;
 // The videos on show, under the names the client project uses.
 export const clientVideos = (p: Project): { name: string; ref: VideoRef }[] => build(p).videos;
@@ -42,7 +42,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
 
   const projectors = r.projectors.map(({ parentId: _, viewLayerId: __, aimLock: ___, ...x }) => {
     const o = x.patternOptions;
-    if (o) { o.video = x.pattern === 'video' && o.video ? named(o.video) : null; if (x.pattern !== 'image') o.imageAssetId = null; }
+    if (o) { o.video = x.pattern === 'video' && o.video && !o.video.ndi ? named(o.video) : null; if (x.pattern !== 'image') o.imageAssetId = null; }
     return x;
   });
   const content = projectors.some((x) => x.pattern === 'surface'); // content shows only in the light of such a projector
@@ -50,6 +50,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
     delete s.planFrom; // what was cropped off stays here
     if (s.planOff) delete s.plan;
     if (!content) { delete s.video; delete s.image; }
+    if (s.video?.ndi) delete s.video; // a live picture stays on this network
     if (s.video) { s.video = named(s.video); delete s.image; }
     return s;
   });

@@ -100,6 +100,22 @@ export default {
     const [f] = await Promise.all([s.page.waitForEvent('filechooser'), s.page.getByRole('button', { name: 'Choose a video…' }).click()]);
     await f.setFiles({ name: 'intro.webm', mimeType: 'video/webm', buffer: readFileSync(here('../../e2e/fixtures/red.webm')) }); await s.wait(1500); await s.select(); await s.shot('10-video', { clip: '.mediabar', pad: 40 });
   },
+  '10-ndi': async () => { // the desktop app with its Rust side played here: the source sends the facade's own content
+    const s = await blank({ width: 1600, height: 860, init: () => {
+      window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+      window.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => 1, unregisterCallback() {},
+        invoke: async (cmd, a) => cmd === 'ndi_sources' ? ['MEDIA-SERVER (Output 1)', 'MEDIA-SERVER (Output 2)', 'STAGE-CAM (Front of house)'] : cmd === 'ndi_frame' ? (await new Promise((r) => setTimeout(r, 200)), window.picture) : cmd.includes('is_visible') ? true : cmd === 'take_opened' || cmd.includes('get_all_') ? [] : null };
+    } });
+    await s.run(async ({ app, A, commit, pjx }, text) => {
+      app.store.load(JSON.parse(text)); pjx.overlay.value = null;
+      const p = app.store.project.value, f = p.surfaces.find((x) => x.name === 'Facade'), i = p.assets[f.image], img = new Image(); img.src = `data:${i.format};base64,${i.data}`; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const k = c.getContext('2d'); k.drawImage(img, 0, 0);
+      const b = new ArrayBuffer(12 + c.width * c.height * 4); new Uint32Array(b, 0, 3).set([c.width, c.height, 1]); new Uint8Array(b, 12).set(k.getImageData(0, 0, c.width, c.height).data); window.picture = b;
+      commit((d) => { const x = d.surfaces.find((y) => y.id === f.id); delete x.image; x.video = { name: 'MEDIA-SERVER (Output 1)', ndi: true }; });
+    }, readFileSync(here('town-hall.pjx'), 'utf8'));
+    await goView(s, 'From the square'); await s.select('Facade'); await s.sections('Content'); await s.wait(1500); await s.shot('10-ndi-live', { clip: ['.centre', RIGHT], marks: [[s.section('Content')]] });
+    await s.page.getByRole('button', { name: 'Replace NDI…' }).click(); await s.page.getByRole('button', { name: 'STAGE-CAM (Front of house)' }).waitFor(); await s.wait(); await s.shot('10-ndi', { clip: DIALOG });
+  },
   '11': async () => {
     let s = await town(); await tab(s, 'People'); await s.wait(1200); await s.shot('11-library', { clip: LEFT });
     await goView(s, 'From the square'); await s.cam([-9, -15, 2.6], [0, -7, 2]); await s.wait(1500); await s.shot('11-people', { clip: VIEW });

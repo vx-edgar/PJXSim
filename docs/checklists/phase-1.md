@@ -575,3 +575,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Grid**: straight lines on the wall.
 - [ ] **Stage seen from** a seat.
 - [ ] **Save as PNG**: the size is the projector's own resolution.
+
+## Live NDI source (27 December, Mac and Windows app)
+
+- [ ] Install NDI Tools, start **Test Patterns** (or your media server's NDI output). Select a surface, **Content**, **NDI source…**: the source is in the list.
+- [ ] Pick it, with the projector on **Surface content**: the picture moves on the surface. How smooth is 1080p?
+- [ ] Turn the view and drag a projector while it plays: the app stays quick.
+- [ ] Stop the source and start it again: the picture comes back by itself.
+- [ ] Without NDI Tools the window says what to install, and the link opens.
+- [ ] The same project on the web or iPad shows a card with the source's name.

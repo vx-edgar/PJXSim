@@ -7,7 +7,7 @@ export interface LensLimits { throwMin: number; throwMax: number; shiftHMin: num
   shiftCutH?: number; shiftCutV?: number; } // corners of the shift range cut by this much (%), see model/shift.ts
 export type TestPattern = 'grid' | 'checker' | 'bars' | 'white' | 'image' | 'video' | 'surface' | 'scan' | 'diagonal' | 'radar' | 'uv-colour' | 'uv-dark' | 'uv-corners' | 'globe-degrees' | 'globe-compass' | 'globe-mesh' | 'globe-sweep' | 'globe-chase' | 'globe-wave'; // globe-: only on domes and globes // scan, diagonal, radar: animated // surface: shows each lit surface's own content
 // A linked video file (not stored in the project): path on the desktop app; the browser matches a re-picked file by name.
-export interface VideoRef { name: string; path?: string; }
+export interface VideoRef { name: string; path?: string; ndi?: true; } // ndi: a live NDI source of this name (core/ndi.ts), no file
 // How a projector's test pattern is drawn. Widths are in projector pixels; colours are CSS hex.
 export interface PatternOptions {
   cellsX: number; cellsY: number | null; // grid / checker cells across; null = square cells

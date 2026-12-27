@@ -24,6 +24,31 @@ To put one picture on a whole model, select the model's group and use **Content*
 
 Videos play muted and on a loop. A video is linked to its file, not stored in the project: this computer opens it again by itself, but on another one you pick it once more. Images are stored in the project. **H.264 MP4** plays everywhere.
 
+## Live NDI source
+
+**What it is for:** seeing the live output of your media server, a camera or another computer on the surface while you plan. NDI sends video over the network.
+
+**In the Mac and Windows app only.** A browser, and so the iPad, can't receive NDI: there the surface shows a card with the name of the source.
+
+**How to use it**
+
+1. Install the free NDI Tools from [ndi.video/tools](https://ndi.video/tools/) on this computer, once.
+2. Send NDI from the other program or computer, on the same network.
+3. Select the surface. Under **Content** press **NDI source…** and pick the source from the list.
+4. Set the projectors that light it to **Surface content**, as for a video. A projector set to **Video** can also show a source straight.
+
+![Choosing a live NDI source](img/10-ndi.jpg)
+
+![A live NDI source on a façade](img/10-ndi-live.jpg)
+
+- **Pause** at the top of the view holds the picture as it is; **Play** goes on live.
+- The project keeps only the name of the source. When it is on the network again, the picture comes back by itself.
+- A report shows the picture of the moment you open it. A share preview leaves the source out.
+- A source wider than 1920 pixels is shown at half its size or less, to stay smooth.
+- The first time, a Mac asks if PJxSim may find devices on your network. Choose **Allow**.
+
+NDI® is a registered trademark of Vizrt NDI AB. [ndi.video](https://ndi.video)
+
 ## UV maps
 
 **What it is for:** checking how a picture wraps around a model before you make the content.

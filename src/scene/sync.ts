@@ -27,7 +27,8 @@ import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
-import { playerFor } from '../core/video';
+import { playerFor, videoKey } from '../core/video';
+import { ndiFeed, wantNdi } from '../core/ndi';
 import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
@@ -144,13 +145,19 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // A surface with its own content (video or image): the analysis material plus that texture, one per file, shared by every
   // surface that shows it. The content only shows where a projector on the 'surface' pattern lights it (see shader.ts).
   const contentMaterials = new Map<string, THREE.Material>();
-  const contentKey = (s?: Surface) => s?.video ? `video:${s.video.path ?? s.video.name}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}:${s.patternColor ?? ''}` : '';
+  const contentKey = (s?: Surface) => s?.video ? `video:${videoKey(s.video)}` : s?.image ? `image:${s.image}` : s?.pattern ? `pattern:${s.id}:${s.pattern}:${s.name}:${s.patternColor ?? ''}` : '';
   const patternContent = new Map<string, { s: Surface; size: [number, number]; canvas: HTMLCanvasElement; t: THREE.CanvasTexture }>(); // animated ones redraw each frame
   const analysisWith = (t: THREE.Texture | null, rear?: boolean) => nodeAnalysis ? nodeAnalysis.withContent(t, rear) : withContent(material as THREE.ShaderMaterial, t, rear);
   function rearMaterial() { // rear projection without content of its own
     let m = contentMaterials.get('rear');
     if (!m) { contentMaterials.set('rear', m = analysisWith(null, true)); xray(m); }
     return m;
+  }
+  function ndiTexture(name: string) {
+    const f = ndiFeed(name), t = new THREE.CanvasTexture(f.canvas);
+    t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; // as a VideoTexture: a new picture many times a second
+    f.hooks.add((resized) => { if (resized) t.dispose(); t.needsUpdate = true; });
+    return t;
   }
   function contentMaterial(s: Surface, size: [number, number]) {
     const k = contentKey(s) + (s.rear ? ':rear' : '') + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
@@ -167,7 +174,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     if (!m) {
       const a = s.image ? store.project.value.assets[s.image] : undefined;
-      const t = s.video ? new THREE.VideoTexture(playerFor(s.video))
+      const t = s.video?.ndi ? ndiTexture(s.video.name) : s.video ? new THREE.VideoTexture(playerFor(s.video))
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
       m = analysisWith(t, s.rear);
@@ -465,6 +472,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function syncAll(p: Project) {
     const r = resolveScene(p);
+    wantNdi(new Set([...r.surfaces.map((s) => s.visible && s.video), ...litProjectors(p).map((x) => x.pattern === 'video' && x.patternOptions?.video)].flatMap((v) => v && v.ndi ? [v.name] : [])));
     // surfaces (effector copies included; visible already folds in layers and switched-off nodes)
     const ids = new Set(r.surfaces.map((s) => s.id));
     for (const [id, e] of surfaces) if (!ids.has(id)) { dispose(e.root); surfaces.delete(id); }

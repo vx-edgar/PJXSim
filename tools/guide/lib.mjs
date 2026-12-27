@@ -13,11 +13,12 @@ export async function launch() {
 
 export class Shots {
   constructor(page) { this.page = page; }
-  static async open(browser, { width = 1600, height = 760, panes, touch = false } = {}) {
+  static async open(browser, { width = 1600, height = 760, panes, touch = false, init } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1.5, hasTouch: touch, isMobile: touch, acceptDownloads: true, locale: 'en-GB' });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => console.log('  page error:', e.message));
     if (panes) await page.addInitScript((p) => localStorage.setItem('pjx:panes', JSON.stringify(p)), panes); // side panels wide = the bars wrap
+    if (init) await page.addInitScript(init);
     page.setDefaultTimeout(8000);
     await page.goto(URL_);
     await page.waitForFunction(() => !!window.__pjx);
