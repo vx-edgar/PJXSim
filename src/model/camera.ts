@@ -28,10 +28,10 @@ export function cameraLens(c: CalCamera): Projector {
     throwRatio: 1 / (2 * half(c.fovH)), shiftH: 0, shiftV: 0, resX: c.resX, resY: c.resX / cameraAspect(c), lumens: 1, brand: 'VIOSO', model: c.model, lensName: c.lens,
     limits: { throwMin: 0, throwMax: 0, shiftHMin: 0, shiftHMax: 0, shiftVMin: 0, shiftVMax: 0 }, ref: { modelId: null, lensId: null } };
 }
-// The whole picture in a view of another shape: the view shows a little more on two sides (ui/CameraFrame.tsx draws the picture's edge).
+// The whole picture in a view of another shape: the view shows a little more on two sides (ui/Panes.tsx draws the picture's edge).
 export function fitLens(lens: Projector, aspect: number): Projector {
-  const own = lens.resX / lens.resY;
-  return { ...lens, throwRatio: aspect > own ? (lens.throwRatio * own) / aspect : lens.throwRatio, resY: lens.resX / aspect };
+  const k = (aspect * lens.resY) / lens.resX, wide = Math.max(k, 1), tall = Math.max(1 / k, 1);
+  return { ...lens, throwRatio: lens.throwRatio / wide, resY: lens.resX / aspect, shiftH: lens.shiftH / wide, shiftV: lens.shiftV / tall }; // shift is in % of the picture, so it shrinks as the view grows
 }
 // Pixel size on the surface in mm (square root of one pixel's footprint), or null outside the picture.
 export function cameraPixelAt(c: CalCamera, point: Vec3, normal: Vec3): number | null {
