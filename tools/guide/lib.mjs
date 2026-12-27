@@ -21,7 +21,7 @@ export class Shots {
     if (init) await page.addInitScript(init);
     page.setDefaultTimeout(8000);
     await page.goto(URL_);
-    await page.waitForFunction(() => !!window.__pjx);
+    await page.waitForFunction(() => !!window.__pjx, null, { timeout: 30_000 });
     return new Shots(page);
   }
   wait(ms = 700) { return this.page.waitForTimeout(ms); }
@@ -53,6 +53,8 @@ export class Shots {
   section(name) { return this.page.locator(`.inspector [data-section="${name}"]`); }
   // Show only these inspector sections open, the first of them at the top.
   async sections(...names) {
+    const fold = this.insp().locator('.fold-all'); if (await fold.getAttribute('aria-label') === 'Collapse all sections') await fold.click(); // then all open together: opening them one by one would shut the others
+    await fold.click(); await this.wait(150);
     await this.page.evaluate((ns) => { document.querySelectorAll('.inspector [data-section]').forEach((d) => { d.open = ns.includes(d.dataset.section); }); document.querySelector(`.inspector [data-section="${ns[0]}"]`)?.scrollIntoView(); }, names);
     await this.wait(300);
   }

@@ -10,7 +10,7 @@ import { app, deg, rad, fmt, ndiPick, openWarp, overlay, symmetryTarget } from '
 import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
-import { kindOf } from './sections';
+import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
 import type { ProjectorModel } from '../library/types';
@@ -964,12 +964,11 @@ function ProjectSettings() {
   );
 }
 
-// Folds every section shut, or opens them all again when they are all shut (Edgar).
-function FoldAll() {
-  const [folded, setFolded] = useState(false);
-  const label = folded ? 'Expand all sections' : 'Collapse all sections';
-  return <button class={`fold-all${folded ? '' : ' up'}`} data-help="inspector.foldAll" aria-label={label} title={label}
-    onClick={() => { for (const d of document.querySelectorAll<HTMLDetailsElement>('.inspector details.group-block')) d.open = folded; setFolded(!folded); }}>
+// Folds every section shut, or opens them all when none is open (Edgar).
+function FoldAll({ kind }: { kind: Kind }) {
+  const any = SECTIONS[kind].some((s) => isOpen(kind, s)), label = any ? 'Collapse all sections' : 'Expand all sections';
+  return <button class={`fold-all${any ? ' up' : ''}`} data-help="inspector.foldAll" aria-label={label} title={label}
+    onClick={() => setAllOpen(kind, any ? [] : [...document.querySelectorAll<HTMLElement>('.inspector [data-section]')].map((d) => d.dataset.section!))}>
     <IconChevron size={14} /></button>;
 }
 
@@ -1007,11 +1006,11 @@ export function Inspector() {
   const { store, actions } = app;
   const ids = store.selection.value;
   const all = actions.allItems();
-  const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null;
+  const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null, kind = ids.length > 1 ? 'multi' : item ? kindOf(item) : null;
   return (
     <section class="panel inspector" aria-label="Inspector">
-      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}<FoldAll /></h3>
-      <SectionKind.Provider value={ids.length > 1 ? 'multi' : item ? kindOf(item) : null}><div class="scroll"><fieldset class="only" disabled={looking.value}>
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}{kind && <FoldAll kind={kind} />}</h3>
+      <SectionKind.Provider value={kind}><div class="scroll"><fieldset class="only" disabled={looking.value}>
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}
         {item && 'params' in item && <SurfaceFields key={item.id} s={item as Surface} />}

@@ -3,7 +3,8 @@ import { lenFactor, lenDigits, lenLabel } from '../core/length';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useRef, useLayoutEffect } from 'preact/hooks';
 import { app } from './app-parts';
-import { IconGrip, IconReset } from './icons';
+import { IconChevron, IconGrip, IconReset } from './icons';
+import { SectionIcon } from './section-icons';
 import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
 
 // Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
@@ -103,14 +104,14 @@ export function Slider({ label, value, min, max, step, onInput, onDone, format, 
     <label class="f slider" onContextMenu={reset == null || fixed ? undefined : (e) => { e.preventDefault(); onInput(reset); onDone?.(); }}>
       <span>{label}<output>{format(value)}</output>
         {reset != null && !fixed && <button type="button" class="slider-reset" data-help="slider.reset" aria-label={`Reset ${label.toLowerCase()}`} disabled={value === reset} onClick={(e) => { e.preventDefault(); onInput(reset); onDone?.(); }}><IconReset size={14} /></button>}</span>
-      <input type="range" min={min} max={fixed ? min + 1 : max} step={step} value={value} disabled={fixed} aria-label={label}
+      <input type="range" style={{ '--at': `${fixed ? 0 : ((value - min) / (max - min)) * 100}%` }} min={min} max={fixed ? min + 1 : max} step={step} value={value} disabled={fixed} aria-label={label}
         onInput={(e) => onInput(+e.currentTarget.value)} onChange={onDone} />
       <span class="range-ends muted small"><span>{format(min)}</span><span>{fixed ? 'fixed lens' : format(max)}</span></span>
     </label>
   );
 }
 
-// A section that folds open / shut by its title. In the inspector (SectionKind set) it can also be dragged by its title;
+// A section that folds open / shut by its title. In the inspector (SectionKind set) only one is open at a time, and it can be dragged by its title;
 // the order and which sections start shut are in Settings. A fold by hand lasts for the session.
 export const SectionKind = createContext<Kind | null>(null);
 // A titled part inside a section, such as the anchor point inside Position.
@@ -120,7 +121,7 @@ export const Group = ({ title, id = title.replace(/ \(.*\)$/, ''), children }: {
   const kind = useContext(SectionKind), open = isOpen(kind, id);
   return <details class="group-block" open={open} data-section={kind ? id : undefined} style={kind ? { order: orderOf(kind, id) } : undefined}
     onToggle={(e) => { const now = (e.currentTarget as HTMLDetailsElement).open; if (now !== isOpen(kind, id)) setOpen(kind, id, now); }}>
-    <summary {...(kind ? dragProps(kind) : {})}><h4>{title}</h4>{kind && <span class="grip" data-help="inspector.section"><IconGrip size={12} /></span>}</summary>
+    <summary {...(kind ? dragProps(kind) : {})}>{kind && <span class="section-icon"><SectionIcon id={id} /></span>}<h4>{title}</h4>{kind && <><span class="grip" data-help="inspector.section"><IconGrip size={12} /></span><span class="section-chev"><IconChevron size={14} /></span></>}</summary>
     <SectionKind.Provider value={null}>{children}</SectionKind.Provider>
   </details>;
 };
