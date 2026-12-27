@@ -47,7 +47,8 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 **How to use it**
 
 1. Press **Through lens** (Lens) in the view bar and pick a projector.
-2. Press **Perspective** (3D) to go back.
+2. The frame is the projector's whole picture, in its own shape (such as 16:10) whatever the shape of the window. What lies outside it is dimmed.
+3. Press **Perspective** (3D) to go back.
 
 ![Looking through a projector's lens](img/04-lens.jpg)
 

@@ -60,3 +60,29 @@ test('add, aim, look through and check what a calibration camera sees', async ({
   await expect.poll(async () => Math.abs(await edge() - f.x)).toBeLessThan(3);
   expect(errors).toEqual([]);
 });
+
+test('through lens shows the whole picture in the projector\'s own shape, in any window and in split view', async ({ page }) => {
+  await freshPreset(page);
+  const id = await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Shift', (d: any) => { Object.assign(d.projectors[0], { shiftH: 10, shiftV: 30, resX: 3840, resY: 2400 }); }); const p = app.store.project.value.projectors[0].id; app.vp.setView({ lens: p }); return p; });
+  // the corners of the picture, drawn by the view's camera, against the frame on screen
+  const off = () => page.evaluate((id) => {
+    const { app } = (window as any).__pjx, p = app.actions.activeProjectors().find((x: any) => x.id === id), cam = app.vp.camera, b = app.vp.pad.getBoundingClientRect(), f = document.querySelector('.cam-frame')?.getBoundingClientRect();
+    if (!f) return 1e9; // not drawn yet
+    const w = 10 / p.throwRatio, h = w * p.resY / p.resX;
+    return Math.max(...[-0.5, 0.5].flatMap((x) => [-0.5, 0.5].flatMap((y) => {
+      const v = cam.position.clone().set((x + p.shiftH / 100) * w, (y + p.shiftV / 100) * h, -10).applyMatrix4(cam.matrixWorld).project(cam);
+      return [Math.abs(b.left + (v.x + 1) / 2 * b.width - (f.left + (x + 0.5) * f.width)), Math.abs(b.top + (1 - v.y) / 2 * b.height - (f.top + (0.5 - y) * f.height))];
+    })));
+  }, id);
+  const fits = async () => {
+    await expect.poll(off).toBeLessThan(2);
+    await expect.poll(() => page.evaluate(() => { // the whole frame inside the view, once the window has settled
+      const f = document.querySelector('.cam-frame')!.getBoundingClientRect(), w = document.querySelector('.viewport-wrap')!.getBoundingClientRect();
+      return { shape: +(f.width / f.height).toFixed(1), inside: f.left >= w.left - 1 && f.top >= w.top - 1 && f.right <= w.right + 1 && f.bottom <= w.bottom + 1 };
+    })).toEqual({ shape: 1.6, inside: true });
+  };
+  await fits();
+  for (const size of [{ width: 1366, height: 1024 }, { width: 1024, height: 1366 }, { width: 1900, height: 700 }]) { await page.setViewportSize(size); await fits(); }
+  await page.evaluate(() => (window as any).__pjx.app.vp.setLayout('two'));
+  await fits();
+});

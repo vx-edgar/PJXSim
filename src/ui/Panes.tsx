@@ -3,6 +3,7 @@ import { viewers } from '../model/people';
 import { app } from './app-parts';
 import { resolveScene } from '../model/scene';
 import { cameraAspect } from '../model/camera';
+import { aspect } from '../model/projector';
 import type { ViewKind } from '../scene/viewport';
 import { Menu, MenuItem } from './Menu';
 import { IconLayoutFour, IconLayoutOne, IconLayoutStack, IconLayoutTwo } from './icons';
@@ -31,15 +32,16 @@ export function Panes() {
     </div>))}</>;
 }
 
-// Looking through a calibration camera: its picture keeps its own shape, so its edge is drawn and what lies outside is dimmed.
-export function CameraFrame() {
-  const { vp, store } = app, cams = resolveScene(store.project.value).cameras;
+// Looking through a projector or calibration camera: its picture keeps its own shape, so its edge is drawn and what lies outside is dimmed.
+export function LensFrame() {
+  const { vp, store } = app, { projectors, cameras } = resolveScene(store.project.value);
   return <>{vp.paneRects().map((r) => {
-    const v = vp.paneViews.value[r.i], c = typeof v === 'object' && 'lens' in v ? cams.find((x) => x.id === v.lens) : undefined;
-    if (!c) return null;
-    const a = cameraAspect(c), w = Math.min(r.w, r.h * a), h = w / a;
+    const v = vp.paneViews.value[r.i], id = typeof v === 'object' && 'lens' in v ? v.lens : null;
+    const p = projectors.find((x) => x.id === id), c = cameras.find((x) => x.id === id), x = p ?? c;
+    if (!x) return null;
+    const a = p ? aspect(p) : cameraAspect(c!), w = Math.min(r.w, r.h * a), h = w / a;
     return <div key={r.i} class="cam-view" style={{ left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` }}>
-      <div class="cam-frame" style={{ width: `${w}px`, height: `${h}px`, borderColor: c.color }}><span>{c.name} · {c.model} · {c.fovH.toFixed(1)}° × {c.fovV.toFixed(1)}°</span></div></div>;
+      <div class="cam-frame" style={{ width: `${w}px`, height: `${h}px`, borderColor: x.color }}><span>{x.name} · {p ? `${p.resX} × ${p.resY}` : `${c!.model} · ${c!.fovH.toFixed(1)}° × ${c!.fovV.toFixed(1)}°`}</span></div></div>;
   })}</>;
 }
 

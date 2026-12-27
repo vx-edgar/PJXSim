@@ -220,7 +220,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       const r = resolveScene(p), prj = r.projectors.find((x) => x.id === v.lens), c = prj ? undefined : r.cameras.find((x) => x.id === v.lens);
       if (!prj && !c) return gone();
       cam.userData.eyesOf = null;
-      placeCamera(cam, prj ?? fitLens(cameraLens(c!), aspect)); // a calibration camera's picture keeps its shape
+      placeCamera(cam, fitLens(prj ?? cameraLens(c!), aspect)); // the picture keeps its own shape in any view
       cam.layers.disable(HELPER_LAYER);
     } else {
       const from = eyesOf(p, v.seat);
