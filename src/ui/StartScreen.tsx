@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
+import { rem, uiScale } from '../core/view-prefs';
 import { app, overlay } from './app-parts';
 import { driveConfig } from '../drive/config';
 import { listRecent, countOptions, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
@@ -88,11 +89,11 @@ function HomeFrame({ children, close }: { children: ComponentChildren; close: ()
   const move = (side: string) => (e: PointerEvent) => {
     if (!(e.buttons & 1) || pressed.current !== e.currentTarget) return;
     const w = Math.round(Math.abs(e.clientX - innerWidth / 2) * 2), h = Math.round(Math.abs(e.clientY - innerHeight / 2) * 2);
-    setSize({ ...size.value, ...(/[ew]/.test(side) && { w: Math.min(Math.max(560, w), innerWidth) }), ...(/[ns]/.test(side) && { h: Math.min(Math.max(420, h), innerHeight) }) });
+    setSize({ ...size.value, ...(/[ew]/.test(side) && { w: Math.min(Math.max(560 * uiScale.value, w), innerWidth) / uiScale.value }), ...(/[ns]/.test(side) && { h: Math.min(Math.max(420 * uiScale.value, h), innerHeight) / uiScale.value }) });
   };
   const { w, h } = size.value;
   return <div class="overlay home-backdrop" onPointerDown={(e) => { pressed.current = e.target; }} onClick={(e) => e.target === e.currentTarget && pressed.current === e.target && close()}>
-    <div class="home-frame" style={{ '--hw': w && `${w}px`, '--hh': h && `${h}px` }}>{children}
+    <div class="home-frame" style={{ '--hw': w && rem(w), '--hh': h && rem(h) }}>{children}
       {['n', 'e', 's', 'w', 'se'].map((side) => <div key={side} class={`home-edge ${side}`} role="separator" aria-label="Resize Home" title="Drag to resize"
         onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); }} onPointerMove={move(side)} onDblClick={() => setSize({})} />)}
     </div></div>;

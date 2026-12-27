@@ -7,6 +7,7 @@ import { IconGrip } from './icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss } from '../analysis/looks';
+import { SIZES, type UiSize } from '../core/view-prefs';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { isDesktop } from '../actions';
@@ -40,7 +41,7 @@ const gpuName = () => {
 
 // The tabs, in order. A new one needs a line here and its cards in PAGES.
 const TABS = [
-  ['general', 'General', 'Updates, autosave, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', 'How Coverage paints the light'], ['graphics', 'Graphics', 'Renderer and speed'],
+  ['general', 'General', 'Updates, interface size, autosave, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', 'How Coverage paints the light'], ['graphics', 'Graphics', 'Renderer and speed'],
   ['inspector', 'Inspector', 'Order of the inspector sections'], ['snapping', 'Snapping', 'Snap steps new projects start with'],
   ['drive', 'Shared folder', 'Projects on Google Drive, on every device'], ['access', 'Access codes', 'Who may use PJxSim'], ['claude', 'Claude connector', 'Let Claude operate PJxSim'],
   ['licenses', 'Licenses', 'The open source parts PJxSim is made with'],
@@ -50,6 +51,8 @@ const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], 
 const ACCENT_DESC = 'The colour of the icons and the section titles, in this app only: projects, reports and share previews stay as they are. Red is the default. A very dark colour is shown lighter, so the icons stay visible.';
 for (const [n] of ACCENTS) registerHelp(`settings.accent.${n}`, { name: `Accent colour: ${n}`, tip: n === 'Red' ? 'Red (default)' : n, desc: ACCENT_DESC });
 registerHelp('settings.accent.custom', { name: 'Accent colour: your own', tip: 'Pick any colour', desc: ACCENT_DESC });
+for (const [k, [n, by]] of Object.entries(SIZES)) registerHelp(`settings.size.${k}`, { name: `Interface size: ${n}`, tip: by === 1 ? 'The smallest size (default)' : `Everything ${Math.round(by * 100 - 100)} % bigger`,
+  desc: 'How big the text, buttons, fields and panels are, in this app only: projects, reports and share previews stay as they are. Tight leaves the most room for the 3D view; Airy and Comfy are easier to read on a 4K screen.' });
 registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order too. The Claude connector and your projects stay as they are.' });
 
 // A card: its title and a note on the left, its rows on the right. "group-block" lets the help find "Units › mm".
@@ -65,6 +68,11 @@ function General() {
   return <>
     <Card title="Update" note={<span role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Looks for a newer version. If there is one, the page reloads with your work kept.')}</span>}>
       <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
+    </Card>
+    <Card title="Interface size" note="How big the text, buttons and panels are. Airy or Comfy for a 4K screen.">
+      <div class="set-row"><div class="seg" role="radiogroup" aria-label="Interface size">
+        {(Object.keys(SIZES) as UiSize[]).map((k) => <button key={k} role="radio" aria-checked={d.uiSize === k} class={d.uiSize === k ? 'on' : ''} data-help={`settings.size.${k}`} onClick={() => set({ uiSize: k })}>{SIZES[k][0]}</button>)}
+      </div></div>
     </Card>
     <Card title="Saving" note={isDesktop ? 'Saves the open project to its own file or the shared folder when it has changes. Save a new project once yourself first.' : 'Saves the open project to the shared folder when it has changes. Save a new project there once yourself first. A browser can’t write to a .pjx file on its own.'}>
       <label class="f set-row"><span>Autosave every</span><select class="field" value={d.autosave} onChange={(e) => set({ autosave: +e.currentTarget.value })}>

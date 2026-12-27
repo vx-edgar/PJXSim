@@ -6,6 +6,14 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 ![Settings](img/28-settings.jpg)
 
+## Interface size
+
+**What it is for:** reading the app easily on a 4K or other high-resolution screen, where everything can look small.
+
+**How to use it:** on the **General** tab, pick **Tight** (the smallest, and how PJxSim comes), **Airy** (a quarter bigger) or **Comfy** (half as big again). Text, buttons, fields, panels, menus and the labels in the 3D view all grow at once. Reports and share previews stay as they are. On a small screen Tight leaves the most room for the 3D view.
+
+![The same 4K screen in Tight and in Comfy](img/28-interface-size.jpg)
+
 ## Units and view
 
 **What it is for:** working in the unit of your drawings, and the colours of the app.

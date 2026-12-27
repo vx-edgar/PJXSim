@@ -1,4 +1,5 @@
 // Pick the mirror plane for a symmetry, with a picture of what each choice does.
+import { rem } from '../core/view-prefs';
 import { app, overlay, symmetryTarget } from './app-parts';
 
 // Letters and colours as the person sees them (Z up); `axis` is the data's axis (Y up).
@@ -19,7 +20,7 @@ function Picture({ axis, ui }: { axis: 'x' | 'y' | 'z'; ui: 'x' | 'y' | 'z' }) {
   const plane = axis === 'x' ? <path d="M58 10 L74 -6 V74 L58 90 Z" /> : axis === 'y' ? <path d="M14 48 L34 32 H114 L94 48 Z" /> : <path d="M30 72 L50 52 H130 L110 72 Z" transform="rotate(-24 70 52)" />;
   const [a, b] = axis === 'x' ? [[16, 28], [86, 28]] : axis === 'y' ? [[46, 0], [46, 54]] : [[26, 46], [80, 14]];
   return (
-    <svg viewBox="0 0 132 96" width="132" height="96" aria-hidden="true">
+    <svg viewBox="0 0 132 96" width={rem(132)} height={rem(96)} aria-hidden="true">
       {box(b[0], b[1], true)}
       <g fill={c} fill-opacity="0.22" stroke={c} stroke-width="1.5">{plane}</g>
       {box(a[0], a[1])}

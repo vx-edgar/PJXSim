@@ -600,3 +600,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Hold the mouse still while dragging: after a moment the picture gets sharp.
 - [ ] Let go: no freeze; Surface stats says **updating…** and fills in by itself.
 - [ ] The same in **Wireframe**, with a picture or video on the model, and in a share preview.
+
+## Interface size (27 December)
+
+- [ ] On the 4K screen: **Settings**, **General**, **Interface size**, pick **Airy**, then **Comfy**. Text, buttons, panels and the labels in the 3D view grow at once.
+- [ ] Close the app and open it again: the size is kept, on Home too.
+- [ ] Right-click in the 3D view and in the scene list: the ring and the menu open at the mouse.
+- [ ] On the iPad: the same three sizes. **Tight** looks as before.
+- [ ] Make a report in **Comfy**: it looks the same as in **Tight**.

@@ -190,6 +190,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
+| [Interface size](28-settings.md#interface-size) | Making text, buttons and panels bigger on a 4K screen |
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |

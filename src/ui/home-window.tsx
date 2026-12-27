@@ -2,6 +2,7 @@
 // project loads there) and shows once a project is picked. Closing Home without a pick quits at start-up, else it brings the main window back.
 import { render } from 'preact';
 import { effect } from '@preact/signals';
+import { uiScale } from '../core/view-prefs';
 import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast, toasts } from '../actions';
@@ -77,11 +78,12 @@ export async function startHomeWindow(): Promise<boolean> {
       const visible = await main.isVisible();
       // the side menu and three project cards, the shape Home has in the browser
       const kept: { w: number; h: number } | null = JSON.parse(localStorage.getItem(SIZE) ?? 'null'); // the size Home was last given
-      const w = Math.min(kept?.w ?? 1120, screen.availWidth);
-      const h = Math.min(kept?.h ?? Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
+      const k = uiScale.value; // Settings › Interface size: the size is kept as at Tight
+      const w = Math.min((kept?.w ?? 1120) * k, screen.availWidth);
+      const h = Math.min(kept?.h ? kept.h * k : Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
       const home = new WebviewWindow(LABEL, {
         url: 'index.html#home', title: 'PJxSim', width: w, height: h, center: true,
-        minWidth: 640, minHeight: 480, backgroundColor: '#161616',
+        minWidth: Math.min(640 * k, w), minHeight: Math.min(480 * k, h), backgroundColor: '#161616',
       });
       up = true;
       home.once('tauri://created', () => { if (visible) void hideMain().then(() => { if (up) void home.setFocus(); }); });
@@ -158,7 +160,7 @@ export async function bootHomeWindow(el: HTMLElement) {
   const send = async (p: HomePick) => { await emitTo('main', 'home:pick', p); await getCurrentWindow().close(); };
   document.body.classList.add('home-window');
   render(<HomeWindow send={send} />, el);
-  addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth, h: innerHeight })));
+  addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth / uiScale.value, h: innerHeight / uiScale.value })));
   let seen = -1;
   await listen<{ id: number; text: string }[]>('home:toasts', ({ payload }) => { for (const t of payload) if (t.id > seen) { seen = t.id; toast(t.text, 8000); } });
   await emitTo('main', 'home:ready');
