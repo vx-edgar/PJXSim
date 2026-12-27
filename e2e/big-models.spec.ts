@@ -28,7 +28,10 @@ async function bigWall(page: Page, parts = 1, extra: Record<string, unknown> = {
 // Counts what each drawing of the view and of the shadow maps holds.
 const watch = (page: Page) => page.evaluate(() => {
   const R = (window as any).__pjx.app.vp.renderer, was = R.render.bind(R), seen = (window as any).SEEN = { view: [] as number[], maps: [] as number[] };
-  R.render = (s: any, c: any) => { was(s, c); const t = R.getRenderTarget(); if (!t || t.width === 1024) seen[t ? 'maps' : 'view'].push(R.info.render.triangles); };
+  R.render = (s: any, c: any) => {
+    const n = () => R.info.render.triangles, had = R.isWebGPURenderer ? n() : 0; was(s, c); // the WebGPU renderer adds up over a frame
+    const t = R.getRenderTarget(); if (!t || t.width === 1024) seen[t ? 'maps' : 'view'].push(n() >= had ? n() - had : n());
+  };
 });
 const seen = (page: Page) => page.evaluate(() => (window as any).SEEN as { view: number[]; maps: number[] });
 const shot = (page: Page) => page.locator('.viewport canvas').screenshot();
@@ -44,7 +47,7 @@ test('moving a big model draws its light copy, stopping brings back the very sam
     return { view: [...S.view], maps: [...S.maps] };
   });
   expect(during.view.length).toBeGreaterThan(3);
-  expect(Math.max(...during.maps)).toBeLessThan(10000); // of 20,000 in the full wall, and the projectors' cases
+  expect(Math.max(...during.maps)).toBeLessThan(8000); // of 20,000 in the full wall, and the projectors' cases
   await page.waitForTimeout(1200);
   const after = await seen(page);
   expect(after.view.at(-1)! - Math.min(...during.view)).toBeGreaterThan(12000);
