@@ -2,6 +2,7 @@
 
 ## 27 December 2026
 
+- **Much less memory:** the 3D view no longer fills the memory on a very large display: it matches the screen it is on, up to 4K. Also, a model's own pictures are not unpacked, and a project you leave gives its memory back. See [Settings](28-settings.md#graphics).
 - **Interface size:** pick Tight, Airy or Comfy in Settings to make the whole app bigger on a 4K screen. See [Interface size](28-settings.md#interface-size).
 - **Settings with tabs on top:** the tabs are in one row, and each setting stands beside its name and what it does, in a wider window. See [Settings](28-settings.md).
 - **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).

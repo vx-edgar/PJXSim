@@ -32,7 +32,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **How to use it**
 
-- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer.
+- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer. Without it the 3D view matches the screen the window is on, up to 4K: more would take gigabytes of memory on a 5K, 6K or 8K display.
 - **Plain projector bodies while moving** draws library projectors as boxes only while something moves.
 - **Renderer**: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer. **Restart the 3D view now** switches.
 
