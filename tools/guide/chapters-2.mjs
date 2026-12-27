@@ -56,6 +56,16 @@ export default {
     await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Surface', 'Floor plan', 'Geometry'); await s.cam([1.5, -13, 12], [0.5, 0, 0]); await s.wait(900);
     await s.shot('08-plan', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('button', { name: 'Edit picture…' }), 1], [s.insp().getByLabel('Show picture'), 2], [s.insp().getByLabel('Width'), 3, 't']] });
     await s.page.getByRole('button', { name: 'Edit picture…' }).click(); await s.wait(500); await cropPlan(s); await s.shot('08-picture', { clip: '.dialog.picture' }); await s.page.keyboard.press('Escape');
+    { // the same drawing as a PDF: three A3 pages at 1 : 50
+      const maker = await s.page.context().newPage(), sheet = (n, turn = '') => `<div style="position:relative;width:420mm;height:296mm;break-after:page"><div style="position:absolute;left:30mm;top:30mm;width:320mm;${turn}">${PLAN.replace('width="1600" height="1000"', 'viewBox="0 0 1600 1000" width="100%"')}</div><b style="position:absolute;right:12mm;bottom:12mm;font:7mm sans-serif">${n} · A3 · 1 : 50</b></div>`;
+      await maker.setContent(`<body style="margin:0">${sheet('Ground floor')}${sheet('First floor', 'transform:scaleX(-1)')}${sheet('Second floor', 'transform:scaleY(-1)')}`);
+      const buffer = await maker.pdf({ width: '420mm', height: '297mm', printBackground: true }); await maker.close();
+      await s.page.getByRole('button', { name: 'Edit picture…' }).click(); const chosen = s.page.waitForEvent('filechooser'); await s.page.getByRole('button', { name: 'Choose a file…' }).click();
+      await (await chosen).setFiles({ name: 'gallery.pdf', mimeType: 'application/pdf', buffer }); await s.page.waitForFunction(() => document.querySelectorAll('.picture-pages canvas').length > 2); await s.wait(300);
+      await s.shot('08-pdf-pages', { clip: '.dialog.picture' });
+      await s.page.getByRole('button', { name: 'Page 1', exact: true }).click(); await s.page.getByLabel('Drawing scale').fill('50'); await s.wait(500);
+      await s.shot('08-pdf', { clip: '.dialog.picture', marks: [[s.page.getByLabel('Drawing scale')]] }); await s.page.keyboard.press('Escape');
+    }
     s = await flat({ width: 1600, height: 1000 }); await s.select('Screen wall'); await s.sections('Surface', 'Geometry', 'Content');
     await s.shot('08-inspector', { clip: [s.section('Surface'), s.section('Content')], pad: 8 });
     s = await blank(); await s.preset('Dome'); await s.run(({ A, P }) => A.select([P().surfaces[0].id])); await s.sections('Geometry');

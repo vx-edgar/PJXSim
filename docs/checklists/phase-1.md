@@ -481,6 +481,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Copy a screenshot, open the picture window with Choose a plan…, and paste with Paste picture, then with ⌘V. With the window shut and the floor selected, ⌘V opens it with the screenshot.
 - [ ] Copy a floor plan with ⌘C and press ⌘V: you get a second floor, not an old screenshot.
 
+## PDF floor plan (27 December)
+
+- [ ] Choose a plan…, Choose a file… and a PDF with several pages: its pages show, and a click opens one.
+- [ ] Type the drawing scale: the window shows the real width. Use picture, then measure a length you know on the drawing: it is right.
+- [ ] Crop the page first: the drawing keeps the same scale.
+- [ ] Try a scanned PDF, and one on the iPad.
+
 ## Gain (25 December)
 
 - [ ] Select a wall, type Gain 0.3: it gets darker in Coverage, the nits drop to a third, the lux and the contrast stay.

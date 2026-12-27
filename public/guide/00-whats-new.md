@@ -1,5 +1,9 @@
 # What's new
 
+## 27 December 2026
+
+- **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).
+
 ## 26 December 2026
 
 - **Zones:** split a project into parts such as Entrance, Main stage and Lounge. Each is a project of its own inside the project, with its own scene, options and saved views, and the same model or a different one. See [Zones](24-layers-and-options.md#zones).

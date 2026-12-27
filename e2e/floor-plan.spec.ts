@@ -96,3 +96,38 @@ test('typing a new width keeps the shape of the plan, also through 0 on the way'
   await width.press('Enter'); await expect.poll(size).toEqual([0.8, 0.4]);
   await width.fill('12'); await width.press('Enter'); await expect.poll(size).toEqual([12, 6]);
 });
+
+test('a page of a PDF becomes the plan, at the scale of the drawing', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan' }); });
+  const box = page.getByRole('dialog', { name: 'Edit picture' }), use = box.getByRole('button', { name: 'Use picture' });
+  await page.locator('.inspector').getByRole('button', { name: 'Choose a plan…' }).click();
+  const chosen = page.waitForEvent('filechooser'); await box.getByRole('button', { name: 'Choose a file…' }).click();
+  await (await chosen).setFiles('e2e/fixtures/plan.pdf'); // A3: a cover sheet, a drawing with its left half red, and the same as a JPEG 2000 scan
+  const pages = box.getByRole('group', { name: 'Pages' }); await expect(pages.getByRole('button')).toHaveCount(3); await expect(pages.locator('canvas')).toHaveCount(3);
+  const missing = () => page.evaluate(() => { const { helpFor } = (window as any).__pjx; return [...document.querySelectorAll('.picture button,.picture label')].filter((e) => !helpFor(e)?.known).map((e) => e.outerHTML); });
+  expect(await missing()).toEqual([]);
+
+  const corner = () => box.locator('.picture-view > div > canvas').evaluate((c: HTMLCanvasElement) => [...c.getContext('2d')!.getImageData(c.width * 0.25, c.height / 2, 1, 1).data].slice(0, 3));
+  await pages.getByRole('button', { name: 'Page 3' }).click(); await expect(use).toBeEnabled();
+  await expect.poll(async () => { const [r, g] = await corner(); return r > 240 && g < 15; }).toBe(true); // the scan's decoder is in the app
+  await box.getByRole('button', { name: 'Other page…' }).click(); await expect(use).toBeDisabled();
+  await pages.getByRole('button', { name: 'Page 2' }).click(); await expect(use).toBeEnabled(); await expect.poll(corner).toEqual([255, 0, 0]);
+
+  await box.getByLabel('Drawing scale').fill('100'); await expect(box.getByText('42.00 m wide on the floor')).toBeVisible(); expect(await missing()).toEqual([]);
+  await box.getByRole('button', { name: 'Rotate right' }).click(); await expect(box.getByText('29.70 m wide on the floor')).toBeVisible();
+  await box.getByRole('button', { name: 'Rotate left' }).click(); await use.click(); await expect(box).toHaveCount(0);
+  const { params, file } = await page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value, s = p.surfaces[0]; return { params: s.params, file: p.assets[s.plan].fileName }; });
+  expect(params.width).toBeCloseTo(42, 1); expect(params.depth).toBeCloseTo(29.7, 1); expect(file).toBe('plan.pdf · page 2');
+  const seen = await look(page); expect(seen.red[0], JSON.stringify(seen)).toBeGreaterThan(seen.red[1] + 80);
+});
+
+test('a broken PDF says so and the window stays usable', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan' }); });
+  const box = page.getByRole('dialog', { name: 'Edit picture' });
+  await page.locator('.inspector').getByRole('button', { name: 'Choose a plan…' }).click();
+  const chosen = page.waitForEvent('filechooser'); await box.getByRole('button', { name: 'Choose a file…' }).click();
+  await (await chosen).setFiles({ name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') });
+  await expect(page.getByText('Could not read broken.pdf')).toBeVisible(); await expect(box.getByRole('button', { name: 'Use picture' })).toBeDisabled();
+});

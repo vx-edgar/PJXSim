@@ -21,6 +21,7 @@ function add(where, name, version, license, url, found) {
 const tauri = readFileSync('node_modules/@tauri-apps/api/LICENSE-MIT', 'utf8'); // its plugins only name the license
 for (const [name, version] of npmParts()) {
   const dir = `node_modules/${name}`, { license } = JSON.parse(readFileSync(`${dir}/package.json`, 'utf8')), found = files(dir, license);
+  if (name === 'pdfjs-dist') for (const n of ['JBIG2', 'OPENJPEG', 'PDFJS_JBIG2', 'PDFJS_OPENJPEG']) found.push(readFileSync(`${dir}/wasm/LICENSE_${n}`, 'utf8')); // the two decoders we ship
   add('app', name, version, license, `https://www.npmjs.com/package/${name}`, found.length || !name.startsWith('@tauri-apps/') ? found : [tauri]);
 }
 
