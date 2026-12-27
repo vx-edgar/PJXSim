@@ -8,7 +8,7 @@ import { isLocked } from '../model/scene';
 import { soloed } from '../model/project';
 import { SoloButton } from './Overlays';
 import type { Projector } from '../model/types';
-import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPlus } from './icons';
+import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus } from './icons';
 
 interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
 const RADIUS = 66;
@@ -41,6 +41,7 @@ export function ActionRing() {
     if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
     const viewer = viewers(p).find((x) => x.id === r.targetId);
     if (viewer) slots.push({ name: `View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, icon: IconEye, run: () => vp.setView({ seat: viewer.id }) });
+    if (r.planId) slots.push({ name: 'Edit picture…', icon: IconPicture, run: () => void actions.planPicture(r.planId!) });
     slots.push({ name: 'Frame', icon: IconFrame, run: actions.frameSelection });
     if (!r.aim) {
       slots.push({ name: 'Duplicate', icon: IconCopy, run: () => actions.duplicateSelection() });
@@ -52,7 +53,7 @@ export function ActionRing() {
     if (anyLocked) slots.push({ name: 'Unlock all', icon: IconUnlock, run: () => actions.setLocked(false, []) });
     slots.push({ name: 'Add projector', icon: IconPlus, run: () => actions.addProjector() });
   }
-  slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId, projectorId: r.projectorId }; } });
+  slots.push({ name: 'More…', icon: IconMore, run: () => { contextMenu.value = { x: r.x, y: r.y, point: r.point, targetId: r.targetId, projectorId: r.projectorId, planId: r.planId }; } });
   // keep the whole ring on screen
   const x = Math.min(Math.max(r.x, RADIUS + 30), innerWidth - RADIUS - 30), y = Math.min(Math.max(r.y, RADIUS + 30), innerHeight - RADIUS - 30);
   return (

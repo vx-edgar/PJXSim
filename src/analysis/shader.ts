@@ -31,6 +31,7 @@ export const REAR_BACK = 0.15; // how strongly a rear-projection screen shows it
 export const PAPER = 0.5, INK = 0.2; // a floor plan: how bright its white paper is without light, and how much light its black lines send back
 
 const vertexShader = /* glsl */ `
+invariant gl_Position; // tintOver() lies on the same points
 out vec3 vWorld;
 out vec3 vNormal;
 out vec2 vUv;
@@ -371,6 +372,13 @@ export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new
 // The same for a floor with a floor plan on it, with or without its own content (base). lit false: it takes no light.
 export const withPlan = (base: THREE.ShaderMaterial, plan: THREE.Texture, lit: boolean) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
   uniforms: { ...base.uniforms, uSkin: { value: plan }, uHasSkin: { value: 2 }, ...(lit ? {} : { uCount: { value: 0 } }) } });
+
+// A see-through colour over surfaces with the materials above, placed by their own vertex shader: worked out any other way, its depth
+// rounds differently, and on a big floor seen from far the two flicker through each other in blocks (Apple GPUs).
+export const tintOver = (look: THREE.MeshBasicMaterial) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader,
+  fragmentShader: 'uniform vec3 uTint; uniform float uAlpha; out vec4 o; void main() { o = linearToOutputTexel(vec4(uTint, uAlpha)); }',
+  uniforms: { uTint: { value: look.color }, uAlpha: { value: look.opacity } }, transparent: true, depthWrite: false, side: look.side, forceSinglePass: true,
+  polygonOffset: true, polygonOffsetFactor: look.polygonOffsetFactor, polygonOffsetUnits: look.polygonOffsetUnits });
 
 const tmp = new THREE.Color();
 
