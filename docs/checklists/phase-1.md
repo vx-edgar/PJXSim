@@ -603,6 +603,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Let go: no freeze; Surface stats says **updating…** and fills in by itself.
 - [ ] The same in **Wireframe**, with a picture or video on the model, and in a share preview.
 
+## Less memory (27 December)
+
+- [ ] On the 8K display, make the window full screen and open your biggest project. Activity Monitor, **Memory**, shows PJX Sim well under what it was (2.31 GB).
+- [ ] The still picture on that display is a little softer than before. Check that lines and text in the 3D view are still sharp enough for you.
+- [ ] Open three projects one after another: the memory goes back down, not up each time.
+- [ ] Replace a floor plan's picture, then **Undo**: the old picture is back.
+
 ## Interface size (27 December)
 
 - [ ] On the 4K screen: **Settings**, **General**, **Interface size**, pick **Airy**, then **Comfy**. Text, buttons, panels and the labels in the 3D view grow at once.

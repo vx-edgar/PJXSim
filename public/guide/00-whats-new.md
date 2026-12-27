@@ -2,8 +2,9 @@
 
 ## 27 December 2026
 
-- **What is on glows:** active buttons and tabs have a soft glow in your accent colour instead of an underline. See [Accent colour](28-settings.md#units-and-view).
+- **New buttons and tabs:** what is on takes your accent colour on a soft tint, and every other icon is grey. The analysis modes have icons. See [Accent colour](28-settings.md#units-and-view).
 - **Tidier side panels:** the inspector opens one section at a time, each with its own icon, so there is much less to scroll. The Scene list is grouped by type. See [Arrange the inspector](01-getting-started.md#arrange-the-inspector) and [The Scene list](05-selecting.md#the-scene-list).
+- **Much less memory:** the 3D view no longer fills the memory on a very large display: it matches the screen it is on, up to 4K. Also, a model's own pictures are not unpacked, and a project you leave gives its memory back. See [Settings](28-settings.md#graphics).
 - **Interface size:** pick Tight, Airy or Comfy in Settings to make the whole app bigger on a 4K screen. See [Interface size](28-settings.md#interface-size).
 - **Settings with tabs on top:** the tabs are in one row, and each setting stands beside its name and what it does, in a wider window. See [Settings](28-settings.md).
 - **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).

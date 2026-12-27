@@ -2,7 +2,7 @@
 // Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
 // versions hold the project without them, each under its own key, so a save never rewrites big data.
 import { get, set, del, update } from 'idb-keyval';
-import type { Project } from '../model/types';
+import type { Asset, Project } from '../model/types';
 import { everyOption } from '../model/options';
 import type { Store } from './store';
 import { serializeProject, parseProject } from '../model/file';
@@ -134,9 +134,11 @@ export async function restore(id: string, at: number): Promise<Project> {
 export async function loadHistory(current: Project): Promise<History> {
   const raw: { past: string[]; future: string[] } | undefined = await get(`undo:${current.id}`);
   if (!raw) return { past: [], future: [] };
+  const read = new Map<string, Promise<Asset | undefined>>(); // a file the project no longer has is read once and shared by all its steps, not one copy for each
+  const stored = (k: string) => { let a = read.get(k); if (!a) read.set(k, a = get<Asset>(`asset:${k}`)); return a; };
   const fill = async (data: string) => {
     const p = parseProject(data);
-    for (const k of Object.keys(p.assets)) p.assets[k] = current.assets[k] ?? (await get(`asset:${k}`)) ?? p.assets[k];
+    for (const k of Object.keys(p.assets)) p.assets[k] = current.assets[k] ?? (await stored(k)) ?? p.assets[k];
     return p;
   };
   try { return { past: await Promise.all(raw.past.map(fill)), future: await Promise.all(raw.future.map(fill)) }; }

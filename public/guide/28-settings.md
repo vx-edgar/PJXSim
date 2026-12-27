@@ -18,7 +18,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **What it is for:** working in the unit of your drawings, and the colours of the app.
 
-**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the icons and the glow of what is on (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the buttons and tabs that are on (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
 
 ## Coverage look
 
@@ -32,7 +32,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **How to use it**
 
-- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer.
+- **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer. Without it the 3D view matches the screen the window is on, up to 4K: more would take gigabytes of memory on a 5K, 6K or 8K display.
 - **Plain projector bodies while moving** draws library projectors as boxes only while something moves.
 - **Renderer**: **WebGL (classic)** is the stable default, **WebGPU (beta)** is newer. **Restart the 3D view now** switches.
 

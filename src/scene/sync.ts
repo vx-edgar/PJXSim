@@ -169,11 +169,23 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     f.hooks.add((resized) => { if (resized) t.dispose(); t.needsUpdate = true; });
     return t;
   }
+  function dropMaterial(k: string) { // with its picture, and those made from it
+    const m = contentMaterials.get(k); if (!m) return;
+    (m.userData.plan ?? m.userData.content)?.dispose();
+    contentMaterials.delete(k); m.dispose();
+    for (const g of contentMaterials.keys()) if (g.endsWith(m.uuid)) dropMaterial(g);
+  }
+  // What was made from files the project no longer has (another project opened, a picture replaced): Undo makes it again.
+  function forget(p: Project) {
+    for (const id of assetCache.keys()) if (!p.assets[id]) assetCache.delete(id);
+    for (const [k, job] of lightCache) if (!p.assets[k.split('|')[0]]) { lightCache.delete(k); void job.then((g) => g?.dispose()); }
+    for (const [k, m] of contentMaterials) if (m.userData.asset && !p.assets[m.userData.asset]) dropMaterial(k);
+  }
   function contentMaterial(s: Surface, size: [number, number]) {
     const k = contentKey(s) + (s.rear ? ':rear' : '') + (s.pattern && !s.video && !s.image ? `:${size.map((v) => v.toFixed(3))}` : '');
     let m = contentMaterials.get(k);
     if (!m && s.pattern && !s.video && !s.image) {
-      for (const [old, c] of patternContent) if (c.s.id === s.id) { const was = contentMaterials.get(old)?.uuid; patternContent.delete(old); c.t.dispose(); contentMaterials.delete(old); for (const g of contentMaterials.keys()) if (was && g.endsWith(was)) contentMaterials.delete(g); } // its earlier pattern or size
+      for (const [old, c] of patternContent) if (c.s.id === s.id) { patternContent.delete(old); dropMaterial(old); } // its earlier pattern or size
       const canvas = document.createElement('canvas');
       drawSurfacePattern(canvas, s, size[0], size[1], store.project.value);
       const t = new THREE.CanvasTexture(canvas); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -188,7 +200,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         : new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; // UVs past 0-1 tile, as in the 3D app the model came from
       m = analysisWith(t, s.rear);
-      m.userData.content = t;
+      m.userData.content = t; if (!s.video) m.userData.asset = s.image;
       contentMaterials.set(k, m); xray(m);
     }
     return m;
@@ -216,6 +228,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const a = store.project.value.assets[s.plan!], t = new THREE.TextureLoader().load(a ? `data:${a.format};base64,${a.data}` : '', () => onRedraw?.());
       t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; // sharp when seen at a low angle
       m = nodeAnalysis ? nodeAnalysis.withPlan(content?.userData.content ?? null, t, !s.noLight) : withPlan((content ?? material) as THREE.ShaderMaterial, t, !s.noLight);
+      m.userData.plan = t; m.userData.asset = s.plan;
       m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -1; // on top of a floor at the same height
       contentMaterials.set(k, m); xray(m);
     }
@@ -541,6 +554,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       syncSurface(p, s);
       if (root) touched.push(new THREE.Box3().setFromObject(surfaces.get(s.id)!.root));
     }
+    forget(p);
     scene.updateMatrixWorld(true);
 
     syncProjectors(p, r);

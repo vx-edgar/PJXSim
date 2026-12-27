@@ -104,6 +104,15 @@ test('a rename from Home keeps its place and date, and is one undo step', async 
   saver.stop();
 });
 
+test('undo steps share one copy of a model the project no longer has', async () => {
+  const p = emptyProject(), s = createStore(p), saver = startAutosave(s);
+  s.commit('Import', (d) => { d.assets.gone = { format: 'glb', fileName: 'big.glb', data: 'model' }; }); await saver.flush();
+  rename(s, 'A'); rename(s, 'B'); s.commit('Delete', (d) => { delete d.assets.gone; }); await saver.flush();
+  const { past } = await loadHistory(await openRecent(p.id)), files = past.map((x) => x.assets.gone).filter(Boolean);
+  expect(files).toHaveLength(3); expect(files[0].data).toBe('model'); expect(new Set(files).size).toBe(1);
+  saver.stop();
+});
+
 test('opening another project right after an edit still saves the edit', async () => {
   const s = createStore(emptyProject());
   const saver = startAutosave(s);

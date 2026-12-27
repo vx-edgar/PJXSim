@@ -24,11 +24,15 @@ function fromBase64(b64: string) {
 }
 const buf = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
 
+// A model's own pictures are never drawn (the analysis colours every surface), only that it has them matters: they are not read, as
+// unpacked they take far more memory than the model (64 MB for one of 4096 x 4096).
+const unread = () => ({ name: 'unread', loadTexture: async () => new THREE.Texture() });
+
 // Each loader is fetched the first time a file of its kind is read, so the app starts without them.
 async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D> {
   switch (format) {
     case 'obj': { const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js'); return new OBJLoader().parse(new TextDecoder().decode(bytes)); }
-    case 'glb': case 'gltf': { const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); return (await new GLTFLoader().parseAsync(buf(bytes), '')).scene; }
+    case 'glb': case 'gltf': { const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); return (await new GLTFLoader().register(unread).parseAsync(buf(bytes), '')).scene; }
     case 'dae': {
       const { ColladaLoader } = await import('three/examples/jsm/loaders/ColladaLoader.js');
       const r = new ColladaLoader().parse(new TextDecoder().decode(bytes), '');

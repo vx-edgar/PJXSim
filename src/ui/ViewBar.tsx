@@ -2,7 +2,8 @@
 import { useState } from 'preact/hooks';
 import { viewers } from '../model/people';
 import { app } from './app-parts';
-import { IconPencil, IconPicture, IconRefresh } from './icons';
+import { IconCamera, IconGrid, IconPencil, IconPicture, IconRefresh } from './icons';
+import { IconLens, IconLight, IconOverlap } from './section-icons';
 import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
 import { lastView, structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
@@ -20,6 +21,7 @@ const MODES: [AnalysisMode, string, string][] = [
   ['brightness', 'Brightness', 'Estimated light on the surface'],
   ['cameras', 'Cameras', 'What the calibration cameras see'],
 ];
+const MODE_ICONS: Partial<Record<AnalysisMode, typeof IconLens>> = { coverage: IconLens, overlap: IconOverlap, pixels: IconGrid, brightness: IconLight, cameras: IconCamera };
 const shown = (m: AnalysisMode) => (m === 'acuity' ? 'pixels' : m); // Acuity is one of the maps under Pixels, picked in the legend
 
 // Full label on wide screens, short one on a laptop (CSS picks); the accessible name stays the full one.
@@ -88,7 +90,7 @@ export function ViewBar() {
       {document.documentElement.classList.contains('touch') ? <div class="seg"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} align="right">
         {(close) => MODES.map(([k, n]) => <MenuItem key={k} help={n} onClick={() => { setMode(k); close(); }}>{mode === k ? '✓ ' : ''}{n}</MenuItem>)}
       </Menu></div> : <div class="seg" role="radiogroup" aria-label="Analysis">
-        {MODES.map(([k, n, t]) => <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{n}</button>)}
+        {MODES.map(([k, n, t]) => { const I = MODE_ICONS[k]!; return <button key={k} role="radio" title={t} aria-checked={mode === k} class={mode === k ? 'on' : ''} onClick={() => setMode(k)}><I size={14} />{n}</button>; })}
       </div>}
     </div>
   );
