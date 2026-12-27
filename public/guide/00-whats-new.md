@@ -1,5 +1,11 @@
 # What's new
 
+## 28 December 2026
+
+- **Big sites are much lighter:** models with thousands of parts, stages with 100 projectors, scaffolding and trusses open faster, move more smoothly and take less memory. See [Big models](09-models.md#big-models).
+- **Fixed: FBX files too small:** an FBX file now comes in at the size it was drawn in. See [Import a model](09-models.md#import-a-model).
+- **Clear messages for files that can't open:** a model too big for the browser, or a .gltf with a separate .bin file, now says what to do instead.
+
 ## 27 December 2026
 
 - **Shadows on / off:** a button beside Blend takes the shadows out of the 3D view, which also makes big projects lighter. They are on again every time you open a project. See [Shadows](19-ambient-and-blend.md#shadows).
