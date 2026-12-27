@@ -20,9 +20,11 @@ A click on a member of a **group** picks the whole group; a member of an **ancho
 
 **How to use it**
 
-1. In the tool bar under the view, change **Everything** to a type, such as **Projectors**. Every projector is selected at once, except hidden and locked ones.
+1. At the bottom of the left panel, change **Everything** to a type, such as **Projectors**. Every projector is selected at once, except hidden and locked ones.
 2. Clicks in the view now select only that type, even through a wall or inside a group.
 3. Press **All** to select them all again. Go back to **Everything** when you are done; what is selected stays selected.
+
+While the left panel is folded away, the dropdown is in the tool bar under the view.
 
 ![Projectors chosen in the selection dropdown](img/05-dropdown.jpg)
 

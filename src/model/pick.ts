@@ -1,4 +1,4 @@
-// What kind of thing an item is, for the scene list's filter and the tool bar's selection filter, and what a click selects under it.
+// What kind of thing an item is, for the scene list's filter and the selection filter, and what a click selects under it.
 import { ancestors, findPosed, isLocked, isMeasurement, isCamera, isNode, isEffector, pickTarget, resolveScene, type Posed } from './scene';
 import { isStructure } from './structures';
 import type { Project } from './types';

@@ -1109,6 +1109,12 @@ test('selection dropdown: a type selects every one, then clicks pick only that t
   expect(await sel()).toEqual(all); // Everything keeps the selection
   await click();
   expect(await sel()).toEqual(['block']);
+  // at the foot of the left panel; in the tool bar while that is folded away, with the type still chosen
+  await expect(page.locator('aside.left').getByLabel('What clicks select')).toBeVisible();
+  await kind.selectOption('projector');
+  await page.getByRole('button', { name: 'Left panel', exact: true }).click();
+  await expect(kind).toHaveCount(1);
+  await expect(page.locator('.toolbar').getByLabel('What clicks select')).toHaveValue('projector');
 });
 
 test('duplicating a projector inside an anchor asks: keep inside or place in the scene', async ({ page }) => {

@@ -63,8 +63,8 @@ export default {
     await s.run(({ A, P }) => { A.setLocked(true, [P().surfaces[0].id]); A.select([P().projectors[0].id]); }); await s.wait();
     const o = '.outliner'; await s.page.getByRole('button', { name: 'Filter by type or folder' }).click();
     await s.shot('05-scene-list', { clip: { x: 0, y: 78, width: 268, height: 400 }, marks: [[s.page.getByLabel('Filter the scene list'), 1, 'r'], [s.page.getByLabel('Show only this type'), 2, 'b'], [s.row('Group 1').locator('.twisty'), 3], [s.row('PJ 1').locator('.layer-dot'), 4, 'b'], [s.row('PJ 1').locator('button').last(), 5, 'r'], [s.row('Facade').getByRole('button', { name: /nlock/ }), 6, 't']] });
-    s = await flat(); await s.cam([4, -17, 6], [-1, -5, 1.6]); await s.page.locator('.toolbar select').selectOption('projector'); await s.wait();
-    await s.shot('05-dropdown', { clip: '.centre', marks: [[s.page.locator('.toolbar select')]] });
+    s = await flat(); await s.cam([4, -17, 6], [-1, -5, 1.6]); await s.page.locator('.left-foot select').selectOption('projector'); await s.wait();
+    await s.shot('05-dropdown', { clip: ['aside.left', '.centre'], marks: [[s.page.locator('.left-foot select')]] });
     s = await flat(); await s.cam([4, -17, 6], [-2, -7, 1.6]);
     const [x, y] = await s.at(await s.run(({ P }) => { const [a, b, c] = P().projectors[0].position; return [a, -c, b]; }));
     await s.page.mouse.click(x, y, { button: 'right' }); await s.wait();
