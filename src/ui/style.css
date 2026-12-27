@@ -380,7 +380,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .row.off .row-name { opacity: .45; text-decoration: line-through; text-decoration-color: var(--muted); }
 .outliner > .filter { margin: 0 10px 6px; width: calc(100% - 20px); } .find-row { display: flex; gap: 4px; margin: 0 10px 6px; } .find-row .filter { flex: 1; min-width: 0; height: 28px; border-color: transparent; border-radius: var(--r-m); background: var(--raise); } .find-row [aria-pressed=true] { color: var(--on); background: var(--on-fill); }
 .tree-head { display: flex; justify-content: space-between; padding: 12px 8px 4px; font-size: 10.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); } .tree-head:first-child { padding-top: 4px; }
-.tree .row { margin: 1px 0; border-radius: var(--r-m); } .tree .row.on { box-shadow: none; } .tree .row-main { height: 28px; } .tree .row:not(:hover, .off) :is(.layer-dot, .btn.icon:not(.twisty, .aim-lock)) { opacity: .4; } .row .btn.aim-lock { color: var(--on); opacity: 1; }
+.tree .row { margin: 1px 0; border-radius: var(--r-m); } .tree .row.on { box-shadow: none; } .tree .row-main { height: 28px; } .tree .row:not(:hover, .off) :is(.layer-dot, .btn.icon:not(.twisty, .is-locked)) { opacity: .4; } .tree .row-main { padding-left: 2px; } .tree .row .btn.twisty { width: 16px; } .tree .row-main > :first-child { flex: none; width: 18px; justify-content: center; } .row .btn.is-locked { color: var(--on); opacity: 1; }
 .row.drop { outline: 1px dashed var(--lamp); outline-offset: -1px; }
 .legend.scale { flex-direction: column; align-items: stretch; gap: 6px; padding: 10px 12px; width: 380px; }
 .legend.scale .scale-head { display: flex; align-items: baseline; gap: 8px; }

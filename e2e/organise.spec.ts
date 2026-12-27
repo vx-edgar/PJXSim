@@ -1351,6 +1351,11 @@ test('aim lock: on / off in the inspector and from the list; in an array it move
   expect(now.aimLock[0] - was.aimLock[0]).toBeCloseTo(now.position[0] - was.position[0], 4);
   expect(now.position[0]).not.toBeCloseTo(was.position[0], 1);
   expect(now.pan).toBeCloseTo(was.pan, 4);
+  // every row has its own object lock, apart from the aim lock
+  await row(page, 'Screen wall').getByRole('button', { name: 'Lock Screen wall', exact: true }).click();
+  expect((await P(page)).surfaces[0].locked).toBe(true);
+  await row(page, 'Screen wall').getByRole('button', { name: 'Unlock Screen wall' }).click();
+  expect((await P(page)).surfaces[0].locked).toBeUndefined();
   // several projectors: one click locks them all
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select(app.store.project.value.projectors.map((p: any) => p.id)); });
   await box.click();
