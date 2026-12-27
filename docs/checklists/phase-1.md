@@ -624,3 +624,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Brightness**: the legend is open. Press its arrow: only the title stays. Press the title: it opens again.
 - [ ] The same in **Coverage**, **Overlap**, **Pixels** (all four maps) and **Cameras**.
 - [ ] Fold it, then switch to another analysis: the new legend is open.
+
+## Saving to the shared folder (27 December)
+
+- [ ] Press **Save** on a project with a big model: the Save icon stops at once, the amber light goes off, and the title bar says **Uploading to Shared folder**, then **Saved to Shared folder**.
+- [ ] Change something and save again during the upload: no question, and the other device gets the last version.
+- [ ] Save, go straight to **Home** and open the project again: it opens at once and is still yours to edit.
+- [ ] On the Mac: save, then close the window during the upload. The first click warns, the second closes. Open PJxSim again: the upload finishes by itself.
+- [ ] Turn off the internet and save: **Waiting to upload**. Turn it on again: it goes up by itself.
+- [ ] Import a model of 100 to 300 MB, move something, wait a few seconds, close PJxSim and open it again: the model and the change are there.
