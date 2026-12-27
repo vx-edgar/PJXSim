@@ -9,6 +9,8 @@ export const SCHEMA_VERSION = 4;
 const NOT_A_PROJECT = 'Not a PJxSim project file';
 
 export const serializeProject = (p: Project) => JSON.stringify(p);
+// The same file in pieces, one for each model or picture, so that a big project is never in memory a second time as one long text.
+export const projectBlob = ({ assets, ...p }: Project) => new Blob([JSON.stringify(p).slice(0, -1), ',"assets":{', ...Object.entries(assets).map(([k, a], i) => new Blob([`${i ? ',' : ''}${JSON.stringify(k)}:`, JSON.stringify(a)])), '}}'], { type: 'application/octet-stream' });
 
 export function parseProject(text: string): Project {
   let raw: any;

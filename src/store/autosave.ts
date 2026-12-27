@@ -18,20 +18,36 @@ const index = new Map<string, VersionInfo[]>(); // versions:<id>, cached so a sa
 const storedAssets = new Set<string>();
 const verKey = (id: string, at: number) => `ver:${id}:${at}`;
 
-const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, { ...a, data: '' }])) });
+export const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, { ...a, data: '' }])) });
 
 // Undo / redo survive a reload: the last UNDO_KEEP steps each way, without model data (that is stored once).
 const UNDO_KEEP = 50;
 const serialized = new WeakMap<Project, string>(); // snapshots never change, so each is serialised once
 const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
+// Model and picture files, each written once. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob.
+const BIG = 32e6;
+export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
+const readAsset = async (k: string): Promise<Asset | undefined> => {
+  const a = await get<Omit<Asset, 'data'> & { data: string | Blob }>(`asset:${k}`);
+  return a && { ...a, data: typeof a.data === 'string' ? a.data : await a.data.text() };
+};
+// The other way: into a project kept without them. have: the ones in memory already.
+export async function fillAssets(p: Project, have: Project['assets'] = {}) {
+  for (const [k, a] of Object.entries(p.assets)) {
+    if (a.data) continue;
+    const stored = have[k] ?? await readAsset(k);
+    if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
+    p.assets[k] = stored;
+    if (!have[k]) storedAssets.add(k);
+  }
+}
 type History = { past: Project[]; future: Project[] };
 
 async function save(p: Project, label: string, h?: History) {
   const at = stamp();
   const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
-  const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) });
-  const assets = Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a).then(() => storedAssets.add(k)));
-  await Promise.all([write, undo, ...assets]);
+  const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) }).catch(() => del(`undo:${p.id}`)); // too much for the browser: the project itself must still be kept
+  await Promise.all([write, undo, keepAssets(p)]);
   const list = index.get(p.id) ?? (await get(`versions:${p.id}`)) ?? [];
   const next = [{ at, label }, ...list];
   index.set(p.id, next.slice(0, KEEP));
@@ -121,12 +137,7 @@ export async function restore(id: string, at: number): Promise<Project> {
   const data: string | undefined = await get(verKey(id, at));
   if (!data) throw new Error('That version is no longer kept');
   const p = parseProject(data);
-  for (const [k, a] of Object.entries(p.assets)) {
-    const stored = await get(`asset:${k}`);
-    if (!stored) throw new Error(`The model file ${a.fileName} is no longer in the browser`);
-    p.assets[k] = stored;
-    storedAssets.add(k);
-  }
+  await fillAssets(p);
   return p;
 }
 
@@ -135,7 +146,7 @@ export async function loadHistory(current: Project): Promise<History> {
   const raw: { past: string[]; future: string[] } | undefined = await get(`undo:${current.id}`);
   if (!raw) return { past: [], future: [] };
   const read = new Map<string, Promise<Asset | undefined>>(); // a file the project no longer has is read once and shared by all its steps, not one copy for each
-  const stored = (k: string) => { let a = read.get(k); if (!a) read.set(k, a = get<Asset>(`asset:${k}`)); return a; };
+  const stored = (k: string) => { let a = read.get(k); if (!a) read.set(k, a = readAsset(k)); return a; };
   const fill = async (data: string) => {
     const p = parseProject(data);
     for (const k of Object.keys(p.assets)) p.assets[k] = current.assets[k] ?? (await stored(k)) ?? p.assets[k];
