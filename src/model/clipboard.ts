@@ -61,9 +61,12 @@ export function pasteClip(d: Project, clip: Clip, offset: Vec3, place?: 'inside'
     y.position = [x.position[0] + offset[0], x.position[1] + offset[1], x.position[2] + offset[2]];
     return y;
   };
+  // an array copied whole takes its projectors' aim lock points along: they are relative to it
+  const arrayed = new Set(clip.effectors.flatMap((e) => [e.id, ...e.sourceIds].flatMap((id) => [id, ...descendants({ ...clip, measurements: [] } as unknown as Project, id).map((x) => x.id)])));
+  const lock = (x: Projector): Projector => (x.aimLock && arrayed.has(x.id) ? { ...x, aimLock: x.aimLock.map((v, i) => v + offset[i]) as Vec3 } : x);
   for (const [k, a] of Object.entries(clip.assets)) if (!d.assets[k] && a) d.assets[k] = a;
   d.surfaces.push(...clip.surfaces.map(fix));
-  d.projectors.push(...clip.projectors.map(fix));
+  d.projectors.push(...clip.projectors.map((x) => fix(lock(x))));
   d.seats.push(...clip.seats.map(fix));
   d.cameras.push(...clip.cameras.map(fix));
   d.nodes.push(...clip.nodes.map(fix));

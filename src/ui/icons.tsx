@@ -68,6 +68,10 @@ export function SurfaceGlyph() {
   return <svg width={rem(18)} height={rem(14)} viewBox="0 0 18 14" aria-hidden="true"><path d="M2 12 6 2h10l-4 10z" fill="none" stroke="currentColor" stroke-width="1.4" /></svg>;
 }
 export const IconCrosshair = I('M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4', <circle cx="8" cy="8" r="5" />);
+// A crosshair with a small padlock, shut or open: not the plain padlock of a locked item.
+const aim = (shackle: string) => I('M8 1v3M1 8h3M8 12v3', <><path d="M12.4 6.2A4.8 4.8 0 1 0 7 12.7" /><path d={`M9.5 11h5.5v4H9.5zM10.7 11V9.8a1.55 1.55 0 0 1 ${shackle}`} stroke-width="1.3" /></>);
+export const IconAimLock = aim('3.1 0V11');
+export const IconAimUnlock = aim('3-.5');
 export const IconMore = I('M3.5 8h.01M8 8h.01M12.5 8h.01');
 export const IconCopy = I('M5 5h8.5v8.5H5zM3 11V2.5h8.5');
 export const IconHome = I('M2 7.5 8 2.5l6 5M3.5 6.5v7.5h3.5v-4h2v4h3.5V6.5');

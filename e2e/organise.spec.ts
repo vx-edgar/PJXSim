@@ -393,7 +393,7 @@ test('symmetry asks which plane with pictures, and the plane can be changed late
 test('projector: lock the aim to the image centre, custom lens with suggestions, drag the image edge to zoom', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
-  await page.locator('.inspector').getByRole('button', { name: 'Lock aim to this point' }).click();
+  await page.locator('.inspector').getByRole('checkbox', { name: 'Lock aim' }).check();
   let p = await P(page);
   const lock = p.projectors.find((x: any) => x.name === 'PJ 1').aimLock;
   expect(lock).toHaveLength(3);
@@ -1329,4 +1329,37 @@ test('several projectors: one edit in the inspector reaches all, Mixed where the
   expect((await get('model'))[0]).toContain('MZ882');
   await ins.getByText('Mirror in front of the lens').click();
   expect((await get('mirror')).every((m: any) => m.on)).toBe(true);
+});
+
+test('aim lock: on / off in the inspector and from the list; in an array it moves with the array', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const box = page.locator('.inspector').getByRole('checkbox', { name: 'Lock aim' }), mark = row(page, 'PJ 1').getByRole('button', { name: 'Unlock the aim of PJ 1' });
+  const pj = async () => (await P(page)).projectors.find((x: any) => x.name === 'PJ 1');
+  await expect(mark).toHaveCount(0);
+  await row(page, 'PJ 1').getByRole('button', { name: 'Lock the aim of PJ 1' }).click();
+  await expect(box).toBeChecked();
+  await mark.click();
+  await expect(box).not.toBeChecked();
+  expect((await pj()).aimLock).toBeUndefined();
+  await box.check();
+  await page.locator('.inspector').getByRole('button', { name: 'Line array' }).click();
+  await page.getByRole('dialog', { name: 'Array spread' }).getByRole('button', { name: /From the original/ }).click();
+  const was = await pj();
+  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
+  await x.fill(String(+(await x.inputValue()) + 1)); await x.press('Enter');
+  const now = await pj();
+  expect(now.aimLock[0] - was.aimLock[0]).toBeCloseTo(now.position[0] - was.position[0], 4);
+  expect(now.position[0]).not.toBeCloseTo(was.position[0], 1);
+  expect(now.pan).toBeCloseTo(was.pan, 4);
+  // every row has its own object lock, apart from the aim lock
+  await row(page, 'Screen wall').getByRole('button', { name: 'Lock Screen wall', exact: true }).click();
+  expect((await P(page)).surfaces[0].locked).toBe(true);
+  await row(page, 'Screen wall').getByRole('button', { name: 'Unlock Screen wall' }).click();
+  expect((await P(page)).surfaces[0].locked).toBeUndefined();
+  // several projectors: one click locks them all
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select(app.store.project.value.projectors.map((p: any) => p.id)); });
+  await box.click();
+  await expect(box).toBeChecked();
+  expect((await P(page)).projectors.every((p: any) => p.aimLock)).toBe(true);
 });

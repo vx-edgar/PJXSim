@@ -47,9 +47,10 @@ With several projectors selected, one change goes to all of them: see [Several p
 The list is grouped by type, with the number of items beside each heading. Dragging changes the order inside a group.
 
 - The **arrow** (3) opens or closes a group or an effector.
-- The **dot** (4) puts the item on a [display layer](24-layers-and-options.md#display-layers).
+- The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
-- The **lock** (6) shows on a locked item; click it to unlock.
+- The **lock** (6) stops an item from being clicked or moved in the view. It is coloured while the item is locked; click it again to unlock.
+- The **crosshair with a padlock**, on every projector, locks its [aim](14-projector-settings.md#aim). It is coloured while the aim is locked; click it again to unlock.
 
 ## The action ring
 

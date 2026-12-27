@@ -9,7 +9,7 @@ import { isLocked } from '../model/scene';
 import { soloed } from '../model/project';
 import { SoloButton } from './Overlays';
 import type { Projector } from '../model/types';
-import { IconLock, IconUnlock, IconEye, IconCrosshair, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus } from './icons';
+import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus } from './icons';
 
 interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
 const RADIUS = 66;
@@ -36,7 +36,7 @@ export function ActionRing() {
     slots.push({ name: locked ? 'Unlock' : 'Lock', icon: locked ? IconUnlock : IconLock, on: locked, run: () => actions.setLocked(!locked, sel.length ? sel : [r.targetId!]) });
     if (prj) {
       slots.push({ name: 'View from projector', icon: IconEye, run: () => vp.setView({ lens: prj.id }) });
-      slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconCrosshair, on: !!prj.aimLock, run: () => setAimLock(prj, !prj.aimLock) });
+      slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconAimLock, on: !!prj.aimLock, run: () => actions.setAimLock(!prj.aimLock, [prj.id]) });
       slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
     }
     if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
@@ -70,10 +70,4 @@ export function ActionRing() {
       })}
     </div>
   );
-}
-
-function setAimLock(p: Projector, on: boolean) {
-  const point = p.aimLock ?? app.vp.sync.centreOf(p.id)?.point;
-  if (on && !point) return;
-  app.store.commit(on ? 'Lock aim' : 'Unlock aim', (d) => { const x = d.projectors.find((y) => y.id === p.id); if (!x) return; if (on) x.aimLock = point!; else delete x.aimLock; });
 }

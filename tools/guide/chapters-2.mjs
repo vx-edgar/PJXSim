@@ -144,7 +144,7 @@ export default {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);
     await s.shot('14-inspector', { clip: RIGHT });
     await s.sections('Lens'); const l = p('Lens'); await s.shot('14-lens', { clip: l, pad: 14, marks: [[l.locator('input[type=range]').first(), 1], [l.locator('.shift-pad').first(), 2], [l.locator('input[type=range]').nth(1), 3], [l.locator('input[type=number]').first(), 4]] });
-    await s.sections('Aim / Rotation'); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 });
+    await s.sections('Aim / Rotation'); const lock = p('Aim / Rotation').getByRole('checkbox', { name: 'Lock aim' }); await lock.check(); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 }); await lock.uncheck();
     s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
     await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
     s = await empty({ width: 1600, height: 900 }); await s.run(({ A, commit, pjx }) => { // a portable far from a big wall: past its maker's 300 in
