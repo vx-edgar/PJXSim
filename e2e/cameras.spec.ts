@@ -67,7 +67,7 @@ test('through lens shows the whole picture in the projector\'s own shape, in any
   // the corners of the picture, drawn by the view's camera, against the frame on screen
   const off = () => page.evaluate((id) => {
     const { app } = (window as any).__pjx, p = app.actions.activeProjectors().find((x: any) => x.id === id), cam = app.vp.camera, b = app.vp.pad.getBoundingClientRect(), f = document.querySelector('.cam-frame')?.getBoundingClientRect();
-    if (!f) return 1e9; // not drawn yet
+    if (!f || Math.abs(b.right - document.querySelector('.viewport-wrap')!.getBoundingClientRect().right) > 1) return 1e9; // not drawn yet, or the window still settling
     const w = 10 / p.throwRatio, h = w * p.resY / p.resX;
     return Math.max(...[-0.5, 0.5].flatMap((x) => [-0.5, 0.5].flatMap((y) => {
       const v = cam.position.clone().set((x + p.shiftH / 100) * w, (y + p.shiftV / 100) * h, -10).applyMatrix4(cam.matrixWorld).project(cam);
@@ -83,6 +83,6 @@ test('through lens shows the whole picture in the projector\'s own shape, in any
   };
   await fits();
   for (const size of [{ width: 1366, height: 1024 }, { width: 1024, height: 1366 }, { width: 1900, height: 700 }]) { await page.setViewportSize(size); await fits(); }
-  await page.evaluate(() => (window as any).__pjx.app.vp.setLayout('two'));
+  await page.evaluate((id) => { const { vp } = (window as any).__pjx.app; vp.setLayout('two'); vp.setView({ lens: id }); }, id);
   await fits();
 });
