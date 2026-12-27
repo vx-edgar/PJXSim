@@ -26,8 +26,7 @@ jobs:
       - name: A system font as wide as those of a Mac or Windows, for the layout tests
         run: |
           sudo apt-get install -y fonts-inter
-          mkdir -p ~/.config/fontconfig
-          echo '<fontconfig><match target="pattern"><test name="family"><string>system-ui</string></test><edit name="family" mode="prepend" binding="strong"><string>Inter</string></edit></match></fontconfig>' > ~/.config/fontconfig/fonts.conf
+          echo '<fontconfig><alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias></fontconfig>' | sudo tee /etc/fonts/conf.d/56-inter.conf
           fc-match system-ui | grep Inter
       - run: npm run build
       - run: npm run e2e -- --project=chromium --workers=1 --retries=1 --shard=${{ matrix.part }}/8
