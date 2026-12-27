@@ -2,8 +2,8 @@
 
 ## 27 December 2026
 
-- **Aim lock in arrays:** each copy keeps its own aim point, and the points move and turn with the array. **Lock aim** is an on / off tick in the inspector, and the Scene list shows which projectors are locked. See [Aim](14-projector-settings.md#aim).
-- **Lock from the Scene list:** every row has a lock beside the eye, and the layer dot is now next to the item's icon. See [The Scene list](05-selecting.md#the-scene-list).
+- **Aim lock in arrays:** each copy keeps its own aim point, and the points move and turn with the array. **Lock aim** is an on / off tick in the inspector, and a button on every projector in the Scene list. See [Aim](14-projector-settings.md#aim).
+- **Lock from the Scene list:** every row has a lock beside the eye, every projector has an aim lock too, and the layer dot is now next to the item's icon. See [The Scene list](05-selecting.md#the-scene-list).
 - **Fold the legend:** the arrow on the Brightness legend, and on those of the other analyses, folds it to its title so you see more of the stage. It opens by itself when you switch analysis. See [The legend](18-analysis.md#the-legend).
 - **Through lens keeps the projector's shape:** the whole picture shows in a frame of its own aspect ratio, never cut or stretched, on any screen. See [Look through a lens](04-moving-around.md#look-through-a-lens).
 - **Selection dropdown in the left panel:** **Everything** and **All** are now at the bottom of the left panel, which leaves more room in the tool bar. See [Select every item of a type](05-selecting.md#select-every-item-of-a-type).

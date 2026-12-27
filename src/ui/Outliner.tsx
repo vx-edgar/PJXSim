@@ -11,7 +11,7 @@ import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { Library } from './Library';
 import { contextMenu, eatClick } from '../scene/interact';
-import { IconLock, IconUnlock, IconAimLock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
+import { IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -197,7 +197,7 @@ function SceneList() {
                 {clearance.value?.issues.some((i) => i.id === x.id) && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
               {extra(x)}
-              {'aimLock' in x && x.aimLock && <button class="btn icon ghost is-locked" data-help="scene.unlockAim" title="Aim locked: click to unlock" aria-label={`Unlock the aim of ${nameOf(x)}`} onClick={() => actions.setAimLock(false, [x.id])}><IconAimLock /></button>}
+              {'pan' in x && <button class={`btn icon ghost ${x.aimLock ? 'is-locked' : ''}`} data-help="scene.aimLock" title={x.aimLock ? 'Aim locked: click to unlock' : 'Lock aim'} aria-label={`${x.aimLock ? 'Unlock' : 'Lock'} the aim of ${nameOf(x)}`} onClick={() => actions.setAimLock(!x.aimLock, [x.id])}>{x.aimLock ? <IconAimLock /> : <IconAimUnlock />}</button>}
               <button class={`btn icon ghost ${x.locked ? 'is-locked' : ''}`} data-help="scene.lock" title={x.locked ? 'Locked in the view: click to unlock' : 'Lock'} aria-label={`${x.locked ? 'Unlock' : 'Lock'} ${nameOf(x)}`} onClick={() => actions.setLocked(!x.locked, [x.id])}>{x.locked ? <IconLock /> : <IconUnlock />}</button>
               <button class="btn icon ghost" data-help="scene.hide" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li></Fragment>

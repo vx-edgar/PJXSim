@@ -1337,7 +1337,8 @@ test('aim lock: on / off in the inspector and from the list; in an array it move
   const box = page.locator('.inspector').getByRole('checkbox', { name: 'Lock aim' }), mark = row(page, 'PJ 1').getByRole('button', { name: 'Unlock the aim of PJ 1' });
   const pj = async () => (await P(page)).projectors.find((x: any) => x.name === 'PJ 1');
   await expect(mark).toHaveCount(0);
-  await box.check();
+  await row(page, 'PJ 1').getByRole('button', { name: 'Lock the aim of PJ 1' }).click();
+  await expect(box).toBeChecked();
   await mark.click();
   await expect(box).not.toBeChecked();
   expect((await pj()).aimLock).toBeUndefined();

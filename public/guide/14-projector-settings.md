@@ -43,7 +43,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 - Type **Pan** (left / right), **Tilt** (up / down) and **Roll** (around the lens) in degrees.
 - **Image centre**, at the end of the same section, says where the middle of the picture lands.
 - Tick **Lock aim** to keep the projector pointing at that spot while you move it. Untick it to let go. With several projectors selected, one tick locks them all.
-- A projector with a locked aim has a small crosshair with a padlock in the Scene list. Click it to unlock.
+- The crosshair with a padlock on the projector's row in the Scene list does the same. It is coloured while the aim is locked.
 - In an array or symmetry the aim lock belongs to the array: each copy has its own aim point, and the points move and turn with the array.
 
 ![Aim and image centre in one section](img/14-aim.jpg)

@@ -141,7 +141,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Scene list: drag rows before / after / into folders, open and close folders, the eye on every row, filter by type or by folder, Ctrl / Cmd and Shift multiselect (also in the view).
 - Toolbar → Symmetry. Expect a picker with X / Y / Z pictures; the plane starts at 0, 0, 0 on X and also mirrors anchors with their contents.
 - Select a projector. Expect a "+" where its image centre hits a surface; Lock aim keeps it pointing there when you move it.
-- [x] Lock a projector's aim, then make a line array of it and move or turn the array. Expect each copy to keep its own aim point, moving with the array. The Scene list shows a crosshair with a padlock; click it to unlock.
+- [x] Lock a projector's aim, then make a line array of it and move or turn the array. Expect each copy to keep its own aim point, moving with the array. The crosshair with a padlock on every projector in the Scene list locks and unlocks the aim, the lock beside it the item itself.
 - Hover an image edge of the selected projector. Expect a resize cursor; drag to change the throw. A library lens turns the edge orange at its limit; "Custom lens" has no limits and lists library lenses that fit.
 - Test pattern → Grid: change cells, line width, colours, circle, cross; show projector ID, logo, border colour and width; Image uploads your own pattern.
 - Trackpad: two fingers pan, pinch zooms. A mouse wheel still zooms.

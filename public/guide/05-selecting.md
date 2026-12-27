@@ -50,7 +50,7 @@ The list is grouped by type, with the number of items beside each heading. Dragg
 - The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
 - The **lock** (6) stops an item from being clicked or moved in the view. It is coloured while the item is locked; click it again to unlock.
-- A **crosshair with a padlock** shows on a projector with a [locked aim](14-projector-settings.md#aim); click it to let the aim go.
+- The **crosshair with a padlock**, on every projector, locks its [aim](14-projector-settings.md#aim). It is coloured while the aim is locked; click it again to unlock.
 
 ## The action ring
 

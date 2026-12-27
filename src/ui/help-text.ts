@@ -145,7 +145,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'scene.filters': { name: 'Filter by type or folder', tip: 'Show only one type or one folder', desc: 'Opens two lists under the search: one type of item, or one folder. Press it again to close them and show everything.' },
   'scene.folder': { name: 'Open / close', tip: 'Show or hide what is inside' },
   'scene.hide': { name: 'Show / hide', tip: 'Switch this item on or off', key: 'H', desc: 'An item switched off gives no light, casts no shadow and is left out of stats and the report.' },
-  'scene.unlockAim': { name: 'Unlock aim', tip: 'Aim locked: click to unlock', desc: 'This projector keeps aiming at one spot while it moves. Click to let it go.' },
+  'scene.aimLock': { name: 'Lock / unlock aim', tip: 'Keep aiming at the +', desc: 'Coloured: this projector keeps aiming at one spot while it moves. The projector has to point at a surface when you lock it.' },
   'scene.lock': { name: 'Lock / unlock', tip: 'Keep this item from being clicked in the view', desc: 'Locked items can\'t be picked or moved in the view, only in this list.' },
   'scene.layer': { name: 'Layer', tip: 'Put this item on a layer' },
   'layers.active': { name: 'Active layer', tip: 'Work on this layer: new items go on it', desc: 'Everything you add goes on the active layer. Copies keep the layer of the original.' },
