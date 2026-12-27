@@ -78,8 +78,8 @@ export interface Projector {
 export type SurfaceKind = 'wall' | 'box' | 'column' | 'curved' | 'dome' | 'sphere' | 'floor' | 'model' | 'door' | 'screen' | 'person'
   | 'truss-line' | 'truss-corner' | 'truss-square' | 'truss-circle' | 'truss-tower' | 'goal-post' | 'scaffold-tower'; // structures: src/model/structures.ts
 export type Units = 'mm' | 'cm' | 'm' | 'in' | 'ft';
-// The file itself lives once in project.assets (base64); several part-surfaces can point at it.
-export interface Asset { format: string; fileName: string; data: string; }
+// The file itself lives once in project.assets; several part-surfaces can point at it.
+export interface Asset { format: string; fileName: string; data: string | Blob; } // a model: its file's own bytes, which the browser keeps out of the page's memory; a picture: base64 text
 export interface SurfaceModel { assetId: string; units: Units; upAxis: 'y' | 'z'; part?: string; }
 export interface Surface {
   id: string; name: string; kind: SurfaceKind; visible: boolean;

@@ -374,8 +374,8 @@ test('offline: saved here, uploaded later; changed in two places: both are kept'
   await ana.context.close();
 });
 
-const MODEL = 'QUJD'.repeat(50_000);
-const addModel = (page: Page) => page.evaluate((data) => (window as any).__pjx.app.store.commit('Model', (d: any) => { d.assets.big = { format: 'glb', fileName: 'big.glb', data }; }), MODEL);
+const MODEL = Buffer.alloc(200_000, 'model'); // its own bytes, at the end of the file
+const addModel = (page: Page) => page.evaluate((text) => (window as any).__pjx.app.store.commit('Model', (d: any) => { d.assets.big = { format: 'glb', fileName: 'big.glb', data: new Blob([text], { type: 'application/octet-stream' }) }; }), MODEL.toString());
 const sending = (page: Page) => expect(note(page)).toContainText('Uploading to Shared folder');
 
 test('Save is done at once and the upload follows: work goes on, a second Save is no clash, and closing half way loses nothing', async ({ browser }) => {
@@ -386,13 +386,13 @@ test('Save is done at once and the upload follows: work goes on, a second Save i
   await rename(page, 'Second'); await expect(page.locator('.unsaved-dot')).toHaveClass(/ on/); await save(page); await expect(page.locator('.unsaved-dot')).not.toHaveClass(/ on/);
   await rename(page, 'Not saved yet');
   await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 15_000 }); await expect(page.locator('.unsaved-dot')).toHaveClass(/ on/);
-  const up = JSON.parse(file().data.toString()); expect(up.surfaces[0].name).toBe('Second'); expect(up.assets.big.data).toBe(MODEL); await expect(asks).toHaveCount(0);
+  expect(file().data.toString()).toContain('"Second"'); expect(file().data.subarray(-MODEL.length).equals(MODEL)).toBe(true); await expect(asks).toHaveCount(0);
   // leaving asks; closed all the same, the save goes up the next time, models and all
   drive.speed = MODEL.length / 20; await rename(page, 'Third'); await save(page); await sending(page);
   const leave = page.waitForEvent('dialog'); void page.close({ runBeforeUnload: true }); expect((await leave).type()).toBe('beforeunload'); await (await leave).accept(); await expect.poll(() => page.isClosed()).toBe(true);
   expect(file().properties.pjxOpen).toContain('Ana'); expect(file().data.toString()).not.toContain('Third'); // nobody else starts from the version before
   drive.speed = 0; const again = await ana.context.newPage(); await again.goto('/');
-  await expect.poll(() => file().data.toString()).toContain('Third'); expect(JSON.parse(file().data.toString()).assets.big.data).toBe(MODEL); await expect(again.locator('.toast', { hasText: 'two places' })).toHaveCount(0);
+  await expect.poll(() => file().data.toString()).toContain('Third'); expect(file().data.subarray(-MODEL.length).equals(MODEL)).toBe(true); await expect(again.locator('.toast', { hasText: 'two places' })).toHaveCount(0);
   expect([...drive.files.values()].filter((f) => f.name.startsWith('Museum'))).toHaveLength(1);
   await ana.context.close();
 });

@@ -8,7 +8,7 @@ import { toUp, fromUp, rotToUp, rotFromUp } from '../core/axes';
 import { findModel, searchModels } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
 import { aimCentreAt } from '../model/frustum';
-import { parseProject, serializeProject } from '../model/file';
+import { fromBase64, projectText, readProject } from '../model/file';
 import { newProject } from '../store/defaults';
 import { computeStats } from '../ui/StatsPanel';
 import { checkClearance } from '../model/clearance';
@@ -208,17 +208,17 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
   },
   rename_project(a) { commit('Rename project', (d) => { d.name = String(a.name); }); return { name: project().name }; },
   async open_project(a) {
-    const p = parseProject(a.text);
+    const p = await readProject(new Blob([a.base64 ? fromBase64(a.base64) : a.text]));
     app.store.load(p); app.actions.file.wrote(p); // its path is the connector's, so the app's Save asks where
     await app.vp.sync.whenLoaded(); app.vp.frame();
     toast(`Claude: Opened ${a.name}`, 3000);
     return { opened: a.name, name: project().name, projectors: project().projectors.length, surfaces: project().surfaces.length };
   },
-  save_project: () => ({ text: serializeProject(project()) }),
+  save_project: async () => ({ text: await projectText(project()) }), // JSON with the models as text: the connector writes text files
   async export_report(a) { return { text: a.layout === 'presentation' ? await presentationHtml() : await reportHtml(), note: 'Open the page in a browser to print or save as PDF.' }; },
   export_csv() { const p = project(); return { text: equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency)) }; },
   async import_model(a) {
-    const bytes = Uint8Array.from(atob(a.base64), (c) => c.charCodeAt(0));
+    const bytes = fromBase64(a.base64);
     const before = new Set(project().surfaces.map((s) => s.id));
     mayEdit();
     await app.actions.importFiles([new File([bytes], a.name)]);

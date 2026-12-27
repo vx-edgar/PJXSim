@@ -16,7 +16,7 @@ import { createSurface, createSeat, activeProjectors, litProjectors, nextViewNam
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
 import type { CameraKit, CameraLens } from './library/data/cameras';
-import { parseProject, serializeProject } from './model/file';
+import { projectBlob, readProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
@@ -546,7 +546,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     async openProjectFile(f: File) {
       try {
-        const p = parseProject(await f.text()), path = filePaths.get(f);
+        const p = await readProject(f), path = filePaths.get(f);
         store.load(p);
         file.wrote(p, path, path ? await fileTime(path) : undefined);
         vp.sync.whenLoaded().then(() => vp.frameAll());
@@ -566,7 +566,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         const drive = driveConfig.value && await (await import('./drive/drive')).save(p, as, auto);
         if (drive === 'done' || drive === 'wait') return drive;
         if (drive === 'ask') return pause();
-        const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
+        const data = projectBlob(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
           const newer = time && now && now > time + 2000;

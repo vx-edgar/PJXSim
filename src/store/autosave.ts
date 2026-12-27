@@ -1,11 +1,11 @@
 // Autosave to IndexedDB: a moment after each change, and at once when the page is hidden or closed.
 // Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
 // versions hold the project without them, each under its own key, so a save never rewrites big data.
-import { get, set, del, update, createStore, promisifyRequest } from 'idb-keyval';
+import { get, set, del, keys, update, createStore, promisifyRequest } from 'idb-keyval';
 import type { Asset, Project } from '../model/types';
 import { everyOption } from '../model/options';
 import type { Store } from './store';
-import { serializeProject, parseProject } from '../model/file';
+import { serializeProject, parseProject, lighten } from '../model/file';
 import { newId } from '../core/ids';
 
 const DELAY = 800, PICTURE = 10_000, KEEP = 20, RECENT = 'recent';
@@ -24,12 +24,13 @@ export const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object
 const UNDO_KEEP = 50;
 const serialized = new WeakMap<Project, string>(); // snapshots never change, so each is serialised once
 const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
-// Model and picture files, each written once. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob.
+// Model and picture files, each written once: a model as its own bytes. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob of text.
 const BIG = 32e6;
-export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([k, a]) => a.data && !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
+const stays = (k: string) => quick()('readonly', (s) => promisifyRequest(s.count(`asset:${k}`))); // another window may have deleted the project that had it (forgetRecent)
+export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([, a]) => a.data).map(async ([k, a]) => (storedAssets.has(k) && await stays(k)) || set(`asset:${k}`, typeof a.data === 'string' && a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
 const readAsset = async (k: string): Promise<Asset | undefined> => {
-  const a = await get<Omit<Asset, 'data'> & { data: string | Blob }>(`asset:${k}`);
-  return a && { ...a, data: typeof a.data === 'string' ? a.data : await a.data.text() };
+  const a = await get<Asset>(`asset:${k}`);
+  return a && lighten(a.data instanceof Blob && !a.data.type ? { ...a, data: await a.data.text() } : a); // no type: a Blob of text
 };
 // The other way: into a project kept without them. have: the ones in memory already.
 export async function fillAssets(p: Project, have: Project['assets'] = {}) {
@@ -231,12 +232,24 @@ export async function renameRecent(id: string, name: string) {
   await set(RECENT, (await listRecent()).map((r) => (r.id === id ? { ...r, name } : r)));
 }
 
-// shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
+// The model and picture files a saved project, its undo steps or a waiting upload names.
+const filesOf = (x: unknown): string[] => typeof x === 'string' ? Object.keys(JSON.parse(x).assets ?? {})
+  : Array.isArray(x) ? x.flatMap((w) => filesOf(w.data)) : [...(x as { past: string[] }).past, ...(x as { future: string[] }).future].flatMap(filesOf);
+
 export async function forgetRecent(id: string) {
   if (left()?.id === id) localStorage.removeItem(LEFT);
+  const own = (k: IDBValidKey) => typeof k === 'string' && (k.startsWith(`ver:${id}:`) || k === `undo:${id}`), names = (k: IDBValidKey) => typeof k === 'string' && /^(ver:|undo:|drive:waiting$)/.test(k);
+  const all = (await keys()).filter(names), read = async (k: IDBValidKey) => { const x = await get(k); return x ? filesOf(x) : []; };
+  // Its files go with it, unless another project here has them too. An unreadable save: they stay.
+  const gone = await (async () => {
+    const files = new Set((await Promise.all(all.filter(own).map(read))).flat());
+    for (const k of all) if (files.size && !own(k)) for (const f of await read(k)) files.delete(f);
+    return [...files];
+  })().catch(() => []);
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
+  await Promise.all(gone.map((k) => del(`asset:${k}`)));
 }

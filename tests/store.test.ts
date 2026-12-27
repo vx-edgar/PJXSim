@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
 import { createStore } from '../src/store/store';
-import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent, renameRecent, loadHistory } from '../src/store/autosave';
+import { startAutosave, listRecent, openRecent, listHistory, restore, duplicateRecent, renameRecent, loadHistory, forgetRecent } from '../src/store/autosave';
 import { emptyProject } from '../src/model/project';
 
 const rename = (s: ReturnType<typeof createStore>, name: string, merge?: string) => s.commit('Rename', (d) => { d.name = name; }, merge ? { merge } : undefined);
@@ -66,14 +66,15 @@ test('autosave keeps a model file once, not inside every version', async () => {
   for (let i = 0; i < 3; i++) { rename(s, `m${i}`); await saver.flush(); }
   const history = await listHistory(p.id);
   for (const v of history) expect(JSON.stringify(await get(`ver:${p.id}:${v.at}`)).length).toBeLessThan(5_000);
-  expect((await restore(p.id, history[2].at)).assets.a1.data).toHaveLength(10_000);
-  expect((await openRecent(p.id)).assets.a1.data).toHaveLength(10_000);
+  for (const back of [await restore(p.id, history[2].at), await openRecent(p.id)]) { // its own bytes, also from the text an older version kept
+    const { data } = back.assets.a1; expect(data).toBeInstanceOf(Blob); expect((data as Blob).size).toBe(7_500);
+  }
   saver.stop();
 });
 
 test('a duplicate is a project of its own, with its model files and picture', async () => {
   const p = emptyProject();
-  p.assets.d1 = { format: 'obj', fileName: 'd.obj', data: 'model' };
+  p.assets.d1 = { format: 'obj', fileName: 'd.obj', data: new Blob(['model'], { type: 'application/octet-stream' }) };
   const s = createStore(p);
   const saver = startAutosave(s, () => 'picture');
   rename(s, 'Show'); await saver.flush(); await saver.flush();
@@ -84,7 +85,7 @@ test('a duplicate is a project of its own, with its model files and picture', as
   expect(first.thumb).toBe('picture');
   const copy = await openRecent(first.id);
   expect(copy.id).not.toBe(p.id);
-  expect(copy.assets.d1.data).toBe('model');
+  expect(await (copy.assets.d1.data as Blob).text()).toBe('model');
   s.load(copy); rename(s, 'Changed'); await saver.flush();
   expect((await openRecent(p.id)).name).toBe('Show');
   saver.stop();
@@ -110,6 +111,21 @@ test('undo steps share one copy of a model the project no longer has', async () 
   rename(s, 'A'); rename(s, 'B'); s.commit('Delete', (d) => { delete d.assets.gone; }); await saver.flush();
   const { past } = await loadHistory(await openRecent(p.id)), files = past.map((x) => x.assets.gone).filter(Boolean);
   expect(files).toHaveLength(3); expect(files[0].data).toBe('model'); expect(new Set(files).size).toBe(1);
+  saver.stop();
+});
+
+test('deleting a project takes its model files along, but not one that another project has', async () => {
+  const { get } = await import('idb-keyval'), model = (n: string) => ({ format: 'glb', fileName: n, data: new Blob([n], { type: 'application/octet-stream' }) });
+  const a = emptyProject(), b = emptyProject(), s = createStore(a), saver = startAutosave(s);
+  s.commit('Import', (d) => { d.assets.own = model('own'); d.assets.both = model('both'); d.assets.undone = model('undone'); }); await saver.flush();
+  s.commit('Delete', (d) => { delete d.assets.undone; }); await saver.flush();
+  s.load(b); s.commit('Import', (d) => { d.assets.both = model('both'); }); await saver.flush();
+  await forgetRecent(a.id);
+  expect(await get('asset:own')).toBeUndefined(); expect(await get('asset:undone')).toBeUndefined();
+  expect(await ((await openRecent(b.id)).assets.both.data as Blob).text()).toBe('both');
+  // opened again from its file: the model is written again
+  s.load(a); s.commit('Import', (d) => { d.assets.own = model('own'); }); await saver.flush();
+  expect(await ((await openRecent(a.id)).assets.own.data as Blob).text()).toBe('own');
   saver.stop();
 });
 

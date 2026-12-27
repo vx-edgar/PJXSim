@@ -16,7 +16,8 @@ const fakeDesktop = (page: Page) => page.addInitScript(() => {
     invoke: async (cmd: string, a: any, o: any) => {
       if (cmd === 'take_opened') return w.opened ?? [];
       if (cmd === 'plugin:dialog|save') { w.dialogs.push(a.options.defaultPath); return w.answer; }
-      if (cmd === 'save_file') { if (w.locked) throw 'forbidden path'; w.touch(JSON.parse(o.headers.path), new TextDecoder().decode(a), Date.now()); return; }
+      if (cmd === 'save_file') { if (w.locked) throw 'forbidden path'; const { path, first, last } = o.headers; w.parts = first === 'true' ? [a] : [...w.parts, a]; if (last === 'true') w.touch(JSON.parse(path), await new Blob(w.parts).text(), Date.now()); return; }
+      if (cmd === 'plugin:fs|read_file') return new TextEncoder().encode(disk()[a.path].text).buffer;
       if (cmd === 'plugin:fs|write_text_file') { if (w.locked) throw 'forbidden path'; w.touch(decodeURIComponent(o.headers.path), new TextDecoder().decode(a), Date.now()); return; }
       if (cmd === 'plugin:fs|stat') { const f = disk()[a.path]; if (!f) throw 'no such file'; return { mtime: f.time }; }
       if (cmd.includes('|get_all_')) return [];
@@ -102,7 +103,7 @@ test('desktop: Save asks again rather than replace a file changed elsewhere, one
 test('desktop: a project opened by a double-click saves back to its own file', async ({ page }) => {
   await fakeDesktop(page); await preset(page);
   await page.keyboard.press('Control+s'); await expect(light(page)).toBeHidden();
-  await page.addInitScript(() => { const w = window as any, text = w.disk()['/jobs/Show.pjx'].text; w.opened = [{ name: 'Show.pjx', path: '/jobs/Show.pjx', text, error: null }]; localStorage.removeItem('pjx:files'); });
+  await page.addInitScript(() => { (window as any).opened = [{ name: 'Show.pjx', path: '/jobs/Show.pjx' }]; localStorage.removeItem('pjx:files'); });
   await page.reload();
   await expect(page.locator('.toast').filter({ hasText: 'Opened Show.pjx' })).toBeVisible();
   await expect(light(page)).toBeHidden();
@@ -139,7 +140,7 @@ test('the Save icon spins until the save is done', async ({ page }) => {
   await fakeDesktop(page); await preset(page);
   const spin = toolBtn(page, 'Save').locator('.saving');
   await expect(spin).toHaveCount(0);
-  await page.evaluate(() => { const T = (window as any).__TAURI_INTERNALS__, invoke = T.invoke; T.invoke = async (cmd: string, ...a: any[]) => { if (cmd.endsWith('write_text_file')) await new Promise((r) => { (window as any).finish = r; }); return invoke(cmd, ...a); }; });
+  await page.evaluate(() => { const T = (window as any).__TAURI_INTERNALS__, invoke = T.invoke; T.invoke = async (cmd: string, ...a: any[]) => { if (cmd === 'save_file') await new Promise((r) => { (window as any).finish = r; }); return invoke(cmd, ...a); }; });
   await toolBtn(page, 'Save').click();
   await page.waitForFunction(() => (window as any).finish); await page.waitForTimeout(700); // longer than the least it shows
   await expect(spin).toBeVisible();

@@ -1,7 +1,8 @@
 // Model and scene import: OBJ, GLB/glTF, DAE (Collada), FBX and SketchUp SKP (via openskp -> GLB).
-// The file is kept as base64 in project.assets so a saved project is self-contained.
+// The file's own bytes are kept in project.assets, so a saved project is self-contained.
 import * as THREE from 'three';
 import type { Asset, SurfaceModel } from '../model/types';
+import { fromBase64, rawBlob } from '../model/file';
 import { guessUnits, partName } from './helper';
 
 export const MODEL_EXTENSIONS = ['.obj', '.glb', '.gltf', '.dae', '.fbx', '.skp'];
@@ -11,18 +12,7 @@ export interface ImportedModel { object: THREE.Object3D; parts: string[]; asset:
 
 export const extensionOf = (name: string) => name.slice(name.lastIndexOf('.')).toLowerCase();
 
-function toBase64(bytes: Uint8Array) {
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-function fromBase64(b64: string) {
-  const bin = atob(b64);
-  const out = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-  return out;
-}
-const buf = (b: Uint8Array) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+const buf = (b: Uint8Array) => (b.byteLength === b.buffer.byteLength ? b.buffer : b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)) as ArrayBuffer;
 
 // A model's own pictures are never drawn (the analysis colours every surface), only that it has them matters: they are not read, as
 // unpacked they take far more memory than the model (64 MB for one of 4096 x 4096).
@@ -52,7 +42,7 @@ async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D>
   }
 }
 
-export const parseEmbedded = (a: Asset) => parse(a.format, fromBase64(a.data));
+export const parseEmbedded = async (a: Asset) => parse(a.format, typeof a.data === 'string' ? fromBase64(a.data) : new Uint8Array(await a.data.arrayBuffer()));
 
 // Named meshes become separate parts, so a building's walls can be hidden or selected one by one.
 export function listParts(object: THREE.Object3D): string[] {
@@ -74,7 +64,7 @@ export async function loadModelFile(file: File): Promise<ImportedModel> {
   const known = format === 'skp' || format === 'glb' || format === 'gltf' || format === 'dae';
   return {
     object, parts: listParts(object),
-    asset: { format, fileName: file.name, data: toBase64(bytes) },
+    asset: { format, fileName: file.name, data: rawBlob([bytes]) },
     surfaceModel: { units: known ? 'm' : guessUnits(Math.max(size.x, size.y, size.z)), upAxis: 'y' },
   };
 }

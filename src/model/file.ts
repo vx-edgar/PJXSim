@@ -1,5 +1,5 @@
 // Project files: JSON with a top-level schemaVersion. Bump it on breaking changes and add a migration.
-import type { Project, Surface, SurfaceKind, Units } from './types';
+import type { Asset, Project, Surface, SurfaceKind, Units } from './types';
 import { emptyProject } from './project';
 import { createProjector } from './projector';
 import { STAGE, stageOf } from './options';
@@ -9,8 +9,62 @@ export const SCHEMA_VERSION = 4;
 const NOT_A_PROJECT = 'Not a PJxSim project file';
 
 export const serializeProject = (p: Project) => JSON.stringify(p);
-// The same file in pieces, one for each model or picture, so that a big project is never in memory a second time as one long text.
-export const projectBlob = ({ assets, ...p }: Project) => new Blob([JSON.stringify(p).slice(0, -1), ',"assets":{', ...Object.entries(assets).map(([k, a], i) => new Blob([`${i ? ',' : ''}${JSON.stringify(k)}:`, JSON.stringify(a)])), '}}'], { type: 'application/octet-stream' });
+
+const MODEL = /^(obj|glb|gltf|dae|fbx|skp)$/i, STEP = 2 ** 22; // characters turned at a time; a multiple of 4
+export const isModel = (a: Asset) => MODEL.test(a.format);
+export function fromBase64(b64: string): Uint8Array<ArrayBuffer> {
+  const bin = atob(b64), out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+// A model kept as text, by a version up to 1.5: its own bytes. What can't be read stays as it is, and says so when it is drawn.
+export function lighten(a: Asset): Asset {
+  if (typeof a.data !== 'string' || !a.data || !isModel(a)) return a;
+  const parts: Uint8Array<ArrayBuffer>[] = [];
+  try { for (let i = 0; i < a.data.length; i += STEP) parts.push(fromBase64(a.data.slice(i, i + STEP))); } catch { return a; }
+  return { ...a, data: rawBlob(parts) };
+}
+const RAW = 'application/octet-stream';
+export const rawBlob = (parts: BlobPart[]) => new Blob(parts, { type: RAW });
+
+// The project file. Without models it is JSON, which every version opens. With models it is a package: a line that says so with the length
+// of the JSON, the JSON, then each model's own bytes in the same order ({ bytes: length } stands in its place). Nothing is copied to make it.
+const HEAD = /^PJxSim package (\d+) (\d+)\n/;
+export function projectBlob(p: Project): Blob {
+  const models = Object.values(p.assets).map((a) => a.data).filter((d): d is Blob => d instanceof Blob);
+  if (!models.length) return new Blob([serializeProject(p)], { type: RAW });
+  const json = new Blob([JSON.stringify({ ...p, assets: Object.fromEntries(Object.entries(p.assets).map(([k, a]) => [k, a.data instanceof Blob ? { ...a, data: { bytes: a.data.size } } : a])) })]);
+  return new Blob([`PJxSim package 1 ${json.size}\n`, json, ...models], { type: RAW });
+}
+export async function readProject(file: Blob): Promise<Project> {
+  const head = HEAD.exec(await file.slice(0, 64).text());
+  if (!head) {
+    const p = parseProject(await file.text());
+    for (const k of Object.keys(p.assets)) p.assets[k] = lighten(p.assets[k]);
+    return p;
+  }
+  if (+head[1] > 1) throw new Error('This project was saved by a newer version of PJxSim. Update the app to open it.');
+  let at = head[0].length + +head[2];
+  const p = parseProject(await file.slice(head[0].length, at).text());
+  for (const a of Object.values(p.assets)) {
+    const bytes: unknown = (a.data as unknown as { bytes?: number })?.bytes;
+    if (bytes === undefined) continue;
+    if (!Number.isSafeInteger(bytes) || (bytes as number) < 0 || at + (bytes as number) > file.size) throw new Error(`This project file is not complete: ${a.fileName} is missing. Copy or download it again`);
+    a.data = rawBlob([await file.slice(at, at += bytes as number).arrayBuffer()]); // a copy: the file itself may be moved or saved over
+  }
+  return p;
+}
+// As one text with the models in it, for the Claude connector.
+export async function projectText(p: Project): Promise<string> {
+  const assets: Project['assets'] = {};
+  for (const [k, a] of Object.entries(p.assets)) assets[k] = a.data instanceof Blob ? { ...a, data: toBase64(new Uint8Array(await a.data.arrayBuffer())) } : a;
+  return serializeProject({ ...p, assets });
+}
+function toBase64(bytes: Uint8Array) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
 
 export function parseProject(text: string): Project {
   let raw: any;

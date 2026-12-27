@@ -5,7 +5,7 @@ import { app, overlay } from '../ui/app-parts';
 import { isDesktop, toast } from '../core/platform';
 import { newId } from '../core/ids';
 import { newProject } from '../store/defaults';
-import { parseProject, projectBlob, serializeProject } from '../model/file';
+import { projectBlob, readProject, serializeProject } from '../model/file';
 import { fillAssets, keepAssets, listRecent, loadHistory, openRecent, withoutAssetData } from '../store/autosave';
 import { everyOption } from '../model/options';
 import type { Project } from '../model/types';
@@ -180,10 +180,8 @@ const followName = (f: Pick<api.DriveFile, 'id' | 'name'>) => { const p = app.st
 // A save is done once this device has it; the upload follows by itself, also after PJxSim was closed.
 const keyOf = (x: DriveRef | Waiting, project: string) => x.key ?? x.id ?? project; // no key: from an older version
 const coming = (id: string) => waiting.value.some((w) => w.id === id && !w.clash);
-const TEXT_LIMIT = 5e8; // characters in one text: a browser can't read a bigger file back
 // to: a new file of that name; else the project's own.
 async function queue(p: Project, { to, auto }: { to?: string; auto?: boolean } = {}) {
-  if (Object.values(p.assets).reduce((n, a) => n + a.data.length, 0) > TEXT_LIMIT) throw new Error('with its models it is over 500 MB, too big to open again from the shared folder');
   const models = await keepAssets(p).then(() => true, () => false);
   // From here to wrote() without a pause: an upload that ends meanwhile changes the same things (sent).
   const r: DriveRef = to ? { name: to, key: newId('up') } : refOf(p)!, key = keyOf(r, p.id), at = Math.max(Date.now(), ...waiting.value.map((w) => w.at + 1));
@@ -332,7 +330,7 @@ const show = async (p: Project, history?: Awaited<ReturnType<typeof loadHistory>
 async function fetchOpen(f: api.DriveFile) {
   const busy = toast(`Opening ${f.name}…`, 0);
   try {
-    const p = parseProject(await api.content(f.id).then((r) => r.text()));
+    const p = await readProject(await api.content(f.id).then((r) => r.blob()));
     if (stem(fileName(p.name)) !== stem(f.name)) p.name = stem(f.name); // renamed since it was saved
     await app.flushAutosave();
     void show(p);
@@ -366,7 +364,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
         { id: 'copy', label: 'Open a copy', note: `Makes “${name} copy” in the shared folder for you to edit.` },
         ...(mine(h) ? [{ id: 'take', label: 'Edit here', note: `Takes over from ${h.device}. Save there first.` }] : [])] });
       if (!a.id) return;
-      if (a.id === 'copy') { await app.flushAutosave(); const p = parseProject(await api.content(id).then((r) => r.text())); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
+      if (a.id === 'copy') { await app.flushAutosave(); const p = await readProject(await api.content(id).then((r) => r.blob())); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
       look = a.id === 'look';
     }
     if (looking) { looking = null; status(); } // shows the file's own project again

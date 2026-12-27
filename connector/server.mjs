@@ -162,7 +162,8 @@ async function callTool(name, args = {}) {
     target = filePath(args.path);
     const buf = fs.readFileSync(target);
     appArgs.name = nodePath.basename(target);
-    appArgs[t.file === 'read-text' ? 'text' : 'base64'] = t.file === 'read-text' ? buf.toString('utf8') : buf.toString('base64');
+    const text = t.file === 'read-text' && !buf.subarray(0, 15).equals(Buffer.from('PJxSim package ')); // a project with models is a package, not text
+    appArgs[text ? 'text' : 'base64'] = buf.toString(text ? 'utf8' : 'base64');
   }
   if (t.file === 'write') {
     target = filePath(args.path, t.ext);

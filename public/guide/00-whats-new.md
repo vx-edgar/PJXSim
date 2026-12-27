@@ -2,6 +2,8 @@
 
 ## 28 December 2026
 
+- **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
+- **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
 - **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.
 - **Faster figures with many projectors:** the lux, nits and pixel size figures come several times sooner on a show of 50 or 100 projectors, and use much less memory.
 - **Safer Save on Mac and Windows:** the new file is complete before it replaces the old one, so a crash or a full disk never spoils your project.
