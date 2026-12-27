@@ -35,12 +35,14 @@ With several projectors selected, one change goes to all of them: see [Several p
 **How to use it**
 
 1. Open the **Scene** tab on the left and click a row to select it. Double-click it to zoom to it.
-2. Type in **Filter by name** (1), or show only one type (2) or one folder.
+2. Type in **Filter by name** (1). The button beside it opens two lists to show only one type (2) or one folder; press it again to close them and see everything.
 3. Drag a row onto a group, anchor, array or truss to put it inside.
 
 **The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off, lock, unlock or delete it. If several items are selected it acts on all of them.
 
 ![The Scene list](img/05-scene-list.jpg)
+
+The list is grouped by type, with the number of items beside each heading. Dragging changes the order inside a group.
 
 - The **arrow** (3) opens or closes a group or an effector.
 - The **dot** (4) puts the item on a [display layer](24-layers-and-options.md#display-layers).

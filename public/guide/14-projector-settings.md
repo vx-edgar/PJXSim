@@ -1,6 +1,6 @@
 # Projector and lens settings
 
-Select a projector and everything about it is in the inspector, from top to bottom. Click a red title to fold that section.
+Select a projector and everything about it is in the inspector, in sections. Click a title to open its section; the lens is open first.
 
 ![A projector in the inspector](img/14-inspector.jpg)
 

@@ -73,9 +73,10 @@ Drag the inner edge of a side panel to make it wider; double-click the edge to r
 
 **How to use it**
 
-1. Drag a section by its title to put it higher or lower; a line shows where it will land.
-2. Click a title to fold or open the section. The arrow button at the top folds them all.
+1. Click a title to open its section; the one that was open folds shut. Click it again to fold it.
+2. The arrow button at the top folds them all. When none is open, it opens them all together.
+3. Drag a section by its title to put it higher or lower; a line shows where it will land.
 
 ![Dragging a section of the inspector](img/01-inspector-drag.jpg)
 
-Each kind of item (projectors, surfaces, groups and so on) keeps its own order, in every project. [Settings](28-settings.md#order-of-the-inspector) holds the order, which sections start folded, and a reset.
+Each kind of item (projectors, surfaces, groups and so on) keeps its own order, in every project. [Settings](28-settings.md#order-of-the-inspector) holds the order, which sections start open, and a reset.

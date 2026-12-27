@@ -12,6 +12,32 @@ async function drag(page: Page, from: string, to: string) {
   await page.mouse.move(p.x + 40, p.y - 20, { steps: 3 }); await page.mouse.move(q.x + 40, q.y + 3, { steps: 5 });
 }
 
+test.use({ storageState: { cookies: [], origins: [] } }); // the sections as a person first gets them
+
+test('the inspector is an accordion, the scene list is grouped by type', async ({ page }) => {
+  await freshPreset(page);
+  await select(page, 'projectors');
+  const open = () => page.locator('.inspector [data-section][open]').evaluateAll((l) => l.map((e) => (e as HTMLElement).dataset.section));
+  const title = (s: string) => page.locator(`.inspector [data-section="${s}"] summary`);
+  expect(await open()).toEqual(['Lens']);
+  await title('Position').click(); await expect.poll(open).toEqual(['Position']); // one at a time
+  await select(page, 'surfaces'); expect(await open()).toEqual(['Surface']);
+  await select(page, 'projectors'); await expect.poll(open).toEqual(['Position']); // kept for this kind of item
+  await title('Position').click(); await expect.poll(open).toEqual([]);
+  await page.getByRole('button', { name: 'Expand all sections' }).click();
+  await expect.poll(async () => (await open()).length).toBe((await titles(page)).length);
+  await title('Light').click(); await expect.poll(async () => (await open()).includes('Light')).toBe(false); // open: a click shuts just that one
+  await title('Light').click(); await expect.poll(open).toEqual(['Light']);
+
+  const heads = page.locator('.tree-head');
+  await expect(heads.first()).toContainText('Projectors'); await expect(heads.nth(1)).toContainText('Surfaces');
+  await page.getByRole('button', { name: 'Filter by type or folder' }).click();
+  await page.getByLabel('Show only this type').selectOption('surface');
+  await expect(heads).toHaveCount(1); await expect(heads).toContainText('Surfaces');
+  await page.getByRole('button', { name: 'Filter by type or folder' }).click(); // closing the lists clears them
+  await expect(heads).toHaveCount(2);
+});
+
 test('inspector sections: drag, keep, fold, set in Settings, reset', async ({ page }) => {
   await freshPreset(page);
   await select(page, 'projectors');
@@ -47,6 +73,7 @@ test('inspector sections: drag, keep, fold, set in Settings, reset', async ({ pa
   expect(await page.evaluate(() => [...document.querySelectorAll('.dialog [data-help], .dialog button, .dialog select, .dialog input')].filter((e) => !(window as any).__pjx.helpFor(e)?.known).length)).toBe(0);
   await drag(page, `.section-list [data-section="Duplicate"]`, `.section-list [data-section="Projector"]`); await page.mouse.up();
   await page.getByRole('checkbox', { name: 'Lens starts open' }).uncheck();
+  await page.getByRole('checkbox', { name: 'Light starts open' }).check();
   await page.waitForTimeout(800); // autosave
   await page.reload();
   await page.locator('.home').locator('[data-help="home.continue"]').click();

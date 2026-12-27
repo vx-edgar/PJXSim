@@ -16,7 +16,7 @@ for (const renderer of ['webgl', 'webgpu']) test(`gain changes nits and Coverage
   test.skip(info.project.name !== 'chromium', 'picks its own renderer');
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors: string[] = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
+  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r, sections: { multi: { shut: [] } } })); }, renderer);
   await freshPreset(page);
   // two walls side by side that share one material, one projector on both
   await page.evaluate(() => {
