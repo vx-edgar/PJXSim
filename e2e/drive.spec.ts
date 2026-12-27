@@ -53,7 +53,7 @@ test('autosave writes to the shared folder without a word, and leaves a clash to
   const auto = () => page.evaluate(() => (window as any).__pjx.app.actions.autosaveFile());
   await signIn(page); await saveShared(page, 'Opera house'); await expect(page.locator('.act .saving')).toHaveCount(0); await expect(page.locator('.toast', { hasText: 'Saved Opera house' })).toHaveCount(0);
   await rename(page, 'By itself'); await auto();
-  expect(file().data.toString()).toContain('By itself'); await expect(page.locator('.toast')).toHaveCount(0); await expect(page.locator('.act .saving')).toHaveCount(0);
+  await expect.poll(() => file().data.toString()).toContain('By itself'); await expect(note(page)).toContainText('Saved to Shared folder'); await expect(page.locator('.toast')).toHaveCount(0); await expect(page.locator('.act .saving')).toHaveCount(0);
   file().headRevisionId = 'newer'; await rename(page, 'Clash'); await auto();
   await expect(page.locator('.toast', { hasText: 'Autosave paused' })).toHaveCount(1); await expect(page.getByRole('dialog', { name: /changed in two places/ })).toHaveCount(0);
   expect(file().data.toString()).not.toContain('Clash');
@@ -207,7 +207,7 @@ test('an account the folder is not shared with is told so, and keeps its work', 
   await toolBtn(page, 'Home').click(); await expect(page.locator('.drive-state')).toContainText(why);
   // shared again: the same Save goes into the same file
   drive.shut.clear(); await page.keyboard.press('Escape'); await save(page);
-  await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Kept'); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx'))).toHaveLength(1);
+  await expect.poll(() => drive.named('Museum.pjx')!.data.toString()).toContain('Kept'); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx') && f.parents[0] === FOLDER)).toHaveLength(1); // not the snapshot of the release
   await ana.context.close();
 });
 
@@ -374,6 +374,57 @@ test('offline: saved here, uploaded later; changed in two places: both are kept'
   await ana.context.close();
 });
 
+const MODEL = 'QUJD'.repeat(50_000);
+const addModel = (page: Page) => page.evaluate((data) => (window as any).__pjx.app.store.commit('Model', (d: any) => { d.assets.big = { format: 'glb', fileName: 'big.glb', data }; }), MODEL);
+const sending = (page: Page) => expect(note(page)).toContainText('Uploading to Shared folder');
+
+test('Save is done at once and the upload follows: work goes on, a second Save is no clash, and closing half way loses nothing', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = () => drive.named('Museum.pjx')!, asks = page.getByRole('dialog', { name: /changed in two places/ });
+  await signIn(page); await saveShared(page, 'Museum'); await addModel(page); drive.speed = MODEL.length / 4; // four seconds each
+  await rename(page, 'First'); const from = Date.now(); await page.evaluate(() => (window as any).__pjx.app.actions.saveProjectFile()); expect(Date.now() - from).toBeLessThan(2000);
+  await sending(page); await expect(page.locator('.unsaved-dot')).not.toHaveClass(/ on/); expect(file().data.toString()).not.toContain('First');
+  await rename(page, 'Second'); await expect(page.locator('.unsaved-dot')).toHaveClass(/ on/); await save(page); await expect(page.locator('.unsaved-dot')).not.toHaveClass(/ on/);
+  await rename(page, 'Not saved yet');
+  await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 15_000 }); await expect(page.locator('.unsaved-dot')).toHaveClass(/ on/);
+  const up = JSON.parse(file().data.toString()); expect(up.surfaces[0].name).toBe('Second'); expect(up.assets.big.data).toBe(MODEL); await expect(asks).toHaveCount(0);
+  // leaving asks; closed all the same, the save goes up the next time, models and all
+  drive.speed = MODEL.length / 20; await rename(page, 'Third'); await save(page); await sending(page);
+  const leave = page.waitForEvent('dialog'); void page.close({ runBeforeUnload: true }); expect((await leave).type()).toBe('beforeunload'); await (await leave).accept(); await expect.poll(() => page.isClosed()).toBe(true);
+  expect(file().properties.pjxOpen).toContain('Ana'); expect(file().data.toString()).not.toContain('Third'); // nobody else starts from the version before
+  drive.speed = 0; const again = await ana.context.newPage(); await again.goto('/');
+  await expect.poll(() => file().data.toString()).toContain('Third'); expect(JSON.parse(file().data.toString()).assets.big.data).toBe(MODEL); await expect(again.locator('.toast', { hasText: 'two places' })).toHaveCount(0);
+  expect([...drive.files.values()].filter((f) => f.name.startsWith('Museum'))).toHaveLength(1);
+  await ana.context.close();
+});
+
+test('an upload whose answer got lost is not a clash', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = () => drive.named('Museum.pjx')!;
+  await signIn(page); await saveShared(page, 'Museum'); await rename(page, 'Arrived');
+  await page.route('https://www.googleapis.com/up?**', async (r) => { drive.put(file().id, { properties: await page.evaluate(() => (window as any).last) }, r.request().postDataBuffer(), 'Ana Cruz'); await r.abort(); });
+  await page.route('**/upload/drive/**', async (r) => { const { properties } = r.request().postDataJSON() ?? {}; if (properties) await page.evaluate((p) => { (window as any).last = p; }, properties); await r.fallback(); });
+  await save(page); await expect(note(page)).toContainText('Waiting to upload'); expect(file().data.toString()).toContain('Arrived'); const rev = file().headRevisionId;
+  await page.unrouteAll(); await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await expect(note(page)).toContainText('Saved to Shared folder'); expect(file().headRevisionId).toBe(rev); await rename(page, 'Next'); await save(page); await expect.poll(() => file().data.toString()).toContain('Next');
+  await ana.context.close();
+});
+
+test('Home while it uploads: open it again at once, or it is released when the upload is done; Save as meanwhile makes both files', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = (n = 'Museum') => drive.named(`${n}.pjx`), release = page.getByRole('button', { name: 'Release edit' });
+  await signIn(page); await saveShared(page, 'Museum'); await addModel(page); drive.speed = MODEL.length / 4;
+  await rename(page, 'On its way'); await toolBtn(page, 'Home').click(); await expect(page.locator('.home')).toBeVisible(); await page.waitForTimeout(700);
+  await page.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect(page.locator('.home')).toHaveCount(0, { timeout: 1500 }); expect(file()!.data.toString()).not.toContain('On its way'); await expect(release).toBeVisible();
+  await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 10_000 }); expect(file()!.data.toString()).toContain('On its way'); await expect(release).toBeVisible(); expect(file()!.properties.pjxOpen).toBeTruthy();
+  // Release, and a change after it: that goes up too before anyone gets the project
+  await rename(page, 'Before'); await release.click(); await expect(note(page)).toContainText('Uploading, then released'); await rename(page, 'After'); expect(file()!.properties.pjxOpen).toBeTruthy();
+  await expect(note(page)).toContainText('Free to edit', { timeout: 20_000 }); expect(file()!.data.toString()).toContain('After'); expect(file()!.properties.pjxOpen).toBeFalsy(); await page.getByRole('button', { name: 'Edit', exact: true }).click(); await expect(release).toBeVisible();
+  // Save as
+  await rename(page, 'For the first'); await save(page); await sending(page); await rename(page, 'For the second');
+  await page.keyboard.press('Control+Shift+s'); await page.getByLabel('Name', { exact: true }).fill('Copy'); await page.getByRole('button', { name: 'Shared folder' }).last().click();
+  await expect.poll(() => file('Copy')?.data.toString() ?? '', { timeout: 20_000 }).toContain('For the second'); expect(file()!.data.toString()).toContain('For the first'); expect(file()!.data.toString()).not.toContain('For the second');
+  await expect(note(page)).toContainText('Saved to Shared folder'); await expect(release).toBeVisible(); await expect.poll(() => file()!.properties.pjxOpen).toBeFalsy(); expect(file('Copy')!.properties.pjxOpen).toBeTruthy();
+  await ana.context.close();
+});
+
 test('every control of the shared folder has help', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   const missing = () => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
@@ -512,6 +563,26 @@ test('live link: the client sees the editor’s cursor and changes as they happe
     await f.getByRole('button', { name: 'Load the new save' }).click(); await expect(f.getByLabel('PIN')).toBeVisible();
     await guest.close(); await ana.context.close();
   } finally { base.stop(); }
+});
+
+test('desktop: closing the window while it uploads says so first; a second close quits', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+  await ana.context.addInitScript(() => {
+    const w = window as any, back: Record<number, any> = {}; let id = 0; w.quits = 0; w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+    localStorage.setItem('pjx:drive:token', JSON.stringify({ token: 'T', until: Date.now() + 3e6 }));
+    w.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: (f: any) => { back[++id] = f; return id; }, unregisterCallback() {},
+      invoke: async (cmd: string, a: any) => {
+        if (cmd === 'plugin:event|listen' && a.event === 'tauri://close-requested') w.close2 = () => back[a.handler]({ event: a.event, id: 1, payload: null });
+        if (cmd === 'plugin:window|destroy') w.quits++;
+        if (cmd === 'take_opened') return []; if (cmd.includes('|get_all_')) return []; if (cmd.includes('is_visible')) return true; return null;
+      } };
+  });
+  const press = async () => { await page.evaluate(() => (window as any).close2()); return page.evaluate(() => (window as any).quits); };
+  await page.goto('/'); await page.waitForFunction(() => (window as any).close2 && (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'wizard'; }); await page.getByRole('button', { name: 'Create project' }).click(); await expect(page.locator('.outliner')).toContainText('Screen wall');
+  drive.speed = 2000; await save(page); await page.getByLabel('Name', { exact: true }).fill('Museum'); await page.getByRole('button', { name: 'Shared folder' }).click(); await sending(page);
+  expect(await press()).toBe(0); await expect(page.locator('.toast', { hasText: 'Close again to quit' })).toBeVisible(); expect(await press()).toBe(1);
+  await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); expect(await press()).toBe(2); // nothing under way: it just closes
+  await ana.context.close();
 });
 
 test('desktop: signs in through the browser once, then stays signed in by the kept key', async ({ browser }) => {

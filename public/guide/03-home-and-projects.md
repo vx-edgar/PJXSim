@@ -65,7 +65,7 @@ For a curved screen, dome or room you can also choose the **Arrangement**: *In a
 
 You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server, unless you set up the [shared folder on Google Drive](34-shared-folder.md). Opening a file replaces what is on screen; the project you were working on stays under Recent.
 
-**The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off.
+**The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off. In the shared folder the project still [uploads by itself](34-shared-folder.md#saving) after that.
 
 **The loading icon:** the icon of **Save** turns into a spinning circle until the save is done.
 

@@ -121,6 +121,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |
 | [See the picture wash out](19-ambient-and-blend.md#see-the-picture-wash-out) | Showing a client why the lights have to go down |
 | [Blend](19-ambient-and-blend.md#blend) | Seeing the stage with edge blending, the fade that the projectors or the media server apply on site |
+| [Shadows](19-ambient-and-blend.md#shadows) | Looking past what stands in the light, and moving a big project faster |
 | [Warp preview](19-ambient-and-blend.md#warp-preview) | Seeing how much the picture must bend to land straight, for each projector |
 | [Add a camera](20-calibration-cameras.md#add-a-camera) | Testing which kit sees the whole screen |
 | [Place and aim a camera](20-calibration-cameras.md#place-and-aim-a-camera) | Finding a spot that sees everything |
@@ -178,6 +179,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Looking only](34-shared-folder.md#looking-only) | Following someone's work live, with nothing you can change by mistake |
 | [Ask to edit](34-shared-folder.md#ask-to-edit) | Asking the person who edits to let you in; **Approve** saves and hands over |
 | [Snapshots](34-shared-folder.md#snapshots) | Going back to where someone left off when they released the project, or adding it as a design option |
+| [Saving](34-shared-folder.md#saving) | Going on straight after Save, while the project uploads by itself |
 | [Without internet](34-shared-folder.md#without-internet) | Working on a site with no connection |
 | [The live cursor](34-shared-folder.md#the-live-cursor) | Your client sees your cursor, with your name, as you work |
 | [Opening PJxSim with a code](35-access-codes.md#opening-pjxsim-with-a-code) | Only people with a code can use the app |

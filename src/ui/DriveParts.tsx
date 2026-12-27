@@ -35,7 +35,7 @@ export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListP
   const [naming, setNaming] = useState('');
   useEffect(() => {
     void loadWaiting(); void refresh();
-    const t = setInterval(() => void refresh(), 30_000), on = () => void refresh();
+    const t = setInterval(() => { void refresh(); void loadWaiting(); }, 30_000), on = () => void refresh();
     window.addEventListener('online', on);
     return () => { clearInterval(t); window.removeEventListener('online', on); };
   }, []);
@@ -45,7 +45,7 @@ export function DriveList({ q, f, setF, go, rename, forget, recent }: DriveListP
   return <div class="drive-list">
     <div class="drive-bar"><p class="drive-state muted small" role="status"><i class={`dot ${s === 'error' ? 'bad' : off ? 'off' : 'ok'}`} />{said}</p>{!!all?.length && <HomeFilters f={f} set={setF} times={all.map((e) => e.at)} authors={all.map((e) => e.author ?? e.by)} />}</div>
     {s === 'signin' && <div class="drive-in"><b>See your Google Drive projects here</b><span class="muted">Home then lists every project in the folder you share.</span><SignIn /></div>}
-    {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} waits to go to Google Drive.` : `${waits.length} projects wait to go to Google Drive.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself when you are online and signed in.'}</span></span></p>}
+    {waits.length > 0 && <p class="drive-wait"><i class="dot wait" /><span><b>{waits.length === 1 ? `${waits[0].name} is not on Google Drive yet.` : `${waits.length} projects are not on Google Drive yet.`}</b> <span class="muted">Saved on this device; {waits.some((w) => w.clash) ? 'open it to choose which version to keep.' : 'uploads by itself while you are online and signed in.'}</span></span></p>}
     {shown && (shown.length ? <>{asList.value && <ListHead second="Author" />}<ul class={`recent${asList.value ? ' list' : ''}`}>
       {shown.map((e) => { const wait = waits.find((w) => w.id === e.id), far = off && !kept.has(e.id), edit = naming === e.id, options = e.options ?? recent?.find((r) => r.id === kept.get(e.id))?.options, Row = edit ? 'div' : 'button';
         return <li key={e.id} class={far ? 'far' : ''}><Row class="recent-open" data-help={edit ? undefined : "drive.project"} disabled={!edit && far} onClick={() => { if (!edit) go({ kind: 'drive', id: e.id }); }}>

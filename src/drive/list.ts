@@ -1,6 +1,6 @@
 // The projects in the shared folder, as Home shows them. Works in the main window and in the desktop's own Home window.
 import { signal } from '@preact/signals';
-import { get, set } from 'idb-keyval';
+import { get, set, update } from 'idb-keyval';
 import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, setMe } from './auth';
@@ -135,18 +135,21 @@ export async function archive(e: DriveEntry) {
   await api.move(e.id, of, to, { properties: { pjxArchive: to }, modifiedTime });
   drive.entries.value = drive.entries.value!.filter((x) => x.id !== e.id);
   await set(LIST(), { at: drive.listedAt.value, entries: drive.entries.value } satisfies Kept);
-  await saveWaiting(waiting.value.filter((w) => w.id !== e.id)); // or it would wait forever
+  await editWaiting((l) => l.filter((w) => w.id !== e.id)); // or it would wait forever
   gone.value = e.id;
 }
 export const gone = signal(''); // the last file seen to have left the folder, for the note beside the project's name
 
 // ---- what this device keeps ----
-// A save that could not go up yet, by the project's id. base: the version it was made from.
-export interface Waiting { project: string; id?: string; base?: string; name: string; data: string; at: number; clash?: boolean }
+// A save on its way to Drive, one for each file. data: the project without its models and pictures, which this device keeps anyway (store/autosave.ts).
+// at: when, and no two alike; key: which file it is, also before that has an id; base: the version it was made from; was: the file's name then; session: the window it was saved in; auto: by the timer
+export interface Waiting { project: string; id?: string; key?: string; base?: string; name: string; was?: string; data: string; at: number; session?: string; auto?: boolean; clash?: boolean }
 const WAIT = 'drive:waiting';
 export const waiting = signal<Waiting[]>([]);
-export const loadWaiting = async () => { waiting.value = (await get(WAIT)) ?? []; };
-export const saveWaiting = (list: Waiting[]) => { waiting.value = list; return set(WAIT, list); };
+let edits = 0, onDisk = true; // onDisk false: this device could not keep a change, so what is in memory counts
+export const loadWaiting = async () => { const n = edits, list: Waiting[] = (await get(WAIT)) ?? []; if (n === edits && onDisk) waiting.value = list; };
+// Changes the list here at once, and on the device as it is there: another window may have added to it.
+export const editWaiting = (fn: (list: Waiting[]) => Waiting[]) => { edits++; waiting.value = fn(waiting.value); return update<Waiting[]>(WAIT, (list) => fn(list ?? [])).catch((e) => { onDisk = false; throw e; }); };
 const onDevice = (): Record<string, any> => { try { return JSON.parse(localStorage.getItem('pjx:files') ?? '{}') ?? {}; } catch { return {}; } };
 // The projects on this device that belong to a file on Drive: file id → project id.
 export const here = (): Map<string, string> => new Map(Object.entries(onDevice()).flatMap(([project, e]) => (e?.drive?.id ? [[e.drive.id, project] as const] : [])));

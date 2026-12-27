@@ -565,7 +565,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const save = async () => {
         await new Promise((r) => setTimeout(r, 30)); // lets the loading icon show before a big project keeps the page busy; no animation frame, a hidden window gets none
         const drive = driveConfig.value && await (await import('./drive/drive')).save(p, as, auto);
-        if (drive === 'done') return;
+        if (drive === 'done' || drive === 'wait') return drive;
         if (drive === 'ask') return pause();
         const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
@@ -578,8 +578,8 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
         if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
       };
-      return (saving = saving.then(save).then(() => {
-        if (!auto && driveConfig.value && !file.unsaved.value && !file.entry(p.id)?.drive?.waiting && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
+      return (saving = saving.then(save).then((how) => {
+        if (!auto && driveConfig.value && !file.unsaved.value && how !== 'wait' && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
       }).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000)).finally(() => { setTimeout(() => file.saving.value--, from + 500 - Date.now()); })); // one at a time; a quick save still shows its icon for half a second
     },
     // Only a project that has a file of its own, with changes: a first save asks where, and a plain browser would download a copy each time.
