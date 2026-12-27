@@ -108,6 +108,7 @@ export function ContextMenu() {
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {prj && item('Warp preview…', () => openWarp(prj.id))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}
+        {m.planId && item('Edit picture…', () => void actions.planPicture(m.planId!))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}
         {item('Cut', actions.cutSelection, '⌘X')}

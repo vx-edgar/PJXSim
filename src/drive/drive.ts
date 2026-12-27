@@ -179,11 +179,11 @@ async function send(p: Pick<Project, 'id'> & Partial<Project>, data: string, id:
   } else void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
   return { id: f.id, rev: f.headRevisionId, name, at: Date.now() };
 }
-async function later(p: Project, r: DriveRef, data: string, e: unknown) {
+async function later(p: Project, r: DriveRef, data: string, e: unknown, quiet = false) { // quiet: said before
   const w: Waiting = { project: p.id, id: r.id, base: r.rev, name: r.name, data, at: Date.now() };
   await saveWaiting([...waiting.value.filter((x) => x.project !== p.id), w]);
   wrote(p, { ...r, waiting: true });
-  toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on Home to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
+  if (!quiet) toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on Home to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
 }
 
 let flushing: Promise<void> | null = null;
@@ -204,8 +204,8 @@ async function beside(p: Project, name: string): Promise<void> {
   wrote(copy, await send(copy, serializeProject(copy), undefined, free));
 }
 
-// 'here': save it the usual way, to a file on this device.
-export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
+// 'here': save it the usual way, to a file on this device. 'ask': an autosave met a question, which waits for the person's own Save.
+export async function save(p: Project, as: boolean, auto = false): Promise<'here' | 'done' | 'ask'> {
   await flushing; // an upload under way changes the version on Drive
   const entry = files().entry(p.id);
   let r = entry?.drive;
@@ -231,17 +231,19 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
   if (looking && looking.id === r.id && !looking.by) { toast('Looking only. Press Edit beside the project name first', 5000); return 'done'; }
   let data = serializeProject(p);
   try {
-    if (!r.id) { const free = await freeName(p.name); wrote(p, await send(p, data, undefined, free)); toast(`Saved ${free} to the shared folder`, 2500); return 'done'; }
+    if (!r.id) { const free = await freeName(p.name); wrote(p, await send(p, data, undefined, free)); if (!auto) toast(`Saved ${free} to the shared folder`, 2500); return 'done'; }
     let f: api.DriveFile;
     try { f = await api.meta(r.id); } catch (e) {
       if (!(e instanceof api.Gone)) throw e;
       await api.find(api.inFolder(driveConfig.value!.folder)); // the whole folder out of reach: say that, and keep the link to the file
+      if (auto) return 'ask';
       toast('The file is no longer in the shared folder. Choose where to save', 7000);
       files().wrote(p); return save(p, true);
     }
     const h = other(f);
     if (h) { looking = { id: r.id, by: who(h) }; status(); toast(`Not saved: ${who(h)} ${mine(h) ? 'have' : 'has'} “${r.name}” open. Save as makes your own copy`, 9000); return 'done'; }
     if (f.headRevisionId !== r.rev) {
+      if (auto) return 'ask';
       const side = await choose(r.name, f);
       if (side === 'both') await beside(p, `${r.name} (${me.value?.name.split(' ')[0] ?? 'mine'})`);
       else if (side === 'theirs') await fetchOpen(f);
@@ -249,8 +251,8 @@ export async function save(p: Project, as: boolean): Promise<'here' | 'done'> {
     }
     if (app.store.project.value.id === p.id) { followName(f); p = app.store.project.value; data = serializeProject(p); } // another project may be open by now
     wrote(p, await send(p, data, r.id, p.name));
-    toast(`Saved ${p.name} to the shared folder`, 2500);
-  } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e); }
+    if (!auto) toast(`Saved ${p.name} to the shared folder`, 2500);
+  } catch (e) { if (!cut(e)) throw e; await later(p, r, data, e, auto && r.waiting); }
   return 'done';
 }
 

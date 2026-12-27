@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { driveConfig, driveNote, looking } from './drive/config';
 import { loadSprinkles } from './sprinkles/host';
 import { startConnector, connectorOn, connectorKey, connectorState } from './connector/bridge';
-import { effect } from '@preact/signals';
+import { computed, effect } from '@preact/signals';
 import './ui/style.css';
 import { createStore } from './store/store';
 import { emptyProject } from './model/project';
@@ -69,6 +69,8 @@ async function boot() {
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
   if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));
+  const every = computed(() => defaults.value.autosave); // on its own: another setting doesn't start the wait again
+  effect(() => { if (!every.value) return; const t = setInterval(actions.autosaveFile, every.value * 60_000); return () => clearInterval(t); }); // Settings → Autosave
   startConnector(); // Settings → Claude connector (off by default)
   loadSprinkles(app).catch((e) => toast(`Sprinkles: ${(e as Error).message}`));
 }

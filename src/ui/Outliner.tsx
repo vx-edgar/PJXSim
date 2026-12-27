@@ -136,7 +136,7 @@ function SceneList() {
   const menu = (e: MouseEvent, x: Posed) => {
     if (!store.selection.value.includes(x.id)) { actions.select([x.id]); setAnchor(x.id); refreshHandles(); }
     if (looking.value) return;
-    contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, list: true };
+    contextMenu.value = { x: e.clientX, y: e.clientY, point: null, targetId: x.id, projectorId: 'pan' in x ? x.id : undefined, planId: 'plan' in x && x.plan ? x.id : undefined, list: true };
   };
   const press = (e: PointerEvent, x: Posed) => {
     letGo();

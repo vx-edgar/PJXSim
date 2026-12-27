@@ -37,7 +37,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- tool strip
   'File › Home': { name: 'Home', tip: 'Home: new or recent project', desc: 'Saves your last state, closes the project and opens the Home page with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
-  'File › Save': { tip: 'Save the project file', key: 'Ctrl/⌘ S', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download.' },
+  'File › Save': { tip: 'Save the project file', key: 'Ctrl/⌘ S', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download. The icon turns until the save is done.' },
   'File › Save as': { tip: 'Save to a new file', key: 'Ctrl/⌘ ⇧ S', desc: 'Asks for a name and place. From then on Save writes to that file.' },
   'project.unsaved': { name: 'Unsaved changes', tip: 'Changes not in the project file yet', desc: 'The amber light is on while the project has changes that are not in its .pjx file. Save turns it off. The app keeps your work by itself either way.' },
   'File › Versions': { tip: 'Go back to an earlier version', desc: 'Lists automatic snapshots of this project. Restoring one keeps the current state as a version too.' },
@@ -490,6 +490,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   // ---------- dialogs
   'Units › mm': { name: 'Millimetres', tip: 'Show lengths in mm' }, 'Units › cm': { name: 'Centimetres', tip: 'Show lengths in cm' },
   'Units › m': { name: 'Metres', tip: 'Show lengths in m' }, 'Units › inch': { name: 'Inches', tip: 'Show lengths in inches' },
+  'Autosave every': { tip: 'Save the project by itself', desc: 'Saves the open project to its own file, or to the shared folder, each time this many minutes pass and it has changes. It never asks anything: a project that was never saved waits for your first Save, and when its file was changed elsewhere it stops and tells you. In a browser it works with the shared folder only.' },
   'settings.look': { name: 'Coverage look', tip: 'How Coverage paints the light', desc: 'One look for all projectors: a colour for lit areas with a thin line around each image, brighter where images overlap, dark in shadow. Aurora is the default. Projector colours paints each area in the colour of the projector that lights it, to tell who lights what. Used in every project, the reports and the share preview. Test patterns and content are not changed.' },
   'Default dimension colour': { tip: 'Colour of new measurements' },
   'Projector beams': { tip: 'Beams on for all projectors' },

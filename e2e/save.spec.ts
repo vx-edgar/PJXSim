@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, openSettings, toolBtn } from './helpers';
 
 // The desktop app with Tauri's side faked: a disk that outlives a reload, and a save dialog that answers window.answer.
 const fakeDesktop = (page: Page) => page.addInitScript(() => {
@@ -132,4 +132,39 @@ test('a saved view exports as a PNG of that view, and the screen stays as it was
   const png = readFileSync((await d.path())!);
   expect(png.subarray(1, 4).toString()).toBe('PNG'); expect(png.readUInt32BE(16) / png.readUInt32BE(20)).toBeCloseTo(16 / 9, 2); expect(png.length).toBeGreaterThan(20_000);
   expect(await cam()).toBe(was);
+});
+
+test('the Save icon spins until the save is done', async ({ page }) => {
+  await fakeDesktop(page); await preset(page);
+  const spin = toolBtn(page, 'Save').locator('.saving');
+  await expect(spin).toHaveCount(0);
+  await page.evaluate(() => { const T = (window as any).__TAURI_INTERNALS__, invoke = T.invoke; T.invoke = async (cmd: string, ...a: any[]) => { if (cmd.endsWith('write_text_file')) await new Promise((r) => { (window as any).finish = r; }); return invoke(cmd, ...a); }; });
+  await toolBtn(page, 'Save').click();
+  await page.waitForFunction(() => (window as any).finish); await page.waitForTimeout(700); // longer than the least it shows
+  await expect(spin).toBeVisible();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/saving.png` });
+  await page.evaluate(() => (window as any).finish());
+  await expect(spin).toHaveCount(0); await expect(light(page)).toBeHidden(); await expect(toolBtn(page, 'Save')).toBeFocused();
+  // Cancel in the dialog ends it too
+  await page.evaluate(() => { (window as any).answer = null; }); await toolBtn(page, 'Save as').click();
+  await expect(spin).toHaveCount(1); await expect(spin).toHaveCount(0);
+});
+
+test('autosave writes to the project\'s own file on the set interval, and never asks', async ({ page }) => {
+  await page.clock.install(); await fakeDesktop(page); await preset(page);
+  await openSettings(page, 'General'); await page.getByLabel('Autosave every').selectOption('5 min');
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/autosave.png` });
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.clock.fastForward('05:01'); expect(await dialogs(page)).toEqual([]); await expect(light(page)).toBeVisible(); // never saved: waits for the first Save
+  await page.keyboard.press('Control+s'); await page.clock.runFor(1000); await expect(light(page)).toBeHidden();
+  await rename(page, 'Later'); await page.clock.fastForward('03:00'); expect(await disk(page)).toEqual({ '/jobs/Show.pjx': 'Flat wall' });
+  await page.clock.fastForward('02:01'); await expect.poll(() => disk(page)).toEqual({ '/jobs/Show.pjx': 'Later' }); await page.clock.runFor(1000); await expect(light(page)).toBeHidden();
+  // changed on another computer: it stops and says so, once, and the person's own Save asks
+  await page.evaluate(() => { const w = window as any; w.touch('/jobs/Show.pjx', '{"name":"Theirs"}', Date.now() + 9_000_000); w.answer = '/jobs/Mine.pjx'; });
+  await rename(page, 'Mine'); await page.clock.fastForward('05:01');
+  await expect(page.locator('.toast', { hasText: 'Autosave paused' })).toBeVisible();
+  await page.clock.fastForward('05:01'); await expect(page.locator('.toast', { hasText: 'Autosave paused' })).toHaveCount(0);
+  expect(await disk(page)).toEqual({ '/jobs/Show.pjx': 'Theirs' }); expect((await dialogs(page)).length).toBe(1);
+  await page.keyboard.press('Control+s'); await page.clock.runFor(1000);
+  await expect.poll(() => disk(page)).toEqual({ '/jobs/Show.pjx': 'Theirs', '/jobs/Mine.pjx': 'Mine' });
 });

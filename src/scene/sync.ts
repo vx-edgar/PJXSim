@@ -18,7 +18,7 @@ import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { createAnalysisMaterial, gainOn, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
+import { createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt } from '../model/frustum';
@@ -58,6 +58,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const frames = new Map<string, { corners: Vec3[]; depth: number }>(); // each projector's beam rectangle where its centre ray lands
   const markers = new Map<string, THREE.AxesHelper>(); // anchors, groups and effectors
   const selectTint = new THREE.MeshBasicMaterial({ color: 0x3fb7ff, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, forceSinglePass: true });
+  const surfaceTint = nodeAnalysis ? selectTint : tintOver(selectTint); // the node materials all place their points alike
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
   const assetCache = new Map<string, Promise<THREE.Object3D>>();
@@ -618,7 +619,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) (e.root.userData.picked = true, e.root).traverse((m) => {
         if (!(m instanceof THREE.Mesh) || m.userData.person) return; // a person shows by the box alone
         m.updateWorldMatrix(true, false);
-        const t = new THREE.Mesh(m.geometry, selectTint);
+        const t = new THREE.Mesh(m.geometry, m.material instanceof THREE.ShaderMaterial ? surfaceTint : selectTint);
         t.matrixAutoUpdate = false; t.matrix.copy(m.matrixWorld); t.layers.set(HELPER_LAYER);
         t.userData.heavy = lights.has(k); selectionBoxes.add(t);
       });
@@ -700,6 +701,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
+    showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {
       while (o && !o.userData.pickId) o = o.parent;

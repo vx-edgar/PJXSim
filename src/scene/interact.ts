@@ -34,9 +34,9 @@ export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: 
 // 'tape' values are metres; its box follows the cursor, hint is the length so far and cancel drops the pull.
 export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: number; y: number; open: boolean; apply: (v: number) => void; hint?: number; cancel?: () => void } | null>(null);
 // The action ring: big round buttons around the cursor (right-click, or a click on a projector's "+").
-export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; aim?: boolean } | null>(null);
+export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
-export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; list?: boolean } | null>(null);
+export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean } | null>(null);
 // After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
 export function eatClick() {
   const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
@@ -84,11 +84,11 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const t = id && pickTarget(store.project.value, id, store.open.value); // grouped elements pick their group (inside an open component, its parts)
     return t && (anyLock || (!isLocked(store.project.value, t) && !isLocked(store.project.value, id!))) ? t : undefined; // locked items can't be clicked in the view
   }
-  // The very projector under the cursor, for Solo: one inside a group or a single effector copy too, where pickId gives the group.
-  function projectorUnder(e: PointerEvent) {
+  // The very item under the cursor, for Solo and Edit picture: one inside a group or a single effector copy too, where pickId gives the group.
+  function under(e: PointerEvent) {
     ray(e).layers.enableAll();
     const id = raycaster.intersectObjects(vp.sync.pickables(), true).map((h) => vp.sync.idFor(h.object)).find((x) => !!x);
-    return actions.activeProjectors().find((x) => x.id === id)?.id;
+    return { projectorId: actions.activeProjectors().find((x) => x.id === id)?.id, planId: store.project.value.surfaces.find((x) => x.id === id && x.plan)?.id };
   }
   function surfaceHit(e: { clientX: number; clientY: number }) {
     ray(e).layers.set(SURFACE_LAYER);
@@ -109,7 +109,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
-  handles.addEventListener('dragging-changed', (e: any) => { vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
+  handles.addEventListener('dragging-changed', (e: any) => { vp.sync.showTint(!e.value); vp.orbit.enabled = !e.value && typeof vp.view.value !== 'object'; if (!e.value) { store.endMerge(); syncHandles(); } });
   // ---- live value by the cursor, and typed values (from where the drag started, in the drag's direction) ----
   let cursor = { x: 0, y: 0 }, shift = false;
   dom.addEventListener('pointermove', (e) => { cursor = { x: e.clientX, y: e.clientY }; shift = e.shiftKey; });
@@ -269,13 +269,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const aimed = () => proxy.rotation.order === 'YXZ'; // a projector: pan, tilt and roll, and more roll is a turn about -Y
   function turn(axis: 'x' | 'y' | 'z', deg: number) { // axis and direction as the person sees them, Z up
     if (!handles.object || handles.mode !== 'rotate') return;
-    turnFrom ??= proxy.quaternion.clone();
+    if (!turnFrom) { turnFrom = proxy.quaternion.clone(); vp.sync.showTint(false); }
     handles.axis = ({ x: 'X', y: 'Z', z: 'Y' } as const)[axis]; // lights up its ring
     const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(+(axis === 'x'), +(axis === 'z'), axis === 'y' ? (aimed() ? 1 : -1) : 0), THREE.MathUtils.degToRad(deg));
     proxy.quaternion.copy(gizmoSpace.value === 'local' ? turnFrom.clone().multiply(q) : q.multiply(turnFrom));
     applyProxy();
   }
-  function endTurn() { if (!turnFrom) return; turnFrom = null; handles.axis = null; store.endMerge(); syncHandles(); }
+  function endTurn() { if (!turnFrom) return; turnFrom = null; vp.sync.showTint(true); handles.axis = null; store.endMerge(); syncHandles(); }
   const angles = () => { const { x, y, z } = proxy.rotation;
     return (aimed() ? [x, z, y] : rotToUp([x, y, z])).map((v) => Math.round(THREE.MathUtils.radToDeg(v) * 10) / 10 || 0) as Vec3; };
   vp.onFrame(() => {
@@ -496,7 +496,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!id && store.selection.value.length) { actions.select([]); reHandles(); }
     if (looking()) return;
     const h = surfaceHit(e);
-    ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, projectorId: id && projectorUnder(e) };
+    ring.value = { x: e.clientX, y: e.clientY, point: h?.point ?? null, targetId: id, ...(id && under(e)) };
   }
 
   // ---- measure tool: two clicks. The cursor snaps to a vertex, an object edge or a projected image edge

@@ -131,3 +131,41 @@ test('a broken PDF says so and the window stays usable', async ({ page }) => {
   await (await chosen).setFiles({ name: 'broken.pdf', mimeType: 'application/pdf', buffer: Buffer.from('not a pdf') });
   await expect(page.getByText('Could not read broken.pdf')).toBeVisible(); await expect(box.getByRole('button', { name: 'Use picture' })).toBeDisabled();
 });
+
+test('the picture window opens from the right-click menu, also for a plan in a group', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  const png = await drawing(page);
+  await page.evaluate((data) => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { name: 'Floor plan', params: { width: 10, depth: 5 } });
+    app.store.commit('plan', (d: any) => { d.assets.raw = { format: 'image/png', fileName: 'plan.png', data }; d.surfaces[0].plan = 'raw'; });
+    app.actions.addNode('group'); app.vp.applyView({ kind: 'persp', position: [1, 8, 8], target: [1, 0, 0], up: [0, 1, 0], zoom: 1 }); }, png);
+  await page.waitForTimeout(500);
+  const b = (await page.locator('.viewport canvas').first().boundingBox())!, x = b.x + b.width / 2 + 60, y = b.y + b.height / 2 + 30, box = page.getByRole('dialog', { name: 'Edit picture' });
+  await page.mouse.click(x, y, { button: 'right' });
+  await page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: 'Edit picture…' }).click();
+  await expect(box.locator('canvas')).toBeVisible(); await box.getByRole('button', { name: 'Cancel' }).click();
+  await page.mouse.click(x, y, { button: 'right' });
+  await page.getByRole('menuitem', { name: 'More…' }).click(); await page.getByRole('menuitem', { name: 'Edit picture…' }).click();
+  await expect(box.locator('canvas')).toBeVisible();
+});
+
+test('the blue highlight hides during a move, rotate or scale drag; the handles stay', async ({ page }) => {
+  await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { const { app, overlay } = (window as any).__pjx; overlay.value = null; app.actions.addSurface('floor', { params: { width: 10, depth: 5 } });
+    app.store.commit('x', (d: any) => { d.surfaces[0].position = [0, 0, 0]; }); app.vp.applyView({ kind: 'persp', position: [0, 9, 9], target: [0, 0, 0], up: [0, 1, 0], zoom: 1 }); });
+  const blue = () => page.evaluate(() => { const { app } = (window as any).__pjx; let tint = 0, handles = 0;
+    app.vp.scene.traverse((o: any) => { if (o.isMesh && o.material.transparent && o.material.opacity !== 0 && (o.material.uniforms?.uTint || o.material.color?.getHex() === 0x3fb7ff) && o.material.visible) tint++; if (o.isTransformControlsRoot && o.visible) handles++; });
+    return { tint, handles }; });
+  const b = (await page.locator('.viewport canvas').first().boundingBox())!, cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+  for (const key of ['m', 'r', 'e']) {
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur()); await page.keyboard.press(key); await page.waitForTimeout(300);
+    expect(await blue(), key).toEqual({ tint: 1, handles: 1 });
+    // the first spot right of the middle where a handle lights up
+    let x = cx + 20, on = false;
+    for (; x < cx + 260 && !on; x += on ? 0 : 6) { await page.mouse.move(x, cy); on = await page.evaluate(() => { let a: any = null; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.isTransformControlsRoot) a = o.controls.axis; }); return !!a; }); if (on) break; }
+    expect(on, key).toBe(true);
+    await page.mouse.down(); await page.mouse.move(x + 25, cy + 12, { steps: 3 });
+    expect(await blue(), key).toEqual({ tint: 0, handles: 1 });
+    await page.mouse.up(); expect(await blue(), key).toEqual({ tint: 1, handles: 1 });
+    await page.keyboard.press('Escape');
+  }
+});

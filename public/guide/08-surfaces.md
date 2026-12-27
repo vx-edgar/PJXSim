@@ -71,7 +71,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 **How to use it**
 
-1. The window opens when you choose a plan. To open it again, press **Edit picture…** under **Floor plan**.
+1. The window opens when you choose a plan. To open it again, right-click the floor (press and hold on an iPad) and choose **Edit picture…**, or press **Edit picture…** under **Floor plan** in the inspector. It works on a floor in a group too.
 2. Drag the frame, its sides or its corners to crop.
 3. **Rotate left** and **Rotate right** make a quarter turn. **Straighten** corrects a crooked scan.
 4. Set **Brightness** and **Contrast**, or tick **Grayscale**.

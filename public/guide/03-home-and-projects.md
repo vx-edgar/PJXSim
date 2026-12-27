@@ -66,6 +66,21 @@ You don't have to save to be safe: your work is also kept in this browser (or th
 
 **The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off.
 
+**The loading icon:** the icon of **Save** turns into a spinning circle until the save is done.
+
+## Autosave
+
+**What it is for:** saving the project to its file without pressing **Save**.
+
+**How to use it**
+
+1. Save the project once, to a file in the desktop app or to the [shared folder](34-shared-folder.md).
+2. Open **Settings**, **General**, and pick a time under **Autosave every**, from 1 to 60 minutes. It is **Off** to start with.
+
+It saves only when there are changes, and never asks anything. If the file was changed elsewhere, autosave pauses for that project and tells you: press **Save** to choose. In a browser it works with the shared folder only. A live share link still gets its new version from your own **Save**.
+
+![Autosave in Settings](img/28-settings.jpg)
+
 - The app asks where to save again when it can't write to the file, or when the file was changed outside PJxSim, for example on another computer. So it never replaces that work by surprise.
 - A project dropped on the window asks once: the app doesn't know which folder it came from. One you open with **Open** or a double-click saves back to its own file.
 - In a web browser each **Save** is a new download; a web page can't write over a file by itself.

@@ -48,6 +48,19 @@ test('one person saves, the other sees it, opens it, and is told who has it', as
   await ana.context.close(); await ben.context.close();
 });
 
+test('autosave writes to the shared folder without a word, and leaves a clash to the person', async ({ browser }) => {
+  const drive = new FakeDrive(), { page, context } = await person(browser, drive, 'Ana Cruz'), file = () => drive.named('Opera house.pjx')!;
+  const auto = () => page.evaluate(() => (window as any).__pjx.app.actions.autosaveFile());
+  await signIn(page); await saveShared(page, 'Opera house'); await expect(page.locator('.act .saving')).toHaveCount(0); await expect(page.locator('.toast', { hasText: 'Saved Opera house' })).toHaveCount(0);
+  await rename(page, 'By itself'); await auto();
+  expect(file().data.toString()).toContain('By itself'); await expect(page.locator('.toast')).toHaveCount(0); await expect(page.locator('.act .saving')).toHaveCount(0);
+  file().headRevisionId = 'newer'; await rename(page, 'Clash'); await auto();
+  await expect(page.locator('.toast', { hasText: 'Autosave paused' })).toHaveCount(1); await expect(page.getByRole('dialog', { name: /changed in two places/ })).toHaveCount(0);
+  expect(file().data.toString()).not.toContain('Clash');
+  await save(page); await expect(page.getByRole('dialog', { name: /changed in two places/ })).toBeVisible();
+  await context.close();
+});
+
 test('Release edit saves and hands the project over; Edit takes it, with the latest version', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), ben = await person(browser, drive, 'Ben Lee'), a = ana.page, b = ben.page;
   const release = (p: Page) => p.getByRole('button', { name: 'Release edit' }), edit = (p: Page) => p.getByRole('button', { name: 'Edit', exact: true }), file = () => drive.named('Opera house.pjx')!;
