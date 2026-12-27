@@ -40,7 +40,7 @@ const gpuName = () => {
 
 // The tabs, in groups. A new one needs a line here and its cards in PAGES.
 const TABS = [
-  [['general', 'General', IconGear, 'Updates, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
+  [['general', 'General', IconGear, 'Updates, autosave, units, accent and dimension colour, beams, reset'], ['look', 'Coverage look', IconBlend, 'How Coverage paints the light'], ['graphics', 'Graphics', IconCube, 'Renderer and speed']],
   [['inspector', 'Inspector', IconLayers, 'Order of the inspector sections'], ['snapping', 'Snapping', IconMagnet, 'Snap steps new projects start with']],
   [['drive', 'Shared folder', IconOpen, 'Projects on Google Drive, on every device'], ['access', 'Access codes', IconLock, 'Who may use PJxSim'], ['claude', 'Claude connector', IconSpark, 'Let Claude operate PJxSim']],
   [['licenses', 'Open source licenses', IconBook, 'The open source parts PJxSim is made with']],
@@ -65,6 +65,10 @@ function General() {
   return <>
     <Card title="Update" note={<span role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Keeps your work and reloads the page with the latest version.')}</span>}>
       <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
+    </Card>
+    <Card title="Saving" note={isDesktop ? 'Saves the open project to its own file or the shared folder when it has changes. Save a new project once yourself first.' : 'Saves the open project to the shared folder when it has changes. Save a new project there once yourself first. A browser can’t write to a .pjx file on its own.'}>
+      <label class="f set-row"><span>Autosave every</span><select class="field" value={d.autosave} onChange={(e) => set({ autosave: +e.currentTarget.value })}>
+        {[0, 1, 5, 10, 15, 30, 60].map((m) => <option key={m} value={m}>{m ? `${m} min` : 'Off'}</option>)}</select></label>
     </Card>
     <Card title="Units" note="Lengths in fields and readouts. Files and sprinkles keep metres.">
       <div class="set-row"><span>Length units</span><div class="seg" role="radiogroup" aria-label="Length units">

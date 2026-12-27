@@ -29,6 +29,7 @@ export function createProjectFile(store: Store) {
     if (e && e.saved !== saved) put(p.id, { ...e, saved });
   });
   return {
+    saving: signal(0), // Saves under way: the Save button turns meanwhile
     unsaved: computed(() => store.project.value !== inFile.value),
     entry: (id: string): FileEntry | undefined => files[id],
     // p is now in this file (saved or opened); no path: we can't write there again without asking.

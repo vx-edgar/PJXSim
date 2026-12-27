@@ -28,6 +28,8 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .act, .act-row .menu > .btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: var(--r-s); background: none; color: var(--text); cursor: pointer; white-space: nowrap; }
 .act svg, .act-row .menu > .btn svg { flex: none; }
 .act:hover, .act-row .menu > .btn:hover { background: var(--hover); }
+.saving { flex: none; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: saving .8s linear infinite; }
+@keyframes saving { to { transform: rotate(360deg); } }
 .act.on { background: var(--raise); border-color: var(--line); }
 .splitter { position: absolute; top: 0; bottom: 0; width: 7px; cursor: col-resize; z-index: 5; }
 .splitter.left { left: -4px; } .splitter.right { right: -4px; }
