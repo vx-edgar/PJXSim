@@ -250,6 +250,10 @@ export default {
     const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.pg').first().waitFor({ timeout: 60000 }); await t.waitForTimeout(800);
     await t.locator('.pg').first().screenshot({ path: `${IMG}/25-own-page.jpg`, type: 'jpeg', quality: 80 }); await t.close();
   },
+  '19-warp': async () => {
+    const s = await town(); await s.select('PJ 1'); await s.page.getByRole('button', { name: 'Warp preview…' }).click(); await s.page.locator('.warp-pics img').nth(1).waitFor(); await s.wait(1500); await s.shot('19-warp', { clip: DIALOG });
+    await s.page.getByRole('radio', { name: 'Grid' }).click(); await s.wait(2500); await s.shot('19-warp-grid', { clip: DIALOG });
+  },
   '27': async () => { const s = await town(); const b = s.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Export 3D' }); await b.click(); await s.wait(); await s.shot('27-export', { clip: [b, '.menu-list'], pad: 10 }); },
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });

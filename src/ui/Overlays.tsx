@@ -4,7 +4,7 @@ import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../co
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
-import { app, upright } from './app-parts';
+import { app, openWarp, upright } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
 import { KINDS, allOfKind, type Kind } from '../model/pick';
@@ -106,6 +106,7 @@ export function ContextMenu() {
         {alone && <><div class="menu-head"><b>{alone.name}</b><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
+        {prj && item('Warp preview…', () => openWarp(prj.id))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}
         {item('Frame', actions.frameSelection, 'F')}
         {item('Copy', actions.copySelection, '⌘C')}

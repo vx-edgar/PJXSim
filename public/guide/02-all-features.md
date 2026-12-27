@@ -118,6 +118,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |
 | [See the picture wash out](19-ambient-and-blend.md#see-the-picture-wash-out) | Showing a client why the lights have to go down |
 | [Blend](19-ambient-and-blend.md#blend) | Seeing the stage with edge blending, the fade that the projectors or the media server apply on site |
+| [Warp preview](19-ambient-and-blend.md#warp-preview) | Seeing how much the picture must bend to land straight, for each projector |
 | [Add a camera](20-calibration-cameras.md#add-a-camera) | Testing which kit sees the whole screen |
 | [Place and aim a camera](20-calibration-cameras.md#place-and-aim-a-camera) | Finding a spot that sees everything |
 | [Look through a camera](20-calibration-cameras.md#look-through-a-camera) | Checking its picture |

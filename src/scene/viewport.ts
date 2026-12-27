@@ -8,12 +8,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { signal, effect, batch } from '@preact/signals';
 import type { Store } from '../store/store';
 import type { SavedView, ShotUnit, Vec3, ViewLook } from '../model/types';
-import { createSync } from './sync';
+import { createSync, type WarpLook } from './sync';
 import { createPacer } from './pacer';
 import { cameraLens, fitLens } from '../model/camera';
 import { eyesOf } from '../model/people';
 import { resolveScene } from '../model/scene';
-import { placeCamera, HELPER_LAYER } from '../analysis/shadowmaps';
+import { litProjectors } from '../model/project';
+import { placeCamera, HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
 import { loadNodeKit, isNodeRenderer, type AnyRenderer } from '../analysis/gpu';
 import { createScaleReference } from './scale-reference';
 
@@ -454,6 +455,36 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return url;
   }
 
+  // The warp preview's pictures, without touching the view: what projector `id` sends out (out), or the stage from here or from a seat's eyes.
+  function warpShot(id: string, look: Omit<WarpLook, 'out'>, w: number, h: number, from: 'out' | 'view' | { seat: string }): string {
+    const p = store.project.value, prj = litProjectors(p).find((x) => x.id === id), out = from === 'out';
+    if (!prj) return '';
+    let cam = camera.clone() as THREE.PerspectiveCamera | THREE.OrthographicCamera;
+    if (out) { cam = new THREE.PerspectiveCamera(); cam.coordinateSystem = renderer.coordinateSystem; placeCamera(cam, prj); }
+    else if (typeof from === 'object') {
+      const e = eyesOf(p, from.seat), at = sync.centreOf(id)?.point;
+      if (!e) return '';
+      cam = new THREE.PerspectiveCamera(60, w / h, 0.05, 5000); cam.userData.eyesOf = from.seat;
+      cam.position.fromArray(e.eye); cam.lookAt(...(at ?? orbit.target.toArray()) as Vec3);
+    } else if (cam instanceof THREE.PerspectiveCamera) cam.aspect = w / h;
+    else { const a = (cam.top - cam.bottom) * w / h / 2; cam.left = -a; cam.right = a; }
+    if (!out) cam.updateProjectionMatrix();
+    if (out) cam.layers.set(SURFACE_LAYER); else cam.layers.disable(HELPER_LAYER);
+    const bg = scene.background, g = grid.visible;
+    fullQuality(); renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    sync.setModeOverride('coverage'); sync.setWarp({ ...look, ...(out && { out: id }) });
+    if (out) { scene.background = new THREE.Color(0); grid.visible = false; }
+    try {
+      sync.beforeRender(null); sync.paint({ ...lookOf(activePane.value), wire: false });
+      renderer.render(scene, cam);
+      return renderer.domElement.toDataURL('image/png');
+    } finally {
+      scene.background = bg; grid.visible = g;
+      sync.setWarp(null); sync.setModeOverride(null);
+      resize();
+    }
+  }
+
   // Pictures never show the moving look, even when taken mid-movement; the loop puts it back.
   function fullQuality() { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio())); quick = false; }
   function screenshot(): string {
@@ -472,7 +503,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     probe: sync.probe,

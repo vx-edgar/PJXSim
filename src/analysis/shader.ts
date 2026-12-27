@@ -82,6 +82,8 @@ in vec3 vLocalN;
 #endif
 uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts blendWeight)
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
+uniform int uOut;            // warp preview: draw what this projector sends out, in its own picture (-1 = off)
+uniform float uGrid;         // warp preview: a grid of this many metres in place of the surfaces' own content (0 = off)
 uniform int uRear;           // 1 = rear projection: the image shows on the side away from the lens (0 in Cameras: a camera looks at the image side)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
 uniform vec3 uLookC[6];      // gradient start / middle / end, overlap, line, shadow
@@ -111,6 +113,13 @@ float pixelStretch(vec3 a, vec3 b, vec3 n) {
 float rule(float x, float period, float width, float px) {
   float d = abs(fract(x / period - 0.5) - 0.5) * period;
   return (1.0 - smoothstep(width, width + 1.3 * px, d)) * clamp(period / (4.0 * px), 0.0, 1.0);
+}
+// Straight lines on the surface, every uGrid metres, with faint ones half way.
+vec3 warpGrid(vec3 n, float px) {
+  vec3 an = abs(n);
+  vec2 p = an.z >= an.x && an.z >= an.y ? vWorld.xy : an.x >= an.y ? vWorld.zy : vWorld.xz;
+  float w = uGrid * 0.02, h = uGrid * 0.5;
+  return vec3(0.03 + 0.97 * max(max(rule(p.x, uGrid, w, px), rule(p.y, uGrid, w, px)), 0.15 * max(rule(p.x, h, w * 0.6, px), rule(p.y, h, w * 0.6, px))));
 }
 // Coverage in the chosen look. edge = metres to the nearest image edge, frame = how much of an image's edge line is here, uv = place in the image.
 vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, float px) {
@@ -190,6 +199,7 @@ void main() {
   vec3 faceN = cross(dFdx(vWorld), dFdy(vWorld));
   float viewSide = dot(faceN, cameraPosition - vWorld);
   int count = 0;
+  vec3 outC = vec3(0.0); float outW = 1.0;
   float edge = 1e9, frame = 0.0, frameW = 0.0; vec2 uvW = vec2(0.0); // for the coverage look
   float px1 = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
   bool shadowed = false;
@@ -252,9 +262,11 @@ void main() {
 #else
       if (t.x > 2.5) own.rgb = vec3(0.0); // the dome and globe patterns light nothing else
 #endif
+      if (uGrid > 0.0) own.rgb = warpGrid(n, px1);
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(at, t.z)).rgb; }
+    if (i == uOut) { outC = pv; outW = w; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
@@ -267,6 +279,10 @@ void main() {
     }
   }
 
+  if (uOut >= 0) { // black where its light meets nothing
+    fragColor = linearToOutputTexel(vec4(uHasSkin == 1 ? vec3(0.0) : outC * (uBlend == 1 && wSum > 0.0 ? outW / wSum : 1.0), 1.0));
+    return;
+  }
   if (uXray > 0 && count == 0 && (uHasSkin == 0 || (uHasSkin == 2 && uXray == 1))) discard; // people stay, and a floor plan under the light
   bool blended = uBlend == 1 && wSum > 0.0;
   if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
@@ -320,7 +336,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
-      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 }, uOut: { value: -1 }, uGrid: { value: 0 },
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });

@@ -12,7 +12,10 @@ export const setApp = (a: App) => { app = a; };
 export const symmetryTarget = signal<string | null>(null);
 
 // Which overlay is open over the workspace.
-export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide' | 'share'>(null);
+export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp'>(null);
+// The projector the warp preview opens on.
+export const warpOf = signal('');
+export const openWarp = (id: string) => { warpOf.value = id; overlay.value = 'warp'; };
 // A tablet held upright has its own layout: tools down the left edge, the two panels in one column on the right (set in main.tsx).
 export const upright = signal(false);
 // Panels folded away: left and right, or on an upright tablet the one column (side). Remembered in this browser.

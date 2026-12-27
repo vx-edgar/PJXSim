@@ -73,3 +73,26 @@ It is a guide to the look, not a photo: the eye and the camera both adapt.
 ![Blend on: even brightness](img/19-blend-on.jpg)
 
 It also changes the hover figures, the surface stats and the report. Overlap still counts the projectors. A shadow inside a blend shows as a dip, as it would on site. Blend is saved with the project. It is an estimate: real blend curves and black levels vary.
+
+## Warp preview
+
+**What it is for:** seeing the picture a projector has to send out so that the content lands straight on the surface. The more it is bent, the more pixels the warp costs you on site.
+
+**How to use it**
+
+1. Give the surfaces their [content](10-content.md), or use the grid.
+2. Select a projector and press **Warp preview…** at the end of its settings, or right-click it.
+3. On the left is what leaves the projector. On the right is the stage with that picture on it.
+4. Switch **Warp** off to see the flat picture without any warp, and **Blend** on for soft edges where images overlap.
+5. **Save as PNG** saves the left picture, one pixel for each pixel of the projector.
+
+![The warp preview: the bent picture of one projector, and the facade it lands on](img/19-warp.jpg)
+
+- **Grid** draws straight lines on the surface, so the bend is easy to judge. The size of the squares is under the picture.
+
+![The same with the grid](img/19-warp-grid.jpg)
+
+- What the light doesn't reach stays black: beside the building, and where people stand in the beam.
+- **Stage seen from** shows the stage from your view, a seat or a person.
+- For a rear screen you see the picture as it leaves the lens, mirrored from what the audience sees.
+- This is a preview for planning. It makes no warp file for a media server, and the real warp is made on site.

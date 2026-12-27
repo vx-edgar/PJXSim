@@ -602,10 +602,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   let unitOverride: ShotUnit | undefined, only: Set<string> | null = null; // only: a report picture with some of the projectors shining
+  let warp: WarpLook | null = null; // the warp preview's own drawing of the show (viewport.ts warpShot)
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras';
-    const list = seen ? cameraLenses(p0) : litProjectors(p0, solo.value).filter((x) => !only || only.has(x.id));
-    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && p0.settings.blend } } : p0; // cameras don't blend: a spot two of them see is striped
+    const list = seen ? cameraLenses(p0) : litProjectors(p0, warp ? undefined : solo.value).filter((x) => !only || only.has(x.id)).map((x) => warp?.show(x) ?? x);
+    const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
     if (shadowsDirty) {
       shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
       shadowsDirty = false;
@@ -663,11 +664,22 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) shadowsDirty = true; // the maps hold the other set of lenses
       modeOverride = m; unitOverride = unit;
     },
+    setWarp: (w: WarpLook | null) => {
+      warp = w;
+      const out = w?.out ? litProjectors(store.project.value).findIndex((x) => x.id === w.out) : -1;
+      if (nodeAnalysis) { nodeAnalysis.u.out.value = out; nodeAnalysis.u.grid.value = w?.grid ?? 0; }
+      else { const u = (material as THREE.ShaderMaterial).uniforms; u.uOut.value = out; u.uGrid.value = w?.grid ?? 0; }
+      for (const m of [darkMat, structMat] as (THREE.MeshMatcapMaterial | null)[]) if (m) { m.userData.colour ??= m.color.getHex(); m.color.setHex(out >= 0 ? 0 : m.userData.colour); } // they only block the light
+      shadowsDirty = true; // with a projector on Solo the view has other shadow maps
+    },
     setOnly: (ids: Set<string> | null) => { only = ids; shadowsDirty = true; },
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { shadowsDirty = true; syncAll(store.project.value); },
   };
 }
+
+// out: draw the picture this projector sends out. grid: metres, in place of the content (0 = off). show: the projector as the preview wants it.
+export interface WarpLook { out?: string; grid: number; blend: boolean; show: (p: Projector) => Projector }
 
 export function toSample(hit: THREE.Intersection, dir: THREE.Vector3) {
   const n = hit.face ? hit.face.normal.clone().transformDirection(hit.object.matrixWorld) : new THREE.Vector3(0, 1, 0);

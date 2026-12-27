@@ -250,6 +250,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Unlock aim': { tip: 'Stop keeping the aim point' },
   Lumens: { tip: 'Rated light output (ISO lumens)', desc: 'From the data sheet. Brightness is an estimate from lumens × efficiency over the image area.' },
   'Light › Colour': { name: 'Projector colour', tip: 'Colour of this projector, and of its coverage with the Projector colours look' },
+  warp: { name: 'Warp preview…', tip: 'The picture this projector has to send out', desc: 'Shows the picture bent so that it lands straight on the surface, beside the stage it makes.' },
   'Look through lens': { tip: 'See what this projector sees' },
   'Test pattern': { tip: 'What the projector shows' },
   'slider.reset': { name: 'Reset', tip: 'Back to 0', desc: 'Puts this value back to 0. Right-click on the slider does the same.' },

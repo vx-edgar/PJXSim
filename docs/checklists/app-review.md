@@ -27,5 +27,5 @@ Galing sa review laban sa Mapping Matter at VIOSO. Wala pang nagagawa rito. I-ti
 - [ ] 17. Projection mirrors.
 - [ ] 18. Truss at mounts.
 - [ ] 19. Auto-optimise: mungkahing bilang, model, lens at puwesto para sa target na brightness at pixel size.
-- [ ] 20. Warp at blend preview.
+- [x] 20. Warp at blend preview.
 - [ ] 21. Share links at sabay na pag-edit (kailangan ng hosting, kumpirmahin muna kay Edgar).

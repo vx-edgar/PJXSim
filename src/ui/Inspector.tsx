@@ -6,7 +6,7 @@ import { fmtLen, fmtLens } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
-import { app, deg, rad, fmt, overlay, symmetryTarget } from './app-parts';
+import { app, deg, rad, fmt, openWarp, overlay, symmetryTarget } from './app-parts';
 import { looking } from '../drive/config';
 import { openSpread } from './SpreadPicker';
 import { Num, Slider, Group, Sub, SectionKind } from './fields';
@@ -522,6 +522,7 @@ function ProjectorFields({ p }: { p: Projector }) {
     <div class="actions">
       <label class="check"><input type="checkbox" checked={p.visible !== false} onChange={() => app.actions.toggleEnabled([p.id])} /> On</label>
       <button class="btn" onClick={() => vp.setView({ lens: p.id })}>Look through lens</button>
+      {p.visible !== false && <button class="btn" data-help="warp" onClick={() => openWarp(p.id)}>Warp preview…</button>}
     </div>
   </>;
 }

@@ -567,3 +567,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Your own picture…** takes a photo. Duplicate, move and delete a page.
 - [ ] Paste a table from Excel.
 - [ ] **Save as my default**, then a new project: the pages are there, without this job's pictures.
+
+## Warp preview (27 December)
+
+- [ ] Select a projector, **Warp preview…**: the bent picture on the left, the stage with it on the right. The same from its right-click menu.
+- [ ] **Warp** off: the flat picture, and how it would land. **Blend** on: soft edges in the overlap.
+- [ ] **Grid**: straight lines on the wall.
+- [ ] **Stage seen from** a seat.
+- [ ] **Save as PNG**: the size is the projector's own resolution.
