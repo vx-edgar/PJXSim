@@ -328,7 +328,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Settings with tabs
 
-- [ ] Tool strip → Settings: tabs on the left, the settings of the open tab on the right. Click each tab.
+- [ ] Tool strip → Settings: tabs on top, the settings of the open tab below. Click each tab.
 - [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
 - [ ] Settings › General: the Dimension colour is bright yellow-green, and so is a new measurement on the stage.
 - [ ] Inspector tab: drag a section and switch one off. The inspector follows.
@@ -503,7 +503,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Open source licenses (26 December)
 
-- [ ] Settings, Open source licenses: the parts are listed; press one and its license opens.
+- [ ] Settings, Licenses: the parts are listed; press one and its license opens.
 - [ ] Make a share preview, open it and press Licenses at the bottom: the notices show, and Escape or Close goes back.
 
 ## Home window (26 December)
@@ -607,3 +607,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] The still picture on that display is a little softer than before. Check that lines and text in the 3D view are still sharp enough for you.
 - [ ] Open three projects one after another: the memory goes back down, not up each time.
 - [ ] Replace a floor plan's picture, then **Undo**: the old picture is back.
+
+## Interface size (27 December)
+
+- [ ] On the 4K screen: **Settings**, **General**, **Interface size**, pick **Airy**, then **Comfy**. Text, buttons, panels and the labels in the 3D view grow at once.
+- [ ] Close the app and open it again: the size is kept, on Home too.
+- [ ] Right-click in the 3D view and in the scene list: the ring and the menu open at the mouse.
+- [ ] On the iPad: the same three sizes. **Tight** looks as before.
+- [ ] Make a report in **Comfy**: it looks the same as in **Tight**.
