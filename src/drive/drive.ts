@@ -273,9 +273,13 @@ export async function save(p: Project, as: boolean, auto = false): Promise<'here
     try { f = await soon(latest(r.id, p.id)); r = refOf(p)!; } catch (e) {
       if (!(e instanceof api.Gone)) throw e;
       await soon(api.find(api.inFolder(driveConfig.value!.folder))); // the whole folder out of reach: say that, and keep the link to the file
-      if (auto) return 'ask';
-      toast('The file is no longer in the shared folder. Choose where to save', 7000);
-      files().wrote(p); return save(p, true);
+      const back = await soon(api.meta(r.id!)).catch((x) => { if (x instanceof api.Gone) return null; throw x; }); // the folder may have been shared again in between
+      if (!back) {
+        if (auto) return 'ask';
+        toast('The file is no longer in the shared folder. Choose where to save', 7000);
+        files().wrote(p); return save(p, true);
+      }
+      f = back;
     }
     const h = other(f);
     if (h) { looking = { id: f.id, by: who(h) }; status(); toast(`Not saved: ${who(h)} ${mine(h) ? 'have' : 'has'} “${r.name}” open. Save as makes your own copy`, 9000); return 'done'; }
