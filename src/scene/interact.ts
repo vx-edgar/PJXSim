@@ -25,7 +25,7 @@ import { toggleBeams } from '../store/defaults';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
-export const pickFilter = signal<Kind>('all'); // the tool bar's selection filter: the only kind of item a click in the view selects
+export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
 // While a handle is dragged: the distance, angle or scale so far, shown by the cursor.
 export const transformLive = signal<{ kind: 'move' | 'rotate' | 'scale'; value: number; x: number; y: number } | null>(null);

@@ -3,6 +3,7 @@
 ## 27 December 2026
 
 - **Through lens keeps the projector's shape:** the whole picture shows in a frame of its own aspect ratio, never cut or stretched, on any screen. See [Look through a lens](04-moving-around.md#look-through-a-lens).
+- **Selection dropdown in the left panel:** **Everything** and **All** are now at the bottom of the left panel, which leaves more room in the tool bar. See [Select every item of a type](05-selecting.md#select-every-item-of-a-type).
 - **New buttons and tabs:** what is on takes your accent colour on a soft tint, and every other icon is grey. The analysis modes have icons. See [Accent colour](28-settings.md#units-and-view).
 - **Tidier side panels:** the inspector opens one section at a time, each with its own icon, so there is much less to scroll. The Scene list is grouped by type. See [Arrange the inspector](01-getting-started.md#arrange-the-inspector) and [The Scene list](05-selecting.md#the-scene-list).
 - **Much less memory:** the 3D view no longer fills the memory on a very large display: it matches the screen it is on, up to 4K. Also, a model's own pictures are not unpacked, and a project you leave gives its memory back. See [Settings](28-settings.md#graphics).

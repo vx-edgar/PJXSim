@@ -4,10 +4,10 @@ import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../co
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
-import { app, openWarp, upright } from './app-parts';
+import { app, listSide, openWarp, shut, upright } from './app-parts';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, pickFilter, type Tool } from '../scene/interact';
-import { KINDS, allOfKind, type Kind } from '../model/pick';
+import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { SelectFilter } from './SelectFilter';
 import { toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
 import { soloed } from '../model/project';
@@ -160,18 +160,13 @@ export function ToolBar() {
   const { store, refreshHandles } = app;
   const snap = store.project.value.settings.snap;
   const setSnap = (fn: (s: typeof snap) => void) => store.commit('Snap', (d) => fn(d.settings.snap), { merge: 'snap' });
-  const selectAll = () => { app.actions.select(allOfKind(store.project.value, pickFilter.value, store.open.value)); refreshHandles(); };
   return (
     <div class="toolbar">
       <div class="seg" role="radiogroup" aria-label="Tool">
         {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /><span class="tname">{n}</span><kbd>{key}</kbd></button>)}
       </div>
-      <div class="seg pick" role="group" aria-label="Selection">
-        <select class={`field${pickFilter.value === 'all' ? '' : ' on'}`} aria-label="What clicks select" value={pickFilter.value} onChange={(e) => { pickFilter.value = e.currentTarget.value as Kind; e.currentTarget.blur(); if (pickFilter.value !== 'all') selectAll(); }}>
-          {KINDS.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
-        <button aria-label="Select all of this type" onClick={selectAll}>All</button>
-      </div>
+      {shut.value[listSide()] && <SelectFilter />}
       <div class="seg" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
           title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = upright.value && gizmoSpace.value === k ? (k === 'world' ? 'local' : 'world') : k; /* upright only the one in use shows: a tap swaps them */ }}>{n}</button>)}
