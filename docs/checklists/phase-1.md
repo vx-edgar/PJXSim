@@ -107,6 +107,8 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Click the eye next to a projector or surface (or press H with it selected). Expect it switched off: no light, not in stats or report.
 - Select a surface → Placement → Layer → another option. Expect it to show only on that option.
 - Type in "Filter by name". Expect the scene list narrowed to matching names.
+- Look at the scene list. Expect a heading with a count for each type (Projectors, Surfaces, People…). The button beside the search opens the type and folder lists.
+- Select a projector and click Position in the inspector. Expect Position open and Lens folded shut; the arrow button at the top folds everything.
 - ⌘C, ⌘V on a selection. Expect a copy next to it; ⌘X removes it, ⌘V brings it back.
 - Add → Blank anchor. Drag a surface row onto it in the scene list, or use "Child of" in the inspector. Expect it listed under the anchor; moving or turning the anchor carries it.
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
