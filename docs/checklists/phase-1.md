@@ -214,7 +214,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Library > Motorized screens: pick a size; only the white area takes light.
 - [ ] Import a model with a UV map, select its group > Content > Choose an image: the picture follows your UV map on every part.
 - [ ] View bar > Wire: surfaces and models turn see-through with their edges drawn; light, shadows and figures stay the same.
-- [ ] Tool bar > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
+- [ ] Bottom of the left panel > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
 - [ ] Duplicate a projector that is inside an anchor or an array (Ctrl/⌘ D, paste or Alt-drag): a pop-up asks Keep inside or Place in the scene, and the copy goes there.
 - [ ] View bar > layout button > Four views: Top, Front, Right and Perspective show together. Change a pane's view from its list, then click, zoom and drag handles in each pane.
 
@@ -233,7 +233,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Inspector > Figure, Pose, Height: change him to a woman or a child, seated, taller or shorter.
 - [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
 - [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
-- [ ] Tool bar > selection dropdown > People: clicks pick only people.
+- [ ] Bottom of the left panel > selection dropdown > People: clicks pick only people.
 
 ## Library (23 December)
 
@@ -294,7 +294,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Drag the projector out of the anchor in the Scene list: it stays in place and its Position counts from the scene again.
 
 ## Select and edit together
-- Tool bar → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
+- Bottom of the left panel → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
 - With them selected, change Test pattern. Expect the pattern on all of them.
 - Give two projectors different Lumens, select both. Expect "Mixed"; type 20000. Expect 20,000 on both, and one ⌘Z brings both old values back.
 

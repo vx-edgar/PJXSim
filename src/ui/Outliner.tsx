@@ -2,10 +2,11 @@
 // Drag a row onto the top / bottom edge of another to put it before / after, onto the middle of a folder to put it inside,
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed.
+import { SelectFilter } from './SelectFilter';
 import { Fragment } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
-import { app, listSide, setShut } from './app-parts';
+import { app, listSide, setShut, shut } from './app-parts';
 import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
 import { Library } from './Library';
@@ -63,6 +64,7 @@ export function Outliner() {
     <section class="panel outliner" aria-label="Scene">
       <div class="tabs" role="tablist"><T k="scene" n="Scene" /><T k="layers" n="Layers" /><T k="library" n="Library" /></div>
       {tab === 'scene' ? <SceneList /> : tab === 'layers' ? <LayerList /> : <Library />}
+      {!shut.value[listSide()] && <div class="left-foot"><SelectFilter /></div>}
     </section>
   );
 }
