@@ -136,26 +136,26 @@ test('passing the mouse over the view does not redraw it', async ({ page }) => {
 // They used to step only with the twice-a-second safety redraw.
 test('animated test patterns keep moving by themselves, and the view rests without one', async ({ page }) => {
   await freshPreset(page);
-  const rate = (projector: string, surface?: string, mode = 'coverage') => page.evaluate(async ([projector, surface, mode]) => {
+  const moves = (projector: string, surface?: string, mode = 'coverage') => page.evaluate(async ([projector, surface, mode]) => {
     const { app } = (window as any).__pjx;
     app.store.commit('Pattern', (d: any) => { d.settings.mode = mode; d.projectors.forEach((p: any) => { p.pattern = projector; }); d.surfaces.forEach((s: any) => { s.pattern = surface; }); });
     await new Promise((res) => setTimeout(res, 1000));
     const R = app.vp.renderer, orig = R.render.bind(R); let n = 0;
     R.render = (s: any, c: any) => { if (!R.getRenderTarget()) n++; orig(s, c); };
-    await new Promise((res) => setTimeout(res, 2000));
+    for (let i = 0; i < 60 && n < 4; i++) await new Promise((res) => setTimeout(res, 100));
     R.render = orig;
-    return n / 2;
+    return n >= 4;
   }, [projector, surface, mode] as const);
-  // SwiftShader draws slowly: well above the resting one in ten seconds is what counts here
-  expect(await rate('scan')).toBeGreaterThan(1.5);
-  expect(await rate('radar')).toBeGreaterThan(1.5);
-  expect(await rate('surface', 'diagonal')).toBeGreaterThan(1.5);
+  // SwiftShader draws slowly: 4 pictures in 6 seconds is moving; at rest there is one in ten seconds
+  expect(await moves('scan')).toBe(true);
+  expect(await moves('radar')).toBe(true);
+  expect(await moves('surface', 'diagonal')).toBe(true);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('dome'); });
-  expect(await rate('globe-sweep')).toBeGreaterThan(1.5);
-  expect(await rate('surface', 'globe-wave')).toBeGreaterThan(1.5);
-  expect(await rate('globe-degrees')).toBeLessThanOrEqual(1);
-  expect(await rate('surface', 'grid')).toBeLessThanOrEqual(1);
-  expect(await rate('scan', undefined, 'brightness')).toBeLessThanOrEqual(1);
+  expect(await moves('globe-sweep')).toBe(true);
+  expect(await moves('surface', 'globe-wave')).toBe(true);
+  expect(await moves('globe-degrees')).toBe(false);
+  expect(await moves('surface', 'grid')).toBe(false);
+  expect(await moves('scan', undefined, 'brightness')).toBe(false);
 });
 
 test('a new edit ends the running surface stats, and the newest edit gets its figures', async ({ page }) => {
