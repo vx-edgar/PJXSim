@@ -1,6 +1,6 @@
 // Projects in the shared Google Drive folder, and share previews as links. Google is played by e2e/fake-drive.ts.
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { count, freshPreset, openSettings, saveMenu, toolBtn, fileItem, closeSettings } from './helpers';
+import { count, freshPreset, openSettings, settingsRow, saveMenu, toolBtn, fileItem, closeSettings } from './helpers';
 import { CONFIG, FakeDatabase, FakeDrive, FOLDER, project, SITE } from './fake-drive';
 
 const save = (page: Page) => page.keyboard.press('Control+s');
@@ -215,14 +215,14 @@ test('closed and opened again within the hour: still signed in; signed out stays
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); await signIn(ana.page); await saveShared(ana.page, 'Museum');
   const again = async () => { const p = await ana.context.newPage(); await p.goto('/'); await expect(p.locator('.home')).toBeVisible(); return p; };
   await ana.page.close(); const b = await again(); await expect(b.locator('.drive-state')).toContainText('Up to date'); await expect(card(b, 'Museum')).toBeVisible(); await expect(b.getByRole('button', { name: 'Sign in with Google' })).toHaveCount(0);
-  await b.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await b.getByRole('tab', { name: 'Shared folder', exact: true }).click(); await b.getByRole('button', { name: 'Sign out on this device' }).click();
+  await b.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await settingsRow(b, 'Shared folder'); await b.getByRole('button', { name: 'Sign out on this device' }).click();
   await b.close(); const c = await again(); await expect(c.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
   await ana.context.close();
 });
 
 test('with the web client secret: signed in after the hour too, until signing out or Google takes it back', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); let page = ana.page;
-  const settings = async () => { await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: 'Shared folder', exact: true }).click(); };
+  const settings = async () => { await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await settingsRow(page, 'Shared folder'); };
   const secret = async (s: string) => { await settings(); await page.getByRole('button', { name: 'Change the folder or IDs' }).click(); await page.getByLabel('Web client secret').fill(s); await page.getByRole('button', { name: 'Use this folder' }).click(); };
   const hourLater = async () => { await page.evaluate(() => localStorage.setItem('pjx:drive:token', JSON.stringify({ token: 'old', until: Date.now() - 1 }))); await page.close(); page = await ana.context.newPage(); await page.goto('/'); };
   const button = () => page.getByRole('button', { name: 'Sign in with Google' });
@@ -622,7 +622,7 @@ test('desktop: signs in through the browser once, then stays signed in by the ke
       } };
   });
   await ana.context.route('https://oauth2.googleapis.com/token', (r) => { asked.push(r.request().postData()!); return r.fulfill({ json: { access_token: 'T', expires_in: 3600, ...(asked.length === 1 ? { refresh_token: 'KEEP' } : {}) }, headers: { 'access-control-allow-origin': '*' } }); });
-  const settings = async () => { await page.waitForFunction(() => (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: 'Shared folder', exact: true }).click(); };
+  const settings = async () => { await page.waitForFunction(() => (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await settingsRow(page, 'Shared folder'); };
   await page.goto('/'); await settings();
   await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByText('ana.cruz@example.com')).toBeVisible();
   const url = new URL(await page.evaluate(() => (window as any).asked)); expect(url.searchParams.get('code_challenge_method')).toBe('S256'); expect(url.searchParams.get('access_type')).toBe('offline');
