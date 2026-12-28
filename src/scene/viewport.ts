@@ -315,7 +315,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     updateFixedCamera();
     if (camMoved()) { lastCam.copy(camera.matrixWorld); viewMoved(); }
     if (anyVideoPlaying() || sync.animating()) { dirty = true; onlyActive = false; } // videos and animated patterns move on their own
-    const now = performance.now(), big = sync.lightCopies() > 0;
+    const now = performance.now(), big = sync.lightCopies() > 0 || sync.plainBoxes();
     // With big models a change not drawn yet is still movement, however long the last picture took, and holding still with the button down waits a little longer.
     const moving = now - lastChange < (big && held.value ? 700 : 250) || (big && lastChange > lastDraw);
     if (moving && !wasMoving) { pacer.start(); running = false; }

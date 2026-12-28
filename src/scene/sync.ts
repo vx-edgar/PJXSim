@@ -123,6 +123,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   scene.onBeforeRender = (r, _s, camera) => {
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? !lights.has(b.userData.tintOf) || !!b.userData.light === lightOn : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
 
@@ -409,9 +410,27 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     l.raycast = () => {}; l.layers.set(LIGHT_LAYER);
     mesh.add(l);
   }
+  // Trusses and scaffolds are plain see-through boxes in a picture drawn while something moves. Their shadows keep the real
+  // shape (a whole box would stop the light), so scene.onBeforeRender turns the boxes on for the eye only.
+  const plainTint = selectTint.clone(); plainTint.opacity = 0.2; // both sides of a whole box: the full tint would hide what is inside
+  let plainNext = false, plainMat: THREE.Material | null = null, plain: { m: THREE.Mesh; g: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }[] = [];
+  function showPlain(on: boolean) {
+    for (const { m, g, mat } of plain) { m.geometry = g; m.material = mat; }
+    plain = [];
+    if (!on) return;
+    plainTint.visible = selectTint.visible; // no blue during a drag
+    if (!plainMat) { plainMat = shadedMaterial(0x8e949b); plainMat.transparent = true; plainMat.opacity = 0.5; plainMat.depthWrite = false; plainMat.forceSinglePass = true; }
+    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its blue tint too
+      const m = o.children[0] as THREE.Mesh | undefined, boxes = m?.geometry?.userData.plain as THREE.BufferGeometry | undefined;
+      if (!boxes) continue;
+      plain.push({ m: m!, g: m!.geometry, mat: m!.material });
+      m!.geometry = boxes; m!.material = m!.material === structMat ? plainMat : plainTint;
+    }
+  }
   // The light copies in place of the big models, or back. The view's own loop turns them on for one drawing and off again,
   // so everything else (rays, figures, pictures, exports) always finds the full models.
   function setLight(on: boolean) {
+    plainNext = on; if (!on) showPlain(false);
     lightOn = on && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
@@ -751,7 +770,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
-    animating, setLight, nextShadow, lightCopies: () => lights.size,
+    animating, setLight, nextShadow, lightCopies: () => lights.size, plainBoxes: () => [...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain),
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {

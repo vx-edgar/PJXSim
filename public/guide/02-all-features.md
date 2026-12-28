@@ -74,6 +74,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Seats](11-people-and-seats.md#seats) | A viewer's eye point without a figure, also used to judge sharpness |
 | [Add a structure](12-truss-and-scaffold.md#add-a-structure) | Showing where projectors really hang or stand, with sizes you can rent |
 | [Hang projectors from a structure](12-truss-and-scaffold.md#hang-projectors-from-a-structure) | Moving the truss with everything on it |
+| [Boxes while moving](12-truss-and-scaffold.md#boxes-while-moving) | Keeping the view quick with many trusses and scaffolds |
 | [Pull list](12-truss-and-scaffold.md#pull-list) | Ordering the pieces |
 
 ## Projectors
