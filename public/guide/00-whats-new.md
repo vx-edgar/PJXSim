@@ -1,5 +1,10 @@
 # What's new
 
+## 28 December 2026
+
+- **Three ways to save:** rest the mouse on **Save**, or press and hold it on an iPad, for **Save as** and the new **Save a copy**, which puts a copy aside while you go on in the same project. See [Three ways to save](03-home-and-projects.md#three-ways-to-save).
+- **Fixed: closing the desktop app right after Save:** it now always warns while a project still has to upload to the shared folder. Before, there was no warning in the first moment.
+
 ## 27 December 2026
 
 - **Shadows on / off:** a button beside Blend takes the shadows out of the 3D view, which also makes big projects lighter. They are on again every time you open a project. See [Shadows](19-ambient-and-blend.md#shadows).

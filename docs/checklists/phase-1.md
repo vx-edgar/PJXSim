@@ -640,3 +640,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the Mac: save, then close the window during the upload. The first click warns, the second closes. Open PJxSim again: the upload finishes by itself.
 - [ ] Turn off the internet and save: **Waiting to upload**. Turn it on again: it goes up by itself.
 - [ ] Import a model of 100 to 300 MB, move something, wait a few seconds, close PJxSim and open it again: the model and the change are there.
+
+## Three ways to save (28 December)
+
+- [ ] Rest the mouse on **Save**: after a moment a list opens with **Save as** and **Save a copy**. Move away: it closes.
+- [ ] Click **Save** straight away: it saves, and no list opens.
+- [ ] **Save a copy** in the shared folder: the copy shows on **Home** with a picture, and you are still in your own project.
+- [ ] **Save as**: from then on **Save** writes to the new file.
+- [ ] On the iPad: press and hold **Save**. The list opens and nothing is saved until you choose.
