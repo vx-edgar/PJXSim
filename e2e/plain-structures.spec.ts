@@ -1,0 +1,61 @@
+// Trusses and scaffolds are drawn as plain boxes while something moves (showPlain in src/scene/sync.ts).
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset } from './helpers';
+
+const KINDS: [string, string, Record<string, number>, number[]][] = [
+  ['S', 'scaffold-tower', { width: 2.07, depth: 2.07, height: 5, deck: 0.61, bays: 3 }, [-3, 0, 5]], ['G', 'goal-post', { span: 6, height: 4, plate: 0, plateSize: 0.8 }, [5, 0, 4]],
+  ['C', 'truss-circle', { diameter: 4, parts: 4 }, [4, 5, 1]], ['T', 'truss-tower', { height: 4, plate: 1, plateSize: 0.71 }, [1.5, 0, 6]]];
+async function stage(page: Page) {
+  await freshPreset(page);
+  await page.evaluate(async (kinds) => {
+    const { app } = (window as any).__pjx;
+    app.store.commit('structures', (d: any) => { for (const [id, kind, params, position] of kinds) d.surfaces.push({ id, name: id, kind, visible: true, position, rotation: [0, 0, 0], params, ...(id === 'S' ? { levels: [2, 4] } : {}) }); });
+    app.actions.select(['S']); app.vp.frame();
+  }, KINDS);
+  await page.waitForTimeout(1200);
+}
+const shot = (page: Page) => page.locator('.viewport canvas').first().screenshot();
+// What each drawing of the view and of the shadow maps holds.
+const watch = (page: Page) => page.evaluate(() => {
+  const { app } = (window as any).__pjx, R = app.vp.renderer, was = R.render.bind(R), seen = (window as any).SEEN = { view: [] as number[], maps: [] as number[] };
+  R.render = (s: any, c: any) => {
+    was(s, c); if (s !== app.vp.scene) return;
+    const n = app.vp.sync.objectFor('S').children[0].geometry.index.count / 3; // as just drawn
+    seen[s.overrideMaterial ? 'maps' : 'view'].push(n);
+  };
+});
+
+test('trusses and scaffolds are plain boxes while the view turns or an item moves, and come back the same', async ({ page }) => {
+  await stage(page);
+  const before = await shot(page);
+  await page.screenshot({ path: 'test-results/plain/still.png' });
+  await watch(page);
+  const full = await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('S').children[0].geometry.index.count / 3);
+  const during = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx, S = (window as any).SEEN, frame = () => new Promise((r) => requestAnimationFrame(r)), full: boolean[] = [];
+    for (let i = 0; i < 8; i++) {
+      app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'S').position[0] += i < 4 ? 0.1 : -0.1; }, { merge: 'm' }); await frame(); await frame();
+      full.push(app.vp.sync.objectFor('S').children[0].geometry.index.count > 100); // clicks, snaps, figures and exports, between two drawings
+    }
+    app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'S').position[0] = -3; }, { merge: 'm' });
+    return { view: [...S.view], maps: [...S.maps], full };
+  });
+  expect(during.view.length).toBeGreaterThan(1);
+  expect(new Set(during.view)).toEqual(new Set([12])); // one box
+  expect(during.maps.length).toBeGreaterThan(0);
+  expect(new Set(during.maps)).toEqual(new Set([full])); // the shadows keep the real shape
+  expect(during.full).not.toContain(false);
+  await page.waitForTimeout(1500);
+  expect(await shot(page)).toEqual(before);
+
+  await page.evaluate(() => { (window as any).SEEN.view.length = 0; });
+  const b = (await page.locator('.viewport canvas').first().boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height * 0.9;
+  await page.mouse.move(x, y); await page.mouse.down({ button: 'right' });
+  for (let i = 1; i <= 6; i++) { await page.mouse.move(x + i * 5, y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); }
+  await page.screenshot({ path: 'test-results/plain/moving.png' });
+  const n = await page.evaluate(() => { const S = (window as any).SEEN, turning = S.view.at(-1); (window as any).__pjx.app.vp.screenshot(); return [turning, S.view.at(-1)]; });
+  expect(n).toEqual([12, full]); // a picture taken meanwhile has the real one
+  await page.mouse.up({ button: 'right' });
+  await page.waitForTimeout(1500);
+  expect(await page.evaluate(() => (window as any).SEEN.view.at(-1))).toBe(full);
+});

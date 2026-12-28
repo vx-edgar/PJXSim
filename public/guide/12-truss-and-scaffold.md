@@ -39,6 +39,16 @@ Truss is built from the fewest stocked pieces: 4, 3, 2.5, 2, 1.5, 1, 0.5 and 0.2
 
 Structures can hang from each other the same way. Deleting a structure keeps what hung from it. They cast shadows but don't count as lit area. **Wireframe** in the view bar draws them as lines.
 
+## Boxes while moving
+
+**What it is for:** keeping the view quick with many trusses and scaffolds.
+
+**How to use it:** nothing to switch on. While you orbit, pan, zoom or drag, every structure is a plain see-through box; when you stop, or hold still for a moment, all its tubes are back.
+
+![The same structures while the view turns, and once it stops](img/12-boxes.jpg)
+
+Shadows, Surface stats, reports, saved pictures and 3D exports always use the real structure.
+
 ## Pull list
 
 **What it is for:** ordering the pieces.
