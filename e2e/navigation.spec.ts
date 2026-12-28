@@ -103,9 +103,9 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
   const l0 = await look();
   await page.locator('.viewport .view-pad').hover();
-  await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
-  const l1 = await look();
-  expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
+  await page.keyboard.down('a');
+  await expect.poll(async () => { const l1 = await look(); return Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2]); }).toBeGreaterThan(0.05);
+  await page.keyboard.up('a'); const l1 = await look();
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.getByLabel('New view name').fill('From the seat');
   await page.getByRole('button', { name: 'Save current view' }).click();

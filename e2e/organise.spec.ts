@@ -968,8 +968,11 @@ test('measure: crosshair cursor, snaps to the image centre + and to a surface bo
   const sc = (w: number[]) => page.evaluate((w) => { const { app } = (window as any).__pjx, cam = app.vp.camera; const v = new cam.position.constructor(...w).project(cam); const r = app.vp.renderer.domElement.getBoundingClientRect();
     return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, w);
   const plus = await page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.centreOf(app.store.project.value.projectors[0].id).point; });
-  let [x, y] = await sc(plus); await page.mouse.move(x + 5, y + 4);
-  await expect(page.locator('.hint')).toContainText('Image centre (+)');
+  let [x, y] = [0, 0];
+  await expect(async () => { // the measure bar opens under the stage and makes it lower: aim again until it stands still
+    [x, y] = await sc(plus); await page.mouse.move(x + 5, y + 4);
+    await expect(page.locator('.hint')).toContainText('Image centre (+)', { timeout: 500 });
+  }).toPass({ timeout: 15000 });
   await expect(page.locator('.measure-cross')).toBeVisible();
   await expect(page.locator('.measure-cross')).toHaveClass(/snap/);
   const corner = await page.evaluate(() => { const { app } = (window as any).__pjx, r = app.vp.sync.surfaceRoots()[0], B = new (app.vp.camera.position.constructor)();
