@@ -3,6 +3,7 @@
 ## 28 December 2026
 
 - **Progress bars:** importing a model, opening a project, reports, share previews, 3D export, uploads to the shared folder and **Release edit** now show how far they are. See [Progress bars](03-home-and-projects.md#progress-bars).
+- **Test pattern is now called Image** in a projector's settings: the same field, where you choose a test pattern, your own image or video, or surface content. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).
 - **Smooth colours in every Pixels map:** Size, Density, Stretch and Acuity now blend from colour to colour without steps, in the 3D view, the legend and the reports. See [Pixel size](18-analysis.md#pixel-size).
 - **The report is a floating window:** drag it anywhere, resize it by any edge or corner, and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
@@ -83,7 +84,7 @@
 
 - **Nits in the share preview:** clients can switch the scale to **Nits** and point at a surface to read it. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Gain for every surface:** set how much light a surface sends back; it counts in the nits and in Coverage. Motorized screens come with the gain their maker publishes, and a choice of fabric. Other surfaces have a slider of 32 usual materials, such as concrete, a beige wall, carpet or a silver screen. See [Gain](08-surfaces.md#gain).
-- **The Test patterns panel closes once you choose**, and stays closed until you click **Test pattern** again. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
+- **The Test patterns panel closes once you choose**, and stays closed until you click its field again. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Steadier picture while things move:** a short hiccup in Chrome or Edge no longer leaves the 3D view slow or blurry until you let go. You see it most on the **Ambient light** slider of a share preview.
 - **Home closes the project:** the **Home** button keeps your last state and leaves no project open. **Open** on the big card brings it back. See [Home](03-home-and-projects.md#home).
 - **Home releases a shared project:** when you go to Home, your last state is saved and the project is free for the other person. See [Release edit](34-shared-folder.md#release-edit).

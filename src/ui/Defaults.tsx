@@ -4,7 +4,7 @@ import { app, overlay, settingsTab } from './app-parts';
 import { ACCENT, defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
 import { IconGrip } from './icons';
-import { KIND_NAMES, dragProps, kindOf, resetSections, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
+import { KIND_NAMES, dragProps, kindOf, resetSections, sectionName, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss } from '../analysis/looks';
 import { SIZES, type UiSize } from '../core/view-prefs';
@@ -135,8 +135,8 @@ function InspectorLayout() {
       {Object.entries(KIND_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label></Card>
     <Card title="Order" note="Drag the sections into the order you want and switch off the ones that should start folded. You can also drag them by their titles in the inspector itself. Used in every project.">
       <ul class="section-list">{sectionOrder(kind).map((s) => <li key={s} class="set-row" data-section={s} data-help="settings.section" tabIndex={0} {...drag}>
-        <span class="grip"><IconGrip size={12} /></span><span class="name">{s}</span>
-        <label class="check" data-help="settings.sectionOpen">Open <input type="checkbox" aria-label={`${s} starts open`} data-help="settings.sectionOpen" checked={startsOpen(kind, s)} onChange={(e) => setStartsOpen(kind, s, e.currentTarget.checked)} /></label>
+        <span class="grip"><IconGrip size={12} /></span><span class="name">{sectionName(s)}</span>
+        <label class="check" data-help="settings.sectionOpen">Open <input type="checkbox" aria-label={`${sectionName(s)} starts open`} data-help="settings.sectionOpen" checked={startsOpen(kind, s)} onChange={(e) => setStartsOpen(kind, s, e.currentTarget.checked)} /></label>
       </li>)}</ul>
       <button class="set-row" onClick={() => resetSections(kind)}>Reset these sections</button>
     </Card>

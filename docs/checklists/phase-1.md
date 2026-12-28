@@ -114,10 +114,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select two items → ⌘G. Expect a group; a click in the view on either item selects the group. ⇧⌘G ungroups.
 - Select a projector → Circular array. Expect 6 copies round a centre; change Count / Angle and the source. Expect the copies to follow. Bake into a group. Expect real copies in a group.
 - Select a projector → Line array. Expect Position and Rotation like an anchor: moving it carries the source and the row, turning it turns the row (also with T / R handles). Try Symmetry the same way as Circular array.
-- Select a projector → Test pattern. Expect a floating panel with a thumbnail per pattern; pick UV colour grid: the panel closes and stays closed when you select another projector. Open it again, pick Radar and change its Colour.
+- Select a projector → Image. Expect a floating panel with a thumbnail per pattern; pick UV colour grid: the panel closes and stays closed when you select another projector. Open it again, pick Radar and change its Colour.
 - With Scan grid, Diagonal scan or Radar showing in Coverage, keep the mouse still. Expect the pattern to run smoothly by itself; the same as a surface's own test pattern.
-- Add a Dome or a Sphere, select a projector → Test pattern. Expect a Dome and globe group (not there without one); pick each of the six (the second three move by themselves). Expect it on the dome or globe only, readable and joined across projectors; walls and floor stay black.
-- Select a projector → Test pattern → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
+- Add a Dome or a Sphere, select a projector → Image. Expect a Dome and globe group (not there without one); pick each of the six (the second three move by themselves). Expect it on the dome or globe only, readable and joined across projectors; walls and floor stay black.
+- Select a projector → Image → Grid. Expect a grid in its image on the surface; with several selected, one click sets all.
 - Select a surface → press P and drag the handles. Expect only the anchor point to move; then R and turning turns about it.
 - Press P and drag an arrow. Expect the distance by the cursor, then a number box: type 1.5 and press Enter. The anchor point lands exactly 1.5 m from where it started, the item stays put.
 - Press P and drag a square towards a corner of the wall. Expect the point to jump onto the corner with a green cross, and to let go again when you pull away.
@@ -143,7 +143,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Select a projector. Expect a "+" where its image centre hits a surface; Lock aim keeps it pointing there when you move it.
 - [x] Lock a projector's aim, then make a line array of it and move or turn the array. Expect each copy to keep its own aim point, moving with the array. The crosshair with a padlock on every projector in the Scene list locks and unlocks the aim, the lock beside it the item itself.
 - Hover an image edge of the selected projector. Expect a resize cursor; drag to change the throw. A library lens turns the edge orange at its limit; "Custom lens" has no limits and lists library lenses that fit.
-- Test pattern → Grid: change cells, line width, colours, circle, cross; show projector ID, logo, border colour and width; Image uploads your own pattern.
+- Image → Grid: change cells, line width, colours, circle, cross; show projector ID, logo, border colour and width; Image uploads your own pattern.
 - Trackpad: two fingers pan, pinch zooms. A mouse wheel still zooms.
 - View cube top right: click a face for that flat view, drag to turn, ISO, 3D returns to where you were. From a seat: W A S D look around; Saved views keeps seat views.
 - Any element or symmetry / array → Make component. An anchor stays an anchor.
@@ -200,7 +200,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Projector stacks (23 December)
 
-- [ ] Select a projector: Stack and Placement are in Projector, Anchor point is in Position, Image centre is in Aim / Rotation, and Test pattern comes right after it.
+- [ ] Select a projector: Stack and Placement are in Projector, Anchor point is in Position, Image centre is in Aim / Rotation, and Image comes right after it.
 - [ ] Select a projector > Projector > Stack > 3. Two more cases appear on top; the Scene list shows 3 × its lumens and the brightness goes up three times.
 - [ ] Others go: Top, Bottom, Left, Right. The original projector stays where it is.
 - [ ] The gap is the maker's clearance for those sides. Type a smaller one: it goes back to that clearance, with a message.
@@ -296,7 +296,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Select and edit together
 - Bottom of the left panel → pick Projectors in the selection dropdown. Expect every projector selected at once; the same for Surfaces, Structures and every other type.
-- With them selected, change Test pattern. Expect the pattern on all of them.
+- With them selected, change Image. Expect the pattern on all of them.
 - Give two projectors different Lumens, select both. Expect "Mixed"; type 20000. Expect 20,000 on both, and one ⌘Z brings both old values back.
 
 ## Share preview (23 December)
