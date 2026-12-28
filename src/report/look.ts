@@ -59,7 +59,7 @@ const UPRIGHT_SHEET = ` .split > .side { border-left: 0; border-top: var(--hair)
 // Presentation: 16:9 pages, a picture as high as the page beside its words.
 export const presentationCss = (classic: boolean, dark: boolean) => `${themeCss(dark, classic)} ${KEY_CSS} ${GRID_CSS} ${SCALE_CSS}
 @page { size: 338.67mm 190.5mm; margin: 0; } * { box-sizing: border-box; } body { margin: 0; font: 10.5pt/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--ink); background: var(--desk); }
-.pg { width: 338.67mm; height: 190.5mm; background: var(--bg); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; } .pg > .body { flex: 1; min-height: 0; overflow: hidden; } .sim-note { color: var(--soft); }
+.pg { width: 338.67mm; height: 190.5mm; background: var(--bg); position: relative; overflow: hidden; break-after: page; display: flex; flex-direction: column; } .pg > .body { flex: 1; min-height: 0; overflow: hidden; } .sim-note { color: color-mix(in srgb, var(--ink) 75%, var(--bg)); }
 .kick { color: var(--soft); } .acc { color: var(--acc); font-weight: 600; } .muted { color: var(--soft); } .small { font-size: 8.5pt; } h1, h2, h4, h5 { margin: 0; } h4 { margin-bottom: 2mm; } p { margin: 0 0 2mm; } p:last-child { margin-bottom: 0; } ul { margin: 0; padding-left: 5mm; } li { margin-bottom: 1.6mm; } .lead { font-size: 12.5pt; }
 .pnote { margin: 0; font-size: 8.5pt; line-height: 1.35; color: var(--soft); } .note { font-size: 8pt; color: var(--soft); margin: 2mm 0 0 !important; }
 .pic { min-width: 0; min-height: 0; background: ${DARK}; display: flex; align-items: center; } .pic > img { width: 100%; height: 100%; object-fit: contain; display: block; } .side { min-width: 0; }
