@@ -130,7 +130,7 @@ test('the Technical report on Letter, upright: the PDF has that paper and nothin
   await win(page).getByLabel('Paper size').selectOption('letter'); await win(page).getByRole('radio', { name: 'Portrait' }).click();
   await expect(win(page).getByText('Letter portrait pages.')).toBeVisible();
   expect((await project(page)).report).toMatchObject({ paper: 'letter', portrait: true });
-  expect(await page.evaluate(() => { const { helpFor } = (window as any).__pjx; return [...document.querySelectorAll('.report-paper :is(select, button)')].map((e) => helpFor(e)?.name); })).toEqual(['Paper size', 'Orientation', 'Orientation']);
+  expect(await page.evaluate(() => { const { helpFor } = (window as any).__pjx; return [...document.querySelectorAll('.report-opts :is(select, [data-help="report.orientation"])')].map((e) => helpFor(e)?.name); })).toEqual(['Paper size', 'Orientation', 'Orientation']);
   const tab = await opened(page, 'Open report'), sheets = tab.locator('.sheet');
   await expect(sheets.first()).toBeVisible({ timeout: 30_000 }); await tab.waitForLoadState();
   expect(await sheets.evaluateAll((all) => all.filter((x) => { const s = x.querySelector(':scope > section')!; return s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1; }).map((x) => x.querySelector('h2')!.textContent))).toEqual([]);

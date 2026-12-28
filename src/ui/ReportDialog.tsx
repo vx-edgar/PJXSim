@@ -108,6 +108,7 @@ export function ReportDialog() {
           <button class="shot" data-help="view.go" aria-label={`Go to ${v.name}`} onClick={() => app.actions.goToView(v.id)}><ViewPicture v={v} /></button>
           {pres ? <span>{v.name}</span> : <div class="check"><input type="checkbox" aria-label={v.name} checked={!skip.includes(v.id)} onChange={(e) => { work('views'); setSkip(e.currentTarget.checked ? skip.filter((x) => x !== v.id) : [...skip, v.id]); }} /> {v.name}</div>}
           <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}>×</button></div>)}</div>}
+        <div class="report-opts">
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
           {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
@@ -120,19 +121,20 @@ export function ReportDialog() {
           {([['light', 'Light'], ['dark', 'Dark']] as const).map(([k, n]) => { const on = isDark(d, d.layout) === (k === 'dark'); return (
             <button key={k} role="radio" data-help="report.theme" aria-checked={on} class={on ? 'on' : ''} onClick={() => save('Report background', (x) => { x.theme = { ...x.theme, [x.layout]: k }; })}>{n}</button>); })}
         </div></div>
-        <div class="report-logo">
+        <div class="f"><span>Logo</span><div class="report-logo">
           {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
           {logo && <img src={`data:${logo.format};base64,${logo.data}`} alt={logo.fileName} class={d.logo ? '' : 'off'} />}
           <button class="btn small" data-help="report.logoPick" onClick={app.actions.pickLogo}>{logo ? 'Replace logo…' : 'Add a logo…'}</button>
           <span class="muted small">{logo ? 'Both layouts' : 'Shows on both layouts'}</span>
+        </div></div>
+        {!pres && <>
+          <label class="f" data-help="report.paper"><span>Paper size</span><select class="field" aria-label="Paper size" value={d.paper} onChange={(e) => { const v = e.currentTarget.value; save('Report paper', (x) => { x.paper = v; }); }}>
+            {PAPERS.map(([id, name, w, h]) => <option key={id} value={id}>{name} ({w} × {h} mm)</option>)}</select></label>
+          <div class="f"><span>Orientation</span><div class="seg" role="radiogroup" aria-label="Orientation">{(['Landscape', 'Portrait'] as const).map((name) => { const up = name === 'Portrait'; return (
+            <button key={name} role="radio" data-help="report.orientation" aria-checked={d.portrait === up} class={d.portrait === up ? 'on' : ''} onClick={() => save('Report orientation', (x) => { x.portrait = up; })}>{name}</button>); })}</div></div>
+        </>}
         </div>
         {!pres && <>
-          <div class="report-paper">
-            <label class="f" data-help="report.paper"><span>Paper size</span><select class="field" aria-label="Paper size" value={d.paper} onChange={(e) => { const v = e.currentTarget.value; save('Report paper', (x) => { x.paper = v; }); }}>
-              {PAPERS.map(([id, name, w, h]) => <option key={id} value={id}>{name} ({w} × {h} mm)</option>)}</select></label>
-            <div class="f"><span>Orientation</span><div class="seg" role="radiogroup" aria-label="Orientation">{(['Landscape', 'Portrait'] as const).map((name) => { const up = name === 'Portrait'; return (
-              <button key={name} role="radio" data-help="report.orientation" aria-checked={d.portrait === up} class={d.portrait === up ? 'on' : ''} onClick={() => save('Report orientation', (x) => { x.portrait = up; })}>{name}</button>); })}</div></div>
-          </div>
           <p class="muted">{sheetOf(d).name} pages. Open it, then use “Print or save as PDF”.</p>
           <div class="report-pres"><div>
           <h4>Views {eye('views', 'Views')}</h4>
