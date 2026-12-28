@@ -161,6 +161,8 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Edit a standard page](25-reports.md#edit-a-standard-page) | Changing the built-in pages of the Presentation before you send it |
 | [Paper size](25-reports.md#paper-size) | Printing the Technical report on A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait |
 | [Style](25-reports.md#style) | Choosing the look of the report pages, drawing sheet or classic, for each layout |
+| [Light or dark](25-reports.md#light-or-dark) | White report pages for printing, dark ones for a screen |
+| [How the pages are filled](25-reports.md#how-the-pages-are-filled) | Knowing that no picture is cropped and no list runs off a page |
 | [The title block](25-reports.md#the-title-block) | Knowing which job, page and version you hold, on any sheet of a report |
 | [Colour legends](25-reports.md#colour-legends) | Reading the colours of a picture in the report without looking anything up |
 | [Disclaimers](25-reports.md#disclaimers) | Telling everyone who reads a report that its results are simulated |

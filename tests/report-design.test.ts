@@ -1,6 +1,7 @@
+import { gridPages, whole } from '../src/report/layout';
 import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
-import { resolveDesign, stacks, planFrame, frameFrom, closeIn, range, textOf, PRES_PAGES, PAPERS, sheetOf } from '../src/report/design';
+import { resolveDesign, stacks, planFrame, frameFrom, closeIn, range, textOf, PRES_PAGES, PAPERS, sheetOf, isDark } from '../src/report/design';
 import { copyPage, newPage, pageAssets, tableRows, textPages, withoutJob } from '../src/report/pages';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
@@ -123,12 +124,12 @@ test('what was changed on a standard page is kept; my default keeps its title on
 });
 
 test('paper: A4 landscape unless chosen, never anything else from a file, and every page fits its paper', () => {
-  expect(sheetOf(resolveDesign())).toEqual({ name: 'A4 landscape', page: '297mm 210mm', w: 277, h: 190, zoom: 1, rows: 1 });
+  expect(sheetOf(resolveDesign())).toEqual({ name: 'A4 landscape', page: '297mm 210mm', w: 277, h: 190, zoom: 1, inW: 277, inH: 190 });
   expect(resolveDesign({ paper: 'a4; } body { display: none' })).toMatchObject({ paper: 'a4', portrait: false });
   expect(sheetOf(resolveDesign({ paper: 'letter', portrait: true }))).toMatchObject({ name: 'Letter portrait', page: '215.9mm 279.4mm' });
   for (const [paper] of PAPERS) for (const portrait of [false, true]) {
-    const { w, h, zoom, rows } = sheetOf({ paper, portrait });
-    expect(w / zoom).toBeGreaterThan(portrait ? 214.9 : 276.9); expect(h / zoom).toBeGreaterThan(portrait ? 275 : 189.9); expect(rows).toBeGreaterThanOrEqual(1);
+    const { w, h, zoom, inW, inH } = sheetOf({ paper, portrait });
+    expect(w / zoom).toBeGreaterThan(portrait ? 214.9 : 276.9); expect(h / zoom).toBeGreaterThan(portrait ? 275 : 189.9); expect(inW * zoom).toBeCloseTo(w); expect(inH * zoom).toBeCloseTo(h);
   }
 });
 
@@ -136,4 +137,24 @@ test('each layout keeps its own style and a project without one gets the drawing
   expect(resolveDesign().style).toEqual({});
   expect(resolveDesign({ layout: 'technical' }, { style: { presentation: 'classic' } }).style).toEqual({}); // the project's own choices win over the default
   expect(resolveDesign(undefined, { style: { presentation: 'classic' } }).style.presentation).toBe('classic'); // the default is for new projects
+});
+
+test('pictures fill whole grids: no hole, no lonely last page, every picture once', () => {
+  for (const [w, h] of [[277, 160], [215, 260]]) for (const max of [4, 6, 9]) for (let n = 1; n <= 40; n++) {
+    const pages = gridPages(n, max, w, h);
+    expect(pages.reduce((a, g) => a + g.count, 0)).toBe(n);
+    pages.reduce((at, g) => { expect(g.from).toBe(at); return at + g.count; }, 0);
+    for (const g of pages) { expect(g.count).toBeLessThanOrEqual(max); expect(g.first + g.count - 1).toBe(g.cols * g.rows); expect(g.aspect).toBeGreaterThan(0); if (n > 1) expect(g.count).toBeGreaterThan(1); }
+  }
+  expect(gridPages(0, 6, 277, 160)).toEqual([]);
+});
+
+test('a view goes whole into a frame narrower than the screen', () => {
+  expect(whole({ zoom: 1, id: 'v' }, 1).zoom).toBeCloseTo(9 / 16); // a saved view: all of the 16:9 it was seen in
+  expect(whole({ zoom: 1, id: 'v' }, 2).zoom).toBe(1); expect(whole({ zoom: 2 }, 1.4).zoom).toBe(2);
+});
+
+test('light or dark is kept per layout: Technical light and Presentation dark until chosen', () => {
+  expect(isDark(resolveDesign(), 'technical')).toBe(false); expect(isDark(resolveDesign(), 'presentation')).toBe(true);
+  const d = resolveDesign({ theme: { technical: 'dark' } }); expect(isDark(d, 'technical')).toBe(true); expect(isDark(d, 'presentation')).toBe(true);
 });

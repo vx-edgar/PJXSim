@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { app } from '../ui/app-parts';
 import { esc } from './report';
-import { FROM_ABOVE, frameFrom, stacks, type resolveDesign } from './design';
+import { DARK, FROM_ABOVE, frameFrom, stacks, type resolveDesign } from './design';
 import { inBeam, inLens, stops, targetChecks, type Check, type Figures } from './checks';
 import type { projectorFacts } from './facts';
+import { gridHtml, gridPages, type Page } from './layout';
 import { toUp } from '../core/axes';
 import { add, cross, dot, scale, sub } from '../core/vec';
 import { corner, cornersOf, views, type Face } from './faces';
@@ -38,7 +39,10 @@ export function checksHtml(d: Design, prj: Projector[], facts: Map<string, Retur
 ${rows.map((r) => `<tr><td>${r.item}</td><td class="n">${r.target}</td><td class="n">${r.design}</td><td><span class="verdict ${r.pass ? 'ok' : 'no'}">${r.pass ? 'PASS' : 'FAIL'}</span></td></tr>`).join('')}</table>${lit.length ? `<p class="note">In a beam: ${lit.slice(0, 6).map((x) => esc(x.name)).join(', ')}${lit.length > 6 ? ` and ${lit.length - 6} more` : ''}.</p>` : ''}` };
 }
 
-export const W = 1500;
+export const W = 1500; // of a drawing half a page wide; one on a third of it is drawn smaller, so its figures print as large
+export const wideOf = (mm: number) => Math.round(Math.min(2000, Math.max(900, mm * 11)));
+// All of what is projected on, unless that is far larger than the part this drawing is about (a model with its whole neighbourhood).
+export const inFull = (part: Vec3[], box: Vec3[]) => { const span = (l: Vec3[]) => Math.hypot(...[0, 1, 2].map((i) => Math.max(...l.map((p) => p[i])) - Math.min(...l.map((p) => p[i])))); return part.length && box.length && span(box) > 2.5 * span(part) ? part : [...part, ...box]; };
 const metres = (v: number) => `${v.toFixed(2)} m`;
 export type Pt = [number, number];
 const line = (a: Pt, b: Pt, cls = 'dim') => `<path class="${cls}" d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}"/>`;
@@ -65,9 +69,10 @@ function chain(vs: number[], px: (v: number) => number, at: number, upright = fa
 interface Axes { n: Vec3; u: Vec3; v: Vec3 }
 const Y: Vec3 = [0, 1, 0];
 
-// A plan, and a section for every way the projected faces look: a corner building gets one per side. Two drawings to a page, the lens table on the last.
-export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot, tall = 1): { pages: string[]; pics: string[] } {
-  const vp = app.vp, box = new THREE.Box3(), H = tall > 1 ? 560 : prj.length > 8 ? 940 : 1180; // upright they stand one above the other; a long list of lenses needs the room
+// A plan, and a section for every way the projected faces look: a corner building gets one per side. A plan and one section share a page with the
+// lens table; with more, the plan stands beside the table and the sections follow on a grid.
+export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot, page: Page): { pages: string[]; pics: string[] } {
+  const vp = app.vp, box = new THREE.Box3();
   for (const id of targets) { const o = vp.sync.objectFor(id); if (o) box.expandByObject(o); }
   const beams = new Map(prj.map((x) => {
     const f = folded(x), start = f.fold ? [x.position, f.fold.c] : [x.position];
@@ -78,9 +83,9 @@ export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<
   }));
   const case_ = (x: Projector): Vec3[] => [x.position, sub(x.position, scale(basis(x).forward, x.hardware?.body.depth ?? 0.8))]; // the lens and the back of its case
   const whole: Vec3[] = box.isEmpty() ? [] : [0, 1].flatMap((a) => [0, 1].flatMap((b) => [0, 1].map((c): Vec3 => [a ? box.max.x : box.min.x, b ? box.max.y : box.min.y, c ? box.max.z : box.min.z])));
-  const picture = (title: string, a: Axes, list: Projector[], shown: Vec3[], own: Face[]) => {
-    const plan = a.n[1] > 0.9, f = frameFrom([[0, 0, 0], ...list.flatMap(case_), ...shown], W, H, tall > 1 ? 1.8 : 1.36, a); // room for the dimensions all round
-    const ends = [[0, 0, 0] as Vec3, ...list.flatMap(case_), ...shown].map(f.xy), x0 = Math.min(...ends.map((p) => p[0])), x1 = Math.max(...ends.map((p) => p[0])), y0 = Math.min(...ends.map((p) => p[1])), y1 = Math.max(...ends.map((p) => p[1]));
+  const picture = (title: string, a: Axes, list: Projector[], shown: Vec3[], own: Face[], mm: number, aspect: number) => {
+    const W = wideOf(mm), H = Math.round(W / Math.min(2.6, Math.max(0.7, aspect))), plan = a.n[1] > 0.9, f = frameFrom([[0, 0, 0], ...list.flatMap(case_), ...inFull(shown, whole)], W, H, [215, 130], a); // room for the dimensions all round
+    const ends = [[0, 0, 0] as Vec3, ...list.flatMap(case_), ...inFull(shown, whole)].map(f.xy), x0 = Math.min(...ends.map((p) => p[0])), x1 = Math.max(...ends.map((p) => p[0])), y0 = Math.min(...ends.map((p) => p[1])), y1 = Math.max(...ends.map((p) => p[1]));
     const px = (v: number) => f.xy(scale(a.u, v))[0], py = (v: number) => f.xy(scale(a.v, v))[1];
     const lens = (axis: Vec3) => [0, ...list.map((x) => dot(x.position, axis))], size = (axis: Vec3) => { const l = shown.map((p) => dot(p, axis)); return l.length ? [Math.min(...l), Math.max(...l)] : []; };
     const steps = own.filter((x) => dot(x.n, plan ? [0, 0, 1] : a.u) > 0.999).map((x) => (plan ? -x.off : x.off)); // how far each face stands out
@@ -100,21 +105,26 @@ export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<
 ${chain(size(a.u), px, y0 - 40)}${chain(plan ? lens(a.u) : [...lens(a.u), ...steps], px, y1 + 78)}${chain(lens(a.v), py, x0 - 40, true)}${plan ? chain(steps, py, x1 + 170, true) : chain([0, ...size(a.v)], py, x1 + 170, true)}
 <g class="zero"><circle cx="${ox}" cy="${oy}" r="13"/>${line([ox - 22, oy], [ox + 22, oy], '')}${line([ox, oy - 22], [ox, oy + 22], '')}</g>${labels}${own.length > 1 ? tags(own, f.xy, plan) : ''}</svg></div></figure>`;
   };
-  const ways = views(faces.filter((x) => Math.abs(x.n[1]) < 0.7)), pics = [picture('Plan', FROM_ABOVE, prj, whole, faces.filter((x) => x.flat && Math.abs(x.n[1]) < 0.7))];
-  for (const w of ways.slice(0, 5)) {
+  const ways = views(faces.filter((x) => Math.abs(x.n[1]) < 0.7)), pics: string[] = [];
+  // where each drawing goes, so that it is drawn in the shape of its place
+  const few = ways.length < 2 && prj.length <= 16, lines_ = Math.ceil(prj.length / (prj.length > 6 ? 2 : 1)), beside = few ? { mm: page.up ? page.w : (page.w - 5) / 2, h: (page.h - 24 - 4.9 * (lines_ + 1)) / (page.up ? 2 : 1) - (page.up ? 8 : 0) } : page.up ? { mm: page.w, h: page.h * 0.48 } : { mm: page.w * 0.6, h: page.h - 8 };
+  pics.push(picture('Plan', FROM_ABOVE, prj, whole, faces.filter((x) => x.flat && Math.abs(x.n[1]) < 0.7), beside.mm, beside.mm / Math.max(50, beside.h)));
+  const grids = gridPages(Math.min(9, ways.length), 6, page.w, page.h - 16, 7), place = (i: number): [number, number] => { if (few) return [beside.mm, beside.mm / Math.max(50, beside.h)]; const g = grids.find((x) => i < x.from + x.count)!, lead = i === g.from, asp = lead ? g.firstAspect : g.aspect; return [(page.w / g.cols) * (lead ? g.first : 1), asp]; };
+  for (const [i, w] of ways.slice(0, 9).entries()) {
     const out: Vec3 = [w.n[0], 0, w.n[2]].map((x) => x / Math.hypot(w.n[0], w.n[2])) as Vec3, own = prj.filter((x) => w.faces.some((f) => f.hits.some((h) => h.by.includes(prj.indexOf(x)))));
-    pics.push(picture(ways.length > 1 ? `Section through face${w.faces.length > 1 ? 's' : ''} ${w.faces.map((f) => f.key).join(', ')}` : 'Section', { n: cross(out, Y), u: out, v: Y }, own, ways.length > 1 ? w.faces.flatMap(cornersOf) : whole, w.faces));
+    pics.push(picture(ways.length > 1 ? `Section through face${w.faces.length > 1 ? 's' : ''} ${w.faces.map((f) => f.key).join(', ')}` : 'Section', { n: cross(out, Y), u: out, v: Y }, own, ways.length > 1 ? w.faces.flatMap(cornersOf) : whole, w.faces, ...place(i)));
   }
   if (!ways.length) { // a dome, a floor: across the way most projectors shine
     const reach = (i: number) => prj.reduce((a, x) => a + Math.abs(basis(x).forward[i]), 0), out: Vec3 = reach(0) > reach(2) ? [1, 0, 0] : [0, 0, 1];
-    pics.push(picture('Section', out[0] ? { n: [0, 0, 1], u: out, v: Y } : { n: cross(out, Y), u: out, v: Y }, prj, whole, []));
+    pics.push(picture('Section', out[0] ? { n: [0, 0, 1], u: out, v: Y } : { n: cross(out, Y), u: out, v: Y }, prj, whole, [], ...place(0)));
   }
-  const shown = prj.slice(0, 16), half = Math.ceil(shown.length / 2), cols = shown.length > 6 ? [shown.slice(0, half), shown.slice(half)] : [shown];
-  const table = (xs: Projector[]) => `<table><tr><th>Lens of</th><th class="n">X m</th><th class="n">Y m</th><th class="n">Z m (height)</th><th class="n">Throw m</th></tr>${xs.map((x) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td>${toUp(x.position).map((v) => `<td class="n">${v.toFixed(2)}</td>`).join('')}<td class="n">${facts.get(x.id)!.distance?.toFixed(2) ?? '–'}</td></tr>`).join('')}</table>`;
+  const shown = prj, half = Math.ceil(shown.length / 2), cols = few && shown.length > 6 ? [shown.slice(0, half), shown.slice(half)] : [shown];
+  const table = (xs: Projector[]) => `<table${xs.length > 22 ? ' class="tight"' : ''}><tr><th>Lens of</th><th class="n">X m</th><th class="n">Y m</th><th class="n">Z m (height)</th><th class="n">Throw m</th></tr>${xs.map((x) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td>${toUp(x.position).map((v) => `<td class="n">${v.toFixed(2)}</td>`).join('')}<td class="n">${facts.get(x.id)!.distance?.toFixed(2) ?? '–'}</td></tr>`).join('')}</table>`;
   const zero = '<p><i class="zero-dot"></i><b>Zero point, 0 / 0 / 0.</b> Every X, Y and Z in this report is measured from it: X to the right in the plan, Y up the plan, Z up from the ground. Dimensions run to the lens, not to the case.</p>';
-  const pages: string[] = [];
-  for (let i = 0; i < pics.length; i += 2) pages.push(`<section class="page"><div class="drawings">${pics.slice(i, i + 2).join('')}</div>${zero}
-${i ? '' : `<div class="cols2">${cols.map(table).join('')}</div>${prj.length > 16 ? '<p class="note">The other projectors are in the projector schedule.</p>' : ''}`}<p class="note">Dimensions come from the 3D model. Check them on site.${ways.length > 5 ? ' More ways are projected on than the five drawn here.' : ''}</p></section>`);
+  const note = `<p class="note">Dimensions come from the 3D model. Check them on site.${ways.length > 9 ? ' More ways are projected on than the nine drawn here.' : ''}</p>`;
+  if (few) return { pages: [`<section class="page tall"><div class="drawings">${pics.join('')}</div>${zero}<div class="cols2">${cols.map(table).join('')}</div>${note}</section>`], pics };
+  const pages = [`<section class="page plan-list points"><div>${pics[0]}</div><div><h2>Lens positions</h2>${cols.map(table).join('')}${zero}${note}</div></section>`,
+    ...grids.map((g) => `<section class="page tall">${gridHtml(g, pics.slice(1 + g.from, 1 + g.from + g.count), 'drawings-grid')}${zero}${note}</section>`)];
   return { pages, pics };
 }
 
@@ -124,8 +134,9 @@ export const tags = (faces: Face[], xy: (p: Vec3) => Pt, above = false) => faces
   return `<g class="tag"><rect x="${x - 20}" y="${y - 20}" width="${22 + 18 * f.key.length}" height="40" rx="8"/><text x="${x - 9 + 9 * f.key.length}" y="${y + 10}" text-anchor="middle">${f.key}</text></g>`;
 }).join('');
 
-export const SETTING_OUT_CSS = `.fail { color: #c62828; } .verdict { display: inline-block; min-width: 10mm; padding: .3mm 1.6mm 0; line-height: 3.1mm; vertical-align: middle; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
+export const SETTING_OUT_CSS = `.fail { color: var(--bad); } .verdict { display: inline-block; min-width: 10mm; padding: .3mm 1.6mm 0; line-height: 3.1mm; vertical-align: middle; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
 .drawings { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; } .drawing > div { position: relative; } .drawing img { height: auto; } .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tall { display: flex; flex-direction: column; } .tall > * { flex: none; } .tall > .grid { flex: 1; margin-bottom: 2mm; } .grid.drawings-grid { gap: 3mm 5mm; } .grid > .drawing > div { flex: 1; min-height: 0; background: ${DARK}; } .grid > .drawing img { width: 100%; height: 100%; object-fit: contain; }
 .drawing text { font: 600 27px system-ui, sans-serif; fill: #fff; stroke: #1a1a1a; stroke-width: 6px; paint-order: stroke; } .drawing path { stroke-width: 2.5; } .drawing .dim, .drawing .ground { stroke: #fff; fill: none; } .drawing .ground { stroke-dasharray: 14 8; opacity: .6; } .drawing .fold { fill: none; }
 .drawing .tag rect { fill: #fff; } .drawing .tag text { fill: #1a1a1a; stroke: none; }
 .drawing .zero { fill: none; stroke: #ff5a4d; stroke-width: 4; } .zero-dot { display: inline-block; width: 2.6mm; height: 2.6mm; border: .6mm solid #e0392c; border-radius: 50%; margin-right: 1.4mm; vertical-align: -.4mm; }`;

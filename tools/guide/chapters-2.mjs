@@ -277,6 +277,12 @@ export default {
       const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection coverage' }).click()]); await t.locator('.pg').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 720 });
       await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator('.pg').screenshot({ path: `${IMG}/25-style-${f}.jpg`, type: 'jpeg', quality: 80 }); await t.close();
     }
+    // light and dark: a page of each layout on its other background
+    for (const [layout, name, f, sel] of [[/Presentation/, 'Light', 'light', '.pg'], [/Technical/, 'Dark', 'dark', '.sheet']]) {
+      await s.page.getByRole('radio', { name: layout }).click(); await s.page.getByRole('radio', { name: 'Drawing sheet' }).click(); await s.page.getByRole('radio', { name, exact: true }).click(); await s.wait();
+      const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: f === 'light' ? 'Preview Projected illuminance' : 'Preview First page' }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 860 });
+      await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator(sel).first().screenshot({ path: `${IMG}/25-theme-${f}.jpg`, type: 'jpeg', quality: 80 }); await t.close();
+    }
     await s.page.close();
   },
   '25-paper': async () => {

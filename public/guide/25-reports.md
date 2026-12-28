@@ -5,7 +5,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 | Layout | Who it is for |
 |---|---|
 | **Technical** (on the [paper you choose](#paper-size)) | The crew and the integrator: every figure |
-| **Presentation** (dark, 16:9) | The client: big pictures, page by page |
+| **Presentation** (16:9) | The client: big pictures, page by page |
 
 ## Make a report
 
@@ -90,13 +90,31 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 **How to use it:** in the Report window pick the layout, then its **Style**, and press **Open report**.
 
 - **Drawing sheet**: a thin frame, a [title block](#the-title-block) at the foot and a [colour legend](#colour-legends) under each picture.
-- **Classic**: large titles at the top of the page, no frame, and more, simpler pages.
+- **Classic**: large titles at the top of the page and no frame.
 
 ![A Presentation page as a drawing sheet](img/25-style-sheet.jpg)
 
 ![The same page in Classic](img/25-style-classic.jpg)
 
 The figures, texts and page choices are the same in both. The style is saved with the project; **Preview page** shows it too.
+
+## Light or dark
+
+**What it is for:** white pages for printing, dark pages for a screen or a dark room.
+
+**How to use it:** in the Report window pick the layout, then **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
+
+![A light Presentation page](img/25-theme-light.jpg)
+
+![A dark Technical page](img/25-theme-dark.jpg)
+
+The pictures of the stage keep their dark background in both. To print dark pages, switch on **Background graphics** in the print window.
+
+## How the pages are filled
+
+**What it is for:** a report that reads well with two projectors or with fifty.
+
+**How to use it:** nothing to do. Pictures stand on a grid that fills the page and are never cropped. A list or table that is too long goes on on the next page, and nothing prints outside its page.
 
 ## The title block
 
@@ -110,7 +128,7 @@ The figures, texts and page choices are the same in both. The style is saved wit
 
 **What it is for:** reading the colours of a picture without looking anything up.
 
-**How to use it:** nothing to do. In the [Drawing sheet style](#style) the report prints under each view the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
+**How to use it:** nothing to do. The report prints under each view the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
 
 ![The legends under the views](img/25-legends.jpg)
 

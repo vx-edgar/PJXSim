@@ -117,7 +117,7 @@ test('edit the standard pages: title, note, points, picture, views left off, res
   await page.evaluate(() => (window as any).__pjx.app.store.commit('n', (d: any) => { for (const x of d.report.pages) (x.edit ??= {}).note = 'A note with quite a few words in it. '.repeat(6); }));
   const tab = await opened(page, 'Open report');
   await expect(tab.locator('.pg')).toHaveCount(16, { timeout: 30_000 });
-  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events'); await expect(tab.locator('.vlist h5')).toHaveText(['1 3D view', '2 Elevation', '3 Balcony']);
+  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events'); await expect(tab.locator('.views h5')).toHaveText(['1 3D view', '2 Elevation', '3 Balcony']);
   expect(await tab.locator('.pg .body').evaluateAll((all) => all.filter((x) => x.scrollHeight > x.clientHeight + 18 || x.scrollWidth > x.clientWidth + 1).map((x) => x.parentElement!.querySelector('h2')!.textContent))).toEqual([]);
   expect(await tab.locator('.pg:has(.pnote)').evaluateAll((all) => all.filter((x) => x.querySelector('.pnote')!.getBoundingClientRect().bottom > x.querySelector('header')!.getBoundingClientRect().top).length)).toBe(0);
   await win(page).getByRole('button', { name: 'Edit page Projection coverage' }).click(); await editor.getByRole('button', { name: 'Reset' }).click();

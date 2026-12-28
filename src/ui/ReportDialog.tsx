@@ -1,12 +1,12 @@
 // The report window: it floats over the stage, which stays in use. Choose a layout and what goes into it, add the view on screen, then preview a page,
 // open the report (save as PDF from its tab) or download the full CSV.
-// Technical: pages of tables on the paper chosen here. Presentation: dark 16:9 pages for a client, pages and text set here and saved with the project.
+// Technical: pages of tables on the paper chosen here. Presentation: 16:9 pages for a client, pages and text set here and saved with the project.
 import { signal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, dragWindow, reportOpen } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
-import { resolveDesign, PRES_PAGES, type PresPage, TEXT_FIELDS, DETAILS, TECH_TEXT, TARGETS, PAPERS, sheetOf, textOf, type TextKey } from '../report/design';
+import { resolveDesign, PRES_PAGES, type PresPage, TEXT_FIELDS, DETAILS, TECH_TEXT, TARGETS, PAPERS, sheetOf, isDark, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { cameraFigures } from './camera-figures';
 import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
@@ -109,12 +109,16 @@ export function ReportDialog() {
           {pres ? <span>{v.name}</span> : <div class="check"><input type="checkbox" aria-label={v.name} checked={!skip.includes(v.id)} onChange={(e) => { work('views'); setSkip(e.currentTarget.checked ? skip.filter((x) => x !== v.id) : [...skip, v.id]); }} /> {v.name}</div>}
           <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}>×</button></div>)}</div>}
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
-          {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
+          {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
         </div></div>
         <div class="f"><span>Style</span><div class="seg" role="radiogroup" aria-label="Report style">
           {([['sheet', 'Drawing sheet'], ['classic', 'Classic']] as const).map(([k, n]) => { const on = (d.style[d.layout] ?? 'sheet') === k; return (
             <button key={k} role="radio" data-help="report.style" aria-checked={on} class={on ? 'on' : ''} onClick={() => save('Report style', (x) => { x.style = { ...x.style, [x.layout]: k }; })}>{n}</button>); })}
+        </div></div>
+        <div class="f"><span>Background</span><div class="seg" role="radiogroup" aria-label="Report background">
+          {([['light', 'Light'], ['dark', 'Dark']] as const).map(([k, n]) => { const on = isDark(d, d.layout) === (k === 'dark'); return (
+            <button key={k} role="radio" data-help="report.theme" aria-checked={on} class={on ? 'on' : ''} onClick={() => save('Report background', (x) => { x.theme = { ...x.theme, [x.layout]: k }; })}>{n}</button>); })}
         </div></div>
         <div class="report-logo">
           {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
@@ -197,6 +201,7 @@ for (const [id, name, tip, desc] of [
   ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you selected, ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
   ['report.eye', 'Preview', 'Open this page, full size, in the browser', 'Also when it is not ticked for the report.'],
   ['report.style', 'Style', 'The look of the pages', 'Drawing sheet: a frame with a title block at the foot, and a colour legend under each picture. Classic: large titles at the top of the page and no frame. The pages, texts and figures are the same. Each layout keeps its own style, saved with the project.'],
+  ['report.theme', 'Background', 'Light or dark pages', 'Light: white pages, the best for printing. Dark: dark pages, the best on a screen. Each layout keeps its own choice, and both styles have both. The pictures of the stage stay the same.'],
   ['report.paper', 'Paper size', 'The paper of the Technical report', 'The pages, the preview and the PDF take this size. Larger paper prints everything larger, with sharper pictures. Saved with the project.'],
   ['report.orientation', 'Orientation', 'Wide or upright pages', 'Portrait puts pictures above their tables, and more rows on a page. Saved with the project.'],
 ] as const) registerHelp(id, { name, tip, desc });
