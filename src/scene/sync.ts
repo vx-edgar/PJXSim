@@ -430,12 +430,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // The light copies in place of the big models, or back. The view's own loop turns them on for one drawing and off again,
   // so everything else (rays, figures, pictures, exports) always finds the full models.
   function setLight(on: boolean) {
-    plainNext = on; if (!on) showPlain(false);
     lightOn = on && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
       mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain;
     }
+    plainNext = on; if (!on) showPlain(false);
   }
 
   function dispose(o: THREE.Object3D) {
@@ -770,7 +770,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
-    animating, setLight, nextShadow, lightCopies: () => lights.size, plainBoxes: () => [...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain),
+    animating, setLight, nextShadow, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {
