@@ -5,6 +5,7 @@ import type { Project } from '../model/types';
 import type { Sync } from '../scene/sync';
 import { ancestors, resolveScene } from '../model/scene';
 import type { ExportGroup, ExportMesh } from './formats';
+import type { PartRange } from '../scene/join-parts';
 
 const shown = (o: THREE.Object3D | null): boolean => !o || (o.visible && shown(o.parent));
 const rgb = (c: THREE.ColorRepresentation): [number, number, number] => { const x = new THREE.Color(c).getRGB(new THREE.Color(), THREE.SRGBColorSpace); return [x.r, x.g, x.b]; };
@@ -18,6 +19,13 @@ function bake(m: THREE.Mesh): { positions: Float32Array; indices: Uint32Array } 
   const ix = m.geometry.getIndex(), indices = ix ? Uint32Array.from(ix.array) : Uint32Array.from({ length: pos.count }, (_, i) => i);
   if (m.matrixWorld.determinant() < 0) for (let t = 0; t < indices.length; t += 3) [indices[t + 1], indices[t + 2]] = [indices[t + 2], indices[t + 1]]; // a mirror flips the winding
   return { positions, indices };
+}
+
+// One part out of a joined piece, with only its own points.
+function cut(g: { positions: Float32Array; indices: Uint32Array }, x: PartRange) {
+  const own = g.indices.slice(x.from, x.from + x.count);
+  let lo = Infinity, hi = 0; for (const i of own) { if (i < lo) lo = i; if (i > hi) hi = i; } // a part's points stand together
+  return { positions: g.positions.slice(lo * 3, (hi + 1) * 3), indices: own.map((i) => i - lo) };
 }
 
 export function collectMeshes(sync: Sync, project: Project, opts: { beams: boolean }): ExportMesh[] {
@@ -39,10 +47,11 @@ export function collectMeshes(sync: Sync, project: Project, opts: { beams: boole
     const parts: THREE.Mesh[] = [];
     root.traverse((c) => { if ((c as THREE.Mesh).isMesh && shown(c)) parts.push(c as THREE.Mesh); });
     const self: { id: string; parentId?: string; viewLayerId?: string } = posed.get(id) ?? { id }, at = placeOf(self), own = name.get(id) ?? 'Surface';
-    if (parts.length > 1) at.groups = [...at.groups, { id, name: own, layer: layerName(self) }]; // a model's parts sit in a group named after it
+    if (parts.length > 1 || parts[0]?.geometry.userData.parts) at.groups = [...at.groups, { id, name: own, layer: layerName(self) }]; // a model's parts sit in a group named after it
     parts.forEach((m, k) => {
-      const g = bake(m);
-      if (g) out.push({ name: parts.length > 1 ? m.name || `${own} ${k + 1}` : own, ...at, color: [0.85, 0.85, 0.85], ...g });
+      const g = bake(m), names = m.geometry.userData.parts as PartRange[] | undefined;
+      if (g && names) for (const x of names) out.push({ name: x.name, ...at, color: [0.85, 0.85, 0.85], ...cut(g, x) }); // joined for the view: each part on its own again
+      else if (g) out.push({ name: parts.length > 1 ? m.name || `${own} ${k + 1}` : own, ...at, color: [0.85, 0.85, 0.85], ...g });
     });
   }
   const pj = new Map(scene.projectors.map((x) => [x.id, x]));

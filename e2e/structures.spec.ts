@@ -141,7 +141,7 @@ test('structures report: a Structures page with totals and per structure', async
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await tab.waitForLoadState();
   const sec = tab.locator('section', { has: tab.getByRole('heading', { name: 'Structures' }) });
-  await expect(sec).toContainText('Corner block 2-way');
+  await expect(sec).toContainText('Corner block 2-way', { timeout: 30_000 });
   await expect(sec.locator('table').first()).toContainText('6'); // 2 goal post + 4 square truss corner blocks
   await sec.scrollIntoViewIfNeeded();
   await sec.screenshot({ path: 'test-results/structures/report.jpg', quality: 85 });

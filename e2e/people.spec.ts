@@ -7,7 +7,7 @@ test('a person: shadow, detail by distance, view from their eyes', async ({ page
   await page.getByRole('button', { name: 'From a preset' }).click();
   await page.getByRole('button', { name: 'Create project' }).click();
   await page.waitForFunction(() => !!(window as any).__pjx);
-  const lit = () => page.evaluate(async () => { const { app, computeStats } = (window as any).__pjx; void computeStats; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
+  const lit = () => page.evaluate(async () => { const { app, computeStats } = (window as any).__pjx; void computeStats; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 200 && (document.querySelector('.stats .updating') || !document.querySelector('.stats .meter-value')); i++) await new Promise((r) => setTimeout(r, 100)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
   const centre = () => page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.centreOf(app.store.project.value.projectors[0].id)?.point; });
   const before = await lit(), plus = await centre();
   await page.getByRole('tab', { name: 'Library' }).click();
@@ -32,7 +32,7 @@ test('a person: shadow, detail by distance, view from their eyes', async ({ page
   await insp.getByRole('radio', { name: 'Seated' }).click();
   await insp.getByRole('button', { name: 'View from this person' }).click();
   await page.waitForTimeout(500);
-  await expect.poll(() => page.evaluate(() => { const { app } = (window as any).__pjx; return { y: +app.vp.camera.position.y.toFixed(2), own: app.vp.sync.objectFor(app.store.project.value.surfaces.at(-1).id).children[0].visible }; })).toEqual({ y: 1.24, own: false }); // polled: the figures draw the scene from the lenses in between
+  await expect.poll(() => page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.invalidate(); return { y: +app.vp.camera.position.y.toFixed(2), own: app.vp.sync.objectFor(app.store.project.value.surfaces.at(-1).id).children[0].visible }; })).toEqual({ y: 1.24, own: false }); // polled, asking for a new picture: the figures draw the scene from the lenses in between, and leave the person shown
   expect(await page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
     return [...document.querySelectorAll('.inspector :is(button,select,input,label.f,label.check), .library :is(button,summary)')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); })).toEqual([]);
   expect(errors).toEqual([]);

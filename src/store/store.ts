@@ -7,10 +7,10 @@ import { shadowsOn } from '../core/view-prefs';
 
 const LIMIT = 200;
 
-// Deep copy of plain data. Strings (e.g. base64 models) are shared, not copied, so snapshots stay small.
+// Deep copy of plain data. Strings and Blobs (pictures, models) are shared, not copied, so snapshots stay small.
 export function clone<T>(v: T): T {
   if (Array.isArray(v)) return v.map(clone) as T;
-  if (v && typeof v === 'object') {
+  if (v && typeof v === 'object' && !(v instanceof Blob)) {
     const out: any = {};
     for (const k in v) out[k] = clone((v as any)[k]);
     return out;

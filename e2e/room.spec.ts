@@ -11,7 +11,7 @@ async function empty(page: Page) {
 }
 const type = async (page: Page, name: string, v: string) => { const f = page.locator('.inspector').getByLabel(new RegExp(`^${name}( m)?$`)).first(); await f.fill(v); await f.press('Enter'); };
 const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
-const stats = (page: Page) => page.evaluate(async () => { const { app } = (window as any).__pjx; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
+const stats = (page: Page) => page.evaluate(async () => { const { app } = (window as any).__pjx; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 200 && (document.querySelector('.stats .updating') || !document.querySelector('.stats .meter-value')); i++) await new Promise((r) => setTimeout(r, 100)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
 const noHelp = (page: Page) => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
   return [...document.querySelectorAll('.inspector :is(button,select,input,label.f,label.check), .library :is(button,summary)')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); });
 

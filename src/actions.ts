@@ -16,7 +16,7 @@ import { createSurface, createSeat, activeProjectors, litProjectors, nextViewNam
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
 import type { CameraKit, CameraLens } from './library/data/cameras';
-import { parseProject, serializeProject } from './model/file';
+import { projectBlob, readProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
@@ -542,6 +542,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
           const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
           const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
+          m.object.removeFromParent(); vp.sync.adopt(assetId, m.object);
           commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(onActiveLayer(d, group)); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
           select([group.id]);
           await vp.sync.whenLoaded();
@@ -554,7 +555,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     async openProjectFile(f: File) {
       try {
-        const p = parseProject(await f.text()), path = filePaths.get(f);
+        const p = await readProject(f), path = filePaths.get(f);
         store.load(p);
         file.wrote(p, path, path ? await fileTime(path) : undefined);
         vp.sync.whenLoaded().then(() => vp.frameAll());
@@ -572,7 +573,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
         const drive = driveConfig.value && await (await import('./drive/drive')).save(p, as, auto);
         if (drive === 'done' || drive === 'wait') return drive;
         if (drive === 'ask') return pause();
-        const data = serializeProject(p), { path, time } = file.entry(p.id) ?? {};
+        const data = projectBlob(p), { path, time } = file.entry(p.id) ?? {};
         if (path && !as) {
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
           const newer = time && now && now > time + 2000;
@@ -593,7 +594,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       return inTurn(async () => {
         const p = store.project.value, copy: Project | null = driveConfig.value ? await (await import('./drive/drive')).saveCopy() : { ...p, id: newId('prj'), name: `${p.name} copy` };
         if (!copy) return;
-        const path = await download(pjx(copy), serializeProject(copy), PJX, file.entry(p.id)?.path?.replace(/[^\\/]+$/, pjx(copy)));
+        const path = await download(pjx(copy), projectBlob(copy), PJX, file.entry(p.id)?.path?.replace(/[^\\/]+$/, pjx(copy)));
         if (typeof path !== 'string') return; // cancelled, or a browser's download, which shows itself
         file.wrote(copy, path, await fileTime(path));
         toast(`Saved a copy: ${path.split(/[\\/]/).pop()}. You are still in “${store.project.value.name}”`, 5000);

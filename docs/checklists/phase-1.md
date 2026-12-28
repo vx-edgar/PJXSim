@@ -646,6 +646,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Turn off the internet and save: **Waiting to upload**. Turn it on again: it goes up by itself.
 - [ ] Import a model of 100 to 300 MB, move something, wait a few seconds, close PJxSim and open it again: the model and the change are there.
 
+## Big sites, up to 500 metres (28 December)
+
+- [ ] Open your project with the most model parts. Orbit, then drag a projector: smoother than in 1.5.2, with the shadow following.
+- [ ] A project with many projectors, scaffolding and trusses: drag one projector. Smooth, and the right shadows once you let go.
+- [ ] Click one part of a model with up to 200 parts, hide it and put content on it: only that part changes.
+- [ ] Import an FBX file from Blender, 3ds Max or Maya: right size at once, without changing **Units**.
+- [ ] Export the scene to SketchUp or FBX: the model's parts are still separate, with their names.
+- [ ] The same on a Windows PC and on the iPad.
+
 ## Three ways to save (28 December)
 
 - [ ] Rest the mouse on **Save**: after a moment a list opens with **Save as** and **Save a copy**. Move away: it closes.

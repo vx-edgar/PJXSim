@@ -8,6 +8,12 @@ export const unitScale = (u: Units) => SCALE[u];
 // Largest extent in file units -> likely unit (a building in mm is thousands of units).
 export const guessUnits = (maxExtent: number): Units => (maxExtent > 500 ? 'mm' : maxExtent > 50 ? 'cm' : 'm');
 
+// An FBX file says how many centimetres its unit is. Not believed when the model would then be a toy: some apps always write 1.
+export function fbxUnits(centimetres: unknown, maxExtent: number): Units {
+  const own = (Object.keys(SCALE) as Units[]).find((u) => typeof centimetres === 'number' && Math.abs(SCALE[u] * 100 / centimetres - 1) < 0.01);
+  return own && maxExtent * SCALE[own] >= 0.5 ? own : guessUnits(maxExtent);
+}
+
 export const upAxisRotation = (up: 'y' | 'z'): Vec3 => (up === 'z' ? [-Math.PI / 2, 0, 0] : [0, 0, 0]);
 
 // Translation that puts a bounding box on the floor (centred in x/z) or centres it on the origin.

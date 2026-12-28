@@ -95,7 +95,7 @@ async function buildShow(page: Page) {
 // without the shared folder, a file is the only choice
 const makeFile = async (page: Page) => { await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
 async function saveFile(page: Page, to: string) {
-  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), makeFile(page)]);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 300_000 }), makeFile(page)]);
   await d.saveAs(to);
   return d.suggestedFilename();
 }
@@ -113,6 +113,7 @@ const drag = async (page: Page, dx: number) => { await page.mouse.move(700, 600)
 test.describe('the file', () => {
   let show: Show;
   test.beforeAll(async ({ browser }, info) => { // made once per worker, through the button
+    test.setTimeout(400_000); // a file takes 9 seconds here, two to three minutes on GitHub
     const page = await browser.newPage({ baseURL: 'http://localhost:4173/', viewport: { width: 1440, height: 900 } });
     await buildShow(page);
     const colours = await pixels(page, '__pjx', FRONT, SPOTS), file = info.outputPath('show.pjxV.html');
@@ -254,8 +255,7 @@ test.describe('the file', () => {
     await expect(btn(page, 'Edge blending')).toHaveAttribute('aria-pressed', 'true'); await expect(btn(page, 'Beams')).toHaveAttribute('aria-pressed', 'false');
     // video: moves, then stands still
     const frame = () => pixels(page, '__viewer', FRONT, [[0.76, 0.5]]);
-    const a = await frame(); await page.waitForTimeout(400); const b = await frame(); await page.waitForTimeout(400); const c = await frame();
-    expect(new Set([a, b, c].map(String)).size).toBeGreaterThan(1);
+    const a = String(await frame()); await expect.poll(async () => String(await frame()), { intervals: [400] }).not.toBe(a);
     await btn(page, 'Pause').click(); await page.waitForTimeout(400); const still = String(await frame()); await page.waitForTimeout(700); expect(String(await frame())).toBe(still);
     for (const n of ['Edge blending', 'Beams', 'Wireframe']) { const on = await btn(page, n).getAttribute('aria-pressed'), was = await picture(); await btn(page, n).click(); await expect(btn(page, n)).toHaveAttribute('aria-pressed', on === 'true' ? 'false' : 'true'); await page.waitForTimeout(300); expect(await picture(), n).not.toBe(was); }
     await btn(page, 'Play').click(); await expect(btn(page, 'Pause')).toBeVisible();
@@ -302,6 +302,7 @@ test.describe('the file', () => {
 });
 
 test('two files keep their own look, in the same browser', async ({ page, browser }, info) => {
+  test.setTimeout(700_000); // two files
   await buildShow(page);
   const files: string[] = [];
   for (const on of [true, false]) { // no saved views: the stage's own look
@@ -316,6 +317,7 @@ test('two files keep their own look, in the same browser', async ({ page, browse
 });
 
 test('big pictures are made smaller, and see-through ones stay see-through', async ({ page }, info) => {
+  test.setTimeout(400_000);
   await buildShow(page);
   await page.evaluate(() => {
     const c = Object.assign(document.createElement('canvas'), { width: 3200, height: 1600 }), g = c.getContext('2d')!, d = g.createImageData(1600, 1600);

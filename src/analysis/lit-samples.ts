@@ -43,8 +43,7 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
   camera.coordinateSystem = renderer.coordinateSystem;
   camera.layers.set(SURFACE_LAYER); camera.layers.enable(BODY_LAYER); // projector cases block light too
   let meshes: { m: THREE.Mesh; mat: THREE.Material | THREE.Material[] }[] = [];
-  // draw every view first (one target each) and put the scene back before any read, which may wait on WebGPU
-  const drawn = await drawEach(projectors, () => {
+  const views = await drawEach(projectors, () => {
     meshes = [];
     scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (o.layers.isEnabled(SURFACE_LAYER) || o.layers.isEnabled(BODY_LAYER))) meshes.push({ m, mat: m.material }); });
     const prevTarget = renderer.getRenderTarget(), prevBackground = scene.background, prevOverride = scene.overrideMaterial;
@@ -68,12 +67,11 @@ export async function litSamples(renderer: AnyRenderer, scene: THREE.Scene, proj
       return rt;
     });
     return { m: new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), targets };
-  }, pause);
-  const views: { m: THREE.Matrix4; pos: Float32Array; nrm: Float32Array }[] = [];
-  for (const d of drawn) {
-    views.push({ m: d.m, pos: await readFloats(renderer, d.targets[0], size), nrm: await readFloats(renderer, d.targets[1], size) });
+  }, async (d) => {
+    const view = { m: d.m, pos: await readFloats(renderer, d.targets[0], size), nrm: await readFloats(renderer, d.targets[1], size) };
     d.targets.forEach((t) => t.dispose());
-  }
+    return view;
+  }, pause);
 
   // is `point` the first thing projector q's light meets? (looks it up in q's own view)
   const v = new THREE.Vector3();

@@ -100,7 +100,7 @@ export async function packModels(p: Project, room: number, original: Project['as
     models.set(id, collect(await parseEmbedded(a), a, on.every((s) => s.model!.part) ? new Set(on.map((s) => s.model!.part!)) : null, on.some((s) => s.image || s.video || s.pattern)));
   }
   const pack = (shrink: (w: Welded) => Uint32Array) => Object.fromEntries([...models].map(([id, m]) => [id, { ...m.asset, data: JSON.stringify({ geos: m.welded.map((w) => encode(w, shrink(w))), items: m.items } satisfies PackedModel) }]));
-  const size = (a: Project['assets']) => Object.values(a).reduce((n, x) => n + x.data.length, 0);
+  const size = (a: Project['assets']) => Object.values(a).reduce((n, x) => n + (x.data as string).length, 0);
   let assets = pack((w) => w.index);
   if (size(assets) <= room) return { assets, thinned: false };
   const { MeshoptSimplifier } = await import('meshoptimizer/simplifier');

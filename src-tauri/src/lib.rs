@@ -15,7 +15,7 @@ use tauri_plugin_opener::OpenerExt;
 struct Opened(Mutex<Vec<PathBuf>>);
 
 #[derive(serde::Serialize)]
-struct OpenedFile { name: String, path: PathBuf, text: Option<String>, error: Option<String> }
+struct OpenedFile { name: String, path: PathBuf }
 
 fn is_project(p: &std::path::Path) -> bool {
   p.extension().is_some_and(|e| e.eq_ignore_ascii_case("pjx"))
@@ -26,12 +26,64 @@ async fn take_opened(app: tauri::AppHandle, opened: tauri::State<'_, Opened>) ->
   let paths = std::mem::take(&mut *opened.0.lock().unwrap());
   Ok(paths.into_iter().map(|p| {
     let name = p.file_name().unwrap_or_default().to_string_lossy().into_owned();
-    let _ = app.fs_scope().allow_file(&p); // so Save can write back to it, as for a file picked in a dialog
-    match std::fs::read_to_string(&p) {
-      Ok(text) => OpenedFile { name, path: p, text: Some(text), error: None },
-      Err(e) => OpenedFile { name, path: p, text: None, error: Some(e.to_string()) },
-    }
+    let _ = app.fs_scope().allow_file(&p); // so the page can read it and Save can write back to it, as for a file picked in a dialog
+    OpenedFile { name, path: p }
   }).collect())
+}
+
+// Save: the pieces of the new file go in one beside the old one, which it replaces when it is complete on the disk. A crash or a
+// full disk half way leaves the old file as it was.
+fn save_piece(path: &std::path::Path, data: &[u8], first: bool, last: bool) -> std::io::Result<()> {
+  use std::{fs, io::Write};
+  let path = &path.canonicalize().unwrap_or_else(|_| path.to_path_buf()); // a link stays a link
+  let mut name = path.file_name().unwrap_or_default().to_os_string();
+  name.push(".saving");
+  let beside = path.with_file_name(name);
+  if first && fs::File::create(&beside).is_err() { fs::File::create(path)?; } // a folder where only this file may be written: over the old one
+  let safe = beside.is_file();
+  let to = if safe { &beside } else { path };
+  let done = fs::OpenOptions::new().append(true).open(to).and_then(|mut f| { f.write_all(data)?; if last { f.sync_all()?; } Ok(()) }).and_then(|_| {
+    if !(safe && last) { return Ok(()) }
+    if let Ok(old) = fs::metadata(path) { let _ = fs::set_permissions(&beside, old.permissions()); }
+    fs::rename(&beside, path)
+  });
+  if done.is_err() && safe { let _ = fs::remove_file(&beside); }
+  done
+}
+
+// Only files picked in the app, as with the fs plugin's own write.
+#[tauri::command]
+async fn save_file(app: tauri::AppHandle, request: tauri::ipc::Request<'_>) -> Result<(), String> {
+  let tauri::ipc::InvokeBody::Raw(data) = request.body() else { return Err("nothing to save".into()) };
+  let header = |name: &str| request.headers().get(name).map(|h| h.as_bytes());
+  let path: PathBuf = header("path").and_then(|h| serde_json::from_slice(h).ok()).ok_or("no path")?;
+  if !app.fs_scope().is_allowed(&path) { return Err("this file was not picked in PJxSim".into()) }
+  save_piece(&path, data, header("first") == Some(b"true"), header("last") == Some(b"true")).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+  use super::save_piece;
+  use std::fs;
+
+  #[test]
+  fn a_save_replaces_the_file_only_when_it_is_complete() {
+    let dir = std::env::temp_dir().join(format!("pjx-save-{}", std::process::id()));
+    fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("Show.pjx");
+    save_piece(&file, b"first, longer", true, true).unwrap();
+    save_piece(&file, b"cut off", true, false).unwrap(); // the app stopped here
+    assert_eq!(fs::read(&file).unwrap(), b"first, longer");
+    save_piece(&file, b"sec", true, false).unwrap();
+    save_piece(&file, b"ond", false, true).unwrap();
+    assert_eq!(fs::read(&file).unwrap(), b"second");
+    assert_eq!(fs::read_dir(&dir).unwrap().count(), 1);
+    fs::create_dir(dir.join("Full.pjx.saving")).unwrap(); // no room for the file beside it: written as before
+    save_piece(&dir.join("Full.pjx"), b"a", true, false).unwrap();
+    save_piece(&dir.join("Full.pjx"), b"b", false, true).unwrap();
+    assert_eq!(fs::read(dir.join("Full.pjx")).unwrap(), b"ab");
+    fs::remove_dir_all(&dir).unwrap();
+  }
 }
 
 // The report is a printable HTML page. The system webview has no reliable pop-up tab or
@@ -54,7 +106,7 @@ pub fn run() {
     .plugin(tauri_plugin_process::init())
     .plugin(tauri_plugin_updater::Builder::new().build()) // Settings → Update: signed builds from this repo's public releases
     .manage(Opened(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).filter(|p| is_project(p)).collect())))
-    .invoke_handler(tauri::generate_handler![open_report, take_opened, google::google_sign_in, google::google_kept, google::google_keep, ndi::ndi_sources, ndi::ndi_frame])
+    .invoke_handler(tauri::generate_handler![open_report, take_opened, save_file, google::google_sign_in, google::google_kept, google::google_keep, ndi::ndi_sources, ndi::ndi_frame])
     .build(tauri::generate_context!())
     .expect("error while starting PJxSim")
     .run(|_app, _event| {

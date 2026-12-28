@@ -1,7 +1,7 @@
 import { test, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { emptyProject, createSurface } from '../src/model/project';
-import { serializeProject, parseProject } from '../src/model/file';
+import { serializeProject, parseProject, projectBlob, readProject, projectText } from '../src/model/file';
 import { inOption } from '../src/model/options';
 import { createProjector } from '../src/model/projector';
 
@@ -39,7 +39,7 @@ test('opens a schema 1 file from the first build', () => {
   expect(wall.kind).toBe('wall');
   expect(wall.params).toEqual({ width: 8, height: 4 });
   const model = p.surfaces.find((s) => s.kind === 'model')!;
-  expect(p.assets[model.model!.assetId].data.length).toBeGreaterThan(10);
+  expect((p.assets[model.model!.assetId].data as string).length).toBeGreaterThan(10);
   expect(model.model!.units).toBe('mm');
 });
 
@@ -55,4 +55,31 @@ test('a schema 2 file: every option gets its own copy of what it showed', () => 
   expect(b.measurements[0].aAt).toBeUndefined(); expect(b.measurements[0].bAt?.id).toBe('wall'); expect(a.measurements[0].aAt?.id).toBe('only A');
   expect(b.layers).toEqual([{ id: 'A', name: 'Option A', stage: expect.anything() }, { id: 'B', name: 'Option B' }]);
   expect(JSON.stringify(b)).not.toContain('layerId'); expect(parseProject(serializeProject(b))).toEqual(b);
+});
+
+// Imported models: a package with their own bytes, no text.
+const RAW = new Uint8Array([0, 255, 10, 13, 128, 65]), bytes = async (d: string | Blob) => new Uint8Array(await (d as Blob).arrayBuffer());
+const withModels = () => {
+  const p = emptyProject(); p.name = 'Müsée 展';
+  p.assets.pic = { format: 'image/png', fileName: 'pic.png', data: 'AAAA' };
+  p.assets.a = { format: 'glb', fileName: 'a.glb', data: new Blob([RAW]) };
+  p.assets.b = { format: 'obj', fileName: 'b.obj', data: new Blob(['v 0 0 0']) };
+  return p;
+};
+
+test('a project with models is a package that opens with the same bytes', async () => {
+  const p = withModels(), file = projectBlob(p), back = await readProject(file);
+  expect(back.name).toBe(p.name); expect(back.assets.pic).toEqual(p.assets.pic);
+  expect(await bytes(back.assets.a.data)).toEqual(RAW); expect(await (back.assets.b.data as Blob).text()).toBe('v 0 0 0');
+  expect(await (await readProject(projectBlob(back))).assets.a.fileName).toBe('a.glb');
+  await expect(readProject(file.slice(0, file.size - 3))).rejects.toThrow('not complete');
+  await expect(readProject(new Blob(['PJxSim package 2 5\n{}{}{']))).rejects.toThrow('newer version');
+});
+
+test('without models the file is JSON as before, and older files with models as text open', async () => {
+  const p = emptyProject();
+  expect(parseProject(await projectBlob(p).text())).toEqual(p);
+  const old = await projectText(withModels()), back = await readProject(new Blob([old]));
+  expect(JSON.parse(old).assets.a.data).toBe(btoa(String.fromCharCode(...RAW)));
+  expect(await bytes(back.assets.a.data)).toEqual(RAW); expect(back.assets.pic.data).toBe('AAAA');
 });

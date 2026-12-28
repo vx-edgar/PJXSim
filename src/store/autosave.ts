@@ -1,11 +1,11 @@
 // Autosave to IndexedDB: a moment after each change, and at once when the page is hidden or closed.
 // Keeps the last 20 versions per project for "Earlier versions…". Model files are stored once (asset:<id>),
 // versions hold the project without them, each under its own key, so a save never rewrites big data.
-import { get, set, del, update } from 'idb-keyval';
+import { get, set, del, keys, update, createStore, promisifyRequest } from 'idb-keyval';
 import type { Asset, Project } from '../model/types';
 import { everyOption } from '../model/options';
 import type { Store } from './store';
-import { serializeProject, parseProject } from '../model/file';
+import { serializeProject, parseProject, lighten } from '../model/file';
 import { newId } from '../core/ids';
 
 const DELAY = 800, PICTURE = 10_000, KEEP = 20, RECENT = 'recent';
@@ -14,7 +14,7 @@ interface VersionInfo { at: number; label: string; }
 
 let lastAt = 0;
 const stamp = () => (lastAt = Math.max(Date.now(), lastAt + 1));
-const index = new Map<string, VersionInfo[]>(); // versions:<id>, cached so a save starts writing at once
+const index = new Map<string, VersionInfo[]>(); // versions:<id>, at hand for a save while the page goes away
 const storedAssets = new Set<string>();
 const verKey = (id: string, at: number) => `ver:${id}:${at}`;
 
@@ -24,12 +24,13 @@ export const withoutAssetData = (p: Project): Project => ({ ...p, assets: Object
 const UNDO_KEEP = 50;
 const serialized = new WeakMap<Project, string>(); // snapshots never change, so each is serialised once
 const ser = (p: Project) => { let s = serialized.get(p); if (!s) { s = serializeProject(withoutAssetData(p)); serialized.set(p, s); } return s; };
-// Model and picture files, each written once. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob.
+// Model and picture files, each written once: a model as its own bytes. Chromium refuses a text over 127 MB in one value, so a big one is written as a Blob of text.
 const BIG = 32e6;
-export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([k]) => !storedAssets.has(k)).map(([k, a]) => set(`asset:${k}`, a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
+const stays = (k: string) => quick()('readonly', (s) => promisifyRequest(s.count(`asset:${k}`))); // another window may have deleted the project that had it (forgetRecent)
+export const keepAssets = (p: Project) => Promise.all(Object.entries(p.assets).filter(([, a]) => a.data).map(async ([k, a]) => (storedAssets.has(k) && await stays(k)) || set(`asset:${k}`, typeof a.data === 'string' && a.data.length > BIG ? { ...a, data: new Blob([a.data]) } : a).then(() => { storedAssets.add(k); })));
 const readAsset = async (k: string): Promise<Asset | undefined> => {
-  const a = await get<Omit<Asset, 'data'> & { data: string | Blob }>(`asset:${k}`);
-  return a && { ...a, data: typeof a.data === 'string' ? a.data : await a.data.text() };
+  const a = await get<Asset>(`asset:${k}`);
+  return a && lighten(a.data instanceof Blob && !a.data.type ? { ...a, data: await a.data.text() } : a); // no type: a Blob of text
 };
 // The other way: into a project kept without them. have: the ones in memory already.
 export async function fillAssets(p: Project, have: Project['assets'] = {}) {
@@ -43,20 +44,47 @@ export async function fillAssets(p: Project, have: Project['assets'] = {}) {
 }
 type History = { past: Project[]; future: Project[] };
 
-async function save(p: Project, label: string, h?: History) {
-  const at = stamp();
-  const write = set(verKey(p.id, at), serializeProject(withoutAssetData(p))); // starts before any await (pagehide)
+// The page is going away: only what is asked for before it is gone gets done, so the version and the list go in one transaction, closed at once.
+let db: ReturnType<typeof createStore> | undefined;
+const quick = () => (db ??= createStore('keyval-store', 'keyval')); // the database idb-keyval uses by itself
+const putNow = (entries: [string, unknown][]) => quick()('readwrite', (s) => {
+  for (const [k, v] of entries) s.put(v, k);
+  s.transaction.commit?.();
+  return promisifyRequest(s.transaction);
+});
+
+// That transaction is dropped when it is still waiting for another one as the page ends, such as Home reading the list. So the project (not its
+// models) is also written in localStorage, which is done at once, and the next start puts it back when the database never got it.
+// shortcut: one place, so of two tabs closed together the last one has it, and up to about 5 MB; beyond that the transaction is on its own.
+const LEFT = 'pjx:left';
+const left = (): { id: string; at: number; label: string; data: string } | null => { try { return JSON.parse(localStorage.getItem(LEFT) ?? 'null'); } catch { return null; } };
+export async function recoverLeft() {
+  const x = left();
+  if (!x) return;
+  if (!(await listHistory(x.id)).some((v) => v.at >= x.at)) await save(parseProject(x.data), x.label);
+  localStorage.removeItem(LEFT);
+}
+
+async function save(p: Project, label: string, h?: History, leaving = false) {
+  const at = stamp(), key = verKey(p.id, at), data = ser(p), known = leaving && index.get(p.id);
+  const next = [{ at, label }, ...(known || [])].slice(0, KEEP);
+  const write = known ? putNow([[key, data], [`versions:${p.id}`, next]]) : set(key, data);
+  if (known) index.set(p.id, next);
   const undo = h && set(`undo:${p.id}`, { past: h.past.slice(-UNDO_KEEP).map(ser), future: h.future.slice(0, UNDO_KEEP).map(ser) }).catch(() => del(`undo:${p.id}`)); // too much for the browser: the project itself must still be kept
   await Promise.all([write, undo, keepAssets(p)]);
-  const list = index.get(p.id) ?? (await get(`versions:${p.id}`)) ?? [];
-  const next = [{ at, label }, ...list];
-  index.set(p.id, next.slice(0, KEEP));
-  await set(`versions:${p.id}`, next.slice(0, KEEP));
-  await Promise.all(next.slice(KEEP).map((v) => del(verKey(p.id, v.at))));
+  if (!known) {
+    let old: VersionInfo[] = [];
+    await update<VersionInfo[]>(`versions:${p.id}`, (list) => { const all = [{ at, label }, ...(list ?? [])]; old = all.slice(KEEP); index.set(p.id, all.slice(0, KEEP)); return all.slice(0, KEEP); }); // read again: another tab may have saved it too
+    await Promise.all(old.map((v) => del(verKey(p.id, v.at))));
+  }
   const recent: RecentEntry[] = (await get(RECENT)) ?? [];
   const old = recent.find((r) => r.id === p.id);
   await set(RECENT, [{ id: p.id, name: p.name, at, thumb: old?.thumb, projectors: p.projectors.length, surfaces: p.surfaces.length, options: everyOption(p).length }, ...recent.filter((r) => r.id !== p.id)].slice(0, 30));
 }
+
+// Browsers may clear what a page keeps: Safari after 7 days of use without a visit. Asked once, after the first save.
+let asked = false;
+const askToKeep = async () => { if (asked) return; asked = true; await navigator.storage?.persist?.().catch(() => false); };
 
 // The picture on Home, on its own: drawing it costs a full-quality frame, so it waits for a quiet moment.
 async function saveThumb(id: string, thumb: string) {
@@ -65,7 +93,7 @@ async function saveThumb(id: string, thumb: string) {
 
 export function startAutosave(store: Store, thumbnail?: () => string | undefined, onError: (msg: string) => void = () => {}) {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  let pending: { p: Project; label: string } | null = null;
+  let pending: { p: Project; label: string } | null = null, writing: { p: Project; label: string } | null = null;
   let queue = Promise.resolve();
   let kept = true; // the last write worked
   let pictureTimer: ReturnType<typeof setTimeout> | undefined, pictureOf: string | null = null; // project with edits its picture doesn't show yet
@@ -82,7 +110,8 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
       pending = null;
       const h = store.history();
       // One save at a time, so two saves never race on the same project's index.
-      queue = queue.then(() => save(p, label, h)).then(() => { kept = true; }, (e) => {
+      queue = queue.then(() => { writing = { p, label }; return save(p, label, h); }).then(() => { kept = true; writing = null; void askToKeep(); }, (e) => {
+        writing = null;
         kept = false;
         pending ??= { p, label }; // the next flush tries again
         onError(`Autosave failed: ${(e as Error)?.message ?? e}. Use Project → Save file to keep your work.`);
@@ -95,6 +124,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
     if (label === 'look') return; // someone else's work, seen from here
     if (pending && pending.p.id !== p.id) void write(); // another project opened: keep the last edit of this one
     if (label === 'close') return; // nothing to keep yet
+    if (!index.has(p.id)) void listHistory(p.id).catch(() => {}); // known by the time the page goes away
     pending = { p, label };
     clearTimeout(timer);
     timer = setTimeout(write, DELAY);
@@ -102,9 +132,25 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
     clearTimeout(pictureTimer);
     pictureTimer = setTimeout(picture, PICTURE);
   });
-  const onHide = () => { void flush(); };
-  const onVisibility = () => { if (document.visibilityState === 'hidden') onHide(); };
+  const stored = (p: Project) => Object.keys(p.assets).every((k) => storedAssets.has(k));
+  // Gone for good, maybe: no time to wait in line behind a save that is still busy.
+  const onHide = () => {
+    const last = pending ?? writing;
+    if (!last || !stored(last.p)) return; // without its new model the project could not open again: the version before stays the last one
+    clearTimeout(timer); pending = null;
+    try { localStorage.setItem(LEFT, JSON.stringify({ id: last.p.id, at: stamp(), label: last.label, data: ser(last.p) })); } catch { /* too big */ }
+    void save(last.p, last.label, store.history(), true).catch(() => { pending ??= last; });
+  };
+  const onVisibility = () => { if (document.visibilityState === 'hidden') void flush(); };
+  // A first save and a new model can't be written in a moment: the browser asks to leave or stay, and staying keeps them.
+  const onLeave = (e: Event) => {
+    const last = pending ?? writing;
+    if (!last || (index.get(last.p.id)?.length && stored(last.p))) return;
+    void flush(); e.preventDefault();
+  };
   if (typeof window !== 'undefined') {
+    void quick()('readonly', (s) => promisifyRequest(s.count())).catch(() => {}); // open already when it is needed
+    window.addEventListener('beforeunload', onLeave);
     window.addEventListener('pagehide', onHide);
     document.addEventListener('visibilitychange', onVisibility);
   }
@@ -112,7 +158,7 @@ export function startAutosave(store: Store, thumbnail?: () => string | undefined
     flush,
     stop: () => {
       unsub(); clearTimeout(timer); clearTimeout(pictureTimer);
-      if (typeof window !== 'undefined') { window.removeEventListener('pagehide', onHide); document.removeEventListener('visibilitychange', onVisibility); }
+      if (typeof window !== 'undefined') { window.removeEventListener('beforeunload', onLeave); window.removeEventListener('pagehide', onHide); document.removeEventListener('visibilitychange', onVisibility); }
     },
   };
 }
@@ -130,7 +176,9 @@ export async function countOptions(): Promise<RecentEntry[]> {
 }
 
 export async function listHistory(id: string): Promise<VersionInfo[]> {
-  return index.get(id) ?? (await get(`versions:${id}`)) ?? [];
+  const list = (await get<VersionInfo[]>(`versions:${id}`)) ?? [];
+  index.set(id, list);
+  return list;
 }
 
 export async function restore(id: string, at: number): Promise<Project> {
@@ -184,11 +232,24 @@ export async function renameRecent(id: string, name: string) {
   await set(RECENT, (await listRecent()).map((r) => (r.id === id ? { ...r, name } : r)));
 }
 
-// shortcut: model files (asset:<id>) are not deleted here because another project may share the id; add a sweep if storage grows.
+// The model and picture files a saved project, its undo steps or a waiting upload names.
+const filesOf = (x: unknown): string[] => typeof x === 'string' ? Object.keys(JSON.parse(x).assets ?? {})
+  : Array.isArray(x) ? x.flatMap((w) => filesOf(w.data)) : [...(x as { past: string[] }).past, ...(x as { future: string[] }).future].flatMap(filesOf);
+
 export async function forgetRecent(id: string) {
+  if (left()?.id === id) localStorage.removeItem(LEFT);
+  const own = (k: IDBValidKey) => typeof k === 'string' && (k.startsWith(`ver:${id}:`) || k === `undo:${id}`), names = (k: IDBValidKey) => typeof k === 'string' && /^(ver:|undo:|drive:waiting$)/.test(k);
+  const all = (await keys()).filter(names), read = async (k: IDBValidKey) => { const x = await get(k); return x ? filesOf(x) : []; };
+  // Its files go with it, unless another project here has them too. An unreadable save: they stay.
+  const gone = await (async () => {
+    const files = new Set((await Promise.all(all.filter(own).map(read))).flat());
+    for (const k of all) if (files.size && !own(k)) for (const f of await read(k)) files.delete(f);
+    return [...files];
+  })().catch(() => []);
   await Promise.all((await listHistory(id)).map((v) => del(verKey(id, v.at))));
   await del(`versions:${id}`);
   await del(`undo:${id}`);
   index.delete(id);
   await set(RECENT, (await listRecent()).filter((r) => r.id !== id));
+  await Promise.all(gone.map((k) => del(`asset:${k}`)));
 }

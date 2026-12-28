@@ -31,7 +31,7 @@ function geometry(p: PackedGeo, line: boolean) {
 const LINES: Record<string, typeof THREE.Line> = { LineSegments: THREE.LineSegments, LineLoop: THREE.LineLoop };
 export async function parseEmbedded(a: Asset): Promise<THREE.Object3D> {
   await MeshoptDecoder.ready;
-  const d = JSON.parse(a.data) as PackedModel, root = new THREE.Group(), lines = new Set(d.items.filter((x) => x.line).map((x) => x.g));
+  const d = JSON.parse(a.data as string) as PackedModel, root = new THREE.Group(), lines = new Set(d.items.filter((x) => x.line).map((x) => x.g));
   const geos = d.geos.map((g, i) => geometry(g, lines.has(i)));
   for (const x of d.items) {
     const o = x.line ? new (LINES[x.line.type] ?? THREE.Line)(geos[x.g], new THREE.LineBasicMaterial({ color: x.line.color })) : new THREE.Mesh(geos[x.g]);
