@@ -651,21 +651,22 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Save as**: from then on **Save** writes to the new file.
 - [ ] On the iPad: press and hold **Save**. The list opens and nothing is saved until you choose.
 
-## Report as a floating window (28 December)
+## Report beside the stage (28 December)
 
-- [ ] Press **Report** and drag the window by its title. Orbit, select and move things behind it: the stage works as usual.
-- [ ] Drag any edge or corner of the window: it takes that size, and has it again after closing and after a reload. Double-click an edge: back to the standard size. Same on the iPad with a finger.
-- [ ] Press **Snapshot this view**: the picture shows in the window, ticked. Open the report: the view is in it, in both layouts.
-- [ ] Presentation: drag a page up or down in the list; a line shows where it lands. On the iPad, drag it by the dots. Undo puts it back.
-- [ ] In a project with zones, choose another one under **Zone** in the Report window: its scene comes on the stage, and the views and texts in the window are that zone's.
-- [ ] Click a page's name in the list: it is highlighted and its tick stays as it was. Only the checkbox changes the tick.
-- [ ] With no ambient light, **Contrast in ambient light** says **needs ambient light** in the page list, and its preview tells where to set it. Set one: the note goes and the page is there.
-- [ ] Press **Preview page**: only the page you worked on opens in your browser, as large as the window. On the Mac app it opens in your default browser.
-- [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
-- [ ] On the iPad: drag the window by its title, and take a snapshot.
-- [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
-- [ ] Report, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
-- [ ] Report, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
+- [ ] Press **File › Report**: the pages stand under the 3D view and the report panel is on the right. Orbit, select and move things: the stage works as usual, and the page pictures follow once you rest.
+- [ ] Close the report with **×**: the inspector is back.
+- [ ] **Views**, then **This view**: the picture shows in the panel, ticked. Open the report: the view is in it, in both layouts.
+- [ ] Presentation: drag a page left or right in the strip; a line shows where it lands. On the iPad, drag it by the dots. Undo puts it back.
+- [ ] In a project with zones, choose another one under **Zone** in the report panel: its scene comes on the stage, and the views and texts are that zone's.
+- [ ] Click a page: its fields open on the right and its tick stays as it was. Only the checkbox changes the tick.
+- [ ] With no ambient light, the contrast page says **needs ambient light** under **Pages**. Set one: the page is in the strip.
+- [ ] Technical, **Light and pixels**: untick **Sharpness** only. The report has the other maps, without sharpness.
+- [ ] Press the **eye** on a page: only that page opens in your browser, as large as the window. On the Mac app it opens in your default browser.
+- [ ] Presentation: click **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
+- [ ] On the iPad, wide and upright: open the report, pick a page, add a view.
+- [ ] In **Technical**, open **Paper**, pick another **Size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+- [ ] **Look**, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
+- [ ] **Look**, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
 - [ ] A large project (20 projectors or more), both reports: no text or table outside a page, no cropped picture, long tables go on on the next page.
 - [ ] Both reports, in **Drawing sheet**: every page has a thin frame and a title block with project, sheet, client, location, document, revision, date and page.
 - [ ] Technical, up to four projectors: the schedule has a column for each, with its own picture through the lens, apart from the next.

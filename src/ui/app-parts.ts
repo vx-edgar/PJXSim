@@ -14,7 +14,7 @@ export const symmetryTarget = signal<string | null>(null);
 
 // Which overlay is open over the workspace.
 export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp' | 'ndi'>(null);
-// The report window: it floats, so the stage stays in use behind it and other windows open over it.
+// The report: a panel in place of the inspector and its pages under the 3D view. The stage stays in use.
 export const reportOpen = signal(false);
 // The projector the warp preview opens on.
 export const warpOf = signal('');

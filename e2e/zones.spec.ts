@@ -1,7 +1,7 @@
 // Zones: projects inside the project, each with its own scene and its own report (src/model/zones.ts).
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { count, freshPreset, report, fileItem } from './helpers';
+import { count, freshPreset, report, fileItem, panel, layout, reportRow, reportMore } from './helpers';
 
 const menu = (page: Page) => page.locator('.topbar').getByRole('button', { name: /^Zone/ });
 const pick = async (page: Page, name: string | RegExp) => { await menu(page).click(); await page.getByRole('menuitem', { name }).click(); };
@@ -35,28 +35,27 @@ async function twoZones(page: Page) {
 
 test('the report window picks the zone to work on', async ({ page }) => {
   await freshPreset(page); await report(page);
-  const win = page.getByRole('dialog', { name: 'Report' }), zone = win.getByLabel('Zone', { exact: true }), client = win.getByLabel('Client', { exact: true });
-  await expect(zone).toHaveCount(0); await win.getByRole('button', { name: 'Close' }).click(); // one scene: nothing to choose
+  const win = panel(page), zone = win.getByLabel('Zone', { exact: true }), client = win.getByLabel('Client', { exact: true });
+  await expect(zone).toHaveCount(0); await win.getByRole('button', { name: 'Close the report' }).click(); // one scene: nothing to choose
   await twoZones(page); await report(page);
   await expect(zone.locator('option:checked')).toHaveText('Lounge'); await client.fill('Lounge client');
   await zone.selectOption({ label: 'Zone 1' });
-  await expect(menu(page)).toHaveText('Zone: Zone 1'); await expect(client).not.toHaveValue('Lounge client'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toBeVisible();
-  await zone.selectOption({ label: 'Lounge' }); await expect(client).toHaveValue('Lounge client'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toHaveCount(0);
+  await expect(menu(page)).toHaveText('Zone: Zone 1'); await expect(client).not.toHaveValue('Lounge client'); await reportRow(page, 'Views'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toBeVisible();
+  await zone.selectOption({ label: 'Lounge' }); await expect(win.getByRole('checkbox', { name: 'Front row' })).toHaveCount(0); await reportRow(page, 'This page: Summary'); await expect(client).toHaveValue('Lounge client');
 });
 
 test('one report for each zone, with its own projectors and views', async ({ page, context }) => {
   await twoZones(page);
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value)), at = await camera(page);
-  for (const layout of ['Technical', 'Presentation']) {
-    await report(page); await page.getByRole('radio', { name: new RegExp(layout) }).click();
-    expect(await page.locator('.dialog-foot').evaluate((f) => [...f.children].every((b) => b.getBoundingClientRect().left >= f.getBoundingClientRect().left - 1)), 'no button is cut off').toBe(true);
-    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open all 2 zone reports' }).click()]);
+  for (const kind of ['Technical', 'Presentation'] as const) {
+    await report(page); await layout(page, kind);
+    const [tab] = await Promise.all([context.waitForEvent('page'), reportMore(page, 'Open all 2 zone reports').then((x) => x.click())]);
     await expect(tab.getByRole('navigation', { name: 'Zones' }).getByRole('button')).toHaveText(['Zone 1', 'Lounge'], { timeout: 60_000 });
     const one = tab.frameLocator('iframe[title="Zone 1"]'), two = tab.frameLocator('iframe[title="Lounge"]');
     await expect(one.locator('body')).toContainText(/· Zone 1/i); await expect(one.locator('body')).toContainText('Front row'); await expect(one.locator('body')).toContainText('PJ 2'); await expect(one.locator('body')).not.toContainText('Lounge PJ');
     await expect(tab.locator('iframe[title="Lounge"]')).toBeHidden(); await tab.getByRole('button', { name: 'Lounge' }).click(); await expect(tab.locator('iframe[title="Lounge"]')).toBeVisible();
     await expect(two.locator('body')).toContainText('Lounge PJ'); await expect(two.locator('body')).not.toContainText('Front row'); expect(await tab.title()).toMatch(/· Lounge report$/);
-    if (layout === 'Technical') for (const z of [one, two]) await expect(z.locator('h1, h2, h3').getByText('Approval', { exact: true })).toHaveCount(1); // every zone gets the whole report
+    if (kind === 'Technical') for (const z of [one, two]) await expect(z.locator('h1, h2, h3').getByText('Approval', { exact: true })).toHaveCount(1); // every zone gets the whole report
     await tab.close();
   }
   expect(await camera(page)).toEqual(at);

@@ -48,3 +48,13 @@ test('a new key is checked: free, taken or kept by the browser; it works at once
   await openSettings(page, 'Tools'); await page.getByRole('button', { name: 'Reset shortcuts' }).click();
   await expect(row(page, 'Rotate').locator('kbd')).toHaveText('R'); await expect(row(page, 'Tape').locator('kbd')).toHaveText(['⇧', 'T']);
 });
+
+test('Escape shuts a menu at once, also before the screen has drawn it', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(async () => {
+    const file = [...document.querySelectorAll<HTMLElement>('.actionbar button')].find((x) => x.textContent === 'File')!; file.click();
+    for (let i = 0; i < 1000 && !document.querySelector('[role=menu]'); i++) await Promise.resolve(); // drawn into the page, not yet on screen
+    if (!document.querySelector('[role=menu]')) throw new Error('no menu'); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+  });
+  await expect(page.getByRole('menu')).toHaveCount(0);
+});

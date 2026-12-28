@@ -1,6 +1,6 @@
 // The whole phase 1 path in one run, as Edgar would click it.
 import { test, expect } from '@playwright/test';
-import { count, viewportCentre, toolBtn, report, addItem, fileItem } from './helpers';
+import { count, viewportCentre, toolBtn, report, addItem, fileItem, reportMore } from './helpers';
 
 test('full journey', async ({ page, context }) => {
   const errors: string[] = [];
@@ -58,7 +58,7 @@ test('full journey', async ({ page, context }) => {
 
   // full CSV: every projector parameter plus measurements at the image centre
   await report(page);
-  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
+  const [csv] = await Promise.all([page.waitForEvent('download'), reportMore(page, 'Projectors as CSV').then((x) => x.click())]);
   expect(csv.suggestedFilename()).toMatch(/\.csv$/);
   const text = (await import('node:fs')).readFileSync(await csv.path(), 'utf8').split('\n');
   const cols = text[0].split(','), row1 = text[1].split(',');

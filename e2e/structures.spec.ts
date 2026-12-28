@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, report } from './helpers';
+import { freshPreset, report, strip, reportMore, reportRow, layout } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
 const last = async (page: Page) => (await P(page)).surfaces.at(-1);
@@ -123,20 +123,20 @@ test('structures report: a Structures page with totals and per structure', async
   await freshPreset(page);
   await page.evaluate(() => { const a = (window as any).__pjx.app.actions; a.addSurface('goal-post'); a.addSurface('truss-square'); a.addSurface('scaffold-tower'); });
   await report(page);
-  await expect(page.getByRole('checkbox', { name: /Structures: truss and scaffold pieces/ })).toBeChecked();
-  expect((await missingHelp(page)).filter((n: string) => /Structure/.test(n))).toEqual([]); // the layout radios have no entry yet (not structures)
-  await expect(page.getByRole('button', { name: 'Structures CSV' })).toBeVisible();
-  await page.getByRole('button', { name: 'None', exact: true }).click();
-  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).not.toBeChecked();
+  await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).toBeChecked();
+  await expect(await reportMore(page, 'Structures as CSV')).toBeVisible(); expect(await missingHelp(page)).toEqual([]); await page.keyboard.press('Escape');
+  const every = page.getByRole('checkbox', { name: 'All pages' }); await reportRow(page, 'Pages');
+  await every.uncheck();
+  await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).not.toBeChecked();
   await page.screenshot({ path: 'test-results/structures/pages-none.jpg', quality: 85 });
-  await page.getByRole('button', { name: 'All', exact: true }).click();
-  await expect(page.getByRole('checkbox', { name: /Structures: truss/ })).toBeChecked();
-  await page.getByRole('radio', { name: /Presentation/ }).click();
-  await page.getByRole('button', { name: 'None', exact: true }).click();
+  await every.check();
+  await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).toBeChecked();
+  await layout(page, 'Presentation'); await reportRow(page, 'Pages');
+  await every.uncheck();
   expect((await P(page)).report.pages.every((x: any) => !x.on)).toBe(true);
-  await page.getByRole('button', { name: 'All', exact: true }).click();
+  await every.check();
   expect((await P(page)).report.pages.every((x: any) => x.on)).toBe(true);
-  await page.getByRole('radio', { name: /Technical/ }).click();
+  await layout(page, 'Technical');
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await tab.waitForLoadState();
   const sec = tab.locator('section', { has: tab.getByRole('heading', { name: 'Structures' }) });
