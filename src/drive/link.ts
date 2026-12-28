@@ -1,6 +1,6 @@
 // Share previews as links: each is a file in the shared folder's "Client links", open to anyone who has the link; view.html shows it.
 import { app } from '../ui/app-parts';
-import { toast } from '../core/platform';
+import { progress, toast } from '../core/platform';
 import type { Project, Share } from '../model/types';
 import { clientPage, shareFileName, type ClientPage } from '../share/client-file';
 import { driveConfig } from './config';
@@ -12,10 +12,14 @@ export const linkOf = (fileId: string) => `${WEB}view.html#${fileId}.${driveConf
 export const sharesOf = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.project === p.id); // a copy of a project carries the list but doesn't own the links
 
 export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined });
+async function send(id: string | undefined, info: object, html: Blob) {
+  const bar = progress('Uploading the share preview…', 0);
+  try { return await api.upload(id, info, html, bar.step); } finally { bar.close(); }
+}
 // The new file's id.
 export async function makeLink(s: Share, made: ClientPage): Promise<string> {
   const of = driveConfig.value!.folder, folder = (await api.find(`${api.inFolder(of)} and ${api.named(FOLDER)}`))[0]?.id ?? await api.makeFolder(FOLDER, of);
-  const f = await api.upload(undefined, { name: shareFileName(`${app.store.project.value.name} - ${s.name}`), parents: [folder], properties: { pjxShare: s.id } }, made.html);
+  const f = await send(undefined, { name: shareFileName(`${app.store.project.value.name} - ${s.name}`), parents: [folder], properties: { pjxShare: s.id } }, made.html);
   try { await api.letAnyoneRead(f.id); } catch (e) { await api.remove(f.id).catch(() => {}); throw e; } // a link nobody can open is no link
   return f.id;
 }
@@ -24,7 +28,7 @@ const ours = async (s: Share) => { if ((await api.meta(s.fileId!)).properties?.p
 export async function renewLink(s: Share): Promise<boolean> {
   await ours(s);
   const stamp = Date.now(), made = await clientPage(what(s, stamp));
-  if (made) { await api.upload(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
+  if (made) { await send(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
   return !!made;
 }
 export async function stopLink(s: Share) {

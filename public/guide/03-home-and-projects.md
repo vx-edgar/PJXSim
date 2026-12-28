@@ -106,6 +106,19 @@ It saves only when there are changes, and never asks anything. If the file was c
 - A project with imported models is saved in a smaller file since 28 December 2026. PJxSim 1.5.2 and older can't open it, so update the app on every computer. A project without models still opens everywhere.
 - In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files, then keeps writing to that same file. Inside Claude it can only save `.pjx.json`, which opens the same.
 
+## Progress bars
+
+**What it is for:** seeing that PJxSim is working, and how far it is, when something takes a while.
+
+**How to use it:** nothing to switch on. A bar shows by itself in the bottom left corner while the app imports a model, opens a project, makes a report or a share preview, exports to 3D, releases a shared project, writes a big file on the desktop, or downloads an update. Quick jobs end before it shows.
+
+- A bar with a **percentage** knows how far it is, for example a report or an upload.
+- A bar that **runs along** can't tell, for example while one model is read. It keeps running as long as the app works.
+- A report opens in a new tab, and the bar shows there too. Close that tab to stop the report.
+- A save to the [shared folder](34-shared-folder.md) uploads in the background, so you can keep working while its bar runs.
+
+![Making a report](img/03-progress.jpg)
+
 ## Duplicate a project
 
 **What it is for:** trying a big change, or starting the next job from the last one, without touching the original.

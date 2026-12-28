@@ -245,6 +245,15 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .readout .est { display: inline-block; margin: 6px 0 0; }
 .toasts { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 60; align-items: center; }
 .toast { background: var(--text); color: var(--ground); padding: 8px 14px; border-radius: var(--r-m); max-width: 560px; box-shadow: 0 8px 24px rgba(0, 0, 0, .4); }
+.toasts.works { left: 8px; bottom: 48px; transform: none; align-items: stretch; width: 244px; } /* above the list under the left panel, and above the tool bar when that panel is folded */
+.touch .toasts.works { bottom: 60px; }
+.toast.work { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 9px 12px 11px; font-size: 12px; color: var(--text); background: var(--raise); border: 1px solid var(--line); overflow-wrap: anywhere; animation: work-in .15s .3s both; } /* quick work ends before it shows */
+.toast.work b { font-weight: 600; font-variant-numeric: tabular-nums; }
+@keyframes work-in { from { opacity: 0; } }
+.bar { display: block; height: 4px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); } .toast .bar { grid-column: 1 / -1; } .opening .bar { width: 200px; margin-top: 10px; }
+.bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); transform-origin: left; transition: transform .2s; }
+.bar.runs i { width: 40%; animation: bar-runs 1.3s ease-in-out infinite; }
+@keyframes bar-runs { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 .dropzone { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; background: rgba(22, 22, 22, .8); border: 2px dashed var(--lamp); text-align: center; font-size: 18px; pointer-events: none; }
 
 /* ---------- dialogs ---------- */

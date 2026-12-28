@@ -21,7 +21,7 @@ export async function keepSnapshot(f: api.DriveFile) {
 }
 
 // As a project of its own, so nothing done with it reaches the shared one.
-export async function readSnapshot(f: api.DriveFile): Promise<Project> {
-  const p = await readProject(await api.content(f.id).then((r) => r.blob()));
+export async function readSnapshot(f: api.DriveFile, seen: (at: number) => void): Promise<Project> {
+  const p = await readProject(await api.read(f, seen));
   return { ...p, id: newId('prj'), name: `${stem(f.name)} (${savedBy(f) || 'snapshot'}, ${stamp(f)})` };
 }

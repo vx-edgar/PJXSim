@@ -6,6 +6,7 @@ import { uiScale } from '../core/view-prefs';
 import { get, set, del } from 'idb-keyval';
 import { app, overlay } from './app-parts';
 import { toast, toasts } from '../actions';
+import type { Toast } from '../core/platform';
 import { driveAsk, turnAsk } from '../drive/config';
 import { filePaths } from '../core/platform';
 import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
@@ -162,7 +163,11 @@ export async function bootHomeWindow(el: HTMLElement) {
   render(<HomeWindow send={send} />, el);
   addEventListener('resize', () => localStorage.setItem(SIZE, JSON.stringify({ w: innerWidth / uiScale.value, h: innerHeight / uiScale.value })));
   let seen = -1;
-  await listen<{ id: number; text: string }[]>('home:toasts', ({ payload }) => { for (const t of payload) if (t.id > seen) { seen = t.id; toast(t.text, 8000); } });
+  await listen<Toast[]>('home:toasts', ({ payload }) => {
+    const bars = payload.filter((t) => t.at !== undefined);
+    for (const t of payload) if (t.at === undefined && t.id > seen) { seen = t.id; toast(t.text, 8000); }
+    toasts.value = [...toasts.value.filter((t) => t.id >= 0), ...bars.map((t) => ({ ...t, id: -1 - t.id }))]; // the main window's bars as they are now; its ids below 0, apart from ours
+  });
   await emitTo('main', 'home:ready');
 }
 

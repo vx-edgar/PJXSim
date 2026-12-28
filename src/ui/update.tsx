@@ -3,7 +3,7 @@
 import { signal } from '@preact/signals';
 import type { Update } from '@tauri-apps/plugin-updater';
 import { app, overlay } from './app-parts';
-import { isDesktop, toast } from '../actions';
+import { isDesktop, progress, toast } from '../actions';
 import { IconRefresh } from './icons';
 
 declare const __BUILD__: { version: string; at: number }; // from vite.config.ts
@@ -53,6 +53,7 @@ async function reloadPage() {
 export async function update() {
   if (busy()) return;
   if (!isDesktop) return reloadPage();
+  let bar: ReturnType<typeof progress> | undefined;
   try {
     if (!found.value) {
       updateState.value = 'Checking…';
@@ -62,18 +63,19 @@ export async function update() {
     }
     const u = found.value;
     let size = 0, got = 0;
-    updateState.value = 'Downloading…';
+    updateState.value = 'Downloading…'; bar = progress('Downloading the update…');
     await u.download((e) => {
       if (e.event === 'Started') size = e.data.contentLength ?? 0;
-      else if (e.event === 'Progress' && size) updateState.value = `Downloading ${Math.min(100, Math.round((got += e.data.chunkLength) / size * 100))} %…`;
+      else if (e.event === 'Progress' && size) { const at = Math.min(1, (got += e.data.chunkLength) / size); updateState.value = `Downloading ${Math.round(at * 100)} %…`; void bar!.step(at); }
     });
-    updateState.value = 'Installing…';
+    updateState.value = 'Installing…'; void bar.step(null, 'Installing the update…');
     await saveWork(); // after the download, so edits made meanwhile are in. Windows closes the app inside install()
     await u.install();
     await saveWork(); // Mac: edits made while it installed
     const { relaunch } = await import('@tauri-apps/plugin-process');
     await relaunch();
   } catch (e) { void import('./home-window').then((m) => m.forgetPlace()); updateState.value = `Update failed: ${(e as Error)?.message ?? e}`; toast(updateState.value, 12000); }
+  finally { bar?.close(); }
 }
 
 // auto: only there when a new build is out (title bar); otherwise it also checks on a press.

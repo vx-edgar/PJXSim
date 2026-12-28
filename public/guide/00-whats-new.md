@@ -2,6 +2,7 @@
 
 ## 28 December 2026
 
+- **Progress bars:** importing a model, opening a project, reports, share previews, 3D export, uploads to the shared folder and **Release edit** now show how far they are. See [Progress bars](03-home-and-projects.md#progress-bars).
 - **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).
 - **Smooth colours in every Pixels map:** Size, Density, Stretch and Acuity now blend from colour to colour without steps, in the 3D view, the legend and the reports. See [Pixel size](18-analysis.md#pixel-size).
 - **The report is a floating window:** drag it anywhere, resize it by any edge or corner, and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).

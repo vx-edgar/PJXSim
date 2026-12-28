@@ -20,11 +20,11 @@ import { projectBlob, readProject } from './model/file';
 import { loadModelFile, extensionOf, MODEL_EXTENSIONS } from './importers/load';
 import { placementOffset, unitScale, upAxisRotation } from './importers/helper';
 import { newId } from './core/ids';
-import { toast, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
+import { toast, progress, pickFiles, download, writeAt, fileTime, filePaths } from './core/platform';
 import { createProjectFile } from './store/project-file';
 import { pageAssets } from './report/pages';
 import { driveConfig, looking } from './drive/config';
-export { isDesktop, toasts, toast, pickFiles, download } from './core/platform';
+export { isDesktop, toasts, toast, progress, pickFiles, download } from './core/platform';
 import { isProjectorTable, parseProjectorTable } from './importers/projector-table';
 import { collectMeshes } from './export/collect';
 import { export3d, type Format3D } from './export/formats';
@@ -521,15 +521,15 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     async importFiles(files: File[]) {
       const home = newHome(); // every file of this import goes into the same anchor
-      for (const file of files) {
+      for (const [i, file] of files.entries()) {
         const ext = extensionOf(file.name);
         if (ext === '.json' || ext === '.pjx') { await actions.openProjectFile(file); continue; }
         if (ext === '.csv' || ext === '.txt') { actions.importProjectorTable(file.name, await file.text()); continue; }
         const mb = file.size / 1e6;
-        const busy = toast(`Importing ${file.name}${mb > 100 ? ` (${mb.toFixed(0)} MB: this can take a while and use a lot of memory)` : ''}…`, 0);
+        const many = files.length > 1, bar = progress(`Importing ${file.name}${many ? ` (${i + 1} of ${files.length})` : ''}${mb > 100 ? ` (${mb.toFixed(0)} MB: this can take a while and use a lot of memory)` : ''}…`, many ? i / files.length : null);
         try {
           await saveNow(); // a crash on a huge file must not lose the last edits
-          await new Promise((r) => setTimeout(r, 30)); // let the toast paint before parsing blocks the page
+          await bar.step(many ? i / files.length : null); // drawn before parsing blocks the page
           const m = await loadModelFile(file);
           const holder = new THREE.Group();
           holder.scale.setScalar(unitScale(m.surfaceModel.units));
@@ -550,17 +550,20 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           vp.frame(surfaces.map((s) => s.id));
           importCheck.value = { assetId, fileName: file.name, ids: surfaces.map((s) => s.id), groupId: group.id };
         } catch (err) { toast((err as Error).message, 8000); }
-        finally { busy(); }
+        finally { bar.close(); }
       }
     },
     async openProjectFile(f: File) {
+      const bar = progress(`Opening ${f.name}…`);
       try {
+        await bar.step(null);
         const p = await readProject(f), path = filePaths.get(f);
         store.load(p);
         file.wrote(p, path, path ? await fileTime(path) : undefined);
         vp.sync.whenLoaded().then(() => vp.frameAll());
         toast(`Opened ${f.name}`);
       } catch (err) { toast(`Could not open ${f.name}: ${(err as Error).message}`, 8000); }
+      finally { bar.close(); }
     },
     file,
     // Writes to the project's own file; asks where only the first time, with `as` (Save as), or when that file can't be used.
@@ -578,7 +581,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           const name = path.split(/[\\/]/).pop(), now = await fileTime(path);
           const newer = time && now && now > time + 2000;
           if (newer && !auto) toast(`${name} was changed outside PJxSim since you last saved. Choose where to save`, 9000); // e.g. on another computer; 2 s: some drives round the time
-          else if (!newer && await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); if (!auto) toast(`Saved ${name}`, 2000); return; }
+          else if (!newer && await writeAt(path, data, auto)) { file.wrote(p, path, await fileTime(path)); if (!auto) toast(`Saved ${name}`, 2000); return; }
         }
         if (auto) return pause();
         const to = await download(pjx(p), data, PJX, path);
@@ -608,15 +611,16 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     },
     // The scene as a standard 3D file (SketchUp, DXF, FBX, OBJ, DAE, STL, GLB) for other apps.
     async export3d(format: Format3D, beams: boolean) {
-      const busy = toast(`Writing ${format.toUpperCase()}…`, 0);
+      const bar = progress(`Writing ${format.toUpperCase()}…`);
       try {
-        await vp.sync.whenLoaded();
+        await vp.sync.whenLoaded(); await bar.step(null);
         const p = store.project.value, meshes = collectMeshes(vp.sync, p, { beams });
         if (!meshes.length) return toast('Nothing to export: the view is empty');
         const { data, type } = await export3d(format, meshes);
+        bar.close();
         await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.${format}`, data, type);
       } catch (err) { toast(`Could not export ${format.toUpperCase()}: ${(err as Error).message}`, 8000); }
-      finally { busy(); }
+      finally { bar.close(); }
     },
     setZone(id: string) { commit('Switch zone', (d) => switchZone(d, id)); select([]); },
     setLayer(id: string) { commit('Switch layer', (d) => switchOption(d, id)); select([]); },

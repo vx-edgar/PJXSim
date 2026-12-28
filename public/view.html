@@ -8,27 +8,29 @@
   <style>
     body { margin: 0; height: 100vh; display: grid; place-items: center; background: #161616; color: #e4e4e4; font: 15px/1.5 system-ui, sans-serif; }
     p { max-width: 86vw; text-align: center; }
+    progress { display: block; width: min(300px, 70vw); height: 6px; margin: 12px auto 0; accent-color: #e4e4e4; }
     iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #161616; }
   </style>
 </head>
 <body>
-  <p role="status">Opening&hellip;</p>
+  <p><span role="status">Opening&hellip;</span><progress aria-label="Opening"></progress></p>
   <script>
     // Shows a share preview kept on Google Drive: view.html#<file id>.<key>. The key only lets this page read files anyone may read.
     // The file runs in a closed frame (no allow-same-origin), so a stranger's file can't touch what PJxSim keeps for this site.
     (async function () {
-      var says = document.querySelector('p'), m = /^#([\w-]+)\.([\w-]+)$/.exec(location.hash);
+      var says = document.querySelector('span'), bar = document.querySelector('progress'), m = /^#([\w-]+)\.([\w-]+)$/.exec(location.hash);
       window.onhashchange = function () { location.reload(); };
-      if (!m) { says.textContent = 'This link is not complete. Ask for it again.'; return; }
+      if (!m) { says.textContent = 'This link is not complete. Ask for it again.'; bar.remove(); return; }
       try {
         var r = await fetch('https://www.googleapis.com/drive/v3/files/' + m[1] + '?alt=media&supportsAllDrives=true&key=' + m[2]);
-        if (r.status === 404 || r.status === 403) { says.textContent = 'This preview is not shared any more, or the link is wrong. Ask for a new one.'; return; }
+        if (r.status === 404 || r.status === 403) { says.textContent = 'This preview is not shared any more, or the link is wrong. Ask for a new one.'; bar.remove(); return; }
         if (!r.ok) throw new Error(r.status);
         var total = 0, got = [], reader = r.body.getReader(), size = +r.headers.get('Content-Length');
         for (;;) {
           var c = await reader.read();
           if (c.done) break;
           got.push(c.value); total += c.value.length;
+          if (size) bar.value = Math.min(1, total / size);
           says.textContent = 'Opening… ' + (size ? Math.min(99, Math.round(100 * total / size)) + '%' : (total / 1e6).toFixed(1) + ' MB');
         }
         var f = document.createElement('iframe');
@@ -37,7 +39,7 @@
         f.srcdoc = await new Blob(got).text();
         window.onmessage = function (e) { if (e.source === f.contentWindow && e.data === 'pjx-reload') location.reload(); };
         document.body.replaceChildren(f);
-      } catch (e) { says.textContent = 'Could not open the preview. Check the internet and reload the page.'; }
+      } catch (e) { says.textContent = 'Could not open the preview. Check the internet and reload the page.'; bar.remove(); }
     })();
   </script>
 </body>
