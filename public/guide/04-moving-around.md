@@ -32,13 +32,16 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 
 ## The view bar
 
-**What it is for:** the camera views and display switches (left), and the [analysis modes](18-analysis.md) (right).
+**What it is for:** choosing where you look from, what shows and how it is drawn. The buttons are grouped by what they do.
 
 ![The view bar](img/04-viewbar.jpg)
 
-- **Perspective** (3D), **Top**, **Front**, **Side**: the main views. The flat ones read like a plan or an elevation. On a laptop screen they are on the view cube.
-- **Grid** (G): the 1 m floor grid.
-- The other buttons are explained below.
+1. **Camera:** the layout, **Perspective** (3D), **Top**, **Front**, **Side**, **Through lens**, **From seat** and **Saved views**. The flat views read like a plan or an elevation. On a laptop screen they are on the view cube.
+2. **What shows:** **Grid** (G), the 1 m floor grid, **Beams** (B) and **Scale**.
+3. **How it is drawn:** **Wireframe**, **Boxy** and **Simplify**.
+4. **Analysis:** the [analysis modes](18-analysis.md).
+
+Each button is explained below.
 
 ## Look through a lens
 
@@ -70,11 +73,22 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 
 ![Wireframe on](img/04-wire.jpg)
 
-## Proxy
+## Boxy
 
 **What it is for:** keeping the view quick with many projectors.
 
-**How to use it:** press **Proxy**. Library projectors are drawn as a plain box and lens of the same size. Beams, throw and shadows stay the same. Press it again for the detailed models.
+**How to use it:** press **Boxy**. Library projectors are drawn as a plain box and lens of the same size. Beams, throw and shadows stay the same. Press it again for the detailed models.
+
+## Simplify
+
+**What it is for:** choosing between smooth movement and full detail while you move.
+
+**How to use it:** press **Simplify**, beside Boxy. It is on until you turn it off, and stays as you leave it.
+
+- **On:** while you orbit, pan, zoom or drag, [big models](09-models.md#big-models) are drawn as a lighter copy, and [trusses and scaffolds](12-truss-and-scaffold.md#boxes-while-moving) as plain boxes. When you stop, everything is back in full.
+- **Off:** they stay in full while you move. Big projects can feel slow.
+
+Light models never change, because they already move fast.
 
 ## Scale reference
 
@@ -100,7 +114,7 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 - **Rename** (3, the pencil) changes its name. The **×** deletes it.
 - **PNG** (5, the picture) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
 
-A view keeps the camera, the analysis mode, and Grid, Beams, Proxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
+A view keeps the camera, the analysis mode, and Grid, Beams, Boxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
 
 ## From a seat
 
@@ -123,7 +137,7 @@ See [People and seats](11-people-and-seats.md) to add them.
 2. Choose what each pane shows from the list in its corner: perspective, isometric, a flat view, a projector's lens or a seat.
 3. Click in a pane to make it the active one, with the bright frame. The view bar and the view cube work on that pane.
 
-**Wireframe**, **Beams** and **Proxy** are under each view and change only that view.
+**Wireframe**, **Beams** and **Boxy** are under each view and change only that view.
 
 ![Four views at once](img/04-split.jpg)
 

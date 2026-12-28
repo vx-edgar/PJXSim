@@ -14,7 +14,7 @@ test('lens shift: a reset button beside each slider', async ({ page }) => {
   }
 });
 
-test('split view: Wireframe, Beams and Proxy under each view change that view only', async ({ page }) => {
+test('split view: Wireframe, Beams and Boxy under each view change that view only', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.setLayout('four'); });
   await expect(page.locator('.pane-look')).toHaveCount(4);
@@ -27,11 +27,11 @@ test('split view: Wireframe, Beams and Proxy under each view change that view on
     return out; };
   const top = page.getByRole('group', { name: 'Look of view 1' });
   let was = await shots();
-  for (const n of ['Wireframe', 'Beams', 'Proxy']) {
+  for (const n of ['Wireframe', 'Beams', 'Boxy']) {
     await top.getByRole('button', { name: n }).click(); await expect(top.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('group', { name: 'Look of view 2' }).getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'false');
     const now = await shots();
-    if (n !== 'Proxy') expect(now[0], n).not.toBe(was[0]); // a proxy seen from above is a few pixels
+    if (n !== 'Boxy') expect(now[0], n).not.toBe(was[0]); // a proxy seen from above is a few pixels
     expect(now.slice(1), n).toEqual(was.slice(1)); was = now;
   }
   // back to one view: it looks as it did before the split
