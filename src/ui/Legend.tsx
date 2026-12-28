@@ -62,7 +62,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     <div class="legend">{name}
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />camera colour</span>
       <span class="key"><i class="striped" />2 or more</span><span class="key"><i class="shadowed" />hidden from them</span>
-      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}{fold}</div>
+      {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add one under Add › Calibration cameras</span>}{fold}</div>
   );
   const pixelKinds = !readOnly && <PixelKinds s={s} commit={commit} />;
   if (sharp) { const r = stats && sharpSpan(stats.lit); return (

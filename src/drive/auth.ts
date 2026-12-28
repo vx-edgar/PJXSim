@@ -41,7 +41,7 @@ async function exchange(c: GoogleIds & { webSecret?: string }, body: Record<stri
   const r = await fetch(TOKEN, { method: 'POST', body: new URLSearchParams({ ...app, ...body }) }).catch(() => { throw new Offline(); });
   const j = await r.json().catch(() => ({}));
   if (j.error === 'invalid_grant') throw new NeedSignIn(); // taken back or expired
-  if (j.error === 'invalid_client') throw new Error(`Google does not know this ${isDesktop ? 'desktop' : 'web'} client secret. Check it in Settings → Shared folder`);
+  if (j.error === 'invalid_client') throw new Error(`Google does not know this ${isDesktop ? 'desktop' : 'web'} client secret. Check it in Settings → Sharing → Shared folder`);
   if (!r.ok) throw Object.assign(new Error(`Google sign-in: ${j.error_description ?? j.error ?? r.status}`), { code: j.error });
   return j;
 }

@@ -12,7 +12,7 @@ import { toast } from '../core/platform';
 import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
-import { ActiveLayer, Outliner } from './Outliner';
+import { Outliner } from './Outliner';
 import { LensFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
 import { Inspector } from './Inspector';
@@ -110,7 +110,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><LensFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><LensFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">

@@ -11,7 +11,7 @@ export function emptyPage(p: Project, id: string): [string, string] | undefined 
   const s = resolveScene(p);
   if (id === 'contrast' && !p.settings.ambient) return ['needs ambient light', 'Contrast compares the projection with the ambient light, and this project has none. Set it on the stage: choose Brightness, then Ambient light in the legend.'];
   if (id === 'structures' && !s.surfaces.some((x) => x.visible && isStructure(x.kind))) return ['no structures', 'There is no truss or scaffold in this project to list.'];
-  if (id === 'cameras' && !s.cameras.length) return ['no cameras', 'There are no calibration cameras in this project. Add them from the Library.'];
+  if (id === 'cameras' && !s.cameras.length) return ['no cameras', 'There are no calibration cameras in this project. Add them from the library in the Add tab.'];
   if (['schedule', 'lenses', 'lensRoom', 'power', 'lensViews'].includes(id) && !s.projectors.length) return ['no projectors', 'There are no visible projectors in this project.'];
 }
 

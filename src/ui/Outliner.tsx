@@ -6,12 +6,12 @@ import { SelectFilter } from './SelectFilter';
 import { Fragment, type VNode } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
-import { app, listSide, setShut, shut } from './app-parts';
+import { app, listSide, shut } from './app-parts';
 import { signal } from '@preact/signals';
 import { rem } from '../core/view-prefs';
-import { Library } from './Library';
+import { AddPanel } from './AddPanel';
 import { contextMenu, eatClick } from '../scene/interact';
-import { IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron } from './icons';
+import { IconLock, IconUnlock, IconAimLock, IconAimUnlock, IconPlus, IconTrash, Beam, IconEye, IconEyeOff, IconSeat, IconPerson, IconCamera, SurfaceGlyph, IconRuler, IconTape, IconAnchor, IconGroup, IconRepeat, IconComponent, IconLayers, IconChevron, IconTree } from './icons';
 import { IconFilter } from './section-icons';
 import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
@@ -51,20 +51,19 @@ function extra(x: Posed) {
 const DRAG = 'application/x-pjx-ids';
 const dragIds = (id: string) => (app.store.selection.value.includes(id) ? app.store.selection.value : [id]);
 
-type LeftTab = 'scene' | 'layers' | 'library';
-// The left panel's tab; the tool strip's Library button switches to it. The app opens on Scene.
-export const leftTab = signal<LeftTab>('scene');
+type LeftTab = 'scene' | 'layers' | 'add';
+// The left panel's tab. The app opens on Scene.
+const leftTab = signal<LeftTab>('scene');
 ['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
-export const showTab = (t: LeftTab) => { leftTab.value = t; setShut(listSide(), false); };
 
 export function Outliner() {
   const tab = leftTab.value;
-  const T = ({ k, n }: { k: LeftTab; n: string }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => showTab(k)}>{n}</button>;
+  const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} />{n}</button>;
   return (
     <section class="panel outliner" aria-label="Scene">
-      <div class="tabs" role="tablist"><T k="scene" n="Scene" /><T k="layers" n="Layers" /><T k="library" n="Library" /></div>
-      {tab === 'scene' ? <SceneList /> : tab === 'layers' ? <LayerList /> : <Library />}
-      {!shut.value[listSide()] && <div class="left-foot"><SelectFilter /></div>}
+      <div class="tabs" role="tablist"><T k="scene" n="Scene" Icon={IconTree} /><T k="layers" n="Layers" Icon={IconLayers} /><T k="add" n="Add" Icon={IconPlus} /></div>
+      {tab === 'scene' ? <SceneList /> : tab === 'layers' ? <LayerList /> : <AddPanel />}
+      {!shut.value[listSide()] && <div class="left-foot"><SelectFilter /><ActiveLayer /></div>}
     </section>
   );
 }
@@ -216,7 +215,7 @@ function SceneList() {
             </li></Fragment>
           ));
         })}
-        {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Add a surface, import a model or pick a projector in the library.'}</li>}
+        {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Nothing here yet. Open the Add tab to import a model or add a surface or projector.'}</li>}
       </ul>
     </>
   );
@@ -232,12 +231,12 @@ function layerDot(x: Posed, p: Project) {
     </select></label>;
 }
 
-// Bottom left of the 3D view, once the project has layers: the layer being worked on, and a picker to switch it.
+// At the foot of the left panel (in the tool bar while that is folded away), once the project has layers: the layer being worked on, and a picker to switch it.
 export function ActiveLayer() {
   const p = app.store.project.value, l = activeViewLayer(p), state = l && (!l.visible ? 'hidden' : l.locked ? 'locked' : '');
   if (!p.viewLayers?.length) return null;
   return <label class="active-layer" data-help="layers.active">
-    <span style={{ color: l?.color ?? 'var(--muted)', display: 'inline-flex' }}><IconLayers /></span><span class="muted">Layer</span>
+    <span style={{ color: l?.color ?? 'var(--muted)', display: 'inline-flex' }}><IconLayers size={14} /></span>
     <select class="field" aria-label="Active layer" value={l?.id ?? ''} onChange={(e) => app.actions.setActiveViewLayer(e.currentTarget.value || undefined)}>
       <option value="">Default</option>{p.viewLayers.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select>{state && <span class="warn-inline">{state}</span>}</label>;

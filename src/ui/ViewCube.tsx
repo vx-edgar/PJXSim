@@ -1,10 +1,11 @@
 // Orientation cube over the top right of the 3D view: it turns with the camera. Click a face for that flat view,
-// drag it to orbit, and use the buttons under it for the isometric and perspective views.
+// drag it to orbit; the isometric, perspective and zoom buttons under it come up while the mouse is on it. World / Object above it: the axes the handles follow.
 import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import { app } from './app-parts';
 import { resolveScene } from '../model/scene';
 import type { FlatView } from '../scene/viewport';
+import { gizmoSpace } from '../scene/interact';
 import { IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
 
 const FACES: [FlatView, string, string][] = [
@@ -62,6 +63,10 @@ export function ViewCube() {
 
   return (
     <div class={`viewcube${at && at.h < 260 ? ' low' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+      <div class="cube-modes axes" role="radiogroup" aria-label="Handle axes">
+        {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
+          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
+      </div>
       <div class="cube-stage" onPointerDown={drag} title="Click a face for that view · drag to turn">
         <div class="cube" ref={cube}>
           {FACES.map(([k, n, t]) => <button key={k} data-face={k} class={v === k ? 'face on' : 'face'} style={{ transform: t }}

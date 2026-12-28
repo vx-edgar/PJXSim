@@ -1,7 +1,7 @@
 // Share preview: a link that never changes, a link that follows every Save, or a file; which options it shows; with or without a PIN.
 // Below it, everything shared so far from this project, with the PINs.
 import { useState } from 'preact/hooks';
-import { app, overlay, settingsTab } from './app-parts';
+import { app, overlay, openSharing } from './app-parts';
 import { toast } from '../actions';
 import { newId } from '../core/ids';
 import { driveConfig } from '../drive/config';
@@ -76,7 +76,7 @@ export function ShareDialog() {
         <div class="asks ways" role="radiogroup" aria-label="How to share">
           {WAYS.map(([k, n, note]) => <button key={k} role="radio" data-help={`share.${k}`} aria-checked={kind === k} aria-label={n} class={kind === k ? 'btn first' : 'btn'} disabled={k !== 'file' && !linkable} onClick={() => setKind(k)}><strong>{n}</strong><span>{note}</span></button>)}
         </div>
-        {!linkable && <p class="muted small">Links need the shared folder on Google Drive. <button class="btn ghost small" data-help="share.setup" onClick={() => { settingsTab.value = 'drive'; overlay.value = 'defaults'; }}>Set it up</button></p>}
+        {!linkable && <p class="muted small">Links need the shared folder on Google Drive. <button class="btn ghost small" data-help="share.setup" onClick={() => openSharing('drive')}>Set it up</button></p>}
         {all.length > 1 && <fieldset class="share-options"><legend>{p.zones ? 'Zones and options your client sees' : 'Options your client sees'}</legend>
           {all.map((l) => <label key={l.id}><input type="checkbox" data-help="share.option" aria-label={l.name} checked={ticked.includes(l.id)} onChange={(e) => setTicked(e.currentTarget.checked ? [...ticked, l.id] : ticked.filter((x) => x !== l.id))} />{l.name}</label>)}</fieldset>}
         <div class="share-pin"><label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the share" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
@@ -106,5 +106,5 @@ for (const [id, name, tip, desc] of [
   ['share.go', 'Make it', 'Make the share preview', 'Takes a few seconds, longer with videos and several options. The stage shows each ticked option while its pictures are taken.'],
   ['share.link', 'Link', 'Click to select the link', undefined], ['share.copy', 'Copy link', 'Copy it to paste in a message', undefined], ['share.done', 'Done', 'Close', undefined],
   ['share.stop', 'Stop sharing', 'Take this share away', 'Deletes the page from the shared folder, so the link stops working at once. Files you sent yourself can’t be taken back: that only removes the line here.'],
-  ['share.setup', 'Set it up', 'Open Settings → Shared folder', undefined],
+  ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],
 ] as const) registerHelp(id, { name, tip, desc });
