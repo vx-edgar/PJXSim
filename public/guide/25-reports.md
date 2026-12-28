@@ -26,7 +26,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag its bottom right corner to resize it.
+1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag any edge or corner to resize it. This device remembers the size; double-click an edge for the standard one.
 2. Go on in the 3D view behind it: orbit, pan, select, move things, change the analysis.
 3. Press **Snapshot this view** to add what the 3D view shows now. Its picture appears in the window, ticked for the report.
 
@@ -42,11 +42,11 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **What it is for:** checking the page you work on at full size, without making the whole report.
 
-**How to use it:** press **Preview page** at the bottom of the Report window. The page you ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
+**How to use it:** press **Preview page** at the bottom of the Report window. Click a page's name to select it: only its checkbox puts it in the report or leaves it out. The page you selected, ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
 
 ![One page at full size in the browser](img/25-page-preview.jpg)
 
-- It works for pages that are not ticked too. A page that has nothing to show, such as contrast without ambient light, says so.
+- It works for pages that are not ticked too. A page with nothing to show says why beside its name, such as **needs ambient light** beside Contrast, and its preview tells you what to do. The report leaves it out until then.
 - After a change, press it again for a new preview. In a preview the page numbers start at 1.
 
 ## Edit a standard page
@@ -116,8 +116,9 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 **How to use it**
 
 1. Split the project into [zones](24-layers-and-options.md#zones).
-2. Press **Report**, choose the layout, and press **Open all zone reports**. The button says how many there are.
-3. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
+2. Press **Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
+3. Choose the layout, and press **Open all zone reports**. The button says how many there are.
+4. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
 
 ![The reports of three zones](img/25-zones.jpg)
 

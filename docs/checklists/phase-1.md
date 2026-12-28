@@ -673,7 +673,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Report as a floating window (28 December)
 
 - [ ] Press **Report** and drag the window by its title. Orbit, select and move things behind it: the stage works as usual.
+- [ ] Drag any edge or corner of the window: it takes that size, and has it again after closing and after a reload. Double-click an edge: back to the standard size. Same on the iPad with a finger.
 - [ ] Press **Snapshot this view**: the picture shows in the window, ticked. Open the report: the view is in it, in both layouts.
+- [ ] In a project with zones, choose another one under **Zone** in the Report window: its scene comes on the stage, and the views and texts in the window are that zone's.
+- [ ] Click a page's name in the list: it is highlighted and its tick stays as it was. Only the checkbox changes the tick.
+- [ ] With no ambient light, **Contrast in ambient light** says **needs ambient light** in the page list, and its preview tells where to set it. Set one: the note goes and the page is there.
 - [ ] Press **Preview page**: only the page you worked on opens in your browser, as large as the window. On the Mac app it opens in your default browser.
 - [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad: drag the window by its title, and take a snapshot.

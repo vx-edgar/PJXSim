@@ -4,8 +4,9 @@
 
 - **New look for both reports:** every page is a drawing sheet with a thin frame and a title block, the tables that belong together share a page, and the pictures are larger. See [The title block](25-reports.md#the-title-block).
 - **Colour legends in one line:** under each view in the reports, as in the 3D view. See [Colour legends](25-reports.md#colour-legends).
-- **The report is a floating window:** drag it anywhere and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
-- **Preview a page:** opens the page you work on at full size in your browser, without making the whole report. See [Preview a page](25-reports.md#preview-a-page).
+- **The report is a floating window:** drag it anywhere, resize it by any edge or corner, and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
+- **Zone in the Report window:** choose the zone to work on without leaving the report. See [A report for every zone](25-reports.md#a-report-for-every-zone).
+- **Preview a page:** click a page's name to select it (only its checkbox includes it), then **Preview page** opens the page you work on at full size in your browser, without making the whole report. The list says which pages have nothing to show yet, and why. See [Preview a page](25-reports.md#preview-a-page).
 - **Edit the standard pages:** the pencil beside each page of the Presentation changes its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
 - **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
 - **Disclaimers in the reports:** a general one on the first page, and a line in italics on every page with simulated results. See [Disclaimers](25-reports.md#disclaimers).

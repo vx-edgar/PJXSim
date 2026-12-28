@@ -2,6 +2,7 @@
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
 import * as THREE from 'three';
+import { emptyPage } from './pages';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats, lightMeter } from '../ui/StatsPanel';
@@ -386,7 +387,7 @@ ${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc
 </body></html>`;
 
 // A preview of one page: as large as the window allows on screen, its own size on paper.
-const fullPage = (html: string) => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : '<p class="none">This page has nothing to show in this project, so the report leaves it out.</p><style>.none { font: 18px system-ui, sans-serif; padding: 15vh 24px; width: 100vw; box-sizing: border-box; text-align: center; }</style>'}
+const fullPage = (html: string, why = 'This page has nothing to show in this project.') => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : `<p class="none"><b>Not in the report yet</b><br>${why}</p><style>.print { display: none; } html, body { background: #1d1d1d !important; margin: 0; } .none { font: 18px/1.6 system-ui, sans-serif; color: #fff; margin: 0; padding: 30vh max(24px, 50vw - 320px); width: 100vw; box-sizing: border-box; text-align: center; }</style>`}
 <style id="fit"></style><script nonce="${NONCE}">(function () { var one = document.querySelector('.sheet, .pg'), w = one && one.offsetWidth, h = one && one.offsetHeight;
 function fit() { if (one) document.getElementById('fit').textContent = '@media screen { body { margin: 0 auto; } .sheet, .pg { margin-bottom: 0; zoom: ' + Math.min(document.documentElement.clientWidth / w, innerHeight / h) + '; } }'; }
 fit(); addEventListener('resize', fit); })();</script></body>`);
@@ -396,9 +397,9 @@ fit(); addEventListener('resize', fit); })();</script></body>`);
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
   const own = app.store.project.value, one = async (o = opts) => {
     if (!page) return layout === 'presentation' ? presentationHtml() : reportHtml(o);
-    if (layout === 'presentation') return fullPage(await presentationHtml(page));
+    if (layout === 'presentation') return fullPage(await presentationHtml(page), emptyPage(app.store.project.value, page)?.[1]);
     const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
-    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }));
+    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }), emptyPage(app.store.project.value, page)?.[1]);
   };
   const all = async () => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];
