@@ -242,13 +242,21 @@ export default {
     s = await flat(); await s.run(({ commit }) => commit((d) => { d.layers[0].name = 'Two projectors'; })); const options = s.page.locator('.topbar').getByRole('button', { name: /^Option/ }); await options.click(); await s.wait(); await s.page.getByRole('menuitem', { name: 'Duplicate this option' }).click(); await s.wait(); if (!await s.page.locator('.menu-list').count()) await options.click(); await s.wait(); await s.shot('24-options', { clip: { x: 1200, y: 0, width: 400, height: 260 } });
     s = await zones(); await s.page.locator('.topbar').getByRole('button', { name: /^Zone/ }).click(); await s.wait(); await s.shot('24-zones', { clip: { x: 1100, y: 0, width: 500, height: 420 } });
   },
+  '25-window': async () => {
+    const s = await town({ width: 1600, height: 950 }), snap = () => s.page.getByRole('button', { name: 'Snapshot this view' }).click();
+    await s.tool('Report').click(); await s.wait(); await snap(); await s.mode('Brightness'); await s.wait(1200); await snap(); await s.wait(2500); await s.shot('25-window');
+    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByRole('button', { name: 'Edit page Projection coverage' }).click();
+    await s.page.getByLabel('Page title').fill('What each projector covers'); await s.page.getByLabel('Page note').fill('The facade seen from the square, with every projector on.'); await s.wait(1500); await s.shot('25-edit-page', { clip: '.report-win', pad: 6 });
+    const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: /^Preview page/ }).click()]); await t.locator('.pg').waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1440, height: 810 }); await t.waitForTimeout(800);
+    await t.screenshot({ path: `${IMG}/25-page-preview.jpg`, type: 'jpeg', quality: 80 }); await t.close();
+  },
   '25': async () => {
     const z = await zones(); await z.tool('Report').click(); const [all] = await Promise.all([z.page.context().waitForEvent('page'), z.page.getByRole('button', { name: /^Open all/ }).click()]);
     await all.setViewportSize({ width: 1300, height: 900 }); await all.getByRole('navigation', { name: 'Zones' }).waitFor({ timeout: 60000 }); await all.getByRole('button', { name: 'Main stage' }).click(); await all.waitForTimeout(1500); await all.screenshot({ path: `${IMG}/25-zones.jpg`, type: 'jpeg', quality: 80 }); await all.close();
     let s = await town({ width: 1600, height: 1100 });
     await s.tool('Report').click(); await s.wait();
     for (const [k, v] of [['Client', 'City Council'], ['Location', 'Old Town Hall'], ['Document no.', 'OTH-PJ-001'], ['Revision', 'Rev A'], ['Lit, at least', '90'], ['Average brightness, at least', '100'], ['Average pixel size, at most', '10']]) { const f = s.page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
-    await s.wait(); await s.shot('25-technical', { clip: '.overlay .dialog, .overlay > *' , pad: 6 });
+    await s.wait(); await s.shot('25-technical', { clip: '.report-win' , pad: 6 });
     const pages = async (list) => { const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Open report' }).click()]); await t.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1300, height: 950 }); await t.addStyleTag({ content: 'body > button, .print { display: none !important }' }); await t.waitForTimeout(1500);
       for (const [f, sel, i] of list) { const l = typeof i === 'string' ? t.locator(sel, { has: t.getByRole('heading', { name: i, exact: true }) }).first() : t.locator(sel).nth(i); await l.scrollIntoViewIfNeeded(); await l.screenshot({ path: `${IMG}/${f}.jpg`, type: 'jpeg', quality: 80 }); console.log(f); } await t.close(); };
     await pages([['25-tech-first', '.sheet', 0], ['25-tech-plan', '.sheet', 'Plan'], ['25-tech-light', '.sheet', 'Brightness (estimate)'], ['25-tech-schedule', '.sheet', 'Projector schedule'], ['25-tech-approval', '.sheet', 'Approval']]);
@@ -258,8 +266,14 @@ export default {
     await pages([['25-dome-sides', '.sheet', 'Inside and outside'], ['25-dome-inside', '.sheet', 'A Dome, inside, looking straight up from the middle'], ['25-dome-outside', '.sheet', 'B Dome, outside, from the four sides'], ['25-dome-section', '.sheet', 'Dome, section through both rigs']]);
     s = await town({ width: 1600, height: 1100 });
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
-    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.overlay .dialog, .overlay > *', pad: 6 });
+    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.report-win', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
+  },
+  '25-paper': async () => {
+    const s = await town({ width: 1600, height: 1100 });
+    await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: 'Portrait' }).click(); await s.wait();
+    const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview First page' }).click()]); await t.locator('.sheet').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1000, height: 1100 });
+    await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator('.sheet').screenshot({ path: `${IMG}/25-paper.jpg`, type: 'jpeg', quality: 80 }); await t.close(); await s.page.close();
   },
   '25-own': async () => {
     const s = await town({ width: 1600, height: 1100 }), L = (n) => s.page.getByRole('group', { name: 'Page', exact: true }).getByLabel(n, { exact: true });

@@ -168,8 +168,11 @@ export type ScaleRef = 'off' | 'person' | 'cube' | 'car' | 'all';
 export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire: boolean; scale: ScaleRef; blend: boolean; }
 // A named camera preset saved from the stage, with the analysis it shows (used by the report). No look (saved by an older version): the display stays as it is.
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
-// Report layout: technical (A4 tables) or a client presentation; its pages in order, each on or off, and its editable text.
-export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: { id: string; on: boolean; own?: CustomPage }[]; text?: Record<string, string>; logo?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
+// Report layout: technical (tables, on `paper` from PAPERS in src/report/design.ts, A4 when absent) or a client presentation; its pages in order, each on or off, and its editable text.
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: ReportPage[]; text?: Record<string, string>; logo?: boolean; paper?: string; portrait?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
+export interface ReportPage { id: string; on: boolean; own?: CustomPage; edit?: PageEdit; }
+// What the person changed on a standard page; anything left out is written from the project. points: its bullets, one per line. hide: views left off the Views pages.
+export interface PageEdit { title?: string; note?: string; points?: string; picture?: PagePicture; hide?: string[]; }
 // A page of the person's own (src/report/pages.ts). text: paragraphs, or the rows of a table.
 export interface CustomPage { kind: 'picture' | 'mixed' | 'two' | 'four' | 'text' | 'table'; title: string; pictures: PagePicture[]; text: string; }
 // One picture: an uploaded image (asset), else a view: a saved one's id or a standard one ('std:…'), in its own analysis or this mode.

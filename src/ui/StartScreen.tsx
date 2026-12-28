@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { signal } from '@preact/signals';
 import { rem, uiScale } from '../core/view-prefs';
-import { app, overlay } from './app-parts';
+import { app, overlay, reportOpen } from './app-parts';
 import { driveConfig } from '../drive/config';
 import { listRecent, countOptions, openRecent, forgetRecent, duplicateRecent, renameRecent, loadHistory, type RecentEntry } from '../store/autosave';
 import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT, toast } from '../actions';
@@ -39,7 +39,7 @@ const CARD = 'card'; // the big card is being renamed, not a project in the list
 export async function goHome() {
   const { store } = app, kept = await app.flushAutosave(), p = store.project.value; // first, so its card is up to date
   const drive = driveConfig.value && await import('../drive/drive').catch((e) => { toast((e as Error).message); });
-  overlay.value = 'start';
+  overlay.value = 'start'; reportOpen.value = false;
   if (kept && !drive?.goHome() && store.project.value === p) store.close(newProject());
 }
 

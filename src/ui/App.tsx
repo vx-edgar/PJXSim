@@ -6,7 +6,7 @@ import { SpreadPicker } from './SpreadPicker';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { rem, uiScale } from '../core/view-prefs';
-import { app, overlay, setShut, shut, sprinklePanels, upright } from './app-parts';
+import { app, overlay, reportOpen, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
 import { toast } from '../core/platform';
 import { importCheck } from '../actions';
@@ -31,7 +31,7 @@ import { openGuide } from './guide-open';
 // A window loaded the first time it opens (it keeps the app's first download small).
 function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
   const [Page, setPage] = useState<(() => ComponentChild) | null>(null);
-  useEffect(() => { load().then((p) => setPage(() => p), (e) => { overlay.value = null; toast(`Could not open ${name}: ${e.message}`); }); }, []);
+  useEffect(() => { load().then((p) => setPage(() => p), (e) => { overlay.value = null; if (name === 'Report') reportOpen.value = false; toast(`Could not open ${name}: ${e.message}`); }); }, []);
   return Page && <Page />;
 }
 
@@ -131,7 +131,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'wizard' && <Lazy key="wizard" name="Presets" load={() => import('./Wizard').then((m) => m.Wizard)} />}
       {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
-      {o === 'report' && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
+      {reportOpen.value && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
       {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}

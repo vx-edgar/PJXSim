@@ -2,7 +2,7 @@
 // selected projectors' pattern or the selected surface's content. Only the inspector's field opens it; a choice shuts it.
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { app, overlay } from './app-parts';
+import { app, dragWindow, overlay } from './app-parts';
 import { SURFACE_PATTERN_COLOUR, drawPattern, patternOptions } from '../analysis/patterns';
 import { drawGlobeThumb, globeIndex, isGlobe } from '../analysis/globe-patterns';
 import { contentTargets } from '../model/scene';
@@ -76,15 +76,8 @@ export function PatternPanel() {
   };
   // the dome and globe patterns are offered only where there is one: on the stage for a projector, the selected surfaces themselves
   const globe = globeIndex(value) >= 0 || (s ? ss.every(isGlobe) : project.surfaces.some(isGlobe));
-  const drag = (e: PointerEvent) => {
-    if ((e.target as Element).closest('button')) return;
-    const r = ref.current!.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-    const move = (m: PointerEvent) => setAt({ x: Math.max(0, Math.min(innerWidth - r.width, m.clientX - dx)), y: Math.max(0, Math.min(innerHeight - 40, m.clientY - dy)) });
-    const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
-    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
-  };
   return <div class="pat-panel" role="dialog" aria-label="Test patterns" ref={ref} style={at ? { left: `${at.x}px`, top: `${at.y}px`, right: 'auto' } : undefined}>
-    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={drag}><strong>Test patterns <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
+    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={(e) => dragWindow(e, ref.current!, setAt)}><strong>Test patterns <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
       <button class="btn ghost" aria-label="Close" onClick={() => { open.value = false; }}>×</button></div>
     <div class="pat-list">{SECTIONS.map(([title, list]) => (s && title === 'Your content') || (!globe && title === 'Dome and globe') ? null : <section key={title}><h4>{title}</h4>
       <div class="pat-grid" role="radiogroup" aria-label={title}>{list.map(([k, n, help]) => <button key={k} class={`pat-card ${value === k ? 'on' : ''}`} role="radio" aria-checked={value === k} data-help={help} onClick={() => pick(k)}>

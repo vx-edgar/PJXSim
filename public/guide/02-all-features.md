@@ -156,6 +156,10 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
+| [The report window](25-reports.md#the-report-window) | Working on the report and the stage at the same time, with snapshots of the 3D view |
+| [Preview a page](25-reports.md#preview-a-page) | Checking one page at full size without making the whole report |
+| [Edit a standard page](25-reports.md#edit-a-standard-page) | Changing the built-in pages of the Presentation before you send it |
+| [Paper size](25-reports.md#paper-size) | Printing the Technical report on A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait |
 | [A report for every zone](25-reports.md#a-report-for-every-zone) | Handing each area of a big project its own document |
 | [The main picture](25-reports.md#the-main-picture) | Choosing the big picture on the first page of both reports with a star |
 | [Technical report](25-reports.md#technical-report) | Building the rig and checking every number |

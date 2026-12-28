@@ -13,7 +13,9 @@ export const setApp = (a: App) => { app = a; };
 export const symmetryTarget = signal<string | null>(null);
 
 // Which overlay is open over the workspace.
-export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'report' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp' | 'ndi'>(null);
+export const overlay = signal<null | 'start' | 'wizard' | 'versions' | 'model-editor' | 'defaults' | 'symmetry' | 'spread' | 'guide' | 'share' | 'warp' | 'ndi'>(null);
+// The report window: it floats, so the stage stays in use behind it and other windows open over it.
+export const reportOpen = signal(false);
 // The projector the warp preview opens on.
 export const warpOf = signal('');
 export const openWarp = (id: string) => { warpOf.value = id; overlay.value = 'warp'; };
@@ -30,6 +32,16 @@ export const listSide = () => (upright.value ? 'side' : 'left'); // where the Sc
 export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'drive' | 'access' | 'claude' | 'licenses'>('general');
 // Panels sprinkles add; rendered in the right column.
 export const sprinklePanels = signal<{ id: string; title: string; render: (el: HTMLElement) => void | (() => void) }[]>([]);
+
+// Dragging a floating window by its bar. keep: how much of it stays inside the page sideways, all of it if left out.
+export function dragWindow(e: PointerEvent, el: HTMLElement, set: (at: { x: number; y: number }) => void, keep?: number) {
+  if (e.button !== 0 || (e.target as Element).closest('button')) return;
+  const r = el.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, k = keep ?? r.width;
+  const move = (m: PointerEvent) => set({ x: Math.max(k - r.width, Math.min(innerWidth - k, m.clientX - dx)), y: Math.max(0, Math.min(innerHeight - 40, m.clientY - dy)) });
+  const up = () => { for (const [n, f] of on) window.removeEventListener(n, f as EventListener); };
+  const on = [['pointermove', move], ['pointerup', up], ['pointercancel', up]] as const;
+  for (const [n, f] of on) window.addEventListener(n, f as EventListener);
+}
 
 export const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '–');
 export const deg = (r: number) => (r * 180) / Math.PI;

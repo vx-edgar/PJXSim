@@ -4,7 +4,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 
 | Layout | Who it is for |
 |---|---|
-| **Technical** (A4) | The crew and the integrator: every figure |
+| **Technical** (on the [paper you choose](#paper-size)) | The crew and the integrator: every figure |
 | **Presentation** (dark, 16:9) | The client: big pictures, page by page |
 
 ## Make a report
@@ -12,13 +12,76 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 **How to use it**
 
 1. Press **Report** and choose the layout at the top.
-2. Tick the views and pages you want.
+2. Tick the views and pages you want. Add what you see on the stage with [Snapshot this view](#the-report-window).
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
 4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
 
 The report covers the active [design option](24-layers-and-options.md#design-options) of the open [zone](24-layers-and-options.md#zones). Every brightness figure is marked as an estimate.
 
 In the claude.ai preview installed as an app, Claude first asks you to allow the app access to this computer, and asks again after an update. If you don't allow it, or inside Claude, **Open report** saves an `.html` file: double-click it to open it in your browser.
+
+## The report window
+
+**What it is for:** working on the report and the stage at the same time.
+
+**How to use it**
+
+1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag its bottom right corner to resize it.
+2. Go on in the 3D view behind it: orbit, pan, select, move things, change the analysis.
+3. Press **Snapshot this view** to add what the 3D view shows now. Its picture appears in the window, ticked for the report.
+
+![The report window beside the stage](img/25-window.jpg)
+
+- A snapshot is a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp. Rename it under **Saved views**.
+- Click a picture to go to that view. The **×** deletes it.
+- In the Technical layout, untick a view to leave it out. In the Presentation, press the pencil on **Views** and untick it there.
+- The view through a lens can't be a snapshot; the Technical report has every lens under **Through each lens**.
+- The window stays open after **Open report**. Close it with its **×**.
+
+## Preview a page
+
+**What it is for:** checking the page you work on at full size, without making the whole report.
+
+**How to use it:** press **Preview page** at the bottom of the Report window. The page you ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
+
+![One page at full size in the browser](img/25-page-preview.jpg)
+
+- It works for pages that are not ticked too. A page that has nothing to show, such as contrast without ambient light, says so.
+- After a change, press it again for a new preview. In a preview the page numbers start at 1.
+
+## Edit a standard page
+
+**What it is for:** changing the built-in pages of the Presentation before you send it.
+
+**How to use it**
+
+1. In the Report window, choose **Presentation** and press the **pencil** beside a page.
+2. Change its **title**, its **texts** and its **picture**: a standard view, a saved view, or on most pages your own picture. A **page note** puts a few words beside the title.
+3. On **Projection coverage** and **Brightness and uniformity**, type your own **points** in place of the ones written for you. On **Views**, untick the views you don't want.
+4. Press **Done**. **Reset** puts the page back as standard.
+
+![Editing a standard page](img/25-edit-page.jpg)
+
+- The figures and tables always come from the project. Pages about one analysis keep its colours; only their view changes.
+- Changed pages say **edited** in the list.
+- An older version of PJxSim prints these pages as standard.
+
+## Paper size
+
+**What it is for:** printing the Technical report on the paper you have, wide or upright.
+
+**How to use it**
+
+1. In the Report window, choose **Technical**.
+2. Pick the **Paper size**: A4, A3, A2, Letter, Legal or Tabloid.
+3. Pick **Landscape** or **Portrait**. The preview, the report and the PDF take it.
+
+![A page on upright paper](img/25-paper.jpg)
+
+- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule becomes two tables.
+- Larger paper prints everything larger, with sharper pictures.
+- The choice is saved with the project. A new project starts with A4 landscape.
+- The Presentation stays 16:9, for a screen.
 
 ## A report for every zone
 
@@ -54,7 +117,7 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 ![The projector schedule](img/25-tech-schedule.jpg)
 
-- **Views**: tick the [saved views](04-moving-around.md#saved-views) to lay out. With none, you get 3D, plan and elevation. Under each picture is the **average lux and contrast** of the lit surfaces in it.
+- **Views**: tick the [saved views](04-moving-around.md#saved-views) to lay out, under their pictures at the top of the window. With none, you get 3D, plan and elevation. Under each picture is the **average lux and contrast** of the lit surfaces in it.
 - **X-ray**: when a view would hide the projection, such as a dome lit on its inside seen from above, both reports draw the surfaces as a wireframe with the light showing through. The line under the picture then starts with **X-ray**. Text seen from behind reads backwards.
 
 ![A dome lit on its inside: every view is an X-ray](img/25-xray.jpg)

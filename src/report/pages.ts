@@ -1,7 +1,19 @@
 // Pages of the person's own in the Presentation report: six templates filled with views of the stage, pictures and text.
 // Pure (no DOM, no scene) so it is unit-tested; presentation.ts takes the pictures, PageEditor.tsx edits the pages.
 import type { CustomPage, PagePicture, Project, ReportDesign } from '../model/types';
+import type { PresPage, TextKey } from './design';
 import { newId } from '../core/ids';
+
+// What the editor of a standard page offers: the texts it prints, its picture (a mode: the page is about that map, so only the view can change), its bullets.
+// Every one but the cover has a title, and those with a heading a note beside it.
+export const PAGE_PARTS: Record<PresPage, { texts?: TextKey[]; picture?: true | NonNullable<PagePicture['mode']>; points?: true; views?: true; note?: false }> = {
+  cover: { texts: ['kicker', 'title', 'location', 'client', 'preparedBy', 'docNo', 'revision', 'date'], picture: true, note: false },
+  overview: { texts: ['overview', 'objectives', 'scope'], picture: true }, system: { picture: true }, equipment: {}, positioning: {}, mounting: { picture: true },
+  coverage: { picture: 'coverage', points: true }, illuminance: { picture: 'brightness' }, contrast: { picture: 'contrast' }, uniformity: { picture: 'brightness', points: true },
+  pixels: {}, views: { views: true }, audience: { picture: true, note: false }, summary: {},
+  conclusion: { texts: ['assessment', 'outstanding', 'disclaimer'] }, thanks: { texts: ['location', 'preparedBy'], note: false },
+};
+export const STD_VIEWS = [['std:3d', '3D view'], ['std:plan', 'Plan'], ['std:front', 'Elevation'], ['std:light', '3D view, brightness']] as const; // on the Views pages, before the saved ones
 
 // id, name, how many pictures, has text
 export const TEMPLATES = [
@@ -25,11 +37,11 @@ export function newPage(kind: CustomPage['kind']): { id: string; on: boolean; ow
 }
 export const copyPage = (own: CustomPage) => ({ id: newId('page'), on: true, own: { ...structuredClone(own), title: `${own.title} copy` } });
 
-// For "my default": the layout and the words stay, this job's saved views and uploaded pictures go.
-export const withoutJob = (d: ReportDesign): ReportDesign => ({ ...d, pages: d.pages?.map((x) => (x.own ? { ...x, own: { ...x.own, pictures: x.own.pictures.map((v): PagePicture => (v.asset || !v.view?.startsWith('std:') ? { view: 'std:3d', mode: v.mode } : v)) } } : x)) });
+// For "my default": the layout and the words stay, this job's saved views, uploaded pictures and notes on standard pages go.
+export const withoutJob = (d: ReportDesign): ReportDesign => ({ ...d, pages: d.pages?.map(({ edit, ...x }) => (edit?.title ? { ...x, edit: { title: edit.title } } : x)).map((x) => (x.own ? { ...x, own: { ...x.own, pictures: x.own.pictures.map((v): PagePicture => (v.asset || !v.view?.startsWith('std:') ? { view: 'std:3d', mode: v.mode } : v)) } } : x)) });
 
 // The uploaded pictures of every zone's report.
-export const pageAssets = (p: Project) => [p.report, ...(p.zones ?? []).map((z) => z.data?.report)].flatMap((r) => r?.pages ?? []).flatMap((x) => x.own?.pictures ?? []).flatMap((v) => v.asset ?? []);
+export const pageAssets = (p: Project) => [p.report, ...(p.zones ?? []).map((z) => z.data?.report)].flatMap((r) => r?.pages ?? []).flatMap((x) => [...x.own?.pictures ?? [], x.edit?.picture ?? {}]).flatMap((v) => v.asset ?? []);
 
 // One row per line; cells parted by tabs (as copied from a spreadsheet) or by |. Short rows are filled up.
 export function tableRows(text: string): string[][] {
