@@ -18,7 +18,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **What it is for:** working in the unit of your drawings, and the colours of the app.
 
-**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the section icons in the inspector and of the buttons and tabs that are on (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
+**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the section icons in the inspector and of everything that is selected or on: buttons, tabs, tick boxes, switches, the row in the Scene list and the active view in split view; only **Solo** stays white (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
 
 ## Coverage look
 

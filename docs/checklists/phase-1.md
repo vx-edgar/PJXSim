@@ -715,3 +715,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] The view bar, split view and a share preview all say **X-ray**, and the view looks as it did before.
 - [ ] Open a saved view that was saved with Wireframe on: it opens with **X-ray** on.
+
+## Selections in the accent colour (28 December)
+
+- [ ] Select a projector: its row in the Scene list, its **On** tick box and its chosen pattern are in the accent colour, not white or grey.
+- [ ] Split the view: the active view has an accent coloured frame. Switches in Settings that are on are in the accent colour too.
+- [ ] Right-click a projector and press **SOLO**: the button is still white.
