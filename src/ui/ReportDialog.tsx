@@ -2,6 +2,7 @@
 // open the report (save as PDF from its tab) or download the full CSV.
 // Technical: pages of tables on the paper chosen here. Presentation: dark 16:9 pages for a client, pages and text set here and saved with the project.
 import { signal } from '@preact/signals';
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, dragWindow, reportOpen } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
@@ -13,8 +14,9 @@ import { reportDate } from '../report/presentation';
 import { projectorFacts } from '../report/facts';
 import { download, dropUnused, toast } from '../actions';
 import { newId } from '../core/ids';
+import { rem, uiScale } from '../core/view-prefs';
 import { projectTitle } from '../model/options';
-import { copyPage, PAGE_PARTS } from '../report/pages';
+import { copyPage, emptyPage, PAGE_PARTS } from '../report/pages';
 import { AddPage, PageEditor, StandardEditor } from './PageEditor';
 import { IconEye, IconPencil, IconPicture } from './icons';
 import { looking } from '../drive/config';
@@ -28,6 +30,8 @@ const TECH_PAGES = [['settingOut', 'Plan and section with dimensions'], ['faces'
   ['lensRoom', 'Room left in each lens'], ['power', 'Power, heat, noise, weight and signal'], ['lensViews', 'Through each lens'], ['structures', 'Structures: truss and scaffold pieces'],
   ['cameras', 'Calibration cameras'], ['approval', 'Assumptions, site checks and approval']] as const;
 const place = signal<{ x: number; y: number } | null>(null); // where it was dragged to, for the next time it opens; null = over the inspector
+const SIZE = 'pjx:report-size', EDGES = ['n', 'e', 's', 'w', 'ne', 'nw', 'sw', 'se'];
+const size = signal<{ w: number; h: number } | null>(JSON.parse(globalThis.localStorage?.getItem(SIZE) ?? 'null')); // as it is at Tight, kept by this device; null = the standard size
 
 // A small picture of a saved view as the report prints it, taken when the window opens and when the view changes.
 function ViewPicture({ v }: { v: SavedView }) {
@@ -59,8 +63,21 @@ export function ReportDialog() {
   const eye = (page: string, name: string) => <button class="btn small" data-help="report.eye" aria-label={`Preview ${name}`} disabled={busy} onClick={() => { work(page); void run(false, page); }}><IconEye /></button>;
   const snap = () => { work('views'); app.actions.saveView(); };
   const close = () => { reportOpen.value = false; };
+  // The side pulled moves with the pointer, the opposite one stays. Never off the screen, never too small to use.
+  const from = useRef<{ r: DOMRect; x: number; y: number } | null>(null);
+  const pull = (side: string) => (e: PointerEvent) => {
+    if (!from.current) return;
+    const { r, x, y } = from.current, dx = e.clientX - x, dy = e.clientY - y;
+    const mw = 320 * uiScale.value, mh = 240 * uiScale.value, fit = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    const l = side.includes('w') ? fit(r.left + dx, Math.min(0, r.left), r.right - mw) : r.left, t = side.includes('n') ? fit(r.top + dy, 0, r.bottom - mh) : r.top;
+    const w = (side.includes('e') ? fit(r.right + dx, r.left + mw, Math.max(innerWidth, r.right)) : r.right) - l, h = (side.includes('s') ? fit(r.bottom + dy, r.top + mh, Math.max(innerHeight, r.bottom)) : r.bottom) - t;
+    place.value = { x: l, y: t }; size.value = { w: w / uiScale.value, h: h / uiScale.value };
+  };
+  const letGo = () => { if (from.current && size.value) localStorage.setItem(SIZE, JSON.stringify(size.value)); from.current = null; };
+  const { x, y } = place.value ?? {}, sz = size.value;
+  const pick = (page: string, name: string, more?: ComponentChildren) => <button class="pick" data-help="report.pick" aria-label={`Select ${name}`} aria-pressed={page === here} onClick={() => work(page)}>{name}{more}{emptyPage(p, page) && <i class="muted"> · {emptyPage(p, page)![0]}</i>}</button>; // only the checkbox includes a page
   const tick = ([k, label]: (typeof TECH_PAGES)[number]) => <div key={k} class={`page-row${k === here ? ' on' : ''}`}>
-    <label class="check"><input type="checkbox" checked={o[k]} onChange={(e) => { work(k); setO({ ...ticks, [k]: e.currentTarget.checked }); }} /> {label}</label>{eye(k, label)}</div>;
+    <label class="check"><input type="checkbox" aria-label={label} checked={o[k]} onChange={(e) => { work(k); setO({ ...ticks, [k]: e.currentTarget.checked }); }} /></label>{pick(k, label)}{eye(k, label)}</div>;
   const allNone = (on: (v: boolean) => void) => <span class="all-none">
     <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
@@ -73,14 +90,17 @@ export function ReportDialog() {
     </label>);
   const zones = p.zones?.length ?? 0, logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   return (
-    <div class="dialog wide report-win" role="dialog" aria-label="Report" ref={win} style={place.value ? { left: `${place.value.x}px`, top: `${place.value.y}px`, right: 'auto' } : undefined}>
+    <div class="dialog wide report-win" role="dialog" aria-label="Report" ref={win} style={{ ...(sz && { width: rem(sz.w), height: rem(sz.h) }), ...(x != null ? { left: `${x}px`, top: `${y}px`, right: 'auto' } : sz && { top: `max(12px, min(126px, 100vh - 12px - ${rem(sz.h)}))` }) }}>
+      {EDGES.map((side) => <div key={side} class={`win-edge ${side}`} role="separator" aria-label="Resize the report" data-help="report.size"
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); e.preventDefault(); from.current = { r: win.current!.getBoundingClientRect(), x: e.clientX, y: e.clientY }; }} onPointerMove={pull(side)} onPointerUp={letGo} onPointerCancel={letGo}
+        onDblClick={() => { size.value = null; localStorage.removeItem(SIZE); }} />)}
       <div class="aim-pop-head pat-head" data-help="report.window" onPointerDown={(e) => dragWindow(e, win.current!, (to) => { place.value = to; }, 120)}><strong>Projection report{zones > 1 && <span class="muted">{projectTitle(p)}</span>}</strong>
         <button class="btn ghost" aria-label="Close" onClick={close}>×</button></div>
       <div class="report-body">
         <button class="btn primary snap" data-help="report.snapshot" disabled={looking.value} onClick={snap}><IconPicture /> Snapshot this view</button>
         {p.views.length > 0 && <div class="report-views" role="group" aria-label="Views in the report">{p.views.map((v) => <div key={v.id}>
           <button class="shot" data-help="view.go" aria-label={`Go to ${v.name}`} onClick={() => app.actions.goToView(v.id)}><ViewPicture v={v} /></button>
-          {pres ? <span>{v.name}</span> : <label class="check"><input type="checkbox" checked={!skip.includes(v.id)} onChange={(e) => { work('views'); setSkip(e.currentTarget.checked ? skip.filter((x) => x !== v.id) : [...skip, v.id]); }} /> {v.name}</label>}
+          {pres ? <span>{v.name}</span> : <div class="check"><input type="checkbox" aria-label={v.name} checked={!skip.includes(v.id)} onChange={(e) => { work('views'); setSkip(e.currentTarget.checked ? skip.filter((x) => x !== v.id) : [...skip, v.id]); }} /> {v.name}</div>}
           <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}>×</button></div>)}</div>}
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
           {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
@@ -123,7 +143,7 @@ export function ReportDialog() {
             <h4>Pages <span class="muted small">tick to include, arrows to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
             <ol class="page-list">{d.pages.map((pg, i) => { const name = pg.own ? presName(pg) : pg.id, full = presName(pg), edit = () => { work(pg.id); setOpen(pg.id); }; return (
               <li key={pg.id} class={pg.id === here ? 'on' : ''}>
-                <label class="check"><input type="checkbox" checked={pg.on} onChange={(e) => { const on = e.currentTarget.checked; work(pg.id); save('Report pages', (x) => { x.pages[i].on = on; }, `on${pg.id}`); }} /> {full}{pg.edit && Object.values(pg.edit).some((v) => (typeof v === 'string' ? v.trim() : v && Object.keys(v).length)) && <i class="muted"> · edited</i>}</label>
+                <label class="check"><input type="checkbox" aria-label={full} checked={pg.on} onChange={(e) => { const on = e.currentTarget.checked; work(pg.id); save('Report pages', (x) => { x.pages[i].on = on; }, `on${pg.id}`); }} /></label>{pick(pg.id, full, pg.edit && Object.values(pg.edit).some((v) => (typeof v === 'string' ? v.trim() : v && Object.keys(v).length)) && <i class="muted"> · edited</i>)}
                 {eye(pg.id, full)}<button class="btn small" data-help="page.edit" aria-label={`Edit page ${full}`} onClick={edit}><IconPencil /></button>
                 {pg.own && <><button class="btn small" data-help="page.copy" aria-label={`Duplicate page ${name}`} onClick={() => { const to = copyPage(pg.own!); save('Duplicate page', (x) => { x.pages.splice(i + 1, 0, to); }, to.id); work(to.id); setOpen(to.id); }}>⧉</button>
                   <button class="btn small" data-help="page.delete" aria-label={`Delete page ${name}`} onClick={() => save('Delete page', (x, draft) => { x.pages.splice(i, 1); dropUnused(draft); }, `del${pg.id}`)}>×</button></>}
@@ -159,9 +179,11 @@ export function ReportDialog() {
 }
 
 for (const [id, name, tip, desc] of [
-  ['report.window', 'Report window', 'Drag to move this window', 'It floats over the stage: orbit, pan, select and edit behind it while it is open. Drag its bottom right corner to resize it.'],
+  ['report.window', 'Report window', 'Drag to move this window', 'It floats over the stage: orbit, pan, select and edit behind it while it is open. Drag any edge or corner to resize it.'],
+  ['report.size', 'Resize the report', 'Drag to resize, double-click to reset', 'Any edge or corner of the window. This device remembers the size.'],
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it under Saved views.'],
-  ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
+  ['report.pick', 'Select page', 'Click to select this page', 'The selected page is the one Preview page opens. Only the checkbox puts a page in the report or leaves it out.'],
+  ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you selected, ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
   ['report.eye', 'Preview', 'Open this page, full size, in the browser', 'Also when it is not ticked for the report.'],
   ['report.paper', 'Paper size', 'The paper of the Technical report', 'The pages, the preview and the PDF take this size. Larger paper prints everything larger, with sharper pictures. Saved with the project.'],
   ['report.orientation', 'Orientation', 'Wide or upright pages', 'Portrait puts pictures above their tables, and more rows on a page. Saved with the project.'],
