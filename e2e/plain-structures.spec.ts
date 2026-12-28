@@ -19,7 +19,7 @@ const shot = (page: Page) => page.locator('.viewport canvas').first().screenshot
 const watch = (page: Page) => page.evaluate(() => {
   const { app } = (window as any).__pjx, R = app.vp.renderer, was = R.render.bind(R), seen = (window as any).SEEN = { view: [] as number[], maps: [] as number[] };
   R.render = (s: any, c: any) => {
-    was(s, c); if (s !== app.vp.scene) return;
+    was(s, c); if (s !== app.vp.scene || (!s.overrideMaterial && R.getRenderTarget())) return; // not the figures' own drawings, which come when they are ready
     const n = app.vp.sync.objectFor('S').children[0].geometry.index.count / 3; // as just drawn
     seen[s.overrideMaterial ? 'maps' : 'view'].push(n);
   };
