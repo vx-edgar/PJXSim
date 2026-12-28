@@ -100,8 +100,9 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 **How to use it**
 
 1. Split the project into [zones](24-layers-and-options.md#zones).
-2. Press **Report**, choose the layout, and press **Open all zone reports**. The button says how many there are.
-3. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
+2. Press **Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
+3. Choose the layout, and press **Open all zone reports**. The button says how many there are.
+4. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
 
 ![The reports of three zones](img/25-zones.jpg)
 

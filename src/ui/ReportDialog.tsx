@@ -97,6 +97,8 @@ export function ReportDialog() {
       <div class="aim-pop-head pat-head" data-help="report.window" onPointerDown={(e) => dragWindow(e, win.current!, (to) => { place.value = to; }, 120)}><strong>Projection report{zones > 1 && <span class="muted">{projectTitle(p)}</span>}</strong>
         <button class="btn ghost" aria-label="Close" onClick={close}>×</button></div>
       <div class="report-body">
+        {zones > 1 && <label class="f report-zone" data-help="report.zone"><span>Zone</span><select class="field" aria-label="Zone" value={p.activeZoneId} onChange={(e) => app.actions.setZone(e.currentTarget.value)}>
+          {p.zones!.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>}
         <button class="btn primary snap" data-help="report.snapshot" disabled={looking.value} onClick={snap}><IconPicture /> Snapshot this view</button>
         {p.views.length > 0 && <div class="report-views" role="group" aria-label="Views in the report">{p.views.map((v) => <div key={v.id}>
           <button class="shot" data-help="view.go" aria-label={`Go to ${v.name}`} onClick={() => app.actions.goToView(v.id)}><ViewPicture v={v} /></button>
@@ -181,6 +183,7 @@ export function ReportDialog() {
 for (const [id, name, tip, desc] of [
   ['report.window', 'Report window', 'Drag to move this window', 'It floats over the stage: orbit, pan, select and edit behind it while it is open. Drag any edge or corner to resize it.'],
   ['report.size', 'Resize the report', 'Drag to resize, double-click to reset', 'Any edge or corner of the window. This device remembers the size.'],
+  ['report.zone', 'Zone', 'Choose the zone to work on', 'Its scene comes on the stage, and this window shows its views, pages, texts and paper. The same as picking it under Zone at the top of the app.'],
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it under Saved views.'],
   ['report.pick', 'Select page', 'Click to select this page', 'The selected page is the one Preview page opens. Only the checkbox puts a page in the report or leaves it out.'],
   ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you selected, ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
