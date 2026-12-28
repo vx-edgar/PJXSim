@@ -263,12 +263,13 @@ export default {
     await pages([['25-dome-sides', '.sheet', 'Inside and outside'], ['25-dome-inside', '.sheet', 'A Dome, inside, looking straight up from the middle'], ['25-dome-outside', '.sheet', 'B Dome, outside, from the four sides'], ['25-dome-section', '.sheet', 'Dome, section through both rigs']]);
     s = await town({ width: 1600, height: 1100 });
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await s.tool('Report').click(); await s.wait();
-    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.report-win', pad: 6 });
+    await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait();
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
   },
   '25-style': async () => {
     const s = await town({ width: 1600, height: 1100 });
     await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council');
+    await s.page.locator('.report-body').evaluate((x) => { x.scrollTop = 0; }); await s.wait(); await s.shot('25-presentation', { clip: '.report-win', pad: 6 });
     for (const [style, f] of [['Drawing sheet', 'sheet'], ['Classic', 'classic']]) {
       await s.page.getByRole('radio', { name: style }).click(); await s.wait();
       const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection coverage' }).click()]); await t.locator('.pg').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 720 });
