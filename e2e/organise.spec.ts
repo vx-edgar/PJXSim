@@ -1251,7 +1251,7 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   await toolBtn(page, 'Anchor').click();
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('t', (d: any) => { d.nodes[0].position = [2, 3, -4]; }); });
   const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.slice(0, 3).map((x: any) => +x.value));
-  const pickAnchor = () => row(page, 'Anchor 1').locator('.row-main').click();
+  const pickAnchor = async () => { await page.getByRole('tab', { name: 'Scene' }).click(); await row(page, 'Anchor 1').locator('.row-main').click(); };
 
   await addItem(page, 'Projector');
   const anchor = (await P(page)).nodes[0].id;
