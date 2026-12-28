@@ -5,7 +5,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 | Layout | Who it is for |
 |---|---|
 | **Technical** (on the [paper you choose](#paper-size)) | The crew and the integrator: every figure |
-| **Presentation** (dark, 16:9) | The client: big pictures, page by page |
+| **Presentation** (16:9) | The client: big pictures, page by page |
 
 ## Make a report
 
@@ -78,10 +78,59 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 ![A page on upright paper](img/25-paper.jpg)
 
-- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule becomes two tables.
+- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule has fewer projectors on a page.
 - Larger paper prints everything larger, with sharper pictures.
 - The choice is saved with the project. A new project starts with A4 landscape.
 - The Presentation stays 16:9, for a screen.
+
+## Style
+
+**What it is for:** choosing the look of the pages. Each layout keeps its own style, so the Technical report can be a drawing sheet and the Presentation Classic, or the other way round.
+
+**How to use it:** in the Report window pick the layout, then its **Style**, and press **Open report**.
+
+- **Drawing sheet**: a thin frame, a [title block](#the-title-block) at the foot and a [colour legend](#colour-legends) under each picture.
+- **Classic**: large titles at the top of the page and no frame.
+
+![A Presentation page as a drawing sheet](img/25-style-sheet.jpg)
+
+![The same page in Classic](img/25-style-classic.jpg)
+
+The figures, texts and page choices are the same in both. The style is saved with the project; **Preview page** shows it too.
+
+## Light or dark
+
+**What it is for:** white pages for printing, dark pages for a screen or a dark room.
+
+**How to use it:** in the Report window pick the layout, then **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
+
+![A light Presentation page](img/25-theme-light.jpg)
+
+![A dark Technical page](img/25-theme-dark.jpg)
+
+The pictures of the stage keep their dark background in both. To print dark pages, switch on **Background graphics** in the print window.
+
+## How the pages are filled
+
+**What it is for:** a report that reads well with two projectors or with fifty.
+
+**How to use it:** nothing to do. Pictures stand on a grid that fills the page and are never cropped. A list or table that is too long goes on on the next page, and nothing prints outside its page.
+
+## The title block
+
+**What it is for:** knowing which job, page and version you hold, on any sheet of a report.
+
+**How to use it:** fill in **Details** in the Report window. In the [Drawing sheet style](#style) every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
+
+![The title block at the foot of a page](img/25-title-block.jpg)
+
+## Colour legends
+
+**What it is for:** reading the colours of a picture without looking anything up.
+
+**How to use it:** nothing to do. The report prints under each view the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
+
+![The legends under the views](img/25-legends.jpg)
 
 ## Disclaimers
 
@@ -138,12 +187,12 @@ Each report has the zone's name in its title and counts only that zone: its proj
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
 - **Photometric pages**: brightness, contrast, pixel size, pixel stretch and sharpness with their scales. The contrast page needs an ambient light above 0 lx.
-- **Surface table**: size, area and lit share of each surface.
-- **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
+- **Surface table**: gain, light, contrast and pixel size of each surface, under the tables of the faces.
+- **Projector schedule**: a column for every projector with its model, lens, position, aim, zoom, shift and lumens. Up to four projectors stand beside the plan, each with the picture through its own lens.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
 - **Room left in each lens**: see [Lens room](#lens-room).
 - **Power, heat, noise, weight and signal**: see [Power and weight](#power-and-weight).
-- **Through each lens**: the view from every projector.
+- **Through each lens**: the view from every projector, on a page of their own when there are more than four.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.
 
@@ -245,7 +294,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **What it is for:** telling the crew which job and which version they are holding.
 
-**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They stand under the picture on page 1; the document number and revision are at the top of every page. The Presentation uses the same ones.
+**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They are printed in [the title block](#the-title-block) of every page, in both layouts; **prepared by** is on the first page.
 
 ## Presentation report
 

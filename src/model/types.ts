@@ -168,8 +168,9 @@ export type ScaleRef = 'off' | 'person' | 'cube' | 'car' | 'all';
 export interface ViewLook { grid: boolean; beams: boolean; proxy: boolean; wire: boolean; scale: ScaleRef; blend: boolean; }
 // A named camera preset saved from the stage, with the analysis it shows (used by the report). No look (saved by an older version): the display stays as it is.
 export interface SavedView { id: string; name: string; kind: 'persp' | 'top' | 'bottom' | 'front' | 'back' | 'side' | 'left' | 'iso' | 'seat'; seatId?: string; position: Vec3; target: Vec3; up: Vec3; zoom: number; mode: AnalysisMode; look?: ViewLook; }
-// Report layout: technical (tables, on `paper` from PAPERS in src/report/design.ts, A4 when absent) or a client presentation; its pages in order, each on or off, and its editable text.
-export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: ReportPage[]; text?: Record<string, string>; logo?: boolean; paper?: string; portrait?: boolean; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
+export type ReportStyle = 'sheet' | 'classic'; // Drawing sheet (none chosen): a frame with a title block; Classic: the pages as they were up to 1.6.0
+// Report layout: technical (tables, on `paper` from PAPERS in src/report/design.ts, A4 when absent) or a client presentation; its pages in order, each on or off, its editable text, and the style of each layout.
+export interface ReportDesign { layout?: 'technical' | 'presentation'; pages?: ReportPage[]; text?: Record<string, string>; logo?: boolean; paper?: string; portrait?: boolean; style?: Partial<Record<'technical' | 'presentation', ReportStyle>>; theme?: Partial<Record<'technical' | 'presentation', 'light' | 'dark'>>; targets?: Partial<Record<'lit' | 'lux' | 'loss' | 'even' | 'contrast' | 'pixel', number>>; }
 export interface ReportPage { id: string; on: boolean; own?: CustomPage; edit?: PageEdit; }
 // What the person changed on a standard page; anything left out is written from the project. points: its bullets, one per line. hide: views left off the Views pages.
 export interface PageEdit { title?: string; note?: string; points?: string; picture?: PagePicture; hide?: string[]; }

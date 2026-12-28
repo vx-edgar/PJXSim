@@ -21,7 +21,7 @@ export const PAGE_PARTS: Record<PresPage, { texts?: TextKey[]; picture?: true | 
   cover: { texts: ['kicker', 'title', 'location', 'client', 'preparedBy', 'docNo', 'revision', 'date'], picture: true, note: false },
   overview: { texts: ['overview', 'objectives', 'scope'], picture: true }, system: { picture: true }, equipment: {}, positioning: {}, mounting: { picture: true },
   coverage: { picture: 'coverage', points: true }, illuminance: { picture: 'brightness' }, contrast: { picture: 'contrast' }, uniformity: { picture: 'brightness', points: true },
-  pixels: {}, views: { views: true }, audience: { picture: true, note: false }, summary: {},
+  pixels: { picture: 'pixels' }, views: { views: true }, audience: { picture: true, note: false }, summary: {},
   conclusion: { texts: ['assessment', 'outstanding', 'disclaimer'] }, thanks: { texts: ['location', 'preparedBy'], note: false },
 };
 export const STD_VIEWS = [['std:3d', '3D view'], ['std:plan', 'Plan'], ['std:front', 'Elevation'], ['std:light', '3D view, brightness']] as const; // on the Views pages, before the saved ones

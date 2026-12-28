@@ -1,4 +1,4 @@
-// Presentation layout: picked and filled in the Report dialog, kept with the project, opens as dark 16:9 pages with saved views.
+// Presentation layout: picked and filled in the Report dialog, kept with the project, opens as 16:9 pages with saved views.
 import { test, expect } from '@playwright/test';
 import { freshPreset, toolBtn, viewportCentre } from './helpers';
 
@@ -22,9 +22,9 @@ test('presentation report', async ({ page, context }) => {
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await tab.waitForLoadState();
   await expect(tab.locator('.cover')).toContainText('Prepared for Example Events', { timeout: 30_000 });
-  await expect(tab.locator('.vlist')).toContainText(['Guest arrival']);
+  await expect(tab.locator('.views')).toContainText(['Guest arrival']);
   await expect(tab.locator('.planbox svg circle').first()).toBeVisible();
-  await expect(tab.locator('.scale .band')).toHaveCount(8);
+  await expect(tab.locator('.pg', { has: tab.getByRole('heading', { name: 'Projected illuminance' }) }).locator('table.scale tr')).toHaveCount(8);
   await expect(tab.getByText('Thank you', { exact: true })).toHaveCount(0);
   if (test.info().project.name === 'chromium') {
     const pdf = await tab.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -45,7 +45,7 @@ test('one throw ratio per projector, before the lens range, in both layouts', as
   await expect(lenses.locator('th').nth(5)).toHaveText('Throw used', { timeout: 30_000 });
   await expect(lenses.locator('th').nth(6)).toHaveText('Throw range');
   expect(new Set(used.map(([, t]) => t)).size).toBe(2);
-  for (const [name, t] of used) await expect(lenses.locator('tr', { hasText: name })).toContainText(t);
+  for (const [name, t] of used) await expect(lenses.locator('table').first().locator('tr', { hasText: name })).toContainText(t);
   await toolBtn(page, 'Report').click();
   await page.getByRole('radio', { name: /Presentation/ }).click();
   const pres = await open(), card = pres.locator('.card', { hasText: 'Throw ratio range' }).first();
@@ -67,17 +67,20 @@ test('the starred view is the main picture of both layouts', async ({ page, cont
     await page.getByRole('radio', { name: layout }).click();
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
     await expect(tab.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible({ timeout: 30_000 });
-    const src = await tab.locator(sel).getAttribute('src');
-    const all = await tab.locator('.grid4 img, .g4 img').evaluateAll((els) => els.map((e) => (e as HTMLImageElement).src));
+    const src = await tab.locator(sel).getAttribute('src'), alt = await tab.locator(sel).getAttribute('alt');
+    const all = await tab.locator('.grid4 img, .views img').evaluateAll((els) => els.map((e) => (e as HTMLImageElement).src));
     await tab.close();
-    return { src, all };
+    return { src, alt, all };
   };
   const tech = () => pic(/Technical/, '.summary .hero img'), pres = () => pic(/Presentation/, '.cover .cr img');
+  // the cover with its picture chosen by hand: the same page, so the same picture to the byte
+  const cover = (view?: string) => page.evaluate((v) => (window as any).__pjx.app.store.commit('Cover', (d: any) => { d.report = { ...d.report, pages: [{ id: 'cover', on: true, edit: v ? { picture: { view: v } } : {} }] }; }), view);
+  await cover('std:3d'); const plain = await pres(); await cover('v2'); const two = await pres(); await cover();
   let t = await tech(), p = await pres();
-  expect(t.src).toBe(t.all[0]); expect(p.src).toBe(p.all[0]); // no star: the first view, and the 3D view on screen
+  expect(t.alt).toBe('One'); expect(p.src).toBe(plain.src); // no star: the first view, and the 3D view on screen
   await page.evaluate(() => (window as any).__pjx.app.actions.setDefaultView('v2'));
   t = await tech(); p = await pres();
-  expect(t.src).toBe(t.all[1]); expect(p.src).toBe(p.all[5]); // four standard views, then One and Two
+  expect(t.alt).toBe('Two'); expect(p.src).toBe(two.src); expect(two.src).not.toBe(plain.src);
   expect(t.all[1]).not.toBe(t.all[0]);
 });
 
@@ -101,7 +104,7 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
   const pres = await open();
   await expect(pres.locator('.cover .logo')).toBeVisible();
   expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
-  await expect(pres.locator('.pg:not(.bare) > .logo')).toHaveCount(await pres.locator('.pg:not(.bare)').count());
+  await expect(pres.locator('.pg:not(:has(.cover, .thanks)) > header .logo')).toHaveCount(await pres.locator('.pg:not(:has(.cover, .thanks))').count()); // those two show it large
   await toolBtn(page, 'Report').click();
   await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
   await expect((await open()).locator('.logo')).toHaveCount(0);
@@ -164,7 +167,7 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   tab = await open(/Technical/);
   await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1, { timeout: 30_000 });
   await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/, /^Pixel stretch/, /^Sharpness/]); // lux keeps its own page
-  await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  await expect(tab.locator('table.by-column th', { hasText: 'Contrast, estimate' }).first()).toBeAttached();
   await expect(tab.getByRole('heading', { name: 'Focus of each lens (estimate)' }).first()).toBeAttached();
   await expect(tab.locator('tr', { hasText: 'image centre' }).first()).toContainText(/mm, F\d\.\d\d.*100%/);
   const cap = tab.locator('.grid4 figcaption');
@@ -189,11 +192,11 @@ test('technical report: details, pass or fail, plan and section', async ({ page,
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.targets)).toEqual({ lit: 100, lux: 1 });
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const checks = tab.locator('table.checks');
-  await expect(tab.locator('.details')).toContainText('Example Events', { timeout: 30_000 });
-  await expect(tab.locator('.sheet').nth(1)).toContainText('EX-001 · Rev 00');
+  await expect(tab.locator('header').first()).toContainText('Example Events', { timeout: 30_000 });
+  await expect(tab.locator('.sheet').nth(1).locator('header')).toContainText(/EX-001.*Rev 00.*2 of/);
   await expect(checks.locator('tr', { hasText: 'Surfaces lit' })).toContainText('FAIL');
   await expect(checks.locator('tr', { hasText: 'Average brightness' })).toContainText('PASS');
-  await expect(tab.locator('.drawing svg .zero')).toHaveCount(2);
+  await expect(tab.locator('.drawings .drawing svg .zero')).toHaveCount(2); await expect(tab.locator('.strip .drawing svg .zero')).toHaveCount(2); // and small on page 1
   // the width of the wall is on the plan as a dimension
   const width = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width as number);
   await expect(tab.locator('.drawing').first().getByText(`${width.toFixed(2)} m`)).toBeVisible();
@@ -212,15 +215,17 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   const faces = sheet('Faces');
   await expect(faces.locator('tr', { hasText: 'A Left wing' })).toBeVisible({ timeout: 30_000 });
   await expect(faces.locator('tr', { hasText: 'B Right wing' })).toContainText('2.00');
-  await expect(sheet('Checks').locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
-  await expect(sheet('Checks').locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
+  const checks = tab.locator('table.checks');
+  await expect(checks.locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
+  await expect(checks.locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
   await expect(sheet('To close before approval').locator('.close')).toContainText('Pixels are larger than the target');
   await expect(sheet('Design against site').locator('.nine')).toHaveCount(2);
   await expect(sheet('Room left in each lens').locator('.room')).not.toHaveCount(0);
   await expect(sheet('Loads').locator('tr.total')).toContainText('W');
   await expect(sheet('Revisions')).toContainText('Right wing moved');
   // nothing runs off a page
-  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+  await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes');
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).map((x) => `${x.querySelector('h2')?.textContent} ${x.scrollHeight - x.clientHeight}`))).toEqual([]);
 });
 
 test('technical report on a dome lit inside and outside: each side on its own', async ({ page, context }) => {
@@ -229,13 +234,13 @@ test('technical report on a dome lit inside and outside: each side on its own', 
     const w = d.surfaces[0], q = JSON.parse(JSON.stringify(d.projectors[0])), at = (id: string, name: string, position: number[], pan: number, tilt: number, throwRatio: number) => ({ ...JSON.parse(JSON.stringify(q)), id, name, position, pan, tilt, roll: 0, shiftH: 0, shiftV: 0, throwRatio, stack: undefined, parentId: undefined });
     d.surfaces = [{ ...w, kind: 'dome', name: 'Dome', position: [0, 0, 0], rotation: [0, 0, 0], params: { radius: 5 } }];
     d.projectors = [at('in', 'IN', [0, 0.5, 0], 0, Math.PI / 2, 0.8), at('out', 'OUT', [-20, 2, 0], -Math.PI / 2, 0, 1.6)];
-    d.settings.ambient = 0; d.settings.blend = true;
+    d.settings.ambient = 1; d.settings.blend = true;
   }));
   await toolBtn(page, 'Report').click();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
   const both = sheet('Inside and outside').locator('table.sides');
-  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: 30_000 });
+  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: process.env.CI ? 90_000 : 30_000 }); // the slowest report to make; GitHub's machines take three to four times longer (playwright.config.ts)
   await expect(both.locator('tr', { hasText: 'Content size' })).toContainText(/Domemaster [\d,]+ × [\d,]+ px.*360° × 90° map/);
   await expect(both.locator('tr', { hasText: 'Lit' }).first()).not.toContainText('100%');
   await expect(tab.locator('.kpis').first()).not.toContainText('lit'); // no average over both sides
@@ -244,11 +249,12 @@ test('technical report on a dome lit inside and outside: each side on its own', 
   const lands = sheet('Dome, section through both rigs');
   await expect(lands.locator('tr', { hasText: 'OUT' })).toContainText('outside');
   await expect(lands.locator('tr', { hasText: 'OUT' }).locator('td').nth(4)).toHaveText(/^15\./); // the near skin: it used to shine through the seam to the far one
-  await expect(sheet('Projector schedule').locator('tr', { hasText: 'OUT' }).locator('td').nth(10)).toHaveText(/^15\./);
+  await expect(sheet('Projector schedule').locator('tr', { hasText: 'Distance' }).locator('td').nth(1)).toHaveText(/^15\./);
   await expect(tab.getByRole('heading', { name: 'Blend', exact: true })).toHaveCount(0);
   await expect(sheet('Design against site').locator('table.site')).toHaveCount(2);
-  await expect(sheet('Surfaces').locator('tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
-  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+  await expect(sheet('Surfaces').locator('table.surfaces tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
+  await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes');
+  expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).map((x) => `${x.querySelector('h2')?.textContent} ${x.scrollHeight - x.clientHeight}`))).toEqual([]);
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor((window as any).__pjx.app.store.project.value.surfaces[0].id) && (window as any).__pjx.app.vp.probe([0, 2, 0], [0, 0, 1])?.distance)).toBeCloseTo(4.58, 1); // the dome is whole again after its cut-open picture
 });
 
@@ -298,4 +304,56 @@ test('pages of your own: six templates, a saved view in another analysis, a pict
   const files = () => page.evaluate(() => Object.values((window as any).__pjx.app.store.project.value.assets).map((a: any) => a.fileName));
   expect(await files()).toEqual(['render.jpg']);
   await page.getByRole('button', { name: 'Delete page Picture and text' }).click(); expect(await files()).toEqual([]);
+});
+
+test('each layout is exported in the style chosen for it', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  const open = async () => { const [t] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.sheet, .pg').first().waitFor({ timeout: 60_000 }); return t; };
+  const layout = (name: RegExp) => page.getByRole('radio', { name }).click(), style = (name: string) => page.getByRole('radiogroup', { name: 'Report style' }).getByRole('radio', { name });
+  await layout(/Presentation/); await expect(style('Drawing sheet')).toBeChecked(); await style('Classic').click();
+  const classic = await open();
+  await expect(classic.locator('.pg').first()).toContainText('Simulation study');
+  await expect(classic.locator('.scale .band').first()).toBeVisible(); // its upright colour scale, only in this style
+  await layout(/Technical/); await expect(style('Drawing sheet')).toBeChecked();
+  await expect((await open()).locator('.key').first()).toBeVisible();
+  await style('Classic').click();
+  const old = await open(), head = await old.locator('.sheet > header').first().boundingBox(), body = await old.locator('.sheet > section').first().boundingBox();
+  expect(head!.y).toBeLessThan(body!.y);
+});
+
+// Edgar's rule: nothing outside its page, whatever the project holds. A long list goes on on a next page, in both layouts.
+test('a project with a lot in it keeps everything inside the pages, light and dark', async ({ page, context }) => {
+  test.setTimeout(240_000);
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Many', (d: any) => {
+    const base = structuredClone(d.projectors), many = (n: number, t: string) => Array.from({ length: n }, (_, i) => `${t} ${i + 1}, with the site team and the client before the show`).join('\n');
+    d.projectors = Array.from({ length: 16 }, (_, i) => ({ ...structuredClone(base[i % base.length]), id: `m${i}`, name: i % 5 ? `PJ ${i + 1}` : `Side ${i + 1} on the scaffold tower beside the northern gate`, lensName: `Lens ${i % 7}`, throwRatio: 1.2 + (i % 9) / 10 }));
+    d.projectors.forEach((x: any, i: number) => { x.position[0] += (i % 6) * 1.5; x.position[2] += Math.floor(i / 6) * 2; });
+    d.report = { text: { title: 'A very long project name for a festival on the waterfront, opening night, extended edition', client: 'Client', location: 'Old Town', objectives: many(14, 'Objective'), outstanding: many(24, 'Requirement'), assessment: many(20, 'Finding'), excluded: many(18, 'Left out') } };
+  }));
+  for (const [layout, style, theme, bg] of [['technical', 'sheet', 'dark', 'rgb(32, 32, 34)'], ['presentation', 'classic', 'light', 'rgb(255, 255, 255)']]) {
+    await page.evaluate(([l, s, t]) => (window as any).__pjx.app.store.commit('Look', (d: any) => { d.report = { ...d.report, layout: l, style: { [l]: s }, theme: { [l]: t } }; }), [layout, style, theme]);
+    await toolBtn(page, 'Report').click();
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes', { timeout: 60_000 });
+    const pages = tab.locator('.sheet, .pg');
+    await expect(pages.first()).toHaveCSS('background-color', bg);
+    const outside = await pages.evaluateAll((all) => all.flatMap((pg, i) => {
+      const area = pg.querySelector(':scope > .body, :scope > section')!, a = area.getBoundingClientRect(), out: string[] = [];
+      const walk = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+        if (!n.textContent!.trim() || n.parentElement!.closest('svg')) continue;
+        const r = document.createRange(); r.selectNodeContents(n);
+        for (const q of r.getClientRects()) if (q.bottom > a.bottom + 1.5 || q.right > a.right + 1.5 || q.top < a.top - 1.5 || q.left < a.left - 1.5) out.push(`${i + 1}: ${n.textContent!.trim().slice(0, 40)}`);
+      }
+      for (const e of area.querySelectorAll('img, table, .card')) { const q = e.getBoundingClientRect(); if (q.bottom > a.bottom + 1.5 || q.right > a.right + 1.5) out.push(`${i + 1}: ${e.tagName}`); }
+      return out;
+    }));
+    expect(outside, `${layout} ${style} ${theme}`).toEqual([]);
+    const text = (await tab.locator('body').innerText()).toLowerCase(); // and nothing got lost on the way
+    if (layout === 'technical') for (const i of [1, 18]) expect(text).toContain(`left out ${i},`); else for (const w of ['objective 14,', 'requirement 24,', 'finding 20,']) expect(text).toContain(w);
+    if (layout === 'technical') await expect(tab.locator('.pno').last()).toHaveText(String(await pages.count()));
+    await tab.close();
+  }
 });

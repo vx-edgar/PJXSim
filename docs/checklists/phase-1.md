@@ -263,7 +263,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Logo on the report (23 December)
 
-- [ ] Report > **Add a logo…**: pick your logo. Open the Technical report: it is at the top left of every page, larger on page 1.
+- [ ] Report > **Add a logo…**: pick your logo. Open the Technical report: it is in the title block of every page, and larger on page 1.
 - [ ] Switch to Presentation and open it: the logo is on the cover, the Thank you page and the top right of the other pages.
 - [ ] Untick **Show logo** and open either layout: no logo. Save the project and open it again: the logo and the tick are as you left them.
 
@@ -683,6 +683,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad: drag the window by its title, and take a snapshot.
 - [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+- [ ] Report, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
+- [ ] Report, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
+- [ ] A large project (20 projectors or more), both reports: no text or table outside a page, no cropped picture, long tables go on on the next page.
+- [ ] Both reports, in **Drawing sheet**: every page has a thin frame and a title block with project, sheet, client, location, document, revision, date and page.
+- [ ] Technical, up to four projectors: the schedule has a column for each, with its own picture through the lens, apart from the next.
+- [ ] Both reports: under every view is a one-line colour legend that matches its picture.
 - [ ] Both reports: the first page has the general disclaimer in italics, and the brightness, contrast and pixel pages each have their own line at the bottom.
 
 ## Inspector icons in the accent colour (28 December)

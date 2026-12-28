@@ -1,7 +1,7 @@
 // Report layouts: which pages the client presentation has, in what order, and its editable text.
 // Pure (no DOM, no scene) so it is unit-tested; presentation.ts draws the pages.
 import type { Project, ReportDesign, Vec3 } from '../model/types';
-import { add, dot, scale } from '../core/vec';
+import { add, cross, dot, normalize, scale, sub } from '../core/vec';
 
 export const PRES_PAGES = [
   ['cover', 'Cover'], ['overview', 'Project overview'], ['system', 'Projection system overview'], ['equipment', 'Projector and lens'],
@@ -23,7 +23,7 @@ export const TEXT_FIELDS = [
   ['disclaimer', 'Disclaimer', 'All information in this simulation is approximate and for reference only. Brightness figures are planning estimates, not site measurements. All equipment installation shall be validated by a professional audiovisual integrator and performed to the manufacturer\'s specification.'],
 ] as const;
 export type TextKey = (typeof TEXT_FIELDS)[number][0];
-export const DETAILS: TextKey[] = ['client', 'location', 'preparedBy', 'docNo', 'revision']; // also printed on page 1 of the Technical report
+export const DETAILS: TextKey[] = ['client', 'location', 'preparedBy', 'docNo', 'revision']; // in the title block of the Technical report
 export const TECH_TEXT: TextKey[] = [...DETAILS, 'change', 'excluded']; // the last two on its approval page only
 
 // What the client asked for; page 1 of the Technical report says pass or fail for each one typed (checks.ts).
@@ -33,11 +33,11 @@ export type TargetKey = (typeof TARGETS)[number][0];
 // Paper of the Technical report: its short and long side in mm.
 export const PAPERS = [['a4', 'A4', 210, 297], ['a3', 'A3', 297, 420], ['a2', 'A2', 420, 594], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8]] as const;
 // The pages are drawn 277 mm wide by 190 mm (A4 landscape in 10 mm margins), or 215 mm wide when upright, and zoomed to fill the paper.
-// rows: how many times more rows a page takes than A4 landscape; upright some of the extra height goes to cells that wrap.
+// inW, inH: the page as it is drawn, before that zoom.
 export function sheetOf(d: Pick<Required<ReportDesign>, 'paper' | 'portrait'>) {
   const [, name, short, long] = PAPERS.find(([id]) => id === d.paper) ?? PAPERS[0], [pw, ph] = d.portrait ? [short, long] : [long, short], w = pw - 20, h = ph - 20;
-  const zoom = d.portrait ? w / 215 : Math.min(w / 277, h / 190);
-  return { name: `${name} ${d.portrait ? 'portrait' : 'landscape'}`, page: `${pw}mm ${ph}mm`, w, h, zoom, rows: d.portrait ? (0.85 * (h / zoom - 25)) / 165 : 1 };
+  const zoom = d.portrait ? w / 215 : Math.min(w / 277, h / 190), inW = w / zoom, inH = h / zoom;
+  return { name: `${name} ${d.portrait ? 'portrait' : 'landscape'}`, page: `${pw}mm ${ph}mm`, w, h, zoom, inW, inH };
 }
 
 // Kept from a saved "my default" design: the house text, not this job's title, client or findings.
@@ -51,9 +51,12 @@ export function resolveDesign(saved?: ReportDesign, fallback?: ReportDesign): Re
   const pages = (src?.pages ?? []).filter((x) => known.has(x.id) || x.own);
   for (const [i, [id]] of PRES_PAGES.entries()) if (!pages.some((x) => x.id === id)) pages.splice(Math.min(i, pages.length), 0, { id, on: true });
   const text = saved ? { ...saved.text } : Object.fromEntries(HOUSE_KEYS.filter((k) => fallback?.text?.[k] != null).map((k) => [k, fallback!.text![k]]));
-  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, paper: PAPERS.some(([id]) => id === src?.paper) ? src!.paper! : 'a4', portrait: src?.portrait === true, targets: { ...saved?.targets } };
+  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, paper: PAPERS.some(([id]) => id === src?.paper) ? src!.paper! : 'a4', portrait: src?.portrait === true, style: { ...src?.style }, theme: { ...src?.theme }, targets: { ...saved?.targets } };
 }
 
+export type Theme = 'light' | 'dark';
+export const THEME: Record<'technical' | 'presentation', Theme> = { technical: 'light', presentation: 'dark' }; // until the person chooses
+export const isDark = (d: Pick<ReportDesign, 'theme'>, layout: 'technical' | 'presentation') => (d.theme?.[layout] ?? THEME[layout]) === 'dark';
 export const textOf = (d: Required<ReportDesign>, k: TextKey) => d.text[k] ?? TEXT_FIELDS.find((f) => f[0] === k)![2];
 export const lines = (s: string) => s.split('\n').map((x) => x.trim()).filter(Boolean);
 
@@ -69,9 +72,9 @@ export function stacks<T extends { position: Vec3; pan: number; tilt: number }>(
 
 // Framing of a flat drawing: a view of points looked at along -n (n: from the drawing towards the eye), and where each world point lands in a
 // w × h image. u runs right and v up the picture. Matches viewport.ts: the ortho camera shows 20 / zoom world units top to bottom.
-export function frameFrom(pts: Vec3[], w: number, h: number, margin: number, { n, u, v }: { n: Vec3; u: Vec3; v: Vec3 }) {
+export function frameFrom(pts: Vec3[], w: number, h: number, margin: number | [number, number], { n, u, v }: { n: Vec3; u: Vec3; v: Vec3 }) {
   const span = (axis: Vec3) => { const l = pts.map((p) => dot(p, axis)), lo = Math.min(...l), hi = Math.max(...l); return { mid: (lo + hi) / 2, half: Math.max((hi - lo) / 2, 1) }; };
-  const x = span(u), y = span(v), z = span(n), zoom = 10 / (Math.max(y.half, x.half / (w / h)) * margin);
+  const x = span(u), y = span(v), z = span(n), zoom = 10 / (typeof margin === 'number' ? Math.max(y.half, x.half / (w / h)) * margin : Math.max((y.half * h) / (h - 2 * margin[1]), (x.half * h) / (w - 2 * margin[0]))); // a pair: room kept free on the sides and above and below, in pixels
   const target = [0, 1, 2].map((i) => u[i] * x.mid + v[i] * y.mid + n[i] * z.mid) as Vec3, s = (h * zoom) / 20;
   return {
     view: { kind: (Math.abs(n[1]) > 0.9 ? 'top' : 'front') as 'top' | 'front', target, position: add(target, scale(n, 100)), up: v, zoom }, // 100 m: the camera also draws 1000 m behind itself, so nothing beyond is cut off
@@ -81,13 +84,23 @@ export function frameFrom(pts: Vec3[], w: number, h: number, margin: number, { n
 export const FROM_ABOVE = { n: [0, 1, 0] as Vec3, u: [1, 0, 0] as Vec3, v: [0, 0, -1] as Vec3 }; // the plan: +X right, +Z down
 export const planFrame = (pts: Vec3[], w: number, h: number, margin = 1.15) => frameFrom(pts, w, h, margin, FROM_ABOVE);
 
-// Vertical stepped scale like the 3D view's bands: steps from lo to hi, top band first, each with its lower edge.
-export function scaleSteps(lo: number, hi: number, steps: number) {
-  return Array.from({ length: steps }, (_, i) => ({ i, from: lo + ((hi - lo) * i) / steps, to: lo + ((hi - lo) * (i + 1)) / steps })).reverse();
+// The same view moved in until the points fill the picture; one that is about as close already stays as it is. half: tangent of half the
+// perspective camera's height angle. A flat or iso view shows 20 / zoom metres top to bottom.
+export function closeIn<T extends { kind: string; position: Vec3; target: Vec3; up: Vec3; zoom: number }>(view: T, pts: Vec3[], half: number, aspect = 1.4, margin = 1.12): T {
+  if (!pts.length || view.kind === 'seat') return view;
+  const mid = [0, 1, 2].map((i) => (Math.min(...pts.map((p) => p[i])) + Math.max(...pts.map((p) => p[i]))) / 2) as Vec3;
+  const away = normalize(sub(view.position, view.target)), right = normalize(cross(view.up, away)), up = cross(away, right);
+  const seen = pts.map((p) => { const q = sub(p, mid); return { size: Math.max(Math.abs(dot(q, up)), Math.abs(dot(q, right)) / aspect), near: dot(q, away) }; });
+  if (view.kind !== 'persp') {
+    const zoom = 10 / (Math.max(0.5, ...seen.map((x) => x.size)) * margin);
+    return zoom < view.zoom * 1.25 ? view : { ...view, zoom, target: mid, position: add(mid, sub(view.position, view.target)) };
+  }
+  const far = Math.max(1, ...seen.map((x) => (x.size * margin) / half + x.near));
+  return far > Math.hypot(...sub(view.position, mid)) * 0.8 ? view : { ...view, target: mid, position: add(mid, scale(away, far)) };
 }
-// Where a value sits on that scale, 0 = bottom, 1 = top.
-export const scaleAt = (v: number, lo: number, hi: number) => Math.min(1, Math.max(0, (v - lo) / Math.max(hi - lo, 1e-9)));
 
+export const DARK = '#1a1a1a'; // the 3D view's background, round a picture that does not fill its place
+export const KEY_CSS = '.key { display: flex; align-items: center; gap: 3.5mm; white-space: nowrap; } .key b { font-weight: 500; } .key span { display: inline-flex; align-items: center; gap: 1.4mm; } .key i { flex: none; width: 5mm; height: 2.6mm; border-radius: .6mm; box-shadow: 0 0 0 .4pt #8888; } .key i.scale { width: 34mm; }';
 export const range = (vs: number[], d = 0) => {
   const f = vs.filter(Number.isFinite);
   if (!f.length) return '–';

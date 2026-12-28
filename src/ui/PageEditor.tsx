@@ -5,9 +5,10 @@ import { app } from './app-parts';
 import { dropUnused, pickImage, toast } from '../actions';
 import { newId } from '../core/ids';
 import { newPage, PAGE_PARTS, PICTURE_MODES, STANDARD, STD_VIEWS, TEMPLATES, templateOf } from '../report/pages';
+import { isClassic } from '../report/design-store';
 import { PRES_PAGES, type PresPage } from '../report/design';
-import { isoView, pictureView } from '../report/presentation';
-import { standardViews } from '../report/report';
+import { pictureView } from '../report/presentation';
+import { pageViews } from '../report/report';
 import { registerHelp } from './help';
 import type { Asset, CustomPage, PageEdit, PagePicture, Project } from '../model/types';
 
@@ -44,7 +45,7 @@ export function StandardEditor({ id, value, edit, texts, close }: { id: PresPage
     {parts.note !== false && word('note', 'Page note', 2, 'A few words beside the title', 220)}
     {texts}
     {parts.points && word('points', 'Points (one per line)', 5, 'Written from the project')}
-    {parts.picture && <Picture n={0} page={id} v={value.picture ?? {}} set={(label, fn, merge) => edit(label, (x, draft) => fn(x.picture ??= {}, draft), merge)} />}
+    {parts.picture && !(id === 'pixels' && isClassic(app.store.project.value, 'presentation')) && <Picture n={0} page={id} v={value.picture ?? {}} set={(label, fn, merge) => edit(label, (x, draft) => fn(x.picture ??= {}, draft), merge)} />}
     {parts.views && <div role="group" aria-label="Views on this page">{views.map(([k, t]) => <label key={k} class="check" data-help="page.show"><input type="checkbox" checked={!value.hide?.includes(k)}
       onChange={(e) => { const on = e.currentTarget.checked; edit('Views on the page', (x) => { x.hide = [...(x.hide ?? []).filter((y) => y !== k), ...(on ? [] : [k])]; }, `hide${k}`); }} /> {t}</label>)}</div>}
     <p class="muted small">Figures and tables come from the project, so they always match the stage.</p>
@@ -85,7 +86,7 @@ function Thumb({ v, page }: { v: PagePicture; page?: PresPage }) {
   const p = app.store.project.value, file = v.asset ? p.assets[v.asset] : undefined, [src, setSrc] = useState('');
   useEffect(() => {
     if (file) return;
-    const [d3, plan, front] = standardViews(), { view, mode, unit } = pictureView(v, p, [d3, plan, front, isoView(app.vp)], page);
+    const { view, mode, unit } = pictureView(v, p, pageViews(!isClassic(p, 'presentation')), page);
     setSrc(app.vp.snapshot({ ...view, mode }, 480, 270, unit));
   }, [v.view, v.mode, !!file, page]);
   return <img class="thumb" alt="" src={file ? `data:${file.format};base64,${file.data}` : src} />;
