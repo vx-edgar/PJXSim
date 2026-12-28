@@ -5,6 +5,7 @@
 - **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
 - **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
 - **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).
+- **Inspector icons in your accent colour:** the icon of every section on the right takes the colour you pick in Settings. See [Accent colour](28-settings.md#units-and-view).
 - **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
 - **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.

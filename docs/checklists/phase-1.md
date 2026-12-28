@@ -669,3 +669,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Save a copy** in the shared folder: the copy shows on **Home** with a picture, and you are still in your own project.
 - [ ] **Save as**: from then on **Save** writes to the new file.
 - [ ] On the iPad: press and hold **Save**. The list opens and nothing is saved until you choose.
+
+## Inspector icons in the accent colour (28 December)
+
+- [ ] Select a projector: the icons of the sections on the right are in the accent colour. Pick another **Accent colour** in Settings: they follow at once.
