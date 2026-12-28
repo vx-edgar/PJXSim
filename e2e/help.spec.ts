@@ -66,7 +66,7 @@ test('Settings: five tabs, rows that open one at a time, each with help; it reop
   await freshPreset(page);
   await toolBtn(page, 'Settings').click();
   const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel'), rows = panel.locator('.set-top');
-  await expect(tabs).toHaveText(['Look', 'View', 'Working', 'Sharing', 'About']);
+  await expect(tabs).toHaveText(['Look', 'View', 'Working', 'Shortcuts', 'Sharing', 'About']);
   for (const name of await tabs.allTextContents()) {
     await tabs.filter({ hasText: name }).click();
     await expect(panel).toHaveAccessibleName(name);
@@ -82,7 +82,7 @@ test('Settings: five tabs, rows that open one at a time, each with help; it reop
     }
   }
   await tabs.last().click(); await page.keyboard.press('ArrowLeft'); // from the last tab
-  await expect(tabs.filter({ hasText: 'Sharing' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
+  await expect(tabs.filter({ hasText: 'Sharing' })).toBeFocused(); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
   await expect(tabs.filter({ hasText: 'Working' })).toBeFocused();
   await settingsRow(page, 'Snapping'); await expect(panel).toContainText('Move step');
   await closeSettings(page);

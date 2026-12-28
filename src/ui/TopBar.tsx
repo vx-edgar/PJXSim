@@ -8,6 +8,7 @@ import { LayerMenu } from './LayerMenu';
 import { ZoneMenu } from './ZoneMenu';
 import { AppLogo } from './icons';
 import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconWrench, IconReport, IconClientFile, IconExport, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror, IconMenu, IconChevron } from './icons';
+import { hintOf } from '../core/keys';
 import { openGuide } from './guide-open';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, OPEN_ACCEPT } from '../actions';
@@ -22,7 +23,6 @@ const exportBeams = signal(false); // include each projector's beam pyramid in 3
 export function TopBar() {
   const { store, actions } = app;
   const p = store.project.value;
-  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
       <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
@@ -38,8 +38,8 @@ export function TopBar() {
       {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => openSharing('claude')}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
       <div class="group" role="group" aria-label="History">
-        <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
-        <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
+        <button class="btn icon" title="Undo" aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
+        <button class="btn icon" title="Redo" aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
       </div>
       <ZoneMenu />
       <LayerMenu />
@@ -53,15 +53,14 @@ const SaveIcon = () => app.actions.file.saving.value ? <i class="saving" /> : <I
 // The strip under the title bar (down the left edge on an upright tablet): the File menu and the few commands always at hand, then what works on the selection.
 export function ActionBar() {
   const { actions } = app;
-  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   const B = ({ icon, label, title, onClick }: { icon: ComponentChildren; label: string; title?: string; onClick: () => void }) =>
     <button class="act" title={title ?? label} aria-label={label} onClick={onClick}>{icon}<span>{label}</span></button>;
   return (
     <nav class="actionbar" aria-label="Tools">
       <div class="seg file" role="group" aria-label="File">
-        <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="tname">File</span></>}>{(close) => <FileMenu close={close} mod={mod} />}</Menu>
+        <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="tname">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
         <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
-        <HoldMenu icon={<SaveIcon />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()}>{(close) => <SaveItems close={close} mod={mod} />}</HoldMenu>
+        <HoldMenu icon={<SaveIcon />} label="Save" title="Save the project file" onClick={() => actions.saveProjectFile()}>{(close) => <SaveItems close={close} />}</HoldMenu>
         <B icon={<IconWrench />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
       </div>
       <div class="mid-tools" inert={looking.value}>
@@ -80,31 +79,31 @@ export function ActionBar() {
   );
 }
 
-const SaveItems = ({ close, mod }: { close: () => void; mod: string }) => <>
-  <MenuItem hint={`${mod}⇧S`} onClick={() => { close(); void app.actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
-  <MenuItem onClick={() => { close(); void app.actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem></>;
+const SaveItems = ({ close }: { close: () => void }) => <>
+  <MenuItem hint={hintOf('saveAs')} onClick={() => { close(); void app.actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
+  <MenuItem hint={hintOf('saveCopy')} onClick={() => { close(); void app.actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem></>;
 
-function FileMenu({ close, mod }: { close: () => void; mod: string }) {
+function FileMenu({ close }: { close: () => void }) {
   const { actions } = app, [formats, setFormats] = useState(false);
   const I = ({ icon, name, hint, off, go }: { icon: ComponentChildren; name: string; hint?: string; off?: boolean; go: () => void }) =>
     <MenuItem hint={hint} disabled={off} onClick={() => { close(); go(); }}>{icon}{name}</MenuItem>;
   return <>
     <div class="col"><h5>Project</h5>
-      <I icon={<IconHome />} name="Home" go={goHome} />
-      <I icon={<IconOpen />} name="Open" go={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
-      <I icon={<IconSave />} name="Save" hint={`${mod}S`} go={() => actions.saveProjectFile()} />
-      <SaveItems close={close} mod={mod} />
-      <I icon={<IconHistory />} name="Versions" go={() => { overlay.value = 'versions'; }} />
+      <I icon={<IconHome />} name="Home" hint={hintOf('home')} go={goHome} />
+      <I icon={<IconOpen />} name="Open" hint={hintOf('open')} go={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
+      <I icon={<IconSave />} name="Save" hint={hintOf('save')} go={() => actions.saveProjectFile()} />
+      <SaveItems close={close} />
+      <I icon={<IconHistory />} name="Versions" hint={hintOf('versions')} go={() => { overlay.value = 'versions'; }} />
     </div>
     <div class="col"><h5>Give to others</h5>
-      <I icon={<IconReport />} name="Report" go={() => { reportOpen.value = true; }} />
-      <I icon={<IconClientFile />} name="Share preview" off={looking.value} go={() => { overlay.value = 'share'; }} />
+      <I icon={<IconReport />} name="Report" hint={hintOf('report')} go={() => { reportOpen.value = true; }} />
+      <I icon={<IconClientFile />} name="Share preview" hint={hintOf('share')} off={looking.value} go={() => { overlay.value = 'share'; }} />
       <button class="menu-item" role="menuitem" aria-expanded={formats} onClick={() => setFormats(!formats)}><IconExport />Export 3D<IconChevron size={12} /></button>
       {formats && <div class="under">
         {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
         <label class="menu-item check" data-help="export.beams"><input type="checkbox" data-help="export.beams" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
       </div>}
     </div>
-    <div class="col"><h5>App</h5><I icon={<IconBook />} name="Guide" hint="F1" go={() => openGuide()} /></div>
+    <div class="col"><h5>App</h5><I icon={<IconBook />} name="Guide" hint={hintOf('guide')} go={() => openGuide()} /></div>
   </>;
 }

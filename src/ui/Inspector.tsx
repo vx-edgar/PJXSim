@@ -1,4 +1,5 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
+import { hintOf } from '../core/keys';
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
 import { focused, glass, SHARP, sharpRange } from '../model/focus';
 import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
@@ -49,7 +50,7 @@ function NodalFields({ p }: { p: Projector }) {
   });
   return <Vec sub label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
     <div class="actions">
-      <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
+      <button class="btn" title="Drag the anchor point in the view" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
     </div>
   </Vec>;
@@ -66,7 +67,7 @@ function PivotFields({ id, pivot }: { id: string; pivot?: Vec3 }) {
   };
   return <Vec sub label="Anchor point (offset)" v={pivot ?? [0, 0, 0]} onCommit={(v) => set('Anchor point', (x) => { x.pivot = v; })}>
     <div class="actions">
-      <button class="btn" title="Drag the anchor point in the view (P)" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
+      <button class="btn" title="Drag the anchor point in the view" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
       <button class="btn" onClick={centre}>To centre</button>
       <button class="btn" onClick={() => set('Reset anchor point', (x) => { delete x.pivot; })}>Reset</button>
     </div>
@@ -221,7 +222,7 @@ function NodeFields({ n }: { n: SceneNode }) {
       <p class="muted small">Make it a component to place copies that all change together.</p>
       <div class="actions"><button class="btn" onClick={() => app.actions.makeComponent()}>Make component</button></div>
     </Group>
-    <div class="actions"><button class="btn" onClick={() => app.actions.ungroup()}>{n.type === 'group' ? 'Ungroup' : 'Remove anchor, keep items'} <kbd>⇧⌘G</kbd></button></div>
+    <div class="actions"><button class="btn" onClick={() => app.actions.ungroup()}>{n.type === 'group' ? 'Ungroup' : 'Remove anchor, keep items'} {hintOf('ungroup') && <kbd>{hintOf('ungroup')}</kbd>}</button></div>
   </>;
 }
 
@@ -268,7 +269,7 @@ function EffectorFields({ e }: { e: Effector }) {
     {e.effect !== 'line' && <Group title="Rotation">
       <RotFields r={rot} onCommit={(r) => set('Turn effector', (x) => { x.rotation = r; })} />
       <p class="muted small">Turns the {e.effect === 'circle' ? 'ring axis' : 'mirror plane'} only; the sources stay. R turns the whole effector with its sources.</p>
-      <p class="muted small">Press P to drag the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; M moves the whole effector with its sources.</p>
+      <p class="muted small">The Anchor point tool drags the {e.effect === 'circle' ? 'centre' : 'mirror plane'} with the handles; Move takes the whole effector with its sources.</p>
       {e.effect === 'mirror' && <p class="muted small">Imported models are turned to face the other way, not flipped inside out.</p>}
     </Group>}
     <Placement ids={[e.id]} parentId={e.parentId} />
@@ -285,7 +286,7 @@ function EffectorFields({ e }: { e: Effector }) {
 
 const DUP: [string, Vec3][] = [['+X', [1, 0, 0]], ['−X', [-1, 0, 0]], ['+Y', fromUp([0, 1, 0])], ['−Y', fromUp([0, -1, 0])], ['+Z', fromUp([0, 0, 1])], ['−Z', fromUp([0, 0, -1])]];
 export const DuplicateButtons = ({ after }: { after?: () => void }) => <div class="actions wrap dup">
-  {DUP.map(([n, v]) => <button key={n} class="btn small" title={`Duplicate, 1 m ${n} (⌘D repeats the last one)`} onClick={() => { app.actions.duplicateSelection(v); after?.(); }}>{n}</button>)}
+  {DUP.map(([n, v]) => <button key={n} class="btn small" title={`Duplicate, 1 m ${n}`} onClick={() => { app.actions.duplicateSelection(v); after?.(); }}>{n}</button>)}
 </div>;
 
 function SelectionActions({ ids }: { ids: string[] }) {
@@ -293,7 +294,7 @@ function SelectionActions({ ids }: { ids: string[] }) {
   return <>
     <Group title="Selection">
       <div class="actions wrap">
-        <button class="btn" onClick={() => actions.addNode('group')}>Group <kbd>⌘G</kbd></button>
+        <button class="btn" onClick={() => actions.addNode('group')}>Group {hintOf('group') && <kbd>{hintOf('group')}</kbd>}</button>
         <button class="btn" onClick={() => actions.addNode('anchor')}>New anchor</button>
         <button class="btn" onClick={() => actions.toggleEnabled(ids)}>Switch on / off <kbd>H</kbd></button>
         <button class="btn" onClick={() => actions.makeComponent()}>Make component</button>
@@ -966,7 +967,7 @@ function MeasureFields({ m }: { m: Measurement }) {
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
-      <p class="muted small">Measure tool: press T, click two points. Move the whole measurement with the handles (M): it still follows the points it measures.</p></Group>
+      <p class="muted small">Measure tool: click two points. Move the whole measurement with the handles: it still follows the points it measures.</p></Group>
     <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
     <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
@@ -981,7 +982,7 @@ function ProjectSettings() {
       <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
       <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Each surface's gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.</p>
-      <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles (M move, R rotate); press Delete to remove it. Fly with W A S D.</p>
+      <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles; Delete removes it. Fly with W A S D.</p>
     </Group>
   );
 }

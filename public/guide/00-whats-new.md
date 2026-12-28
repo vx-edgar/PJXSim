@@ -7,7 +7,8 @@
 - **Add tab:** everything you add is in one place, a tab of the left panel: Model, Projector, Surface, Structure and Seat, with the library under them. See [The Add tab](13-adding-projectors.md#the-add-tab).
 - **World / Object above the view cube:** pick whether the handles follow the scene or the object. See [Moving, turning and scaling](06-moving.md).
 - **Active layer at the foot of the left panel**, beside **Everything**. See [Display layers](24-layers-and-options.md#display-layers).
-- **Settings in five tabs:** Look, View, Working, Sharing and About. Each row shows what it is set to and opens in place. See [Settings](28-settings.md).
+- **Your own shortcuts:** give any button the key you like in **Settings › Shortcuts**. Each key is checked first. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
+- **Settings in six tabs:** Look, View, Working, Shortcuts, Sharing and About. Each row shows what it is set to and opens in place. See [Settings](28-settings.md).
 - **Progress bars:** importing a model, opening a project, reports, share previews, 3D export, uploads to the shared folder and **Release edit** now show how far they are. See [Progress bars](03-home-and-projects.md#progress-bars).
 - **Test pattern is now called Image** in a projector's settings: the same field, where you choose a test pattern, your own image or video, or surface content. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).

@@ -21,7 +21,6 @@ import { isStructure } from '../model/structures';
 import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canScale, scaleSurface, setPivotWorld, pivotWorld, originForPivot, matrixOf, onActiveLayer } from '../model/scene';
 
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
-import { toggleBeams } from '../store/defaults';
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
@@ -59,7 +58,8 @@ effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.
 export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'guide' | 'free' | 'surface' | null>(null);
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
-const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
+export const oneFloor = (store: Store) => { const ids = store.selection.value; return ids.length === 1 ? store.project.value.surfaces.find((s) => s.id === ids[0] && s.kind === 'floor') : undefined; };
+export const typing = () => { const el = document.activeElement as HTMLElement | null; return !!el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable); };
 
 export function createInteraction(store: Store, vp: Viewport, actions: Actions) {
   const dom = vp.pad;
@@ -737,46 +737,17 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   }
 
   // ---- keyboard ----
-  const oneFloor = () => { const ids = store.selection.value; return ids.length === 1 ? store.project.value.surfaces.find((s) => s.id === ids[0] && s.kind === 'floor') : undefined; };
   window.addEventListener('paste', (e) => {
-    const floor = oneFloor(); if (!floor || typing() || document.querySelector('.overlay')) return; // an open window has its own paste
+    const floor = oneFloor(store); if (!floor || typing() || document.querySelector('.overlay')) return; // an open window has its own paste
     e.preventDefault();
     const f = [...e.clipboardData?.files ?? []].find((x) => x.type.startsWith('image/'));
     if (f) void actions.planPicture(floor.id, f); else actions.paste();
   });
+  // The other keys can be changed: core/keys.ts, ui/run-keys.ts.
   window.addEventListener('keydown', (e) => {
-    const mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
-    if (mod && k === 's') { // also while typing: leaving the field keeps what was typed
-      e.preventDefault();
-      if (typing()) (document.activeElement as HTMLElement).blur();
-      if (!e.repeat) void actions.saveProjectFile(e.shiftKey);
-      return;
-    }
-    if (typing()) return;
-    if (mod && k === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
-    if (mod && k === 'y') { e.preventDefault(); store.redo(); return; }
-    if (mod && k === 'd') { e.preventDefault(); actions.duplicateSelection(); return; }
-    if (mod && k === 'c') { e.preventDefault(); actions.copySelection(); return; }
-    if (mod && k === 'x') { e.preventDefault(); actions.cutSelection(); return; }
-    if (mod && k === 'v') { if (!oneFloor()) { e.preventDefault(); actions.paste(); } return; } // a floor: the paste event below, which can hold a picture
-    if (mod && k === 'g') { e.preventDefault(); e.shiftKey ? actions.ungroup() : actions.addNode('group'); return; }
-    if (mod) return;
-    if (k === 'delete' || k === 'backspace') { e.preventDefault(); actions.deleteSelection(); }
-    else if (k === 'escape' && store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
-    else if (k === 'escape') { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
-    else if (k === 'm') { tool.value = 'move'; reHandles(); }
-    else if (k === 'r') { tool.value = 'rotate'; reHandles(); }
-    else if (k === 'e') { tool.value = 'scale'; reHandles(); }
-    else if (k === 'p') { tool.value = 'pivot'; reHandles(); }
-    else if (k === 'g') vp.showGrid.value = !vp.showGrid.value;
-    else if (k === 'b') { if (vp.layout.value === 'one') toggleBeams(); else vp.setPaneLook(vp.activePane.value, { beams: !vp.paneLooks.value[vp.activePane.value].beams }); } // split view: the active view's
-    else if (k === 'v' && e.shiftKey) { if (!e.repeat) actions.saveView(); }
-    else if (k === 'v') { tool.value = 'select'; reHandles(); }
-    else if (k === 't' && e.shiftKey) { tool.value = 'tape'; dropPull(); reHandles(); }
-    else if (k === 't') { tool.value = 'measure'; measureStart.value = null; reHandles(); }
-    else if (k === 'n') store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' });
-    else if (k === 'f') actions.frameSelection();
-    else if (k === 'h') actions.toggleEnabled();
+    if (e.key !== 'Escape' || e.metaKey || e.ctrlKey || typing()) return;
+    if (store.open.value && !store.selection.value.length) { actions.closeComponent(); reHandles(); } // Esc leaves an open component
+    else { actions.select([]); measureStart.value = null; contextMenu.value = null; tool.value = measuring() ? 'move' : tool.value; reHandles(); }
   });
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----

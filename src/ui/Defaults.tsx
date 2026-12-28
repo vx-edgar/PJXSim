@@ -4,7 +4,7 @@ import { app, overlay, settingsRow, settingsTab, type SettingsTab } from './app-
 import { ACCENT, defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
 import { IconChevron, IconClose, IconEye, IconGrip, IconRuler } from './icons';
-import { IconAbout, IconLook, IconShare } from './section-icons';
+import { IconAbout, IconKeys, IconLook, IconShare } from './section-icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionName, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
 import { LOOK_NAMES, lookCss } from '../analysis/looks';
@@ -15,6 +15,7 @@ import { isDesktop } from '../actions';
 import { connectorOn, connectorState, connectorKey, connectorLast, parseKey } from '../connector/bridge';
 import { openGuideAt } from './Guide';
 import { driveConfig } from '../drive/config';
+import { Shortcuts } from './Shortcuts';
 import { DriveSettings } from './DriveSettings';
 import { AccessSettings } from './AccessSettings';
 import { LicensesPage } from './Licenses';
@@ -43,6 +44,7 @@ const gpuName = () => {
 
 // The tabs, in order, and the rows help shows for each. A new row needs a Row in its tab below and a line in ROW_TIPS.
 const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook], ['view', 'View', 'Beams, speed and renderer of the 3D view', IconEye], ['working', 'Working', 'Units, snapping, autosave and the inspector', IconRuler],
+  ['shortcuts', 'Shortcuts', 'The key of every button', IconKeys],
   ['sharing', 'Sharing', 'Shared folder, access codes and Claude', IconShare], ['about', 'About', 'Version, licenses and reset', IconAbout]] as const;
 for (const [id, name, tip] of TABS) registerHelp(`settings.tab.${id}`, { name, tip });
 const ROW_TIPS = { size: 'How big the text, buttons and panels are', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
@@ -57,7 +59,7 @@ for (const [k, [n, by]] of Object.entries(SIZES)) registerHelp(`settings.size.${
 registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order too. The Claude connector and your projects stay as they are.' });
 
 // "group-block" lets the help find "Units › mm" by the row's name.
-function Row({ id, name, value, children }: { id: keyof typeof ROW_TIPS; name: string; value?: string; children: ComponentChildren }) {
+function Row({ id, name, value, children }: { id: keyof typeof ROW_TIPS | `keys.${string}`; name: string; value?: string; children: ComponentChildren }) {
   const open = settingsRow.value === id;
   return <section class="group-block set-item">
     <button class="set-top" id={`set-top-${id}`} data-help={`settings.row.${id}`} aria-label={name} aria-expanded={open} onClick={() => { settingsRow.value = open ? '' : id; }}><h4>{name}</h4>{!open && value && <span class="value">{value}</span>}<IconChevron size={12} /></button>
@@ -188,7 +190,7 @@ const About = () => <>
   <Row id="reset" name="Reset"><button class="set-row danger" onClick={resetDefaults}>Reset all settings</button><Note>Settings are kept on this computer, not in the project. Your projects and the Claude connector stay as they are.</Note></Row>
 </>;
 
-const PAGES: Record<SettingsTab, () => ComponentChildren> = { look: Look, view: View, working: Working, sharing: Sharing, about: About };
+const PAGES: Record<SettingsTab, () => ComponentChildren> = { look: Look, view: View, working: Working, shortcuts: () => <Shortcuts Row={Row} />, sharing: Sharing, about: About };
 
 export function DefaultsPage() {
   const close = () => { overlay.value = null; }, tab = settingsTab.value, Page = PAGES[tab];

@@ -313,6 +313,7 @@ export default {
   '28': async () => {
     const s = await town({ width: 1600, height: 1300 }); await s.tool('Settings').click(); await s.wait(); await s.shot('28-settings', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'Working' }).click(); await s.page.locator('#set-top-inspector').click(); await s.wait(); await s.shot('28-inspector', { clip: DIALOG });
+    await s.page.getByRole('tab', { name: 'Shortcuts' }).click(); await s.page.locator('.set-top').first().click(); await s.page.getByRole('button', { name: /^Move: / }).click(); await s.page.keyboard.press('r'); await s.wait(); await s.shot('28-shortcuts', { clip: DIALOG });
     await s.page.getByRole('tab', { name: 'About' }).click(); await s.page.locator('#set-top-licenses').click(); await s.page.getByText('three-mesh-bvh').click(); await s.wait(); await s.shot('28-licenses', { clip: DIALOG });
     await s.page.close(); await (await town({ width: 1194, height: 790, touch: true })).shot('28-ipad');
     const u = await town({ width: 820, height: 1180, touch: true }); await u.select('PJ 1'); await u.shot('28-upright');

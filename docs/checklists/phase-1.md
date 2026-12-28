@@ -705,5 +705,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **World / Object** is above the 3D cube and changes the handles of a turned projector.
 - [ ] Rest the mouse on the cube: ISO, 3D and the zoom buttons show. On the iPad they always show.
 - [ ] The lock and eye of a row in the Scene list show when you point at it or select it; a locked or hidden item keeps showing it.
-- [ ] Settings: five tabs. Each row shows what it is set to and opens in place. Close it with × and open it again: it is where you left it.
+- [ ] Settings: six tabs. Each row shows what it is set to and opens in place. Close it with × and open it again: it is where you left it.
 - [ ] iPad, both ways up: every bar is one row, and nothing is cut off.
+
+## Your own shortcuts (28 December)
+
+- [ ] **Settings › Shortcuts**: click **Coverage** under Analysis, press **1**: it says Free. Saved. Close Settings and press 1: Coverage is on.
+- [ ] Click **Move**, press **R**: it says Rotate uses R. **Use it here** moves the key, and Rotate says Add.
+- [ ] Click **Measure**, press **⌘ T**: refused, with the reason. The desktop app refuses the same keys.
+- [ ] The tooltip of a button and the File menu show the new key.
+- [ ] Restart the app: your keys are still there. **Reset shortcuts** puts the built-in ones back.

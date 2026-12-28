@@ -217,6 +217,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
 | [Snapping](28-settings.md#snapping) | The steps new projects start with |
+| [Your own shortcuts](28-settings.md#your-own-shortcuts) | The key you like for every button |
 | [Shared folder](28-settings.md#shared-folder) | Your projects in one Google Drive folder, on every device |
 | [Open source licenses](28-settings.md#open-source-licenses) | Which open source parts PJxSim is made with, and the license of each |
 | [The desktop app](28-settings.md#the-desktop-app) | PJxSim in its own window on Mac or Windows, without internet |

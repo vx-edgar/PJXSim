@@ -4,22 +4,23 @@ import type { Project, Settings } from '../model/types';
 import { emptyProject } from '../model/project';
 import { lengthUnit, type LengthUnit } from '../core/length';
 import { showBeams, measureColor, coverageLook, fastView, proxyBodies, quickBodies, simplify, uiScale, SIZES, type UiSize } from '../core/view-prefs';
+import { cleanKeys, ownKeys, type OwnKeys } from '../core/keys';
 import { ROOT_PX } from '../core/root-px';
 import type { LookId } from '../analysis/looks';
 
-export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; measureColor: string; accent: string; uiSize: UiSize; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number;
-  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; sections: inspector layout per kind of item (ui/sections.ts)
+export interface Defaults { snap: Settings['snap']; units: LengthUnit; beams: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; measureColor: string; accent: string; uiSize: UiSize; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
+  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
-const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, proxy: false, quickBodies: false, simplify: true, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, sections: {} });
+const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'm', beams: false, proxy: false, quickBodies: false, simplify: true, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (d?.measureColor === '#ffd166') delete d.measureColor; // the default until 1.0.2, saved in every install
-    return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap } } : factory(); } catch { return factory(); }
+    return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap }, keys: cleanKeys(d.keys) } : factory(); } catch { return factory(); }
 }
 export const defaults = signal<Defaults>(load());
-effect(() => { localStorage.setItem(KEY, JSON.stringify(defaults.value)); lengthUnit.value = defaults.value.units; showBeams.value = defaults.value.beams; measureColor.value = defaults.value.measureColor; coverageLook.value = defaults.value.look; fastView.value = defaults.value.fastView; proxyBodies.value = defaults.value.proxy; quickBodies.value = defaults.value.quickBodies; simplify.value = defaults.value.simplify; document.documentElement.style.setProperty('--accent', defaults.value.accent);
+effect(() => { localStorage.setItem(KEY, JSON.stringify(defaults.value)); lengthUnit.value = defaults.value.units; showBeams.value = defaults.value.beams; measureColor.value = defaults.value.measureColor; coverageLook.value = defaults.value.look; fastView.value = defaults.value.fastView; proxyBodies.value = defaults.value.proxy; quickBodies.value = defaults.value.quickBodies; simplify.value = defaults.value.simplify; ownKeys.value = defaults.value.keys; document.documentElement.style.setProperty('--accent', defaults.value.accent);
   uiScale.value = SIZES[defaults.value.uiSize]?.[1] ?? 1; document.documentElement.style.fontSize = `${ROOT_PX * uiScale.value}px`; });
 // Chrome keeps the font size a container query first saw: a new container makes "@container page" (ui/style.css) count with this one.
 effect(() => { void uiScale.value; const b = document.body; b.style.containerType = 'normal'; void b.offsetWidth; b.style.containerType = ''; });

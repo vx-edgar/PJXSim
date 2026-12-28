@@ -1,10 +1,11 @@
 // Help for every control: a short tooltip and a longer description shown in the Info panel (bottom right).
+import { hintOf } from '../core/keys';
 import { placeTip } from './tip-place';
 // A control is found by its data-help id, else by its name (aria-label, field label, title or text), so most
 // controls need no markup. Entries live in help-text.ts; sprinkles add their own with app.help.register().
 import { signal } from '@preact/signals';
 
-export interface HelpEntry { name?: string; tip: string; desc?: string; key?: string; }
+export interface HelpEntry { name?: string; tip: string; desc?: string; key?: string; } // key: '@move' is the key that button has now (core/keys.ts)
 export interface HelpShown { name: string; tip: string; desc?: string; key?: string; known?: boolean; }
 
 export const helpEntries = signal<Record<string, HelpEntry>>({});
@@ -30,6 +31,8 @@ export function controlName(c: Element): { id?: string; name: string; group?: st
   return { id, name, group };
 }
 
+// A button without a key says nothing, nor does what follows ("@duplicate repeats").
+const keyNow = (key?: string) => { const [, id, rest] = /^@([\w.-]+)(.*)$/.exec(key ?? '') ?? []; if (!id) return key; const now = hintOf(id); return now && now + rest; };
 // Look-up order: data-help id, "Group › Name", then the plain name.
 export function helpFor(c: Element): HelpShown | null {
   const { id, name, group } = controlName(c);
@@ -38,7 +41,7 @@ export function helpFor(c: Element): HelpShown | null {
   const title = clean((c as HTMLElement).dataset?.tip);
   const scrub = c.querySelector('.scrub') ? 'Drag the label sideways to change the value: Shift steps by 10, Ctrl or Cmd by 0.1.' : '';
   if (!e) return name ? { name, tip: title || name, desc: scrub || undefined } : null;
-  return { name: e.name ?? name, tip: e.tip, desc: [e.desc, scrub].filter(Boolean).join(' ') || undefined, key: e.key, known: true };
+  return { name: e.name ?? name, tip: e.tip, desc: [e.desc, scrub].filter(Boolean).join(' ') || undefined, key: keyNow(e.key), known: true };
 }
 
 // One listener for the whole page: feeds the Info panel and shows our own tooltip (native titles are moved

@@ -5,6 +5,7 @@ import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
 import { app, listSide, openWarp, shut } from './app-parts';
+import { hintOf } from '../core/keys';
 import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
@@ -119,18 +120,18 @@ export function ContextMenu() {
         {prj && item('Warp preview…', () => openWarp(prj.id))}
         {cam && item('View from camera', () => app.vp.setView({ lens: cam.id }))}
         {m.planId && item('Edit picture…', () => void actions.planPicture(m.planId!))}
-        {item('Frame', actions.frameSelection, 'F')}
-        {item('Copy', actions.copySelection, '⌘C')}
-        {item('Cut', actions.cutSelection, '⌘X')}
-        {item('Duplicate', () => actions.duplicateSelection(), '⌘D')}
+        {item('Frame', actions.frameSelection, hintOf('frame'))}
+        {item('Copy', actions.copySelection, hintOf('copy'))}
+        {item('Cut', actions.cutSelection, hintOf('cut'))}
+        {item('Duplicate', () => actions.duplicateSelection(), hintOf('duplicate'))}
         <div class="menu-row"><span class="muted small">1 m</span><DuplicateButtons after={() => { close(); refreshHandles(); }} /></div>
-        {item('Group', () => actions.addNode('group'), '⌘G')}
-        {item('Switch on / off', () => actions.toggleEnabled(), 'H')}
+        {item('Group', () => actions.addNode('group'), hintOf('group'))}
+        {item('Switch on / off', () => actions.toggleEnabled(), hintOf('enabled'))}
         {item(locked ? 'Unlock' : 'Lock', () => actions.setLocked(!locked))}
-        {item('Delete', actions.deleteSelection, '⌫')}
+        {item('Delete', actions.deleteSelection, hintOf('delete'))}
         <hr />
       </>}
-      {item('Paste', actions.paste, '⌘V')}
+      {item('Paste', actions.paste, hintOf('paste'))}
       {m.point && item('Aim selected here', () => actions.aimSelectedAt(m.point!), '⌥ click', !canAim)}
       {!m.list && <>
         {item('Add projector', () => actions.addProjector())}
@@ -152,8 +153,8 @@ export function Toasts() {
 export const Bar = ({ at, name }: { at: number | null; name: string }) =>
   <i class={`bar${at === null ? ' runs' : ''}`} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={at === null ? undefined : Math.round(at * 100)}><i style={at === null ? undefined : { transform: `scaleX(${at})` }} /></i>;
 
-const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
-  ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['scale', 'Scale', 'E', IconScale], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler], ['tape', 'Tape', '⇧T', IconTape]];
+const TOOLS: [Tool, string, (p: { size?: number }) => any][] = [
+  ['move', 'Move', IconMove], ['rotate', 'Rotate', IconRotate], ['scale', 'Scale', IconScale], ['pivot', 'Anchor point', IconAnchor], ['select', 'Select only', IconPointer], ['measure', 'Measure', IconRuler], ['tape', 'Tape', IconTape]];
 
 const SNAP_NAME = { lens: 'Lens centre', body: 'Projector body', centre: 'Image centre (+)', box: 'Bounding box', vertex: 'Corner', edge: 'Object edge', bounds: 'Image edge', axis: 'Straight line', guide: 'Guide', free: 'Free point', surface: 'Surface' };
 const TAPE_STEP = ['click a start: an edge for a line beside it, a point for a dotted line', 'click the end, or type the length and press Enter'];
@@ -180,14 +181,14 @@ export function ToolBar() {
   return (
     <div class="toolbar" ref={useRows()}>
       <div class="seg" role="radiogroup" aria-label="Tool">
-        {TOOLS.map(([k, n, key, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={`${n} (${key})`}
+        {TOOLS.map(([k, n, Icon]) => <button key={k} role="radio" aria-label={n} aria-checked={tool.value === k} class={tool.value === k ? 'on' : ''} title={n}
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
       </div>
       {shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
       <div class="seg" role="group" aria-label="Snapping">
         <Menu help="snap.menu" align="up" name="Snap" on={snap.on} label={<><IconMagnet size={14} />{snap.on ? `Snap ${+(snap.move * lenFactor()).toFixed(4)} ${lenLabel()}` : 'Snap off'}</>}>
           {() => <>
-            <label class="menu-item check"><input type="checkbox" checked={snap.on} onChange={() => setSnap((s) => { s.on = !s.on; })} />Snap<kbd>N</kbd></label>
+            <label class="menu-item check"><input type="checkbox" checked={snap.on} onChange={() => setSnap((s) => { s.on = !s.on; })} />Snap{hintOf('snap') && <kbd>{hintOf('snap')}</kbd>}</label>
             <label class="menu-item"><span>Distance {lenLabel()}</span><input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /></label>
             <label class="menu-item"><span>Angle °</span><input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /></label>
           </>}

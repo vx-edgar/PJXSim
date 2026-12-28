@@ -2,13 +2,14 @@
 
 Press **Settings** (the wrench in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
 
-There are five tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
+There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
 
 | Tab | What is in it |
 |---|---|
 | **Look** | Interface size, accent colour, dimension colour, coverage look |
 | **View** | Projector beams, fast view, plain bodies while moving, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
+| **Shortcuts** | The key of every button |
 | **Sharing** | Shared folder, access codes, Claude connector |
 | **About** | Version and updates, open source licenses, reset |
 
@@ -65,6 +66,25 @@ With a tab in focus, ← and → move to the next one. Settings opens again wher
 **What it is for:** the steps new projects start with.
 
 **How to use it:** open **Working › Snapping** and set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
+
+## Your own shortcuts
+
+**What it is for:** giving any button in the bars and menus the key you like.
+
+**How to use it**
+
+1. Open the **Shortcuts** tab and a group, such as **Tools** or **Analysis**. Or type a button's name in **Find a button or press its key**.
+2. Click the button's row, then press the new key, alone or with Ctrl/⌘, Alt/⌥ or Shift.
+3. The key is checked at once:
+   - **✓ Free:** it is saved and works right away.
+   - **! Used by another button:** **Use it here** moves the key; the other button has none until you give it one. **Cancel** leaves both.
+   - **✕ Kept by the browser, the system or the app:** the row says what the key does there. Press another one.
+
+**Backspace** takes the key away, **Esc** leaves it as it was. **Reset shortcuts** puts every built-in key back. Tooltips and menus always show the key a button has now. The web and the desktop app refuse the same keys, but each keeps its own shortcuts.
+
+Esc, W A S D and what you do with the mouse are fixed. Buttons that open a list, such as Lens, Seat and Scale, have no shortcut. Right after you drag a handle, a number is the exact distance, not a shortcut.
+
+![The Shortcuts tab, checking a key](img/28-shortcuts.jpg)
 
 ## Shared folder
 
