@@ -1,11 +1,11 @@
 // The report window: it floats over the stage, which stays in use. Choose a layout and what goes into it, add the view on screen, then preview a page,
 // open the report (save as PDF from its tab) or download the full CSV.
-// Technical: A4 pages of tables. Presentation: dark 16:9 pages for a client, pages and text set here and saved with the project.
+// Technical: pages of tables on the paper chosen here. Presentation: dark 16:9 pages for a client, pages and text set here and saved with the project.
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { app, dragWindow, reportOpen } from './app-parts';
 import { openReport, defaultReportOptions, type ReportOptions } from '../report/report';
-import { resolveDesign, PRES_PAGES, type PresPage, TEXT_FIELDS, DETAILS, TECH_TEXT, TARGETS, textOf, type TextKey } from '../report/design';
+import { resolveDesign, PRES_PAGES, type PresPage, TEXT_FIELDS, DETAILS, TECH_TEXT, TARGETS, PAPERS, sheetOf, textOf, type TextKey } from '../report/design';
 import { loadDefaultDesign, saveDefaultDesign } from '../report/design-store';
 import { cameraFigures } from './camera-figures';
 import { camerasCsv, equipmentCsv, structuresCsv } from '../report/csv';
@@ -83,7 +83,7 @@ export function ReportDialog() {
           {pres ? <span>{v.name}</span> : <label class="check"><input type="checkbox" checked={!skip.includes(v.id)} onChange={(e) => { work('views'); setSkip(e.currentTarget.checked ? skip.filter((x) => x !== v.id) : [...skip, v.id]); }} /> {v.name}</label>}
           <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}>×</button></div>)}</div>}
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
-          {([['technical', 'Technical (A4, full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
+          {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
         </div></div>
         <div class="report-logo">
@@ -93,7 +93,13 @@ export function ReportDialog() {
           <span class="muted small">{logo ? 'Both layouts' : 'Shows on both layouts'}</span>
         </div>
         {!pres && <>
-          <p class="muted">A4 landscape pages. Open it, then use “Print or save as PDF”.</p>
+          <div class="report-paper">
+            <label class="f" data-help="report.paper"><span>Paper size</span><select class="field" aria-label="Paper size" value={d.paper} onChange={(e) => { const v = e.currentTarget.value; save('Report paper', (x) => { x.paper = v; }); }}>
+              {PAPERS.map(([id, name, w, h]) => <option key={id} value={id}>{name} ({w} × {h} mm)</option>)}</select></label>
+            <div class="f"><span>Orientation</span><div class="seg" role="radiogroup" aria-label="Orientation">{(['Landscape', 'Portrait'] as const).map((name) => { const up = name === 'Portrait'; return (
+              <button key={name} role="radio" data-help="report.orientation" aria-checked={d.portrait === up} class={d.portrait === up ? 'on' : ''} onClick={() => save('Report orientation', (x) => { x.portrait = up; })}>{name}</button>); })}</div></div>
+          </div>
+          <p class="muted">{sheetOf(d).name} pages. Open it, then use “Print or save as PDF”.</p>
           <div class="report-pres"><div>
           <h4>Views {eye('views', 'Views')}</h4>
           {!p.views.length && <p class="muted small">No saved views yet, so the report uses a standard set: 3D, plan and elevation. Press “Snapshot this view” to add your own.</p>}
@@ -157,4 +163,6 @@ for (const [id, name, tip, desc] of [
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it under Saved views.'],
   ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
   ['report.eye', 'Preview', 'Open this page, full size, in the browser', 'Also when it is not ticked for the report.'],
+  ['report.paper', 'Paper size', 'The paper of the Technical report', 'The pages, the preview and the PDF take this size. Larger paper prints everything larger, with sharper pictures. Saved with the project.'],
+  ['report.orientation', 'Orientation', 'Wide or upright pages', 'Portrait puts pictures above their tables, and more rows on a page. Saved with the project.'],
 ] as const) registerHelp(id, { name, tip, desc });

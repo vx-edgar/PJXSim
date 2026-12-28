@@ -670,3 +670,4 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Preview page**: only the page you worked on opens in your browser, as large as the window. On the Mac app it opens in your default browser.
 - [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad: drag the window by its title, and take a snapshot.
+- [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.

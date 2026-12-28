@@ -73,8 +73,8 @@ interface Axes { n: Vec3; u: Vec3; v: Vec3 }
 const Y: Vec3 = [0, 1, 0];
 
 // A plan, and a section for every way the projected faces look: a corner building gets one per side. Two drawings to a page, the lens table on the last.
-export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot): string[] {
-  const vp = app.vp, box = new THREE.Box3(), H = prj.length > 8 ? 940 : 1180; // a long list of lenses needs the room
+export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot, tall = 1): string[] {
+  const vp = app.vp, box = new THREE.Box3(), H = tall > 1 ? 560 : prj.length > 8 ? 940 : 1180; // upright they stand one above the other; a long list of lenses needs the room
   for (const id of targets) { const o = vp.sync.objectFor(id); if (o) box.expandByObject(o); }
   const beams = new Map(prj.map((x) => {
     const f = folded(x), start = f.fold ? [x.position, f.fold.c] : [x.position];
@@ -86,7 +86,7 @@ export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<
   const case_ = (x: Projector): Vec3[] => [x.position, sub(x.position, scale(basis(x).forward, x.hardware?.body.depth ?? 0.8))]; // the lens and the back of its case
   const whole: Vec3[] = box.isEmpty() ? [] : [0, 1].flatMap((a) => [0, 1].flatMap((b) => [0, 1].map((c): Vec3 => [a ? box.max.x : box.min.x, b ? box.max.y : box.min.y, c ? box.max.z : box.min.z])));
   const picture = (title: string, a: Axes, list: Projector[], shown: Vec3[], own: Face[]) => {
-    const plan = a.n[1] > 0.9, f = frameFrom([[0, 0, 0], ...list.flatMap(case_), ...shown], W, H, 1.36, a);
+    const plan = a.n[1] > 0.9, f = frameFrom([[0, 0, 0], ...list.flatMap(case_), ...shown], W, H, tall > 1 ? 1.8 : 1.36, a); // room for the dimensions all round
     const ends = [[0, 0, 0] as Vec3, ...list.flatMap(case_), ...shown].map(f.xy), x0 = Math.min(...ends.map((p) => p[0])), x1 = Math.max(...ends.map((p) => p[0])), y0 = Math.min(...ends.map((p) => p[1])), y1 = Math.max(...ends.map((p) => p[1]));
     const px = (v: number) => f.xy(scale(a.u, v))[0], py = (v: number) => f.xy(scale(a.v, v))[1];
     const lens = (axis: Vec3) => [0, ...list.map((x) => dot(x.position, axis))], size = (axis: Vec3) => { const l = shown.map((p) => dot(p, axis)); return l.length ? [Math.min(...l), Math.max(...l)] : []; };

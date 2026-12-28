@@ -30,6 +30,16 @@ export const TECH_TEXT: TextKey[] = [...DETAILS, 'change', 'excluded']; // the l
 export const TARGETS = [['lit', 'Lit, at least', '%'], ['lux', 'Average brightness, at least', 'lux'], ['loss', 'Light loss to allow', '%'], ['even', 'Evenness of 9 points, at least', '%'], ['contrast', 'Average contrast, at least', ':1'], ['pixel', 'Average pixel size, at most', 'mm']] as const;
 export type TargetKey = (typeof TARGETS)[number][0];
 
+// Paper of the Technical report: its short and long side in mm.
+export const PAPERS = [['a4', 'A4', 210, 297], ['a3', 'A3', 297, 420], ['a2', 'A2', 420, 594], ['letter', 'Letter', 215.9, 279.4], ['legal', 'Legal', 215.9, 355.6], ['tabloid', 'Tabloid', 279.4, 431.8]] as const;
+// The pages are drawn 277 mm wide by 190 mm (A4 landscape in 10 mm margins), or 215 mm wide when upright, and zoomed to fill the paper.
+// rows: how many times more rows a page takes than A4 landscape; upright some of the extra height goes to cells that wrap.
+export function sheetOf(d: Pick<Required<ReportDesign>, 'paper' | 'portrait'>) {
+  const [, name, short, long] = PAPERS.find(([id]) => id === d.paper) ?? PAPERS[0], [pw, ph] = d.portrait ? [short, long] : [long, short], w = pw - 20, h = ph - 20;
+  const zoom = d.portrait ? w / 215 : Math.min(w / 277, h / 190);
+  return { name: `${name} ${d.portrait ? 'portrait' : 'landscape'}`, page: `${pw}mm ${ph}mm`, w, h, zoom, rows: d.portrait ? (0.85 * (h / zoom - 25)) / 165 : 1 };
+}
+
 // Kept from a saved "my default" design: the house text, not this job's title, client or findings.
 const HOUSE_KEYS: TextKey[] = ['kicker', 'preparedBy', 'objectives', 'scope', 'outstanding', 'excluded', 'disclaimer'];
 
@@ -41,7 +51,7 @@ export function resolveDesign(saved?: ReportDesign, fallback?: ReportDesign): Re
   const pages = (src?.pages ?? []).filter((x) => known.has(x.id) || x.own);
   for (const [i, [id]] of PRES_PAGES.entries()) if (!pages.some((x) => x.id === id)) pages.splice(Math.min(i, pages.length), 0, { id, on: true });
   const text = saved ? { ...saved.text } : Object.fromEntries(HOUSE_KEYS.filter((k) => fallback?.text?.[k] != null).map((k) => [k, fallback!.text![k]]));
-  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, targets: { ...saved?.targets } };
+  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, paper: PAPERS.some(([id]) => id === src?.paper) ? src!.paper! : 'a4', portrait: src?.portrait === true, targets: { ...saved?.targets } };
 }
 
 export const textOf = (d: Required<ReportDesign>, k: TextKey) => d.text[k] ?? TEXT_FIELDS.find((f) => f[0] === k)![2];

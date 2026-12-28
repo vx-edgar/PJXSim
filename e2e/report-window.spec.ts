@@ -69,3 +69,21 @@ test('edit the standard pages: title, note, points, picture, views left off, res
   await win(page).getByRole('button', { name: 'Edit page Projection coverage' }).click(); await editor.getByRole('button', { name: 'Reset' }).click();
   expect((await project(page)).report.pages.find((x: any) => x.id === 'coverage').edit).toEqual({});
 });
+
+test('the Technical report on Letter, upright: the PDF has that paper and nothing runs off a page', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  await win(page).getByLabel('Paper size').selectOption('letter'); await win(page).getByRole('radio', { name: 'Portrait' }).click();
+  await expect(win(page).getByText('Letter portrait pages.')).toBeVisible();
+  expect((await project(page)).report).toMatchObject({ paper: 'letter', portrait: true });
+  expect(await page.evaluate(() => { const { helpFor } = (window as any).__pjx; return [...document.querySelectorAll('.report-paper :is(select, button)')].map((e) => helpFor(e)?.name); })).toEqual(['Paper size', 'Orientation', 'Orientation']);
+  const tab = await opened(page, 'Open report'), sheets = tab.locator('.sheet');
+  await expect(sheets.first()).toBeVisible({ timeout: 30_000 }); await tab.waitForLoadState();
+  expect(await sheets.evaluateAll((all) => all.filter((x) => { const s = x.querySelector(':scope > section')!; return s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1; }).map((x) => x.querySelector('h2')!.textContent))).toEqual([]);
+  if (test.info().project.name === 'chromium') {
+    const pdf = (await tab.pdf({ preferCSSPageSize: true })).toString('latin1');
+    expect((pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length).toBe(await sheets.count());
+    const [w, h] = pdf.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/)!.slice(1).map(Number);
+    expect(w).toBeCloseTo(612, -1); expect(h).toBeCloseTo(792, -1);
+  }
+});

@@ -4,7 +4,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 
 | Layout | Who it is for |
 |---|---|
-| **Technical** (A4) | The crew and the integrator: every figure |
+| **Technical** (on the [paper you choose](#paper-size)) | The crew and the integrator: every figure |
 | **Presentation** (dark, 16:9) | The client: big pictures, page by page |
 
 ## Make a report
@@ -65,6 +65,23 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - The figures and tables always come from the project. Pages about one analysis keep its colours; only their view changes.
 - Changed pages say **edited** in the list.
 - An older version of PJxSim prints these pages as standard.
+
+## Paper size
+
+**What it is for:** printing the Technical report on the paper you have, wide or upright.
+
+**How to use it**
+
+1. In the Report window, choose **Technical**.
+2. Pick the **Paper size**: A4, A3, A2, Letter, Legal or Tabloid.
+3. Pick **Landscape** or **Portrait**. The preview, the report and the PDF take it.
+
+![A page on upright paper](img/25-paper.jpg)
+
+- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule becomes two tables.
+- Larger paper prints everything larger, with sharper pictures.
+- The choice is saved with the project. A new project starts with A4 landscape.
+- The Presentation stays 16:9, for a screen.
 
 ## A report for every zone
 

@@ -266,6 +266,12 @@ export default {
     await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.getByLabel('Client', { exact: true }).fill('City Council'); await s.wait(); await s.shot('25-presentation', { clip: '.report-win', pad: 6 });
     await pages([['25-pres-cover', '.pg', 0], ['25-pres-page', '.pg', 7]]);
   },
+  '25-paper': async () => {
+    const s = await town({ width: 1600, height: 1100 });
+    await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: 'Portrait' }).click(); await s.wait();
+    const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview First page' }).click()]); await t.locator('.sheet').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1000, height: 1100 });
+    await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator('.sheet').screenshot({ path: `${IMG}/25-paper.jpg`, type: 'jpeg', quality: 80 }); await t.close(); await s.page.close();
+  },
   '25-own': async () => {
     const s = await town({ width: 1600, height: 1100 }), L = (n) => s.page.getByRole('group', { name: 'Page', exact: true }).getByLabel(n, { exact: true });
     await s.tool('Report').click(); await s.wait(); await s.page.getByRole('radio', { name: /Presentation/ }).click(); await s.page.locator('.report-pres').getByRole('button', { name: 'None', exact: true }).click();

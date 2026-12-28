@@ -5,6 +5,7 @@
 - **The report is a floating window:** drag it anywhere and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
 - **Preview a page:** opens the page you work on at full size in your browser, without making the whole report. See [Preview a page](25-reports.md#preview-a-page).
 - **Edit the standard pages:** the pencil beside each page of the Presentation changes its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
+- **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
 - **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
 - **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.
