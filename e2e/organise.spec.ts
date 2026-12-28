@@ -1038,8 +1038,8 @@ test('test pattern panel: shuts on a choice and stays shut, UV maps, radar in it
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
   await pickPattern(page, 'UV colour grid');
-  const panel = page.getByRole('dialog', { name: 'Test patterns' });
-  const field = page.locator('.inspector').getByRole('button', { name: /^(Image|Test pattern)$/ }), select = (i?: number) => page.evaluate((i) => { const { app } = (window as any).__pjx; app.actions.select(i === undefined ? [] : [app.store.project.value.projectors[i].id]); }, i);
+  const panel = page.getByRole('dialog', { name: 'Image', exact: true });
+  const field = page.locator('.inspector').getByRole('button', { name: 'Image', exact: true }), select = (i?: number) => page.evaluate((i) => { const { app } = (window as any).__pjx; app.actions.select(i === undefined ? [] : [app.store.project.value.projectors[i].id]); }, i);
   await expect(panel).toHaveCount(0); // a choice shuts it
   await row(page, 'PJ 2').locator('.row-main').click();
   await expect(field).toHaveAttribute('aria-expanded', 'false'); await expect(panel).toHaveCount(0);

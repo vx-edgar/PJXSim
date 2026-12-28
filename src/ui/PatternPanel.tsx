@@ -42,11 +42,10 @@ function Thumb({ kind, p }: { kind: Kind; p: Projector }) {
 // A surface's pattern, dressed as a projector's so both draw the same way.
 const asProjector = (color: string, pattern?: TestPattern) => ({ color, pattern, patternOptions: undefined }) as Projector;
 
-// The inspector's field: the pattern in use; opens the panel. A projector's is called Image; a surface's stays Test pattern, as its own image has a button beside it.
+// The inspector's field: the pattern in use; opens the panel.
 export function PatternButton({ value, p, color, help }: { value: string; p?: Projector; color?: string; help: string }) {
-  const name = p ? 'Image' : 'Test pattern';
-  return <div class="f"><span>{name}</span>
-    <button class="field pat-field" data-help={help} aria-label={name} aria-expanded={open.value} onClick={() => { open.value = !open.value; }}>
+  return <div class="f"><span>Image</span>
+    <button class="field pat-field" data-help={help} aria-label="Image" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}>
       {value !== 'mixed' && <Thumb kind={value as Kind} p={p ?? asProjector(color!)} />}<span>{nameOf(value)}</span><IconChevron size={12} /></button></div>;
 }
 
@@ -77,8 +76,8 @@ export function PatternPanel() {
   };
   // the dome and globe patterns are offered only where there is one: on the stage for a projector, the selected surfaces themselves
   const globe = globeIndex(value) >= 0 || (s ? ss.every(isGlobe) : project.surfaces.some(isGlobe));
-  return <div class="pat-panel" role="dialog" aria-label="Test patterns" ref={ref} style={at ? { left: `${at.x}px`, top: `${at.y}px`, right: 'auto' } : undefined}>
-    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={(e) => dragWindow(e, ref.current!, setAt)}><strong>Test patterns <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
+  return <div class="pat-panel" role="dialog" aria-label="Image" ref={ref} style={at ? { left: `${at.x}px`, top: `${at.y}px`, right: 'auto' } : undefined}>
+    <div class="aim-pop-head pat-head" data-help="pattern.panel" onPointerDown={(e) => dragWindow(e, ref.current!, setAt)}><strong>Image <span class="muted">{s ? (ss.length > 1 ? `${ss.length} surfaces` : s.name) : prj.length > 1 ? `${prj.length} projectors` : prj[0].name}</span></strong>
       <button class="btn ghost" aria-label="Close" onClick={() => { open.value = false; }}>×</button></div>
     <div class="pat-list">{SECTIONS.map(([title, list]) => (s && title === 'Your content') || (!globe && title === 'Dome and globe') ? null : <section key={title}><h4>{title}</h4>
       <div class="pat-grid" role="radiogroup" aria-label={title}>{list.map(([k, n, help]) => <button key={k} class={`pat-card ${value === k ? 'on' : ''}`} role="radio" aria-checked={value === k} data-help={help} onClick={() => pick(k)}>
