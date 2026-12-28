@@ -26,7 +26,7 @@ export function checksHtml(d: Design, prj: Projector[], facts: Map<string, Retur
     const f = facts.get(x.id)!;
     return inLens(x) && !(f.imageW && f.imageH && imageOutside({ width: f.imageW, height: f.imageH }, imageLimits(x.ref)));
   });
-  if (known.length) rows.push({ key: 'limits', item: 'Zoom, shift and image size in lens limits', target: 'all', design: `${good.length} of ${known.length}`, pass: good.length === known.length });
+  if (known.length) rows.push({ key: 'limits', item: 'Zoom, shift, size in lens limits', target: 'all', design: `${good.length} of ${known.length}`, pass: good.length === known.length });
   const people = surfaces.filter((x) => x.visible && x.kind === 'person' && x.person), beams = prj.map(folded);
   const lit = people.filter((x) => beams.some((p) => inBeam(p, x.position, PEOPLE[x.person!].height, (at) => {
     const dir = sub(at, p.position), { from, k } = beamStart(p, dir), hit = app.vp.probe(from, dir);
@@ -124,7 +124,7 @@ export const tags = (faces: Face[], xy: (p: Vec3) => Pt, above = false) => faces
   return `<g class="tag"><rect x="${x - 20}" y="${y - 20}" width="${22 + 18 * f.key.length}" height="40" rx="8"/><text x="${x - 9 + 9 * f.key.length}" y="${y + 10}" text-anchor="middle">${f.key}</text></g>`;
 }).join('');
 
-export const SETTING_OUT_CSS = `.fail { color: #c62828; } .verdict { display: inline-block; min-width: 10mm; padding: .2mm 1.6mm; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
+export const SETTING_OUT_CSS = `.fail { color: #c62828; } .verdict { display: inline-block; min-width: 10mm; padding: .3mm 1.6mm 0; line-height: 3.1mm; vertical-align: middle; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
 .drawings { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; } .drawing > div { position: relative; } .drawing img { height: auto; } .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .drawing text { font: 600 27px system-ui, sans-serif; fill: #fff; stroke: #1a1a1a; stroke-width: 6px; paint-order: stroke; } .drawing path { stroke-width: 2.5; } .drawing .dim, .drawing .ground { stroke: #fff; fill: none; } .drawing .ground { stroke-dasharray: 14 8; opacity: .6; } .drawing .fold { fill: none; }
 .drawing .tag rect { fill: #fff; } .drawing .tag text { fill: #1a1a1a; stroke: none; }

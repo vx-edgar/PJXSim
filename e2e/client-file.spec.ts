@@ -272,7 +272,7 @@ test.describe('the file', () => {
     await btn(page, 'Equipment').click();
     await btn(page, 'Report').click();
     const report = page.frameLocator('iframe[title="Technical report"]');
-    await expect(report.getByText(/page 1 of/).first()).toBeVisible(); await expect(report.getByRole('button', { name: /Print or save as PDF/ })).toBeVisible();
+    await expect(report.getByText(/^1 of/).first()).toBeVisible(); await expect(report.getByRole('button', { name: /Print or save as PDF/ })).toBeVisible();
     const used = await report.locator('table.used tr').allInnerTexts(), cells = (r: string[]) => r.map((x) => x.split(/\t|\n/).map((v) => v.trim()).filter(Boolean));
     expect(cells(rows)).toEqual(cells(used)); expect(cells(rows).at(-1)![1]).toBe('4'); // the stack counts as 2
     await page.keyboard.press('Escape'); await expect(page.getByRole('dialog')).toHaveCount(0);

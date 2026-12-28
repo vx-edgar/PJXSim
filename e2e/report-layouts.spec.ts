@@ -24,7 +24,7 @@ test('presentation report', async ({ page, context }) => {
   await expect(tab.locator('.cover')).toContainText('Prepared for Example Events');
   await expect(tab.locator('.vlist')).toContainText(['Guest arrival']);
   await expect(tab.locator('.planbox svg circle').first()).toBeVisible();
-  await expect(tab.locator('.scale .band')).toHaveCount(8);
+  await expect(tab.locator('.pg', { has: tab.getByRole('heading', { name: 'Projected illuminance' }) }).locator('table.scale tr')).toHaveCount(8);
   await expect(tab.getByText('Thank you', { exact: true })).toHaveCount(0);
   if (test.info().project.name === 'chromium') {
     const pdf = await tab.pdf({ preferCSSPageSize: true, printBackground: true });
@@ -45,7 +45,7 @@ test('one throw ratio per projector, before the lens range, in both layouts', as
   await expect(lenses.locator('th').nth(5)).toHaveText('Throw used', { timeout: 30_000 });
   await expect(lenses.locator('th').nth(6)).toHaveText('Throw range');
   expect(new Set(used.map(([, t]) => t)).size).toBe(2);
-  for (const [name, t] of used) await expect(lenses.locator('tr', { hasText: name })).toContainText(t);
+  for (const [name, t] of used) await expect(lenses.locator('table').first().locator('tr', { hasText: name })).toContainText(t);
   await toolBtn(page, 'Report').click();
   await page.getByRole('radio', { name: /Presentation/ }).click();
   const pres = await open(), card = pres.locator('.card', { hasText: 'Throw ratio range' }).first();
@@ -73,11 +73,14 @@ test('the starred view is the main picture of both layouts', async ({ page, cont
     return { src, all };
   };
   const tech = () => pic(/Technical/, '.summary .hero img'), pres = () => pic(/Presentation/, '.cover .cr img');
+  // the cover with its picture chosen by hand: the same page, so the same picture to the byte
+  const cover = (view?: string) => page.evaluate((v) => (window as any).__pjx.app.store.commit('Cover', (d: any) => { d.report = { ...d.report, pages: [{ id: 'cover', on: true, edit: v ? { picture: { view: v } } : {} }] }; }), view);
+  await cover('std:3d'); const plain = await pres(); await cover('v2'); const two = await pres(); await cover();
   let t = await tech(), p = await pres();
-  expect(t.src).toBe(t.all[0]); expect(p.src).toBe(p.all[0]); // no star: the first view, and the 3D view on screen
+  expect(t.src).toBe(t.all[0]); expect(p.src).toBe(plain.src); // no star: the first view, and the 3D view on screen
   await page.evaluate(() => (window as any).__pjx.app.actions.setDefaultView('v2'));
   t = await tech(); p = await pres();
-  expect(t.src).toBe(t.all[1]); expect(p.src).toBe(p.all[5]); // four standard views, then One and Two
+  expect(t.src).toBe(t.all[1]); expect(p.src).toBe(two.src); expect(two.src).not.toBe(plain.src);
   expect(t.all[1]).not.toBe(t.all[0]);
 });
 
@@ -101,7 +104,7 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
   const pres = await open();
   await expect(pres.locator('.cover .logo')).toBeVisible();
   expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
-  await expect(pres.locator('.pg:not(.bare) > .logo')).toHaveCount(await pres.locator('.pg:not(.bare)').count());
+  await expect(pres.locator('.pg:not(:has(.cover, .thanks)) > header .logo')).toHaveCount(await pres.locator('.pg:not(:has(.cover, .thanks))').count()); // those two show it large
   await toolBtn(page, 'Report').click();
   await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
   await expect((await open()).locator('.logo')).toHaveCount(0);
@@ -164,7 +167,7 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   tab = await open(/Technical/);
   await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1, { timeout: 30_000 });
   await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/, /^Pixel stretch/]); // lux keeps its own page
-  await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  await expect(tab.locator('table.by-column th', { hasText: 'Contrast, estimate' }).first()).toBeAttached();
   const cap = tab.locator('.grid4 figcaption');
   await expect(cap.filter({ hasText: 'Plan' })).toContainText('No lit surface faces this view'); // the wall is edge-on
   await tab.emulateMedia({ media: 'print' });
@@ -187,11 +190,11 @@ test('technical report: details, pass or fail, plan and section', async ({ page,
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.targets)).toEqual({ lit: 100, lux: 1 });
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const checks = tab.locator('table.checks');
-  await expect(tab.locator('.details')).toContainText('Example Events', { timeout: 30_000 });
-  await expect(tab.locator('.sheet').nth(1)).toContainText('EX-001 · Rev 00');
+  await expect(tab.locator('header').first()).toContainText('Example Events', { timeout: 30_000 });
+  await expect(tab.locator('.sheet').nth(1).locator('header')).toContainText(/EX-001.*Rev 00.*2 of/);
   await expect(checks.locator('tr', { hasText: 'Surfaces lit' })).toContainText('FAIL');
   await expect(checks.locator('tr', { hasText: 'Average brightness' })).toContainText('PASS');
-  await expect(tab.locator('.drawing svg .zero')).toHaveCount(2);
+  await expect(tab.locator('.drawings .drawing svg .zero')).toHaveCount(2); await expect(tab.locator('.strip .drawing svg .zero')).toHaveCount(2); // and small on page 1
   // the width of the wall is on the plan as a dimension
   const width = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].params.width as number);
   await expect(tab.locator('.drawing').first().getByText(`${width.toFixed(2)} m`)).toBeVisible();
@@ -210,8 +213,9 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   const faces = sheet('Faces');
   await expect(faces.locator('tr', { hasText: 'A Left wing' })).toBeVisible({ timeout: 30_000 });
   await expect(faces.locator('tr', { hasText: 'B Right wing' })).toContainText('2.00');
-  await expect(sheet('Checks').locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
-  await expect(sheet('Checks').locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
+  const checks = tab.locator('table.checks');
+  await expect(checks.locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
+  await expect(checks.locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
   await expect(sheet('To close before approval').locator('.close')).toContainText('Pixels are larger than the target');
   await expect(sheet('Design against site').locator('.nine')).toHaveCount(2);
   await expect(sheet('Room left in each lens').locator('.room')).not.toHaveCount(0);
@@ -242,10 +246,10 @@ test('technical report on a dome lit inside and outside: each side on its own', 
   const lands = sheet('Dome, section through both rigs');
   await expect(lands.locator('tr', { hasText: 'OUT' })).toContainText('outside');
   await expect(lands.locator('tr', { hasText: 'OUT' }).locator('td').nth(4)).toHaveText(/^15\./); // the near skin: it used to shine through the seam to the far one
-  await expect(sheet('Projector schedule').locator('tr', { hasText: 'OUT' }).locator('td').nth(10)).toHaveText(/^15\./);
+  await expect(sheet('Projector schedule').locator('tr', { hasText: 'Distance' }).locator('td').nth(1)).toHaveText(/^15\./);
   await expect(tab.getByRole('heading', { name: 'Blend', exact: true })).toHaveCount(0);
   await expect(sheet('Design against site').locator('table.site')).toHaveCount(2);
-  await expect(sheet('Surfaces').locator('tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
+  await expect(sheet('Surfaces').locator('table.surfaces tr')).toHaveText([/^Surface/, /^Dome, inside/, /^Dome, outside/]);
   expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor((window as any).__pjx.app.store.project.value.surfaces[0].id) && (window as any).__pjx.app.vp.probe([0, 2, 0], [0, 0, 1])?.distance)).toBeCloseTo(4.58, 1); // the dome is whole again after its cut-open picture
 });
