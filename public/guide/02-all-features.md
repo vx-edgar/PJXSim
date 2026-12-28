@@ -11,6 +11,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |
 | [Autosave](03-home-and-projects.md#autosave) | Saving the project to its file without pressing **Save** |
+| [Progress bars](03-home-and-projects.md#progress-bars) | Seeing how far a long job is: imports, reports, uploads and exports |
 | [Duplicate a project](03-home-and-projects.md#duplicate-a-project) | Trying a big change, or starting the next job from the last one, without touching the original |
 | [Rename a project](03-home-and-projects.md#rename-a-project) | The name shows in Recent, on the report and in the names of saved files |
 | [Undo and redo](03-home-and-projects.md#undo-and-redo) | Taking back a mistake |

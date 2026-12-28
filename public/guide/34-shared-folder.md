@@ -145,7 +145,7 @@ The note also goes away when they open another project, and at the latest five m
 
 **What it is for:** going on with your work straight after **Save**, also with a big model on a slow connection.
 
-**How to use it:** press **Save**. The project is saved on this device at once, and the amber light goes off. The upload follows by itself: the title bar says **Uploading to Shared folder**, then **Saved to Shared folder** with the time. You can keep working, save again, open another project or go to **Home** meanwhile.
+**How to use it:** press **Save**. The project is saved on this device at once, and the amber light goes off. The upload follows by itself: the title bar says **Uploading to Shared folder**, a bar in the bottom left corner shows how far it is, then **Saved to Shared folder** with the time. You can keep working, save again, open another project or go to **Home** meanwhile.
 
 ![The upload goes on while you work](img/34-upload.jpg)
 

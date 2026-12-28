@@ -6,7 +6,7 @@ import { reportHtml } from '../report/report';
 import { fitRange } from '../analysis/stats';
 import { solo, measureColor, coverageLook } from '../core/view-prefs';
 import { lengthUnit } from '../core/length';
-import { download, toast } from '../core/platform';
+import { download, progress, toast, type Step } from '../core/platform';
 import { videoBlob } from '../core/video';
 import { packedMeshes } from '../library/meshes';
 import { personFiles } from '../scene/people';
@@ -77,7 +77,7 @@ export interface ClientPage { html: Blob; open: Blob; pin: boolean; videos: bool
 export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live'] } // options: the design options the client can pick from, first one first; none = the one on stage
 interface Taken { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
 
-async function takeEach(options: string[]): Promise<Taken[]> {
+async function takeEach(options: string[], step: Step): Promise<Taken[]> {
   const { vp } = app, own = app.store.project.value, names = everyOption(own), out: Taken[] = [], only = solo.value;
   await onStage(options.map((id) => inOption(own, id)), async (p) => {
     const view = openingView(p, { ...vp.orbitView(), mode: p.settings.mode });
@@ -86,11 +86,12 @@ async function takeEach(options: string[]): Promise<Taken[]> {
     let report: string;
     try { report = await reportHtml(); } finally { solo.value = only; }
     out.push({ ...names.find((o) => o.id === p.activeLayerId)!, project: p, lit, report, poster, view });
+    await step(0.05 + 0.65 * out.length / options.length);
   });
   return out;
 }
 
-async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<ClientPage | null> {
+async function makePage({ pin = '', options = [], live }: ShareWhat, step: Step): Promise<ClientPage | null> {
   const { store, vp } = app, p = store.project.value;
   let ids = options.filter((id) => everyOption(p).some((l) => l.id === id));
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
@@ -102,7 +103,8 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
   if (missing.length) { toast(`Can’t make the share preview: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return null; }
   const page: string = await asset('client-page.json').then((r) => r.json()).catch(() => { throw new Error('The client page is missing from this build'); });
 
-  const look = vp.orbitView().look!, taken = await takeEach(ids), { view } = taken[0], only = solo.value;
+  await step(0.05);
+  const look = vp.orbitView().look!, taken = await takeEach(ids, step), { view } = taken[0], only = solo.value;
   const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
   const shows = taken.map((x, i) => ({ name: x.name, zone: x.zone, view: x.view, lit: x.lit, report: takePictures(x.report, at).report,
@@ -120,10 +122,12 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
   let room = LIMIT - page.length - (await pack(show)).length - videos.reduce((n, v) => n + v.b64.reduce((m, b) => m + b.length, 0), 0);
   const url = (x: Asset) => `data:${x.format};base64,${x.data}`, room1 = Math.max(room, 1e6) * (models.size > 1 || !models.has(undefined) ? 0.5 : 1);
   const [cover, ...small] = await shrink([taken[0].poster, ...reported, ...images.map(([, x]) => url(x))], room1);
+  await step(0.8);
   show.pictures = small.slice(0, reported.length);
   images.forEach(([id, x], i) => { const u = small[reported.length + i]; show.assets[id] = { ...x, format: u.slice(5, u.indexOf(';')), data: u.slice(u.indexOf(',') + 1) }; });
   room -= [cover, ...small].reduce((n, u) => n + u.length, 0);
   Object.assign(show.assets, (await packModels({ ...projects[0], surfaces }, Math.max(room, 1e6), all)).assets);
+  await step(0.9);
   const open = clientHtml(page, { title: p.name, poster: cover, data: await pack(show), videos });
   return { html: pin ? await lockPage(open, pin) : open, open, pin: !!pin, videos: videos.length > 0 };
 }
@@ -132,8 +136,8 @@ async function makePage({ pin = '', options = [], live }: ShareWhat): Promise<Cl
 let last: Promise<unknown> = Promise.resolve();
 export function clientPage(what: ShareWhat) {
   const next = last.then(async () => {
-    const close = toast('Making the share preview…', 0);
-    try { return await makePage(what); } finally { close(); }
+    const bar = progress('Making the share preview…', 0);
+    try { return await makePage(what, bar.step); } finally { bar.close(); }
   });
   last = next.catch(() => {});
   return next;

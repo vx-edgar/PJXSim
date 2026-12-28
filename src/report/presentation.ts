@@ -18,6 +18,7 @@ import { PAGE_PARTS, PICTURE_MODES, STANDARD, STD_VIEWS, tableRows, textPages, t
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
 import type { Simulated } from './disclaimer';
+import type { Step } from '../core/platform';
 import { logoHtml } from './logo';
 import { projectTitle } from '../model/options';
 import type { CustomPage, PageEdit, PagePicture, Projector, SavedView, ShotUnit, Vec3 } from '../model/types';
@@ -48,7 +49,7 @@ export function pictureView(v: PagePicture, p: { views: SavedView[]; defaultView
 export function isoView(vp: typeof app.vp): View { const was = vp.currentView(), wv = vp.view.value; vp.setView('iso'); const v = vp.currentView()!; if (was) vp.applyView(was); else vp.setView(wv); return { name: 'Isometric', mode: 'coverage', ...v }; }
 
 // only: just this page, ticked or not (Preview page).
-export async function presentationHtml(only?: string): Promise<string> {
+export async function presentationHtml(only?: string, step: Step = async () => {}): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
   const logo = await logoHtml(p, d.logo, true);
@@ -109,7 +110,9 @@ export async function presentationHtml(only?: string): Promise<string> {
     else textPages(text, 2400, 80).forEach((ps) => put(`<div class="words${text.length > 900 ? ' cols' : ' large'}">${words(ps)}</div>`));
   };
 
-  for (const { id, own: mine, edit = {} } of d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[]) {
+  const wanted = d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[];
+  for (const [n, { id, own: mine, edit = {} }] of wanted.entries()) {
+    await step((n + 1) / (wanted.length + 1)); // the figures were the first step
     if (mine) { const n = pages.length; drawOwn(mine); if (!['text', 'table'].includes(mine.kind) && mine.pictures.some((x) => !x.asset)) for (const pg of pages.slice(n)) pg.sim = 'pictures'; continue; }
     const pic = (w = W, h = H) => { // the page's picture, as standard or as chosen in its editor
       const v = edit.picture ?? {}, file = v.asset ? p.assets[v.asset] : undefined;

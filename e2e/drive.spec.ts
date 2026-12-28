@@ -400,6 +400,7 @@ test('Save is done at once and the upload follows: work goes on, a second Save i
 test('an upload whose answer got lost is not a clash', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = () => drive.named('Museum.pjx')!;
   await signIn(page); await saveShared(page, 'Museum'); await rename(page, 'Arrived');
+  await expect.poll(() => [...drive.files.values()].some((f) => f.name.endsWith('.jpg'))).toBe(true); // Home's picture is up, or the route below takes it for the project
   await page.route('https://www.googleapis.com/up?**', async (r) => { drive.put(file().id, { properties: await page.evaluate(() => (window as any).last) }, r.request().postDataBuffer(), 'Ana Cruz'); await r.abort(); });
   await page.route('**/upload/drive/**', async (r) => { const { properties } = r.request().postDataJSON() ?? {}; if (properties) await page.evaluate((p) => { (window as any).last = p; }, properties); await r.fallback(); });
   await save(page); await expect(note(page)).toContainText('Waiting to upload'); expect(file().data.toString()).toContain('Arrived'); const rev = file().headRevisionId;

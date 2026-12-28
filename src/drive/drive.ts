@@ -2,7 +2,7 @@
 // Rule: nothing on Drive is replaced unless it is still the version our copy came from; otherwise the person chooses.
 import { effect, signal, untracked } from '@preact/signals';
 import { app, overlay } from '../ui/app-parts';
-import { isDesktop, toast } from '../core/platform';
+import { isDesktop, progress, toast } from '../core/platform';
 import { newId } from '../core/ids';
 import { newProject } from '../store/defaults';
 import { projectBlob, readProject, serializeProject } from '../model/file';
@@ -70,11 +70,13 @@ async function take(id: string) {
 }
 // Release edit: everything goes up first, so the next person starts from it, and a snapshot is kept of where we left off.
 let going = false, stay = false, releasing = false, handing: Promise<void> = Promise.resolve(); // stay: opened again while the upload ran, so it is not released after all; releasing: too late for that
+let handBar: ReturnType<typeof progress> | null = null; // the upload is most of it
 function letGo() {
   stay = false;
   if (going) return;
   going = true; releasing = false; status();
-  handing = handOver(turnAsk.value?.name).catch(notReleased).finally(() => { going = false; status(); });
+  upBar?.close(); upBar = null; handBar = progress('Releasing: saving…'); // one bar for all of it
+  handing = handOver(turnAsk.value?.name).catch(notReleased).finally(() => { going = false; handBar?.close(); status(); });
 }
 const notReleased = (e: unknown) => { toast(`Not released: ${e instanceof Offline ? 'no internet' : e instanceof NeedSignIn ? 'sign in to Google' : (e as Error).message}`, 7000); };
 // The editor goes to Home: the same, and then the project closes. A save that has to wait does so once it is up (work()).
@@ -94,6 +96,7 @@ async function handOver(asked?: string) {
     if (!up() && project.value === p) { toast('Not released: your changes are not in the shared folder yet', 7000); return; } // else they worked on meanwhile: once more
   }
   releasing = true;
+  void handBar?.step(0.95, 'Releasing: snapshot…');
   await beating;
   await keepSnapshot(await api.meta(id)).catch((e) => { toast(`No snapshot was kept: ${(e as Error).message || 'no internet'}`, 9000); });
   if (held !== id) return;
@@ -194,8 +197,10 @@ async function queue(p: Project, { to, auto }: { to?: string; auto?: boolean } =
 async function put(w: Waiting, name: string): Promise<api.DriveFile> {
   const p: Project = JSON.parse(w.data), open = app.store.project.value;
   await fillAssets(p, open.assets);
-  return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p));
+  return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p), (at) => uploaded(name, at));
 }
+let upBar: ReturnType<typeof progress> | null = null;
+const uploaded = (name: string, at: number) => void (going ? handBar?.step(at * 0.9, 'Releasing: uploading…') : (upBar ??= progress(`Uploading ${name}…`, at)).step(at));
 const pictures = new Map<string, string>(); // Home's picture of a copy that was saved and never opened, by its project
 // f: the file with this save in it.
 function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unknown> } {
@@ -329,7 +334,7 @@ async function work() {
     const one = goUp(w);
     sending = { project: w.project, done: one.catch(() => {}) };
     try { await one; } catch (e) { if (cut(e)) return; if (!(e instanceof api.Gone)) toast(`Could not upload ${w.name}: ${(e as Error).message}`, 8000); }
-    finally { sending = null; }
+    finally { sending = null; upBar?.close(); upBar = null; }
   }
 }
 async function goUp(w: Waiting) {
@@ -350,19 +355,19 @@ async function goUp(w: Waiting) {
 // ---- opening ----
 const show = async (p: Project, history?: Awaited<ReturnType<typeof loadHistory>>) => { app.store.load(p, history); overlay.value = null; await app.vp.sync.whenLoaded(); app.vp.frameAll(); };
 async function fetchOpen(f: api.DriveFile) {
-  const busy = toast(`Opening ${f.name}…`, 0);
+  const bar = progress(`Opening ${f.name}…`);
   try {
-    const p = await readProject(await api.content(f.id).then((r) => r.blob()));
+    const p = await readProject(await api.read(f, bar.step));
     if (stem(fileName(p.name)) !== stem(f.name)) p.name = stem(f.name); // renamed since it was saved
     await app.flushAutosave();
     void show(p);
     wrote(p, { id: f.id, rev: f.headRevisionId, name: p.name, at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime) });
     await editWaiting((l) => l.filter((w) => w.project !== p.id));
-  } finally { busy(); }
+  } finally { bar.close(); }
 }
 export async function openDrive(id: string, project = files().ofDrive(id)): Promise<void> {
   if (refOf(app.store.project.value)?.id === id) { // back from Home while it is still being saved and released
-    if (going && held === id && !releasing) { stay = true; away = false; overlay.value = null; status(); return; }
+    if (going && held === id && !releasing) { stay = true; away = false; handBar?.close(); overlay.value = null; status(); return; }
     await handing;
   }
   away = false;
@@ -386,7 +391,7 @@ export async function openDrive(id: string, project = files().ofDrive(id)): Prom
         { id: 'copy', label: 'Open a copy', note: `Makes “${name} copy” in the shared folder for you to edit.` },
         ...(mine(h) ? [{ id: 'take', label: 'Edit here', note: `Takes over from ${h.device}. Save there first.` }] : [])] });
       if (!a.id) return;
-      if (a.id === 'copy') { await app.flushAutosave(); const p = await readProject(await api.content(id).then((r) => r.blob())); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
+      if (a.id === 'copy') { await app.flushAutosave(); const bar = progress(`Copying ${name}…`), p = await api.read(f, bar.step).then(readProject).finally(bar.close); await beside(p, `${name} copy`); overlay.value = null; app.vp.frameAll(); return; }
       look = a.id === 'look';
     }
     if (looking) { looking = null; status(); } // shows the file's own project again

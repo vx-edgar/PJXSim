@@ -2,7 +2,8 @@
 // No editing code here, so the share preview's viewer can use it too.
 import { signal } from '@preact/signals';
 
-export const toasts = signal<{ id: number; text: string }[]>([]);
+export interface Toast { id: number; text: string; at?: number | null } // at: it has a progress bar, 0 to 1; null: how far can't be told
+export const toasts = signal<Toast[]>([]);
 let toastId = 0;
 // A part of the app that won't load: an update of the web version removed it while this page stayed open. Chrome and Firefox / Safari wording.
 const PART = /[^:]*(dynamically imported module|Importing a module script failed).*/;
@@ -14,6 +15,24 @@ export function toast(text: string, ms = 4000) {
   const close = () => { toasts.value = toasts.value.filter((t) => t.id !== id); };
   if (ms > 0) setTimeout(close, ms);
   return close;
+}
+
+// A message with a progress bar, for work that takes a while. step moves the bar and, now and then, lets the page draw it:
+// work on the page's own thread would hide it otherwise. A hidden page draws nothing, and its timers are slow: no waiting there.
+export type Step = (at: number | null, text?: string) => Promise<void>;
+export function progress(text: string, at: number | null = null): { step: Step; close: () => void } {
+  const id = toastId++;
+  let drawn = -Infinity, was = at;
+  toasts.value = [...toasts.value, { id, text, at }];
+  return {
+    async step(to, say = text) {
+      if (say !== text || to === null || was === null || Math.abs(to - was) >= 0.01) { text = say; was = to; toasts.value = toasts.value.map((t) => (t.id === id ? { id, text, at: to } : t)); }
+      if (document.hidden || performance.now() - drawn < 100) return;
+      await new Promise((r) => setTimeout(r, 30));
+      drawn = performance.now();
+    },
+    close: () => { toasts.value = toasts.value.filter((t) => t.id !== id); },
+  };
 }
 
 // Inside the desktop app (Tauri) the webview cannot download: ask where to save with the native dialog.
@@ -61,22 +80,26 @@ export async function download(name: string, data: string | Uint8Array | Blob, t
 }
 
 // Write a file saved or opened before, without asking. False: not possible (moved drive, no permission), so ask where.
-export async function writeAt(path: string, file: Blob): Promise<boolean> {
+export async function writeAt(path: string, file: Blob, quiet = false): Promise<boolean> {
   try {
-    if (isDesktop) await saveFile(path, file);
+    if (isDesktop) await saveFile(path, file, quiet);
     else await (await (globalThis as any).claude.use('desktop')).fs.writeFile(path, await plain(file));
     return true;
   } catch { return false; }
 }
 // Piece by piece, so a big project is never in memory whole; src-tauri/src/lib.rs puts them in a new file that takes the old one's place at the end.
 const PIECE = 16 * 2 ** 20;
-async function saveFile(path: string, file: Blob) {
+async function saveFile(path: string, file: Blob, quiet = false) {
   const { invoke } = await import('@tauri-apps/api/core');
   const to = JSON.stringify(path).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`); // a header takes plain letters only
-  for (let at = 0; at === 0 || at < file.size; at += PIECE) {
-    const part = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
-    await invoke('save_file', part, { headers: { path: to, first: String(at === 0), last: String(at + PIECE >= file.size) } });
-  }
+  const bar = quiet ? null : progress(`Saving ${path.split(/[\\/]/).pop()}…`, 0);
+  try {
+    for (let at = 0; at === 0 || at < file.size; at += PIECE) {
+      const part = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+      await invoke('save_file', part, { headers: { path: to, first: String(at === 0), last: String(at + PIECE >= file.size) } });
+      void bar?.step(Math.min(1, (at + PIECE) / file.size));
+    }
+  } finally { bar?.close(); }
 }
 // The claude.ai preview takes a text or bytes; a project without models is text.
 const plain = async (file: Blob) => { const b = new Uint8Array(await file.arrayBuffer()); return b[0] === 0x7b ? new TextDecoder().decode(b) : b; };

@@ -6,6 +6,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { app } from './app-parts';
 import { dropUnused, pickFiles, readImage, toast } from '../actions';
 import { Slider, Sub } from './fields';
+import { Bar } from './Overlays';
 import { registerHelp } from './help';
 import { newId } from '../core/ids';
 import { fmtLen } from '../core/length';
@@ -122,7 +123,7 @@ function PictureDialog({ first, was, close, use, room }: { first: Pic | null; wa
     <div class="dialog wide picture" tabIndex={-1} ref={(d) => { if (d && !d.contains(document.activeElement)) d.focus(); }}>
       <h2>Edit picture</h2>
       <div class="picture-parts">
-        <div class="picture-view">{!pic && pdf && pdf.doc.numPages > 1 ? <PdfPages pdf={pdf} busy={busy} pick={(n) => void page(pdf, n)} /> : !pic ? <p class="muted">{busy ? 'Opening…' : 'Choose a picture or a PDF, or paste a picture you copied with ⌘V or Ctrl+V.'}</p> : <div>
+        <div class="picture-view">{!pic && pdf && pdf.doc.numPages > 1 ? <PdfPages pdf={pdf} busy={busy} pick={(n) => void page(pdf, n)} /> : !pic ? busy ? <div class="muted opening">Opening…<Bar at={null} name="Opening" /></div> : <p class="muted">Choose a picture or a PDF, or paste a picture you copied with ⌘V or Ctrl+V.</p> : <div>
           <canvas ref={canvas} role="img" aria-label={pic.asset.fileName} />
           <div class="picture-crop" data-help="picture.crop" role="group" aria-label="Crop" tabIndex={0} style={{ left: x, top: y, width: w, height: h }} onPointerDown={drag} onKeyDown={keys}>
             {GRIPS.map((g) => <i key={g} data-grip={g} />)}</div>

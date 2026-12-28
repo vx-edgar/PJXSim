@@ -138,9 +138,16 @@ export function ContextMenu() {
   );
 }
 
+// Messages at the bottom centre, work with a progress bar in the bottom left corner (Edgar).
 export function Toasts() {
-  return <div class="toasts" role="status" aria-live="polite">{toasts.value.map((t) => <div key={t.id} class="toast">{t.text}</div>)}</div>;
+  const all = toasts.value;
+  return <><div class="toasts" role="status" aria-live="polite">{all.map((t) => t.at === undefined && <div key={t.id} class="toast">{t.text}</div>)}</div>
+    <div class="toasts works" role="status" aria-live="polite">{all.map((t) => t.at !== undefined && <div key={t.id} class="toast work"><span>{t.text}</span>
+      {t.at !== null && <b aria-hidden="true">{Math.round(t.at * 100)}%</b>}<Bar at={t.at} name={t.text} /></div>)}</div></>;
 }
+// How far something is, 0 to 1; null: it can't be told, and the bar runs along. Moved by the graphics card, so it goes on while the page is busy.
+export const Bar = ({ at, name }: { at: number | null; name: string }) =>
+  <i class={`bar${at === null ? ' runs' : ''}`} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={at === null ? undefined : Math.round(at * 100)}><i style={at === null ? undefined : { transform: `scaleX(${at})` }} /></i>;
 
 const TOOLS: [Tool, string, string, (p: { size?: number }) => any][] = [
   ['move', 'Move', 'M', IconMove], ['rotate', 'Rotate', 'R', IconRotate], ['scale', 'Scale', 'E', IconScale], ['pivot', 'Anchor point', 'P', IconAnchor], ['select', 'Select only', 'V', IconPointer], ['measure', 'Measure', 'T', IconRuler], ['tape', 'Tape', '⇧T', IconTape]];
