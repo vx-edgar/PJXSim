@@ -38,7 +38,7 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 
 1. **Camera:** the layout, **Perspective** (3D), **Top**, **Front**, **Side**, **Through lens**, **From seat** and **Saved views**. The flat views read like a plan or an elevation. On a laptop screen they are on the view cube.
 2. **What shows:** **Grid** (G), the 1 m floor grid, **Beams** (B) and **Scale**.
-3. **How it is drawn:** **Wireframe**, **Boxy** and **Simplify**.
+3. **How it is drawn:** **X-ray**, **Boxy** and **Simplify**.
 4. **Analysis:** the [analysis modes](18-analysis.md).
 
 Each button is explained below.
@@ -65,13 +65,13 @@ Each button is explained below.
 
 ![All beams on](img/04-beams.jpg)
 
-## Wireframe
+## X-ray
 
-**What it is for:** seeing what stands behind or inside something, like X-ray.
+**What it is for:** seeing what stands behind or inside something.
 
-**How to use it:** press **Wireframe** (Wire). Surfaces and models turn see-through with their edges drawn; truss, scaffold and projectors become lines. Light, shadows and all figures stay the same.
+**How to use it:** press **X-ray**. Surfaces and models turn see-through with their edges drawn; truss, scaffold and projectors become lines. Light, shadows and all figures stay the same.
 
-![Wireframe on](img/04-wire.jpg)
+![X-ray on](img/04-wire.jpg)
 
 ## Boxy
 
@@ -114,7 +114,7 @@ Light models never change, because they already move fast.
 - **Rename** (3, the pencil) changes its name. The **×** deletes it.
 - **PNG** (5, the picture) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
 
-A view keeps the camera, the analysis mode, and Grid, Beams, Boxy, Wireframe, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
+A view keeps the camera, the analysis mode, and Grid, Beams, Boxy, X-ray, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.
 
 ## From a seat
 
@@ -137,7 +137,7 @@ See [People and seats](11-people-and-seats.md) to add them.
 2. Choose what each pane shows from the list in its corner: perspective, isometric, a flat view, a projector's lens or a seat.
 3. Click in a pane to make it the active one, with the bright frame. The view bar and the view cube work on that pane.
 
-**Wireframe**, **Beams** and **Boxy** are under each view and change only that view.
+**X-ray**, **Beams** and **Boxy** are under each view and change only that view.
 
 ![Four views at once](img/04-split.jpg)
 

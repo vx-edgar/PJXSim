@@ -99,10 +99,10 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   await shot(page, 'corner-block');
 
   // wireframe toggle
-  await page.getByRole('button', { name: 'Wireframe' }).click();
-  await expect(page.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'X-ray' }).click();
+  await expect(page.getByRole('button', { name: 'X-ray' })).toHaveAttribute('aria-pressed', 'true');
   await shot(page, 'wireframe');
-  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.getByRole('button', { name: 'X-ray' }).click();
 
   // a line array effector copies a tower like any surface
   const tower = (await P(page)).surfaces.find((s: any) => s.kind === 'scaffold-tower');

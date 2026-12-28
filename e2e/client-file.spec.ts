@@ -257,14 +257,14 @@ test.describe('the file', () => {
     const frame = () => pixels(page, '__viewer', FRONT, [[0.76, 0.5]]);
     const a = String(await frame()); await expect.poll(async () => String(await frame()), { intervals: [400] }).not.toBe(a);
     await btn(page, 'Pause').click(); await page.waitForTimeout(400); const still = String(await frame()); await page.waitForTimeout(700); expect(String(await frame())).toBe(still);
-    for (const n of ['Edge blending', 'Beams', 'Wireframe']) { const on = await btn(page, n).getAttribute('aria-pressed'), was = await picture(); await btn(page, n).click(); await expect(btn(page, n)).toHaveAttribute('aria-pressed', on === 'true' ? 'false' : 'true'); await page.waitForTimeout(300); expect(await picture(), n).not.toBe(was); }
+    for (const n of ['Edge blending', 'Beams', 'X-ray']) { const on = await btn(page, n).getAttribute('aria-pressed'), was = await picture(); await btn(page, n).click(); await expect(btn(page, n)).toHaveAttribute('aria-pressed', on === 'true' ? 'false' : 'true'); await page.waitForTimeout(300); expect(await picture(), n).not.toBe(was); }
     await btn(page, 'Play').click(); await expect(btn(page, 'Pause')).toBeVisible();
 
     await btn(page, 'Views').click();
     const views = page.getByRole('group', { name: 'Saved views' }).getByRole('button');
     await expect(views).toHaveText(['Front ★', 'Plan', 'Lux look']);
     await views.nth(2).focus(); await page.keyboard.press('Enter');
-    for (const n of ['Lux', 'Beams', 'Wireframe']) await expect(btn(page, n)).toHaveAttribute('aria-pressed', 'true');
+    for (const n of ['Lux', 'Beams', 'X-ray']) await expect(btn(page, n)).toHaveAttribute('aria-pressed', 'true');
     expect((await camera(page))[2]).toBeCloseTo(16, 6);
 
     await btn(page, 'Equipment').click();

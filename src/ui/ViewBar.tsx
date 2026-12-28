@@ -51,7 +51,7 @@ export function ViewBar() {
   const p = store.project.value, v = vp.view.value, mode = shown(p.settings.mode);
   const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
   const setMode = (k: AnalysisMode) => k !== mode && store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' });
-  const one = vp.layout.value === 'one'; // split view: Beams, Wireframe and Boxy are under each view (Panes.tsx)
+  const one = vp.layout.value === 'one'; // split view: Beams, X-ray and Boxy are under each view (Panes.tsx)
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
@@ -87,7 +87,7 @@ export function ViewBar() {
         </Menu>
       </div>
       <div class="seg" role="group" aria-label="Draw">
-        {one && <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>}
+        {one && <button aria-label="X-ray" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>X-ray</button>}
         {one && <button aria-label="Boxy" class={defaults.value.proxy ? 'on' : ''} aria-pressed={defaults.value.proxy} onClick={toggleProxy}>Boxy</button>}
         <button aria-label="Simplify" class={defaults.value.simplify ? 'on' : ''} aria-pressed={defaults.value.simplify} onClick={toggleSimplify}>Simplify</button>
       </div>

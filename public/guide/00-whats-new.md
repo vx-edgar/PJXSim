@@ -19,6 +19,7 @@
 - **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
 - **Disclaimers in the reports:** a general one on the first page, and a line in italics on every page with simulated results. See [Disclaimers](25-reports.md#disclaimers).
 - **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
+- **Wireframe is now called X-ray:** the same button and the same view, also in split view and share previews. See [X-ray](04-moving-around.md#x-ray).
 - **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
 - **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).
 - **Inspector icons in your accent colour:** the icon of every section on the right takes the colour you pick in Settings. See [Accent colour](28-settings.md#units-and-view).
@@ -77,7 +78,7 @@
 - **More pages in the Technical report:** [nine points to measure](25-reports.md#nine-points-to-measure), [lens room](25-reports.md#lens-room), [power and weight](25-reports.md#power-and-weight), and [assumptions and approval](25-reports.md#assumptions-and-approval), with a list on page 1 of what to close first.
 - **Client, document number and revision** are now on the Technical report too. See [Client, document number and revision](25-reports.md#client-document-number-and-revision).
 - **Lit and In shadow no longer count the back of a building**, its far sides or its inside: only what the projectors can face. The figures of projects with a model go up. See [Surface stats](18-analysis.md#surface-stats).
-- **The report shows the projection inside a dome:** a view that would only show the outer shell is drawn as an X-ray wireframe, with the light showing through. Plan and Elevation now also fit the whole stage. See [Technical report](25-reports.md#technical-report).
+- **The report shows the projection inside a dome:** a view that would only show the outer shell is drawn as an X-ray, with the light showing through. Plan and Elevation now also fit the whole stage. See [Technical report](25-reports.md#technical-report).
 - **The Info panel starts folded**, so it no longer covers the inspector. Click **Info** at the bottom right to open it. See [Help while you work](01-getting-started.md#help-while-you-work).
 - **Home takes the size you want:** drag an edge or the corner. What is inside follows: more projects side by side, and in a wide Home the start buttons stand beside the big card. The size is remembered. See [Home](03-home-and-projects.md#home).
 - **Only Home while Home is open:** in the desktop app the main window hides until you pick a project, and in the browser the stage no longer shows behind it.
@@ -110,7 +111,7 @@
 - **Numbers on an iPad:** the first tap makes the field bigger, with big arrows; the second tap opens the keyboard. Drag a number with a finger or an Apple Pencil: the panel stays still while it changes.
 - **Rotate sliders on an iPad:** X, Y and Z sliders under the Rotate handles; the ring you turn lights up and the real angle shows beside each slider. See [Rotate](06-moving.md#rotate).
 - **Reset lens shift:** a round arrow beside the horizontal and the vertical shift slider puts it back to 0. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
-- **A look for each view:** in split view, **Wireframe**, **Beams** and **Boxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
+- **A look for each view:** in split view, **X-ray**, **Beams** and **Boxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
 - **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio set on each projector, before the range of its lens. See [Technical report](25-reports.md#technical-report).
 - **Back from a report on an iPad:** the report has a **Back to PJxSim** button at the top left. See [Reports](25-reports.md).
 - **Check for updates in the browser and on an iPad:** it keeps your work and reloads the page with the latest version. See [Updates](28-settings.md#updates).
@@ -181,7 +182,7 @@
 - **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.
 - **Move a dimension off the object:** both ends now move together and the line stays where you put it. It is still linked: move, turn or resize the object and the dimension follows at the same distance.
 - **Both ends of a dimension follow:** each end now stays on its own point, whichever way you snapped it (corner, edge, bounding box, straight along X, Y or Z, projector, image centre), so the dimension grows and shrinks with the object from either side. Ends drawn before this may be loose: draw those dimensions again.
-- **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Boxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See [Moving around the view](04-moving-around.md).
+- **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Boxy**, **X-ray**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See [Moving around the view](04-moving-around.md).
 - **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See [Reports](25-reports.md).
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See [Moving around the view](04-moving-around.md).
 - **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See [Reports](25-reports.md).
@@ -196,7 +197,7 @@
 - **Duplicating a projector inside an anchor, group, structure or array** now asks where the copy goes: **Keep inside** or **Place in the scene**. See [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste).
 - **Edit several projectors at once:** select them and the inspector shows every setting they share, from test pattern to lens, lumens and height. Change one field and all of them follow; **Mixed** marks a value that differs. See [Several projectors at once](14-projector-settings.md#several-projectors-at-once).
 - **Selection dropdown in the tool bar:** pick a type to select every item of it at once; clicks in the view then select only that type: projectors, surfaces, imported models, structures, seats, effectors, anchors and groups, components or measurements. **All** beside it selects them all again. See [Select every item of a type](05-selecting.md#select-every-item-of-a-type).
-- **Wire shows surfaces as X-ray:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
+- **X-ray shows surfaces too:** walls and imported models turn see-through with their edges drawn, so you can see what stands behind them.
 - **Room sizes:** select a Room from the Library and type its **Length**, **Depth** and **Wall height**. The floor and walls stay joined. See [Room and door](08-surfaces.md#room-and-door).
 - **Room door:** tick **Door** in the room's inspector for a door standing open at 45°. Choose its wall, place, size and angle right there. It cuts a real opening, so light passes through.
 - **Accepts light:** a tick on every surface, and one per wall in a room. Unticked, the wall takes no projected light and is left out of the figures.
@@ -225,7 +226,7 @@
 ## 21 December 2026
 
 - **Boxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See [Boxy](04-moving-around.md#boxy).
-- **Wire** now turns projector bodies and lenses into wireframe too, not only truss and scaffold.
+- **X-ray** now draws projector bodies and lenses as lines too, not only truss and scaffold.
 - **Middle drag** pans the view, like left drag.
 
 ## 20 December 2026
@@ -246,7 +247,7 @@
 - **Deleting a ready-made set or an anchor deletes what is inside it**, like a group (a preset room's walls and floor go with it). Ungroup keeps the items.
 - **Square truss**: a hung rectangle with a corner block on each corner. Type the outside **Width** and **Depth**; they snap to the nearest size you can build, corner blocks included.
 - **Structures report**: the report has a Structures page (pull list of every truss and scaffold piece, and per structure), and **Structures CSV** saves the same list.
-- **Structures** in the Library's Surfaces tab: Truss line, Corner block (right-angle corner, T or cross), Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **Wire** in the view bar shows them as wireframe. See [Truss and scaffold](12-truss-and-scaffold.md).
+- **Structures** in the Library's Surfaces tab: Truss line, Corner block (right-angle corner, T or cross), Truss circle, Truss tower, Goal post and Layher tower. Their fields take only rental-stock sizes (30 cm square truss, Layher Allround), and the Inspector lists the pieces each one needs. They cast shadows, work with anchors, groups and effectors, and **X-ray** in the view bar shows them as wireframe. See [Truss and scaffold](12-truss-and-scaffold.md).
 
 ## 19 December 2026
 

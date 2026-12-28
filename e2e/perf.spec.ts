@@ -61,20 +61,20 @@ test('Boxy draws library projectors as a plain box and lens of the same size', a
   expect((await look()).tris).toBe(real.tris);
 });
 
-test('Wire draws projector bodies and lenses as wireframe too', async ({ page }) => {
+test('X-ray draws projector bodies and lenses as lines too', async ({ page }) => {
   await freshPreset(page);
   const wire = () => page.evaluate(() => {
     const [, g] = (window as any).__pjx.app.vp.sync.exportRoots().projectors[0];
     return [g.userData.box.material.wireframe, g.userData.lens.material.wireframe];
   });
   expect(await wire()).toEqual([false, false]);
-  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.getByRole('button', { name: 'X-ray' }).click();
   await page.waitForTimeout(200);
   expect(await wire()).toEqual([true, true]);
   // surfaces turn see-through, with their edges, and back
   const xray = () => page.evaluate(() => { const out: any[] = []; (window as any).__pjx.app.vp.sync.surfaceRoots()[0].traverse((m: any) => { if (m.isMesh) out.push([m.material.transparent, m.material.depthWrite, !!m.userData.edges?.visible]); }); return out[0]; });
   expect(await xray()).toEqual([true, false, true]);
-  await page.getByRole('button', { name: 'Wireframe' }).click();
+  await page.getByRole('button', { name: 'X-ray' }).click();
   await page.waitForTimeout(200);
   expect(await xray()).toEqual([false, true, false]);
 });

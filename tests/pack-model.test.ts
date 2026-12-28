@@ -23,7 +23,7 @@ describe('packed models', () => {
     expect(thinned).toBe(false);
     for (const m of before) if (!m.geometry.getAttribute('normal')) m.geometry.computeVertexNormals();
     expect(after.map((m) => m.name)).toEqual(before.map((m) => m.name || m.parent?.name || 'Part'));
-    expect(after.flatMap(triangles)).toEqual(before.flatMap(triangles)); // in the same order: see-through Wireframe shows it
+    expect(after.flatMap(triangles)).toEqual(before.flatMap(triangles)); // in the same order: see-through X-ray shows it
     expect(new THREE.Box3().setFromObject(now).getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(4))).toEqual(new THREE.Box3().setFromObject(was).getSize(new THREE.Vector3()).toArray().map((v) => v.toFixed(4)));
   });
 

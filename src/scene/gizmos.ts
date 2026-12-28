@@ -49,7 +49,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
   body.rotation.set(p.tilt, p.pan, p.roll, 'YXZ');
   body.position.fromArray(p.body ?? [0, 0, 0]).applyEuler(body.rotation).add(new THREE.Vector3(...p.position)); // the beam starts at position (the nodal point)
   box.material.color.set(p.color);
-  box.material.wireframe = g.userData.lens.material.wireframe = structureWire.value; // Wireframe in the view bar: bodies too
+  box.material.wireframe = g.userData.lens.material.wireframe = structureWire.value; // X-ray in the view bar: bodies too
   // grey whatever the projector colour (Edgar): faint, more prominent when selected; orange: a library lens at its zoom limit
   lines.material.color.set(atLimit && selected ? '#ff9f43' : selected ? '#d6d6d6' : '#8a8a8a');
   lines.material.opacity = selected ? 0.95 : 0.35;

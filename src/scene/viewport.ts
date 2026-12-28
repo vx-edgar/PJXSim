@@ -81,7 +81,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const layout = signal<Layout>('one'), activePane = signal(3), size = signal({ w: 1, h: 1 }), paneViews = signal<ViewKind[]>(panes.map((p) => p.view));
   let kept: ViewKind[] = ['top', 'front', 'side', 'persp']; // what the panes show when the split comes back
   let P = panes[3], { persp, ortho, fixed, camera } = P;
-  // Split view: each view has its own Beams, Proxy and Wireframe, in a strip under it (ui/Panes.tsx; --strip in style.css is the same height)
+  // Split view: each view has its own Beams, Boxy and X-ray, in a strip under it (ui/Panes.tsx; --strip in style.css is the same height)
   const strip = () => (document.documentElement.classList.contains('touch') ? 46 : 30) * uiScale.value;
   const rects = () => paneRects(layout.value, activePane.value, size.value.w, size.value.h).map((r) => (layout.value === 'one' ? r : { ...r, h: Math.max(1, r.h - strip()) }));
   const appLook = (): PaneLook => ({ beams: showBeams.value, proxy: proxyBodies.value, wire: structureWire.value });

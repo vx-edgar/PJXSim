@@ -308,7 +308,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] The **Lux**, **Contrast** and **Pixel density** scales each show a histogram and the share of each step.
 - [ ] Press **Contrast** and point at a surface: the ratio shows (such as 7.8:1, readable). Move the ambient light slider: it changes.
 - [ ] Press **Ambient light** and drag the slider from Blackout to Retail / mall: the picture washes out and the contrast drops; the lux under the pointer stays the same. Click a place name: the slider jumps there.
-- [ ] Press **Edge blending**, **Beams** and **Wireframe**: each goes on and off.
+- [ ] Press **Edge blending**, **Beams** and **X-ray**: each goes on and off.
 - [ ] Press **Views**: your saved views are there, and each opens as you saved it.
 - [ ] Press **Equipment**: models, quantities and total match the first page of the Technical report. Press **Report**: the whole report opens.
 - [ ] In PJxSim, press the star beside a saved view and save a new file: it opens on that view, and **Reset view** returns to it.
@@ -427,7 +427,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press Check for updates in Settings: it says you have the latest version and Settings stays open. When a newer version is out, the page reloads and comes back to Settings, and your last change is still in the project. Without internet it says so and nothing reloads.
 - [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up, the item turns and the real angle beside the slider matches the inspector; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
-- [ ] Choose Four views: Wireframe, Beams and Boxy are under each view and change only that one.
+- [ ] Choose Four views: X-ray, Beams and Boxy are under each view and change only that one.
 
 ## Throw ratio used in the report (25 December)
 
@@ -529,9 +529,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Projection inside a dome in the report (26 December)
 
-- [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as a wireframe with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
+- [ ] Open the report of a dome lit on its inside: Plan and Elevation show the dome as lines with the projection in it, and the line under them starts with **X-ray**. The same in the Presentation layout.
 - [ ] A view that already shows the lit side, such as the 3D view through the opening, looks as before.
-- [ ] Back in the project, the 3D view is as you left it: no wireframe, the same selection.
+- [ ] Back in the project, the 3D view is as you left it: no X-ray, the same selection.
 
 ## Technical report: checks, plan and section (26 December)
 
@@ -601,7 +601,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Simplify** beside Boxy is on. Orbit with a big model and a scaffold: both get simpler, and are back in full when you stop.
 - [ ] Turn it off and orbit: both stay in full detail. Close and open the app: it is still off.
 - [ ] The projector button is called **Boxy** (it was Proxy), also under each view in split view.
-- [ ] The view bar has four groups: camera, what shows (Grid, Beams, Scale), how it is drawn (Wireframe, Boxy, Simplify), analysis.
+- [ ] The view bar has four groups: camera, what shows (Grid, Beams, Scale), how it is drawn (X-ray, Boxy, Simplify), analysis.
 
 ## Trusses and scaffolds as boxes while moving (28 December)
 
@@ -614,7 +614,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag the model, then the big floor plan: smooth, with the light and the shadows following.
 - [ ] Hold the mouse still while dragging: after a moment the picture gets sharp.
 - [ ] Let go: no freeze; Surface stats says **updating…** and fills in by itself.
-- [ ] The same in **Wireframe**, with a picture or video on the model, and in a share preview.
+- [ ] The same in **X-ray**, with a picture or video on the model, and in a share preview.
 
 ## Less memory (27 December)
 
@@ -710,3 +710,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Open report**: the new tab shows a bar with a percentage, then the report.
 - [ ] Save a project with a big model to the shared folder: a bar with a percentage in the bottom left corner. Then **Release edit**: a bar until it says Released.
 - [ ] Desktop app: save a big project to a file, and go to **Home** from a shared project: the bar shows there too.
+
+## Wireframe is called X-ray (28 December)
+
+- [ ] The view bar, split view and a share preview all say **X-ray**, and the view looks as it did before.
+- [ ] Open a saved view that was saved with Wireframe on: it opens with **X-ray** on.

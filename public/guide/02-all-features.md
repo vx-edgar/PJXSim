@@ -26,7 +26,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [The view bar](04-moving-around.md#the-view-bar) | Choosing where you look from, what shows, how it is drawn, and the analysis mode |
 | [Look through a lens](04-moving-around.md#look-through-a-lens) | Seeing exactly what a projector sees: what its image covers and what blocks it |
 | [Beams](04-moving-around.md#beams) | Seeing where every projector throws, and what stands in the way |
-| [Wireframe](04-moving-around.md#wireframe) | Seeing what stands behind or inside something, like X-ray |
+| [X-ray](04-moving-around.md#x-ray) | Seeing what stands behind or inside something |
 | [Boxy](04-moving-around.md#boxy) | Keeping the view quick with many projectors |
 | [Simplify](04-moving-around.md#simplify) | Choosing between smooth movement and full detail while you move |
 | [Scale reference](04-moving-around.md#scale-reference) | Checking that a model has its true size |
