@@ -176,7 +176,7 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   await expect.poll(rev, { timeout: 15_000 }).toBe(file().headRevisionId); expect((await project(b)).settings.mode).toBe('pixels');
   // approved: Ben edits, Ana looks on, live
   await commit(a, 'd.surfaces[0].position = [6, 0, 1]'); await b.getByRole('button', { name: 'Ask to edit' }).click(); await a.getByRole('button', { name: 'Approve' }).click({ timeout: 15_000 });
-  await expect(b.getByRole('button', { name: 'Release edit' })).toBeVisible({ timeout: 20_000 }); expect((await project(b)).surfaces[0].position[0]).toBe(6);
+  await expect(b.getByRole('button', { name: 'Release edit' })).toBeVisible({ timeout: 20_000 }); await expect.poll(async () => (await project(b)).surfaces[0].position[0], { timeout: 10_000 }).toBe(6); // the button is there a moment before the file is read
   await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click(); await expect.poll(() => handles(b)).toBe(true); await expect.poll(() => handles(a)).toBe(false); await expect(b.getByLabel('Project name')).toBeEnabled(); expect(await cursor(b, '.viewport canvas')).not.toContain('svg');
   await expect(note(a)).toContainText('Looking only: Ben Lee', { timeout: 15_000 });
   await commit(b, 'd.surfaces[0].position = [7, 0, 1]'); await expect.poll(async () => (await project(a)).surfaces[0].position[0]).toBe(7);
