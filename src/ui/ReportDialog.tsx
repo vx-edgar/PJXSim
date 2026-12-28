@@ -110,7 +110,7 @@ export function ReportDialog() {
           <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}>×</button></div>)}</div>}
         <div class="report-opts">
         <div class="f"><span>Layout</span><div class="seg" role="radiogroup" aria-label="Report layout">
-          {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, 16:9)']] as const).map(([k, n]) =>
+          {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
         </div></div>
         <div class="f"><span>Style</span><div class="seg" role="radiogroup" aria-label="Report style">
