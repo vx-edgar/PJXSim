@@ -60,24 +60,26 @@ export function setStartsOpen(kind: Kind, id: string, open: boolean) {
 
 // Handlers for a section's title (inspector) or a row (Settings, the report's pages): drag to move it among its [data-section] siblings, or Alt + ↑ / ↓. `put` puts it before or after the target.
 const itemsOf = (el: Element) => [...el.parentElement!.children].filter((x): x is HTMLElement => x instanceof HTMLElement && !!x.dataset.section)
-  .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
 const scrollerOf = (el: Element | null): Element | null => !el || (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) ? el : scrollerOf(el.parentElement);
+// across: the items stand side by side (the page strip), so ← / → too.
 export const dragProps = (kind: Kind) => sortProps((id, target, after) => save(kind, { order: moveBeside(sectionOrder(kind), id, target, after) }));
-export const sortProps = (put: (id: string, target: string, after: boolean) => void) => ({
+export const sortProps = (put: (id: string, target: string, after: boolean) => void, across = false) => ({
   onPointerDown: (e: PointerEvent) => {
     if (e.button !== 0 || (e.target as Element).closest('input')) return;
-    const el = (e.currentTarget as Element).closest<HTMLElement>('[data-section]')!, items = itemsOf(el), scroller = scrollerOf(el), y0 = e.clientY;
+    const el = (e.currentTarget as Element).closest<HTMLElement>('[data-section]')!, items = itemsOf(el), scroller = across ? el.parentElement : scrollerOf(el), at = (m: PointerEvent) => (across ? m.clientX : m.clientY), y0 = at(e);
+    const span = (x: Element) => { const r = x.getBoundingClientRect(); return across ? [r.left, r.right] : [r.top, r.bottom]; };
     let y = y0, on = false, frame = 0, drop: { el: HTMLElement; after: boolean } | null = null;
     const unmark = () => { for (const x of items) x.classList.remove('drop-before', 'drop-after'); };
     const tick = () => {
-      if (scroller) { const r = scroller.getBoundingClientRect(); scroller.scrollTop += y < r.top + 40 ? -10 : y > r.bottom - 40 ? 10 : 0; }
-      const next = items.find((x) => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+      if (scroller) { const [a, b] = span(scroller); scroller[across ? 'scrollLeft' : 'scrollTop'] += y < a + 40 ? -10 : y > b - 40 ? 10 : 0; }
+      const next = items.find((x) => { const [a, b] = span(x); return y < (a + b) / 2; });
       drop = next ? { el: next, after: false } : { el: items[items.length - 1], after: true };
       unmark(); drop.el.classList.add(drop.after ? 'drop-after' : 'drop-before');
       frame = requestAnimationFrame(tick);
     };
     const move = (m: PointerEvent) => {
-      y = m.clientY;
+      y = at(m);
       if (on || Math.abs(y - y0) < 5) return;
       on = true; el.classList.add('dragged'); document.body.classList.add('section-drag'); tick();
     };
@@ -93,11 +95,12 @@ export const sortProps = (put: (id: string, target: string, after: boolean) => v
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', esc, true);
   },
   onKeyDown: (e: KeyboardEvent) => {
-    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const back = e.key === 'ArrowUp' || (across && e.key === 'ArrowLeft');
+    if (!e.altKey || !(back || e.key === 'ArrowDown' || (across && e.key === 'ArrowRight'))) return;
     e.preventDefault(); e.stopPropagation();
-    const handle = e.currentTarget as HTMLElement, el = handle.closest<HTMLElement>('[data-section]')!, items = itemsOf(el), to = items[items.indexOf(el) + (e.key === 'ArrowUp' ? -1 : 1)];
+    const handle = e.currentTarget as HTMLElement, el = handle.closest<HTMLElement>('[data-section]')!, items = itemsOf(el), to = items[items.indexOf(el) + (back ? -1 : 1)];
     if (!to) return;
-    put(el.dataset.section!, to.dataset.section!, e.key === 'ArrowDown');
+    put(el.dataset.section!, to.dataset.section!, !back);
     requestAnimationFrame(() => { handle.focus(); handle.scrollIntoView({ block: 'nearest' }); });
   },
 });

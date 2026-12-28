@@ -1,6 +1,6 @@
 // The progress bars: each long job shows one, a bar that can tell how far it is moves, and it goes away at the end.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, report } from './helpers';
+import { freshPreset, report, layout } from './helpers';
 import { FakeDrive } from './fake-drive';
 
 const shot = (page: Page, name: string) => process.env.SHOT ? page.screenshot({ path: `${process.env.SHOT}/${name}.png` }) : null;
@@ -46,13 +46,13 @@ test('several files: the bar tells which one', async ({ page }) => {
   await expect.poll(async () => (await seen(page)).filter((x) => x.startsWith('Importing'))).toEqual(['Importing a.obj (1 of 2)…|0', 'Importing b.obj (2 of 2)…|50']); await expect(bar(page)).toHaveCount(0);
 });
 
-for (const layout of ['technical', 'presentation'] as const) test(`${layout} report: the bar moves in the new tab and in the app, and the report takes its place`, async ({ page, context }) => {
+for (const kind of ['Technical', 'Presentation'] as const) test(`${kind} report: the bar moves in the new tab and in the app, and the report takes its place`, async ({ page, context }) => {
   await freshPreset(page); await watch(page);
   await page.evaluate(() => { // the tab's bar, state by state
     const w = window as any, open = w.open.bind(w); w.tab = [];
     w.open = (...a: any[]) => { const t = open(...a); new t.MutationObserver(() => { const s = t.document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow'); if (s && w.tab.at(-1) !== +s) w.tab.push(+s); }).observe(t.document, { subtree: true, childList: true, attributes: true }); return t; };
   });
-  await report(page); await page.getByRole('radio', { name: layout === 'technical' ? /Technical/ : /Presentation/ }).click();
+  await report(page); await layout(page, kind);
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await expect(tab.getByRole('button', { name: /Print/ })).toBeVisible({ timeout: 40_000 });
   const inTab: number[] = await page.evaluate(() => (window as any).tab), inApp = percents(await seen(page), 'Making the report');

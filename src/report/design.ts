@@ -26,6 +26,22 @@ export type TextKey = (typeof TEXT_FIELDS)[number][0];
 export const DETAILS: TextKey[] = ['client', 'location', 'preparedBy', 'docNo', 'revision']; // in the title block of the Technical report
 export const TECH_TEXT: TextKey[] = [...DETAILS, 'change', 'excluded']; // the last two on its approval page only
 
+// The pages of the Technical report as the report window lists them, each with its parts: a part is a tick of its own, a page with one part has just the page's.
+export const TECH_PAGES = [
+  ['summary', 'Summary', [['summary', '']]], ['views', 'Views', [['views', '']]], ['plan', 'Plan and section', [['settingOut', '']]],
+  ['faces', 'Faces and surfaces', [['faces', 'Faces, blend and canvas'], ['surfaces', 'Surface table']]], ['points', 'Nine points to measure', [['points', '']]],
+  ['light', 'Light and pixels', [['brightness', 'Brightness'], ['contrast', 'Contrast'], ['sizes', 'Pixel size and stretch'], ['sharp', 'Sharpness']]],
+  ['schedule', 'Projector schedule', [['schedule', 'Every parameter'], ['lensViews', 'Through each lens']]], ['lenses', 'Projectors and lenses', [['lenses', 'List'], ['lensRoom', 'Room left in each lens']]],
+  ['power', 'Power and signal', [['power', '']]], ['structures', 'Structures', [['structures', '']]], ['cameras', 'Calibration cameras', [['cameras', '']]], ['approval', 'Approval', [['approval', '']]],
+] as const;
+export type TechPage = (typeof TECH_PAGES)[number][0];
+export type TechPart = (typeof TECH_PAGES)[number][2][number][0];
+export const TECH_PARTS: TechPart[] = TECH_PAGES.flatMap(([, , parts]) => parts.map(([k]) => k));
+export const partsOf = (page: TechPage): TechPart[] => TECH_PAGES.find((x) => x[0] === page)![2].map(([k]) => k);
+export const ticksOf = (on: TechPart[]) => Object.fromEntries(TECH_PARTS.map((k) => [k, on.includes(k)])) as Record<TechPart, boolean>;
+// The ticks that make just this page: its own as they are, or all of its parts when it is not in the report.
+export const onlyPage = (ticks: Record<TechPart, boolean>, page: TechPage) => { const parts = partsOf(page), on = parts.filter((k) => ticks[k]); return ticksOf(on.length ? on : parts); };
+
 // What the client asked for; page 1 of the Technical report says pass or fail for each one typed (checks.ts).
 export const TARGETS = [['lit', 'Lit, at least', '%'], ['lux', 'Average brightness, at least', 'lux'], ['loss', 'Light loss to allow', '%'], ['even', 'Evenness of 9 points, at least', '%'], ['contrast', 'Average contrast, at least', ':1'], ['pixel', 'Average pixel size, at most', 'mm']] as const;
 export type TargetKey = (typeof TARGETS)[number][0];

@@ -29,6 +29,20 @@ export async function fileItem(page: Page, name: string) {
   return item;
 }
 export const report = async (page: Page) => (await fileItem(page, 'Report')).click();
+// The report's panel (right) and page strip (under the 3D view); its layout, a row of the panel, a page.
+export const panel = (page: Page) => page.getByRole('region', { name: 'Report', exact: true });
+export const strip = (page: Page) => page.getByRole('group', { name: 'Pages of the report' });
+export async function layout(page: Page, name: 'Technical' | 'Presentation') {
+  await panel(page).getByRole('button', { name: 'Report layout' }).click(); await page.getByRole('menuitemradio', { name }).click();
+}
+export async function reportRow(page: Page, name: string) {
+  const top = panel(page).getByRole('button', { name, exact: true });
+  if (await top.getAttribute('aria-expanded') !== 'true') await top.click();
+}
+export const pickPage = (page: Page, name: string) => strip(page).getByRole('button', { name: `Select ${name}`, exact: true }).click();
+export async function reportMore(page: Page, name: string | RegExp) {
+  await panel(page).getByRole('button', { name: 'More of the report' }).click(); return page.getByRole('menuitem', { name });
+}
 // A button of the Add tab (Model, Projector, Surface, Structure, Seat); of Surface and Structure, a kind from its list.
 export async function addItem(page: Page, tile: string, kind?: string) {
   await page.getByRole('tab', { name: 'Add' }).click();

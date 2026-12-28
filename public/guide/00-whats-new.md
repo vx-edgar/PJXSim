@@ -18,11 +18,11 @@
 - **Two styles for the reports:** pick **Drawing sheet** or **Classic** for each layout. See [Style](25-reports.md#style).
 - **Drawing sheet, a new look for both reports:** every page is a drawing sheet with a thin frame and a title block, the tables that belong together share a page, and the pictures are larger. See [The title block](25-reports.md#the-title-block).
 - **Colour legends in one line:** under each view in the reports, as in the 3D view. See [Colour legends](25-reports.md#colour-legends).
-- **The report is a floating window:** drag it anywhere, resize it by any edge or corner, and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
+- **The report beside the stage:** its pages are small pictures under the 3D view, and what you can set for each page opens on the right, one row at a time. Go on working in the 3D view meanwhile; **This view** adds what you see to the report. Brightness, contrast, pixel size and sharpness each have their own tick. See [The report window](25-reports.md#the-report-window).
 - **Drag the report's pages:** put the pages of the Presentation in order by dragging, instead of with arrows. See [Presentation](25-reports.md#presentation-report).
-- **Zone in the Report window:** choose the zone to work on without leaving the report. See [A report for every zone](25-reports.md#a-report-for-every-zone).
-- **Preview a page:** click a page's name to select it (only its checkbox includes it), then **Preview page** opens the page you work on at full size in your browser, without making the whole report. The list says which pages have nothing to show yet, and why. See [Preview a page](25-reports.md#preview-a-page).
-- **Edit the standard pages:** the pencil beside each page of the Presentation changes its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
+- **Zone in the report:** choose the zone to work on without leaving the report. See [A report for every zone](25-reports.md#a-report-for-every-zone).
+- **Preview a page:** the eye on a page's picture opens that page at full size in your browser, without making the whole report. **Pages** says which pages have nothing to show yet, and why. See [Preview a page](25-reports.md#preview-a-page).
+- **Edit the standard pages:** click a page of the Presentation to change its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
 - **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
 - **Disclaimers in the reports:** a general one on the first page, and a line in italics on every page with simulated results. See [Disclaimers](25-reports.md#disclaimers).
 - **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
@@ -185,7 +185,7 @@
 - **Slice a dome by degrees:** select a dome and type **Slice** in the inspector: 180° leaves half, 90° a quarter, 360° is the whole dome again. See [Slice a dome](08-surfaces.md#slice-a-dome).
 - **The anchor point snaps to objects:** press **P** and drag a square: the point jumps onto corners, edges, projectors and guides, with a green cross when it has caught one. See [Anchor point](06-moving.md#anchor-point).
 - **Type how far the anchor point moves:** drag it with **P** and the distance shows by the cursor, as with Move. Let go, type the exact distance and press Enter. See [Anchor point](06-moving.md#anchor-point).
-- **Your logo on the report:** press **Add a logo…** in the Report window. It shows on the pages of both layouts, Technical and Presentation. See [Your logo](25-reports.md#your-logo).
+- **Your logo on the report:** press **Add a logo…** in the report. It shows on the pages of both layouts, Technical and Presentation. See [Your logo](25-reports.md#your-logo).
 - **Tape with dotted guides:** press **Shift + T**, click a start, then click the end or type the length. From an edge it leaves an endless dotted line at that distance; from a point, a dotted line to where the tape ends. Measure and Tape snap to the guides. See [Tape and guides](07-measuring.md#tape-and-guides).
 - **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.
 - **Move a dimension off the object:** both ends now move together and the line stays where you put it. It is still linked: move, turn or resize the object and the dimension follows at the same distance.

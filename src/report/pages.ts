@@ -1,13 +1,18 @@
 // Pages of the person's own in the Presentation report: six templates filled with views of the stage, pictures and text.
 // Pure (no DOM, no scene) so it is unit-tested; presentation.ts takes the pictures, PageEditor.tsx edits the pages.
 import type { CustomPage, PagePicture, Project, ReportDesign } from '../model/types';
-import type { PresPage, TextKey } from './design';
+import { TECH_PAGES, type PresPage, type TextKey } from './design';
 import { newId } from '../core/ids';
 import { resolveScene } from '../model/scene';
 import { isStructure } from '../model/structures';
 
 // Why the report leaves a page out of this project: in short for the list, in full for its preview. Undefined when it has something to show.
 export function emptyPage(p: Project, id: string): [string, string] | undefined {
+  const parts = TECH_PAGES.find((x) => x[0] === id)?.[2] ?? [];
+  if (parts.length > 1) { const why = parts.map(([k]) => (k === id ? emptyPart(p, k) : emptyPage(p, k))); return why.every(Boolean) ? why[0] : undefined; }
+  return emptyPart(p, id);
+}
+function emptyPart(p: Project, id: string): [string, string] | undefined {
   const s = resolveScene(p);
   if (id === 'contrast' && !p.settings.ambient) return ['needs ambient light', 'Contrast compares the projection with the ambient light, and this project has none. Set it on the stage: choose Brightness, then Ambient light in the legend.'];
   if (id === 'structures' && !s.surfaces.some((x) => x.visible && isStructure(x.kind))) return ['no structures', 'There is no truss or scaffold in this project to list.'];

@@ -61,7 +61,7 @@ The coloured lines show what it sees. **Beams** in the view bar shows them for e
 - **All cameras**: how much all the cameras see together. VIOSO asks for the whole screen in the picture, so aim for 100 %.
 - **Camera px**: camera pixels across one projector pixel, lowest and average. Higher is finer. VIOSO publishes no minimum.
 
-The report gets pages with the cameras, what they see and the view through each one. **Cameras CSV** in the report window saves the same figures.
+The report gets pages with the cameras, what they see and the view through each one. **Cameras as CSV**, under the small arrow beside **Open report**, saves the same figures.
 
 ## What the figures leave out
 

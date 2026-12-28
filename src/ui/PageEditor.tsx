@@ -1,10 +1,10 @@
-// Pages of the Presentation report: the editor of a standard page, the six templates to add, and the editor of a page of the person's own.
+// Pages of the Presentation report: the editor of a standard page and the editor of a page of the person's own.
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChild } from 'preact';
 import { app } from './app-parts';
 import { dropUnused, pickImage, toast } from '../actions';
 import { newId } from '../core/ids';
-import { newPage, PAGE_PARTS, PICTURE_MODES, STANDARD, STD_VIEWS, TEMPLATES, templateOf } from '../report/pages';
+import { PAGE_PARTS, PICTURE_MODES, STANDARD, STD_VIEWS, templateOf } from '../report/pages';
 import { isClassic } from '../report/design-store';
 import { PRES_PAGES, type PresPage } from '../report/design';
 import { pictureView } from '../report/presentation';
@@ -14,15 +14,9 @@ import type { Asset, CustomPage, PageEdit, PagePicture, Project } from '../model
 
 type Edit = (label: string, fn: (own: CustomPage, draft: Project) => void, merge?: string) => void;
 
-export function AddPage({ onAdd }: { onAdd: (page: ReturnType<typeof newPage>) => void }) {
-  return <div class="templates" role="group" aria-label="Add a page">{TEMPLATES.map(([kind, name]) =>
-    <button key={kind} class="btn" data-help={`page.${kind}`} aria-label={`Add page: ${name}`} onClick={() => onAdd(newPage(kind))}><i class={`tpl ${kind}`} aria-hidden="true"><b /><b /><b /><b /></i>{name}</button>)}</div>;
-}
-
-export function PageEditor({ own, edit, close }: { own: CustomPage; edit: Edit; close: () => void }) {
-  const [, name, , words] = templateOf(own.kind);
+export function PageEditor({ own, edit }: { own: CustomPage; edit: Edit }) {
+  const [, , , words] = templateOf(own.kind);
   return <div class="page-edit" role="group" aria-label="Page">
-    <h4>{name} <button class="btn small" data-help="page.done" onClick={close}>Done</button></h4>
     <label class="f"><span>Page title</span><input class="field" aria-label="Page title" value={own.title} onInput={(e) => { const v = e.currentTarget.value; edit('Page title', (x) => { x.title = v; }, 'title'); }} /></label>
     {own.pictures.map((v, i) => <Picture key={i} n={own.pictures.length > 1 ? i + 1 : 0} v={v} set={(label, fn, merge) => edit(label, (x, draft) => fn(x.pictures[i], draft), merge && `${merge}${i}`)} />)}
     {words && <label class="f"><span>{own.kind === 'table' ? 'Table' : 'Text'}</span>
@@ -33,14 +27,13 @@ export function PageEditor({ own, edit, close }: { own: CustomPage; edit: Edit; 
   </div>;
 }
 
-// A standard page: its title, a note, the texts it prints (texts: their fields, from the dialog), and its picture, bullets or views. Its figures come from the project.
-export function StandardEditor({ id, value, edit, texts, close }: { id: PresPage; value: PageEdit; edit: (label: string, fn: (x: PageEdit, draft: Project) => void, merge?: string) => void; texts: ComponentChild; close: () => void }) {
+// A standard page: its title, a note, the texts it prints (texts: their fields, from the panel), and its picture, bullets or views. Its figures come from the project.
+export function StandardEditor({ id, value, edit, texts }: { id: PresPage; value: PageEdit; edit: (label: string, fn: (x: PageEdit, draft: Project) => void, merge?: string) => void; texts: ComponentChild }) {
   const parts = PAGE_PARTS[id], name = PRES_PAGES.find((x) => x[0] === id)![1], views = [...STD_VIEWS, ...app.store.project.value.views.map((v) => [v.id, v.name] as const)];
   const word = (k: 'title' | 'note' | 'points', label: string, rows: number, placeholder: string, max?: number) => <label class="f"><span>{label}</span>{rows
     ? <textarea class="field" rows={rows} maxLength={max} aria-label={label} value={value[k] ?? ''} placeholder={placeholder} onInput={(e) => { const v = e.currentTarget.value; edit(label, (x) => { x[k] = v; }, k); }} />
     : <input class="field" aria-label={label} value={value[k] ?? ''} placeholder={placeholder} onInput={(e) => { const v = e.currentTarget.value; edit(label, (x) => { x[k] = v; }, k); }} />}</label>;
   return <div class="page-edit" role="group" aria-label="Page">
-    <h4>{name} <span><button class="btn small" data-help="page.reset" disabled={!Object.keys(value).length} onClick={() => edit('Page as standard', (x, draft) => { for (const k of Object.keys(x) as (keyof PageEdit)[]) delete x[k]; dropUnused(draft); })}>Reset</button> <button class="btn small" data-help="page.done" onClick={close}>Done</button></span></h4>
     {id !== 'cover' && word('title', 'Page title', 0, name)}
     {parts.note !== false && word('note', 'Page note', 2, 'A few words beside the title', 220)}
     {texts}
@@ -49,6 +42,7 @@ export function StandardEditor({ id, value, edit, texts, close }: { id: PresPage
     {parts.views && <div role="group" aria-label="Views on this page">{views.map(([k, t]) => <label key={k} class="check" data-help="page.show"><input type="checkbox" checked={!value.hide?.includes(k)}
       onChange={(e) => { const on = e.currentTarget.checked; edit('Views on the page', (x) => { x.hide = [...(x.hide ?? []).filter((y) => y !== k), ...(on ? [] : [k])]; }, `hide${k}`); }} /> {t}</label>)}</div>}
     <p class="muted small">Figures and tables come from the project, so they always match the stage.</p>
+    <button class="btn small" data-help="page.reset" disabled={!Object.keys(value).length} onClick={() => edit('Page as standard', (x, draft) => { for (const k of Object.keys(x) as (keyof PageEdit)[]) delete x[k]; dropUnused(draft); })}>Reset</button>
   </div>;
 }
 
@@ -111,11 +105,9 @@ for (const [id, name, tip, desc] of [
   ['page.four', 'Four pictures', 'Add a page with four pictures', 'Four views with numbered captions.'],
   ['page.text', 'Text', 'Add a page of text', 'Paragraphs and bullets. Long text goes in two columns, then on to another page.'],
   ['page.table', 'Table', 'Add a page with a table', 'One row per line. Paste it from Excel or Sheets, or part the cells with |.'],
-  ['page.done', 'Done', 'Close this page and show the texts again', undefined],
   ['page.reset', 'Reset', 'Put this page back as standard', 'Its title, note, picture, points and views. The texts stay. Undo brings your changes back.'],
   ['page.show', 'Show this view', 'Untick to leave this view off the page', 'The standard views come first, then your saved views. The view itself stays under Saved views.'],
-  ['page.edit', 'Edit page', 'Change this page', 'Its title, pictures and text. On a standard page the figures and tables stay as the project has them.'],
-  ['page.copy', 'Duplicate page', 'Add a copy of this page below it', undefined],
+  ['page.copy', 'Duplicate page', 'Add a copy of this page after it', undefined],
   ['page.delete', 'Delete page', 'Delete this page', 'Undo brings it back.'],
   ['page.view', 'Picture', 'What the picture shows', 'A standard view, or one of your saved views. It is taken fresh each time you open the report.'],
   ['page.colours', 'Colours', 'The analysis the picture shows', 'Any analysis, whatever the view was saved with. Brightness and contrast are planning estimates.'],

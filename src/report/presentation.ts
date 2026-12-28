@@ -48,7 +48,8 @@ export function pictureView(v: PagePicture, p: { views: SavedView[]; defaultView
 }
 
 // only: just this page, ticked or not (Preview page).
-export async function presentationHtml(only?: string, step: Step = async () => {}): Promise<string> {
+// small: the pages that are not ticked too, with pictures at this share of their size (the page strip).
+export async function presentationHtml(only?: string, step: Step = async () => {}, small?: number): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
   const classic = isClassic(app.store.project.value, 'presentation'), dark = isDark(d, 'presentation');
@@ -67,7 +68,7 @@ export async function presentationHtml(only?: string, step: Step = async () => {
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), four = pageViews(); // four: the pages' own pictures
-  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s); // light: small print per picture
+  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s, small); // light: small print per picture
   const shot = (v: View, mode = v.mode, w = W, h = H, unit: ShotUnit = mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
     const k = JSON.stringify([v, mode, w, h, unit]);
     if (!cache.has(k)) { const x = shoot({ ...v, mode }, w, h, unit); cache.set(k, x.img); light.set(x.img, x.light); }
@@ -93,8 +94,9 @@ export async function presentationHtml(only?: string, step: Step = async () => {
   const split = (picture: string, ...side: string[]) => `<div class="split"><div class="pic">${picture}</div><div class="side">${HEAD}${blk(...side)}</div></div>`, full = (src: string, alt = '') => `<img src="${src}" alt="${esc(alt)}">`;
   const kpi = (label: string, value: string, cls = '') => `<div class="kpi ${cls}"><div class="lab">${label}</div><div class="val">${value}</div></div>`;
 
-  const pages: { id: PresPage | 'extra'; label: string; html: string; bare?: boolean; flow?: boolean; note?: string; sim?: Simulated }[] = [];
-  const add = (id: PresPage | 'extra', html: string, bare = false, label: string = PRES_PAGES.find((x) => x[0] === id)?.[1] ?? 'Notes') => pages.push({ id, label, html, bare, sim: SIMULATED[id] });
+  let now = ''; // the page of the list being made
+  const pages: { of: string; id: PresPage | 'extra'; label: string; html: string; bare?: boolean; flow?: boolean; note?: string; sim?: Simulated }[] = [];
+  const add = (id: PresPage | 'extra', html: string, bare = false, label: string = PRES_PAGES.find((x) => x[0] === id)?.[1] ?? 'Notes') => pages.push({ of: now, id, label, html, bare, sim: SIMULATED[id] });
 
   // A picture of a page of the person's own, and the lines that go with it.
   const own = (v: PagePicture, w: number, h: number) => {
@@ -122,9 +124,9 @@ export async function presentationHtml(only?: string, step: Step = async () => {
   }))}</div>`);
   const heroHead = (t: string) => (classic ? `<div class="kick"><span class="pno2"></span> · ${esc(t)}</div>` : `<h2>${esc(t)}</h2>`);
 
-  const wanted = d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[];
+  const wanted = d.pages.filter((x) => (only ? x.id === only : small || x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[];
   for (const [at, { id, own: mine, edit = {} }] of wanted.entries()) {
-    await step((at + 1) / (wanted.length + 1)); // the figures were the first step
+    now = id; await step((at + 1) / (wanted.length + 1)); // the figures were the first step
     if (mine) { const n = pages.length; drawOwn(mine); if (!['text', 'table'].includes(mine.kind) && mine.pictures.some((x) => !x.asset)) for (const pg of pages.slice(n)) pg.sim = 'pictures'; continue; }
     const pic = (w: number = BESIDE[0], h: number = BESIDE[1]) => { // the page's picture, as standard or as chosen in its editor
       const v = edit.picture ?? {}, file = v.asset ? p.assets[v.asset] : undefined;
@@ -239,7 +241,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const ti = pages.findIndex((x) => x.id === 'thanks');
-  if (extra && !only) pages.splice(ti < 0 ? pages.length : ti, 0, { id: 'extra', label: 'Notes', html: extra });
+  if (extra && !only) pages.splice(ti < 0 ? pages.length : ti, 0, { of: '', id: 'extra', label: 'Notes', html: extra });
 
   const { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
   const cell = (name: string, value: string, long = '') => (value ? `<div class="${long}"><small>${name}</small><b>${esc(value)}</b></div>` : '');
@@ -248,11 +250,11 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
     const small = disclaimer(i || only ? pg.sim : 'general'); // the general one is on the first page, also when that is not the cover
     if (classic) {
       const note = pg.note ? `<p class="pnote">${esc(pg.note)}</p>` : '', top = pg.bare ? '' : `${logo}<div class="top${logo ? ' by-logo' : ''}"><div><div class="kick"><span class="pno2"></span> · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2></div>${note}</div>`;
-      return `<section class="pg${pg.bare ? ' bare' : ''}">${top}<div class="body${pg.flow ? ' flow' : ''}">${pg.html.replace(HEAD, '')}</div>${small}${pg.bare ? '' : `${foot}<b class="num pno">${i + 1}</b>`}</section>`;
+      return `<section data-page="${pg.of}" class="pg${pg.bare ? ' bare' : ''}">${top}<div class="body${pg.flow ? ' flow' : ''}">${pg.html.replace(HEAD, '')}</div>${small}${pg.bare ? '' : `${foot}<b class="num pno">${i + 1}</b>`}</section>`;
     }
     const head = `<div class="head"><h2>${esc(pg.label)}</h2>${pg.note ? `<p class="pnote">${esc(pg.note)}</p>` : ''}</div>`;
     const block = `<header>${logo && !(pg.bare && pg.html.includes(logo)) ? `<div>${logo}</div>` : ''}${cell('Project', title, 'long first')}${cell('Sheet', pg.label, 'long')}${cell('Client', raw('client'), 'long')}${cell('Location', raw('location'), 'long')}${cell('Document', raw('docNo'))}${cell('Revision', rev)}${cell('Date', date)}<div><small>Page</small><b><span class="pno">${i + 1}</span> of <span class="pall">${pages.length}</span></b></div></header>`;
-    return `<section class="pg${pg.bare ? ' bare' : ''}"><div class="body${pg.flow ? ' flow' : ''}">${pg.bare ? pg.html : pg.html.includes(HEAD) ? pg.html.replace(HEAD, () => head) : `<div class="plain">${head}<div class="rest">${pg.html}</div></div>`}</div>${small ? `<footer>${small}</footer>` : ''}${block}</section>`;
+    return `<section data-page="${pg.of}" class="pg${pg.bare ? ' bare' : ''}"><div class="body${pg.flow ? ' flow' : ''}">${pg.bare ? pg.html : pg.html.includes(HEAD) ? pg.html.replace(HEAD, () => head) : `<div class="plain">${head}<div class="rest">${pg.html}</div></div>`}</div>${small ? `<footer>${small}</footer>` : ''}${block}</section>`;
   }).join('\n');
   return `<!doctype html><html><head>${GUARD}<title>${esc(title)} · ${esc(kicker)}</title><style>${presentationCss(classic, dark)}${DISCLAIMER_CSS}</style></head><body>${PRINT}
 ${body}</body></html>`;
