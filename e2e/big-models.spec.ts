@@ -110,7 +110,7 @@ test('the "+" and the figures come from the full model, in many parts too', asyn
   expect(r.live[0]).toBeGreaterThan(5);
 });
 
-test('content and Wire stay on a big model while it moves', async ({ page }) => {
+test('content and X-ray stay on a big model while it moves', async ({ page }) => {
   await bigWall(page, 1, { pattern: 'uv-colour' });
   const look = () => page.evaluate(async () => { // the share of the view's pixels that the last moving frame drew light on the wall
     const { app } = (window as any).__pjx, R = app.vp.renderer;

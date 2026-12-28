@@ -44,7 +44,7 @@ THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; distance: number; surfaceId?: string; gain?: number } | null;
 
-const XRAY = 0.4; // how solid surfaces look in Wire
+const XRAY = 0.4; // how solid surfaces look in X-ray
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
   const shadows = createShadowMaps(renderer), lightShadows = createShadowMaps(renderer, MOVING_SIZE); // the second: with the light copies in place of the big models
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
@@ -131,7 +131,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
 
-  // Wire, like SketchUp's X-ray: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
+  // X-ray, like SketchUp's: surfaces are see-through and their edges are drawn. Light, shadows and figures don't change.
   let wire = structureWire.value; // as drawn now: split view changes it from view to view
   // A report picture with the light inside (snapshot in viewport.ts): lit faces solid, everything else only as lines. 0 = off, else uXray in shader.ts.
   let inside: 0 | 1 | 2 = 0;
@@ -414,7 +414,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lights.set(root, { inner, mesh }); lightEdges(root); lightDirty = true;
     updateSelection(true);
   }
-  // In Wire a light copy has the full model's edges, in one piece: its own are crooked.
+  // In X-ray a light copy has the full model's edges, in one piece: its own are crooked.
   function lightEdges(root: THREE.Object3D) {
     const { inner, mesh } = lights.get(root)!;
     if (mesh.children[0]) mesh.children[0].visible = wire;

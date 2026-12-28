@@ -475,7 +475,7 @@ test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older 
   const go = async (n: string) => { await press('Saved views'); await page.getByRole('menuitem', { name: new RegExp(n) }).click(); };
   const plain = await look();
   await page.keyboard.press('Shift+V');
-  for (const n of ['Grid', 'Beams', 'Boxy', 'Wireframe']) await press(n);
+  for (const n of ['Grid', 'Beams', 'Boxy', 'X-ray']) await press(n);
   await bar.getByRole('button', { name: /^Scale/ }).click(); await page.getByRole('menuitem', { name: 'Person' }).click();
   await page.getByRole('button', { name: 'Simulate blend' }).click();
   await page.keyboard.press('Shift+V');
@@ -483,7 +483,7 @@ test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older 
   expect(await look()).toEqual(busy);
   await go('View 1');
   expect(await look()).toEqual(plain);
-  await expect(bar.getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(bar.getByRole('button', { name: 'X-ray' })).toHaveAttribute('aria-pressed', 'false');
   // a picture of the other view has its own look, and the screen keeps this one, also from a lens view
   const shots = await page.evaluate(() => {
     const { app } = (window as any).__pjx, [a, b] = app.store.project.value.views, pic = (v: any) => app.vp.snapshot(v, 400, 300);

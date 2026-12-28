@@ -53,7 +53,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | 7 | **Inspector** | The settings of whatever is selected, with **Surface stats** under it |
 | 8 | **Info** | Explains whatever is under the mouse; click it to open |
 
-Drag the inner edge of a side panel to make it wider; double-click the edge to reset it. On screens under 1700 pixels wide the bars use short names and icons, so **3D** is Perspective, **Wire** is Wireframe and **Views** is Saved views.
+Drag the inner edge of a side panel to make it wider; double-click the edge to reset it. On screens under 1700 pixels wide the bars use short names and icons, so **3D** is Perspective and **Views** is Saved views.
 
 ## Help while you work
 

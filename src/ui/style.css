@@ -720,7 +720,7 @@ details.license + details.license { border-top: 1px solid var(--line); } .licens
 .settings .looks { width: 100%; } .settings .section-list { margin: 0; } .settings .section-list li { min-height: 32px; padding: 3px 10px 3px 6px; cursor: grab; justify-content: flex-start; gap: 8px; } .settings .section-list .check { color: var(--muted); }
 @container page (max-width: 700px) { .settings > header { padding-inline: 16px; } .set-tabs { padding: 0 6px; } .set-page { padding-inline: 16px; } .set-group.set-group { grid-template-columns: minmax(0, 1fr); padding: 18px 0; } .set-head { position: static; } }
 
-/* split view: Wireframe, Beams and Boxy in a strip under each view; its height is `strip` in scene/viewport.ts */
+/* split view: X-ray, Beams and Boxy in a strip under each view; its height is `strip` in scene/viewport.ts */
 .viewport-wrap { --strip: 0px; } .viewport-wrap:has(> .pane) { --strip: 30px; } .touch .viewport-wrap:has(> .pane) { --strip: 46px; }
 .pane-look { pointer-events: auto; position: absolute; top: 100%; left: -1px; right: -1px; height: var(--strip); justify-content: center; border-radius: 0; border-color: var(--line); }
 .viewport-wrap > :is(.legend, .active-layer, .clearance-panel, .import-check) { bottom: calc(12px + var(--strip)); }

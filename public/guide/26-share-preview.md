@@ -78,7 +78,7 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 |---|---|
 | **Views** | Your saved views, each with its own look |
 | **Lux**, **Nits**, **Contrast**, **Pixel density** | The colour scales. Point at a surface to read its value. Lux is the light that lands on it; nits is what it sends back, with its [gain](08-surfaces.md#gain) |
-| **Edge blending**, **Beams**, **Wireframe** | On or off |
+| **Edge blending**, **Beams**, **X-ray** | On or off |
 | **Ambient light** | A slider from a blackout to a shopping mall. The picture washes out as it would there |
 | **Equipment** | Every projector and lens, with quantities and the total |
 | **Report** | The Technical report, with your logo |
