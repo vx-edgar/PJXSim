@@ -313,8 +313,8 @@ test('undo still works after the page is reloaded', async ({ page }) => {
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('Rename', (d: any) => { d.projectors[0].name = 'Renamed'; }); });
   await page.evaluate(() => (window as any).__pjx.app.flushAutosave?.());
   await page.waitForTimeout(1200);
-  await page.reload();
-  await expect(page.locator('.outliner')).toContainText('Renamed');
+  await page.reload(); await page.locator('.continue').click(); // behind Home the keys do nothing
+  await expect(page.locator('.outliner')).toContainText('Renamed'); await expect(page.locator('.home')).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(page.locator('.outliner')).not.toContainText('Renamed');
 });
