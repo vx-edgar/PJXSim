@@ -29,7 +29,7 @@ const cells = (l: (string | number)[], left = 1) => `<tr>${l.map((c, i) => `<td$
 const heads = (l: string[], left = 1) => `<tr>${l.map((c, i) => `<th${i >= left ? ' class="n"' : ''}>${c}</th>`).join('')}</tr>`;
 
 // Tables one after the other over as many pages as they need. size: how much of a page a row takes.
-interface Block { title: string; head: string; rows: string[]; note?: string; size?: number; cls?: string }
+export interface Block { title: string; head: string; rows: string[]; note?: string; size?: number; cls?: string }
 export function flow(blocks: Block[], room = 27): string[] {
   const pages: string[] = []; let html = '', left = room;
   const turn = () => { if (html) pages.push(`<section class="page">${html}</section>`); html = ''; left = room; };
@@ -90,7 +90,7 @@ const kg = ({ m, l }: Study['lens'][number]) => (m?.info?.weightKg == null ? nul
 const loads = (x: Projector) => (power as Record<string, { w: number; va?: number; db: number; outlet?: number; volts: string }>)[x.ref.modelId ?? ''];
 
 // What stands between this design and an approval, in words, for page 1.
-export function toClose(st: Study, fails: Partial<Record<Check['key'], boolean>>) {
+export function toClose(st: Study, fails: Partial<Record<Check['key'], boolean>>): string[] {
   const wide = st.overlaps.filter((o) => o.share > 50 && (o.side === 'side by side' || o.side === 'one above the other')), soft = st.lens.filter((e) => (e.depth?.blur ?? 0) > 2), name = (i: number) => esc(st.prj[i].name), l: string[] = [];
   if (fails.limits) l.push('A zoom, a lens shift or an image size is outside its lens: change the lens or the position.');
   if (fails.people) l.push('People stand in a beam. Raise the projectors, or keep the audience behind them.');
@@ -103,7 +103,7 @@ export function toClose(st: Study, fails: Partial<Record<Check['key'], boolean>>
   if (fails.pixel) l.push('Pixels are larger than the target: a shorter throw, a longer lens or more projectors.');
   if (wide.length) l.push(`Images overlap by more than half (${some([...new Set(wide.map((o) => `${name(o.a)} and ${name(o.b)}`))], 2)}). Say if this is a wide blend, or brightness and backup.`);
   if (soft.length) l.push(`The nearest and farthest parts can’t both be sharp for ${some(soft.map((e) => esc(e.x.name)), 3)}: see the lens page.`);
-  return l.length ? `<h2>To close before approval</h2><ol class="close">${l.map((x) => `<li>${x}</li>`).join('')}</ol>` : '';
+  return l;
 }
 
 // Drawings of the faces, straight on; two to a page.
@@ -114,8 +114,8 @@ function drawing(st: Study, shoot: Shoot, H: number, mode: 'coverage' | 'brightn
   });
 }
 
-export function facesPages(st: Study, shoot: Shoot): string[] {
-  if (!st.faces.length) return [];
+export function facesPages(st: Study, shoot: Shoot, after: Block[] = []): string[] { // after: tables that go on in the room left below the last one
+  if (!st.faces.length) return flow(after, 27 * st.tall);
   const size = (f: Face) => (f.box[1] - f.box[0]) * (f.box[3] - f.box[2]), one = views(st.faces).length === 1;
   const amb = st.ambient, main = new Map(views(st.faces).flatMap((w) => { const m = w.faces.reduce((a, b) => (size(b) > size(a) ? b : a)); return w.faces.map((f) => [f, m] as const); }));
   const pics = drawing(st, shoot, one || st.tall > 1 ? 560 : 900, 'coverage', (faces, xy) => faces.map((f) => `<path class="edge" d="M${cornersOf(f).map(xy).map((p) => p.map((v) => v.toFixed(1))).join('L')}Z"/>`).join('') + tags(faces, xy));
@@ -138,7 +138,7 @@ export function facesPages(st: Study, shoot: Shoot): string[] {
   const beside = st.overlaps.filter((o) => o.side === 'side by side' || o.side === 'one above the other'), listed = st.overlaps.length <= 40 ? st.overlaps : beside.slice(0, 40), unlisted = st.overlaps.length - listed.length;
   const blend: Block = { title: 'Blend', head: heads(['Between', 'Face', 'How', 'Overlap m', 'Share of the smaller image', 'Overlap px'], 3),
     rows: listed.map((o) => cells([`${dot_(st.prj[o.a])} and ${dot_(st.prj[o.b])}`, o.face.key, o.side, n(o.metres, 2), `${n(o.share)}%`, o.side === 'same area' ? 'all' : `about ${Math.round(o.pixels / 10) * 10}`], 3)), note: `Overlap in pixels of the first projector.${unlisted ? ` ${unlisted} more overlaps are not listed, most of them of images that lie on each other.` : ''}` };
-  return [...domePages(st), ...pages, ...flow([by, blend], 27 * st.tall)];
+  return [...domePages(st), ...pages, ...flow([by, blend, ...after], 27 * st.tall)];
 }
 
 export function pointsPages(st: Study, shoot: Shoot): string[] {
@@ -158,14 +158,14 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
 }
 
 const bar = (v: number, lo: number, hi: number, f: (x: number) => string) => (hi > lo ? `<div class="room"><i style="left:${(100 * place(v, lo, hi)).toFixed(1)}%"></i></div><small><span>${f(lo)}</span><b${v < lo - 1e-3 || v > hi + 1e-3 ? ' class="fail"' : ''}>${f(v)}</b><span>${f(hi)}</span></small>` : `<small><b>${f(v)}</b> fixed</small>`);
-export function lensPages(st: Study): string[] {
+export function lensPages(st: Study, before: Block[] = []): string[] {
   const pct = (v: number) => `${+v.toFixed(1)}%`;
   const rows = st.lens.map(({ x, facts: f, depth: d }) => {
     const L = x.limits, free = x.ref.lensId === 'custom' || !x.ref.modelId, room = f.imageW && !free && L.throwMax > L.throwMin ? zoomRoom(x, f.imageW) : null, up = levelShift(x);
     const can = up != null && !free && up <= L.shiftVMax && up >= L.shiftVMin;
     return `<tr><td>${dot_(x)}<br><small>${esc(x.lensName)}</small></td>${free ? `<td>${n(x.throwRatio, 2)}</td><td>${pct(x.shiftV)}</td><td>${pct(x.shiftH)}</td>` : `<td>${bar(x.throwRatio, L.throwMin, L.throwMax, (v) => v.toFixed(2))}</td><td>${bar(x.shiftV, L.shiftVMin, L.shiftVMax, pct)}</td><td>${bar(x.shiftH, L.shiftHMin, L.shiftHMax, pct)}</td>`}<td class="n">${n(f.imageW, 2)}${room ? `<br><small>${n(room[0], 1)} to ${n(room[1], 1)}</small>` : ''}</td><td class="n nb">${d ? `${n(d.near, 1)} to ${n(d.far, 1)}` : '–'}</td><td class="n${(d?.blur ?? 0) > 2 ? ' fail b' : ''}">${n(d?.blur, 1)}</td><td>${up == null ? 'Level' : `Tilted ${n((x.tilt * 180) / Math.PI, 1)}°.${can ? ` Level with ${n(up)}% vertical shift keeps the image square.` : ' Needs keystone or warp.'}`}</td></tr>`;
   });
-  return flow([{ title: 'Room left in each lens', cls: 'rooms', size: 2.05, rows, head: '<tr><th>Projector</th><th>Zoom, throw ratio</th><th>Shift V</th><th>Shift H</th><th class="n">Image width m<br><small>zoom allows</small></th><th class="n">Lit depth m</th><th class="n">Blur px est.</th><th>To install</th></tr>',
+  return flow([...before, { title: 'Room left in each lens', cls: 'rooms', size: 2.05, rows, head: '<tr><th>Projector</th><th>Zoom, throw ratio</th><th>Shift V</th><th>Shift H</th><th class="n">Image width m<br><small>zoom allows</small></th><th class="n">Lit depth m</th><th class="n">Blur px est.</th><th>To install</th></tr>',
     note: 'Lit depth: from the nearest to the farthest part it lights, along the lens. Blur: how wide a pixel gets on those two with the focus set between them, for a perfect lens (– where the maker gives no focal length); over 2 is marked.' }], 27 * st.tall);
 }
 
@@ -218,7 +218,7 @@ export function approvalPage(st: Study, d: Design): string {
 <h2>Approval</h2><table class="sign"><tr><th>Approved by</th><th>Name</th><th>Date</th><th>Signature</th></tr>${['Projectionist', 'AV consultant', 'Client'].map((x) => `<tr><td>${x}</td><td></td><td></td><td></td></tr>`).join('')}</table></div></section>`;
 }
 
-export const CONSULTANT_CSS = `.drawings.one { grid-template-columns: 1fr; } table.checks .n { white-space: nowrap; } .hero h2 { margin-top: 4mm; } .close { margin: 0; padding-left: 5mm; } .close li { margin-bottom: 1mm; } ul { margin: 0 0 3mm; padding-left: 5mm; } ul.boxes { list-style: none; padding: 0; } ul.boxes li { margin: 1.2mm 0; } ul.boxes li::before { content: ''; display: inline-block; width: 3mm; height: 3mm; border: .8pt solid #1a1a1a; margin-right: 2mm; vertical-align: -.4mm; }
+export const CONSULTANT_CSS = `.drawings.one { grid-template-columns: 1fr; } table.checks .n { white-space: nowrap; } .close { margin: 0; padding-left: 5mm; } .close li { margin-bottom: 1mm; } ul { margin: 0 0 3mm; padding-left: 5mm; } ul.boxes { list-style: none; padding: 0; } ul.boxes li { margin: 1.2mm 0; } ul.boxes li::before { content: ''; display: inline-block; width: 3mm; height: 3mm; border: .8pt solid #1a1a1a; margin-right: 2mm; vertical-align: -.4mm; }
 .drawing .edge { fill: none; stroke: #fff; stroke-dasharray: 10 7; } .drawing .spot { fill: #fff; stroke: #1a1a1a; stroke-width: 2; }
 .points { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .nines { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .nine table { margin: 1mm 0 0; } .nine td { border: .4pt solid #b5b5b5; padding: .8mm 1.2mm; width: 33%; } .nine td i { display: block; height: 5mm; border-bottom: .6pt dotted #1a1a1a; margin: 0 1mm 1mm; }
 .nb { white-space: nowrap; } .rooms td { vertical-align: middle; } .room { position: relative; height: 1.6mm; width: 38mm; border-radius: 1mm; background: #d9d9d9; margin: .6mm 0; } .room i { position: absolute; top: -.6mm; width: 2.8mm; height: 2.8mm; margin-left: -1.4mm; border-radius: 50%; background: #e0552f; } .room + small { display: flex; justify-content: space-between; width: 38mm; } small { color: #5a5a5a; font-size: 7pt; } small b { color: #1a1a1a; }

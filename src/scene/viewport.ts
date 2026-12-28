@@ -522,6 +522,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
+    halfTan,
     probe: sync.probe,
     onPane(fn: (camera: THREE.Camera, view: ViewKind) => void) { paneHooks.add(fn); },
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },

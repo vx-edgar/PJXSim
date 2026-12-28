@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { app } from '../ui/app-parts';
 import { esc } from './report';
-import { DETAILS, FROM_ABOVE, TEXT_FIELDS, frameFrom, stacks, textOf, type resolveDesign } from './design';
+import { FROM_ABOVE, frameFrom, stacks, type resolveDesign } from './design';
 import { inBeam, inLens, stops, targetChecks, type Check, type Figures } from './checks';
 import type { projectorFacts } from './facts';
 import { toUp } from '../core/axes';
@@ -20,20 +20,13 @@ import type { Projector, SavedView, Surface, Vec3 } from '../model/types';
 export type Design = ReturnType<typeof resolveDesign>;
 export type Shoot = (v: Omit<SavedView, 'id'>, w: number, h: number) => { img: string };
 
-// Client, venue, document number…: only what was filled in.
-export const detailsHtml = (d: Design) => {
-  const rows = DETAILS.map((k) => [TEXT_FIELDS.find((f) => f[0] === k)![1], textOf(d, k)]).filter(([, v]) => v);
-  if (!rows.some(([k]) => k !== 'Revision')) return ''; // the revision alone is in the page header
-  return `<div class="details">${rows.map(([a, b]) => `<div><small>${a}</small>${esc(b)}</div>`).join('')}</div>`;
-};
-
 export function checksHtml(d: Design, prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, surfaces: Surface[], figures: Figures | null) {
   const rows: Check[] = figures ? targetChecks(d.targets, figures) : [];
   const known = prj.filter((x) => x.ref.lensId !== 'custom'), good = known.filter((x) => {
     const f = facts.get(x.id)!;
     return inLens(x) && !(f.imageW && f.imageH && imageOutside({ width: f.imageW, height: f.imageH }, imageLimits(x.ref)));
   });
-  if (known.length) rows.push({ key: 'limits', item: 'Zoom, shift and image size within the lens limits', target: 'all', design: `${good.length} of ${known.length}`, pass: good.length === known.length });
+  if (known.length) rows.push({ key: 'limits', item: 'Zoom, shift and image size in lens limits', target: 'all', design: `${good.length} of ${known.length}`, pass: good.length === known.length });
   const people = surfaces.filter((x) => x.visible && x.kind === 'person' && x.person), beams = prj.map(folded);
   const lit = people.filter((x) => beams.some((p) => inBeam(p, x.position, PEOPLE[x.person!].height, (at) => {
     const dir = sub(at, p.position), { from, k } = beamStart(p, dir), hit = app.vp.probe(from, dir);
@@ -41,8 +34,8 @@ export function checksHtml(d: Design, prj: Projector[], facts: Map<string, Retur
   })));
   if (people.length) rows.push({ key: 'people', item: 'People clear of the beams', target: 'all', design: `${people.length - lit.length} of ${people.length}`, pass: !lit.length });
   const fails = Object.fromEntries(rows.filter((r) => !r.pass).map((r) => [r.key, true]));
-  return { fails, html: !rows.length ? '' : `<h2>Checks</h2><table class="checks"><tr><th>Item</th><th class="n">Target</th><th class="n">Design</th><th>Result</th></tr>
-${rows.map((r) => `<tr><td>${r.item}</td><td class="n">${r.target}</td><td class="n">${r.design}</td><td class="b ${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</td></tr>`).join('')}</table>${lit.length ? `<p class="note">In a beam: ${lit.slice(0, 6).map((x) => esc(x.name)).join(', ')}${lit.length > 6 ? ` and ${lit.length - 6} more` : ''}.</p>` : ''}` };
+  return { fails, rows: rows.length, html: !rows.length ? '' : `<h2>Checks: ${rows.filter((r) => r.pass).length} of ${rows.length} pass</h2><table class="checks"><tr><th>Item</th><th class="n">Target</th><th class="n">Design</th><th>Result</th></tr>
+${rows.map((r) => `<tr><td>${r.item}</td><td class="n">${r.target}</td><td class="n">${r.design}</td><td><span class="verdict ${r.pass ? 'ok' : 'no'}">${r.pass ? 'PASS' : 'FAIL'}</span></td></tr>`).join('')}</table>${lit.length ? `<p class="note">In a beam: ${lit.slice(0, 6).map((x) => esc(x.name)).join(', ')}${lit.length > 6 ? ` and ${lit.length - 6} more` : ''}.</p>` : ''}` };
 }
 
 export const W = 1500;
@@ -73,7 +66,7 @@ interface Axes { n: Vec3; u: Vec3; v: Vec3 }
 const Y: Vec3 = [0, 1, 0];
 
 // A plan, and a section for every way the projected faces look: a corner building gets one per side. Two drawings to a page, the lens table on the last.
-export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot, tall = 1): string[] {
+export function settingOutPages(prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, targets: string[], faces: Face[], shoot: Shoot, tall = 1): { pages: string[]; pics: string[] } {
   const vp = app.vp, box = new THREE.Box3(), H = tall > 1 ? 560 : prj.length > 8 ? 940 : 1180; // upright they stand one above the other; a long list of lenses needs the room
   for (const id of targets) { const o = vp.sync.objectFor(id); if (o) box.expandByObject(o); }
   const beams = new Map(prj.map((x) => {
@@ -122,7 +115,7 @@ ${chain(size(a.u), px, y0 - 40)}${chain(plan ? lens(a.u) : [...lens(a.u), ...ste
   const pages: string[] = [];
   for (let i = 0; i < pics.length; i += 2) pages.push(`<section class="page"><div class="drawings">${pics.slice(i, i + 2).join('')}</div>${zero}
 ${i ? '' : `<div class="cols2">${cols.map(table).join('')}</div>${prj.length > 16 ? '<p class="note">The other projectors are in the projector schedule.</p>' : ''}`}<p class="note">Dimensions come from the 3D model. Check them on site.${ways.length > 5 ? ' More ways are projected on than the five drawn here.' : ''}</p></section>`);
-  return pages;
+  return { pages, pics };
 }
 
 // The letter of each face on a drawing.
@@ -131,8 +124,7 @@ export const tags = (faces: Face[], xy: (p: Vec3) => Pt, above = false) => faces
   return `<g class="tag"><rect x="${x - 20}" y="${y - 20}" width="${22 + 18 * f.key.length}" height="40" rx="8"/><text x="${x - 9 + 9 * f.key.length}" y="${y + 10}" text-anchor="middle">${f.key}</text></g>`;
 }).join('');
 
-export const SETTING_OUT_CSS = `.details { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm 4mm; margin-top: 3mm; } .details small { display: block; color: #5a5a5a; }
-.pass { color: #1f7a33; } .fail { color: #c62828; } table.checks td:first-child { white-space: normal; }
+export const SETTING_OUT_CSS = `.fail { color: #c62828; } .verdict { display: inline-block; min-width: 10mm; padding: .2mm 1.6mm; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
 .drawings { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; } .drawing > div { position: relative; } .drawing img { height: auto; } .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .drawing text { font: 600 27px system-ui, sans-serif; fill: #fff; stroke: #1a1a1a; stroke-width: 6px; paint-order: stroke; } .drawing path { stroke-width: 2.5; } .drawing .dim, .drawing .ground { stroke: #fff; fill: none; } .drawing .ground { stroke-dasharray: 14 8; opacity: .6; } .drawing .fold { fill: none; }
 .drawing .tag rect { fill: #fff; } .drawing .tag text { fill: #1a1a1a; stroke: none; }

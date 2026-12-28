@@ -1,6 +1,6 @@
 import { onDarkPage } from '../src/report/plate';
 import { test, expect } from 'vitest';
-import { resolveDesign, stacks, planFrame, frameFrom, scaleSteps, scaleAt, range, textOf, PRES_PAGES, PAPERS, sheetOf } from '../src/report/design';
+import { resolveDesign, stacks, planFrame, frameFrom, closeIn, range, textOf, PRES_PAGES, PAPERS, sheetOf } from '../src/report/design';
 import { copyPage, newPage, pageAssets, tableRows, textPages, withoutJob } from '../src/report/pages';
 
 test('every page once, in order, new pages switched on; saved order and toggles kept', () => {
@@ -39,12 +39,17 @@ test('plan frame puts every point inside the picture, +X right, +Z down', () => 
   expect(f.view.kind).toBe('top');
 });
 
-test('scale steps top first, values placed on it, ranges', () => {
-  const st = scaleSteps(0, 250, 10);
-  expect(st[0]).toMatchObject({ i: 9, from: 225, to: 250 });
-  expect(st.at(-1)).toMatchObject({ i: 0, from: 0 });
-  expect(scaleAt(125, 0, 250)).toBe(0.5);
-  expect(scaleAt(900, 0, 250)).toBe(1);
+test('a view moves in to what is lit and keeps its direction; one that is close already stays', () => {
+  const v = { kind: 'persp', position: [0, 0, 100] as [number, number, number], target: [0, 0, 0] as [number, number, number], up: [0, 1, 0] as [number, number, number], zoom: 1 };
+  const pts: [number, number, number][] = [[5, -2, 0], [15, 2, 0]], c = closeIn(v, pts, 0.5, 1.4, 1);
+  expect(c.target).toEqual([10, 0, 0]);
+  expect(c.position[0]).toBeCloseTo(10); expect(c.position[2]).toBeCloseTo(5 / 1.4 / 0.5);
+  expect(closeIn(c, pts, 0.5, 1.4, 1)).toBe(c);
+  expect(closeIn({ ...v, kind: 'front' }, pts, 0.5, 1.4, 1).zoom).toBeCloseTo(10 / (5 / 1.4));
+  expect(closeIn(v, [], 0.5)).toBe(v);
+});
+
+test('ranges', () => {
   expect(range([79, 78.4, NaN])).toBe('78 – 79');
   expect(range([5, 5])).toBe('5');
   expect(range([])).toBe('–');
