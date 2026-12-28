@@ -60,7 +60,7 @@ For a curved screen, dome or room you can also choose the **Arrangement**: *In a
 
 1. Press **Save** (Ctrl/⌘ S). You get one `.pjx` file with everything in it, imported models and images included.
 2. In the desktop app, choose where to keep it the first time. After that **Save** writes to the same file without asking, also after a restart.
-3. To keep a second file, press **Save as** (Ctrl/⌘ ⇧ S). From then on **Save** writes to the new one.
+3. For the other two ways to save, rest the mouse on **Save** for a moment, or press and hold it on an iPad. See [Three ways to save](#three-ways-to-save).
 4. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
 
 You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server, unless you set up the [shared folder on Google Drive](34-shared-folder.md). Opening a file replaces what is on screen; the project you were working on stays under Recent.
@@ -68,6 +68,22 @@ You don't have to save to be safe: your work is also kept in this browser (or th
 **The amber light** beside the project name is on while the project has changes that are not in its file. Save, and it goes off. In the shared folder the project still [uploads by itself](34-shared-folder.md#saving) after that.
 
 **The loading icon:** the icon of **Save** turns into a spinning circle until the save is done.
+
+## Three ways to save
+
+**What it is for:** choosing whether you go on in the same file, move to a new one, or only put a copy aside.
+
+**How to use it:** press **Save**, or rest the mouse on it until the list opens. On an iPad, press and hold it. A right-click and the down arrow open the list too.
+
+![The list under Save](img/03-save-menu.jpg)
+
+| Way | What it writes | Where you go on |
+|---|---|---|
+| **Save** (Ctrl/⌘ S) | The project's own file | In the same file |
+| **Save as** (Ctrl/⌘ ⇧ S) | A new file | In the new file; the old one stays as it was last saved |
+| **Save a copy** | A new file | In the project you have open; the amber light stays as it was |
+
+A copy is a project of its own, so you can open it and change it without touching the first. With the [shared folder](34-shared-folder.md) set up, **Save as** and **Save a copy** ask for a name and whether it goes there or on this device.
 
 ## Autosave
 

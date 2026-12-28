@@ -649,3 +649,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Import an FBX file from Blender, 3ds Max or Maya: right size at once, without changing **Units**.
 - [ ] Export the scene to SketchUp or FBX: the model's parts are still separate, with their names.
 - [ ] The same on a Windows PC and on the iPad.
+
+## Three ways to save (28 December)
+
+- [ ] Rest the mouse on **Save**: after a moment a list opens with **Save as** and **Save a copy**. Move away: it closes.
+- [ ] Click **Save** straight away: it saves, and no list opens.
+- [ ] **Save a copy** in the shared folder: the copy shows on **Home** with a picture, and you are still in your own project.
+- [ ] **Save as**: from then on **Save** writes to the new file.
+- [ ] On the iPad: press and hold **Save**. The list opens and nothing is saved until you choose.
