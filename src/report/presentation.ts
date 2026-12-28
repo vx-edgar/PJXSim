@@ -17,6 +17,7 @@ import { valueOf } from '../ui/Legend';
 import { PAGE_PARTS, PICTURE_MODES, STANDARD, STD_VIEWS, tableRows, textPages, type Piece } from './pages';
 import { resolveDesign, textOf, lines, stacks, planFrame, scaleSteps, scaleAt, range, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { loadDefaultDesign } from './design-store';
+import type { Simulated } from './disclaimer';
 import { logoHtml } from './logo';
 import { projectTitle } from '../model/options';
 import type { CustomPage, PageEdit, PagePicture, Projector, SavedView, ShotUnit, Vec3 } from '../model/types';
@@ -85,8 +86,8 @@ export async function presentationHtml(only?: string): Promise<string> {
   const bullets = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   const kpi = (label: string, value: string, cls = '') => `<div class="kpi ${cls}"><div class="lab">${label}</div><div class="val">${value}</div></div>`;
 
-  const pages: { id: PresPage | 'extra'; label: string; html: string; bare?: boolean; note?: string }[] = [];
-  const add = (id: PresPage | 'extra', html: string, bare = false, label: string = PRES_PAGES.find((x) => x[0] === id)?.[1] ?? 'Notes') => pages.push({ id, label, html, bare });
+  const pages: { id: PresPage | 'extra'; label: string; html: string; bare?: boolean; note?: string; sim?: Simulated }[] = [];
+  const add = (id: PresPage | 'extra', html: string, bare = false, label: string = PRES_PAGES.find((x) => x[0] === id)?.[1] ?? 'Notes') => pages.push({ id, label, html, bare, sim: SIMULATED[id] });
 
   // A picture of a page of the person's own, and the lines that go with it.
   const own = (v: PagePicture, w: number, h: number) => {
@@ -109,7 +110,7 @@ export async function presentationHtml(only?: string): Promise<string> {
   };
 
   for (const { id, own: mine, edit = {} } of d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[]) {
-    if (mine) { drawOwn(mine); continue; }
+    if (mine) { const n = pages.length; drawOwn(mine); if (!['text', 'table'].includes(mine.kind) && mine.pictures.some((x) => !x.asset)) for (const pg of pages.slice(n)) pg.sim = 'pictures'; continue; }
     const pic = (w = W, h = H) => { // the page's picture, as standard or as chosen in its editor
       const v = edit.picture ?? {}, file = v.asset ? p.assets[v.asset] : undefined;
       if (file) return { src: esc(`data:${file.format};base64,${file.data}`), name: '' };
@@ -218,7 +219,7 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
     } else if (id === 'thanks') {
       add(id, `<div class="thanks">${logo}<i class="bar"></i><h1>${esc(edit.title?.trim() || 'Thank you')}</h1><p class="sub">${esc(title)} · ${esc(kicker)}</p>${raw('location') ? `<p class="sub">${esc(raw('location'))}</p>` : ''}<div class="kick">${esc(raw('preparedBy'))}</div></div>`, true);
     }
-    for (const pg of pages.slice(from)) { pg.label = edit.title?.trim() || pg.label; pg.note = edit.note?.trim(); }
+    for (const pg of pages.slice(from)) { pg.label = edit.title?.trim() || pg.label; pg.note = edit.note?.trim(); if (edit.picture?.asset && pg.sim === 'pictures') pg.sim = undefined; } // their own picture is not simulated
   }
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
@@ -226,14 +227,20 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
   if (extra && !only) pages.splice(ti < 0 ? pages.length : ti, 0, { id: 'extra', label: 'Notes', html: extra });
 
   const foot = `<footer>${esc([title, kicker, rev].filter(Boolean).join('  ·  '))}</footer>`;
+  const { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
   const body = pages.map((pg, i) => {
+    const small = disclaimer(i || only ? pg.sim : 'general'); // the general one is on the first page, also when that is not the cover
     const num = String(i + 1).padStart(2, '0');
-    if (pg.bare) return `<section class="pg bare">${pg.html.replace('{{n}}', num)}</section>`;
-    return `<section class="pg">${logo}${pg.note ? `<div class="top${logo ? ' by-logo' : ''}"><div>` : ''}<div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2>${pg.note ? `</div><p class="pnote">${esc(pg.note)}</p></div>` : ''}<div class="body">${pg.html}</div>${foot}<b class="num">${i + 1}</b></section>`;
+    if (pg.bare) return `<section class="pg bare">${pg.html.replace('{{n}}', num)}${small}</section>`;
+    return `<section class="pg">${logo}${pg.note ? `<div class="top${logo ? ' by-logo' : ''}"><div>` : ''}<div class="kick">${num} · ${esc(pg.label)}</div><h2>${esc(pg.label)}</h2>${pg.note ? `</div><p class="pnote">${esc(pg.note)}</p></div>` : ''}<div class="body">${pg.html}</div>${small}${foot}<b class="num">${i + 1}</b></section>`;
   }).join('\n');
-  return `<!doctype html><html><head>${GUARD}<title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}</style></head><body>${PRINT}
+  return `<!doctype html><html><head>${GUARD}<title>${esc(title)} · ${esc(kicker)}</title><style>${CSS}${DISCLAIMER_CSS}</style></head><body>${PRINT}
 ${body}</body></html>`;
 }
+
+// What each page says at the bottom, when it shows something simulated.
+const SIMULATED: Partial<Record<PresPage | 'extra', Simulated>> = { cover: 'general', overview: 'pictures', system: 'pictures', positioning: 'place', mounting: 'place', coverage: 'place', illuminance: 'light', contrast: 'contrast', uniformity: 'light',
+  pixels: 'pixels', views: 'pictures', audience: 'pictures', summary: 'figures', conclusion: 'figures' };
 
 const CSS = `@page { size: 338.67mm 190.5mm; margin: 0; }
 * { box-sizing: border-box; } html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -249,6 +256,7 @@ h5 { margin: 0 0 1mm; font-size: 10pt; letter-spacing: 1.5pt; text-transform: up
 .top { display: flex; justify-content: space-between; gap: 12mm; } .top.by-logo { padding-right: 64mm; } .pnote { flex: 0 0 90mm; margin: 0; font-size: 8.5pt; line-height: 1.35; color: #c8c8cc; overflow-wrap: anywhere; }
 .body { flex: 1; min-height: 0; } .acc { color: var(--acc); font-weight: 700; } .muted { color: var(--muted); } .small { font-size: 8.5pt; } .c { text-align: center; }
 .lead { font-size: 13pt; margin: 0 0 4mm; } ul { margin: 0; padding-left: 5mm; } li { margin-bottom: 2mm; }
+.sim-note { position: absolute; left: 16mm; right: 30mm; bottom: 11.3mm; color: #c4c6cc; } .bare .sim-note { right: 16mm; bottom: 4mm; z-index: 1; }
 footer { position: absolute; left: 16mm; bottom: 7mm; font-size: 7pt; letter-spacing: 2.5pt; text-transform: uppercase; color: #6e6e73; }
 .num { position: absolute; right: 7mm; bottom: 1mm; font-size: 56pt; font-weight: 800; color: #2a2a2e; line-height: 1; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; height: 100%; align-items: center; } .two.wide { grid-template-columns: 1.75fr 1fr; } .two.plan { grid-template-columns: 1.6fr 1fr; }

@@ -33,6 +33,17 @@ async function twoZones(page: Page) {
   await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.commit('Add', (d: any) => { d.projectors.push({ ...structuredClone(d.zones[0].data.projectors[0]), id: 'lounge-pj', name: 'Lounge PJ' }); }); });
 }
 
+test('the report window picks the zone to work on', async ({ page }) => {
+  await freshPreset(page); await toolBtn(page, 'Report').click();
+  const win = page.getByRole('dialog', { name: 'Report' }), zone = win.getByLabel('Zone', { exact: true }), client = win.getByLabel('Client', { exact: true });
+  await expect(zone).toHaveCount(0); await win.getByRole('button', { name: 'Close' }).click(); // one scene: nothing to choose
+  await twoZones(page); await toolBtn(page, 'Report').click();
+  await expect(zone.locator('option:checked')).toHaveText('Lounge'); await client.fill('Lounge client');
+  await zone.selectOption({ label: 'Zone 1' });
+  await expect(menu(page)).toHaveText('Zone: Zone 1'); await expect(client).not.toHaveValue('Lounge client'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toBeVisible();
+  await zone.selectOption({ label: 'Lounge' }); await expect(client).toHaveValue('Lounge client'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toHaveCount(0);
+});
+
 test('one report for each zone, with its own projectors and views', async ({ page, context }) => {
   await twoZones(page);
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value)), at = await camera(page);

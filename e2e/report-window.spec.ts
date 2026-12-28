@@ -34,11 +34,65 @@ test('drag it, orbit behind it, snapshot the view, preview only the page worked 
   const lenses = await opened(page, 'Preview Projectors and lenses list');
   await expect(lenses.locator('.sheet h2')).toHaveText(['Projectors and lenses'], { timeout: 30_000 });
   await expect(win(page).getByRole('button', { name: 'Preview page: Projectors and lenses list' })).toBeEnabled();
-  await expect((await opened(page, 'Preview Structures: truss')).getByText('nothing to show')).toBeVisible({ timeout: 30_000 });
+  await expect((await opened(page, 'Preview Structures: truss')).getByText('no truss or scaffold')).toBeVisible({ timeout: 30_000 });
 
   // Settings open over it, and it is still there after; Home closes it
   await toolBtn(page, 'Settings').click(); await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Done' }).click(); await expect(win(page)).toBeVisible();
   await toolBtn(page, 'Home').click(); await expect(win(page)).toHaveCount(0);
+});
+
+test('resize it by any edge or corner; the size is remembered, a double-click puts it back', async ({ page }) => {
+  await freshPreset(page); await toolBtn(page, 'Report').click();
+  const box = async () => { const b = (await win(page).boundingBox())!; return [b.x, b.y, b.x + b.width, b.y + b.height].map(Math.round); };
+  const drag = async (x: number, y: number, dx: number, dy: number) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
+  const near = async (want: number[]) => (await box()).forEach((v, i) => expect(Math.abs(v - want[i])).toBeLessThan(3));
+  const [l, t, r, b] = await box(), my = (t + b) / 2;
+  await drag(l + 3, my, -150, 0); await near([l - 150, t, r, b]);
+  await drag(l - 145, t + 5, 60, 40); await near([l - 90, t + 40, r, b]);
+  await drag(r - 5, b - 5, -100, -90); const small = [l - 90, t + 40, r - 100, b - 90]; await near(small);
+  await drag(small[2] - 3, my, -2000, 0); expect(await box().then((x) => x[2] - x[0])).toBe(320); // not too small to use
+  await drag(l - 90 + 317, my, 5000, 0); expect((await box())[2]).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const [x0, y0, x1, y1] = await box();
+  await page.reload(); await page.locator('.continue').click();
+  await toolBtn(page, 'Report').click(); const again = await box();
+  expect(Math.abs(again[2] - again[0] - (x1 - x0))).toBeLessThan(3); expect(Math.abs(again[3] - again[1] - (y1 - y0))).toBeLessThan(3);
+  expect(again[0]).toBeGreaterThanOrEqual(0); expect(again[3]).toBeLessThanOrEqual(page.viewportSize()!.height);
+  await page.mouse.dblclick(again[2] - 3, (again[1] + again[3]) / 2); await near([l, t, r, b]);
+});
+
+test('clicking a page selects it; only its checkbox includes it', async ({ page }) => {
+  await freshPreset(page); await toolBtn(page, 'Report').click();
+  for (const [layout, name] of [['Technical', 'Surface table'], ['Presentation', 'Pixel density']]) {
+    await win(page).getByRole('radio', { name: new RegExp(layout) }).click();
+    const box = win(page).getByRole('checkbox', { name, exact: true }); await expect(box).toBeChecked();
+    await win(page).getByRole('button', { name: `Select ${name}` }).click();
+    await expect(box).toBeChecked(); await expect(win(page).getByRole('button', { name: `Preview page: ${name}` })).toBeVisible();
+    await box.click(); await expect(box).not.toBeChecked();
+  }
+});
+
+test('drag the pages into order; dropping one where it was changes nothing', async ({ page }) => {
+  await freshPreset(page); await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  const row = (name: string) => win(page).locator('.page-list li', { hasText: name }), names = () => win(page).locator('.page-list .pick').evaluateAll((a) => a.slice(0, 5).map((x) => x.firstChild!.textContent));
+  const drag = async (name: string, to: string, y: number) => { await row(name).scrollIntoViewIfNeeded(); const a = (await row(name).boundingBox())!, b = (await row(to).boundingBox())!;
+    await page.mouse.move(a.x + 80, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + b.height * y, { steps: 6 }); await page.waitForTimeout(60); await page.mouse.up(); };
+  const was = await names(); expect(was[0]).toBe('Cover');
+  await drag(was[3]!, was[1]!, 0.2); expect(await names()).toEqual([was[0], was[3], was[1], was[2], was[4]]);
+  await expect(win(page).getByRole('checkbox', { name: was[3]!, exact: true })).toBeChecked(); // moved, not ticked off
+  const pages = JSON.stringify((await project(page)).report.pages);
+  await drag(was[1]!, was[1]!, 0.9); expect(JSON.stringify((await project(page)).report.pages)).toBe(pages);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click(); expect(await names()).toEqual(was);
+});
+
+test('a page with nothing to show says why, in the list and in its preview', async ({ page }) => {
+  await freshPreset(page); await page.evaluate(() => (window as any).__pjx.app.store.commit('dark', (d: any) => { d.settings.ambient = 0; }));
+  await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  const row = win(page).locator('.page-list li', { hasText: 'Contrast in ambient light' }), eye = 'Preview Contrast in ambient light';
+  await expect(row).toContainText('needs ambient light');
+  await expect((await opened(page, eye)).getByText('Set it on the stage')).toBeVisible({ timeout: 30_000 });
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('dim', (d: any) => { d.settings.ambient = 5; }));
+  await expect(row).not.toContainText('needs ambient light');
+  await expect((await opened(page, eye)).locator('.pg')).toHaveCount(1, { timeout: 30_000 });
 });
 
 test('edit the standard pages: title, note, points, picture, views left off, reset', async ({ page }) => {
@@ -86,4 +140,19 @@ test('the Technical report on Letter, upright: the PDF has that paper and nothin
     const [w, h] = pdf.match(/\/MediaBox\s*\[\s*0 0 ([\d.]+) ([\d.]+)/)!.slice(1).map(Number);
     expect(w).toBeCloseTo(612, -1); expect(h).toBeCloseTo(792, -1);
   }
+});
+
+test('disclaimers: a general one on the first page, one that fits on every page with simulated results, none on the makers\' data', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('a', (d: any) => { d.settings.ambient = 5; }));
+  await toolBtn(page, 'Report').click();
+  const tab = await opened(page, 'Open report'), says = (t: Page, sel: string, title: string) => t.locator(sel, { has: t.locator('h2', { hasText: title }) }).first().locator('.sim-note');
+  await expect(tab.locator('.sheet').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 });
+  await expect(says(tab, '.sheet', 'Brightness (estimate)')).toContainText('Simulated: brightness'); await expect(says(tab, '.sheet', 'Contrast in ambient light')).toContainText('Simulated: contrast'); await expect(says(tab, '.sheet', 'Pixel size')).toContainText('Simulated: pixel');
+  await expect(says(tab, '.sheet', 'Loads')).toHaveCount(0); await expect(tab.getByText('General disclaimer')).toHaveCount(1);
+  expect(await tab.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => f.status); })).toEqual(['loaded']);
+  await win(page).getByRole('radio', { name: /Presentation/ }).click(); await win(page).getByRole('checkbox', { name: 'Cover', exact: true }).uncheck();
+  const pres = await opened(page, 'Open report');
+  await expect(pres.locator('.pg').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 }); // also without a cover
+  await expect(says(pres, '.pg', 'Projected illuminance')).toContainText('Simulated: brightness'); await expect(says(pres, '.pg', 'Projector and lens')).toHaveCount(0);
 });

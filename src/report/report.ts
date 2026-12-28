@@ -1,6 +1,7 @@
 // Projection report: pages in a new tab, A4 landscape unless the person chose another paper, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
+import { emptyPage } from './pages';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats, lightMeter } from '../ui/StatsPanel';
@@ -29,6 +30,7 @@ const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projec
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
 import { resolveDesign, sheetOf, textOf } from './design';
+import type { Simulated } from './disclaimer';
 import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
@@ -164,7 +166,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const used = modelTotals(prj);
-  const pages: string[] = [], { detailsHtml, checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), pro = await import('./consultant');
+  const pages: string[] = [], { detailsHtml, checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), pro = await import('./consultant'), { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
+  const sims: (Simulated | undefined)[] = [], says = (k?: Simulated) => { while (sims.length < pages.length) sims.push(k); }; // what the pages just added say at the bottom
   const seen = await pro.study(prj, shown, facts, paper.rows);
   const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst } : null);
 
@@ -183,25 +186,30 @@ ${checks.html}
 ${used.slice(0, 12).map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
 ${used.length > 12 ? `<tr><td colspan="4">and ${used.length - 12} more kinds, on the Projectors and lenses page</td></tr>` : ''}<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>
 ${extra}</div></section>`);
+  says('general');
 
   // 2 views, four to a page, six upright
   const four = design.portrait ? 6 : 4;
   if (on('views')) for (let i = 0; i < shots.length; i += four) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + four).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
+  says('pictures');
 
   // 2b plan and section with dimensions
   if (opts.settingOut !== false && prj.length) pages.push(...settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot, paper.rows));
+  says('place');
   if (opts.faces !== false) pages.push(...pro.facesPages(seen, shoot)); // 2c face by face, 2d nine points
+  says('figures');
   if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot));
+  says('light');
 
   // 3 photometric pages
-  for (const ph of photo) pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
+  for (const ph of photo) { pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
 <div>${scaleHtml(ph.q, ph.mode, all)}
 ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'sharp'
     ? ((q) => (q ? `<tr><th>${name}Sharpness %</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${(100 * q[k]).toFixed(0)}</td>`).join('')}</tr>` : ''))(sharpSpan(r.lit)) : ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
     ? `<tr><th>${name}Stretch</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.stretch[k].toFixed(1)}</td>`).join('')}</tr>` : ph.mode === 'pixels'
     ? `<tr><th>${name}Pixel mm</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.pixelMm[k].toFixed(1)}</td>`).join('')}</tr>`
     : `<tr><th>${name}${nits ? 'Nits' : 'Lux'}</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${b(r, k)}</td>`).join('')}</tr>${s.ambient ? `<tr><th>${name}Contrast</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${contrastRatio(r.lux[k], s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`).join('')}</table>` : ''}${ph.con ? `${all && !sides ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
-</div></div></section>`);
+</div></div></section>`); says(ph.mode === 'pixels' ? (ph.q.settings.pixelUnit === 'sharp' ? 'lens' : 'pixels') : ph.con ? 'contrast' : 'light'); }
 
   // 4 surfaces
   if (opts.surfaces && shown.length) {
@@ -231,6 +239,8 @@ ${list.map((x) => `<tr>${cols.map(([, cell, num]) => `<td${num ? ' class="n"' : 
 <p class="note">Distance, image size, pixel size, stretch (its long side ÷ short side)${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
   }
 
+  says('figures'); // surfaces and schedule
+
   // 6 lenses
   if (opts.lenses && prj.length) {
     // a line per projector with its own throw ratio; model, lens and quantity once, on the first line of their kind
@@ -239,7 +249,9 @@ ${list.map((x) => `<tr>${cols.map(([, cell, num]) => `<td${num ? ' class="n"' : 
 ${rows.slice(i, i + most(22)).map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x.brand)}</td><td>${esc(k.x.model)}</td><td>${esc(k.x.lensName)}</td><td class="n b">${k.c}</td>` : '<td colspan="4"></td>'}<td><i class="sw" style="background:${esc(y.color)}"></i>${esc(y.name)}${y.stack ? ` ×${y.stack.units}` : ''}</td><td class="n b">${y.throwRatio.toFixed(2)}:1</td><td class="n">${y.limits.throwMin}–${y.limits.throwMax}:1</td><td class="n">${y.limits.shiftHMin} to ${y.limits.shiftHMax}</td><td class="n">${y.limits.shiftVMin} to ${y.limits.shiftVMax}</td><td class="n">${y.lumens.toLocaleString()}</td><td class="n">${y.resX}×${y.resY}</td></tr>`).join('')}</table></section>`);
   }
 
+  says(); // the makers' data
   if (opts.lensRoom !== false && prj.length) pages.push(...pro.lensPages(seen));
+  says('lens');
   if (opts.power !== false && prj.length) pages.push(...pro.powerPages(seen));
 
   // 6b structures: rental pull list (totals) and what each structure is built from
@@ -249,6 +261,8 @@ ${rows.slice(i, i + most(22)).map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x
 ${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
 ${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
 <p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
+
+  says();
 
   // 6c calibration cameras: what each one is, where it stands and what it sees
   const cams = opts.cameras !== false ? resolveScene(p).cameras : [];
@@ -262,6 +276,7 @@ ${cams.slice(i, i + most(16)).map((c) => { const l = cameraLens(c), full = figs?
 <tr><th>Projector</th><th class="n">Seen by the cameras</th><th class="n">Hidden from them</th><th>Seen by</th><th class="n">Camera px per projector px, lowest</th><th class="n">average</th></tr>
 ${figs.rows.slice(i, i + most(28)).map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
 <p class="note">Share of each projector's image on the surfaces that the cameras have in their picture with nothing in the way.</p></section>`);
+    says('place');
     const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * cameraAspect(c)), 600) }));
     for (let i = 0; i < pics.length; i += 6) pages.push(`<section class="page"><h2>Through each camera</h2><div class="grid6">${pics.slice(i, i + 6).map(({ c, img }) => `<figure><img src="${img}" alt="" style="width:auto;max-width:100%"><figcaption><i class="sw" style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b> · ${esc(c.model)} · ${esc(c.lens)}</figcaption></figure>`).join('')}</div></section>`);
   }
@@ -269,15 +284,16 @@ ${figs.rows.slice(i, i + most(28)).map(({ projector: x, each, all: v }) => `<tr>
   // 7 through-lens views, six to a page
   for (let i = 0; i < lensShots.length; i += 6) pages.push(`<section class="page"><h2>Through each lens</h2><div class="grid6">${lensShots.slice(i, i + 6).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`).join('')}</div></section>`);
 
+  says('pictures');
   if (opts.approval !== false) pages.push(pro.approvalPage(seen, design)); // the last page, for signing
 
   const total = pages.length, logo = await logoHtml(p, design.logo, false), doc = [textOf(design, 'docNo'), textOf(design, 'revision')].filter(Boolean).map((x) => `${esc(x)} · `).join('');
   const head = (i: number) => `<header>${logo}<h1>${esc(projectTitle(p))}</h1><span>${doc}Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
-  const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
+  const foot = (i: number) => `<footer>${disclaimer(sims[i])}Brightness figures are planning estimates: lumens × ${s.efficiency} efficiency over the lit area, adjusted for angle. Nits include the surface’s gain, lux does not. ${s.ambient ? `Contrast is against ${s.ambient} lx of ambient light, which lux and nits leave out.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
   return `<!doctype html><html><head>${GUARD}<title>${esc(projectTitle(p))} report</title><style>
 @page { size: ${paper.page}; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }
-.sheet { width: ${paper.w}mm; height: ${paper.h}mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+.sheet { width: ${paper.w}mm; height: ${paper.h}mm; display: flex; flex-direction: column; overflow: hidden; contain: size layout; break-after: page; }
 .sheet > * { zoom: ${paper.zoom.toFixed(4)}; } .sheet > section { flex: 1; min-height: 0; }
 header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 2mm; margin-bottom: 3mm; }
 header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; }
@@ -288,10 +304,10 @@ table { width: 100%; border-collapse: collapse; margin-bottom: 3mm; } th, td { t
 td.n, th.n { text-align: right; } .b { font-weight: 600; } td:first-child { white-space: nowrap; } i.sw { display: inline-block; width: 2.4mm; height: 2.4mm; border-radius: 50%; margin-right: 1.4mm; }
 table.wide { font-size: 7.2pt; } .note { font-size: 7.5pt; color: #5a5a5a; margin: 1mm 0; }
 .total td { font-weight: 600; border-top: .8pt solid #1a1a1a; border-bottom: 0; }
-.summary { display: grid; grid-template-columns: 150mm 1fr; gap: 6mm; } .summary .hero img { height: 100mm; }
+.summary { display: flex; gap: 6mm; } .summary > * { flex: 1; min-width: 0; } .summary .hero { flex: 0 0 150mm; display: flex; flex-direction: column; min-height: 0; } .hero > * { flex: none; } .summary .hero img { flex: 0 1 100mm; min-height: 40mm; } /* the picture gives way to a long page 1 */
 .kpis { display: flex; flex-wrap: wrap; gap: 3mm 6mm; margin: 0 0 3mm; } .kpis div b { display: block; font-size: 13pt; }
 .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; align-items: start; } h3 { font-size: 9.5pt; margin: 0 0 1.5mm; }
-.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 64mm; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 5mm; } .grid4 img { height: 62mm; }
 .grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm 4mm; } .grid6 img { height: 50mm; object-fit: contain; }
 figure { margin: 0; } ${SETTING_OUT_CSS} ${pro.CONSULTANT_CSS} ${pro.DOME_CSS} figcaption { margin-top: 1mm; }
 .pgrid { display: grid; grid-template-columns: 170mm 1fr; gap: 6mm; } .pgrid img { height: 110mm; }
@@ -299,16 +315,17 @@ figure { margin: 0; } ${SETTING_OUT_CSS} ${pro.CONSULTANT_CSS} ${pro.DOME_CSS} f
 table.scale caption { text-align: left; font-weight: 600; font-size: 10pt; margin-bottom: 1.5mm; } table.scale td { border: 0; padding: .5mm 1.4mm; font-size: 9.5pt; }
 i.sq { display: block; width: 5mm; height: 4mm; border-radius: .8mm; } td.barc { width: 40%; } span.bar { display: block; height: 2.6mm; border-radius: 1.3mm; min-width: .4mm; }
 .drawings, .four, .domes, .signal { max-width: 277mm; } ${design.portrait ? UPRIGHT : ''}
+${DISCLAIMER_CSS} .sim-note { display: block; color: #1a1a1a; margin-bottom: .6mm; }
 footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding-top: 1.5mm; margin-top: 2mm; }
 .print { position: fixed; top: 8px; right: 8px; padding: 6px 12px; } @media print { .print { display: none; } }
 @media screen { html { background: #d9d9d9; } body { width: max-content; margin: 16px auto; } .sheet { background: #fff; padding: 10mm; box-sizing: content-box; box-shadow: 0 4px 20px rgba(0,0,0,.15); margin-bottom: 16px; } }
 </style></head><body>${PRINT}
-${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('\n')}
+${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot(i)}</div>`).join('\n')}
 </body></html>`;
 }
 
 // Upright paper is 215 mm wide on these pages: what stands side by side on a wide page goes one above the other.
-const UPRIGHT = `.summary, .pgrid, .points, section.cols2, .drawings:has(.drawing) { grid-template-columns: 1fr; align-content: start; } section.summary, .summary .hero { display: flex; flex-direction: column; min-height: 0; } .summary > *, .hero > * { flex: none; } .summary .hero { flex: 0 1 auto; } .summary .hero img { flex: 0 1 92mm; min-height: 40mm; } /* the picture gives way to a long page 1 */ .pgrid img { height: 118mm; }
+const UPRIGHT = `.summary, .pgrid, .points, section.cols2, .drawings:has(.drawing) { grid-template-columns: 1fr; align-content: start; } section.summary { display: flex; flex-direction: column; } .summary > * { flex: none; } .summary .hero { flex: 0 1 auto; } .summary .hero img { flex-basis: 92mm; } .pgrid img { height: 114mm; }
 .grid4 img { height: 68mm; } .grid6 { grid-template-columns: 1fr 1fr; } .grid6 img { height: 60mm; }
 .domes { grid-template-columns: 1fr 1fr; } .above, .above.small { grid-template-columns: 62mm 62mm 1fr; } .domes > :nth-child(3), .above > :nth-child(4) { grid-column: 1 / -1; } .rings { grid-template-columns: 1fr; } .rings .ball { max-width: 82mm; }`;
 
@@ -330,7 +347,7 @@ ${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc
 </body></html>`;
 
 // A preview of one page: as large as the window allows on screen, its own size on paper.
-const fullPage = (html: string) => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : '<p class="none">This page has nothing to show in this project, so the report leaves it out.</p><style>.none { font: 18px system-ui, sans-serif; padding: 15vh 24px; width: 100vw; box-sizing: border-box; text-align: center; }</style>'}
+const fullPage = (html: string, why = 'This page has nothing to show in this project.') => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : `<p class="none"><b>Not in the report yet</b><br>${why}</p><style>.print { display: none; } html, body { background: #1d1d1d !important; margin: 0; } .none { font: 18px/1.6 system-ui, sans-serif; color: #fff; margin: 0; padding: 30vh max(24px, 50vw - 320px); width: 100vw; box-sizing: border-box; text-align: center; }</style>`}
 <style id="fit"></style><script nonce="${NONCE}">(function () { var one = document.querySelector('.sheet, .pg'), w = one && one.offsetWidth, h = one && one.offsetHeight;
 function fit() { if (one) document.getElementById('fit').textContent = '@media screen { body { margin: 0 auto; } .sheet, .pg { margin-bottom: 0; zoom: ' + Math.min(document.documentElement.clientWidth / w, innerHeight / h) + '; } }'; }
 fit(); addEventListener('resize', fit); })();</script></body>`);
@@ -340,9 +357,9 @@ fit(); addEventListener('resize', fit); })();</script></body>`);
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
   const own = app.store.project.value, one = async (o = opts) => {
     if (!page) return layout === 'presentation' ? presentationHtml() : reportHtml(o);
-    if (layout === 'presentation') return fullPage(await presentationHtml(page));
+    if (layout === 'presentation') return fullPage(await presentationHtml(page), emptyPage(app.store.project.value, page)?.[1]);
     const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
-    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }));
+    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }), emptyPage(app.store.project.value, page)?.[1]);
   };
   const all = async () => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];

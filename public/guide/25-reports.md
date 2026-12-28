@@ -26,7 +26,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag its bottom right corner to resize it.
+1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag any edge or corner to resize it. This device remembers the size; double-click an edge for the standard one.
 2. Go on in the 3D view behind it: orbit, pan, select, move things, change the analysis.
 3. Press **Snapshot this view** to add what the 3D view shows now. Its picture appears in the window, ticked for the report.
 
@@ -42,11 +42,11 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **What it is for:** checking the page you work on at full size, without making the whole report.
 
-**How to use it:** press **Preview page** at the bottom of the Report window. The page you ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
+**How to use it:** press **Preview page** at the bottom of the Report window. Click a page's name to select it: only its checkbox puts it in the report or leaves it out. The page you selected, ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
 
 ![One page at full size in the browser](img/25-page-preview.jpg)
 
-- It works for pages that are not ticked too. A page that has nothing to show, such as contrast without ambient light, says so.
+- It works for pages that are not ticked too. A page with nothing to show says why beside its name, such as **needs ambient light** beside Contrast, and its preview tells you what to do. The report leaves it out until then.
 - After a change, press it again for a new preview. In a preview the page numbers start at 1.
 
 ## Edit a standard page
@@ -83,6 +83,16 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - The choice is saved with the project. A new project starts with A4 landscape.
 - The Presentation stays 16:9, for a screen.
 
+## Disclaimers
+
+**What it is for:** telling everyone who reads a report that its results are simulated.
+
+**How to use it:** nothing to do. Both layouts print them in italics at the bottom of the page.
+
+- The first page has the **general disclaimer** for the whole report.
+- Every page with simulated results has a line of its own: brightness, contrast, pixel size, positions, focus or pictures.
+- Pages with only the makers' data, such as **Power and weight**, have none.
+
 ## A report for every zone
 
 **What it is for:** handing each area of a big project its own document.
@@ -90,8 +100,9 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 **How to use it**
 
 1. Split the project into [zones](24-layers-and-options.md#zones).
-2. Press **Report**, choose the layout, and press **Open all zone reports**. The button says how many there are.
-3. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
+2. Press **Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
+3. Choose the layout, and press **Open all zone reports**. The button says how many there are.
+4. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
 
 ![The reports of three zones](img/25-zones.jpg)
 
@@ -242,7 +253,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **How to use it**
 
-1. Tick the pages, and use the arrows to change their order.
+1. Tick the pages, and drag them into the order you want. On a tablet, drag a page by the dots in front of it. On a keyboard, press **Alt/⌥ ↑** or **↓** on the page's name.
 2. Fill in the text: client, prepared by, revision and so on. A blank field is written from the project for you.
 3. Press **Save as my default** to start new projects with these pages and your house text. The title, client and findings of this job are not kept.
 
@@ -263,7 +274,7 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 1. In the Report window, choose **Presentation**. Under **Add a page**, press a template: **Full picture**, **Picture and text**, **Compare two**, **Four pictures**, **Text** or **Table**.
 2. Type a **Page title**. Pick each **Picture**: a standard view or one of your [saved views](04-moving-around.md#saved-views). **Colours** shows it in any analysis, whatever it was saved with. **Your own picture…** takes a photo or a render instead.
 3. Type captions and text. Start a line with **-** for a bullet. For a table, paste the cells from Excel or Sheets.
-4. Move the page with the arrows. The pencil edits it, the two squares duplicate it, **×** deletes it.
+4. Drag the page to its place in the list. The pencil edits it, the two squares duplicate it, **×** deletes it.
 
 ![A page of your own in the Report window](img/25-own-edit.jpg)
 

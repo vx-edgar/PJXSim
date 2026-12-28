@@ -3,6 +3,17 @@
 import type { CustomPage, PagePicture, Project, ReportDesign } from '../model/types';
 import type { PresPage, TextKey } from './design';
 import { newId } from '../core/ids';
+import { resolveScene } from '../model/scene';
+import { isStructure } from '../model/structures';
+
+// Why the report leaves a page out of this project: in short for the list, in full for its preview. Undefined when it has something to show.
+export function emptyPage(p: Project, id: string): [string, string] | undefined {
+  const s = resolveScene(p);
+  if (id === 'contrast' && !p.settings.ambient) return ['needs ambient light', 'Contrast compares the projection with the ambient light, and this project has none. Set it on the stage: choose Brightness, then Ambient light in the legend.'];
+  if (id === 'structures' && !s.surfaces.some((x) => x.visible && isStructure(x.kind))) return ['no structures', 'There is no truss or scaffold in this project to list.'];
+  if (id === 'cameras' && !s.cameras.length) return ['no cameras', 'There are no calibration cameras in this project. Add them from the Library.'];
+  if (['schedule', 'lenses', 'lensRoom', 'power', 'lensViews'].includes(id) && !s.projectors.length) return ['no projectors', 'There are no visible projectors in this project.'];
+}
 
 // What the editor of a standard page offers: the texts it prints, its picture (a mode: the page is about that map, so only the view can change), its bullets.
 // Every one but the cover has a title, and those with a heading a note beside it.
