@@ -239,7 +239,7 @@ test('technical report on a dome lit inside and outside: each side on its own', 
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
   const both = sheet('Inside and outside').locator('table.sides');
-  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: 30_000 });
+  await expect(both.locator('th')).toHaveText(['', 'A Dome, inside', 'B Dome, outside'], { timeout: process.env.CI ? 90_000 : 30_000 }); // the slowest report to make; GitHub's machines take three to four times longer (playwright.config.ts)
   await expect(both.locator('tr', { hasText: 'Content size' })).toContainText(/Domemaster [\d,]+ × [\d,]+ px.*360° × 90° map/);
   await expect(both.locator('tr', { hasText: 'Lit' }).first()).not.toContainText('100%');
   await expect(tab.locator('.kpis').first()).not.toContainText('lit'); // no average over both sides
