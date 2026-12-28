@@ -26,3 +26,16 @@ test('accent colour', async ({ page }) => {
   await group.getByRole('radio', { name: 'Red' }).click();
   expect(await icon(page)).toEqual([232, 112, 112]);
 });
+
+test('what is selected takes the accent; Solo stays white', async ({ page }) => {
+  await freshPreset(page);
+  const row = page.locator('.outliner .row', { has: page.getByText('PJ 1', { exact: true }) }).first();
+  await row.locator('.row-main').click(); await expect(row).toHaveClass(/\bon\b/);
+  const colour = (sel: string, prop: string) => page.evaluate(([s, p]) => getComputedStyle(document.querySelector(s)!).getPropertyValue(p), [sel, prop]);
+  const accent = await colour('.toolbar button.on', 'color');
+  await expect(row.locator('.row-name')).toHaveCSS('color', accent);
+  expect(await colour('.inspector .check input', 'accent-color')).toBe(accent);
+  await row.locator('.row-main').click({ button: 'right' }); await page.locator('.solo-btn').click();
+  await row.locator('.row-main').click({ button: 'right' });
+  await expect(page.locator('.solo-btn')).toHaveCSS('background-color', 'rgb(236, 236, 236)');
+});
