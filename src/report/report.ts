@@ -40,9 +40,10 @@ import type { Simulated } from './disclaimer';
 import { isClassic, loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, shadowsOn, solo } from '../core/view-prefs';
-import { download, toast, isDesktop } from '../actions';
+import { download, progress, toast, isDesktop } from '../actions';
+import type { Step } from '../core/platform';
 import { inZone, projectTitle } from '../model/options';
-import { onStage } from '../share/on-stage';
+import { hold, onStage } from '../share/on-stage';
 import type { AnalysisMode, Project, SavedView, Settings, ShotUnit, Vec3 } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -171,7 +172,8 @@ export async function photographer(ids: string[], s: Settings, sharp = 1) {
   };
 }
 
-export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
+// step: told how far it is, and gets the time to show it.
+export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value), step: Step = async () => {}): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', amb = s.ambient ?? 0;
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();
@@ -187,13 +189,21 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
   const shoot = await photographer(shown.map((x) => x.id), s, Math.min(2, Math.max(1, paper.zoom))); // sharper on larger paper
   const on = (page: string) => !opts.page || opts.page === page;
+  const base = views.find((v) => v.kind === 'persp') ?? views[0];
+  const maps = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inMap(p, 'stretch')], ...(all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][]) : [];
+  const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
+  const steps = (on('views') ? views.length : 0) + maps.length + lensOf.length + 5; // the pictures, and five steps for the figures
+  let done = 0;
+  const next = () => step(++done / steps);
+  await next();
+  for (const [mode, q] of maps) { // in the shape of their place; own: how many share the page
+    const unit = mode === 'pixels' ? q.settings.pixelUnit : q.settings.brightnessUnit, own = mode === 'pixels' && unit !== 'sharp' && !classic ? 2 : 1;
+    const w = design.portrait ? room.w : room.w - (classic ? 94 : 76), h = Math.max(60, (design.portrait ? room.h * 0.55 : room.h + (classic ? 0 : 8)) / own), a = w / h, full = whole(base, a), back = add(base.target, scale(sub(base.position, base.target), base.zoom / full.zoom)), far = { ...base, position: back }, c = base.kind === 'persp' ? closeIn(far, litPoints(), vp.halfTan(), a) : far;
+    photo.push({ mode, q, con: q.settings.brightnessUnit === 'contrast', own, unit, img: shoot({ ...(c === far ? full : c), mode }, 1400, Math.round(1400 / a), unit).img }); await next();
+  }
+  for (const x of lensOf) { lensShots.push({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) }); await next(); }
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const lead = star ?? views[0], wide = design.portrait ? 1.8 : 1.3, hero = lead && { name: lead.name, img: shoot(whole(lead, wide), 1400, Math.round(1400 / wide)).img };
-  const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inMap(p, 'stretch')], ...(all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][])
-    .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', own: m === 'pixels' && q.settings.pixelUnit !== 'sharp' && !classic ? 2 : 1, unit: m === 'pixels' ? q.settings.pixelUnit : q.settings.brightnessUnit }))
-    .map((x) => { const w = design.portrait ? room.w : room.w - (classic ? 94 : 76), h = Math.max(60, (design.portrait ? room.h * 0.55 : room.h + (classic ? 0 : 8)) / x.own), a = w / h, full = whole(base, a), back = add(base.target, scale(sub(base.position, base.target), base.zoom / full.zoom)), far = { ...base, position: back }, c = base.kind === 'persp' ? closeIn(far, litPoints(), vp.halfTan(), a) : far; return { ...x, img: shoot({ ...(c === far ? full : c), mode: x.mode }, 1400, Math.round(1400 / a), x.unit).img }; }) : []; // in the shape of their place; own: how many share the page
-  const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
@@ -232,15 +242,19 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
   says('Summary', 'general');
 
   // 2 views, on a grid that fills the page
-  if (on('views')) for (const g of gridPages(views.length, 6, room.w, room.h - 7, 11)) pages.push(`<section class="page tall"><h2>Views</h2>${gridHtml(g, views.slice(g.from, g.from + g.count).map((v, i) => {
-    const a = i ? g.aspect : g.firstAspect, x = shoot(whole(v, a), 1400, Math.round(1400 / a));
-    return `<figure><img src="${x.img}" alt="${esc(v.name)}"><figcaption><b>${esc(v.name)}</b><small>${legendRow(p, v.mode)}${x.light}</small></figcaption></figure>`;
-  }), 'grid4')}</section>`);
+  if (on('views')) for (const g of gridPages(views.length, 6, room.w, room.h - 7, 11)) {
+    const figs: string[] = [];
+    for (const v of views.slice(g.from, g.from + g.count)) {
+      const a = figs.length ? g.aspect : g.firstAspect, x = shoot(whole(v, a), 1400, Math.round(1400 / a)); await next();
+      figs.push(`<figure><img src="${x.img}" alt="${esc(v.name)}"><figcaption><b>${esc(v.name)}</b><small>${legendRow(p, v.mode)}${x.light}</small></figcaption></figure>`);
+    }
+    pages.push(`<section class="page tall"><h2>Views</h2>${gridHtml(g, figs, 'grid4')}</section>`);
+  }
   says('Views', 'pictures');
 
   // 2b plan and section with dimensions
   if (opts.settingOut !== false && drawn) pages.push(...drawn.pages);
-  says('Plan and section', 'place');
+  says('Plan and section', 'place'); await next();
 
   // 2c face by face, and the surface table in the room below its tables
   const surfaces: Block[] = [];
@@ -251,9 +265,9 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
       rows: rows.map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '') });
   }
   pages.push(...(opts.faces !== false ? pro.facesPages(seen, shoot, surfaces) : pro.flow(surfaces)));
-  says(opts.faces !== false && seen.faces.length ? 'Faces and surfaces' : 'Surfaces', 'figures');
+  says(opts.faces !== false && seen.faces.length ? 'Faces and surfaces' : 'Surfaces', 'figures'); await next();
   if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot)); // 2d nine points
-  says('Points to measure', 'light');
+  says('Points to measure', 'light'); await next();
 
   // 3 photometric pages: brightness, contrast, the two about pixels on one, and sharpness
   const about3 = (ph: (typeof photo)[number]) => blk(`<h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2>${scaleHtml(ph.q, ph.mode, all)}
@@ -406,42 +420,43 @@ fit(); addEventListener('resize', fit); })();</script></body>`);
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
 // page: just that page, filling the window (Preview page); in the Technical layout it is one of the ticks, 'summary' or 'views'.
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
-  const own = app.store.project.value, one = async (o = opts) => {
-    if (!page) return layout === 'presentation' ? presentationHtml() : reportHtml(o);
-    if (layout === 'presentation') return fullPage(await presentationHtml(page), emptyPage(app.store.project.value, page)?.[1]);
+  const own = app.store.project.value, one = async (step: Step, o = opts) => {
+    if (!page) return layout === 'presentation' ? presentationHtml(undefined, step) : reportHtml(o, step);
+    if (layout === 'presentation') return fullPage(await presentationHtml(page, step), emptyPage(app.store.project.value, page)?.[1]);
     const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
-    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }), emptyPage(app.store.project.value, page)?.[1]);
+    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }, step), emptyPage(app.store.project.value, page)?.[1]);
   };
-  const all = async () => {
+  const all = async (step: Step) => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];
     await onStage(zones.map((z) => inZone(own, z.id)), async (p) => {
-      list.push({ zone: zones[list.length].name, title: `${projectTitle(p)} report`, html: await one(p === own || !opts ? opts : { ...opts, viewIds: defaultReportOptions(p).viewIds }) });
+      list.push({ zone: zones[list.length].name, title: `${projectTitle(p)} report`, html: await one((at) => step(((at ?? 0) + list.length) / zones.length), p === own || !opts ? opts : { ...opts, viewIds: defaultReportOptions(p).viewIds }) });
     });
     return zonesPage(own.name, list);
   };
-  const make = async () => { // the report counts every projector, whatever is soloed on screen
+  const make = async (step: Step) => { // the report counts every projector, whatever is soloed on screen
     const was = solo.value, sel = app.store.selection.value;
     solo.value = null; app.actions.select([]); // nor the blue of what is selected
-    try { return await (everyZone ? all() : one()); } finally { solo.value = was; app.actions.select(sel); }
+    const free = hold();
+    try { await step(0); return await (everyZone ? all(step) : one(step)); } finally { free(); solo.value = was; app.actions.select(sel); }
   };
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
-    const close = toast('Making the report…', 0);
+    const bar = progress('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: `${app.store.project.value.name}${page ? ' page' : ''}`, html: await make() });
+      await invoke('open_report', { name: `${app.store.project.value.name}${page ? ' page' : ''}`, html: await make(bar.step) });
     } catch (e) { toast(`Could not open the report: ${e}`); }
-    finally { close(); }
+    finally { bar.close(); }
     return;
   }
   if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
     const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-${page ? 'page' : 'report'}.html`;
-    const close = toast('Making the report…', 0);
+    const bar = progress('Making the report…', 0);
     try {
       // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
       const desktop = await (globalThis as any).claude.use('desktop');
       let dir = '';
       if (desktop?.shell) try { dir = await desktop.os.tmpdir(); } catch { /* not allowed: save the file instead */ }
-      const html = await make();
+      const html = await make(bar.step);
       if (dir) try {
         const path = `${dir.replace(/[\\/]$/, '')}${dir.includes('\\') ? '\\' : '/'}${file}`;
         await desktop.fs.writeFile(path, html, 'utf8');
@@ -451,12 +466,32 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
       const saved = await download(file, html, 'text/html');
       if (saved) toast('Open the saved report file in your browser, then press “Print or save as PDF”', 10000);
     } catch (e) { toast(`Could not make the report: ${e}`, 8000); }
-    finally { close(); }
+    finally { bar.close(); }
     return;
   }
-  const w = window.open('', '_blank');
+  const w = window.open('', '_blank') as (Window & typeof globalThis) | null;
   if (!w) return toast('The browser blocked the report tab: allow pop-ups for this page and try again');
-  const close = toast('Making the report…', 0);
-  try { const html = withBack(await make()); w.document.open(); w.document.write(html); w.document.close(); }
-  finally { close(); }
+  const bar = progress('Making the report…', 0);
+  try { const html = withBack(await make(inTab(w, bar.step))); w.document.open(); w.document.write(html); w.document.close(); }
+  catch (e) { if (!w.closed) toast(`Could not make the report: ${(e as Error).message ?? e}`, 8000); w.close(); } // closed by the person: they don't want it
+  finally { bar.close(); }
+}
+// The new tab is in front, so the bar shows there too. That tab gives the pauses to draw: the timers of the one behind it are slow.
+function inTab(w: Window & typeof globalThis, step: Step): Step {
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent');
+  w.document.title = 'Making the report…';
+  w.document.body.innerHTML = `<style>body { margin: 0; height: 100vh; display: grid; place-content: center; gap: 12px; background: #161616; color: #e4e4e4; font: 15px system-ui, sans-serif; } p { margin: 0; display: flex; justify-content: space-between; }
+div { width: min(340px, 80vw); height: 6px; border-radius: 3px; overflow: hidden; background: #343434; } i { display: block; height: 100%; background: ${accent}; transform: scaleX(0); transform-origin: left; }</style><p><span>Making the report…</span><b></b></p><div role="progressbar" aria-label="Making the report" aria-valuemin="0" aria-valuemax="100"><i></i></div>`;
+  const [num, line, fill] = ['b', 'div', 'i'].map((x) => w.document.querySelector<HTMLElement>(x)!);
+  let drawn = -Infinity;
+  return async (at) => {
+    if (w.closed) throw new Error('its tab was closed');
+    const n = Math.round((at ?? 0) * 100);
+    num.textContent = `${n}%`; line.setAttribute('aria-valuenow', String(n)); fill.style.transform = `scaleX(${at ?? 0})`;
+    if (w.document.hidden) return step(at);
+    void step(at);
+    if (performance.now() - drawn < 100) return;
+    await new Promise<void>((r) => { w.requestAnimationFrame(() => w.setTimeout(r)); setTimeout(r, 300); }); // 300: it went out of sight or was closed just now
+    drawn = performance.now();
+  };
 }

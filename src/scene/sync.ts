@@ -7,7 +7,8 @@ import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
 import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
-import type { MeasureAnchor, Project, Projector, ShotUnit, Surface, Vec3 } from '../model/types';
+import { progress } from '../core/platform';
+import type { Asset, MeasureAnchor, Project, Projector, ShotUnit, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
 import { focused } from '../model/focus';
@@ -291,11 +292,21 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     });
   }
 
+  // A project's models are read one after the other, so the bar can move between them.
+  let bar: ReturnType<typeof progress> | null = null, asked = 0, read = 0, lastRead: Promise<unknown> = Promise.resolve();
+  function inTurn(a: Asset) {
+    asked++;
+    const show = () => (bar ??= progress('Opening the models…')).step(asked > 1 ? read / asked : null);
+    const job = lastRead.then(show).then(() => parseEmbedded(a));
+    lastRead = job.catch(() => {}).then(() => { if (++read === asked) { bar?.close(); bar = null; asked = read = 0; } });
+    return job;
+  }
+
   function loadAsset(project: Project, id: string) {
     let p = assetCache.get(id);
     if (!p) {
       const a = project.assets[id];
-      p = a ? parseEmbedded(a) : Promise.reject(new Error('Model data is missing from this project'));
+      p = a ? inTurn(a) : Promise.reject(new Error('Model data is missing from this project'));
       assetCache.set(id, p);
     }
     return p;

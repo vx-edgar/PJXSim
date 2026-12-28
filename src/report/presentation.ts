@@ -18,6 +18,7 @@ import { PAGE_PARTS, STANDARD, STD_VIEWS, tableRows, textPages, type Piece } fro
 import { resolveDesign, textOf, lines, stacks, planFrame, range, isDark, PRES_PAGES, type PresPage, type TextKey } from './design';
 import { isClassic, loadDefaultDesign } from './design-store';
 import type { Simulated } from './disclaimer';
+import type { Step } from '../core/platform';
 import { logoHtml } from './logo';
 import { projectTitle } from '../model/options';
 import type { CustomPage, PageEdit, PagePicture, Projector, SavedView, ShotUnit, Vec3 } from '../model/types';
@@ -47,7 +48,7 @@ export function pictureView(v: PagePicture, p: { views: SavedView[]; defaultView
 }
 
 // only: just this page, ticked or not (Preview page).
-export async function presentationHtml(only?: string): Promise<string> {
+export async function presentationHtml(only?: string, step: Step = async () => {}): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
   const classic = isClassic(app.store.project.value, 'presentation'), dark = isDark(d, 'presentation');
@@ -121,7 +122,9 @@ export async function presentationHtml(only?: string): Promise<string> {
   }))}</div>`);
   const heroHead = (t: string) => (classic ? `<div class="kick"><span class="pno2"></span> · ${esc(t)}</div>` : `<h2>${esc(t)}</h2>`);
 
-  for (const { id, own: mine, edit = {} } of d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[]) {
+  const wanted = d.pages.filter((x) => (only ? x.id === only : x.on)) as { id: PresPage; own?: CustomPage; edit?: PageEdit }[];
+  for (const [at, { id, own: mine, edit = {} }] of wanted.entries()) {
+    await step((at + 1) / (wanted.length + 1)); // the figures were the first step
     if (mine) { const n = pages.length; drawOwn(mine); if (!['text', 'table'].includes(mine.kind) && mine.pictures.some((x) => !x.asset)) for (const pg of pages.slice(n)) pg.sim = 'pictures'; continue; }
     const pic = (w: number = BESIDE[0], h: number = BESIDE[1]) => { // the page's picture, as standard or as chosen in its editor
       const v = edit.picture ?? {}, file = v.asset ? p.assets[v.asset] : undefined;

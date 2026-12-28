@@ -703,3 +703,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a projector, **Lens › Focus**: type a **Focus distance** and the green moves. Tick **Focus on the image centre** and it is back on the +.
 - [ ] A projector without published lens figures shows grey stripes, not a guess.
 - [ ] Technical report: a **Sharpness** page and the table **Focus of each lens**.
+
+## Progress bars (28 December)
+
+- [ ] Import a big model: a bar runs along in the bottom left corner until the model is in.
+- [ ] **Open report**: the new tab shows a bar with a percentage, then the report.
+- [ ] Save a project with a big model to the shared folder: a bar with a percentage in the bottom left corner. Then **Release edit**: a bar until it says Released.
+- [ ] Desktop app: save a big project to a file, and go to **Home** from a shared project: the bar shows there too.
