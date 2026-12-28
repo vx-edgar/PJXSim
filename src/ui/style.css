@@ -559,9 +559,9 @@ body.section-drag, body.section-drag * { cursor: grabbing !important; user-selec
 .inspector [data-section] { padding: 0; border: 0; } .inspector [data-section][open] { padding-bottom: 14px; }
 .inspector [data-section] > summary { height: 36px; gap: 10px; border-radius: var(--r-m); }
 .inspector [data-section] > summary > h4 { margin: 0; font-size: 13px; color: var(--text); } .inspector [data-section] > summary > h4::before { content: none; }
-.section-icon, .section-chev { display: grid; place-items: center; flex: none; color: var(--muted); } .section-icon { width: 18px; } .section-chev svg { transition: transform .12s; }
+.section-icon, .section-chev { display: grid; place-items: center; flex: none; color: var(--muted); } .section-icon { width: 18px; color: var(--on); } .section-chev svg { transition: transform .12s; }
 [data-section][open] > summary > .section-chev svg { transform: rotate(180deg); }
-.inspector [data-section] > summary:hover :is(.section-icon, .section-chev) { color: var(--text); }
+.inspector [data-section] > summary:hover .section-chev { color: var(--text); }
 .inspector [data-section] > summary > .grip { opacity: 0; } .inspector [data-section] > summary:is(:hover, :focus-visible) > .grip, .touch .inspector [data-section] > summary > .grip { opacity: .6; }
 .inspector [data-section] > :not(summary) { margin-left: 28px; }
 .inspector .f { margin: 8px 0; } .inspector .f > .field, .inspector .combo > .field { border-color: transparent transparent #3c3c3c; border-radius: 0; background: none; padding-inline: 1px; }
