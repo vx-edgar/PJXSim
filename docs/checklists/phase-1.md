@@ -670,6 +670,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Save as**: from then on **Save** writes to the new file.
 - [ ] On the iPad: press and hold **Save**. The list opens and nothing is saved until you choose.
 
+## Report as a floating window (28 December)
+
+- [ ] Press **Report** and drag the window by its title. Orbit, select and move things behind it: the stage works as usual.
+- [ ] Press **Snapshot this view**: the picture shows in the window, ticked. Open the report: the view is in it, in both layouts.
+- [ ] Press **Preview page**: only the page you worked on opens in your browser, as large as the window. On the Mac app it opens in your default browser.
+- [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
+- [ ] On the iPad: drag the window by its title, and take a snapshot.
+- [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+
 ## Inspector icons in the accent colour (28 December)
 
 - [ ] Select a projector: the icons of the sections on the right are in the accent colour. Pick another **Accent colour** in Settings: they follow at once.

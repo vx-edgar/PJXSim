@@ -1,4 +1,4 @@
-// Projection report: A4 landscape pages in a new tab, saved as PDF with the browser's print dialog.
+// Projection report: pages in a new tab, A4 landscape unless the person chose another paper, saved as PDF with the browser's print dialog.
 // Pages: summary, saved views (each with its own analysis), photometric pages with stepped scales,
 // the full projector schedule, the lens list and the through-lens views.
 import { takesLight, structureReport } from '../model/structures';
@@ -27,7 +27,7 @@ const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projec
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { resolveDesign, textOf } from './design';
+import { resolveDesign, sheetOf, textOf } from './design';
 import { loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
@@ -47,7 +47,7 @@ export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', o
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; }
+export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; page?: string; /* only this page (Preview page): 'summary', 'views' or one of the ticks */ }
 export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, settingOut: true, faces: true, points: true, lensRoom: true, power: true, approval: true, structures: true, cameras: true });
 
 type Shot = { title: string; sub: string; img: string; mode: AnalysisMode; light: string };
@@ -119,12 +119,12 @@ export const viewLight = (light: { lux: number; nits: number } | null, s: Settin
 const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
 
 // Takes the report's pictures, each with its small print. Light that a view hides (the inside of a dome seen from outside) is shown as an X-ray.
-export async function photographer(ids: string[], s: Settings) {
+export async function photographer(ids: string[], s: Settings, sharp = 1) {
   const meter = await lightMeter(ids), vp = app.vp;
   return (v: Omit<SavedView, 'id'>, w: number, h: number, unit: ShotUnit = v.mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
-    const img = vp.snapshot(v, w, h, unit), seen = meter(vp.shotCamera), all = meter(vp.shotCamera, true);
+    const size = [w, h].map((x) => Math.round(x * sharp)) as [number, number], img = vp.snapshot(v, ...size, unit), seen = meter(vp.shotCamera), all = meter(vp.shotCamera, true);
     if (!all || (seen?.area ?? 0) > 0.05 * all.area) return { img, light: viewLight(seen, s) };
-    return { img: vp.snapshot(v, w, h, unit, undefined, true), light: `X-ray, the light is inside · ${viewLight(all, s)}` };
+    return { img: vp.snapshot(v, ...size, unit, undefined, true), light: `X-ray, the light is inside · ${viewLight(all, s)}` };
   };
 }
 
@@ -134,14 +134,16 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const prj = app.actions.activeProjectors();
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
+  const design = resolveDesign(p.report, loadDefaultDesign()), paper = sheetOf(design), most = (rows: number) => Math.floor(rows * paper.rows);
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (x: { lux: Span; nits: Span }, k: keyof Span) => (nits ? x.nits : x.lux)[k].toFixed(0);
   fitAutoRanges(p, all);
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const shoot = await photographer(shown.map((x) => x.id), s);
-  const shots: Shot[] = views.map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, ...shoot(v, 1400, 900) }));
+  const shoot = await photographer(shown.map((x) => x.id), s, Math.min(2, Math.max(1, paper.zoom))); // sharper on larger paper
+  const shots: Shot[] = (!opts.page || opts.page === 'views' ? views : opts.page === 'summary' ? views.slice(0, 1) : []).map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, ...shoot(v, 1400, 900) }));
+  const on = (page: string) => !opts.page || opts.page === page;
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
@@ -153,8 +155,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const used = modelTotals(prj);
-  const pages: string[] = [], design = resolveDesign(p.report, loadDefaultDesign()), { detailsHtml, checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), pro = await import('./consultant');
-  const seen = await pro.study(prj, shown, facts);
+  const pages: string[] = [], { detailsHtml, checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), pro = await import('./consultant');
+  const seen = await pro.study(prj, shown, facts, paper.rows);
   const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst } : null);
 
   const sides = pro.sidesTable(seen); // a dome lit inside and outside has no single average
@@ -162,7 +164,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const split = shown.flatMap((x) => pro.sidesOf(seen, x.id) ?? []).map((x) => ({ name: `${esc(x.name)}: `, r: x.r })), parts = sides && split.length ? split : all ? [{ name: '', r: all }] : [];
 
   // 1 summary
-  pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}${detailsHtml(design)}${pro.toClose(seen, checks.fails)}</div><div>
+  if (on('summary')) pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}${detailsHtml(design)}${pro.toClose(seen, checks.fails)}</div><div>
 <div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${all && !sides ? `<div><b>${all.coveredPct.toFixed(0)}%</b>lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
 <div><b>${b(all, 'avg')}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>${sides}
@@ -173,11 +175,12 @@ ${used.slice(0, 12).map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.
 ${used.length > 12 ? `<tr><td colspan="4">and ${used.length - 12} more kinds, on the Projectors and lenses page</td></tr>` : ''}<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>
 ${extra}</div></section>`);
 
-  // 2 views, four to a page
-  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
+  // 2 views, four to a page, six upright
+  const four = design.portrait ? 6 : 4;
+  if (on('views')) for (let i = 0; i < shots.length; i += four) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + four).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
 
   // 2b plan and section with dimensions
-  if (opts.settingOut !== false && prj.length) pages.push(...settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot));
+  if (opts.settingOut !== false && prj.length) pages.push(...settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot, paper.rows));
   if (opts.faces !== false) pages.push(...pro.facesPages(seen, shoot)); // 2c face by face, 2d nine points
   if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot));
 
@@ -194,16 +197,27 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
   if (opts.surfaces && shown.length) {
     const rows: { name: string; gain: number; r: SurfaceStats | undefined }[] = [];
     for (const x of shown) for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: x.rear ? `${x.name} (rear projection)` : x.name, gain: gainOf(x), r: (await computeStats([x.id]))?.stats });
-    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>
-${rows.slice(i, i + 22).map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
+    for (let i = 0; i < rows.length; i += most(22)) pages.push(`<section class="page"><h2>Surfaces</h2><table><tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>
+${rows.slice(i, i + most(22)).map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '').join('')}</table></section>`);
   }
 
   // 5 projector schedule: every parameter
   if (opts.schedule && prj.length) {
     const parent = (id?: string) => (id ? esc(p.nodes.find((x) => x.id === id)?.name ?? '') : '');
-    for (let i = 0; i < prj.length; i += 12) pages.push(`<section class="page"><h2>Projector schedule</h2><table class="wide">
-<tr><th>Name</th><th>Brand · model</th><th>Lens</th><th class="n">Lumens</th><th class="n">Resolution</th><th class="n">Throw used</th><th class="n">Lens range</th><th class="n">Shift H / V %</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Distance m</th><th class="n">Image W × H m</th><th class="n">Pixel mm</th><th class="n">Stretch</th><th class="n">${nits ? 'Nits' : 'Lux'} est.</th>${amb ? '<th class="n">Contrast est.</th>' : ''}<th>Child of</th></tr>
-${prj.slice(i, i + 12).map((x) => { const f = facts.get(x.id)!, L = x.limits; return `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}</td><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}</td><td class="n">${x.lumens.toLocaleString()}</td><td class="n">${x.resX}×${x.resY}</td><td class="n">${x.throwRatio.toFixed(2)}</td><td class="n">${L.throwMin}–${L.throwMax}</td><td class="n">${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}</td><td class="n">${toUp(x.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}</td><td class="n">${n(f.distance)}</td><td class="n">${f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}${sizeNote(f, x)}` : '–'}</td><td class="n">${n(f.pixelMm)}</td><td class="n">${f.stretch == null ? '–' : f.stretch.toFixed(1)}</td><td class="n">${f.lux == null ? '–' : (nits ? f.nits! : f.lux).toFixed(0)}</td>${amb ? `<td class="n">${f.lux == null ? '–' : ratio(f.lux, amb)}</td>` : ''}<td>${parent(x.parentId)}</td></tr>`; }).join('')}</table>
+    type Row = { x: Projector; f: ReturnType<typeof projectorFacts> };
+    const name = ({ x }: Row) => `<i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}${x.stack ? ` ×${x.stack.units}` : ''}`;
+    // [heading, cell, numbers?]; upright the columns make two tables, one under the other
+    const what: [string, (r: Row) => string | number, boolean?][] = [
+      ['Name', name], ['Brand · model', ({ x }) => esc(`${x.brand} ${x.model}`)], ['Lens', ({ x }) => `${esc(x.lensName)}${x.mirror?.on ? ` · fold mirror ${Math.round(x.mirror.width * 1000)}×${Math.round(x.mirror.height * 1000)} mm` : ''}`],
+      ['Lumens', ({ x }) => x.lumens.toLocaleString(), true], ['Resolution', ({ x }) => `${x.resX}×${x.resY}`, true], ['Throw used', ({ x }) => x.throwRatio.toFixed(2), true], ['Lens range', ({ x }) => `${x.limits.throwMin}–${x.limits.throwMax}`, true],
+      ['Shift H / V %', ({ x }) => `${x.shiftH.toFixed(0)} / ${x.shiftV.toFixed(0)}`, true]];
+    const where: typeof what = [
+      ['X / Y / Z m', ({ x }) => toUp(x.position).map((v) => v.toFixed(2)).join(' / '), true], ['Pan / tilt / roll °', ({ x }) => `${deg(x.pan)} / ${deg(x.tilt)} / ${deg(x.roll)}`, true], ['Distance m', ({ f }) => n(f.distance), true],
+      ['Image W × H m', ({ x, f }) => (f.imageW ? `${n(f.imageW)} × ${n(f.imageH)}${sizeNote(f, x)}` : '–'), true], ['Pixel mm', ({ f }) => n(f.pixelMm), true], ['Stretch', ({ f }) => (f.stretch == null ? '–' : f.stretch.toFixed(1)), true],
+      [`${nits ? 'Nits' : 'Lux'} est.`, ({ f }) => (f.lux == null ? '–' : (nits ? f.nits! : f.lux).toFixed(0)), true], ...(amb ? [['Contrast est.', ({ f }: Row) => (f.lux == null ? '–' : ratio(f.lux, amb)), true] as (typeof what)[number]] : []), ['Child of', ({ x }) => parent(x.parentId)]];
+    const table = (cols: typeof what, list: Projector[]) => `<table class="wide"><tr>${cols.map(([h, , num]) => `<th${num ? ' class="n"' : ''}>${h}</th>`).join('')}</tr>
+${list.map((x) => `<tr>${cols.map(([, cell, num]) => `<td${num ? ' class="n"' : ''}>${cell({ x, f: facts.get(x.id)! })}</td>`).join('')}</tr>`).join('')}</table>`;
+    for (let i = 0; i < prj.length; i += 12) pages.push(`<section class="page"><h2>Projector schedule</h2>${(design.portrait ? [what, [what[0], ...where]] : [[...what, ...where]]).map((cols) => table(cols, prj.slice(i, i + 12))).join('')}
 <p class="note">Distance, image size, pixel size, stretch (its long side ÷ short side)${amb ? ', contrast' : ''} and ${nits ? 'nits' : 'lux'} are measured at the image centre on the surface it hits.${prj.some((x) => x.stack) ? ` ×2 and up: a stack on one image. Lumens are per projector, ${nits ? 'nits' : 'lux'} are for the whole stack.` : ''}</p></section>`);
   }
 
@@ -211,8 +225,8 @@ ${prj.slice(i, i + 12).map((x) => { const f = facts.get(x.id)!, L = x.limits; re
   if (opts.lenses && prj.length) {
     // a line per projector with its own throw ratio; model, lens and quantity once, on the first line of their kind
     const rows = used.flatMap(({ x, n: c, list }) => list.map((y, i) => ({ y, first: i === 0 && { x, c } })));
-    for (let i = 0; i < rows.length; i += 22) pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th>Projector</th><th class="n">Throw used</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
-${rows.slice(i, i + 22).map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x.brand)}</td><td>${esc(k.x.model)}</td><td>${esc(k.x.lensName)}</td><td class="n b">${k.c}</td>` : '<td colspan="4"></td>'}<td><i class="sw" style="background:${esc(y.color)}"></i>${esc(y.name)}${y.stack ? ` ×${y.stack.units}` : ''}</td><td class="n b">${y.throwRatio.toFixed(2)}:1</td><td class="n">${y.limits.throwMin}–${y.limits.throwMax}:1</td><td class="n">${y.limits.shiftHMin} to ${y.limits.shiftHMax}</td><td class="n">${y.limits.shiftVMin} to ${y.limits.shiftVMax}</td><td class="n">${y.lumens.toLocaleString()}</td><td class="n">${y.resX}×${y.resY}</td></tr>`).join('')}</table></section>`);
+    for (let i = 0; i < rows.length; i += most(22)) pages.push(`<section class="page"><h2>Projectors and lenses</h2><table><tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th>Projector</th><th class="n">Throw used</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>
+${rows.slice(i, i + most(22)).map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x.brand)}</td><td>${esc(k.x.model)}</td><td>${esc(k.x.lensName)}</td><td class="n b">${k.c}</td>` : '<td colspan="4"></td>'}<td><i class="sw" style="background:${esc(y.color)}"></i>${esc(y.name)}${y.stack ? ` ×${y.stack.units}` : ''}</td><td class="n b">${y.throwRatio.toFixed(2)}:1</td><td class="n">${y.limits.throwMin}–${y.limits.throwMax}:1</td><td class="n">${y.limits.shiftHMin} to ${y.limits.shiftHMax}</td><td class="n">${y.limits.shiftVMin} to ${y.limits.shiftVMax}</td><td class="n">${y.lumens.toLocaleString()}</td><td class="n">${y.resX}×${y.resY}</td></tr>`).join('')}</table></section>`);
   }
 
   if (opts.lensRoom !== false && prj.length) pages.push(...pro.lensPages(seen));
@@ -230,13 +244,13 @@ ${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.
   const cams = opts.cameras !== false ? resolveScene(p).cameras : [];
   if (cams.length) {
     const figs = await cameraFigures(), share = (v?: number) => (v == null ? '–' : `${v > 99.5 ? 100 : Math.floor(v)}%`);
-    for (let i = 0; i < cams.length; i += 16) pages.push(`<section class="page"><h2>Calibration cameras</h2><table>
+    for (let i = 0; i < cams.length; i += most(16)) pages.push(`<section class="page"><h2>Calibration cameras</h2><table>
 <tr><th>Name</th><th>Kit</th><th class="n">Field of view</th><th>Sensor</th><th class="n">Pixels</th><th class="n">X / Y / Z m</th><th class="n">Pan / tilt / roll °</th><th class="n">Images fully seen</th></tr>
-${cams.slice(i, i + 16).map((c) => { const l = cameraLens(c), full = figs?.rows.filter((r) => (r.each.get(c.id)?.seen ?? 0) > 99.5).length; return `<tr><td><i class="sw" style="background:${esc(c.color)}"></i>${esc(c.name)}</td><td>${esc(c.model)}</td><td class="n">${c.fovH.toFixed(1)}° × ${c.fovV.toFixed(1)}°</td><td>${esc(c.sensor)}</td><td class="n">${c.resX} × ${c.resY}</td><td class="n">${toUp(c.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${[l.pan, l.tilt, l.roll].map((v) => deg(v).replace(/^-0\.0$/, '0.0')).join(' / ')}</td><td class="n">${full == null ? '–' : `${full} of ${figs!.rows.length}`}</td></tr>`; }).join('')}</table>
+${cams.slice(i, i + most(16)).map((c) => { const l = cameraLens(c), full = figs?.rows.filter((r) => (r.each.get(c.id)?.seen ?? 0) > 99.5).length; return `<tr><td><i class="sw" style="background:${esc(c.color)}"></i>${esc(c.name)}</td><td>${esc(c.model)}</td><td class="n">${c.fovH.toFixed(1)}° × ${c.fovV.toFixed(1)}°</td><td>${esc(c.sensor)}</td><td class="n">${c.resX} × ${c.resY}</td><td class="n">${toUp(c.position).map((v) => v.toFixed(2)).join(' / ')}</td><td class="n">${[l.pan, l.tilt, l.roll].map((v) => deg(v).replace(/^-0\.0$/, '0.0')).join(' / ')}</td><td class="n">${full == null ? '–' : `${full} of ${figs!.rows.length}`}</td></tr>`; }).join('')}</table>
 <p class="note">Kit figures as VIOSO publishes them. Lens distortion is not published and not included.</p></section>`);
-    for (let i = 0; figs && i < figs.rows.length; i += 28) pages.push(`<section class="page"><h2>What the cameras see</h2><table>
+    for (let i = 0; figs && i < figs.rows.length; i += most(28)) pages.push(`<section class="page"><h2>What the cameras see</h2><table>
 <tr><th>Projector</th><th class="n">Seen by the cameras</th><th class="n">Hidden from them</th><th>Seen by</th><th class="n">Camera px per projector px, lowest</th><th class="n">average</th></tr>
-${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
+${figs.rows.slice(i, i + most(28)).map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
 <p class="note">Share of each projector's image on the surfaces that the cameras have in their picture with nothing in the way.</p></section>`);
     const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * cameraAspect(c)), 600) }));
     for (let i = 0; i < pics.length; i += 6) pages.push(`<section class="page"><h2>Through each camera</h2><div class="grid6">${pics.slice(i, i + 6).map(({ c, img }) => `<figure><img src="${img}" alt="" style="width:auto;max-width:100%"><figcaption><i class="sw" style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b> · ${esc(c.model)} · ${esc(c.lens)}</figcaption></figure>`).join('')}</div></section>`);
@@ -251,10 +265,10 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
   const head = (i: number) => `<header>${logo}<h1>${esc(projectTitle(p))}</h1><span>${doc}Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
   const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
   return `<!doctype html><html><head>${GUARD}<title>${esc(projectTitle(p))} report</title><style>
-@page { size: A4 landscape; margin: 10mm; }
+@page { size: ${paper.page}; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }
-.sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
-.sheet > section { flex: 1; min-height: 0; }
+.sheet { width: ${paper.w}mm; height: ${paper.h}mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
+.sheet > * { zoom: ${paper.zoom.toFixed(4)}; } .sheet > section { flex: 1; min-height: 0; }
 header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1.5pt solid #1a1a1a; padding-bottom: 2mm; margin-bottom: 3mm; }
 header .logo { width: auto; height: 7mm; max-width: 60mm; object-fit: contain; border-radius: 0; background: none; align-self: center; margin-right: 4mm; }
 .sheet:first-of-type header .logo { height: 14mm; } header h1 { flex: 1; } header:has(.logo) { align-items: center; } /* larger on page 1, which has room to spare */
@@ -274,6 +288,7 @@ figure { margin: 0; } ${SETTING_OUT_CSS} ${pro.CONSULTANT_CSS} ${pro.DOME_CSS} f
 .hist { height: 22mm; border-bottom: 1px solid #999; } .hist-ticks { display: flex; justify-content: space-between; font-size: 7.5pt; color: #5a5a5a; }
 table.scale caption { text-align: left; font-weight: 600; font-size: 10pt; margin-bottom: 1.5mm; } table.scale td { border: 0; padding: .5mm 1.4mm; font-size: 9.5pt; }
 i.sq { display: block; width: 5mm; height: 4mm; border-radius: .8mm; } td.barc { width: 40%; } span.bar { display: block; height: 2.6mm; border-radius: 1.3mm; min-width: .4mm; }
+.drawings, .four, .domes, .signal { max-width: 277mm; } ${design.portrait ? UPRIGHT : ''}
 footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding-top: 1.5mm; margin-top: 2mm; }
 .print { position: fixed; top: 8px; right: 8px; padding: 6px 12px; } @media print { .print { display: none; } }
 @media screen { html { background: #d9d9d9; } body { width: max-content; margin: 16px auto; } .sheet { background: #fff; padding: 10mm; box-sizing: content-box; box-shadow: 0 4px 20px rgba(0,0,0,.15); margin-bottom: 16px; } }
@@ -281,6 +296,11 @@ footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding
 ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('\n')}
 </body></html>`;
 }
+
+// Upright paper is 215 mm wide on these pages: what stands side by side on a wide page goes one above the other.
+const UPRIGHT = `.summary, .pgrid, .points, section.cols2, .drawings:has(.drawing) { grid-template-columns: 1fr; align-content: start; } section.summary, .summary .hero { display: flex; flex-direction: column; min-height: 0; } .summary > *, .hero > * { flex: none; } .summary .hero { flex: 0 1 auto; } .summary .hero img { flex: 0 1 92mm; min-height: 40mm; } /* the picture gives way to a long page 1 */ .pgrid img { height: 118mm; }
+.grid4 img { height: 68mm; } .grid6 { grid-template-columns: 1fr 1fr; } .grid6 img { height: 60mm; }
+.domes { grid-template-columns: 1fr 1fr; } .above, .above.small { grid-template-columns: 62mm 62mm 1fr; } .domes > :nth-child(3), .above > :nth-child(4) { grid-column: 1 / -1; } .rings { grid-template-columns: 1fr; } .rings .ball { max-width: 82mm; }`;
 
 // On a tablet: a way back to the app (Edgar). Opened from the Home Screen icon the report has no tabs or Back of its own, so when
 // closing it is not allowed the button loads the app again, with the project as it was last saved by itself.
@@ -299,9 +319,21 @@ ${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc
 <script nonce="${NONCE}">function show(n) { document.querySelectorAll('iframe').forEach(function (f, i) { f.hidden = i !== n; }); document.querySelectorAll('nav button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); if (i === n) document.title = b.dataset.title; }); }</script>
 </body></html>`;
 
+// A preview of one page: as large as the window allows on screen, its own size on paper.
+const fullPage = (html: string) => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : '<p class="none">This page has nothing to show in this project, so the report leaves it out.</p><style>.none { font: 18px system-ui, sans-serif; padding: 15vh 24px; width: 100vw; box-sizing: border-box; text-align: center; }</style>'}
+<style id="fit"></style><script nonce="${NONCE}">(function () { var one = document.querySelector('.sheet, .pg'), w = one && one.offsetWidth, h = one && one.offsetHeight;
+function fit() { if (one) document.getElementById('fit').textContent = '@media screen { body { margin: 0 auto; } .sheet, .pg { margin-bottom: 0; zoom: ' + Math.min(document.documentElement.clientWidth / w, innerHeight / h) + '; } }'; }
+fit(); addEventListener('resize', fit); })();</script></body>`);
+
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
-export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false) {
-  const own = app.store.project.value, one = (o = opts) => (layout === 'presentation' ? presentationHtml() : reportHtml(o));
+// page: just that page, filling the window (Preview page); in the Technical layout it is one of the ticks, 'summary' or 'views'.
+export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
+  const own = app.store.project.value, one = async (o = opts) => {
+    if (!page) return layout === 'presentation' ? presentationHtml() : reportHtml(o);
+    if (layout === 'presentation') return fullPage(await presentationHtml(page));
+    const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
+    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }));
+  };
   const all = async () => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];
     await onStage(zones.map((z) => inZone(own, z.id)), async (p) => {
@@ -318,13 +350,13 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     const close = toast('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: app.store.project.value.name, html: await make() });
+      await invoke('open_report', { name: `${app.store.project.value.name}${page ? ' page' : ''}`, html: await make() });
     } catch (e) { toast(`Could not open the report: ${e}`); }
     finally { close(); }
     return;
   }
   if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
-    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`;
+    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-${page ? 'page' : 'report'}.html`;
     const close = toast('Making the report…', 0);
     try {
       // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
