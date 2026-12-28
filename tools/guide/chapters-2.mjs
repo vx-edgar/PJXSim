@@ -1,5 +1,5 @@
 // Pictures of chapters 08 on. See shots.mjs.
-import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, longLens, VIEW, DIALOG } from './scenes.mjs';
+import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, longLens, sideOn, VIEW, DIALOG } from './scenes.mjs';
 import { here, IMG } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -188,16 +188,15 @@ export default {
   },
   '18': async () => {
     const s = await plainTown({ width: 1700, height: 900 }); await s.run(({ commit }) => commit((d) => { d.settings.autoRange = true; }));
-    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Pixels', 'pixels'], ['Acuity', 'acuity'], ['Brightness', 'brightness']]) { await (m === 'Acuity' ? s.page.locator('.legend').getByRole('radio', { name: m }).dispatchEvent('click') : s.mode(m)); if (m === 'Pixels') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
+    for (const [m, f] of [['Coverage', 'coverage'], ['Overlap', 'overlap'], ['Brightness', 'brightness']]) { await s.mode(m); if (m === 'Brightness') await s.pan(5); await s.wait(1800); await s.shot(`18-${f}`, { clip: VIEW }); }
     await s.tool('Settings').click(); await s.page.getByRole('tab', { name: 'Coverage look' }).click(); await s.wait(); await s.shot('18-looks', { clip: '.dialog .looks', pad: 10 }); await s.page.getByRole('button', { name: 'Done' }).click();
     await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first(); await s.shot('18-legend', { clip: L, pad: 6 });
     await s.page.getByRole('button', { name: 'Fold legend' }).click(); await s.wait(); await s.shot('18-legend-folded', { clip: L, pad: 6 }); await s.page.getByRole('button', { name: 'Open legend' }).click();
     const [x, y] = await s.at([-3, 0, 6]); await s.page.mouse.move(x, y, { steps: 3 }); await s.wait(900); await s.shot('18-readout', { clip: { x: x - 260, y: y - 140, width: 560, height: 320 }, mouse: null });
     await s.page.setViewportSize({ width: 1700, height: 1200 }); await s.wait(1500); await s.shot('18-stats', { clip: '.stats', pad: 0 });
-    // stretch: one projector square on, one from the side
-    const f = await flat({ width: 1700, height: 900 }); await f.run(({ commit }) => commit((d) => { d.projectors.length = 2; d.projectors.forEach((p) => { delete p.pattern; }); Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'stretch' }); Object.assign(d.projectors[1], { position: [11, 1.5, 3.2], throwRatio: 1.6 }); }));
-    await f.run(({ A, P }) => { const p = P(); A.aimPointTo(p.projectors[1].id, [2.4, 1.6, p.surfaces[0].position[2]]); A.select([]); }); await f.cam([3, -15, 4], [2, 0, 1.4]); await f.wait(1800);
-    const [u, v] = await f.at([3.2, 0, 1.7]); await f.page.mouse.move(u, v, { steps: 3 }); await f.wait(900); await f.shot('18-stretch', { clip: VIEW, mouse: null });
+    // the pixel maps: one projector close by and far to the side
+    const f = await town({ width: 1700, height: 900 }, null); await f.run(sideOn); await f.cam([-7, -24, 8], [0, -2, 5]); await f.wait(1500);
+    for (const [k, n] of [['Size', 'pixels'], ['Acuity', 'acuity'], ['Stretch', 'stretch']]) { await f.page.locator('.legend').getByRole('radio', { name: k }).dispatchEvent('click'); await f.wait(1500); await f.shot(`18-${n}`, { clip: VIEW }); }
     // sharpness: a long lens on the facade from far to the side
     const k = await town({ width: 1700, height: 900 }, null); await k.run(longLens); await k.cam([-7, -24, 8], [0, -2, 5]); await k.wait(3000); await k.shot('18-sharpness', { clip: VIEW });
   },
