@@ -50,5 +50,5 @@ test('every Panasonic lens with figures fits its projector: focal length ÷ thro
     const width = (m.chip * 25.4) / Math.hypot(1, m.resY / m.resX);
     for (const [mm, t] of [[f[0], l.throwMin], [f[f.length - 1], l.throwMax]]) expect(Math.abs(mm / t / width - 1), `${m.model} ${l.name}`).toBeLessThan(0.07);
   }
-  expect(n).toBe(599);
+  expect(n).toBe(714);
 });
