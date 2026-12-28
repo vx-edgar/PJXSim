@@ -32,30 +32,31 @@ test('trusses and scaffolds are plain boxes while the view turns or an item move
   await watch(page);
   const full = await page.evaluate(() => (window as any).__pjx.app.vp.sync.objectFor('S').children[0].geometry.index.count / 3);
   const during = await page.evaluate(async () => {
-    const { app } = (window as any).__pjx, S = (window as any).SEEN, frame = () => new Promise((r) => requestAnimationFrame(r)), full: boolean[] = [];
-    for (let i = 0; i < 8; i++) {
-      app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'S').position[0] += i < 4 ? 0.1 : -0.1; }, { merge: 'm' }); await frame(); await frame();
+    const { app } = (window as any).__pjx, S = (window as any).SEEN, frame = () => new Promise((r) => requestAnimationFrame(r)), full: boolean[] = [], view: number[] = [];
+    for (let i = 0; i < 8; i++) { // the first drawing after each step: where drawing is slow the next one is already a still picture
+      const n = S.view.length;
+      app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'S').position[0] += i < 4 ? 0.1 : -0.1; }, { merge: 'm' }); do await frame(); while (S.view.length === n); view.push(S.view[n]);
       full.push(app.vp.sync.objectFor('S').children[0].geometry.index.count > 100); // clicks, snaps, figures and exports, between two drawings
     }
     app.store.commit('Move', (d: any) => { d.surfaces.find((s: any) => s.id === 'S').position[0] = -3; }, { merge: 'm' });
-    return { view: [...S.view], maps: [...S.maps], full };
+    return { view, maps: [...S.maps], full };
   });
-  expect(during.view.length).toBeGreaterThan(1);
-  expect(new Set(during.view)).toEqual(new Set([12])); // one box
+  expect(during.view).toEqual(Array(8).fill(12)); // one box
   expect(during.maps.length).toBeGreaterThan(0);
   expect(new Set(during.maps)).toEqual(new Set([full])); // the shadows keep the real shape
   expect(during.full).not.toContain(false);
   await page.waitForTimeout(1500);
-  expect(await shot(page)).toEqual(before);
+  await expect.poll(async () => (await shot(page)).equals(before)).toBe(true);
 
   await page.evaluate(() => { (window as any).SEEN.view.length = 0; });
   const b = (await page.locator('.viewport canvas').first().boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height * 0.9;
   await page.mouse.move(x, y); await page.mouse.down({ button: 'right' });
   for (let i = 1; i <= 6; i++) { await page.mouse.move(x + i * 5, y); await page.evaluate(() => new Promise((r) => requestAnimationFrame(r))); }
   await page.screenshot({ path: 'test-results/plain/moving.png' });
-  const n = await page.evaluate(() => { const S = (window as any).SEEN, turning = S.view.at(-1); (window as any).__pjx.app.vp.screenshot(); return [turning, S.view.at(-1)]; });
+  const n = await page.evaluate(async () => { const S = (window as any).SEEN, { vp } = (window as any).__pjx.app, from = S.view.length; vp.invalidate(); do await new Promise((r) => requestAnimationFrame(r)); while (S.view.length === from); const turning = S.view[from]; vp.screenshot(); return [turning, S.view.at(-1)]; });
+  expect(await page.evaluate(() => (window as any).SEEN.view[0])).toBe(12); // turned, not only told to draw
   expect(n).toEqual([12, full]); // a picture taken meanwhile has the real one
   await page.mouse.up({ button: 'right' });
   await page.waitForTimeout(1500);
-  expect(await page.evaluate(() => (window as any).SEEN.view.at(-1))).toBe(full);
+  await expect.poll(() => page.evaluate(() => (window as any).SEEN.view.at(-1))).toBe(full);
 });
