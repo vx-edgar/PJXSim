@@ -260,7 +260,7 @@ export default {
     await pages([['25-title-block', '.sheet > header', 0], ['25-legends', '.grid4', 0], ['25-tech-first', '.sheet', 0], ['25-tech-plan', '.sheet', 'Plan'], ['25-tech-light', '.sheet', 'Brightness (estimate)'], ['25-tech-schedule', '.sheet', 'Projector schedule'], ['25-tech-approval', '.sheet', 'Approval']]);
     await s.page.keyboard.press('Escape'); await s.run(stepped); await s.wait(2000); await (await s.file('Report')).click(); await s.wait();
     await pages([['25-tech-faces', '.sheet', 'Faces'], ['25-tech-blend', '.sheet', 'Blend'], ['25-tech-points', '.sheet', 'Design against site'], ['25-tech-room', '.sheet', 'Room left in each lens'], ['25-tech-power', '.sheet', 'Loads']]);
-    await s.page.close(); s = await empty({ width: 1200, height: 900 }); await s.run(({ A }) => { A.addSurface('dome'); A.addProjector(); }); await s.run(eventDome); await s.wait(4000); await s.tool('Report').click({ timeout: 60000 }); await s.wait();
+    await s.page.close(); s = await empty({ width: 1200, height: 900 }); await s.run(({ A }) => { A.addSurface('dome'); A.addProjector(); }); await s.run(eventDome); await s.wait(4000); await (await s.file('Report')).click({ timeout: 60000 }); await s.wait();
     await pages([['25-dome-sides', '.sheet', 'Inside and outside'], ['25-dome-inside', '.sheet', 'A Dome, inside, looking straight up from the middle'], ['25-dome-outside', '.sheet', 'B Dome, outside, from the four sides'], ['25-dome-section', '.sheet', 'Dome, section through both rigs']]);
     s = await town({ width: 1600, height: 1100 });
     if (!await s.page.getByRole('radio', { name: /Presentation/ }).count()) await (await s.file('Report')).click(); await s.wait();
