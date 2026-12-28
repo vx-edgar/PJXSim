@@ -40,7 +40,7 @@ function build(p: Project, videos: Named = new Map()): { project: Project; video
     return { name: v.name };
   };
 
-  const projectors = r.projectors.map(({ parentId: _, viewLayerId: __, aimLock: ___, ...x }) => {
+  const projectors = r.projectors.map(({ parentId: _, viewLayerId: __, aimLock: ___, focus: ____, ...x }) => {
     const o = x.patternOptions;
     if (o) { o.video = x.pattern === 'video' && o.video && !o.video.ndi ? named(o.video) : null; if (x.pattern !== 'image') o.imageAssetId = null; }
     return x;

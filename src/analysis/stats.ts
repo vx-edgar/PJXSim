@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { Projector, Vec3 } from '../model/types';
 import { blendWeight, luxAt, optics, pixelShapeAt, pixelSizeAt, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
+import { SHARP } from '../model/focus';
 import { sub, dot, scale } from '../core/vec';
 import { createSlicer } from '../core/slice';
 
@@ -44,11 +45,12 @@ export function sampleSurface(geometry: THREE.BufferGeometry, matrixWorld: THREE
   return out;
 }
 
+type Span = { min: number; avg: number; max: number };
 export interface SurfaceStats {
   coveredPct: number; blendPct: number; shadowPct: number;
   lux: { min: number; avg: number; max: number }; nits: { min: number; avg: number; max: number }; pixelMm: { min: number; avg: number; max: number };
   stretch: { min: number; avg: number; max: number }; // of the finest pixel at each spot, long side ÷ short side
-  lit: { lux: number; pix: number; stretch?: number; area: number }[]; // every lit sample, for the legend's per-band shares
+  lit: { lux: number; pix: number; stretch?: number; sharp?: number; area: number }[]; // every lit sample, for the legend's per-band shares. sharp: 0–1, none without lens figures
 }
 
 // Share of the lit area in each of `steps` equal bands between lo and hi (values outside fall in the end bands),
@@ -135,12 +137,18 @@ function* steps(...[samples, projectors, occluded, efficiency, blended = false, 
   };
 }
 
-export const STRETCH_KEYS = [['#3ccf6e', `up to ${STRETCH_OK}`], ['#f2c033', `${STRETCH_OK} – ${STRETCH_MAX}`], ['#e8452c', `over ${STRETCH_MAX}`]] as const;
-// Share of the lit area, %, with pixels that are fine, stretched and too stretched (the three colours of the stretch map).
+// Share of the lit area, %, with pixels that are fine, stretched and too stretched (the words of the readout).
 export function stretchShares(lit: SurfaceStats['lit']): [number, number, number] {
   const out: [number, number, number] = [0, 0, 0], total = lit.reduce((a, x) => a + x.area, 0);
   for (const { stretch = 1, area } of lit) out[stretch <= STRETCH_OK ? 0 : stretch <= STRETCH_MAX ? 1 : 2] += (100 * area) / total;
   return out;
+}
+
+// Sharpness over the lit area with known lenses (0–1), and how much of the lit area that is, and is sharp, in %. null: none of it.
+export function sharpSpan(lit: SurfaceStats['lit']): (Span & { known: number; good: number }) | null {
+  let min = Infinity, max = 0, sum = 0, area = 0, good = 0, all = 0;
+  for (const { sharp: s, area: a } of lit) { all += a; if (s === undefined) continue; min = Math.min(min, s); max = Math.max(max, s); sum += s * a; area += a; if (s >= SHARP) good += a; }
+  return area ? { min, avg: sum / area, max, known: (100 * area) / all, good: (100 * good) / area } : null;
 }
 
 // Auto legend range: the lit values between the darkest and brightest 2 % of the area, widened to round numbers.

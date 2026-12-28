@@ -21,7 +21,7 @@ test('presentation report', async ({ page, context }) => {
 
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await tab.waitForLoadState();
-  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events');
+  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events', { timeout: 30_000 });
   await expect(tab.locator('.vlist')).toContainText(['Guest arrival']);
   await expect(tab.locator('.planbox svg circle').first()).toBeVisible();
   await expect(tab.locator('.scale .band')).toHaveCount(8);
@@ -163,8 +163,10 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 500; d.settings.brightnessUnit = 'contrast'; }));
   tab = await open(/Technical/);
   await expect(tab.getByRole('heading', { name: 'Contrast in ambient light (estimate)' })).toHaveCount(1, { timeout: 30_000 });
-  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/, /^Pixel stretch/]); // lux keeps its own page
+  await expect(tab.locator('table.scale caption')).toHaveText([/^Brightness · lux/, /^Contrast in 500 lx/, /^Pixel size/, /^Pixel stretch/, /^Sharpness/]); // lux keeps its own page
   await expect(tab.locator('table.wide th', { hasText: 'Contrast est.' }).first()).toBeAttached();
+  await expect(tab.getByRole('heading', { name: 'Focus of each lens (estimate)' }).first()).toBeAttached();
+  await expect(tab.locator('tr', { hasText: 'image centre' }).first()).toContainText(/mm, F\d\.\d\d.*100%/);
   const cap = tab.locator('.grid4 figcaption');
   await expect(cap.filter({ hasText: 'Plan' })).toContainText('No lit surface faces this view'); // the wall is edge-on
   await tab.emulateMedia({ media: 'print' });
@@ -174,7 +176,7 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
   for (const c of await facing.all()) await expect(c).toContainText(/Avg \d+ lux · contrast [\d.]+:1 in 500 lx ambient \(estimate\)/);
   await tab.close();
   tab = await open(/Presentation/);
-  await expect(tab.locator('.pg', { hasText: 'On-target contrast' })).toHaveCount(1);
+  await expect(tab.locator('.pg', { hasText: 'On-target contrast' })).toHaveCount(1, { timeout: 30_000 });
   await tab.close();
   await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y);
   await expect(page.locator('.readout')).toContainText(/Contrast in 500 lx ambient\s*[\d.]+:1/);

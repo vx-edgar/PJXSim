@@ -562,7 +562,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Pixel stretch, density and acuity (27 December)
 
 - [ ] **Pixels** in the view bar, then **Size**, **Density**, **Stretch** and **Acuity** in the legend: each changes the colours.
-- [ ] Turn a projector to a steep angle in **Stretch**: green turns amber, then red. A wall 60° off square reads about 2.
+- [ ] Turn a projector to a steep angle in **Stretch**: green turns yellow, then red. A wall 60° off square reads about 2.
 - [ ] Hold the mouse over a lit spot: the pixel's long and short side, stretch, density and acuity from your seat.
 - [ ] **Surface stats**, both reports and the CSV list the stretch.
 
@@ -634,7 +634,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Fold the legend (27 December)
 
 - [ ] Press **Brightness**: the legend is open. Press its arrow: only the title stays. Press the title: it opens again.
-- [ ] The same in **Coverage**, **Overlap**, **Pixels** (all four maps) and **Cameras**.
+- [ ] The same in **Coverage**, **Overlap**, **Pixels** (all five maps) and **Cameras**.
 - [ ] Fold it, then switch to another analysis: the new legend is open.
 
 ## Shadows on / off (27 December)
@@ -682,3 +682,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Inspector icons in the accent colour (28 December)
 
 - [ ] Select a projector: the icons of the sections on the right are in the accent colour. Pick another **Accent colour** in Settings: they follow at once.
+
+## Sharpness map and focus distance (28 December)
+
+- [ ] **Pixels › Sharpness**: a facade lit from the side by a long lens goes smoothly from green to red. There are no hard steps.
+- [ ] **Size**, **Density**, **Stretch** and **Acuity**: smooth colours too, in the view, the legend and the report.
+- [ ] Hold the mouse over a lit spot: the sharpness in %, and the blur in pixels and mm.
+- [ ] Select a projector, **Lens › Focus**: type a **Focus distance** and the green moves. Tick **Focus on the image centre** and it is back on the +.
+- [ ] A projector without published lens figures shows grey stripes, not a guess.
+- [ ] Technical report: a **Sharpness** page and the table **Focus of each lens**.

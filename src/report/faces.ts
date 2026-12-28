@@ -1,5 +1,6 @@
 // The flat faces of what is projected on (a facade that steps in and out, side walls, a floor), found from where the light lands, and what each
 // one gets: size, step, distance, pixel size, light, overlap and nine points to measure. Pure, so it is unit-tested; consultant.ts draws the pages.
+import { blurOf, sharpOf } from '../model/focus';
 import type { Projector, Vec3 } from '../model/types';
 import type { LitSample } from '../analysis/lit-samples';
 import { basis } from '../model/projector';
@@ -191,17 +192,13 @@ export function evenness(spots: Spot[]): number | null {
   return l.length > 1 ? (100 * Math.min(...l)) / Math.max(...l) : null;
 }
 
-// How far apart in depth the lit parts are, along the lens axis, and how many pixels wide a point gets on the nearest and the farthest when the
-// focus is set between them. An estimate: a perfect lens, its sharpness limit one pixel. null without the maker's focal length and f-number.
-export function depthOfLight(p: Projector, i: number, faces: Face[], lens?: { focal?: string; fNumber?: string }): { near: number; far: number; blur: number | null } | null {
+// How far apart in depth the lit parts are, along the lens axis; how sharp (0–1) the nearest and the farthest are as the projector is focused now, and both with
+// the focus set between them (`best`, metres along the axis, and what is left then). An estimate, see model/focus.ts. null without the maker's lens figures.
+export function depthOfLight(p: Projector, i: number, faces: Face[]): { near: number; far: number; sharp: { near: number; far: number; best: number; both: number } | null } | null {
   const { forward } = basis(p), z = faces.flatMap((f) => f.hits.filter((h) => h.by.includes(i)).map((h) => dot(sub(h.point, p.position), forward))).sort((a, b) => a - b);
   if (!z.length) return null;
-  const near = z[Math.floor(z.length * 0.01)], far = z[Math.ceil(z.length * 0.99) - 1], range = (s?: string) => (s?.match(/[\d.]+/g) ?? []).map(Number);
-  const f = range(lens?.focal), stop = range(lens?.fNumber), t = Math.min(1, Math.max(0, (p.throwRatio - p.limits.throwMin) / (p.limits.throwMax - p.limits.throwMin || 1)));
-  const zoomed = (r: number[]) => r[0] + ((r[1] ?? r[0]) - r[0]) * t;
-  // pixel on the chip = focal ÷ throw ratio ÷ pixels across; sharp to infinity from focal² ÷ (f-number × pixel)
-  const sharp = f.length && stop.length ? ((zoomed(f) / 1000) * p.throwRatio * p.resX) / zoomed(stop) : null;
-  return { near, far, blur: sharp === null ? null : (sharp * (1 / near - 1 / far)) / 2 };
+  const near = z[Math.floor(z.length * 0.01)], far = z[Math.ceil(z.length * 0.99) - 1], l = p.lens, best = (2 * near * far) / (near + far);
+  return { near, far, sharp: l ? { near: sharpOf(blurOf(l, near)), far: sharpOf(blurOf(l, far)), best, both: sharpOf(blurOf({ ...l, at: best }, near)) } : null };
 }
 
 // Lens room: where a setting stands between its limits (0–1), and the image widths the zoom allows from this distance.

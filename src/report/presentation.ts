@@ -1,5 +1,6 @@
 // Client presentation report: dark 16:9 pages, one idea per page, printed to PDF from its tab like the technical report.
 // Which pages and the editable text come from project.report (src/report/design.ts).
+import { sharpSpan } from '../analysis/stats';
 import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
@@ -31,7 +32,7 @@ export function pageView(p: { views: SavedView[] }, id: string | undefined, stan
   const i = STANDARD.findIndex(([k]) => k === id);
   return i >= 0 ? standard[i] : p.views.find((v) => v.id === id) ?? standard[0];
 }
-export const pageMode = (v: View, mode: PagePicture['mode']): { mode: SavedView['mode']; unit?: ShotUnit } => mode === 'stretch' ? { mode: 'pixels', unit: 'stretch' } : mode === 'contrast' ? { mode: 'brightness', unit: 'contrast' } : { mode: mode ?? v.mode };
+export const pageMode = (v: View, mode: PagePicture['mode']): { mode: SavedView['mode']; unit?: ShotUnit } => mode === 'stretch' || mode === 'sharp' ? { mode: 'pixels', unit: mode } : mode === 'contrast' ? { mode: 'brightness', unit: 'contrast' } : { mode: mode ?? v.mode };
 // What a standard page shows until its picture is changed. std: 3D, plan, elevation, isometric.
 function standardPicture(id: PresPage, p: { views: SavedView[]; defaultViewId?: string }, [persp, , front, side]: View[]): View {
   if (id === 'cover') return p.views.find((v) => v.id === p.defaultViewId) ?? persp;
@@ -92,7 +93,7 @@ export async function presentationHtml(only?: string): Promise<string> {
     const file = v.asset ? p.assets[v.asset] : undefined;
     if (file) return { src: esc(`data:${file.format};base64,${file.data}`), title: v.caption ?? '', small: '' };
     const { view, mode, unit } = pictureView(v, p, four), src = shot(view, mode, w, h, unit), name = PICTURE_MODES.find(([k]) => k === (v.mode ?? mode))![1];
-    return { src, title: v.caption || view.name, small: [`${name} · ${v.mode === 'stretch' ? 'green up to 1.5, amber up to 2, red over 2 (long side ÷ short side of a pixel)' : mode === 'brightness' || mode === 'pixels' ? scaleLine(mode, unit) : legendLine(mode)}`, light.get(src)].filter(Boolean).join('<br>') };
+    return { src, title: v.caption || view.name, small: [`${name} · ${v.mode === 'stretch' ? 'green 1 is square, yellow 1.5, red 2 or more (long side ÷ short side of a pixel)' : v.mode === 'sharp' ? 'green 100 % is in focus, yellow half, red 0 %: one-pixel detail is gone' : mode === 'brightness' || mode === 'pixels' ? scaleLine(mode, unit) : legendLine(mode)}`, light.get(src)].filter(Boolean).join('<br>') };
   };
   const scaleLine = (mode: 'brightness' | 'pixels', unit?: ShotUnit) => { const S = unit === 'contrast' ? inContrast(p).settings : s, [lo, hi] = rangeFor(S, mode); return `blue ${+lo.toFixed(1)} to red ${+hi.toFixed(1)}${unit === 'contrast' ? ' :1' : ` ${mode === 'pixels' ? s.pixelUnit : bu}`}`; };
   const words = (ps: Piece[]) => ps.map((x) => (x.bullet ? `<p class="li">${esc(x.text)}</p>` : `<p>${esc(x.text)}</p>`)).join('');
@@ -180,10 +181,10 @@ ${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${rang
       bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, `<div class="two wide">${img(pic().src, 'mid')}<div><h4>Key observations</h4>${points(bl)}<p class="muted small">Simulated values only. Not on-site measurements.</p></div></div>`);
     } else if (id === 'pixels') {
-      const top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
+      const sharp = all && sharpSpan(all.lit), top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
       const bars = groups.map((g) => { const v = centrePix[prj.indexOf(g[0])]; return `<div class="hb"><span class="hl">${esc(gName(g))}</span><span class="hbar" style="width:${Number.isFinite(v) ? (70 * v) / top : 0}%;background:${lensCol(g[0])}"></span><span>${n1(v, 2)}</span></div>`; }).join('');
       add(id, `<div class="two"><div>${kpi('Pixel size at image centres', `${range(centrePix, 1)} mm`)}${all ? kpi('Across the lit surfaces', `${range([all.pixelMm.min, all.pixelMm.max], 1)} mm`) : ''}
-${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}${chip('Simulated')}<p class="muted small">Stacked projectors add brightness, not resolution.</p></div>
+${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}${sharp ? kpi('Average sharpness, 100 % is in focus (estimate)', `${(100 * sharp.avg).toFixed(0)} %`) : ''}${chip('Simulated')}<p class="muted small">Stacked projectors add brightness, not resolution.</p></div>
 <div><p class="muted small c">Pixel size on the surface at each image centre (mm)</p><div class="bars">${bars}</div></div></div>`);
     } else if (id === 'views') {
       const vs: View[] = [...std.filter((_, i) => !edit.hide?.includes(STD_VIEWS[i][0])), ...p.views.filter((v) => !edit.hide?.includes(v.id))];

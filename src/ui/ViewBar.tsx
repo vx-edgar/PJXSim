@@ -17,7 +17,7 @@ const VIEWS = [['persp', 'Perspective'], ['top', 'Top'], ['front', 'Front'], ['s
 const MODES: [AnalysisMode, string, string][] = [
   ['coverage', 'Coverage', 'Where each projector lands, with shadows'],
   ['overlap', 'Overlap', 'How many projectors hit each spot'],
-  ['pixels', 'Pixels', 'Size, density, stretch and acuity of the pixels'],
+  ['pixels', 'Pixels', 'Size, density, stretch, sharpness and acuity of the pixels'],
   ['brightness', 'Brightness', 'Estimated light on the surface'],
   ['cameras', 'Cameras', 'What the calibration cameras see'],
 ];

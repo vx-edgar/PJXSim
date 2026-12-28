@@ -392,7 +392,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.scale .scale-head { display: flex; align-items: baseline; gap: 8px; } .legend.scale .legend-fold:last-child { align-self: center; margin: -4px -6px -4px 0; }
 .legend.scale .scale-head b { font-size: 14px; }
 .legend.scale .scale-unit { font-size: 14px; color: var(--text); font-weight: 600; }
-.legend.scale .scale-head .seg { margin-left: auto; }
+.legend.scale .scale-head .seg, .legend.scale .scale-head b ~ .legend-fold:last-child { margin-left: auto; } .legend.scale .scale-head .seg ~ .legend-fold:last-child { margin-left: 0; }
+.legend.scale > .seg { align-self: flex-start; } .legend.scale > p { margin: 0; }
 .legend.scale .ambient { border-top: 1px solid var(--line, #333); padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
 .legend.scale .ambient .scale-head b { font-size: 13px; }
 .legend.scale .ambient-lux { margin-left: auto; color: var(--muted); }

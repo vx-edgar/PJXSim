@@ -7,6 +7,7 @@ import { rayDirection, imageSizeAt } from '../model/frustum';
 import { basis } from '../model/projector';
 import { luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt } from '../model/photometry';
 import { add, dot, scale, sub } from '../core/vec';
+import { focused, glass, sharpRange } from '../model/focus';
 import { folded } from '../model/fold';
 
 export interface ProjectorFacts {
@@ -16,6 +17,7 @@ export interface ProjectorFacts {
   stretch: number | null;    // that pixel's long side ÷ short side
   nits: number | null;       // the same light as the surface's gain sends it back (an estimate)
   gain?: number;             // of the surface it lands on
+  focus?: { focal: number; stop: number; at: number; near: number; far: number } | null; // lens mm and F-number at this zoom; focused at, sharp from, to (Infinity: no end), metres from the lens front (an estimate); null: the maker's figures are not known
   hitSurface?: string; point?: Vec3; // where the image centre lands
 }
 
@@ -27,6 +29,7 @@ export function projectorFacts(real: Projector, probe: Probe, efficiency: number
   if (!hit) return { distance: null, imageW: null, imageH: null, pixelMm: null, stretch: null, lux: null, nits: null };
   const depth = dot(sub(hit.point as Vec3, p.position), basis(p).forward);
   const img = imageSizeAt(p, depth);
+  const g = glass(p), range = sharpRange(focused(p, depth));
   const lux = luxAt(p, hit.point, hit.normal, efficiency);
-  return { distance: throwDistance(p, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), stretch: pixelShapeAt(p, hit.point, hit.normal)?.stretch ?? null, lux, nits: nitsFromLux(lux, hit.gain), gain: hit.gain, hitSurface: hit.surfaceId, point: hit.point as Vec3 };
+  return { distance: throwDistance(p, { ...hit, point: hit.point as Vec3, normal: hit.normal as Vec3 }).distance, imageW: img.width, imageH: img.height, pixelMm: pixelSizeAt(p, hit.point, hit.normal), stretch: pixelShapeAt(p, hit.point, hit.normal)?.stretch ?? null, lux, nits: nitsFromLux(lux, hit.gain), gain: hit.gain, focus: g && range && { focal: g.focal, stop: g.stop, ...range }, hitSurface: hit.surfaceId, point: hit.point as Vec3 };
 }

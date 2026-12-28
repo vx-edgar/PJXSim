@@ -78,10 +78,13 @@ test('each projector on each face: distance from the lens front, angle, image wi
 
 test('focus over two depths, zoom room and the shift that keeps a tilted projector square', () => {
   const p = createProjector({ position: [0, 3, 12], pan: 0, tilt: 0, throwRatio: 1.5, resX: 2000, shiftV: 0, shiftH: 0, limits: { throwMin: 1, throwMax: 2, shiftHMin: -50, shiftHMax: 50, shiftVMin: -50, shiftVMax: 50 } });
-  const d = depthOfLight(p, 0, scene(wall(-3, 0, 0), wall(0, 3, 2)).faces, { focal: '20 mm', fNumber: '2' })!;
+  const d = depthOfLight({ ...p, lens: { reach: 300, at: 12 } }, 0, scene(wall(-3, 0, 0), wall(0, 3, 2)).faces)!;
   expect([d.near, d.far]).toEqual([10, 12]);
-  expect(d.blur).toBeCloseTo((0.02 * 1.5 * 2000 / 2) * (1 / 10 - 1 / 12) / 2, 3);
-  expect(depthOfLight(p, 0, scene(wall(-3, 0, 0)).faces, {})!.blur).toBeNull();
+  expect(d.sharp!.far).toBeCloseTo(1); // focused on the far wall
+  expect(d.sharp!.near).toBe(0); // 300 × (1/10 − 1/12) = 5 pixels of blur
+  expect(d.sharp!.best).toBeCloseTo(240 / 22);
+  expect(d.sharp!.both).toBe(0); // 2.5 pixels on each
+  expect(depthOfLight(p, 0, scene(wall(-3, 0, 0)).faces)!.sharp).toBeNull();
   expect(zoomRoom(p, 8)).toEqual([6, 12]);
   expect(levelShift(p)).toBeNull();
   const up = levelShift({ ...p, tilt: 0.1 })!; // tan 0.1 of the distance, over the image height

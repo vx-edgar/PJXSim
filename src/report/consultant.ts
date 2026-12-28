@@ -13,6 +13,7 @@ import { faceLight } from '../ui/StatsPanel';
 import { contrastRatio } from '../model/photometry';
 import { countUnits, modelTotals, unitsOf } from '../model/stack';
 import { tipOffset } from '../model/hardware';
+import { glass, SHARP, sharpRange } from '../model/focus';
 import { findModel } from '../library/library';
 import { gainOf } from '../library/data/screens';
 import power from '../library/data/power.json';
@@ -76,7 +77,7 @@ export async function study(prj: Projector[], shown: Surface[], facts: Facts, ta
     return { f, name: (f.surface && name.get(f.surface)) || (f.flat ? '' : shown.length === 1 ? shown[0].name : 'Curved and small parts'), share: near.length ? shares(near) : null,
       lux: mean(f.hits, (h) => h.lux), pix: mean(f.hits, (h) => h.pix), spots: f.flat ? ninePoints(f) : [], by, round: undefined };
   });
-  const lens = prj.map((x, i) => { const m = findModel(x.ref.modelId), l = m?.lenses.find((k) => k.id === x.ref.lensId); return { x, m, l, depth: depthOfLight(projectors[i], i, faces, l?.info), facts: facts.get(x.id)! }; });
+  const lens = prj.map((x, i) => { const m = findModel(x.ref.modelId), l = m?.lenses.find((k) => k.id === x.ref.lensId); return { x, m, l, p: projectors[i], glass: glass(x), depth: depthOfLight(projectors[i], i, faces), facts: facts.get(x.id)! }; });
   // with several faces every target is judged on the weakest one, so a dim wing can't hide behind a bright one
   const weakest = (of: (r: (typeof rows)[number]) => number | null | undefined, sign = 1) => rows.flatMap((r) => { const v = of(r); return v == null ? [] : [{ value: v, face: faces.length > 1 ? r.f.key : '' }]; }).reduce<{ value: number; face: string } | null>((a, b) => (a && a.value * sign <= b.value * sign ? a : b), null);
   const worst = { even: weakest((r) => evenness(r.spots)), ...(faces.length > 1 && { lit: weakest((r) => r.share?.coveredPct), lux: weakest((r) => r.lux), pixel: weakest((r) => r.pix, -1) }) };
@@ -91,7 +92,7 @@ const loads = (x: Projector) => (power as Record<string, { w: number; va?: numbe
 
 // What stands between this design and an approval, in words, for page 1.
 export function toClose(st: Study, fails: Partial<Record<Check['key'], boolean>>) {
-  const wide = st.overlaps.filter((o) => o.share > 50 && (o.side === 'side by side' || o.side === 'one above the other')), soft = st.lens.filter((e) => (e.depth?.blur ?? 0) > 2), name = (i: number) => esc(st.prj[i].name), l: string[] = [];
+  const wide = st.overlaps.filter((o) => o.share > 50 && (o.side === 'side by side' || o.side === 'one above the other')), soft = st.lens.filter((e) => (e.depth?.sharp?.both ?? 1) < SOFT), name = (i: number) => esc(st.prj[i].name), l: string[] = [];
   if (fails.limits) l.push('A zoom, a lens shift or an image size is outside its lens: change the lens or the position.');
   if (fails.people) l.push('People stand in a beam. Raise the projectors, or keep the audience behind them.');
   if (fails.lit) l.push('Part of the surfaces stays dark: aim, move or add projectors.');
@@ -157,16 +158,24 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
   })];
 }
 
+const SOFT = 0.5; // under this much sharpness a part is marked
 const bar = (v: number, lo: number, hi: number, f: (x: number) => string) => (hi > lo ? `<div class="room"><i style="left:${(100 * place(v, lo, hi)).toFixed(1)}%"></i></div><small><span>${f(lo)}</span><b${v < lo - 1e-3 || v > hi + 1e-3 ? ' class="fail"' : ''}>${f(v)}</b><span>${f(hi)}</span></small>` : `<small><b>${f(v)}</b> fixed</small>`);
 export function lensPages(st: Study): string[] {
   const pct = (v: number) => `${+v.toFixed(1)}%`;
   const rows = st.lens.map(({ x, facts: f, depth: d }) => {
     const L = x.limits, free = x.ref.lensId === 'custom' || !x.ref.modelId, room = f.imageW && !free && L.throwMax > L.throwMin ? zoomRoom(x, f.imageW) : null, up = levelShift(x);
     const can = up != null && !free && up <= L.shiftVMax && up >= L.shiftVMin;
-    return `<tr><td>${dot_(x)}<br><small>${esc(x.lensName)}</small></td>${free ? `<td>${n(x.throwRatio, 2)}</td><td>${pct(x.shiftV)}</td><td>${pct(x.shiftH)}</td>` : `<td>${bar(x.throwRatio, L.throwMin, L.throwMax, (v) => v.toFixed(2))}</td><td>${bar(x.shiftV, L.shiftVMin, L.shiftVMax, pct)}</td><td>${bar(x.shiftH, L.shiftHMin, L.shiftHMax, pct)}</td>`}<td class="n">${n(f.imageW, 2)}${room ? `<br><small>${n(room[0], 1)} to ${n(room[1], 1)}</small>` : ''}</td><td class="n nb">${d ? `${n(d.near, 1)} to ${n(d.far, 1)}` : '–'}</td><td class="n${(d?.blur ?? 0) > 2 ? ' fail b' : ''}">${n(d?.blur, 1)}</td><td>${up == null ? 'Level' : `Tilted ${n((x.tilt * 180) / Math.PI, 1)}°.${can ? ` Level with ${n(up)}% vertical shift keeps the image square.` : ' Needs keystone or warp.'}`}</td></tr>`;
+    return `<tr><td>${dot_(x)}<br><small>${esc(x.lensName)}</small></td>${free ? `<td>${n(x.throwRatio, 2)}</td><td>${pct(x.shiftV)}</td><td>${pct(x.shiftH)}</td>` : `<td>${bar(x.throwRatio, L.throwMin, L.throwMax, (v) => v.toFixed(2))}</td><td>${bar(x.shiftV, L.shiftVMin, L.shiftVMax, pct)}</td><td>${bar(x.shiftH, L.shiftHMin, L.shiftHMax, pct)}</td>`}<td class="n">${n(f.imageW, 2)}${room ? `<br><small>${n(room[0], 1)} to ${n(room[1], 1)}</small>` : ''}</td><td class="n nb">${d ? `${n(d.near, 1)} to ${n(d.far, 1)}` : '–'}</td><td>${up == null ? 'Level' : `Tilted ${n((x.tilt * 180) / Math.PI, 1)}°.${can ? ` Level with ${n(up)}% vertical shift keeps the image square.` : ' Needs keystone or warp.'}`}</td></tr>`;
   });
-  return flow([{ title: 'Room left in each lens', cls: 'rooms', size: 2.05, rows, head: '<tr><th>Projector</th><th>Zoom, throw ratio</th><th>Shift V</th><th>Shift H</th><th class="n">Image width m<br><small>zoom allows</small></th><th class="n">Lit depth m</th><th class="n">Blur px est.</th><th>To install</th></tr>',
-    note: 'Lit depth: from the nearest to the farthest part it lights, along the lens. Blur: how wide a pixel gets on those two with the focus set between them, for a perfect lens (– where the maker gives no focal length); over 2 is marked.' }], 27 * st.tall);
+  // the focus of each lens: from where to where it stays sharp, and how sharp the nearest and farthest lit parts are
+  const per = (v?: number) => (v == null ? '<td class="n">–</td>' : `<td class="n${v < SOFT ? ' fail b' : ''}">${n(100 * v)}%</td>`), focus = st.lens.map(({ x, p, glass: g, depth: d }) => {
+    const r = sharpRange(p), k = d?.sharp, tip = tipOffset(p);
+    return `<tr><td>${dot_(x)}<br><small>${esc(x.lensName)}</small></td>${g ? `<td class="n nb">${n(g.focal, 1)} mm, F${n(g.stop, 2)}</td>` : '<td class="n">not known</td>'}<td class="n nb">${r ? `${n(r.at, 2)}<br><small>${x.focus == null ? 'image centre' : 'set by hand'}</small>` : '–'}</td><td class="n nb">${r ? `${n(r.near, 1)} to ${r.far === Infinity ? 'any distance' : n(r.far, 1)}` : '–'}</td>${per(k?.near)}${per(k?.far)}<td class="n nb">${k ? `${n(k.best - tip, 2)}<br><small>leaves ${n(100 * k.both)}% on both</small>` : '–'}</td></tr>`;
+  });
+  return flow([{ title: 'Room left in each lens', cls: 'rooms', size: 2.05, rows, head: '<tr><th>Projector</th><th>Zoom, throw ratio</th><th>Shift V</th><th>Shift H</th><th class="n">Image width m<br><small>zoom allows</small></th><th class="n">Lit depth m</th><th>To install</th></tr>',
+    note: 'Lit depth: from the nearest to the farthest part it lights, along the lens.' },
+  { title: 'Focus of each lens (estimate)', rows: focus, size: 2.05, head: `<tr><th>Projector</th><th class="n">Lens at this zoom</th><th class="n">Focused at m</th><th class="n">Sharp from, to m<br><small>${100 * SHARP}% or better</small></th><th class="n">Nearest lit part</th><th class="n">Farthest lit part</th><th class="n">Best focus m</th></tr>`,
+    note: `Sharpness: the contrast left in one-pixel lines; 100% is in focus, 0% is gone. Worked out from the maker’s focal length, F-number and chip size for a perfect lens, so the real picture is a little softer, most in the corners. Distances from the lens front, along the lens. Under ${100 * SOFT}% is marked.` }], 27 * st.tall);
 }
 
 export function powerPages(st: Study): string[] {
