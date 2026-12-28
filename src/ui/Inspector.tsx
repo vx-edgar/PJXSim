@@ -832,7 +832,7 @@ function ContentFields({ ss }: { ss: Surface[] }) {
   const set = (label: string, fn: (x: Surface) => void) => app.store.commit(label, (d) => { for (const x of d.surfaces) if (ids.has(x.id)) fn(x); });
   return (
   <Group title="Content">
-    <p class="muted small">{ss.length > 1 ? `Your projection content on all ${ss.length} parts, placed by the UV map made for the model.` : s.kind === 'model' ? 'Your projection content, placed by the UV map made for the model.' : 'Your projection content, placed on this surface.'} It shows only where a projector with the <b>Surface content</b> test pattern lights it (Coverage).</p>
+    <p class="muted small">{ss.length > 1 ? `Your projection content on all ${ss.length} parts, placed by the UV map made for the model.` : s.kind === 'model' ? 'Your projection content, placed by the UV map made for the model.' : 'Your projection content, placed on this surface.'} It shows only where a projector with <b>Surface content</b> as its Image lights it (Coverage).</p>
     <VideoPick v={s.video} onPick={(v) => set('Surface video', (x) => { x.video = v; delete x.image; delete x.pattern; })} onRemove={() => set('Remove content', (x) => { delete x.video; delete x.image; })} />
     <div class="actions wrap">
       <button class="btn" onClick={() => pickImage().then((a) => {
@@ -845,7 +845,7 @@ function ContentFields({ ss }: { ss: Surface[] }) {
       {s.image && <><button class="btn ghost" onClick={() => set('Remove content', (x) => { delete x.image; })}>Remove image</button>
         <span class="muted small">{project.assets[s.image]?.fileName}</span></>}
     </div>
-    <PatternButton value={s.video || s.image ? '' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
+    <PatternButton value={s.video ? 'video' : s.image ? 'image' : s.pattern ?? ''} color={s.patternColor ?? SURFACE_PATTERN_COLOUR} help="surface.pattern" />
     {!s.video && !s.image && COLOURED.has(s.pattern ?? '') && <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={s.patternColor ?? SURFACE_PATTERN_COLOUR} onChange={(e) => { const v = e.currentTarget.value; set('Pattern colour', (x) => { x.patternColor = v; }); }} /></label>}
   </Group>
   );

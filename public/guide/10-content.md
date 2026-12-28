@@ -55,7 +55,7 @@ NDI® is a registered trademark of Vizrt NDI AB. [ndi.video](https://ndi.video)
 
 **How to use it**
 
-1. Under **Content**, press **Test pattern** and pick a **UV map**.
+1. Under **Content**, press **Image** and pick a **UV map**.
 2. Look for stretched, mirrored or turned cells: that is where the model's UVs need work.
 
 ![The UV colour grid on a wall](img/10-uv.jpg)

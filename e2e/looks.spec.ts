@@ -29,7 +29,7 @@ test('Settings lists the looks, the pick shows at once and stays; the test patte
   (await patch(page)).forEach((v, i) => expect(Math.abs(v - gold[i])).toBeLessThan(2));
   await page.evaluate(() => { const a = (window as any).__pjx.app; a.actions.select([a.store.project.value.projectors[0].id]); });
   await page.locator('.inspector').getByRole('button', { name: 'Image', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Test patterns' }).getByRole('radio', { name: 'Champagne' })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Image', exact: true }).getByRole('radio', { name: 'Champagne' })).toHaveCount(0);
   await page.reload(); // kept in this browser
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).look)).toBe('champagne');
 });

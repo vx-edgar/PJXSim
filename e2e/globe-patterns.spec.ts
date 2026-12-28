@@ -5,8 +5,8 @@ test('dome and globe patterns: offered only with a dome or globe, and shown only
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await freshPreset(page);
   const select = (kind: string) => page.evaluate((k) => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select([k === 'projector' ? p.projectors[0].id : p.surfaces.find((s: any) => s.kind === k).id]); }, kind);
-  const field = page.locator('.inspector').getByRole('button', { name: /^(Image|Test pattern)$/ }), group = page.getByRole('dialog', { name: 'Test patterns' }).getByRole('heading', { name: 'Dome and globe' });
-  await select('projector'); await field.click(); await expect(page.getByRole('dialog', { name: 'Test patterns' })).toBeVisible();
+  const field = page.locator('.inspector').getByRole('button', { name: 'Image', exact: true }), group = page.getByRole('dialog', { name: 'Image', exact: true }).getByRole('heading', { name: 'Dome and globe' });
+  await select('projector'); await field.click(); await expect(page.getByRole('dialog', { name: 'Image', exact: true })).toBeVisible();
   await expect(group).toHaveCount(0); await pickPattern(page, 'Grid');
 
   // a globe in front of a wall, one projector on both
@@ -14,7 +14,7 @@ test('dome and globe patterns: offered only with a dome or globe, and shown only
     d.projectors.splice(1); Object.assign(d.projectors[0], { position: [0, 2, 9], pan: 0, tilt: 0, shiftH: 0, shiftV: 0, throwRatio: 1 }); delete d.projectors[0].aimLock;
     const g = d.surfaces.find((s: any) => s.kind === 'sphere'), w = d.surfaces.find((s: any) => s.kind === 'wall'); delete g.parentId; Object.assign(g, { position: [0, 0.5, 0], params: { radius: 1.5 } }); Object.assign(w, { position: [0, 0, -3], params: { width: 10, height: 6 } });
   }); });
-  await select('wall'); await field.click(); await expect(page.getByRole('dialog', { name: 'Test patterns' })).toBeVisible(); await expect(group).toHaveCount(0); await pickPattern(page, 'Checkerboard'); // not for a wall's own content
+  await select('wall'); await field.click(); await expect(page.getByRole('dialog', { name: 'Image', exact: true })).toBeVisible(); await expect(group).toHaveCount(0); await pickPattern(page, 'Checkerboard'); // not for a wall's own content
   await select('projector'); await field.click(); await expect(group).toHaveCount(1);
   // the colour at a point of the scene, straight from the front
   const at = (...points: number[][]) => page.evaluate(async (points) => {

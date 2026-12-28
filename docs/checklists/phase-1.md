@@ -325,7 +325,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 ## Coverage looks
 
 - [ ] Settings › Coverage look: Aurora is picked. Pick each of the other looks: Coverage and its key change at once.
-- [ ] Test patterns panel: the looks are not listed there.
+- [ ] Image panel: the looks are not listed there.
 - [ ] Pick Projector colours: each spot takes the colour of its projector again.
 - [ ] Export a report and a share preview: both show the look you picked.
 

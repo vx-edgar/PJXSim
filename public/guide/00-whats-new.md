@@ -3,7 +3,7 @@
 ## 28 December 2026
 
 - **Progress bars:** importing a model, opening a project, reports, share previews, 3D export, uploads to the shared folder and **Release edit** now show how far they are. See [Progress bars](03-home-and-projects.md#progress-bars).
-- **Test pattern is now called Image** in a projector's settings: the same field, where you choose a test pattern, your own image or video, or surface content. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
+- **Test pattern is now called Image**, for projectors, for a surface's content and on the panel they open: the same field, where you choose a test pattern or your own content. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
 - **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).
 - **Smooth colours in every Pixels map:** Size, Density, Stretch and Acuity now blend from colour to colour without steps, in the 3D view, the legend and the reports. See [Pixel size](18-analysis.md#pixel-size).
 - **Light and dark reports:** choose **Light** or **Dark** for each report, in both styles. See [Light or dark](25-reports.md#light-or-dark).
