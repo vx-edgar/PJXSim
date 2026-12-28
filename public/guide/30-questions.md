@@ -42,11 +42,11 @@ Turn on **Fast view** and **Plain projector bodies while moving** in [Settings](
 
 ## How do I move a project to another computer?
 
-**Save** (Ctrl/⌘ S) downloads one `.pjx` file with everything in it, models and images included. On the other computer, press **Open** or drop the file on the window. Pick videos again there.
+**Save** (Ctrl/⌘ S) downloads one `.pjx` file with everything in it, models and images included. On the other computer, press **File › Open** or drop the file on the window. Pick videos again there.
 
 ## I changed something by mistake
 
-**Undo** (Ctrl/⌘ Z) steps back one change at a time. To go back further, **Versions** in the tool strip lists earlier saves; restoring one keeps the current state as a version too.
+**Undo** (Ctrl/⌘ Z) steps back one change at a time. To go back further, **File › Versions** lists earlier saves; restoring one keeps the current state as a version too.
 
 ## How accurate are the brightness figures?
 

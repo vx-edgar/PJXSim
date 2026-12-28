@@ -102,7 +102,7 @@ function FileMenu({ close, mod }: { close: () => void; mod: string }) {
       <button class="menu-item" role="menuitem" aria-expanded={formats} onClick={() => setFormats(!formats)}><IconExport />Export 3D<IconChevron size={12} /></button>
       {formats && <div class="under">
         {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
-        <label class="menu-item check" data-help="export.beams"><input type="checkbox" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
+        <label class="menu-item check" data-help="export.beams"><input type="checkbox" data-help="export.beams" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
       </div>}
     </div>
     <div class="col"><h5>App</h5><I icon={<IconBook />} name="Guide" hint="F1" go={() => openGuide()} /></div>

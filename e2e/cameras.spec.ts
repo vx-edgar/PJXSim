@@ -1,6 +1,6 @@
 // VIOSO calibration cameras: from the Library into the scene, aimed, looked through, and what they see.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, openLib } from './helpers';
 
 const noHelp = (page: Page) => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
   return [...document.querySelectorAll('[data-help],button,select,input,label.f,label.check')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); });
@@ -17,9 +17,7 @@ const grey = (c: number[]) => Math.max(...c) - Math.min(...c) < 25;
 test('add, aim, look through and check what a calibration camera sees', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await freshPreset(page);
-  await page.getByRole('tab', { name: 'Library' }).click();
-  const lib = page.locator('.library');
-  await lib.getByRole('tab', { name: 'Cameras' }).click();
+  const lib = await openLib(page, 'Calibration cameras');
   await expect(lib.locator('.cam-kit')).toHaveCount(9);
   await lib.locator('.cam-kit', { hasText: 'CK_QXX-4' }).locator('summary').click();
   await lib.getByRole('button', { name: '31.5° × 23.9°' }).click();

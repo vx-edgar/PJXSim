@@ -1,6 +1,6 @@
 // The progress bars: each long job shows one, a bar that can tell how far it is moves, and it goes away at the end.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, report } from './helpers';
 import { FakeDrive } from './fake-drive';
 
 const shot = (page: Page, name: string) => process.env.SHOT ? page.screenshot({ path: `${process.env.SHOT}/${name}.png` }) : null;
@@ -52,7 +52,7 @@ for (const layout of ['technical', 'presentation'] as const) test(`${layout} rep
     const w = window as any, open = w.open.bind(w); w.tab = [];
     w.open = (...a: any[]) => { const t = open(...a); new t.MutationObserver(() => { const s = t.document.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow'); if (s && w.tab.at(-1) !== +s) w.tab.push(+s); }).observe(t.document, { subtree: true, childList: true, attributes: true }); return t; };
   });
-  await toolBtn(page, 'Report').click(); await page.getByRole('radio', { name: layout === 'technical' ? /Technical/ : /Presentation/ }).click();
+  await report(page); await page.getByRole('radio', { name: layout === 'technical' ? /Technical/ : /Presentation/ }).click();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   await expect(tab.getByRole('button', { name: /Print/ })).toBeVisible({ timeout: 40_000 });
   const inTab: number[] = await page.evaluate(() => (window as any).tab), inApp = percents(await seen(page), 'Making the report');
@@ -63,7 +63,7 @@ for (const layout of ['technical', 'presentation'] as const) test(`${layout} rep
 
 test('a report tab closed half way: no report, no message, and the app goes on', async ({ page, context }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.evaluate(() => { const w = window as any, open = w.open.bind(w); w.open = (...a: any[]) => { const t = open(...a); setTimeout(() => t.close(), 0); return t; }; });
   await page.getByRole('button', { name: 'Open report' }).click();
   await expect(page.getByRole('button', { name: 'Open report' })).toBeEnabled({ timeout: 30_000 }); await expect(page.locator('.toast')).toHaveCount(0); await expect(page.locator('#app')).not.toHaveAttribute('inert');

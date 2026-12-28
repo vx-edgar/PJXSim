@@ -18,7 +18,7 @@ import { createInteraction } from './scene/interact';
 import { startAutosave, recoverLeft, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
 import { loadMeshes } from './library/meshes';
-import { setApp, overlay, app, upright } from './ui/app-parts';
+import { setApp, overlay, app, settingsRow, settingsTab, upright } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { settingsOver } from './ui/update';
@@ -63,7 +63,7 @@ async function boot() {
   if (!fromFile && !resumed) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
   const [last] = fromFile || resumed || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
-  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) overlay.value = 'defaults'; } catch { /* stays on Home */ } }
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
   if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };

@@ -1,6 +1,6 @@
 // Big models: a light copy is drawn while something moves, the full one once it stops (src/scene/light-model.ts).
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, fileItem } from './helpers';
 
 // A stage with one bumpy wall of about 20,000 triangles in `parts` pieces, in front of the preset's projectors.
 async function bigWall(page: Page, parts = 1, extra: Record<string, unknown> = {}) {
@@ -132,7 +132,7 @@ test('content and X-ray stay on a big model while it moves', async ({ page }) =>
 
 test('a share preview, opened from disk, moves its big model as a light copy too', async ({ page, browser }, info) => {
   await bigWall(page);
-  await page.getByRole('button', { name: 'Share preview' }).click();
+  await (await fileItem(page, 'Share preview')).click();
   const [d] = await Promise.all([page.waitForEvent('download', { timeout: 50_000 }), page.getByRole('button', { name: 'Save the file' }).click()]);
   const file = info.outputPath('show.html'); await d.saveAs(file);
   const context = await browser.newContext({ offline: true, viewport: { width: 1000, height: 700 } }), show = await context.newPage(), bad: string[] = [];

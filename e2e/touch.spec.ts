@@ -138,18 +138,18 @@ test.describe('tablet held upright', () => {
     expect((await box('aside.left')).height).toBeCloseTo(list.height + 120, 0);
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:panes')!).list)).toBeCloseTo(list.height + 120, 0);
 
-    const side = page.getByRole('button', { name: 'Side panel', exact: true }), library = page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true });
+    const side = page.getByRole('button', { name: 'Side panel handle', exact: true });
     await side.tap(); await expect(page.locator('aside.left')).toBeHidden(); await expect(page.locator('aside.right')).toBeHidden();
     await expect.poll(async () => (await box('.view-pad')).width).toBeGreaterThan(view.width + 200);
     await page.getByRole('button', { name: 'Analysis' }).tap(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape');
-    await library.tap(); await expect(page.locator('.library')).toBeVisible();
+    await side.tap(); await page.getByRole('tab', { name: 'Add' }).tap(); await expect(page.locator('.library')).toBeVisible();
 
-    await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).tap(); // 15 lines: moves up to fit the screen
+    await page.getByRole('button', { name: 'File', exact: true }).tap(); await page.getByRole('menuitem', { name: 'Export 3D' }).tap(); // its longest: fits the screen
     const menu = await box('.menu-list'); expect(menu.y).toBeGreaterThanOrEqual(8); expect(menu.y + menu.height).toBeLessThanOrEqual(1100);
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Analysis' }).tap(); await page.getByRole('menuitem', { name: 'Overlap' }).tap();
     expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.mode)).toBe('overlap');
-    await page.getByRole('radio', { name: 'World', exact: true }).tap(); await expect(page.getByRole('radio', { name: 'Object', exact: true })).toBeVisible();
+    await page.getByRole('radio', { name: 'World', exact: true }).tap(); await page.getByRole('radio', { name: 'Object', exact: true }).tap();
     await page.setViewportSize({ width: 1106, height: 820 }); await expect(side).toHaveCount(0); await expect(page.locator('aside.left')).toBeVisible(); // turned: the usual layout
   });
 });
@@ -159,15 +159,15 @@ for (const touch of [true, false]) test(`left and right panels fold away and sta
   const page = await (await browser.newContext({ viewport: { width: touch ? 1024 : 1440, height: 800 }, ...(touch ? { isMobile: true, hasTouch: true } : {}) })).newPage();
   await freshPreset(page);
   const wide = async () => (await page.locator('.view-pad').boundingBox())!.width, both = await wide();
-  const left = page.getByRole('button', { name: 'Left panel', exact: true }), right = page.getByRole('button', { name: 'Right panel', exact: true });
+  const left = page.getByRole('button', { name: 'Left panel handle', exact: true }), right = page.getByRole('button', { name: 'Right panel handle', exact: true });
   await left.click(); await expect(page.locator('aside.left')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(both + 200); const one = await wide();
   await right.click(); await expect(page.locator('aside.right')).toBeHidden(); await expect.poll(wide).toBeGreaterThan(one + 240);
   await page.getByRole('button', { name: 'Saved views' }).click(); await expect(page.locator('.menu-list')).toBeVisible(); await page.keyboard.press('Escape'); // the bars' menus still open
-  await page.reload(); await expect(left).toHaveAttribute('aria-pressed', 'false'); await expect(page.locator('aside.right')).toBeHidden();
+  await page.reload(); await expect(left).toHaveAttribute('aria-expanded', 'false'); await expect(page.locator('aside.right')).toBeHidden();
   await page.keyboard.press('Escape');
   await page.evaluate(() => { (window as any).__pjx.app.actions.addProjector(); });
   await right.dispatchEvent('click'); await expect(page.locator('aside.right')).toBeVisible();
-  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Library', exact: true }).dispatchEvent('click'); await expect(page.locator('.library')).toBeVisible();
+  await left.dispatchEvent('click'); await expect(page.locator('aside.left')).toBeVisible();
   await expect.poll(wide).toBe(both);
   await page.context().close();
 });

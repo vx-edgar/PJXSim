@@ -1,6 +1,6 @@
 // Coverage looks: picked in Settings only, drawn the same by both renderers, and never in the projector's colour.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, openSettings } from './helpers';
+import { freshPreset, openSettings, closeSettings } from './helpers';
 
 const LOOKS = ['aurora', 'soft', 'ice', 'lagoon', 'glow', 'blueprint', 'hologram', 'halftone', 'champagne', 'pearl', 'projector'];
 // Average colour of a patch of wall, lit by one projector.
@@ -21,7 +21,7 @@ test('Settings lists the looks, the pick shows at once and stays; the test patte
   await expect(group.getByRole('radio')).toHaveCount(11);
   await expect(group.getByRole('radio', { name: 'Aurora' })).toHaveAttribute('aria-checked', 'true');
   await group.getByRole('radio', { name: 'Champagne' }).click();
-  await page.getByRole('button', { name: 'Done' }).click();
+  await closeSettings(page);
   const gold = await patch(page);
   expect(gold[0]).toBeGreaterThan(gold[2] + 40); expect(first[2]).toBeGreaterThan(first[0] + 40);
   // a projector's colour changes nothing
@@ -43,7 +43,7 @@ test('both renderers draw every look alike', async ({ browser }, info) => {
     for (const look of LOOKS) {
       await openSettings(page, 'Coverage look');
       await page.locator('.looks button').nth(LOOKS.indexOf(look)).click();
-      await page.getByRole('button', { name: 'Done' }).click();
+      await closeSettings(page);
       out.push(await patch(page));
     }
     return out;

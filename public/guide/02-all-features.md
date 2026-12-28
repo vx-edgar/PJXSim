@@ -24,6 +24,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard) | Getting to the angle you need |
 | [The view cube](04-moving-around.md#the-view-cube) | Looking straight at one side, and never losing your direction |
 | [The view bar](04-moving-around.md#the-view-bar) | Choosing where you look from, what shows, how it is drawn, and the analysis mode |
+| [Fold the button groups](04-moving-around.md#fold-the-button-groups) | Keeping only the buttons you use on screen |
 | [Look through a lens](04-moving-around.md#look-through-a-lens) | Seeing exactly what a projector sees: what its image covers and what blocks it |
 | [Beams](04-moving-around.md#beams) | Seeing where every projector throws, and what stands in the way |
 | [X-ray](04-moving-around.md#x-ray) | Seeing what stands behind or inside something |
@@ -84,6 +85,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
+| [The Add tab](13-adding-projectors.md#the-add-tab) | Everything you can put in the scene, in one place |
 | [The projector library](13-adding-projectors.md#the-projector-library) | Real projectors and lenses, with the zoom, shift and size from the maker's own sheets |
 | [Specs and limits](13-adding-projectors.md#specs-and-limits) | Checking what a lens can do before you choose it |
 | [True size and shape](13-adding-projectors.md#true-size-and-shape) | Knowing if the projector fits, and which shadows it casts |

@@ -10,7 +10,7 @@ test.describe('laptop layout (1366 × 700)', () => {
     const bar = page.locator('.actionbar');
     const { scroll, client } = await bar.evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
     expect(scroll).toBeLessThanOrEqual(client);
-    for (const g of await bar.locator('.act-group').all()) {
+    for (const g of await bar.locator('.seg').all()) {
       const b = (await g.boundingBox())!;
       expect(b.x + b.width).toBeLessThanOrEqual(1366);
     }
@@ -56,7 +56,7 @@ test.describe('laptop layout (1366 × 700)', () => {
   test('one text size for tool strip, view bar, bottom bar, scene list and inspector', async ({ page }) => {
     await freshPreset(page);
     await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
-    const sizes = await page.evaluate(() => ['.act > span', '.viewbar .seg > button', '.toolbar .seg > button', '.outliner .row-main', '.inspector input.field']
+    const sizes = await page.evaluate(() => ['.act > span', '.viewbar .seg > button', '.toolbar .seg .btn:not(:empty)', '.outliner .row-main', '.inspector input.field']
       .map((s) => { const e = document.querySelector(s); if (!e) return `${s}: missing`; const z = parseFloat(getComputedStyle(e.closest('.actionbar, .toolbar') ?? e).zoom || '1');
         return `${(parseFloat(getComputedStyle(e).fontSize) * z).toFixed(1)}`; }));
     expect(new Set(sizes)).toEqual(new Set(['12.5']));
@@ -64,7 +64,7 @@ test.describe('laptop layout (1366 × 700)', () => {
 
   test('a tooltip never covers its own button', async ({ page }) => {
     await freshPreset(page);
-    for (const name of ['Model', 'Coverage', 'Move']) {
+    for (const name of ['Anchor', 'Coverage', 'Move']) {
       const b = page.getByRole('button', { name, exact: true }).or(page.getByRole('radio', { name, exact: true })).first();
       await b.hover();
       const tip = page.locator('.tip');

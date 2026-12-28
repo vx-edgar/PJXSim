@@ -1,6 +1,6 @@
 # Reports
 
-Press **Report** in the tool strip, choose a layout, and save it as a PDF.
+Press **File › Report**, choose a layout, and save it as a PDF.
 
 | Layout | Who it is for |
 |---|---|
@@ -11,7 +11,7 @@ Press **Report** in the tool strip, choose a layout, and save it as a PDF.
 
 **How to use it**
 
-1. Press **Report** and choose the layout at the top.
+1. Press **File › Report** and choose the layout at the top.
 2. Tick the views and pages you want. Add what you see on the stage with [Snapshot this view](#the-report-window).
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
 4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
@@ -26,7 +26,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. Press **Report**. The window floats over the stage: drag it by its title to any place, and drag any edge or corner to resize it. This device remembers the size; double-click an edge for the standard one.
+1. Press **File › Report**. The window floats over the stage: drag it by its title to any place, and drag any edge or corner to resize it. This device remembers the size; double-click an edge for the standard one.
 2. Go on in the 3D view behind it: orbit, pan, select, move things, change the analysis.
 3. Press **Snapshot this view** to add what the 3D view shows now. Its picture appears in the window, ticked for the report.
 
@@ -149,7 +149,7 @@ The pictures of the stage keep their dark background in both. To print dark page
 **How to use it**
 
 1. Split the project into [zones](24-layers-and-options.md#zones).
-2. Press **Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
+2. Press **File › Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
 3. Choose the layout, and press **Open all zone reports**. The button says how many there are.
 4. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
 

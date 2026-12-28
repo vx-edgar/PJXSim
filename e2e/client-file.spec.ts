@@ -1,7 +1,7 @@
 // The share preview: one HTML page with the live stage, for looking only (src/share/, src/viewer/).
 import { test, expect, type Browser, type Page } from '@playwright/test';
 import { statSync } from 'node:fs';
-import { freshPreset } from './helpers';
+import { freshPreset, fileItem } from './helpers';
 
 const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
 
@@ -93,7 +93,7 @@ async function buildShow(page: Page) {
   }, FRONT);
 }
 // without the shared folder, a file is the only choice
-const makeFile = async (page: Page) => { await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
+const makeFile = async (page: Page) => { await (await fileItem(page, 'Share preview')).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
 async function saveFile(page: Page, to: string) {
   const [d] = await Promise.all([page.waitForEvent('download', { timeout: 300_000 }), makeFile(page)]);
   await d.saveAs(to);

@@ -9,7 +9,7 @@
 **How to use it**
 
 1. Save the views the client should see, and give the first one the **star** (see [Saved views](04-moving-around.md#saved-views)).
-2. Press **Share preview** in the tool strip and choose what to make.
+2. Press **File › Share preview** and choose what to make.
 3. Press **Preview** to see the page your client will get. Then **Get the link** or **Save the file** sends out exactly that page; nothing leaves your computer before.
 
 ![Preview shows the client's own page](img/26-look.jpg)
@@ -66,7 +66,7 @@ Forgot it? It is in the list below.
 
 **What it is for:** finding a link or a PIN again, and stopping a link.
 
-**How to use it:** open **Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** deletes the page, so the link stops working. A file you sent can't be taken back. The list is kept in the project, so save the project after you share.
+**How to use it:** open **File › Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** deletes the page, so the link stops working. A file you sent can't be taken back. The list is kept in the project, so save the project after you share.
 
 ![Shared so far](img/26-shared.jpg)
 

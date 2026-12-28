@@ -38,6 +38,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .tile { grid-column: span 2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 62px; padding: 0; border: 0; border-radius: 8px; background: #252629; color: var(--text); font-size: 12px; cursor: pointer; } .tile:nth-child(-n+2) { grid-column: span 3; }
 .tile svg { width: 19px; height: 19px; } .tile:hover { background: #303236; } .tile.on { color: var(--on); background: var(--on-fill); }
 .new-list { display: grid; grid-template-columns: 1fr 1fr; } .library > .field { margin-bottom: 6px; } .library select.field { margin-bottom: 4px; }
+.library { container-type: inline-size; } @container (max-width: 190px) { .lib-row svg:first-child { display: none; } }
 .lib-row { width: 100%; } .lib-row svg { flex: none; color: var(--off); } .lib-row svg:last-child { margin-left: auto; } [aria-expanded=true] > svg:last-child:not(:first-child) { transform: rotate(180deg); } .lib-in { padding: 2px 0 10px 8px; }
 .library .model-name { display: inline-flex; align-items: center; gap: 8px; }
 .topbar { grid-area: top; position: relative; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); background: var(--panel); }
@@ -468,6 +469,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 input[type=color].dot { width: 16px; height: 16px; padding: 0; border-radius: 50%; overflow: hidden; background: none; cursor: pointer; }
 input[type=color].dot::-webkit-color-swatch-wrapper { padding: 0; } input[type=color].dot::-webkit-color-swatch { border: none; border-radius: 50%; }
 .active-layer { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px; } .toolbar .active-layer { flex: none; }
+.toolbar .pick { flex: none; }
 .active-layer .field { width: auto; max-width: 180px; height: 26px; padding-block: 0; border-color: transparent; background: none; font-weight: 600; }
 .layer-row input[type=radio] { flex: none; margin: 0 4px 0 2px; accent-color: var(--lamp); }
 .layer-row { gap: 2px; padding: 2px 4px; } .layer-row .field.row-name { flex: 1; min-width: 0; height: 26px; }
@@ -754,9 +756,10 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .lens { padding-block: 11px; } .touch .model-add { min-height: 44px; justify-content: center; } .touch .lens-facts summary, .touch .lens-shape summary { padding: 10px 0; }
 .touch .combo-list { max-height: 420px; padding: 0; border-radius: 14px; } .touch .combo-list li { min-height: 52px; align-items: center; padding: 8px 16px; font-size: 16px; } .touch .combo-list li + li { border-top: 1px solid var(--line); } .touch .info-head { min-height: 42px; } .touch .clearance-panel li button.link { padding: 10px 0; }
 .touch .viewcube.viewcube .cube-modes { opacity: 1; } .touch .cube-modes button { min-width: 38px; height: 38px; padding: 0 8px; place-items: center; }
+.touch .viewcube { display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: center; } .touch .viewcube > :is(.cube-stage, .zoom) { grid-column: 1 / 3; } .touch .viewcube > .cube-modes:not(.axes, .zoom) { grid-area: 1 / 2; } /* both pairs of buttons in one row, so the handles below stay free */
 .touch .cube-stage { width: 104px; height: 104px; } .touch .cube { --h: 34px; width: 68px; height: 68px; }
 .touch .tree .row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* press and hold opens the item's menu, not Safari's */
-.touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
+.touch .viewcube.low > .cube-modes:not(.axes, .zoom) { display: none; } .touch .viewcube.low > .axes { grid-column: 1 / 3; justify-self: end; } /* ISO and 3D: the list in the corner has them */ .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; }
 .touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }
 .touch .recent-acts .btn { opacity: 1; } .touch :is(.side-item.side-item, .home-help .btn) { height: 44px; } .touch .home-side > .home-help { gap: 0; } .touch .home-frame { width: min(var(--hw, 100vw), 100vw - 48px); } .touch .home-edge.se { width: 36px; height: 36px; }

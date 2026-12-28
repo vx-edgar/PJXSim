@@ -1,6 +1,6 @@
 // What must never go wrong: a project file that carries code, and an edit made just before the page goes away.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, report } from './helpers';
 
 const HOSTILE = 'image/png;base64,x" onerror="window.opener&&(window.opener.hacked=1);window.hacked=1" x="';
 for (const layout of ['technical', 'presentation'] as const) test(`${layout} report: code in a project file does not run, the Print button does`, async ({ page, context }) => {
@@ -12,7 +12,7 @@ for (const layout of ['technical', 'presentation'] as const) test(`${layout} rep
       d.report = { ...d.report, layout, pages: [{ id: 'cover', on: true }, { id: 'p1', on: true, own: { kind: 'picture', title: 'Mine', text: '', pictures: [{ asset: 'bad' }] } }] };
     });
   }, [HOSTILE, layout] as const);
-  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Report', exact: true }).click();
+  await report(page);
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const print = tab.getByRole('button', { name: 'Print or save as PDF' });
   await expect(print).toBeVisible({ timeout: 40_000 });

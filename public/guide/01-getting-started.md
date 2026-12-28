@@ -36,7 +36,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 
 **6. Check brightness and pixel size.** Press **Brightness** for an estimate in lux, or **Pixels** to see how big one pixel is on the surface.
 
-**7. Save and share.** Your work is kept automatically. Press **Save** (Ctrl/⌘ S) for a project file, **Report** for a PDF, or **Share preview** for a file your client can look around in.
+**7. Save and share.** Your work is kept automatically. Press **Save** (Ctrl/⌘ S) for a project file, **File › Report** for a PDF, or **File › Share preview** for a file your client can look around in.
 
 ## The screen
 
@@ -45,11 +45,11 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | | Part | What it is for |
 |---|---|---|
 | 1 | **Title bar** | The project name (click to rename it), undo and redo, and the design **Option** menu |
-| 2 | **Tool strip** | Files on the left (Home, Open, Save, Versions, Report, Share preview, Export, Settings, Guide), then everything you can add, organise and copy |
-| 3 | **Left panel** | **Scene**: a list of everything in the project. **Layers**: show, hide and lock sets of items. **Library**: projectors, cameras, surfaces, people and components |
+| 2 | **Tool strip** | On the left the **File** menu (Open, Save as, Versions, Report, Share preview, Export 3D, Guide), **Home**, **Save** and **Settings** (the wrench). In the middle, what organises and copies items |
+| 3 | **Left panel** | **Scene**: a list of everything in the project. **Layers**: show, hide and lock sets of items. **Add**: models, projectors, surfaces, structures, seats, and the library. At its foot, what clicks select and the active layer |
 | 4 | **View bar** | Camera views on the left, analysis modes on the right |
-| 5 | **3D view** | The stage, with the view cube at the top right and the legend at the bottom right |
-| 6 | **Tool bar** | Move, Rotate, Scale, Anchor point, Select only, Measure and Tape, what clicks select, snapping, Blend and Clearance |
+| 5 | **3D view** | The stage, with **World / Object** and the view cube at the top right and the legend at the bottom right |
+| 6 | **Tool bar** | Move, Rotate, Scale, Anchor point, Select only, Measure and Tape, snapping, Blend, Shadows and Clearance |
 | 7 | **Inspector** | The settings of whatever is selected, with **Surface stats** under it |
 | 8 | **Info** | Explains whatever is under the mouse; click it to open |
 
@@ -63,7 +63,7 @@ Drag the inner edge of a side panel to make it wider; double-click the edge to r
 
 1. Hold the mouse over any button or field. A short tooltip shows next to it.
 2. For the full explanation and the shortcut, click **Info** at the bottom right to open its panel. Click it again to fold it away; the app remembers your choice.
-3. Press **F1**, or **Guide** in the tool strip, to open this guide. **Esc** takes you back.
+3. Press **F1**, or **File › Guide**, to open this guide. **Esc** takes you back.
 
 ![A tooltip and the Info panel](img/01-help.jpg)
 

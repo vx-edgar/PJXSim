@@ -18,7 +18,7 @@ function useList(open: boolean, setOpen: (on: boolean) => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const off = (e: Event) => { const at = e.target as Element; if (!ref.current?.contains(at) && !at.closest?.('.stepper')) setOpen(false); }; // the stepper belongs to a field in the list
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('pointerdown', off); window.addEventListener('keydown', esc);
     return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };

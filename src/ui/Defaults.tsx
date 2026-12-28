@@ -88,7 +88,7 @@ function Look() {
         <label class={accent ? '' : 'on'} data-help="settings.accent.custom" style={accent ? undefined : { background: d.accent }}><input type="color" aria-label="Your own accent colour" data-help="settings.accent.custom" value={d.accent} onInput={(e) => set({ accent: e.currentTarget.value })} /></label>
       </div></Row>
     <Row id="dimension" name="Dimension colour">
-      <label class="f set-row"><span>Colour of new dimensions</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label></Row>
+      <label class="f set-row" data-help="Default dimension colour"><span>Colour of new dimensions</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label></Row>
     <Row id="coverage" name="Coverage look" value={nameOf(LOOK_NAMES, d.look)}>
       <div class="looks" role="radiogroup" aria-label="Coverage look" data-help="settings.look">
         {LOOK_NAMES.map(([k, n]) => { const on = d.look === k, c = lookCss(k) ?? { light: 'linear-gradient(90deg, #ff6b4a 50%, #3fb6ff 50%)', over: 'repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px)', shadow: 'repeating-linear-gradient(45deg, #b3141b 0 3px, #2a2a2a 3px 6px)' };

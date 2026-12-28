@@ -31,7 +31,7 @@ On the web version and the iPad, Google's sign-in lasts about an hour, also when
 **How to use it**
 
 1. On a computer, open your [Google clients](https://console.cloud.google.com/auth/clients) and click the one of type **Web application**. Copy its **client secret**. If Google shows only its last characters, press **Add secret** and copy the new one straight away.
-2. In PJxSim, open **Settings**, **Shared folder**, **Change the folder or IDs**. Paste it in **Web client secret**, press **Use this folder**, and sign in.
+2. In PJxSim, open **Settings**, **Sharing**, **Shared folder**, **Change the folder or IDs**. Paste it in **Web client secret**, press **Use this folder**, and sign in.
 3. Press **Copy the setup code** and send it to your iPad. There, open the same place, paste it in **Setup code**, press **Use this code**, and sign in once more.
 
 ![The web client secret in Settings](img/34-stay.jpg)
@@ -42,7 +42,7 @@ PJxSim then stays signed in until you press **Sign out on this device**. The key
 
 **What it is for:** showing your own name instead of the one of your Google account.
 
-**How to use it:** open **Settings**, **Shared folder** and type it in **Author name**, then press **Enter**. You need internet and to be signed in.
+**How to use it:** open **Settings**, **Sharing**, **Shared folder** and type it in **Author name**, then press **Enter**. You need internet and to be signed in.
 
 ![Author name in Settings](img/34-author.jpg)
 
@@ -129,7 +129,7 @@ A request lapses about five minutes after you close PJxSim.
 
 **What it is for:** going back to where someone left off, before the next person's changes.
 
-**How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request. Open the project, press **Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
+**How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request. Open the project, press **File › Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
 
 **Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) named after the person and the time. You can then switch between the two layouts. Undo takes it back.
 
@@ -181,7 +181,7 @@ You do this once. It takes about fifteen minutes. Google renames its menus now a
 
 **In PJxSim**
 
-1. Open **Settings**, **Shared folder**. Paste the folder link, the IDs, the secret and the key. Press **Use this folder**, then sign in.
+1. Open **Settings**, **Sharing**, **Shared folder**. Paste the folder link, the IDs, the secret and the key. Press **Use this folder**, then sign in.
 2. Press **Copy the setup code**. On your other devices, and for the other person, paste it in the same place.
 
 ![Settings, Shared folder](img/34-settings.jpg)
@@ -199,7 +199,7 @@ Google's permission covers your whole Drive, because it has no smaller one that 
 3. Under **Realtime Database**, press **Create database** and choose **locked mode**. Copy its address, which ends in `firebasedatabase.app` or `firebaseio.com`.
 4. Open its **Rules** tab, replace everything with the text below, put in your two addresses, and press **Publish**. Only you two can then send; clients can only watch. If you use [access codes](35-access-codes.md#switch-the-lock-on), take the longer text from there.
 5. In the project settings, copy the **Web API key**.
-6. In PJxSim, open **Settings**, **Shared folder**, **Change the folder or IDs**. Fill in **Live database** and **Live web key**, and press **Use this folder**. Copy the new setup code to the other devices.
+6. In PJxSim, open **Settings**, **Sharing**, **Shared folder**, **Change the folder or IDs**. Fill in **Live database** and **Live web key**, and press **Use this folder**. Copy the new setup code to the other devices.
 
 ```
 {

@@ -1,11 +1,24 @@
 # Adding projectors
 
+## The Add tab
+
+**What it is for:** everything you can put in the scene, in one place.
+
+**How to use it**
+
+1. Open the **Add** tab of the left panel.
+2. Press **Model** to import a 3D file, or **Projector** or **Seat** to add one in front of the view.
+3. Press **Surface** or **Structure** to open its list, and pick one.
+4. Under **From the library**, press a row to open it in place: projectors, your own projectors, motorized screens, ready-made sets, people, calibration cameras and components. **Search projectors** finds a model right away.
+
+![The Add tab](img/13-add.jpg)
+
 ## Four ways to add one
 
 | Way | What it is for |
 |---|---|
-| **Library › Projectors** | You know the model |
-| **Projector** in the tool strip | A quick one in front of the view; pick the model later |
+| **Add › Projectors**, in the library | You know the model |
+| **Add › Projector** | A quick one in front of the view; pick the model later |
 | Right-click a surface › **Add projector** | It comes in aimed at that spot |
 | A [preset](03-home-and-projects.md#start-from-a-preset) or a projector table | Many at once |
 
@@ -15,8 +28,8 @@
 
 **How to use it**
 
-1. Open **Library › Projectors**.
-2. Type part of a name in **Search** (1), for example `RQ35K2`, or pick a brand.
+1. Open the **Add** tab and press **Projectors**.
+2. Type part of a name in **Search projectors** (1), for example `RQ35K2`, or pick a brand.
 3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of Panasonic's lineup. Each series starts folded: click its name to open or fold it. A search opens the series that match.
 4. Click a model (2) to add it with its standard zoom lens.
 5. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
@@ -63,6 +76,6 @@ Bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the s
 
 **What it is for:** bringing in a layout made in another planning tool.
 
-**How to use it:** press **Model** and pick the .csv or .txt, or drop it on the window. It reads the projector table that Mapping Matter exports.
+**How to use it:** press **Add › Model** and pick the .csv or .txt, or drop it on the window. It reads the projector table that Mapping Matter exports.
 
 Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.

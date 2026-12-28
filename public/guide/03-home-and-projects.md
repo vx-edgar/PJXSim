@@ -61,7 +61,7 @@ For a curved screen, dome or room you can also choose the **Arrangement**: *In a
 1. Press **Save** (Ctrl/⌘ S). You get one `.pjx` file with everything in it, imported models and images included.
 2. In the desktop app, choose where to keep it the first time. After that **Save** writes to the same file without asking, also after a restart.
 3. For the other two ways to save, rest the mouse on **Save** for a moment, or press and hold it on an iPad. See [Three ways to save](#three-ways-to-save).
-4. On the other computer press **Open**, or drop the file on the window. With the desktop app installed, double-click the file.
+4. On the other computer press **File › Open**, or drop the file on the window. With the desktop app installed, double-click the file.
 
 You don't have to save to be safe: your work is also kept in this browser (or the desktop app) a moment after every change. Nothing is sent to a server, unless you set up the [shared folder on Google Drive](34-shared-folder.md). Opening a file replaces what is on screen; the project you were working on stays under Recent.
 
@@ -92,7 +92,7 @@ A copy is a project of its own, so you can open it and change it without touchin
 **How to use it**
 
 1. Save the project once, to a file in the desktop app or to the [shared folder](34-shared-folder.md).
-2. Open **Settings**, **General**, and pick a time under **Autosave every**, from 1 to 60 minutes. It is **Off** to start with.
+2. Open **Settings › Working › Autosave** and pick a time, from 1 to 60 minutes. It is **Off** to start with.
 
 It saves only when there are changes, and never asks anything. If the file was changed elsewhere, autosave pauses for that project and tells you: press **Save** to choose. In a browser it works with the shared folder only. A live share link still gets its new version from your own **Save**.
 
@@ -155,7 +155,7 @@ Inside a project, click the name at the top left of the title bar, type, and pre
 
 **How to use it**
 
-1. Press **Versions** in the tool strip. It lists the last 20 automatic saves, with the time and the last change.
+1. Press **File › Versions**. It lists the last 20 automatic saves, with the time and the last change.
 2. Press **Restore** on the one you want.
 
 ![Earlier versions](img/03-versions.jpg)

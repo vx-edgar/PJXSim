@@ -12,7 +12,7 @@ const icon = async (page: Page) => { await page.locator('.toolbar button.on svg'
 test('accent colour', async ({ page }) => {
   await freshPreset(page);
   expect(await icon(page)).toEqual([232, 112, 112]);
-  await openSettings(page, 'General');
+  await openSettings(page, 'Accent colour');
   const group = page.getByRole('radiogroup', { name: 'Accent colour' });
   await expect(group.getByRole('radio', { name: 'Red' })).toHaveAttribute('aria-checked', 'true');
   await group.getByRole('radio', { name: 'Blue' }).click();
@@ -20,7 +20,7 @@ test('accent colour', async ({ page }) => {
   expect(blue[2]).toBeGreaterThan(blue[0] + 80);
   await page.reload();
   expect(await icon(page)).toEqual(blue);
-  await freshPreset(page); await openSettings(page, 'General');
+  await freshPreset(page); await openSettings(page, 'Accent colour');
   await page.getByLabel('Your own accent colour').fill('#000010');
   expect(Math.max(...await icon(page))).toBeGreaterThan(110);
   await group.getByRole('radio', { name: 'Red' }).click();

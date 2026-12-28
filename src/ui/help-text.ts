@@ -522,7 +522,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Connector key': { tip: 'Secret key from connector.json', desc: 'The connector writes a secret key to .pjxsim/connector.json in your home folder the first time Claude starts it. The desktop app reads it by itself; in the browser, paste the key (or the whole file) here.' },
   'Claude connector': { tip: 'Claude connector status: open Settings', desc: 'Shows while Let Claude use PJxSim is on. Green: Claude is connected. Grey: waiting for Claude to start. Orange: the key is missing or wrong.' },
   'How to set up': { tip: 'Open the Claude connector chapter', desc: 'Opens the user guide at the Claude connector chapter: installing it in Claude Desktop or Claude Code, and what Claude can do.' },
-  'Use in this project': { tip: 'Apply these snap steps here' }, Done: { tip: 'Close settings' },
+  'Use in this project': { tip: 'Apply these snap steps here' }, 'Close settings': { tip: 'Close settings' },
   'Download CSV': { tip: 'Every projector parameter as CSV' }, 'Open report': { tip: 'Open the report to print or save as PDF' },
   'snapshot.option': { name: 'Add as option', tip: 'Add this snapshot to the project as a design option', desc: 'Makes a new option with everything in this snapshot, named after the person and the time, and switches to it. Your other options stay as they are. Only the person who is editing can do this.' },
   'snapshot.open': { name: 'Open', tip: 'Open this snapshot', desc: 'Opens it as a project of its own, so the shared project stays as it is.' },

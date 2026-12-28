@@ -1,6 +1,6 @@
 // Projects in the shared Google Drive folder, and share previews as links. Google is played by e2e/fake-drive.ts.
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { count, freshPreset, openSettings, saveMenu, toolBtn } from './helpers';
+import { count, freshPreset, openSettings, saveMenu, toolBtn, fileItem, closeSettings } from './helpers';
 import { CONFIG, FakeDatabase, FakeDrive, FOLDER, project, SITE } from './fake-drive';
 
 const save = (page: Page) => page.keyboard.press('Control+s');
@@ -151,7 +151,7 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   for (const f of await fields.all()) await expect(f).toBeDisabled();
   const cursor = (p: Page, at: string) => p.locator(at).first().evaluate((x) => getComputedStyle(x).cursor); // a padlock
   for (const at of ['.viewport canvas', '.inspector input']) { expect(await cursor(b, at)).toContain('svg'); expect(await cursor(a, at)).not.toContain('svg'); }
-  await expect(b.getByLabel('Project name')).toBeDisabled(); await expect(toolBtn(b, 'Share preview')).toBeDisabled();
+  await expect(b.getByLabel('Project name')).toBeDisabled(); await expect(await fileItem(b, 'Share preview')).toBeDisabled(); await b.keyboard.press('Escape');
   await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click({ button: 'right' }); await expect(b.getByRole('menu')).toHaveCount(0);
   const n = await count(b, 'Surfaces'); await b.keyboard.press('Delete'); await b.keyboard.press('Control+d'); await b.keyboard.press('Control+z'); expect(await count(b, 'Surfaces')).toBe(n);
   await b.locator('.outliner .row-main', { hasText: 'Screen wall' }).click();
@@ -351,7 +351,7 @@ test('Home filters by date, year and author', async ({ browser }) => {
 
 test('a page left open during an update says to reload', async ({ page }) => {
   await freshPreset(page); await page.route('**/assets/ShareDialog-*.js', (r) => r.fulfill({ status: 404 }));
-  await toolBtn(page, 'Share preview').click();
+  await (await fileItem(page, 'Share preview')).click();
   await expect(page.locator('.toast')).toHaveText('Could not open Share preview: PJxSim was updated. Reload this page to go on; your project is kept on this device');
 });
 
@@ -454,7 +454,7 @@ test('every control of the shared folder has help', async ({ browser }) => {
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await missing()).toEqual([]);
   await signIn(page); await saveShared(page, 'Opera'); expect(await missing()).toEqual([]); expect(drive.named('Opera.pjx')!.properties.pjxOptions).toBe('1');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.layers.push({ id: 'B', name: 'Option B' }); d.shares = [{ id: 's', project: d.id, name: 'V1', kind: 'live', options: [{ id: 'B', name: 'B' }], at: 1, pin: '1234', fileId: 'f' }]; }));
-  await page.getByRole('button', { name: 'Share preview' }).click(); await expect(page.getByLabel('Link of V1')).not.toHaveValue(''); expect(await missing()).toEqual([]);
+  await (await fileItem(page, 'Share preview')).click(); await expect(page.getByLabel('Link of V1')).not.toHaveValue(''); expect(await missing()).toEqual([]);
   await page.keyboard.press('Escape'); await openSettings(page, 'Shared folder'); await expect(page.getByText('ana.cruz@example.com')).toBeVisible(); expect(await missing()).toEqual([]);
   await ana.context.close();
 });
@@ -466,7 +466,7 @@ test('an author name chosen in Settings shows everywhere instead of the Google n
   await signIn(a); await expect(card(a, 'Old show').locator('.who-by')).toHaveText(weird); await saveShared(a, 'Opera house');
   await openSettings(a, 'Shared folder'); const field = a.getByLabel('Author name'); await expect(field).toHaveValue(weird);
   await field.fill('  Ana | Cruz '); await field.press('Enter'); await expect(a.locator('.toast', { hasText: 'Your author name is Ana Cruz' })).toBeVisible(); await expect(field).toHaveValue('Ana Cruz');
-  await a.getByRole('button', { name: 'Done' }).click(); await rename(a, 'Back wall'); await save(a);
+  await closeSettings(a); await rename(a, 'Back wall'); await save(a);
   await expect.poll(() => drive.named('Opera house.pjx')!.properties.pjxBy).toBe('Ana Cruz'); expect(drive.named('Opera house.pjx')!.properties.pjxOpen).toContain('Ana Cruz');
   await signIn(b); for (const n of ['Old show', 'Opera house']) await expect(card(b, n).locator('.who-by')).toHaveText('Ana Cruz');
   await expect(card(b, 'Bens show').locator('.when')).toContainText('by Ana Cruz'); await expect(b.locator('.drive-list')).not.toContainText(weird);
@@ -503,7 +503,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   }); return store.project.value.activeLayerId; });
   await save(page); await expect(page.locator('.toast', { hasText: 'Saved Festival' })).toBeVisible();
   const share = async (way: string, name: string, pin = '', options: string[] = []) => {
-    await page.getByRole('button', { name: 'Share preview' }).click();
+    await (await fileItem(page, 'Share preview')).click();
     await page.getByRole('radio', { name: way }).click(); await page.getByLabel('Name of the share').fill(name);
     for (const o of options) await page.getByRole('checkbox', { name: o }).check();
     if (pin) { await page.getByLabel('PIN code').fill('12'); await expect(page.getByRole('button', { name: 'Get the link' })).toBeDisabled(); await page.getByLabel('PIN code').fill(pin); }
@@ -537,7 +537,7 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); await expect(f.locator('#poster')).toHaveCount(0, { timeout: 40_000 }); expect((await names()).text).toContain('Later wall'); await expect(f.getByRole('button', { name: /^Option: / })).toHaveCount(0);
 
   // the owner looks up the PIN and stops the snapshot
-  await page.getByRole('button', { name: 'Share preview' }).click();
+  await (await fileItem(page, 'Share preview')).click();
   const row = page.locator('.shared li', { hasText: 'First idea' }); await expect(row).toContainText('PIN 4821'); await expect(row).toContainText('Option B');
   await row.getByRole('button', { name: 'Stop sharing' }).click(); await expect(row).toHaveCount(0);
   await c.goto('about:blank'); await c.goto(frozen); await expect(c.getByText('not shared any more')).toBeVisible();
@@ -550,7 +550,7 @@ test('live link: the client sees the editor’s cursor and changes as they happe
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz', base.url), page = ana.page;
   try {
     await signIn(page); await saveShared(page, 'Harbour');
-    await page.getByRole('button', { name: 'Share preview' }).click(); await page.getByRole('radio', { name: 'Live link' }).click(); await page.getByLabel('Name of the share').fill('Client');
+    await (await fileItem(page, 'Share preview')).click(); await page.getByRole('radio', { name: 'Live link' }).click(); await page.getByLabel('Name of the share').fill('Client');
     await page.getByLabel('PIN code').fill('4821');
     // a look first: nothing goes out
     await page.getByRole('button', { name: 'Preview', exact: true }).click();

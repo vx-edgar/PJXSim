@@ -19,7 +19,7 @@ The code then belongs to your Google account. On your other devices, sign in wit
 
 **What it is for:** the owner makes codes, sees who used each one, and stops one.
 
-**How to use it:** open **Settings**, **Access codes**. Only the owner sees this tab once the lock is on.
+**How to use it:** open **Settings**, **Sharing**, **Access codes**. Only the owner sees this row once the lock is on.
 
 - **Make 30 codes** adds random codes. Change **How many** for another number.
 - **Copy** takes one code, and **Copy the free codes** takes all that nobody has used. Give each person a different one.
@@ -38,7 +38,7 @@ The lock stops ordinary use. The web page and the code of PJxSim are public, so 
 
 1. Set up the [shared folder](34-shared-folder.md#set-it-up) and [the live cursor](34-shared-folder.md#the-live-cursor) first. The codes use the same free database.
 2. In Firebase, open the database's **Rules** tab, replace everything with the text below, put in your addresses, and press **Publish**. The address under `access` is the owner's, in two places.
-3. In PJxSim, open **Settings**, **Access codes**, and sign in with the owner's account. Press **Make 30 codes**.
+3. In PJxSim, open **Settings**, **Sharing**, **Access codes**, and sign in with the owner's account. Press **Make 30 codes**.
 4. Press **Copy the access line**. In the PJxSim repository on GitHub, open **Settings**, **Secrets and variables**, **Actions**, press **New repository secret**, name it `PJX_ACCESS`, and paste the line.
 5. The lock is on from the next web update and the next desktop build. To switch it off, delete the secret and update again.
 

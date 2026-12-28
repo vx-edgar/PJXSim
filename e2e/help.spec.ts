@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, toolBtn, addItem, closeSettings, fileItem, settingsRow } from './helpers';
 
 // Every visible control has tooltip + Info text (data-help id or its name in src/ui/help-text.ts).
 const missing = (page: Page) => page.evaluate(() => {
@@ -34,9 +34,13 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await page.locator('.info-head').click();
   await page.locator('.inspector label.f', { hasText: 'Width' }).first().hover();
   await expect(page.locator('.info')).toContainText('Width');
-  await toolBtn(page, 'Report').hover();
+  await (await fileItem(page, 'Export 3D')).click(); expect(await missing(page)).toEqual([]); // the File menu with its longest part open
+  await (await fileItem(page, 'Report')).hover();
   await expect(page.locator('.tip')).toHaveText('Report (PDF) and CSV', { timeout: 3000 });
   await expect(page.locator('.info')).toContainText('photometric pages');
+  await page.keyboard.press('Escape');
+  await addItem(page, 'Surface'); expect(await missing(page)).toEqual([]); await addItem(page, 'Structure'); expect(await missing(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Snap', exact: true }).click(); expect(await missing(page)).toEqual([]); await page.keyboard.press('Escape');
 
   await page.keyboard.press('F1');
   await expect(page.getByRole('dialog', { name: 'User guide' })).toContainText('Your first plan in five minutes');
@@ -58,28 +62,30 @@ test('every control has help, the Info panel explains it, and Home and the guide
   await expect(page.locator('.home-empty')).toContainText('No project matches');
 });
 
-test('Settings: tabs on top, contents below, each with help; it reopens on the last tab', async ({ page }) => {
+test('Settings: five tabs, rows that open one at a time, each with help; it reopens where it was', async ({ page }) => {
   await freshPreset(page);
   await toolBtn(page, 'Settings').click();
-  const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel');
-  await expect(tabs).toHaveText(['General', 'Coverage look', 'Graphics', 'Inspector', 'Snapping', 'Shared folder', 'Claude connector', 'Licenses']);
+  const tabs = page.getByRole('dialog', { name: 'Settings' }).getByRole('tab'), panel = page.getByRole('tabpanel'), rows = panel.locator('.set-top');
+  await expect(tabs).toHaveText(['Look', 'View', 'Working', 'Sharing', 'About']);
   for (const name of await tabs.allTextContents()) {
     await tabs.filter({ hasText: name }).click();
     await expect(panel).toHaveAccessibleName(name);
-    if (name === 'Licenses') { // the parts and their texts, opened one at a time
-      await panel.getByText('three-bvh-csg').click();
-      await expect(panel).toContainText('Permission is hereby granted'); await expect(panel).toContainText('MakeHuman');
+    for (let i = 0; i < await rows.count(); i++) {
+      if (await rows.nth(i).getAttribute('aria-expanded') !== 'true') await rows.nth(i).click();
+      await expect(panel.locator('.set-top[aria-expanded=true]')).toHaveCount(1);
+      const row = await rows.nth(i).getAttribute('aria-label');
+      if (row === 'Open source licenses') { // the parts and their texts, opened one at a time
+        await panel.getByText('three-bvh-csg').click();
+        await expect(panel).toContainText('Permission is hereby granted'); await expect(panel).toContainText('MakeHuman');
+      }
+      expect(await missing(page), `${name} › ${row}`).toEqual([]);
     }
-    expect(await missing(page), name).toEqual([]);
   }
   await tabs.last().click(); await page.keyboard.press('ArrowLeft'); // from the last tab
-  await expect(tabs.filter({ hasText: 'Claude connector' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
-  await expect(tabs.filter({ hasText: 'Shared folder' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
-  await expect(tabs.filter({ hasText: 'Snapping' })).toBeFocused();
-  await expect(panel).toContainText('Move step');
-  const [side, main] = await Promise.all([tabs.first().boundingBox(), panel.boundingBox()]);
-  expect(side!.y + side!.height).toBeLessThanOrEqual(main!.y + 1);
-  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(tabs.filter({ hasText: 'Sharing' })).toBeFocused(); await page.keyboard.press('ArrowLeft');
+  await expect(tabs.filter({ hasText: 'Working' })).toBeFocused();
+  await settingsRow(page, 'Snapping'); await expect(panel).toContainText('Move step');
+  await closeSettings(page);
   await toolBtn(page, 'Settings').click();
-  await expect(panel).toHaveAccessibleName('Snapping');
+  await expect(panel).toHaveAccessibleName('Working'); await expect(panel).toContainText('Move step');
 });

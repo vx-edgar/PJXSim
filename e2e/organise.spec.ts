@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern, addItem, openLib, closeSettings } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -214,7 +214,7 @@ test('snap defaults apply to new projects', async ({ page }) => {
   await openSettings(page, 'Snapping');
   const move = page.getByLabel('Default move snap');
   await move.fill('0.25'); await move.press('Tab');
-  await page.getByRole('button', { name: 'Done' }).click();
+  await closeSettings(page);
   await toolBtn(page, 'Home').click();
   await page.getByRole('button', { name: 'Empty project' }).click();
   expect((await P(page)).settings.snap.move).toBe(0.25);
@@ -247,10 +247,9 @@ test('components work like SketchUp: equal copies, edit in place, scale and flip
   await ins.getByRole('button', { name: 'Reset scale' }).click();
   expect((await P(page)).instances.find((x: any) => x.name === 'Component 1 3').scale).toBeUndefined();
   // the Components tab lists it with its copy count
-  await toolBtn(page, 'Library').click();
-  await page.getByRole('tab', { name: 'Components' }).click();
+  await openLib(page, 'Components');
   await expect(page.locator('.comp-lib')).toContainText('3 copies');
-  await toolBtn(page, 'Library').click();
+  await page.getByRole('tab', { name: 'Scene' }).click();
   // make unique, then explode another
   await ins.getByRole('button', { name: 'Make unique' }).click();
   let p = await P(page);
@@ -527,10 +526,10 @@ test('settings: length units show everywhere while data stays metres; beams off 
   await row(page, 'Screen wall').locator('.row-main').click();
   const width = page.locator('.inspector').getByLabel(/^Width/);
   await expect(width).toHaveValue('10');
-  await openSettings(page, 'General');
+  await openSettings(page, 'Units');
   await page.getByRole('radiogroup', { name: 'Length units' }).getByRole('radio', { name: 'mm' }).click();
-  await page.getByRole('checkbox', { name: /Projector beams/ }).uncheck();
-  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('tab', { name: 'View' }).click(); await page.getByRole('checkbox', { name: /Projector beams/ }).uncheck();
+  await closeSettings(page);
   await expect(width).toHaveValue('10000');
   await expect(page.locator('.inspector')).toContainText('Width mm');
   await width.fill('12000'); await width.press('Enter');
@@ -664,7 +663,7 @@ test('a dimension has its own colour, a default in Settings, and shows selection
   await page.getByRole('button', { name: 'Use default' }).click();
   await expect.poll(async () => (await state()).colour).toBe('#c6ff00'); // bright yellow-green out of the box
   await page.evaluate(() => { localStorage.setItem('pjx:defaults', JSON.stringify({ ...JSON.parse(localStorage.getItem('pjx:defaults') || '{}'), measureColor: '#ff00ff' })); });
-  await openSettings(page, 'General');
+  await openSettings(page, 'Dimension colour');
   await page.getByLabel('Default dimension colour').evaluate((el: HTMLInputElement) => { el.value = '#ff00ff'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); });
   await expect.poll(async () => (await state()).colour).toBe('#ff00ff');
   // deselected: thin again
@@ -889,7 +888,7 @@ test('import a Mapping Matter projector table', async ({ page }) => {
   const before = (await P(page)).projectors.length;
   const head = 'Projector_Name,Projector_Qte(Stack),Projector_Native-Rez-X,Projector_Native-Rez-Y,Projector_Lumens(lux),Projector_Brightness(%),Projector_Total_Lumens(lux),Projector_Trow-Ratio,Lens_Shift-H(%),Lens_Shift-V(%),Lens_X,Lens_Y,Lens_Z,Pitch(deg),Yaw(deg),Roll(deg),Target_X,Target_Y,Target_Z,Unit_Dim';
   const csv = `${head}\nMM A,1,3840,2160,20000,100,20000,1.1,0,10,-2,8,3,0,0,0,-2,0,2,m\nMM B,1,3840,2160,20000,100,20000,1.1,0,10,2,8,3,0,0,0,2,0,2,m\n`;
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), addItem(page, 'Model')]);
   await chooser.setFiles({ name: 'mm-job.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
   await expect(page.getByText('2 projectors added')).toBeVisible();
   const p = await P(page);
@@ -1113,7 +1112,7 @@ test('selection dropdown: a type selects every one, then clicks pick only that t
   // at the foot of the left panel; in the tool bar while that is folded away, with the type still chosen
   await expect(page.locator('aside.left').getByLabel('What clicks select')).toBeVisible();
   await kind.selectOption('projector');
-  await page.getByRole('button', { name: 'Left panel', exact: true }).click();
+  await page.getByRole('button', { name: 'Left panel handle', exact: true }).click();
   await expect(kind).toHaveCount(1);
   await expect(page.locator('.toolbar').getByLabel('What clicks select')).toHaveValue('projector');
 });
@@ -1254,7 +1253,7 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   const ins = page.locator('.inspector'), pos = ins.locator('.group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }), nums = () => pos.locator('input[type=number]').evaluateAll((l) => l.slice(0, 3).map((x: any) => +x.value));
   const pickAnchor = () => row(page, 'Anchor 1').locator('.row-main').click();
 
-  await toolBtn(page, 'Projector').click();
+  await addItem(page, 'Projector');
   const anchor = (await P(page)).nodes[0].id;
   let prj = (await P(page)).projectors[0];
   expect([prj.parentId, prj.position]).toEqual([anchor, [2, 3, -4]]);
@@ -1288,7 +1287,7 @@ test('adding with an anchor selected nests the item on the anchor; its Position 
   expect([prj.parentId, prj.position]).toEqual([undefined, [3.5, 3, -4]]);
   expect(await nums()).toEqual([3.5, 4, 3]);
   await expect(pos).not.toContainText('Counted from');
-  await toolBtn(page, 'Projector').click(); // no anchor selected: the scene's origin, as before
+  await addItem(page, 'Projector'); // no anchor selected: the scene's origin, as before
   expect((await P(page)).projectors[1].position).toEqual([0, 0, 0]);
 });
 

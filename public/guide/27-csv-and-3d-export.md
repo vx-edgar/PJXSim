@@ -6,7 +6,7 @@
 
 **How to use it**
 
-1. Press **Report** in the tool strip.
+1. Press **File › Report**.
 2. Press **Download CSV** for the projectors, **Structures CSV** for truss and scaffold pieces, or **Cameras CSV** for the calibration cameras.
 
 There is one row per switched-on projector of the active design option, live copies included, and a list of how many of each projector and lens below them. A row holds the option, name, brand, model, lens, lumens, resolution, position (metres, Z up), pan, tilt and roll, throw ratio, lens shift and its limits, throw distance, image size, pixel size, lux and contrast at the image centre (estimates), group, test pattern, colour and ambient light.
@@ -17,7 +17,7 @@ There is one row per switched-on projector of the active design option, live cop
 
 **How to use it**
 
-1. Press **Export 3D** in the tool strip.
+1. Press **File › Export 3D**. The formats open under it.
 2. Tick **Include projector beams** to add each beam as a see-through pyramid.
 3. Pick a format.
 
