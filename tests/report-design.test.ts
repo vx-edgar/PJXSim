@@ -108,3 +108,11 @@ test('long text runs on to more pages without losing a word', () => {
   expect(pages.flat().map((x) => x.text).join(' ').split(/\s+/)).toEqual(text.replace(/^- /gm, '').split(/\s+/).filter(Boolean));
   expect(textPages('', 900, 48)).toEqual([[]]);
 });
+
+test('what was changed on a standard page is kept; my default keeps its title only, and its picture is a file in use', () => {
+  const edit = { title: 'Where the light lands', note: 'For this job', picture: { asset: 'a1' }, hide: ['v1'] };
+  const d = resolveDesign({ pages: [{ id: 'coverage', on: true, edit }] });
+  expect(d.pages.find((x) => x.id === 'coverage')!.edit).toEqual(edit);
+  expect(withoutJob(d).pages!.find((x) => x.id === 'coverage')).toEqual({ id: 'coverage', on: true, edit: { title: 'Where the light lands' } });
+  expect(pageAssets({ report: d } as any)).toEqual(['a1']);
+});

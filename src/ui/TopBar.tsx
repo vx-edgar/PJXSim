@@ -1,4 +1,4 @@
-import { app, listSide, overlay, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
+import { app, listSide, overlay, reportOpen, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
 import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { HoldMenu, Menu, MenuItem } from './Menu';
@@ -81,7 +81,7 @@ export function ActionBar() {
           </>}
         </HoldMenu>
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
-        <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
+        <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { reportOpen.value = true; }} />
         <B icon={<IconClientFile />} label="Share preview" off={looking.value} title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />
         <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
           {(close) => <>

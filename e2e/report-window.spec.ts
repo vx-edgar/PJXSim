@@ -1,0 +1,71 @@
+// The report window floats over the stage: drag it, orbit behind it, add the view on screen, preview one page, edit the standard pages.
+import { test, expect, type Page } from '@playwright/test';
+import { freshPreset, toolBtn } from './helpers';
+
+const project = (page: Page) => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value; return { views: p.views, report: p.report }; });
+const win = (page: Page) => page.getByRole('dialog', { name: 'Report' });
+const opened = async (page: Page, name: RegExp | string) => (await Promise.all([page.context().waitForEvent('page'), win(page).getByRole('button', { name }).click()]))[0];
+
+test('drag it, orbit behind it, snapshot the view, preview only the page worked on', async ({ page }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  const was = (await win(page).boundingBox())!;
+  await page.mouse.move(was.x + 120, was.y + 14); await page.mouse.down(); await page.mouse.move(was.x - 380, was.y + 74, { steps: 5 }); await page.mouse.up();
+  const now = (await win(page).boundingBox())!;
+  expect([now.x - was.x, now.y - was.y].map(Math.round)).toEqual([-500, 60]);
+
+  const camera = () => page.evaluate(() => (window as any).__pjx.app.vp.camera.position.toArray());
+  const before = await camera(), at = { x: now.x + now.width + 60, y: 480 };
+  await page.mouse.move(at.x, at.y); await page.mouse.down({ button: 'right' }); await page.mouse.move(at.x + 40, at.y + 25, { steps: 5 }); await page.mouse.up({ button: 'right' });
+  await page.waitForTimeout(400); const here = await camera();
+  expect(here).not.toEqual(before); await expect(win(page)).toBeVisible();
+  await win(page).getByRole('button', { name: 'Snapshot this view' }).click();
+  const [v] = (await project(page)).views;
+  v.position.forEach((x: number, i: number) => expect(x).toBeCloseTo(here[i], 1));
+  await expect(win(page).getByRole('checkbox', { name: 'View 1' })).toBeChecked();
+  await expect(win(page).locator('.report-views img')).toHaveJSProperty('naturalWidth', 320);
+  (await camera()).forEach((x: number, i: number) => expect(x).toBeCloseTo(here[i], 1)); // its small picture leaves the view alone
+
+  const views = await opened(page, 'Preview page: Views');
+  await expect(views.locator('.sheet')).toHaveCount(1, { timeout: 30_000 }); await expect(views.locator('.sheet')).toContainText('View 1');
+  const [w, h, iw, ih] = await views.evaluate(() => { const r = document.querySelector('.sheet')!.getBoundingClientRect(); return [r.width, r.height, innerWidth, innerHeight]; });
+  expect(Math.min(Math.abs(w - iw), Math.abs(h - ih))).toBeLessThan(20); // fills the window one way
+  await expect(win(page).getByRole('button', { name: 'Open report' })).toBeEnabled();
+  const lenses = await opened(page, 'Preview Projectors and lenses list');
+  await expect(lenses.locator('.sheet h2')).toHaveText(['Projectors and lenses'], { timeout: 30_000 });
+  await expect(win(page).getByRole('button', { name: 'Preview page: Projectors and lenses list' })).toBeEnabled();
+  await expect((await opened(page, 'Preview Structures: truss')).getByText('nothing to show')).toBeVisible({ timeout: 30_000 });
+
+  // Settings open over it, and it is still there after; Home closes it
+  await toolBtn(page, 'Settings').click(); await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Done' }).click(); await expect(win(page)).toBeVisible();
+  await toolBtn(page, 'Home').click(); await expect(win(page)).toHaveCount(0);
+});
+
+test('edit the standard pages: title, note, points, picture, views left off, reset', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('v', (d: any) => { d.settings.ambient = 5; d.views = ['Street', 'Balcony'].map((name, i) => ({ id: `v${i}`, name, mode: 'coverage', ...app.vp.currentView() }));
+    d.assets.logo = { format: 'image/svg+xml', fileName: 'l.svg', data: btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><path fill="#f00" d="M0 0h100v20H0z"/></svg>') }; d.logoAssetId = 'logo'; }); });
+  await toolBtn(page, 'Report').click();
+  await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  const edit = (name: string) => win(page).getByRole('button', { name: `Edit page ${name}` }).click(), editor = win(page).getByRole('group', { name: 'Page', exact: true });
+  await edit('Projection coverage');
+  await editor.getByLabel('Page title').fill('Where it <b>lands</b>'); await editor.getByLabel('Page note').fill('n'.repeat(300)); await editor.getByLabel('Points (one per line)').fill('First point\nSecond point');
+  await editor.getByLabel('Picture', { exact: true }).selectOption({ label: 'Balcony' }); await expect(editor.getByLabel('Colours')).toHaveCount(0);
+  await expect(editor.locator('.thumb')).toHaveJSProperty('naturalWidth', 480);
+  expect(await page.evaluate(() => { const { helpFor, controlName } = (window as any).__pjx; return [...document.querySelectorAll('.page-edit :is(button,select,input,textarea),.report-win :is(.snap,.preview,.pat-head,.shot,[data-help])')].filter((e) => !helpFor(e)?.tip || helpFor(e).tip === helpFor(e).name).map((e) => controlName(e).name); })).toEqual([]);
+  const one = await opened(page, /^Preview page: /);
+  await expect(one.locator('.pg')).toHaveCount(1, { timeout: 30_000 }); await expect(one.locator('h2')).toHaveText('Where it <b>lands</b>'); await expect(one.locator('.body li')).toHaveText(['First point', 'Second point']);
+  await expect(one.locator('.pnote')).toHaveText('n'.repeat(220));
+  await edit('Views (standard and saved)');
+  for (const name of ['Plan', 'Street', '3D view, brightness']) await editor.getByRole('checkbox', { name, exact: true }).uncheck();
+  await edit('Cover'); await editor.getByLabel('Client', { exact: true }).fill('Example Events');
+  // a long note on every page that takes one: nothing is pushed off (a last margin of 17 px runs over with or without a note), and the note keeps clear of the logo
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('n', (d: any) => { for (const x of d.report.pages) (x.edit ??= {}).note = 'A note with quite a few words in it. '.repeat(6); }));
+  const tab = await opened(page, 'Open report');
+  await expect(tab.locator('.pg')).toHaveCount(16, { timeout: 30_000 });
+  await expect(tab.locator('.cover')).toContainText('Prepared for Example Events'); await expect(tab.locator('.vlist h5')).toHaveText(['1 3D view', '2 Elevation', '3 Balcony']);
+  expect(await tab.locator('.pg .body').evaluateAll((all) => all.filter((x) => x.scrollHeight > x.clientHeight + 18 || x.scrollWidth > x.clientWidth + 1).map((x) => x.parentElement!.querySelector('h2')!.textContent))).toEqual([]);
+  expect(await tab.locator('.pg:has(.pnote)').evaluateAll((all) => all.filter((x) => x.querySelector('.pnote')!.getBoundingClientRect().right > x.querySelector('.logo')!.getBoundingClientRect().left).length)).toBe(0);
+  await win(page).getByRole('button', { name: 'Edit page Projection coverage' }).click(); await editor.getByRole('button', { name: 'Reset' }).click();
+  expect((await project(page)).report.pages.find((x: any) => x.id === 'coverage').edit).toEqual({});
+});

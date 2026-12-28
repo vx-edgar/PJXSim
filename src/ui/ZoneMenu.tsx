@@ -1,6 +1,6 @@
 // Zones: projects inside the project, each with its own scene (model/zones.ts). Beside the design options, top right.
 import { useState } from 'preact/hooks';
-import { app, overlay } from './app-parts';
+import { app, reportOpen } from './app-parts';
 import { looking } from '../drive/config';
 import { Menu, MenuItem } from './Menu';
 import { nextViewName } from '../model/project';
@@ -29,7 +29,7 @@ export function ZoneMenu() {
           <MenuItem help="zone.rename" disabled={look} onClick={() => { setRenaming(true); close(); }}>Rename zone…</MenuItem>
           <MenuItem help="zone.delete" disabled={look || zones.length < 2} onClick={() => { store.commit('Delete zone', (d) => deleteZone(d, d.activeZoneId!)); close(); }}>Delete this zone</MenuItem>
           <hr />
-          <MenuItem help="zone.reports" onClick={() => { overlay.value = 'report'; close(); }}>Report for every zone…</MenuItem>
+          <MenuItem help="zone.reports" onClick={() => { reportOpen.value = true; close(); }}>Report for every zone…</MenuItem>
         </>}
       </>}
     </Menu>

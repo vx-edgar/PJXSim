@@ -47,7 +47,7 @@ export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', o
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; }
+export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; page?: string; /* only this page (Preview page): 'summary', 'views' or one of the ticks */ }
 export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, settingOut: true, faces: true, points: true, lensRoom: true, power: true, approval: true, structures: true, cameras: true });
 
 type Shot = { title: string; sub: string; img: string; mode: AnalysisMode; light: string };
@@ -141,7 +141,8 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
   const shoot = await photographer(shown.map((x) => x.id), s);
-  const shots: Shot[] = views.map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, ...shoot(v, 1400, 900) }));
+  const shots: Shot[] = (!opts.page || opts.page === 'views' ? views : opts.page === 'summary' ? views.slice(0, 1) : []).map((v) => ({ title: v.name, sub: MODE_NAME[v.mode], mode: v.mode, ...shoot(v, 1400, 900) }));
+  const on = (page: string) => !opts.page || opts.page === page;
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
@@ -162,7 +163,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const split = shown.flatMap((x) => pro.sidesOf(seen, x.id) ?? []).map((x) => ({ name: `${esc(x.name)}: `, r: x.r })), parts = sides && split.length ? split : all ? [{ name: '', r: all }] : [];
 
   // 1 summary
-  pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}${detailsHtml(design)}${pro.toClose(seen, checks.fails)}</div><div>
+  if (on('summary')) pages.push(`<section class="page summary"><div class="hero">${hero ? `<img src="${hero}" alt="">` : ''}${detailsHtml(design)}${pro.toClose(seen, checks.fails)}</div><div>
 <div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${all && !sides ? `<div><b>${all.coveredPct.toFixed(0)}%</b>lit</div><div><b>${all.blendPct.toFixed(0)}%</b>in blend</div><div><b>${all.shadowPct.toFixed(0)}%</b>in shadow</div>
 <div><b>${b(all, 'avg')}</b>avg ${nits ? 'nits' : 'lux'} (estimate)</div>${amb ? `<div><b>${ratio(all.lux.avg, amb)}</b>avg contrast in ${amb} lx ambient (estimate)</div>` : ''}<div><b>${all.pixelMm.avg.toFixed(1)}</b>avg pixel mm</div>` : ''}</div>${sides}
@@ -174,7 +175,7 @@ ${used.length > 12 ? `<tr><td colspan="4">and ${used.length - 12} more kinds, on
 ${extra}</div></section>`);
 
   // 2 views, four to a page
-  for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
+  if (on('views')) for (let i = 0; i < shots.length; i += 4) pages.push(`<section class="page"><h2>Views</h2><div class="grid4">${shots.slice(i, i + 4).map((v) => `<figure><img src="${v.img}" alt=""><figcaption><b>${esc(v.title)}</b> · ${v.sub}<br><small>${v.light}</small><br><small>${legendLine(v.mode)}</small></figcaption></figure>`).join('')}</div></section>`);
 
   // 2b plan and section with dimensions
   if (opts.settingOut !== false && prj.length) pages.push(...settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot));
@@ -299,9 +300,21 @@ ${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc
 <script nonce="${NONCE}">function show(n) { document.querySelectorAll('iframe').forEach(function (f, i) { f.hidden = i !== n; }); document.querySelectorAll('nav button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); if (i === n) document.title = b.dataset.title; }); }</script>
 </body></html>`;
 
+// A preview of one page: as large as the window allows on screen, its own size on paper.
+const fullPage = (html: string) => html.replace('</body>', () => `${/<(div class="sheet|section class="pg)/.test(html) ? '' : '<p class="none">This page has nothing to show in this project, so the report leaves it out.</p><style>.none { font: 18px system-ui, sans-serif; padding: 15vh 24px; width: 100vw; box-sizing: border-box; text-align: center; }</style>'}
+<style id="fit"></style><script nonce="${NONCE}">(function () { var one = document.querySelector('.sheet, .pg'), w = one && one.offsetWidth, h = one && one.offsetHeight;
+function fit() { if (one) document.getElementById('fit').textContent = '@media screen { body { margin: 0 auto; } .sheet, .pg { margin-bottom: 0; zoom: ' + Math.min(document.documentElement.clientWidth / w, innerHeight / h) + '; } }'; }
+fit(); addEventListener('resize', fit); })();</script></body>`);
+
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
-export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false) {
-  const own = app.store.project.value, one = (o = opts) => (layout === 'presentation' ? presentationHtml() : reportHtml(o));
+// page: just that page, filling the window (Preview page); in the Technical layout it is one of the ticks, 'summary' or 'views'.
+export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
+  const own = app.store.project.value, one = async (o = opts) => {
+    if (!page) return layout === 'presentation' ? presentationHtml() : reportHtml(o);
+    if (layout === 'presentation') return fullPage(await presentationHtml(page));
+    const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
+    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }));
+  };
   const all = async () => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];
     await onStage(zones.map((z) => inZone(own, z.id)), async (p) => {
@@ -318,13 +331,13 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     const close = toast('Making the report…', 0);
     try {
       const { invoke } = await import('@tauri-apps/api/core');
-      await invoke('open_report', { name: app.store.project.value.name, html: await make() });
+      await invoke('open_report', { name: `${app.store.project.value.name}${page ? ' page' : ''}`, html: await make() });
     } catch (e) { toast(`Could not open the report: ${e}`); }
     finally { close(); }
     return;
   }
   if ((globalThis as any).claude?.use) { // the claude.ai preview blocks pop-ups and printing
-    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-report.html`;
+    const file = `${app.store.project.value.name.replace(/[^\w-]+/g, '_') || 'project'}-${page ? 'page' : 'report'}.html`;
     const close = toast('Making the report…', 0);
     try {
       // Installed as an app, and once the person allows it: a temporary file, opened in the default browser. Anywhere else: save the page.
