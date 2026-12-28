@@ -9,6 +9,8 @@
 - **Safer Save on Mac and Windows:** the new file is complete before it replaces the old one, so a crash or a full disk never spoils your project.
 - **Safer project files:** a project file from someone else can no longer run code in a report.
 - **Less work when nothing moves, and no memory that grows while you drag.**
+- **Three ways to save:** rest the mouse on **Save**, or press and hold it on an iPad, for **Save as** and the new **Save a copy**, which puts a copy aside while you go on in the same project. See [Three ways to save](03-home-and-projects.md#three-ways-to-save).
+- **Fixed: closing the desktop app right after Save:** it now always warns while a project still has to upload to the shared folder. Before, there was no warning in the first moment.
 
 ## 27 December 2026
 

@@ -1,11 +1,11 @@
 import { app, listSide, overlay, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
 import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
-import { Menu, MenuItem } from './Menu';
+import { HoldMenu, Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { ZoneMenu } from './ZoneMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconSidePanel, IconAnchor, IconGroup, IconComponent, IconRepeat, IconCircleArray, IconMirror } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconSidePanel, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror } from './icons';
 import { leftTab, showTab } from './Outliner';
 import { openGuide } from './guide-open';
 import type { ComponentChildren } from 'preact';
@@ -74,8 +74,12 @@ export function ActionBar() {
       <G name="File">
         <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
         <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
-        <B icon={<SaveIcon />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()} />
-        <B icon={<IconSaveAs />} label="Save as" title={`Save to a new file (${mod}⇧S)`} onClick={() => actions.saveProjectFile(true)} />
+        <HoldMenu icon={<SaveIcon />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()}>
+          {(close) => <>
+            <MenuItem hint={`${mod}⇧S`} onClick={() => { close(); void actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
+            <MenuItem onClick={() => { close(); void actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem>
+          </>}
+        </HoldMenu>
         <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
         <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { overlay.value = 'report'; }} />
         <B icon={<IconClientFile />} label="Share preview" off={looking.value} title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />

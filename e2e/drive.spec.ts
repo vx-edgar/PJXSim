@@ -1,6 +1,6 @@
 // Projects in the shared Google Drive folder, and share previews as links. Google is played by e2e/fake-drive.ts.
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { count, freshPreset, openSettings, toolBtn } from './helpers';
+import { count, freshPreset, openSettings, saveMenu, toolBtn } from './helpers';
 import { CONFIG, FakeDatabase, FakeDrive, FOLDER, project, SITE } from './fake-drive';
 
 const save = (page: Page) => page.keyboard.press('Control+s');
@@ -425,6 +425,27 @@ test('Home while it uploads: open it again at once, or it is released when the u
   await ana.context.close();
 });
 
+test('Save a copy into the shared folder: a second project with its models and a picture, while the first stays open and unsaved', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = (n = 'Museum') => drive.named(`${n}.pjx`), light = page.locator('.unsaved-dot.on');
+  await signIn(page); await saveShared(page, 'Museum'); await addModel(page); await rename(page, 'Only in the copy'); const { id } = await project(page), rev = file()!.headRevisionId;
+  await saveMenu(page, 'Save a copy'); await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Museum copy');
+  await page.getByRole('dialog', { name: 'Save a copy' }).getByRole('button', { name: 'Shared folder' }).click();
+  await expect(page.locator('.toast', { hasText: 'You are still in “Museum”' })).toBeVisible();
+  await expect.poll(() => file('Museum copy')?.data.toString() ?? '').toContain('Only in the copy');
+  const raw = file('Museum copy')!.data, from = raw.indexOf('\n') + 1, copy = JSON.parse(raw.subarray(from, from + +raw.subarray(0, from).toString().split(' ')[3]).toString()); // the package: a line, the JSON, the models expect(copy.name).toBe('Museum copy'); expect(copy.id).not.toBe(id); expect(raw.subarray(-MODEL.length).equals(MODEL)).toBe(true);
+  await expect.poll(() => file('Museum copy')!.properties.pjxOpen).toBeFalsy(); await expect.poll(() => drive.named(`${file('Museum copy')!.id}.jpg`)).toBeTruthy();
+  // still in the first one, with its change to save
+  expect((await project(page)).id).toBe(id); expect(file()!.headRevisionId).toBe(rev); expect(file()!.properties.pjxOpen).toBeTruthy(); await expect(light).toHaveCount(1);
+  await save(page); await expect(light).toHaveCount(0); await expect.poll(() => file()!.data.toString()).toContain('Only in the copy');
+  // a second copy gets a number; Cancel makes none
+  await saveMenu(page, 'Save a copy'); await page.getByRole('button', { name: 'Shared folder' }).last().click(); await expect.poll(() => file('Museum copy 2')).toBeTruthy();
+  await saveMenu(page, 'Save a copy'); await page.getByRole('button', { name: 'Cancel' }).click(); await page.waitForTimeout(500); expect([...drive.files.values()].filter((f) => f.name.endsWith('.pjx'))).toHaveLength(3);
+  // the copy opens like any other
+  await toolBtn(page, 'Home').click(); await page.getByRole('tab', { name: 'Shared folder' }).click(); await card(page, 'Museum copy').first().click(); await expect(page.locator('.home')).toHaveCount(0);
+  await expect(page.getByLabel('Project name')).toHaveValue(/Museum copy/); expect(await wall(page)).toBe('Only in the copy');
+  await ana.context.close();
+});
+
 test('every control of the shared folder has help', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
   const missing = () => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
@@ -579,8 +600,10 @@ test('desktop: closing the window while it uploads says so first; a second close
   });
   const press = async () => { await page.evaluate(() => (window as any).close2()); return page.evaluate(() => (window as any).quits); };
   await page.goto('/'); await page.waitForFunction(() => (window as any).close2 && (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'wizard'; }); await page.getByRole('button', { name: 'Create project' }).click(); await expect(page.locator('.outliner')).toContainText('Screen wall');
+  // the first close at the very moment the title bar says Uploading, before the upload has read its list
+  await page.evaluate(() => { const w = window as any, o = new MutationObserver(() => { if (document.querySelector('.drive-note')?.textContent?.includes('Uploading')) { o.disconnect(); w.close2(); w.early = true; } }); o.observe(document.querySelector('.topbar')!, { subtree: true, childList: true, characterData: true }); });
   drive.speed = 2000; await save(page); await page.getByLabel('Name', { exact: true }).fill('Museum'); await page.getByRole('button', { name: 'Shared folder' }).click(); await sending(page);
-  expect(await press()).toBe(0); await expect(page.locator('.toast', { hasText: 'Close again to quit' })).toBeVisible(); expect(await press()).toBe(1);
+  await page.waitForFunction(() => (window as any).early); expect(await page.evaluate(() => (window as any).quits)).toBe(0); await expect(page.locator('.toast', { hasText: 'Close again to quit' })).toBeVisible(); expect(await press()).toBe(1);
   await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); expect(await press()).toBe(2); // nothing under way: it just closes
   await ana.context.close();
 });

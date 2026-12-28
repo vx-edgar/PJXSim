@@ -2,7 +2,7 @@
 // One handler for both: Tauri closes the window as soon as any handler lets it.
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { app } from './app-parts';
-import { uploading } from '../drive/config';
+import { driveConfig } from '../drive/config';
 import { toast } from '../core/platform';
 
 const PATIENCE = 10_000; // a save that hangs must not keep the window open for ever
@@ -14,8 +14,9 @@ export async function guardClose() {
     if (Date.now() - told < 15_000) return; // told already: this click closes
     saving = true;
     const kept = await Promise.race([app.flushAutosave(), new Promise<false>((r) => setTimeout(() => r(false), PATIENCE))]);
+    const goingUp = !!driveConfig.value && await import('../drive/drive').then((m) => m.goingUp(), () => false);
     saving = false;
-    const why = !kept ? 'Your last changes could not be kept. Save the project to a file, or close again to quit' : uploading.value ? 'Still uploading to the shared folder. Close again to quit: it goes on when you next open PJxSim' : '';
+    const why = !kept ? 'Your last changes could not be kept. Save the project to a file, or close again to quit' : goingUp ? 'Still uploading to the shared folder. Close again to quit: it goes on when you next open PJxSim' : '';
     if (!why) return;
     told = Date.now(); e.preventDefault();
     await w.show(); toast(why, 12_000);

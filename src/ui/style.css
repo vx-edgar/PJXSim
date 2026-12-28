@@ -114,6 +114,8 @@ select.field { padding-right: 4px; }
 .menu { position: relative; }
 .menu-list { position: absolute; top: calc(100% + 4px); z-index: 40; min-width: 200px; padding: 4px; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-m); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); display: flex; flex-direction: column; }
 .menu-list.right { right: 0; } .menu-list.left { left: 0; }
+.hold-menu > .act { position: relative; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hold-menu > .act::after { content: ''; position: absolute; right: 2px; bottom: 2px; border: solid transparent; border-width: 0 0 4px 4px; border-bottom-color: var(--muted); } /* more under it */
 .menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 3px 4px 3px 9px; }
 .btn.solo-btn { height: 32px; padding: 0 13px; font-size: 14px; font-weight: 700; letter-spacing: .04em; }
 .solo-btn.on { background: var(--lamp); color: var(--lamp-ink); border-color: var(--lamp); }

@@ -30,7 +30,6 @@ export function readSetupCode(text: string): DriveConfig | null {
 
 // Beside the project name: where the project on screen stands.
 export const driveNote = signal<{ text: string; tone: 'ok' | 'wait' | 'look'; turn?: { label: string; help: string; go: () => void } } | null>(null); // turn: hand the file over, ask for it, or take it
-export const uploading = signal(false); // to the shared folder, now
 export const looking = computed(() => driveNote.value?.tone === 'look'); // someone else edits this project, or nobody does yet: here it can only be looked at
 export const turnAsk = signal<{ name: string; yes: () => void; no: () => void } | null>(null); // someone asks to edit the project open here
 
