@@ -6,6 +6,7 @@
 - **Preview a page:** opens the page you work on at full size in your browser, without making the whole report. See [Preview a page](25-reports.md#preview-a-page).
 - **Edit the standard pages:** the pencil beside each page of the Presentation changes its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
 - **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
+- **Disclaimers in the reports:** a general one on the first page, and a line in italics on every page with simulated results. See [Disclaimers](25-reports.md#disclaimers).
 - **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
 - **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
 - **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).

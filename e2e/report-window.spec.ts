@@ -87,3 +87,18 @@ test('the Technical report on Letter, upright: the PDF has that paper and nothin
     expect(w).toBeCloseTo(612, -1); expect(h).toBeCloseTo(792, -1);
   }
 });
+
+test('disclaimers: a general one on the first page, one that fits on every page with simulated results, none on the makers\' data', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('a', (d: any) => { d.settings.ambient = 5; }));
+  await toolBtn(page, 'Report').click();
+  const tab = await opened(page, 'Open report'), says = (t: Page, sel: string, title: string) => t.locator(sel, { has: t.locator('h2', { hasText: title }) }).first().locator('.sim-note');
+  await expect(tab.locator('.sheet').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 });
+  await expect(says(tab, '.sheet', 'Brightness (estimate)')).toContainText('Simulated: brightness'); await expect(says(tab, '.sheet', 'Contrast in ambient light')).toContainText('Simulated: contrast'); await expect(says(tab, '.sheet', 'Pixel size')).toContainText('Simulated: pixel');
+  await expect(says(tab, '.sheet', 'Loads')).toHaveCount(0); await expect(tab.getByText('General disclaimer')).toHaveCount(1);
+  expect(await tab.evaluate(async () => { await document.fonts.ready; return [...document.fonts].map((f) => f.status); })).toEqual(['loaded']);
+  await win(page).getByRole('radio', { name: /Presentation/ }).click(); await win(page).getByRole('checkbox', { name: 'Cover', exact: true }).uncheck();
+  const pres = await opened(page, 'Open report');
+  await expect(pres.locator('.pg').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 }); // also without a cover
+  await expect(says(pres, '.pg', 'Projected illuminance')).toContainText('Simulated: brightness'); await expect(says(pres, '.pg', 'Projector and lens')).toHaveCount(0);
+});

@@ -83,6 +83,16 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - The choice is saved with the project. A new project starts with A4 landscape.
 - The Presentation stays 16:9, for a screen.
 
+## Disclaimers
+
+**What it is for:** telling everyone who reads a report that its results are simulated.
+
+**How to use it:** nothing to do. Both layouts print them in italics at the bottom of the page.
+
+- The first page has the **general disclaimer** for the whole report.
+- Every page with simulated results has a line of its own: brightness, contrast, pixel size, positions, focus or pictures.
+- Pages with only the makers' data, such as **Power and weight**, have none.
+
 ## A report for every zone
 
 **What it is for:** handing each area of a big project its own document.

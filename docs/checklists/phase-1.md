@@ -678,6 +678,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad: drag the window by its title, and take a snapshot.
 - [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+- [ ] Both reports: the first page has the general disclaimer in italics, and the brightness, contrast and pixel pages each have their own line at the bottom.
 
 ## Inspector icons in the accent colour (28 December)
 
