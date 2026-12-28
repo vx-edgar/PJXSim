@@ -247,7 +247,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **How to use it**
 
-1. Tick the pages, and use the arrows to change their order.
+1. Tick the pages, and drag them into the order you want. On a tablet, drag a page by the dots in front of it. On a keyboard, press **Alt/⌥ ↑** or **↓** on the page's name.
 2. Fill in the text: client, prepared by, revision and so on. A blank field is written from the project for you.
 3. Press **Save as my default** to start new projects with these pages and your house text. The title, client and findings of this job are not kept.
 
@@ -268,7 +268,7 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 1. In the Report window, choose **Presentation**. Under **Add a page**, press a template: **Full picture**, **Picture and text**, **Compare two**, **Four pictures**, **Text** or **Table**.
 2. Type a **Page title**. Pick each **Picture**: a standard view or one of your [saved views](04-moving-around.md#saved-views). **Colours** shows it in any analysis, whatever it was saved with. **Your own picture…** takes a photo or a render instead.
 3. Type captions and text. Start a line with **-** for a bullet. For a table, paste the cells from Excel or Sheets.
-4. Move the page with the arrows. The pencil edits it, the two squares duplicate it, **×** deletes it.
+4. Drag the page to its place in the list. The pencil edits it, the two squares duplicate it, **×** deletes it.
 
 ![A page of your own in the Report window](img/25-own-edit.jpg)
 
