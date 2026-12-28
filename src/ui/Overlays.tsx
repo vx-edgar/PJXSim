@@ -17,6 +17,9 @@ import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { towards, blendWeight, luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
 import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow } from './icons';
+import { basis } from '../model/projector';
+import { dot, sub } from '../core/vec';
+import { blurOf, sharpnessAt } from '../model/focus';
 import { gainOf } from '../library/data/screens';
 import type { SurfaceKind } from '../model/types';
 
@@ -28,11 +31,12 @@ export function Readout() {
   const on = resolveScene(p).surfaces.find((x) => x.id === h.surfaceId);
   const rows = app.actions.litProjectors().map((x) => {
     const n = on?.rear ? towards(x, h.point, h.normal) : h.normal, lux = luxAt(x, h.point, n, s.efficiency);
-    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, n), shape: pixelShapeAt(x, h.point, n) } : null;
-  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null; shape: ReturnType<typeof pixelShapeAt> }[];
+    return lux > 0 ? { x, lux, w: blendWeight(x, h.point), pix: pixelSizeAt(x, h.point, n), shape: pixelShapeAt(x, h.point, n), sharp: sharpnessAt(x, h.point), blur: x.lens ? blurOf(x.lens, dot(sub(h.point, x.position), basis(x).forward)) : 0 } : null;
+  }).filter(Boolean) as { x: { id: string; name: string; color: string }; lux: number; w: number; pix: number | null; shape: ReturnType<typeof pixelShapeAt>; sharp: number | null; blur: number }[];
   if (s.blend) { const W = rows.reduce((a, r) => a + r.w, 0); for (const r of rows) r.lux *= r.w / W; } // each image's share after the blend
   const best = s.mode === 'pixels' || s.mode === 'acuity' ? rows.reduce<typeof rows[number] | null>((a, r) => (r.pix && r.pix < (a?.pix ?? Infinity) ? r : a), null) : null; // the finest pixel here, as the map shows it
   const eye = best && app.vp.eye(), seat = p.seats.find((x) => x.id === s.acuitySeatId) ?? p.seats[0], arcmin = eye ? acuityOf(best!.pix!, h.point, eye) : 0;
+  const sharpMap = s.mode === 'pixels' && s.pixelUnit === 'sharp', all = rows.reduce((a, r) => a + r.lux, 0), known = rows.every((r) => r.sharp !== null);
   const dark = !!on?.noLight, gain = on ? gainOf(on) : 1;
   return (
     <div class="readout" style={{ left: `${h.x + 16}px`, top: `${h.y + 16}px` }} aria-hidden="true">
@@ -42,7 +46,10 @@ export function Readout() {
           <span>{(nits ? nitsFromLux(r.lux, gain) : r.lux).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span>{r.pix?.toFixed(1)} mm</span></div>
       ))}
       {!dark && rows.length > 1 && <div class="readout-row total">Together<span>{((sum) => (nits ? nitsFromLux(sum, gain) : sum))(rows.reduce((a, r) => a + r.lux, 0)).toFixed(0)} {nits ? 'nits' : 'lx'}</span><span /></div>}
-      {!dark && best?.shape && <>
+      {!dark && sharpMap && rows.map((r) => <div key={`${r.x.id}:sharp`} class="readout-row total">{rows.length > 1 ? `Sharpness, ${r.x.name}` : 'Sharpness'}<span>{r.sharp === null ? '–' : `${(100 * r.sharp).toFixed(0)} %`}</span>
+        <span>{r.sharp === null ? 'no lens figures' : `blur ${r.blur.toFixed(1)} px, ${(r.blur * (r.pix ?? 0)).toFixed(1)} mm`}</span></div>)}
+      {!dark && sharpMap && rows.length > 1 && known && <div class="readout-row total">Sharpness together<span>{((100 * rows.reduce((a, r) => a + r.sharp! * r.lux, 0)) / all).toFixed(0)} %</span><span /></div>}
+      {!dark && !sharpMap && best?.shape && <>
         <div class="readout-row total">Pixel, long × short side<span>{best.shape.long.toFixed(1)} × {best.shape.short.toFixed(1)}</span><span>mm</span></div>
         <div class="readout-row total">Stretch<span>{best.shape.stretch.toFixed(2)}</span><span>{best.shape.stretch <= STRETCH_OK ? 'fine' : best.shape.stretch <= STRETCH_MAX ? 'stretched' : 'too stretched'}</span></div>
         <div class="readout-row total">Density<span>{Math.round(1000 / best.pix!)}</span><span>px/m</span></div>
@@ -53,7 +60,7 @@ export function Readout() {
         <div class="readout-row total">Contrast in {s.ambient} lx ambient<span>{c.toFixed(1)}:1</span><span>{contrastWord(c)}</span></div>); })()}
       {readoutLines.value.map((l) => { let v: string; try { v = l.compute({ point: h.point, normal: h.normal }, app.actions.litProjectors()); } catch { v = '–'; } return <div key={l.id} class="readout-row"><i style={{ background: "transparent" }} />{l.label}<span>{v}</span><span /></div>; })}
       {!dark && rows.length > 0 && gain !== 1 && <div class="readout-row total">Gain<span>{gain}</span><span>{nits ? 'in the nits' : 'not in the lux'}</span></div>}
-      <div class="est">Brightness is an estimate</div>
+      <div class="est">{sharpMap ? 'Brightness and sharpness are estimates' : 'Brightness is an estimate'}</div>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
-import { sampleSurface, surfaceStats, surfaceStatsSliced, type Sample, type SurfaceStats } from '../analysis/stats';
+import { sampleSurface, sharpSpan, surfaceStats, surfaceStatsSliced, type Sample, type SurfaceStats } from '../analysis/stats';
 import { contrastRatio, nitsFromLux } from '../model/photometry';
 import { resolveScene } from '../model/scene';
 import { rayDirection } from '../model/frustum';
@@ -123,7 +123,7 @@ export function StatsPanel() {
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
   if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
-  const { stats: s, scope } = res, b = nits ? s.nits : s.lux; // projector light only, as the map shows it
+  const { stats: s, scope } = res, sharp = sharpSpan(s.lit), b = nits ? s.nits : s.lux; // projector light only, as the map shows it
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (
     <section class="panel stats" aria-label="Surface stats">
@@ -141,6 +141,7 @@ export function StatsPanel() {
           {A > 0 && <tr data-help="stats.contrast"><th>Contrast</th><td>{c(s.lux.min)}</td><td>{c(s.lux.avg)}</td><td>{c(s.lux.max)}</td></tr>}
           <tr><th>Pixel mm</th><td>{fmt(s.pixelMm.min, 1)}</td><td>{fmt(s.pixelMm.avg, 1)}</td><td>{fmt(s.pixelMm.max, 1)}</td></tr>
           <tr><th>Pixel stretch</th><td>{fmt(s.stretch.min, 1)}</td><td>{fmt(s.stretch.avg, 1)}</td><td>{fmt(s.stretch.max, 1)}</td></tr>
+          {sharp && <tr data-help="stats.sharp"><th>Sharpness % <span class="est">est.</span></th><td>{fmt(100 * sharp.min, 0)}</td><td>{fmt(100 * sharp.avg, 0)}</td><td>{fmt(100 * sharp.max, 0)}</td></tr>}
         </tbody>
       </table>
     </section>

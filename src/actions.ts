@@ -621,7 +621,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     setZone(id: string) { commit('Switch zone', (d) => switchZone(d, id)); select([]); },
     setLayer(id: string) { commit('Switch layer', (d) => switchOption(d, id)); select([]); },
     activeProjectors: () => activeProjectors(store.project.value),
-    litProjectors: () => litProjectors(store.project.value, solo.value), // as the light goes: fold mirrors applied (model/fold.ts)
+    litProjectors: () => vp.sync.focused(litProjectors(store.project.value, solo.value)), // as the light goes: fold mirrors applied (model/fold.ts)
     allItems: () => allItems(store.project.value),
   };
   return actions;

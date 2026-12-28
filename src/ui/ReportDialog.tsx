@@ -69,7 +69,7 @@ export function ReportDialog() {
           {tick('settingOut', 'Plan and section with dimensions')}
           {tick('faces', 'Faces, blend and canvas')}
           {tick('points', 'Nine points to measure on site')}
-          {tick('photometric', 'Photometric pages: brightness, contrast, pixel size and stretch')}
+          {tick('photometric', 'Photometric pages: brightness, contrast, pixel size, stretch and sharpness')}
           {tick('surfaces', 'Surface table')}
           {tick('schedule', 'Projector schedule with every parameter')}
           {tick('lenses', 'Projectors and lenses list')}

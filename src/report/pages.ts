@@ -10,9 +10,9 @@ export const TEMPLATES = [
 ] as const;
 export const templateOf = (kind: CustomPage['kind']) => TEMPLATES.find((t) => t[0] === kind) ?? TEMPLATES[4]; // a kind from a newer version: its text at least
 
-// What a picture's colours show: an analysis mode, or one of the two maps that are a unit of theirs.
+// What a picture's colours show: an analysis mode, or one of the maps that are a unit of theirs.
 export const PICTURE_MODES = [
-  ['coverage', 'Coverage'], ['overlap', 'Overlap'], ['pixels', 'Pixel size'], ['stretch', 'Pixel stretch'], ['acuity', 'Acuity from seat'],
+  ['coverage', 'Coverage'], ['overlap', 'Overlap'], ['pixels', 'Pixel size'], ['stretch', 'Pixel stretch'], ['sharp', 'Sharpness (estimate)'], ['acuity', 'Acuity from seat'],
   ['brightness', 'Brightness (estimate)'], ['contrast', 'Contrast in ambient light (estimate)'], ['cameras', 'What the cameras see'],
 ] as const;
 export const STANDARD = [['std:3d', '3D view'], ['std:plan', 'Plan'], ['std:front', 'Elevation'], ['std:iso', 'Isometric']] as const;

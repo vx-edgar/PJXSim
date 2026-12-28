@@ -10,6 +10,7 @@ import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-
 import type { MeasureAnchor, Project, Projector, ShotUnit, Surface, Vec3 } from '../model/types';
 import type { Store } from '../store/store';
 import { activeProjectors, litProjectors, soloed } from '../model/project';
+import { focused } from '../model/focus';
 import { stackOffsets } from '../model/stack';
 import { resolveScene, measureOffset, matrixOf, effectorOfCopy, descendants, withContents, ancestors, viewLayerOn } from '../model/scene';
 import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
@@ -740,7 +741,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return list.some((x) => MOVING.has(x.pattern!)) || (list.some((x) => x.pattern === 'surface') && (animatedSurfaces().length > 0 || p.surfaces.some((s) => s.visible && ownGlobe(s) >= 0 && MOVING.has(s.pattern!))));
   }
 
-  const PIXEL_UNITS: ShotUnit[] = ['mm', 'px/m', 'stretch'];
+  const PIXEL_UNITS: ShotUnit[] = ['mm', 'px/m', 'stretch', 'sharp'];
   // Called by the render loop before drawing.
   let modeOverride: Project['settings']['mode'] | null = null; // report snapshots render another analysis without editing the project
   let unitOverride: ShotUnit | undefined, only: Set<string> | null = null; // only: a report picture with some of the projectors shining
@@ -768,6 +769,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (due.length) maps.render(scene, list, new Set(due));
     return new Set([...dirty].slice(due.length));
   }
+  // The same projectors with their lens figures and what they are focused on: where the image centre lands, or else any spot their light reaches.
+  const focusedOn = (list: Projector[]) => list.map((x) => {
+    const r = reachCache.get(x.id), at = r?.hit ?? r?.lit;
+    return focused(x, at ? dot(sub(at.point, x.position), basis(x).forward) : null);
+  });
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras', list = shining();
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
@@ -789,8 +795,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     }
     // of every projector, also with one on Solo: it keeps the brightness it has in the show
     const brightest = still || seen ? 0 : brightestLux(only ? list : litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
-    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, list, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
-    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, list, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    const drawn = p.settings.mode === 'pixels' && p.settings.pixelUnit === 'sharp' ? focusedOn(list) : list;
+    if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
+    else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
   }
 
   store.subscribe(syncAll);
@@ -818,7 +825,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (nodeAnalysis) nodeAnalysis.u.xray.value = to; else (material as THREE.ShaderMaterial).uniforms.uXray.value = to;
       if (flip) setWire(wire);
     },
-    probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
+    focused: focusedOn, probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,

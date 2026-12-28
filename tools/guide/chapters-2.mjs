@@ -1,5 +1,5 @@
 // Pictures of chapters 08 on. See shots.mjs.
-import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, VIEW, DIALOG } from './scenes.mjs';
+import { blank, flat, empty, town, zones, plainTown, goView, bars, eventDome, longLens, VIEW, DIALOG } from './scenes.mjs';
 import { here, IMG } from './lib.mjs';
 import { readFileSync } from 'node:fs';
 
@@ -145,6 +145,7 @@ export default {
     await s.shot('14-inspector', { clip: RIGHT });
     await s.sections('Lens'); const l = p('Lens'); await s.shot('14-lens', { clip: l, pad: 14, marks: [[l.locator('input[type=range]').first(), 1], [l.locator('.shift-pad').first(), 2], [l.locator('input[type=range]').nth(1), 3], [l.locator('input[type=number]').first(), 4]] });
     await s.sections('Aim / Rotation'); const lock = p('Aim / Rotation').getByRole('checkbox', { name: 'Lock aim' }); await lock.check(); await s.shot('14-aim', { clip: p('Aim / Rotation'), pad: 8 }); await lock.uncheck();
+    s = await town({ width: 1600, height: 1100 }, null); await s.run(longLens); await s.select('PJ 1'); await s.sections('Lens'); await s.section('Lens').getByText('Focus on the image centre').scrollIntoViewIfNeeded(); await s.wait(); await s.shot('14-focus', { clip: s.page.getByRole('group', { name: 'Focus', exact: true }), pad: 10 });
     s = await flat(); await s.select('PJ 1'); await s.cam([5, -13, 4], [-1, -3, 1.8]); await s.shot('14-labels', { clip: VIEW });
     await s.run(({ commit }) => commit((d) => { d.projectors = [d.projectors[0]]; const q = d.projectors[0]; q.shiftV = 40; q.position[1] = 0.8; })); await s.wait(900); await s.shot('14-shift', { clip: VIEW });
     s = await empty({ width: 1600, height: 900 }); await s.run(({ A, commit, pjx }) => { // a portable far from a big wall: past its maker's 300 in
@@ -197,6 +198,8 @@ export default {
     const f = await flat({ width: 1700, height: 900 }); await f.run(({ commit }) => commit((d) => { d.projectors.length = 2; d.projectors.forEach((p) => { delete p.pattern; }); Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'stretch' }); Object.assign(d.projectors[1], { position: [11, 1.5, 3.2], throwRatio: 1.6 }); }));
     await f.run(({ A, P }) => { const p = P(); A.aimPointTo(p.projectors[1].id, [2.4, 1.6, p.surfaces[0].position[2]]); A.select([]); }); await f.cam([3, -15, 4], [2, 0, 1.4]); await f.wait(1800);
     const [u, v] = await f.at([3.2, 0, 1.7]); await f.page.mouse.move(u, v, { steps: 3 }); await f.wait(900); await f.shot('18-stretch', { clip: VIEW, mouse: null });
+    // sharpness: a long lens on the facade from far to the side
+    const k = await town({ width: 1700, height: 900 }, null); await k.run(longLens); await k.cam([-7, -24, 8], [0, -2, 5]); await k.wait(3000); await k.shot('18-sharpness', { clip: VIEW });
   },
   '19': async () => {
     let s = await town({ width: 1700, height: 900 }); await s.mode('Brightness'); await s.wait(1500); const L = s.page.locator('.legend').first();

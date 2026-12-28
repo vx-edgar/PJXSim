@@ -1,6 +1,7 @@
 // What each Claude connector tool does in the app (the list and its inputs: connector/tools.mjs).
 // Coordinates come in and go out as the person sees them (metres, Z up, degrees) and are converted at this edge.
 // Every edit is one store.commit labelled "Claude: …", so it is undoable and autosaved like a click.
+import { sharpSpan } from '../analysis/stats';
 import { fabricOf, gainOf } from '../library/data/screens';
 import { app } from '../ui/app-parts';
 import { toast, importCheck } from '../actions';
@@ -46,6 +47,7 @@ function describeProjector(p: Projector) {
     lens_range: { throw: [p.limits.throwMin, p.limits.throwMax], shift_h_pct: [p.limits.shiftHMin, p.limits.shiftHMax], shift_v_pct: [p.limits.shiftVMin, p.limits.shiftVMax] },
     image_centre: f.point ? { on_surface: f.hitSurface, point: up(f.point), throw_distance: r3(f.distance!), image_size: [r3(f.imageW!), r3(f.imageH!)],
       pixel_mm: f.pixelMm == null ? null : r3(f.pixelMm), pixel_stretch: f.stretch == null ? null : r3(f.stretch), lux_estimate: f.lux == null ? null : Math.round(f.lux), nits_estimate: f.nits == null ? null : Math.round(f.nits) } : null,
+    focus: f.focus ? { set: p.focus == null ? 'image centre' : 'by hand', at: r3(f.focus.at), sharp_from: r3(f.focus.near), sharp_to: f.focus.far === Infinity ? null : r3(f.focus.far), focal_mm: r3(f.focus.focal), f_number: r3(f.focus.stop) } : null,
   };
 }
 const describeSurface = (s: Surface) => ({ id: s.id, name: s.name, kind: s.kind, on: s.visible, position: up(s.position), rotation: rotToUp(s.rotation).map((r) => r3(deg(r))),
@@ -130,9 +132,9 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     await app.vp.sync.whenLoaded();
     const r = ids.length ? await computeStats(ids) : null;
     if (!r) return { note: 'No visible surfaces.' };
-    const s = r.stats, span = (x: { min: number; avg: number; max: number }, d = 0) => ({ min: +x.min.toFixed(d), avg: +x.avg.toFixed(d), max: +x.max.toFixed(d) });
+    const s = r.stats, sharp = sharpSpan(s.lit), span = (x: { min: number; avg: number; max: number }, d = 0) => ({ min: +x.min.toFixed(d), avg: +x.avg.toFixed(d), max: +x.max.toFixed(d) });
     return { scope: r.scope, covered_pct: +s.coveredPct.toFixed(1), blend_pct: +s.blendPct.toFixed(1), shadow_pct: +s.shadowPct.toFixed(1),
-      lux_estimate: span(s.lux), nits_estimate: span(s.nits), pixel_mm: span(s.pixelMm, 2), pixel_stretch: span(s.stretch, 2), note: 'Brightness is a planning estimate, not a site measurement.' };
+      lux_estimate: span(s.lux), nits_estimate: span(s.nits), pixel_mm: span(s.pixelMm, 2), pixel_stretch: span(s.stretch, 2), sharpness_pct_estimate: sharp && span({ min: 100 * sharp.min, avg: 100 * sharp.avg, max: 100 * sharp.max }), note: 'Brightness and sharpness are planning estimates, not site measurements.' };
   },
   search_library(a) {
     return searchModels(a.query ?? '', { brand: a.brand, minLumens: a.min_lumens }).slice(0, a.limit ?? 20).map((m) => ({

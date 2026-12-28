@@ -37,3 +37,13 @@ export const eventDome = ({ commit }) => {
       ...ring(26, 2, 0).map((p, i) => mk(`ex${i}`, `OUT ${i + 1}`, ['#3fb6ff', '#38d9c0', '#7ee06a', '#5b7cff'][i], 'panasonic-pt-rq35k2', 'LEW10', p, [0, 4, 0], 1.45))];
   });
 };
+
+// One long lens lighting the town hall from far to the side, in the sharpness map. For run().
+export const longLens = ({ commit }) => {
+  const m = window.__pjx.findModel('panasonic-pt-mz20kl'), l = m.lenses.find((x) => x.name === 'ET-EMT850'), pos = [-30, 1.8, 24], v = [30, 3.7, -22];
+  commit((d) => {
+    const p = d.projectors[0]; d.projectors.length = 1; delete p.pattern; delete p.aimLock; Object.assign(d.settings, { mode: 'pixels', pixelUnit: 'sharp' });
+    Object.assign(p, { name: 'PJ 1', position: pos, pan: Math.atan2(-v[0], -v[2]), tilt: Math.atan2(v[1], Math.hypot(v[0], v[2])), roll: 0, shiftH: 0, shiftV: 0, throwRatio: 7, brand: m.brand, model: m.model, lensName: l.name, lumens: m.lumens, resX: m.resX, resY: m.resY,
+      ref: { modelId: m.id, lensId: l.id }, hardware: { body: m.body, lens: l.shape, fit: l.fit }, limits: { ...p.limits, throwMin: l.throwMin, throwMax: l.throwMax } });
+  });
+};

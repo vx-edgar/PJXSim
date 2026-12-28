@@ -2,6 +2,8 @@
 
 ## 28 December 2026
 
+- **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).
+- **Smooth colours in every Pixels map:** Size, Density, Stretch and Acuity now blend from colour to colour without steps, in the 3D view, the legend and the reports. See [Pixel size](18-analysis.md#pixel-size).
 - **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
 - **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
 - **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).

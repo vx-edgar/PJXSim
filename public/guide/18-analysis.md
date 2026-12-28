@@ -6,7 +6,7 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 |---|---|
 | **Coverage** | Who lights what. Shows test patterns and content |
 | **Overlap** | Checking blends and finding gaps |
-| **Pixels** | Checking resolution on the surface: size, density, stretch and acuity |
+| **Pixels** | Checking resolution on the surface: size, density, stretch, sharpness and acuity |
 | **Brightness** | Checking it is bright enough and even (estimate) |
 | **Cameras** | What the [calibration cameras](20-calibration-cameras.md) see |
 
@@ -14,7 +14,7 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 
 **What it is for:** the exact figures at one spot.
 
-**How to use it:** hold the mouse over a lit surface. You see each projector's lux and pixel size there, the total, and the contrast in your ambient light. In **Pixels** you also see the long and short side of the pixel, its stretch, the pixels per metre and the acuity from your seat.
+**How to use it:** hold the mouse over a lit surface. You see each projector's lux and pixel size there, the total, and the contrast in your ambient light. In **Pixels** you also see the long and short side of the pixel, its stretch, the pixels per metre and the acuity from your seat. In **Sharpness** you see how sharp it is in %, and how wide the blur is in pixels and millimetres.
 
 ![The figures under the mouse](img/18-readout.jpg)
 
@@ -71,13 +71,31 @@ The look is used in every project, in the reports and in the share preview.
 
 **How to use it:** press **Pixels**, then **Stretch** in the legend. Stretch is the long side of a pixel on the surface ÷ its short side.
 
-- **Green**, up to 1.5: fine. A square pixel is 1.
-- **Amber**, 1.5 to 2: stretched. A wall 60° off square to the lens gives about 2.
-- **Red**, over 2: too stretched. Move the projector to face that part, or light it from another one.
+The colours run smoothly:
+
+- **Green**, 1: a square pixel. Up to 1.5 is fine.
+- **Yellow**, 1.5, to orange: stretched. A wall 60° off square to the lens gives about 2.
+- **Red**, 2 or more: too stretched. Move the projector to face that part, or light it from another one.
 
 ![Pixel stretch](img/18-stretch.jpg)
 
-The colours are a rule of thumb, not a standard. Where images overlap, the smallest pixel counts. The legend shows the share of the lit surface in each colour, and both reports and the CSV list the stretch.
+The colours are a rule of thumb, not a standard. Where images overlap, the smallest pixel counts. The legend shows how much of the lit surface is fine and how much is too stretched, and both reports and the CSV list the stretch.
+
+## Sharpness
+
+**What it is for:** seeing which parts of a building, dome or curved screen are in focus, and which are too near or too far for the lens.
+
+**How to use it:** press **Pixels**, then **Sharpness** in the legend. The colours run smoothly from green, 100 % in focus, over yellow to red, 0 %.
+
+![Sharpness across a facade lit from the side](img/18-sharpness.jpg)
+
+- The percentage is the contrast left in the finest detail, lines one pixel wide. 100 % is in focus, about 70 % still looks sharp, and at 0 % one-pixel detail is gone; larger shapes and text still show.
+- It is worked out for each projector from the maker's focal length and F-number at your zoom, the size of its chip, and the distance it is focused on. A long lens has a shallow range, a wide lens a deep one.
+- Set the focus in the inspector: see [Focus distance](14-projector-settings.md#focus-distance).
+- Where images overlap, each one counts by its share of the light. Use **Solo** to see one projector alone.
+- **Grey stripes** mean the maker's figures are not in the library. PJxSim then shows nothing rather than a guess. Most Panasonic lenses have them; the other makers do not yet.
+
+This is an estimate of focus only, for a perfect lens. A real picture is a little softer, most in the corners, and mirror and ultra short throw lenses follow it only roughly.
 
 ## Brightness
 
@@ -99,11 +117,11 @@ For the effect of room and street light, see [Ambient light](19-ambient-and-blen
 **How to use it**
 
 1. Add a [seat](11-people-and-seats.md#seats) and tick **Use this seat for the Acuity map**. With no seat, it judges from where you are looking now.
-2. Press **Pixels**, then **Acuity** in the legend. **Green**: too small to see. **Amber**: just visible. **Red**: visible pixels.
+2. Press **Pixels**, then **Acuity** in the legend. The colours run smoothly from **green**, too small to see, over **yellow** to **red**, visible pixels.
 
 ![Acuity from the view](img/18-acuity.jpg)
 
-The limit is one arc-minute of the viewer's sight for green and two for amber.
+Yellow is one arc-minute of the viewer's sight, the limit of a good eye. Red is two or more.
 
 ## The legend
 
@@ -111,9 +129,9 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 
 **How to use it**
 
-1. Look at the bars: each shows how much of the lit surface falls in that colour.
+1. In **Brightness**, look at the bars: each shows how much of the lit surface falls in that colour. The maps under **Pixels** have one smooth scale.
 2. Look at the curve on top: its peaks are the values most of the surface gets. Dips and long tails mean the picture is uneven.
-3. Change the scale with **from** and **to**, and the number of colours with **steps**. **Auto** follows the stage as you work; **Fit** sets the scale once.
+3. Change the scale with **from** and **to**, and in **Brightness** the number of colours with **steps**. **Auto** follows the stage as you work; **Fit** sets the scale once.
 4. Press the arrow at the top right to fold the legend to its title, so it does not cover the stage. Press the title to open it again. Every analysis has this arrow, and the legend is open each time you switch to another analysis.
 
 ![The Brightness legend](img/18-legend.jpg)
@@ -131,7 +149,7 @@ The limit is one arc-minute of the viewer's sight for green and two for amber.
 - **Lit**: the share of the area that gets light. The back, the far sides and the inside of a building don't count: no projector there could light them.
 - **Blend**: the share lit by two or more projectors.
 - **In shadow**: the share a projector aims at but something blocks.
-- **Lux**, **Contrast**, **Pixel mm** and **Pixel stretch**: the lowest, average and highest value. Lux is an estimate.
+- **Lux**, **Contrast**, **Pixel mm**, **Pixel stretch** and **Sharpness %**: the lowest, average and highest value. Lux and sharpness are estimates.
 
 ## About the estimates
 

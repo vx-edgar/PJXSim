@@ -61,6 +61,18 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 - Under the + you see this projector's own lux there (an estimate) and its pixel size.
 - The projector turns around its **lens nodal point**, a little behind the lens front, where the beam starts.
 
+## Focus distance
+
+**What it is for:** choosing which part of a deep surface is sharpest, such as the middle between the nearest and the farthest wall.
+
+**How to use it:** select the projector and open **Lens › Focus**. It is focused on the image centre, the **+**, and follows it. Untick **Focus on the image centre**, or type a **Focus distance**, to keep a distance of your own.
+
+![Focus distance and its sharp range](img/14-focus.jpg)
+
+- The distance runs from the front of the lens, along the lens.
+- The line below shows from where to where the picture stays 70 % sharp or better (an estimate).
+- See the result in colour in [Sharpness](18-analysis.md#sharpness). The Technical report lists the best focus for each projector.
+
 ## Image size limit
 
 **What it is for:** knowing when a picture is bigger than the projector can show well, which matters most with the small portable and short-throw projectors.

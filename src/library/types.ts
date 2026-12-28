@@ -23,5 +23,6 @@ export interface ProjectorModel {
   series?: string; group?: string; // the maker's own series name and product group, as on its lineup page
   body?: BodyShape; // the real case, from the data sheet drawing or the maker's 3D CAD
   info?: BodyInfo;
+  chip?: number; // its chip's diagonal in inches, as published
   clearance?: Clearance; // free space around the case, from the spec sheet
 }

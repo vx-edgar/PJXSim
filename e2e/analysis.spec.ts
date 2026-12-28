@@ -104,7 +104,7 @@ test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', asyn
 test('every legend folds to its title, and switching analysis opens it again', async ({ page }) => {
   await freshPreset(page);
   const legend = page.locator('.legend'), fold = legend.getByRole('button', { name: 'Fold legend' }), unfold = legend.getByRole('button', { name: 'Open legend' });
-  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'steps'], ['Brightness', 'Brightness', 'Ambient light']]) {
+  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'Smaller is sharper'], ['Brightness', 'Brightness', 'Ambient light']]) {
     await page.getByRole('radio', { name: mode, exact: true }).click();
     await expect(legend).toContainText(inside); // open, although the one before was left folded
     await fold.click();
@@ -113,7 +113,7 @@ test('every legend folds to its title, and switching analysis opens it again', a
   }
   await expect(legend).toContainText('estimate');
   await unfold.click(); await expect(legend).toContainText('Ambient light');
-  // the four maps under Pixels keep their own arrow
+  // the five maps under Pixels keep their own arrow
   await page.getByRole('radio', { name: 'Pixels', exact: true }).click();
   for (const kind of ['Stretch', 'Acuity']) { await legend.getByRole('radio', { name: kind }).click(); await fold.click(); await unfold.click(); await expect(legend.getByRole('radio', { name: kind })).toBeChecked(); }
 });
@@ -269,12 +269,60 @@ test('the stretch map, its share and the readout agree on a wall 60 degrees off 
       const k = s.getContext('2d')!; k.drawImage(img, ((x - b.left) / b.width) * cv.width, ((y - b.top) / b.height) * cv.height, 1, 1, 0, 0, 1, 1);
       return [...k.getImageData(0, 0, 1, 1).data];
     }, [c.x + 1, c.y + 1]);
-    return { stretch, colour: g > r * 1.3 ? 'green' : g > r * 0.6 ? 'amber' : 'red' };
+    return { stretch, colour: g > r * 1.3 ? 'green' : g > r * 0.3 ? 'between' : 'red' };
   };
   const flat = await at(0), some = await at(55), steep = await at(65);
   expect(flat.stretch).toBeLessThan(1.1); expect(flat.colour).toBe('green');
-  expect(some.stretch).toBeGreaterThan(1.6); expect(some.stretch).toBeLessThan(1.9); expect(some.colour).toBe('amber');
+  expect(some.stretch).toBeGreaterThan(1.6); expect(some.stretch).toBeLessThan(1.9); expect(some.colour).toBe('between');
   expect(steep.stretch).toBeGreaterThan(2.1); expect(steep.colour).toBe('red');
   await expect(legend).toContainText('%');
   await expect(page.locator('.stats')).toContainText('Pixel stretch');
+  for (const kind of ['Size', 'Density']) { await page.locator('.legend').getByRole('radio', { name: kind }).click(); await expect(page.locator('.legend .ramp')).toBeVisible(); await expect(page.locator('.legend .bands')).toHaveCount(0); }
+});
+
+test('the sharpness map, the readout, the legend and the focus field follow the lens figures', async ({ page }) => {
+  await freshPreset(page);
+  const set = (lens: string, focus?: number) => page.evaluate(([lens, focus]) => { // a long lens square on the wall, 8 m away
+    const { app, findModel } = (window as any).__pjx, m = findModel(lens ? 'panasonic-pt-mz20kl' : 'none'), l = m?.lenses.find((x: any) => x.name === lens);
+    app.store.commit('x', (d: any) => { d.projectors = d.projectors.slice(0, 1); const s = d.surfaces[0], q = d.projectors[0]; d.settings.mode = 'pixels'; d.settings.pixelUnit = 'sharp'; delete q.pattern; delete q.aimLock;
+      Object.assign(q, { pan: 0, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, position: [s.position[0], s.position[1] + 1.5, s.position[2] + 8], focus, ref: { modelId: m?.id ?? null, lensId: l?.id ?? null } });
+      if (l) Object.assign(q, { throwRatio: l.throwMin, resX: m.resX, resY: m.resY, limits: { ...q.limits, throwMin: l.throwMin, throwMax: l.throwMax } }); });
+    app.vp.setView('front'); return app.store.project.value.projectors[0].id;
+  }, [lens, focus] as [string, number | undefined]);
+  const c = await viewportCentre(page), legend = page.getByRole('group', { name: 'Sharpness scale' });
+  const look = async () => {
+    await page.waitForTimeout(900);
+    await page.mouse.move(c.x + 3, c.y); await page.mouse.move(c.x, c.y); await page.waitForTimeout(400);
+    const text = await page.locator('.readout').innerText();
+    const rgb = await page.evaluate(async ([x, y]) => {
+      const cv = document.querySelector('.viewport canvas') as HTMLCanvasElement, b = cv.getBoundingClientRect();
+      const img = new Image(); img.src = (window as any).__pjx.app.vp.screenshot(); await img.decode();
+      const s = document.createElement('canvas'); s.width = s.height = 1;
+      const k = s.getContext('2d')!; k.drawImage(img, ((x - b.left) / b.width) * cv.width, ((y - b.top) / b.height) * cv.height, 1, 1, 0, 0, 1, 1);
+      return [...k.getImageData(0, 0, 1, 1).data];
+    }, [c.x + 14, c.y + 14]);
+    return { pct: Number(text.match(/Sharpness\s*(\d+) %/)?.[1]), text, r: rgb[0], g: rgb[1], b: rgb[2] };
+  };
+  const id = await set('ET-EMT750');
+  const auto = await look();
+  expect(auto.pct).toBe(100); expect(auto.g).toBeGreaterThan(auto.r * 2); // on the image centre: green
+  await expect(legend).toContainText('Average 100 %');
+  await set('ET-EMT750', 7.2);
+  const half = await look(); // a little in front of the wall: between green and red
+  expect(half.pct).toBeGreaterThan(20); expect(half.pct).toBeLessThan(80); expect(half.r).toBeGreaterThan(110); expect(half.g).toBeGreaterThan(90);
+  await set('ET-EMT750', 4);
+  const off = await look();
+  expect(off.pct).toBe(0); expect(off.r).toBeGreaterThan(off.g * 2); // red
+  // the inspector: back to the image centre by its tick, then a typed distance
+  await page.evaluate((i) => (window as any).__pjx.app.actions.select([i]), id);
+  const tick = page.getByRole('checkbox', { name: 'Focus on the image centre' });
+  await expect(tick).not.toBeChecked(); await expect(page.getByText(/Sharp \(70 % or better\) from/)).toBeVisible();
+  await tick.click(); await expect(tick).toBeChecked();
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].focus ?? null)).toBeNull();
+  const field = page.getByLabel('Focus distance'); await field.fill('6.5'); await field.press('Enter');
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0].focus)).toBe(6.5);
+  await set(''); // a lens nobody published figures for: said so, never guessed
+  const none = await look();
+  expect(none.text).toContain('no lens figures'); expect(Math.abs(none.r - none.g)).toBeLessThan(12);
+  await expect(legend).toContainText('no lens figures from the maker');
 });

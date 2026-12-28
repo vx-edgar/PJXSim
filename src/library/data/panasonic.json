@@ -480,6 +480,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/191515",
+  "chip": 1.38,
   "body": {
    "width": 0.72,
    "height": 0.445,
@@ -1441,6 +1442,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/180747",
+  "chip": 0.96,
   "body": {
    "width": 0.598,
    "height": 0.352,
@@ -2402,6 +2404,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/180746",
+  "chip": 0.96,
   "body": {
    "width": 0.598,
    "height": 0.352,
@@ -4063,6 +4066,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/175188",
+  "chip": 0.96,
   "body": {
    "width": 0.598,
    "height": 0.353,
@@ -5724,6 +5728,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/175191",
+  "chip": 0.96,
   "body": {
    "width": 0.598,
    "height": 0.353,
@@ -7380,6 +7385,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207323",
+  "chip": 0.8,
   "body": {
    "width": 0.55,
    "height": 0.22,
@@ -9036,6 +9042,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207784",
+  "chip": 0.8,
   "body": {
    "width": 0.55,
    "height": 0.22,
@@ -10692,6 +10699,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207780",
+  "chip": 0.8,
   "body": {
    "width": 0.55,
    "height": 0.22,
@@ -12348,6 +12356,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207785",
+  "chip": 0.8,
   "body": {
    "width": 0.55,
    "height": 0.22,
@@ -14004,6 +14013,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/212377",
+  "chip": 0.8,
   "body": {
    "width": 0.55,
    "height": 0.22,
@@ -14994,6 +15004,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/181381",
+  "chip": 0.96,
   "body": {
    "width": 0.59,
    "height": 0.22,
@@ -15501,6 +15512,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213172",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -16008,6 +16020,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213172",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -16515,6 +16528,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210775",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -17022,6 +17036,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210775",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -17529,6 +17544,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210773",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -18036,6 +18052,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210773",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -18543,6 +18560,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210772",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -19050,6 +19068,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210772",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -19557,6 +19576,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213176",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -20064,6 +20084,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213176",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -20571,6 +20592,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210777",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -21078,6 +21100,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210777",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -21585,6 +21608,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210778",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -22092,6 +22116,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210778",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -22599,6 +22624,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210779",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -23106,6 +23132,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210779",
+  "chip": 0.8,
   "body": {
    "width": 0.498,
    "height": 0.212,
@@ -23162,6 +23189,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.068,
      "nodal": [
       0.075,
@@ -23170,7 +23199,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.66 V, 0.18 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.068,
@@ -23195,6 +23224,8 @@
      10.16
     ],
     "info": {
+     "focal": "4.1–4.4 mm",
+     "fNumber": "2.0",
      "l1": 0.294,
      "nodal": [
       0.027,
@@ -23205,7 +23236,7 @@
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.22 V, 0.2 H, 0.1 H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
     "fit": {
      "protrusion": 0.294,
@@ -23302,6 +23333,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.11,
      "nodal": [
       0.047,
@@ -23310,7 +23343,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.18 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.109,
@@ -23335,6 +23368,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.117,
      "nodal": [
       0.051,
@@ -23343,7 +23378,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.18 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.116,
@@ -23401,6 +23436,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.073,
      "nodal": [
       0.08,
@@ -23409,7 +23446,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.66 V, 0.18 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.071,
@@ -23567,6 +23604,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214123",
+  "chip": 0.65,
   "body": {
    "width": 0.498,
    "height": 0.17,
@@ -23623,6 +23661,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.068,
      "nodal": [
       0.075,
@@ -23631,7 +23671,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.66 V, 0.18 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.068,
@@ -23656,6 +23696,8 @@
      10.16
     ],
     "info": {
+     "focal": "4.1–4.4 mm",
+     "fNumber": "2.0",
      "l1": 0.294,
      "nodal": [
       0.027,
@@ -23666,7 +23708,7 @@
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.22 V, 0.2 H, 0.1 H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
     "fit": {
      "protrusion": 0.294,
@@ -23763,6 +23805,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.11,
      "nodal": [
       0.047,
@@ -23771,7 +23815,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.18 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.109,
@@ -23796,6 +23840,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.117,
      "nodal": [
       0.051,
@@ -23804,7 +23850,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.18 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.116,
@@ -23862,6 +23908,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.073,
      "nodal": [
       0.08,
@@ -23870,7 +23918,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.66 V, 0.18 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.071,
@@ -24028,6 +24076,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214122",
+  "chip": 0.65,
   "body": {
    "width": 0.498,
    "height": 0.17,
@@ -24084,6 +24133,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.068,
      "nodal": [
       0.075,
@@ -24092,7 +24143,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.16 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.068,
@@ -24117,6 +24168,8 @@
      10.16
     ],
     "info": {
+     "focal": "4.1–4.4 mm",
+     "fNumber": "2.0",
      "l1": 0.294,
      "nodal": [
       0.027,
@@ -24127,7 +24180,7 @@
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.5 V, 0.2 V, 0.2 H, 0.1 H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
     "fit": {
      "protrusion": 0.294,
@@ -24224,6 +24277,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.11,
      "nodal": [
       0.047,
@@ -24232,7 +24287,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.16 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.109,
@@ -24257,6 +24312,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.117,
      "nodal": [
       0.051,
@@ -24265,7 +24322,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.16 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.116,
@@ -24323,6 +24380,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.073,
      "nodal": [
       0.08,
@@ -24331,7 +24390,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.16 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.071,
@@ -24489,6 +24548,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214125",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.17,
@@ -24545,6 +24605,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.068,
      "nodal": [
       0.075,
@@ -24553,7 +24615,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.16 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.068,
@@ -24578,6 +24640,8 @@
      10.16
     ],
     "info": {
+     "focal": "4.1–4.4 mm",
+     "fNumber": "2.0",
      "l1": 0.294,
      "nodal": [
       0.027,
@@ -24588,7 +24652,7 @@
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.5 V, 0.2 V, 0.2 H, 0.1 H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"
     },
     "fit": {
      "protrusion": 0.294,
@@ -24685,6 +24749,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.11,
      "nodal": [
       0.047,
@@ -24693,7 +24759,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.16 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.109,
@@ -24718,6 +24784,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.117,
      "nodal": [
       0.051,
@@ -24726,7 +24794,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.55 V, 0.16 V, 0.1 H, 0.28 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.116,
@@ -24784,6 +24852,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.073,
      "nodal": [
       0.08,
@@ -24792,7 +24862,7 @@
      "notes": [
       "Lens shift area: Top two corners cut by large diagonals (above image top); bottom two corners small chamfers; cut sizes not dimensioned. Figure labels: 0.6 V, 0.16 V, 0.1 H, 0.3 H"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.071,
@@ -24950,6 +25020,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214124",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.17,
@@ -25006,6 +25077,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -25112,6 +25185,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -25122,7 +25197,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -25147,6 +25222,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -25157,7 +25234,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -25217,6 +25294,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -25227,7 +25306,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -25394,6 +25473,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -25465,6 +25545,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -25571,6 +25653,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -25581,7 +25665,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -25606,6 +25690,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -25616,7 +25702,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -25676,6 +25762,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -25686,7 +25774,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -25853,6 +25941,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -25924,6 +26013,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -25935,7 +26026,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -26030,6 +26121,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -26040,7 +26133,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -26065,6 +26158,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -26075,7 +26170,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -26135,6 +26230,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -26145,7 +26242,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -26312,6 +26409,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -26383,6 +26481,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -26394,7 +26494,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -26489,6 +26589,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -26499,7 +26601,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -26524,6 +26626,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -26534,7 +26638,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -26594,6 +26698,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -26604,7 +26710,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -26771,6 +26877,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197268",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -26842,6 +26949,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -26853,7 +26962,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -26948,6 +27057,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -26958,7 +27069,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -26983,6 +27094,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -26993,7 +27106,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -27053,6 +27166,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -27063,7 +27178,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -27230,6 +27345,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -27301,6 +27417,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -27312,7 +27430,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -27407,6 +27525,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -27417,7 +27537,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -27442,6 +27562,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -27452,7 +27574,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -27512,6 +27634,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -27522,7 +27646,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -27689,6 +27813,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197267",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -27760,6 +27885,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -27771,7 +27898,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -27866,6 +27993,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -27876,7 +28005,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -27901,6 +28030,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -27911,7 +28042,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -27971,6 +28102,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -27981,7 +28114,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -28148,6 +28281,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -28219,6 +28353,8 @@
      15.24
     ],
     "info": {
+     "focal": "25.6–35.7 mm",
+     "fNumber": "1.7–1.9",
      "l1": 0.043,
      "nodal": [
       0.0746,
@@ -28230,7 +28366,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197269"
     },
     "fit": {
      "protrusion": 0.043,
@@ -28325,6 +28461,8 @@
      15.24
     ],
     "info": {
+     "focal": "11.8–14.6 mm",
+     "fNumber": "1.85–2.2",
      "l1": 0.084,
      "nodal": [
       0.0471,
@@ -28335,7 +28473,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"
     },
     "fit": {
      "protrusion": 0.084,
@@ -28360,6 +28498,8 @@
      15.24
     ],
     "info": {
+     "focal": "14.7–19.7 mm",
+     "fNumber": "1.85–2.35",
      "l1": 0.088,
      "nodal": [
       0.0511,
@@ -28370,7 +28510,7 @@
       "Lens shift area: Irregular: top-left corner chamfered (label 0.4V on left), top-right cut by a long diagonal (label 0.28H), bottom-left small chamfer, bottom-right shallow diagonal. Labels: 0.5V, 0.16V, 0.1H, 0.28H, 0.4V",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"
     },
     "fit": {
      "protrusion": 0.088,
@@ -28430,6 +28570,8 @@
      15.24
     ],
     "info": {
+     "focal": "33.9–53.2 mm",
+     "fNumber": "1.8–2.4",
      "l1": 0.045,
      "nodal": [
       0.08,
@@ -28440,7 +28582,7 @@
       "Lens shift area: Irregular: top-right corner cut by a long diagonal (labels 0.1H and 0.3H at top right); bottom-left small 45° chamfer; bottom-right cut by a shallow diagonal; other corners square. Labels: 0.5V, 0.16V, 0.1H, 0.3H",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266"
+     "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"
     },
     "fit": {
      "protrusion": 0.045,
@@ -28607,6 +28749,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/197266",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.2,
@@ -28678,6 +28821,8 @@
      7.62
     ],
     "info": {
+     "focal": "21.5–43.0 mm",
+     "fNumber": "2.0–3.4",
      "l1": 0.032,
      "nodal": [
       0.0534,
@@ -28698,6 +28843,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205483",
+  "chip": 0.65,
   "body": {
    "width": 0.498,
    "height": 0.168,
@@ -28754,6 +28900,8 @@
      7.62
     ],
     "info": {
+     "focal": "21.5–43.0 mm",
+     "fNumber": "2.0–3.4",
      "l1": 0.032,
      "nodal": [
       0.0534,
@@ -28774,6 +28922,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/202133",
+  "chip": 0.65,
   "body": {
    "width": 0.498,
    "height": 0.168,
@@ -28830,6 +28979,8 @@
      7.62
     ],
     "info": {
+     "focal": "21.5–43.0 mm",
+     "fNumber": "2.0–3.4",
      "l1": 0.032,
      "nodal": [
       0.0526,
@@ -28850,6 +29001,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198042",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.168,
@@ -28906,6 +29058,8 @@
      7.62
     ],
     "info": {
+     "focal": "21.5–43.0 mm",
+     "fNumber": "2.0–3.4",
      "l1": 0.032,
      "nodal": [
       0.0526,
@@ -28926,6 +29080,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198043",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.168,
@@ -28983,6 +29138,8 @@
      7.62
     ],
     "info": {
+     "focal": "11.9 mm",
+     "fNumber": "1.75",
      "l1": 0.021,
      "nodal": [
       0.0474,
@@ -29004,6 +29161,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/198044",
+  "chip": 0.67,
   "body": {
    "width": 0.498,
    "height": 0.168,
@@ -29407,6 +29565,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207343",
+  "chip": 1.0,
   "body": {
    "width": 0.65,
    "height": 0.185,
@@ -29942,6 +30101,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207345",
+  "chip": 1.0,
   "body": {
    "width": 0.65,
    "height": 0.185,
@@ -30477,6 +30637,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207346",
+  "chip": 1.0,
   "body": {
    "width": 0.65,
    "height": 0.185,
@@ -31012,6 +31173,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207347",
+  "chip": 1.0,
   "body": {
    "width": 0.65,
    "height": 0.185,
@@ -31067,6 +31229,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -31135,6 +31299,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -31145,7 +31311,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -31294,6 +31460,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -31349,6 +31516,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -31358,7 +31527,7 @@
       "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
     },
     "fit": {
      "protrusion": 0.004,
@@ -31417,6 +31586,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -31427,7 +31598,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -31576,6 +31747,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213572",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -31631,6 +31803,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -31640,7 +31814,7 @@
       "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
     },
     "fit": {
      "protrusion": 0.004,
@@ -31699,6 +31873,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -31709,7 +31885,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -31858,6 +32034,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213573",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -31913,6 +32090,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -31922,7 +32101,7 @@
       "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
     },
     "fit": {
      "protrusion": 0.004,
@@ -31981,6 +32160,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -31991,7 +32172,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181059"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -32140,6 +32321,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/181059",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -32195,6 +32377,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -32204,7 +32388,7 @@
       "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
     },
     "fit": {
      "protrusion": 0.004,
@@ -32263,6 +32447,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -32273,7 +32459,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181060"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -32422,6 +32608,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/181060",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -32477,6 +32664,8 @@
      10.16
     ],
     "info": {
+     "focal": "26.8–45.5 mm",
+     "fNumber": "1.7–2.3",
      "l1": 0.002,
      "nodal": [
       0.0549,
@@ -32486,7 +32675,7 @@
       "Equivalent of the supplied standard zoom lens (powered zoom, powered focus, F 1.7-2.3, f 26.8-45.5 mm)",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.35 H (left and right), 0.67 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/213571"
     },
     "fit": {
      "protrusion": 0.004,
@@ -32545,6 +32734,8 @@
      10.16
     ],
     "info": {
+     "focal": "5.43–5.82 mm",
+     "fNumber": "2.0",
      "l1": 0.275,
      "nodal": [
       0.0294,
@@ -32555,7 +32746,7 @@
       "Throw ratio based on a 3.81 m [150 in] image (other lenses: 2.03 m [80 in])",
       "Lens shift area: Octagon: all four corners chamfered; cut size not dimensioned. Labels: 0.24 H (left and right), 0.5 V (up and down)"
      ],
-     "source": "https://pim-api.connect.panasonic.com/mediaStream/181058"
+     "source": "https://bizpartner.panasonic.net/public/ppr/file_view/201724"
     },
     "fit": {
      "protrusion": 0.278,
@@ -32704,6 +32895,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/181058",
+  "chip": 0.76,
   "body": {
    "width": 0.561,
    "height": 0.19,
@@ -32759,6 +32951,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -32779,6 +32973,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/182568",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -32834,6 +33029,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -32854,6 +33051,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/182566",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -32909,6 +33107,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -32929,6 +33129,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/182569",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -32984,6 +33185,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -33004,6 +33207,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/172455",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -33056,6 +33260,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -33076,6 +33282,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/172437",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -33128,6 +33335,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.6 mm",
+     "fNumber": "1.58–1.91",
      "nodal": [
       0.0294,
       0.0319
@@ -33148,6 +33357,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/172435",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -33274,6 +33484,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33294,6 +33506,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205195",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33346,6 +33559,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33366,6 +33581,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205196",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33418,6 +33634,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33438,6 +33656,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205197",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33490,6 +33709,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33510,6 +33731,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205198",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33564,6 +33786,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33584,6 +33808,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205199",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33638,6 +33863,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33658,6 +33885,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205200",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33710,6 +33938,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.3–24.64 mm",
+     "fNumber": "1.6–2.12",
      "nodal": [
       0.0294,
       0.0319
@@ -33730,6 +33960,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/205201",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.133,
@@ -33782,6 +34013,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0264
@@ -33802,6 +34035,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/175316",
+  "chip": 0.64,
   "body": {
    "width": 0.399,
    "height": 0.115,
@@ -33854,6 +34088,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.31–24.64 mm",
+     "fNumber": "1.6–1.9",
      "l1": 0.014,
      "nodal": [
       0.0285,
@@ -33882,6 +34118,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172296",
+  "chip": 0.59,
   "body": {
    "width": 0.352,
    "height": 0.09,
@@ -33943,6 +34180,8 @@
      7.62
     ],
     "info": {
+     "focal": "15.31–24.64 mm",
+     "fNumber": "1.6–1.9",
      "l1": 0.014,
      "nodal": [
       0.0294,
@@ -33971,6 +34210,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/172293",
+  "chip": 0.63,
   "body": {
    "width": 0.352,
    "height": 0.09,
@@ -34032,6 +34272,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0264
@@ -34051,6 +34293,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207055",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34103,6 +34346,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0264
@@ -34122,6 +34367,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207054",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34174,6 +34420,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0264
@@ -34193,6 +34441,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207051",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34245,6 +34494,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0264
@@ -34264,6 +34515,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207050",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34316,6 +34568,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0265
@@ -34335,6 +34589,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207053",
+  "chip": 0.63,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34387,6 +34642,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.1–23.0 mm",
+     "fNumber": "1.61–1.76",
      "nodal": [
       0.0265,
       0.0265
@@ -34406,6 +34663,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207052",
+  "chip": 0.63,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -34458,6 +34716,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.16–23.02 mm",
+     "fNumber": "1.6–1.76",
      "l1": 0.002,
      "nodal": [
       0.0324,
@@ -34486,6 +34746,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193502",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34547,6 +34808,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.16–23.02 mm",
+     "fNumber": "1.6–1.76",
      "l1": 0.002,
      "nodal": [
       0.0324,
@@ -34575,6 +34838,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193501",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34636,6 +34900,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.16–23.02 mm",
+     "fNumber": "1.6–1.76",
      "l1": 0.002,
      "nodal": [
       0.0324,
@@ -34664,6 +34930,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193500",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34725,6 +34992,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.11–22.94 mm",
+     "fNumber": "2.1–2.24",
      "l1": 0.002,
      "nodal": [
       0.0324,
@@ -34753,6 +35022,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193499",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34814,6 +35084,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.16–23.02 mm",
+     "fNumber": "1.6–1.76",
      "l1": 0.002,
      "nodal": [
       0.0131,
@@ -34842,6 +35114,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193505",
+  "chip": 0.59,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34903,6 +35176,8 @@
      7.62
     ],
     "info": {
+     "focal": "19.11–22.94 mm",
+     "fNumber": "2.1–2.24",
      "l1": 0.002,
      "nodal": [
       0.0131,
@@ -34931,6 +35206,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193504",
+  "chip": 0.59,
   "body": {
    "width": 0.335,
    "height": 0.087,
@@ -34992,6 +35268,8 @@
      7.62
     ],
     "info": {
+     "focal": "11.3–14.2 mm",
+     "fNumber": "1.53–1.66",
      "nodal": [
       0.0663,
       0.0682
@@ -35012,6 +35290,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/172433",
+  "chip": 0.64,
   "body": {
    "width": 0.414,
    "height": 0.12,
@@ -35064,6 +35343,8 @@
      7.62
     ],
     "info": {
+     "focal": "11.3–14.2 mm",
+     "fNumber": "1.53–1.66",
      "nodal": [
       0.0663,
       0.0682
@@ -35084,6 +35365,7 @@
    }
   ],
   "source": "https://pim-api.connect.panasonic.com/mediaStream/172427",
+  "chip": 0.64,
   "body": {
    "width": 0.414,
    "height": 0.12,
@@ -35137,6 +35419,8 @@
      2.667
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "nodal": [
       0.0332,
       0.0332
@@ -35157,6 +35441,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207048",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -35210,6 +35495,8 @@
      2.667
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "nodal": [
       0.0332,
       0.0332
@@ -35230,6 +35517,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207046",
+  "chip": 0.64,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -35283,6 +35571,8 @@
      2.667
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "nodal": [
       0.0339,
       0.0339
@@ -35303,6 +35593,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/207047",
+  "chip": 0.63,
   "body": {
    "width": 0.349,
    "height": 0.105,
@@ -35356,6 +35647,8 @@
      2.54
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "l1": 0.0,
      "nodal": [
       0.0339,
@@ -35385,6 +35678,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193508",
+  "chip": 0.59,
   "body": {
    "width": 0.335,
    "height": 0.124,
@@ -35447,6 +35741,8 @@
      2.54
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "l1": 0.0,
      "nodal": [
       0.0339,
@@ -35476,6 +35772,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193507",
+  "chip": 0.59,
   "body": {
    "width": 0.335,
    "height": 0.124,
@@ -35538,6 +35835,8 @@
      2.54
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "l1": 0.0,
      "nodal": [
       0.0339,
@@ -35567,6 +35866,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193511",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.124,
@@ -35629,6 +35929,8 @@
      2.54
     ],
     "info": {
+     "focal": "6.08 mm",
+     "fNumber": "1.8",
      "l1": 0.0,
      "nodal": [
       0.0339,
@@ -35658,6 +35960,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/193510",
+  "chip": 0.63,
   "body": {
    "width": 0.335,
    "height": 0.124,
@@ -35720,6 +36023,8 @@
      3.048
     ],
     "info": {
+     "focal": "2.81 mm",
+     "fNumber": "1.7",
      "nodal": [
       0.352,
       0.352
@@ -35741,6 +36046,7 @@
    }
   ],
   "source": "https://bizpartner.panasonic.net/public/ppr/file_view/210710",
+  "chip": 0.64,
   "body": {
    "width": 0.495,
    "height": 0.16,
