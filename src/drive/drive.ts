@@ -168,7 +168,7 @@ function status() {
     : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
     : looking && looking.id === r.id && looking.asked ? { text: `Asked ${looking.by} to let you edit`, tone: 'look', turn: { label: 'Cancel', help: 'drive.unask', go: () => void askTurn(false) } }
     : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
-      : r.waiting && flushing && signedIn.value && navigator.onLine && !waiting.value.some((w) => w.project === p.id && w.clash) ? { text: going ? 'Uploading, then released' : 'Uploading to Shared folder…', tone: 'wait', turn }
+      : r.waiting && goingUp() && !waiting.value.some((w) => w.project === p.id && w.clash) ? { text: going ? 'Uploading, then released' : 'Uploading to Shared folder…', tone: 'wait', turn }
       : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait', turn }
         : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok', turn };
 }
@@ -195,9 +195,10 @@ async function queue(p: Project, { to, auto }: { to?: string; auto?: boolean } =
 }
 async function put(w: Waiting, name: string): Promise<api.DriveFile> {
   const p: Project = JSON.parse(w.data), open = app.store.project.value;
-  await fillAssets(p, open.id === p.id ? open.assets : {});
+  await fillAssets(p, open.assets);
   return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p));
 }
+const pictures = new Map<string, string>(); // Home's picture of a copy that was saved and never opened, by its project
 // f: the file with this save in it.
 function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unknown> } {
   const key = keyOf(w, w.project), { project } = app.store;
@@ -214,7 +215,11 @@ function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unkn
     followName({ id: f.id, name: f.name });
     const pic = app.vp.thumbnail();
     if (pic) void putPicture(f.id, pic).catch(() => {});
-  } else void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
+  } else {
+    const pic = pictures.get(w.project);
+    if (pic) { pictures.delete(w.project); void putPicture(f.id, pic).catch(() => {}); }
+    void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
+  }
   return { held: held === f.id, kept };
 }
 const later = (e: unknown) => toast(e instanceof NeedSignIn ? 'Saved on this device. Sign in to Google on Home to upload it' : 'No internet: saved on this device. It uploads when you are back online', 7000);
@@ -246,14 +251,29 @@ async function beside(p: Project, name: string): Promise<void> {
   await queue(copy, { to: free });
 }
 
+const PLACES = [{ id: 'drive', label: 'Shared folder', note: 'On Google Drive, for both of you, on every device.' }, { id: 'here', label: 'This device', note: 'A .pjx file only here.' }];
+// Save a copy: the project on screen stays open, in its own file. Gives the copy when it goes to a file on this device, null when there is nothing more to do.
+export async function saveCopy(): Promise<Project | null> {
+  const a = await ask({ title: 'Save a copy', field: { label: 'Name', value: `${app.store.project.value.name} copy` }, options: PLACES });
+  if (!a.id) return null;
+  const p = app.store.project.value, copy: Project = { ...p, id: newId('prj'), name: a.field.trim() || `${p.name} copy` };
+  if (a.id === 'here') return copy;
+  let e: unknown;
+  try { copy.name = await soon(freeName(copy.name)); } catch (x) { if (!cut(x)) throw x; e = x; }
+  const pic = app.vp.thumbnail();
+  if (pic) pictures.set(copy.id, pic);
+  await queue(copy, { to: copy.name });
+  if (e) later(e); else toast(`Saving “${copy.name}” to the shared folder. You are still in “${p.name}”`, 5000);
+  return null;
+}
+
 // 'here': save it the usual way, to a file on this device. 'ask': an autosave met a question, which waits for the person's own Save. 'wait': Google can't be reached now.
 export async function save(p: Project, as: boolean, auto = false): Promise<'here' | 'done' | 'ask' | 'wait'> {
   const entry = files().entry(p.id);
   let r = entry?.drive;
   if (!as && !r && entry?.path) return 'here'; // it has its own file already
   if (as || !r) {
-    const a = await ask({ title: as ? 'Save as' : 'Where should this project live?', field: { label: 'Name', value: p.name }, options: [
-      { id: 'drive', label: 'Shared folder', note: 'On Google Drive, for both of you, on every device.' }, { id: 'here', label: 'This device', note: 'A .pjx file only here.' }] });
+    const a = await ask({ title: as ? 'Save as' : 'Where should this project live?', field: { label: 'Name', value: p.name }, options: PLACES });
     if (!a.id) return 'done';
     if (looking) { p = app.store.project.value; looking = null; status(); app.store.look(p); } // a copy of our own from here on, as it is on screen
     if (a.id === 'here') return 'here';
@@ -300,6 +320,8 @@ export async function save(p: Project, as: boolean, auto = false): Promise<'here
 
 // Saves that wait go up by themselves when nothing changed on the other side; the rest are asked about when opened.
 export const flush = () => (flushing ??= work().finally(() => { flushing = null; status(); }));
+// From the Save on: the upload itself starts a moment later, once it has read its list. Closing in between would stop it unseen.
+const goingUp = () => !!flushing && signedIn.value && navigator.onLine && waiting.value.some((w) => !w.clash);
 const upload = () => (flushing ? flushing.then(flush) : flush()); // whatever waits by now
 async function work() {
   await loadWaiting();
@@ -405,9 +427,9 @@ export async function start() {
   window.addEventListener('online', () => { void flush(); status(); });
   window.addEventListener('offline', status);
   window.addEventListener('pagehide', () => release(true));
-  window.addEventListener('beforeunload', (e) => { if (sending) e.preventDefault(); }); // the browser asks: leave, or stay until it is up
+  window.addEventListener('beforeunload', (e) => { if (goingUp()) e.preventDefault(); }); // the browser asks: leave, or stay until it is up
   if (isDesktop) void import('@tauri-apps/api/window').then(({ getCurrentWindow }) => { let told = false; const w = getCurrentWindow(); return w.onCloseRequested(async (e) => { // the desktop's window doesn't ask: the first click says so, the second closes
-    if (!sending || told) return;
+    if (!goingUp() || told) return;
     told = true; setTimeout(() => { told = false; }, 15_000); e.preventDefault();
     await w.show(); toast('Still uploading to the shared folder. Close again to quit: it goes on when you next open PJxSim', 12_000);
   }); }).catch(() => {});

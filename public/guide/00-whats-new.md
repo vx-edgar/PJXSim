@@ -5,6 +5,8 @@
 - **Big sites are much lighter:** models with thousands of parts, stages with 100 projectors, scaffolding and trusses open faster, move more smoothly and take less memory. See [Big models](09-models.md#big-models).
 - **Fixed: FBX files too small:** an FBX file now comes in at the size it was drawn in. See [Import a model](09-models.md#import-a-model).
 - **Clear messages for files that can't open:** a model too big for the browser, or a .gltf with a separate .bin file, now says what to do instead.
+- **Three ways to save:** rest the mouse on **Save**, or press and hold it on an iPad, for **Save as** and the new **Save a copy**, which puts a copy aside while you go on in the same project. See [Three ways to save](03-home-and-projects.md#three-ways-to-save).
+- **Fixed: closing the desktop app right after Save:** it now always warns while a project still has to upload to the shared folder. Before, there was no warning in the first moment.
 
 ## 27 December 2026
 

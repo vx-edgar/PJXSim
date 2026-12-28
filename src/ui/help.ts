@@ -12,6 +12,7 @@ export const helpEntries = signal<Record<string, HelpEntry>>({});
 export const loadHelp = () => import('./help-text').then(({ HELP_TEXT }) => { helpEntries.value = { ...HELP_TEXT, ...helpEntries.value }; });
 export const registerHelp = (id: string, e: HelpEntry) => { helpEntries.value = { ...helpEntries.value, [id]: e }; };
 export const hovered = signal<HelpShown | null>(null);
+export let hideTip = () => {}; // for a list that opens where the tooltip is
 
 const CONTROL = '[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio],[role=separator],a[href],summary';
 const clean = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
@@ -48,7 +49,7 @@ export function installHelp() {
   tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
   document.body.appendChild(tip);
   let timer = 0, current: Element | null = null;
-  const hide = () => { clearTimeout(timer); tip.hidden = true; };
+  const hide = hideTip = () => { clearTimeout(timer); tip.hidden = true; };
   document.addEventListener('pointerover', (e) => {
     const c = (e.target as Element).closest?.(CONTROL) ?? null;
     if (c === current) return;
