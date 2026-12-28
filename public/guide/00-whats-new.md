@@ -2,6 +2,16 @@
 
 ## 28 December 2026
 
+- **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
+- **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
+- **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.
+- **Faster figures with many projectors:** the lux, nits and pixel size figures come several times sooner on a show of 50 or 100 projectors, and use much less memory.
+- **Safer Save on Mac and Windows:** the new file is complete before it replaces the old one, so a crash or a full disk never spoils your project.
+- **Safer project files:** a project file from someone else can no longer run code in a report.
+- **Less work when nothing moves, and no memory that grows while you drag.**
+- **Big sites are much lighter:** models with thousands of parts, stages with 100 projectors, scaffolding and trusses open faster, move more smoothly and take less memory. See [Big models](09-models.md#big-models).
+- **Fixed: FBX files too small:** an FBX file now comes in at the size it was drawn in. See [Import a model](09-models.md#import-a-model).
+- **A clear message for a .gltf that can't open:** when its shapes are in a separate .bin file, it now says what to do instead.
 - **Three ways to save:** rest the mouse on **Save**, or press and hold it on an iPad, for **Save as** and the new **Save a copy**, which puts a copy aside while you go on in the same project. See [Three ways to save](03-home-and-projects.md#three-ways-to-save).
 - **Fixed: closing the desktop app right after Save:** it now always warns while a project still has to upload to the shared folder. Before, there was no warning in the first moment.
 
@@ -23,6 +33,7 @@
 - **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).
 - **Check for updates stays in Settings:** in the browser and on an iPad it says when you have the latest version, and no longer goes to Home. See [Updates](28-settings.md#updates).
 - **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
+- **Trusses and scaffolds move as boxes:** while you orbit, pan or drag they are plain see-through boxes, and every tube is back when you stop. See [Boxes while moving](12-truss-and-scaffold.md#boxes-while-moving).
 - **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).
 - **Loading icon while saving:** the Save icon spins until the save is done.
 - **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).

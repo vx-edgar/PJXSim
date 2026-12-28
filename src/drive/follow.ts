@@ -1,6 +1,6 @@
 // Looking on while someone else edits: their stage and their cursor as they work (through the free Firebase database, src/drive/live.ts), else as of their last Save.
 import { app } from '../ui/app-parts';
-import { parseProject } from '../model/file';
+import { readProject } from '../model/file';
 import { everyOption } from '../model/options';
 import { followLook } from '../store/look';
 import type { Project } from '../model/types';
@@ -53,7 +53,7 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
   if (f.headRevisionId !== entry()?.drive?.rev) {
     n.busy = true;
     try {
-      const file = parseProject(await api.content(f.id).then((r) => r.text()));
+      const file = await readProject(await api.content(f.id).then((r) => r.blob()));
       if (now !== n || file.id !== n.base.id) return;
       if (stem(fileName(file.name)) !== name) file.name = name;
       const seen = store.project.value, ids = store.selection.value;

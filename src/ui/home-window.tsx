@@ -47,14 +47,14 @@ export async function startHomeWindow(): Promise<boolean> {
   await listen<HomeRename>('home:rename', async ({ payload }) => { await emitTo(LABEL, 'home:renamed', await runRename(payload).then(() => '', (e) => (e as Error).message)); });
   // .pjx files double-clicked in Finder / Explorer (src-tauri/src/lib.rs keeps them until asked)
   const openWaiting = async () => {
-    const files = await invoke<{ name: string; path: string; text: string | null; error: string | null }[]>('take_opened');
+    const files = await invoke<{ name: string; path: string }[]>('take_opened');
     if (!files.length) return false;
     up = false;
     await showMain();
     void WebviewWindow.getByLabel(LABEL).then((home) => home?.close());
     const f = files[files.length - 1]; // one project at a time: the last one picked
-    if (f.text === null) toast(`Could not open ${f.name}: ${f.error}`, 8000);
-    else { const file = new File([f.text], f.name); filePaths.set(file, f.path); await app.actions.openProjectFile(file); }
+    try { const file = new File([await (await import('@tauri-apps/plugin-fs')).readFile(f.path)], f.name); filePaths.set(file, f.path); await app.actions.openProjectFile(file); }
+    catch (e) { toast(`Could not open ${f.name}: ${e}`, 8000); }
     return true;
   };
   await listen('file:opened', () => { void openWaiting(); });

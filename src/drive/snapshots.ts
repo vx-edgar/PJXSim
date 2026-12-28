@@ -1,6 +1,6 @@
 // A snapshot: a full copy of a shared project's file, made when someone releases it, of where they left off. It lives in the _pjxsim subfolder.
 // Its properties: pjxSnap the project's file, pjxRev the version copied, pjxBy / pjxWho / pjxAt whose save it is and when.
-import { parseProject } from '../model/file';
+import { readProject } from '../model/file';
 import { newId } from '../core/ids';
 import type { Project } from '../model/types';
 import * as api from './api';
@@ -22,6 +22,6 @@ export async function keepSnapshot(f: api.DriveFile) {
 
 // As a project of its own, so nothing done with it reaches the shared one.
 export async function readSnapshot(f: api.DriveFile): Promise<Project> {
-  const p = parseProject(await api.content(f.id).then((r) => r.text()));
+  const p = await readProject(await api.content(f.id).then((r) => r.blob()));
   return { ...p, id: newId('prj'), name: `${stem(f.name)} (${savedBy(f) || 'snapshot'}, ${stamp(f)})` };
 }

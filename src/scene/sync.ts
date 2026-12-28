@@ -16,7 +16,7 @@ import { buildSurfaceGeometry, screenFrame, doorFrame } from './primitives';
 import { parseEmbedded } from '../importers/load';
 import { unitScale, upAxisRotation, partName } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
-import { createShadowMaps, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER } from '../analysis/shadowmaps';
+import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
 import { createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
@@ -33,6 +33,7 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
+import { joinParts } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -43,7 +44,7 @@ export type Probe = (origin: Vec3, dir: Vec3) => { point: Vec3; normal: Vec3; di
 
 const XRAY = 0.4; // how solid surfaces look in Wire
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
-  const shadows = createShadowMaps(renderer), lightShadows = createShadowMaps(renderer); // the second: with the light copies in place of the big models
+  const shadows = createShadowMaps(renderer), lightShadows = createShadowMaps(renderer, MOVING_SIZE); // the second: with the light copies in place of the big models
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
   const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
   const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
@@ -60,10 +61,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const surfaceTint = nodeAnalysis ? selectTint : tintOver(selectTint); // the node materials all place their points alike
   const selectionBoxes = new THREE.Group();
   scene.add(selectionBoxes);
-  const assetCache = new Map<string, Promise<THREE.Object3D>>();
+  const assetCache = new Map<string, Promise<THREE.Object3D>>(), joinedCache: typeof assetCache = new Map();
   const loading = new Set<Promise<unknown>>(); // model parts still being attached, so framing can wait for them
   // Light copies of the big models (light-model.ts), by their surface: drawn instead of them while something moves.
   const lights = new Map<THREE.Object3D, { inner: THREE.Object3D; mesh: THREE.Mesh }>(), lightCache = new Map<string, Promise<THREE.BufferGeometry | null>>();
+  let inMotion = false; // the picture being drawn is one of a movement
   let lightOn = false, lightDirty: true | Set<string> = true; // lightDirty: as shadowsDirty, for lightShadows
   let shadowsDirty: true | Set<string> | false = true, settle: ReturnType<typeof setTimeout> | undefined;
   function redrawShadows(ids?: string[]) { // of these lenses, or of all
@@ -123,6 +125,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   scene.onBeforeRender = (r, _s, camera) => {
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? !lights.has(b.userData.tintOf) || !!b.userData.light === lightOn : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
 
@@ -177,7 +180,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   // What was made from files the project no longer has (another project opened, a picture replaced): Undo makes it again.
   function forget(p: Project) {
-    for (const id of assetCache.keys()) if (!p.assets[id]) assetCache.delete(id);
+    for (const c of [assetCache, joinedCache]) for (const id of c.keys()) if (!p.assets[id]) c.delete(id);
     for (const [k, job] of lightCache) if (!p.assets[k.split('|')[0]]) { lightCache.delete(k); void job.then((g) => g?.dispose()); }
     for (const [k, m] of contentMaterials) if (m.userData.asset && !p.assets[m.userData.asset]) dropMaterial(k);
   }
@@ -280,7 +283,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         const f = s!.flip ?? [1, 1, 1], own = hasUv(m, format), gltf = own && /^(gl(b|tf)|skp)$/.test(format ?? '');
         m.geometry = contentUv(m.geometry, own, (f[0] < 0) !== (f[2] < 0) !== (s!.kind === 'curved' || s!.kind === 'dome'), (f[1] < 0) !== gltf);
       }
-      if (!m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
+      if (!m.geometry.userData.parts && !m.geometry.boundsTree && (m.geometry.getAttribute('position')?.count ?? 0) > 3000) m.geometry.computeBoundsTree();
       m.material = hasPlan(s) ? planMaterial(s!, size) : s?.noLight ? darkMaterial() : s && isGlobe(s) ? globeMaterial(s, size) : contentKey(s) ? contentMaterial(s!, size) : s?.rear ? rearMaterial() : material;
       m.onBeforeRender = useGain as typeof m.onBeforeRender;
       m.layers.set(SURFACE_LAYER);
@@ -297,6 +300,13 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return p;
   }
 
+  // The same with its parts joined where there are very many (join-parts.ts); the separate ones are then let go: they are read again if something needs them.
+  function loadJoined(project: Project, id: string) {
+    let p = joinedCache.get(id);
+    if (!p) joinedCache.set(id, p = loadAsset(project, id).then((o) => { const j = joinParts(o); if (j) assetCache.delete(id); return j ?? o; }));
+    return p;
+  }
+
   function syncSurface(project: Project, s: Surface) {
     const key = (s.kind === 'model' ? `${s.model!.assetId}:${s.model!.part ?? ''}:${s.model!.units}:${s.model!.upAxis}` : `${s.kind}:${s.person ?? ''}:${JSON.stringify(s.params)}:${s.levels ?? ''}:${s.holes ?? ''}`)
       + `|${!!s.noLight}|${!!s.rear}|${hasPlan(s) ? s.plan : ''}|${contentKey(s)}|${contentKey(s) || isGlobe(s) ? s.flip ?? '' : ''}`; // new content (or a mirror of it) rebuilds the surface with its material
@@ -310,7 +320,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       surfaces.set(s.id, e);
       if (s.kind === 'model') {
         const entry = e, m = s.model!;
-        const job = loadAsset(project, m.assetId).then((obj) => {
+        const job = (!m.part && !contentKey(s) ? loadJoined : loadAsset)(project, m.assetId).then((obj) => { // content is laid on each part by itself
           if (surfaces.get(s.id) !== entry) return; // replaced meanwhile
           const copy = obj.clone(true);
           if (m.part) {
@@ -343,9 +353,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         root.userData.person = true;
         loading.add(job);
       } else if (isStructure(s.kind)) { // plain grey, not coloured by the analysis; still blocks light and can be clicked
-        const m = new THREE.Mesh(buildSurfaceGeometry(s), structureMaterial());
+        const m = new THREE.Mesh(sharedShape(s), structureMaterial());
         m.layers.set(SURFACE_LAYER); m.userData.structure = true;
-        if (m.geometry.getAttribute('position').count > 3000) m.geometry.computeBoundsTree(); // fast rays (outlines, picking), like models
         e.root.add(m);
       } else {
         e.root.add(new THREE.Mesh(buildSurfaceGeometry(s), material));
@@ -409,20 +418,61 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     l.raycast = () => {}; l.layers.set(LIGHT_LAYER);
     mesh.add(l);
   }
+  // Trusses and scaffolds are plain see-through boxes in a picture drawn while something moves. Their shadows keep the real
+  // shape (a whole box would stop the light), so scene.onBeforeRender turns the boxes on for the eye only.
+  const plainTint = selectTint.clone(); plainTint.opacity = 0.2; // both sides of a whole box: the full tint would hide what is inside
+  let plainNext = false, plainMat: THREE.Material | null = null, plain: { m: THREE.Mesh; g: THREE.BufferGeometry; mat: THREE.Material | THREE.Material[] }[] = [];
+  function showPlain(on: boolean) {
+    for (const { m, g, mat } of plain) { m.geometry = g; m.material = mat; }
+    plain = [];
+    if (!on) return;
+    plainTint.visible = selectTint.visible; // no blue during a drag
+    if (!plainMat) { plainMat = shadedMaterial(0x8e949b); plainMat.transparent = true; plainMat.opacity = 0.5; plainMat.depthWrite = false; plainMat.forceSinglePass = true; }
+    for (const o of [...[...surfaces.values()].map((e) => e.root), ...selectionBoxes.children]) { // a selected one has its blue tint too
+      const m = o.children[0] as THREE.Mesh | undefined, boxes = m?.geometry?.userData.plain as THREE.BufferGeometry | undefined;
+      if (!boxes) continue;
+      plain.push({ m: m!, g: m!.geometry, mat: m!.material });
+      m!.geometry = boxes; m!.material = m!.material === structMat ? plainMat : plainTint;
+    }
+  }
   // The light copies in place of the big models, or back. The view's own loop turns them on for one drawing and off again,
   // so everything else (rays, figures, pictures, exports) always finds the full models.
   function setLight(on: boolean) {
+    inMotion = on;
     lightOn = on && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
       mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain;
     }
+    plainNext = on; if (!on) showPlain(false);
+  }
+
+  // Trusses and scaffolds that are alike (an effector's copies) have one shape between them, kept while any of them stands.
+  const shapes = new Map<string, { g: THREE.BufferGeometry; users: number }>();
+  function sharedShape(s: Surface) {
+    const k = JSON.stringify([s.kind, s.params, s.levels]);
+    let e = shapes.get(k);
+    if (!e) {
+      shapes.set(k, e = { g: buildSurfaceGeometry(s), users: 0 }); e.g.userData.shape = k;
+      if (e.g.getAttribute('position').count > 3000) e.g.computeBoundsTree(); // fast rays (outlines, picking), like models
+    }
+    e.users++;
+    return e.g;
+  }
+  function dropShape(g?: THREE.BufferGeometry) {
+    if (!g) return;
+    const e = shapes.get(g.userData.shape);
+    if (e?.g === g) { if (--e.users > 0) return; shapes.delete(g.userData.shape); }
+    g.dispose();
   }
 
   function dispose(o: THREE.Object3D) {
     const l = lights.get(o);
     if (l) { (l.mesh.children[0] as THREE.LineSegments | undefined)?.geometry.dispose(); l.mesh.removeFromParent(); lights.delete(o); } // the copy itself is shared
-    if (!o.userData.person) o.traverse((c) => (c as THREE.Mesh).geometry?.dispose()); // people share theirs
+    if (!o.userData.person) o.traverse((c) => { // people share theirs
+      dropShape((c as THREE.Mesh).geometry);
+      if (c instanceof THREE.Sprite) { c.material.map?.dispose(); c.material.dispose(); } // a label's picture
+    });
     o.removeFromParent();
   }
 
@@ -602,10 +652,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const moved = changed.some((x) => pose(lastProjectors.get(x.id)) !== pose(projKeys.get(x.id)));
     const sameSet = lastProjectors.size === projKeys.size && [...projKeys.keys()].every((k, i) => [...lastProjectors.keys()][i] === k);
     const cases = seen ? JSON.stringify(r.projectors.map((x) => [x.id, x.position, x.pan, x.tilt, x.roll, x.body, x.stack ? stackOffsets(x) : 0])) : ''; // a projector's case can stand in a camera's way
-    if (!sameSurfaces || !sameSet || changed.length > 1 || cases !== lastCases) redrawShadows();
+    if (!sameSurfaces || !sameSet || cases !== lastCases) redrawShadows();
     else if (touched.length) redrawShadows(list.filter((x) => touched.some((b) => lensSees(x, b))).map((x) => x.id));
-    if (sameSurfaces && sameSet && changed.length === 1) {
-      redrawShadows([changed[0].id]);
+    if (sameSurfaces && sameSet && changed.length) { // one projector, or all copies of an effector
+      redrawShadows(changed.map((x) => x.id));
       // its case also shadows the others' light: redraw theirs once it stops moving, not on every drag step
       if (moved && list.length > 1) { clearTimeout(settle); settle = setTimeout(() => { redrawShadows(); onRedraw?.(); }, 200); }
     }
@@ -623,6 +673,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   function updateSelection(fromSync = false) {
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
+    for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
     selectionBoxes.clear();
     const p = store.project.value;
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
@@ -709,16 +760,23 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     left.delete(x.id); shadowsDirty = left;
     return true;
   }
+  // The maps to draw before this picture. While something moves at most 16 of them, or fewer of a very big scene, longest waiting
+  // first: every shadow is then a few pictures late, but the view keeps up. The first still picture draws the rest.
+  function drawShadows(maps: typeof shadows, list: Projector[], dirty: true | Set<string>): Set<string> {
+    if (dirty === true) { maps.render(scene, list); return new Set(); }
+    const due = inMotion ? [...dirty].slice(0, Math.min(16, Math.max(1, Math.floor(20e6 / (maps.triangles || 1))))) : [...dirty];
+    if (due.length) maps.render(scene, list, new Set(due));
+    return new Set([...dirty].slice(due.length));
+  }
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras', list = shining();
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
     if (!shadowed()) { shadows.free(); lightShadows.free(); shadowsDirty = lightDirty = true; }
     else if (lightOn) {
-      if (lightDirty === true || lightDirty.size) lightShadows.render(scene, list, lightDirty === true ? undefined : lightDirty);
-      lightDirty = new Set();
+      lightDirty = drawShadows(lightShadows, list, lightDirty);
     } else if (shadowsDirty) {
-      shadows.render(scene, list, shadowsDirty === true ? undefined : shadowsDirty);
-      shadowsDirty = false;
+      const left = drawShadows(shadows, list, shadowsDirty);
+      shadowsDirty = left.size ? left : false;
     }
     const shadowTex = lightOn ? lightShadows.texture : shadows.texture;
     const still = p.settings.mode !== 'coverage', due = !still && animDue(), t0 = performance.now();
@@ -751,7 +809,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   syncAll(store.project.value);
 
   return {
-    animating, setLight, nextShadow, lightCopies: () => lights.size,
+    animating, setLight, nextShadow, lightCopies: () => lights.size || Number([...surfaces.values()].some((e) => (e.root.children[0] as THREE.Mesh | undefined)?.geometry?.userData.plain)), // or plain boxes
     setAimHover: (id: string | null) => { if (id === aimHover) return; aimHover = id; syncAll(store.project.value); onRedraw?.(); },
     paint: (look: PaneLook) => { if (look.wire !== wire) setWire(look.wire); for (const g of [...gizmos.values(), ...cams.values()]) paintGizmo(g, look); }, // before each view is drawn
     setInside: (to: 0 | 1 | 2) => {
@@ -787,6 +845,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       redrawShadows(); // with a projector on Solo the view has other shadow maps
     },
     setOnly: (ids: Set<string> | null) => { only = ids; redrawShadows(); },
+    adopt: (assetId: string, o: THREE.Object3D) => { assetCache.set(assetId, Promise.resolve(o)); }, // a model just read by its import: not read a second time
     whenLoaded: () => Promise.all([...loading]),
     resync: () => { redrawShadows(); syncAll(store.project.value); },
   };

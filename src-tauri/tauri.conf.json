@@ -28,7 +28,11 @@
       "assetProtocol": {
         "enable": true,
         "scope": [
-          "**"
+          "**/*.[mM][pP]4",
+          "**/*.[mM]4[vV]",
+          "**/*.[mM][oO][vV]",
+          "**/*.[wW][eE][bB][mM]",
+          "**/*.[mM][kK][vV]"
         ]
       }
     }

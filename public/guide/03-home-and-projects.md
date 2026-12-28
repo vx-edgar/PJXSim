@@ -102,7 +102,8 @@ It saves only when there are changes, and never asks anything. If the file was c
 - A project dropped on the window asks once: the app doesn't know which folder it came from. One you open with **Open** or a double-click saves back to its own file.
 - In a web browser each **Save** is a new download; a web page can't write over a file by itself.
 - Videos are linked, not stored in the file. Pick them again on the other computer.
-- Older `.pjx.json` files open too.
+- Older projects open as before, `.pjx.json` files too.
+- A project with imported models is saved in a smaller file since 28 December 2026. PJxSim 1.5.2 and older can't open it, so update the app on every computer. A project without models still opens everywhere.
 - In the preview installed as an app from Claude, **Save** writes the `.pjx` into your Downloads folder once you allow it to use files, then keeps writing to that same file. Inside Claude it can only save `.pjx.json`, which opens the same.
 
 ## Duplicate a project

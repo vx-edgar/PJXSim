@@ -21,16 +21,17 @@ export const isDesktop = '__TAURI_INTERNALS__' in globalThis;
 
 const beforeExt = (file: string) => file.search(/(\.pjxV)?\.[^.]*$/); // a share preview keeps both endings together
 // Gives the path of the saved file where we can write to it again (writeAt), else true; nothing when it was not saved.
-export async function download(name: string, text: string | Uint8Array, type = 'application/json', at?: string): Promise<string | true | undefined> {
+export async function download(name: string, data: string | Uint8Array | Blob, type = 'application/json', at?: string): Promise<string | true | undefined> {
   if (isDesktop) {
     const [{ save }, { writeTextFile, writeFile }] = await Promise.all([import('@tauri-apps/plugin-dialog'), import('@tauri-apps/plugin-fs')]);
     const ext = name.slice(name.lastIndexOf('.') + 1);
     const path = await save({ defaultPath: at ?? name, filters: [{ name: ext.toUpperCase(), extensions: [ext] }] });
-    if (path) try { await (typeof text === 'string' ? writeTextFile(path, text) : writeFile(path, text)); return path; } catch (e) { toast(`Could not save: ${e}`); }
+    if (path) try { await (data instanceof Blob ? saveFile(path, data) : typeof data === 'string' ? writeTextFile(path, data) : writeFile(path, data)); return path; } catch (e) { toast(`Could not save: ${e}`); }
     return;
   }
   const claude = (globalThis as any).claude; // set inside a claude.ai page (the browser preview), where plain downloads are blocked
   if (claude?.use) {
+    const text = data instanceof Blob ? await plain(data) : data;
     // Installed as an app and allowed to use files: write the real file (any type) into Downloads, never over another one.
     const desktop = await claude.use('desktop');
     if (desktop?.fs) try {
@@ -52,7 +53,7 @@ export async function download(name: string, text: string | Uint8Array, type = '
       return;
     }
   }
-  const url = URL.createObjectURL(new Blob([text as BlobPart], { type }));
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data as BlobPart], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000); // Safari on the iPad asks first and reads the file only after the answer
@@ -60,13 +61,25 @@ export async function download(name: string, text: string | Uint8Array, type = '
 }
 
 // Write a file saved or opened before, without asking. False: not possible (moved drive, no permission), so ask where.
-export async function writeAt(path: string, text: string): Promise<boolean> {
+export async function writeAt(path: string, file: Blob): Promise<boolean> {
   try {
-    if (isDesktop) await (await import('@tauri-apps/plugin-fs')).writeTextFile(path, text);
-    else await (await (globalThis as any).claude.use('desktop')).fs.writeFile(path, text);
+    if (isDesktop) await saveFile(path, file);
+    else await (await (globalThis as any).claude.use('desktop')).fs.writeFile(path, await plain(file));
     return true;
   } catch { return false; }
 }
+// Piece by piece, so a big project is never in memory whole; src-tauri/src/lib.rs puts them in a new file that takes the old one's place at the end.
+const PIECE = 16 * 2 ** 20;
+async function saveFile(path: string, file: Blob) {
+  const { invoke } = await import('@tauri-apps/api/core');
+  const to = JSON.stringify(path).replace(/[^\x20-\x7e]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`); // a header takes plain letters only
+  for (let at = 0; at === 0 || at < file.size; at += PIECE) {
+    const part = new Uint8Array(await file.slice(at, at + PIECE).arrayBuffer());
+    await invoke('save_file', part, { headers: { path: to, first: String(at === 0), last: String(at + PIECE >= file.size) } });
+  }
+}
+// The claude.ai preview takes a text or bytes; a project without models is text.
+const plain = async (file: Blob) => { const b = new Uint8Array(await file.arrayBuffer()); return b[0] === 0x7b ? new TextDecoder().decode(b) : b; };
 // When the file was last changed, on the desktop.
 export const fileTime = async (path: string) => (isDesktop ? import('@tauri-apps/plugin-fs').then((m) => m.stat(path)).then((s) => s.mtime?.getTime(), () => undefined) : undefined);
 

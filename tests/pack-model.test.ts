@@ -43,11 +43,11 @@ describe('packed models', () => {
     for (let i = 0; i < p.count; i++) obj += `v ${p.getX(i)} ${p.getY(i)} ${Math.sin(p.getX(i) * 3) * Math.cos(p.getY(i) * 2) * 0.2}\n`;
     for (let i = 0; i < n.count; i += 3) obj += `f ${n.getX(i) + 1} ${n.getX(i + 1) + 1} ${n.getX(i + 2) + 1}\n`;
     const big = { format: 'obj', fileName: 'r.obj', data: b64(obj) }, full = await packModels(show([undefined]), 1e8, { a: big });
-    const room = Math.round(full.assets.a.data.length / 4), { assets, thinned } = await packModels(show([undefined]), room, { a: big });
-    expect(thinned).toBe(true); expect(assets.a.data.length).toBeLessThanOrEqual(room);
+    const room = Math.round((full.assets.a.data as string).length / 4), { assets, thinned } = await packModels(show([undefined]), room, { a: big });
+    expect(thinned).toBe(true); expect((assets.a.data as string).length).toBeLessThanOrEqual(room);
     const s = new THREE.Box3().setFromObject(await open(assets.a)).getSize(new THREE.Vector3());
     expect(s.x).toBeCloseTo(10, 1); expect(s.y).toBeCloseTo(6, 1); expect(s.z).toBeGreaterThan(0.36);
-    expect(full.assets.a.data.length).toBeLessThan(big.data.length / 4);
+    expect((full.assets.a.data as string).length).toBeLessThan(big.data.length / 4);
   });
 });
 

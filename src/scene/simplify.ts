@@ -29,7 +29,7 @@ export async function simplified({ pos, idx, uv }: Shape): Promise<LightShape> {
     [out] = M.simplifyWithAttributes(idx, pos, 3, uv, 2, [w, w], null, want, ERROR, ['Prune']);
   } else {
     [out] = M.simplify(idx, pos, 3, want, ERROR, ['Prune']);
-    if (out.length > want * 2) [out] = M.simplifySloppy(idx, pos, 3, null, want, LOOSE);
+    if (out.length > want * 2 || !out.length) [out] = M.simplifySloppy(idx, pos, 3, null, want, LOOSE); // none left: a million small boxes, each too small to keep
   }
 
   // slivers with no area have no side to face

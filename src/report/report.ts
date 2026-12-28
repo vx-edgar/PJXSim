@@ -37,6 +37,12 @@ import { onStage } from '../share/on-stage';
 import type { AnalysisMode, Project, SavedView, Settings, ShotUnit } from '../model/types';
 
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+// A project file can come from anyone, so a report page runs only the scripts marked with this session's number, and loads nothing from outside.
+// One number for all: a zone's report sits in a page that must allow the same scripts.
+const NONCE = crypto.randomUUID();
+export const GUARD = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${NONCE}'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:">`;
+const onPress = (js: string) => `<script nonce="${NONCE}">document.currentScript.previousElementSibling.onclick = function () { ${js} };</script>`; // for the button just before it
+export const PRINT = `<button class="print">Print or save as PDF</button>${onPress('print()')}`;
 export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Acuity from seat', cameras: 'What the cameras see' };
 const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
@@ -244,7 +250,7 @@ ${figs.rows.slice(i, i + 28).map(({ projector: x, each, all: v }) => `<tr><td><i
   const total = pages.length, logo = await logoHtml(p, design.logo, false), doc = [textOf(design, 'docNo'), textOf(design, 'revision')].filter(Boolean).map((x) => `${esc(x)} · `).join('');
   const head = (i: number) => `<header>${logo}<h1>${esc(projectTitle(p))}</h1><span>${doc}Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page ${i + 1} of ${total}</span></header>`;
   const foot = `<footer>Brightness figures are planning estimates (lumens × ${s.efficiency} optical efficiency spread over the lit area, adjusted for angle), not site measurements. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
-  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(projectTitle(p))} report</title><style>
+  return `<!doctype html><html><head>${GUARD}<title>${esc(projectTitle(p))} report</title><style>
 @page { size: A4 landscape; margin: 10mm; }
 * { box-sizing: border-box; } body { font: 8.5pt/1.35 system-ui, -apple-system, sans-serif; color: #1a1a1a; margin: 0; }
 .sheet { width: 277mm; height: 190mm; display: flex; flex-direction: column; overflow: hidden; break-after: page; }
@@ -271,7 +277,7 @@ i.sq { display: block; width: 5mm; height: 4mm; border-radius: .8mm; } td.barc {
 footer { font-size: 7pt; color: #5a5a5a; border-top: .4pt solid #d6d6d6; padding-top: 1.5mm; margin-top: 2mm; }
 .print { position: fixed; top: 8px; right: 8px; padding: 6px 12px; } @media print { .print { display: none; } }
 @media screen { html { background: #d9d9d9; } body { width: max-content; margin: 16px auto; } .sheet { background: #fff; padding: 10mm; box-sizing: content-box; box-shadow: 0 4px 20px rgba(0,0,0,.15); margin-bottom: 16px; } }
-</style></head><body><button class="print" onclick="print()">Print or save as PDF</button>
+</style></head><body>${PRINT}
 ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('\n')}
 </body></html>`;
 }
@@ -280,17 +286,17 @@ ${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot}</div>`).join('
 // closing it is not allowed the button loads the app again, with the project as it was last saved by itself.
 const withBack = (html: string) => (document.documentElement.classList.contains('touch') ? html.replace('<body>', `<body><style>
 .print { top: 10px; height: 48px; padding: 0 20px; font: 600 18px system-ui, sans-serif; color: #fff; background: #1d1d1d; border: 1px solid #555; border-radius: 12px; } .print.back { left: 10px; right: auto; }
-@media screen { body { padding-top: 60px; } }</style><button class="print back" onclick="window.close(); setTimeout(() => location.replace('${location.href.split('#')[0].replace(/'/g, '%27')}'), 400)">‹ Back to PJxSim</button>`) : html);
+@media screen { body { padding-top: 60px; } }</style><button class="print back">‹ Back to PJxSim</button>${onPress(`window.close(); setTimeout(function () { location.replace('${location.href.split('#')[0].replace(/'/g, '%27')}'); }, 400)`)}`) : html);
 
 // One page with a tab for each zone's report. Each is a document of its own in there, so its Print button makes a PDF of that zone only.
-const zonesPage = (name: string, list: { zone: string; title: string; html: string }[]) => `<!doctype html><html><head><meta charset="utf-8"><title>${esc(list[0].title)}</title><style>
+const zonesPage = (name: string, list: { zone: string; title: string; html: string }[]) => `<!doctype html><html><head>${GUARD}<title>${esc(list[0].title)}</title><style>
 body { margin: 0; height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; font: 14px system-ui, -apple-system, sans-serif; background: #1d1d1d; color: #fff; }
 nav { display: flex; gap: 6px; align-items: center; padding: 8px 12px; overflow-x: auto; } nav b { margin-right: 8px; white-space: nowrap; }
 nav button { font: inherit; color: inherit; background: none; border: 1px solid #555; border-radius: 8px; padding: 6px 12px; white-space: nowrap; cursor: pointer; } nav button[aria-pressed=true] { background: #fff; color: #111; }
 iframe { flex: 1; border: 0; background: #d9d9d9; } iframe[hidden] { display: none; }
-</style></head><body><nav aria-label="Zones"><b>${esc(name)}</b>${list.map((x, i) => `<button aria-pressed="${!i}" data-title="${esc(x.title)}" onclick="show(${i})">${esc(x.zone)}</button>`).join('')}</nav>
+</style></head><body><nav aria-label="Zones"><b>${esc(name)}</b>${list.map((x, i) => `<button aria-pressed="${!i}" data-title="${esc(x.title)}">${esc(x.zone)}</button>${onPress(`show(${i})`)}`).join('')}</nav>
 ${list.map((x, i) => `<iframe title="${esc(x.zone)}"${i ? ' hidden' : ''} srcdoc="${esc(x.html)}"></iframe>`).join('\n')}
-<script>function show(n) { document.querySelectorAll('iframe').forEach(function (f, i) { f.hidden = i !== n; }); document.querySelectorAll('nav button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); if (i === n) document.title = b.dataset.title; }); }</script>
+<script nonce="${NONCE}">function show(n) { document.querySelectorAll('iframe').forEach(function (f, i) { f.hidden = i !== n; }); document.querySelectorAll('nav button').forEach(function (b, i) { b.setAttribute('aria-pressed', i === n); if (i === n) document.title = b.dataset.title; }); }</script>
 </body></html>`;
 
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
