@@ -36,7 +36,7 @@ test('after a drag stops, the picture equals a full redraw', async ({ page }) =>
   expect(await page.locator('.viewport canvas').screenshot()).toEqual(settled);
 });
 
-test('Proxy draws library projectors as a plain box and lens of the same size', async ({ page }) => {
+test('Boxy draws library projectors as a plain box and lens of the same size', async ({ page }) => {
   await freshPreset(page);
   const look = () => page.evaluate(() => {
     const { app } = (window as any).__pjx;
@@ -49,14 +49,14 @@ test('Proxy draws library projectors as a plain box and lens of the same size', 
   });
   const real = await look();
   expect(real.hw).toBe(true);
-  await page.getByRole('button', { name: 'Proxy' }).click();
+  await page.getByRole('button', { name: 'Boxy' }).click();
   await page.waitForTimeout(200);
   const proxy = await look();
   expect(proxy.tris).toBeLessThan(200);
   expect(proxy.shadow).toBeLessThan(200);
   expect(proxy.tris).toBeLessThan(real.tris);
   expect(proxy.size).toEqual(real.size); // same footprint as the real case
-  await page.getByRole('button', { name: 'Proxy' }).click();
+  await page.getByRole('button', { name: 'Boxy' }).click();
   await page.waitForTimeout(200);
   expect((await look()).tris).toBe(real.tris);
 });

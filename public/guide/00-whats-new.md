@@ -6,6 +6,10 @@
 - **Preview a page:** opens the page you work on at full size in your browser, without making the whole report. See [Preview a page](25-reports.md#preview-a-page).
 - **Edit the standard pages:** the pencil beside each page of the Presentation changes its title, texts and picture. See [Edit a standard page](25-reports.md#edit-a-standard-page).
 - **Paper size of the Technical report:** A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait. See [Paper size](25-reports.md#paper-size).
+- **Simplify on / off:** a button beside Boxy. Turn it off to keep big models, trusses and scaffolds in full detail while you move. See [Simplify](04-moving-around.md#simplify).
+- **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
+- **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).
+- **Inspector icons in your accent colour:** the icon of every section on the right takes the colour you pick in Settings. See [Accent colour](28-settings.md#units-and-view).
 - **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
 - **Your last change is kept when you close:** an edit made just before you close or reload PJxSim is no longer lost.
@@ -94,7 +98,7 @@
 - **Numbers on an iPad:** the first tap makes the field bigger, with big arrows; the second tap opens the keyboard. Drag a number with a finger or an Apple Pencil: the panel stays still while it changes.
 - **Rotate sliders on an iPad:** X, Y and Z sliders under the Rotate handles; the ring you turn lights up and the real angle shows beside each slider. See [Rotate](06-moving.md#rotate).
 - **Reset lens shift:** a round arrow beside the horizontal and the vertical shift slider puts it back to 0. See [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift).
-- **A look for each view:** in split view, **Wireframe**, **Beams** and **Proxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
+- **A look for each view:** in split view, **Wireframe**, **Beams** and **Boxy** are under each view and change only that view. See [Split view](04-moving-around.md#split-view).
 - **Throw ratio used in the report:** the **Projectors and lenses** list shows the throw ratio set on each projector, before the range of its lens. See [Technical report](25-reports.md#technical-report).
 - **Back from a report on an iPad:** the report has a **Back to PJxSim** button at the top left. See [Reports](25-reports.md).
 - **Check for updates in the browser and on an iPad:** it keeps your work and reloads the page with the latest version. See [Updates](28-settings.md#updates).
@@ -165,7 +169,7 @@
 - **Measure catches edges more easily:** a few pixels outside an edge or corner now still snaps to it.
 - **Move a dimension off the object:** both ends now move together and the line stays where you put it. It is still linked: move, turn or resize the object and the dimension follows at the same distance.
 - **Both ends of a dimension follow:** each end now stays on its own point, whichever way you snapped it (corner, edge, bounding box, straight along X, Y or Z, projector, image centre), so the dimension grows and shrinks with the object from either side. Ends drawn before this may be loose: draw those dimensions again.
-- **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Proxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See [Moving around the view](04-moving-around.md).
+- **Saved views remember the look:** a saved view also keeps **Grid**, **Beams**, **Boxy**, **Wire**, **Scale** and **Blend**, on or off, and brings them back when you open it. The report pictures follow. Press **Update** on an older view to add its look. See [Moving around the view](04-moving-around.md).
 - **Report from the claude.ai preview:** installed as an app, **Open report** opens the report in your default browser once you allow it. Elsewhere it saves the report as a file to open yourself. See [Reports](25-reports.md).
 - **Update and rename saved views:** open **Views** in the view bar. **Update** replaces a saved view with the camera and analysis mode you have now; **Rename** changes its name. See [Moving around the view](04-moving-around.md).
 - **Shorter first page in the Technical report:** the list of every projector is now a summary, **Projectors used**, with the quantity of each model and lens and the overall total. The full list stays in the projector schedule. See [Reports](25-reports.md).
@@ -208,7 +212,7 @@
 
 ## 21 December 2026
 
-- **Proxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See [Proxy](04-moving-around.md#proxy).
+- **Boxy** in the view bar: library projectors are drawn as a plain box and lens the size of the real ones, so moving and orbiting stay quick with many projectors. Turn it off to see the maker's models again. See [Boxy](04-moving-around.md#boxy).
 - **Wire** now turns projector bodies and lenses into wireframe too, not only truss and scaffold.
 - **Middle drag** pans the view, like left drag.
 

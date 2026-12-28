@@ -40,7 +40,7 @@ export class Shots {
   }
   tool(name) { return this.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true }); }
   mode(name) { return this.page.getByRole('radiogroup', { name: 'Analysis' }).getByRole('radio', { name }).dispatchEvent('click'); }
-  view(name) { return this.page.getByRole('group', { name: 'View', exact: true }).getByRole('button', { name }); }
+  view(name) { return this.page.locator('.viewbar').getByRole('button', { name }); }
   insp() { return this.page.locator('.inspector'); }
   // Camera in the app's own axes (Z up): where it stands and what it looks at.
   cam(pos, target) { return this.run(({ vp }, [p, t]) => { vp.setView('persp'); const c = ([x, y, z]) => [x, z, -y]; vp.camera.position.set(...c(p)); vp.orbit.target.set(...c(t)); vp.orbit.update(); vp.invalidate(); }, [pos, target]).then(() => this.wait()); }

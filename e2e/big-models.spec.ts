@@ -55,6 +55,18 @@ test('moving a big model draws its light copy, stopping brings back the very sam
   expect(await shot(page)).toEqual(before);
 });
 
+test('Simplify off: a big model stays in full while it moves', async ({ page }) => {
+  await bigWall(page);
+  await page.getByRole('button', { name: 'Simplify', exact: true }).click(); await page.waitForTimeout(600);
+  await watch(page);
+  const view = await page.evaluate(async () => {
+    const { app } = (window as any).__pjx, S = (window as any).SEEN;
+    for (let i = 0; i < 4; i++) { const n = S.view.length; app.store.commit('Move', (d: any) => { d.surfaces[0].position[0] += 0.1; }, { merge: 'big' }); do await new Promise((r) => requestAnimationFrame(r)); while (S.view.length === n); }
+    return S.view as number[];
+  });
+  expect(Math.min(...view)).toBeGreaterThan(19000);
+});
+
 test('orbiting draws the light copy with its selection colour, and never while a picture is taken', async ({ page }) => {
   await bigWall(page);
   await page.evaluate(() => (window as any).__pjx.app.actions.select(['W']));

@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, measureColor, structureWire, proxyBodies, shadowsOn, splitView, type PaneLook } from '../core/view-prefs';
+import { solo, showBeams, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
@@ -439,12 +439,12 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   // so everything else (rays, figures, pictures, exports) always finds the full models.
   function setLight(on: boolean) {
     inMotion = on;
-    lightOn = on && lights.size > 0;
+    lightOn = on && simplify.value && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
       mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain;
     }
-    plainNext = on; if (!on) showPlain(false);
+    plainNext = on && simplify.value; if (!on) showPlain(false);
   }
 
   // Trusses and scaffolds that are alike (an effector's copies) have one shape between them, kept while any of them stands.

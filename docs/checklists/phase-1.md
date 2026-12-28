@@ -256,7 +256,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] View bar > Views: click a saved view, move the camera, open the list again: that view is highlighted, so you know which one to update.
 - [ ] View bar > Views: go to a saved view, move the camera or change the analysis mode, then press **Update** (the round arrow) beside it. Click the view later: it opens as you left it. Undo brings the old one back.
 - [ ] Press **Rename** (the pencil) beside a saved view, type a name and press Enter: the list and the report use the new name. Escape keeps the old one.
-- [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Proxy, Scale and Blend.
+- [ ] Turn Wire on and Grid off, save a view, then turn them back. Click the view: Wire is on and Grid is off again. The same for Beams, Boxy, Scale and Blend.
 - [ ] Click a view saved in an older project: the camera moves and the display switches stay as they are.
 - [ ] Press **PNG** (the picture) beside a saved view: a wide picture of it is saved, as the view was stored, and the 3D view stays as it was. The same on the desktop app (it asks where) and on the iPad.
 - [ ] Report: each saved view's picture shows its own look, and the 3D view afterwards is as you left it.
@@ -427,7 +427,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad, press Check for updates in Settings: it says you have the latest version and Settings stays open. When a newer version is out, the page reloads and comes back to Settings, and your last change is still in the project. Without internet it says so and nothing reloads.
 - [ ] On the iPad, press Rotate: three sliders are under the rings. Slide X: the red ring lights up, the item turns and the real angle beside the slider matches the inspector; one Undo takes it back.
 - [ ] On the iPad, open Scale, Views or a tool's menu: the lines are tall and easy to hit.
-- [ ] Choose Four views: Wireframe, Beams and Proxy are under each view and change only that one.
+- [ ] Choose Four views: Wireframe, Beams and Boxy are under each view and change only that one.
 
 ## Throw ratio used in the report (25 December)
 
@@ -596,6 +596,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Save**: its icon spins, and turns back when the save is done.
 - [ ] **Settings**, **General**, **Autosave every** 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.
 
+## Simplify button (28 December)
+
+- [ ] **Simplify** beside Boxy is on. Orbit with a big model and a scaffold: both get simpler, and are back in full when you stop.
+- [ ] Turn it off and orbit: both stay in full detail. Close and open the app: it is still off.
+- [ ] The projector button is called **Boxy** (it was Proxy), also under each view in split view.
+- [ ] The view bar has four groups: camera, what shows (Grid, Beams, Scale), how it is drawn (Wireframe, Boxy, Simplify), analysis.
+
 ## Trusses and scaffolds as boxes while moving (28 December)
 
 - [ ] With trusses and scaffolds in the scene, orbit, pan and zoom: they are plain see-through boxes, and every tube is back when you stop.
@@ -671,3 +678,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Presentation: press the pencil on **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad: drag the window by its title, and take a snapshot.
 - [ ] In **Technical**, pick another **Paper size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+
+## Inspector icons in the accent colour (28 December)
+
+- [ ] Select a projector: the icons of the sections on the right are in the accent colour. Pick another **Accent colour** in Settings: they follow at once.

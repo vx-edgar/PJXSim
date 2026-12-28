@@ -22,11 +22,12 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard) | Getting to the angle you need |
 | [The view cube](04-moving-around.md#the-view-cube) | Looking straight at one side, and never losing your direction |
-| [The view bar](04-moving-around.md#the-view-bar) | The camera views and display switches (left), and the analysis modes (right) |
+| [The view bar](04-moving-around.md#the-view-bar) | Choosing where you look from, what shows, how it is drawn, and the analysis mode |
 | [Look through a lens](04-moving-around.md#look-through-a-lens) | Seeing exactly what a projector sees: what its image covers and what blocks it |
 | [Beams](04-moving-around.md#beams) | Seeing where every projector throws, and what stands in the way |
 | [Wireframe](04-moving-around.md#wireframe) | Seeing what stands behind or inside something, like X-ray |
-| [Proxy](04-moving-around.md#proxy) | Keeping the view quick with many projectors |
+| [Boxy](04-moving-around.md#boxy) | Keeping the view quick with many projectors |
+| [Simplify](04-moving-around.md#simplify) | Choosing between smooth movement and full detail while you move |
 | [Scale reference](04-moving-around.md#scale-reference) | Checking that a model has its true size |
 | [Saved views](04-moving-around.md#saved-views) | Coming back to the same picture with one click, laying out the report, and giving your client ready-made views |
 | [From a seat](04-moving-around.md#from-a-seat) | Seeing the show as the audience does |
