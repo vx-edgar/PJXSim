@@ -23,6 +23,7 @@
 - **Home with a side menu:** the start buttons, your projects (on this device or in the shared folder), updates and the guide are down the left side, and the projects have the rest of the window. See [Home](03-home-and-projects.md#home).
 - **Check for updates stays in Settings:** in the browser and on an iPad it says when you have the latest version, and no longer goes to Home. See [Updates](28-settings.md#updates).
 - **Big models move like small ones:** while you orbit, pan or drag, a big model or one of many parts is drawn in a lighter copy, and sharp again when you stop. Letting go no longer freezes the app. See [Big models](09-models.md#big-models).
+- **Trusses and scaffolds move as boxes:** while you orbit, pan or drag they are plain see-through boxes, and every tube is back when you stop. See [Boxes while moving](12-truss-and-scaffold.md#boxes-while-moving).
 - **Autosave every few minutes:** pick a time in Settings, and the project saves itself to its file or the shared folder. See [Autosave](03-home-and-projects.md#autosave).
 - **Loading icon while saving:** the Save icon spins until the save is done.
 - **PDF floor plans:** choose a PDF, click the page, and type the drawing scale such as 1 : 100. The floor gets its real width by itself. See [A page of a PDF](08-surfaces.md#a-page-of-a-pdf).

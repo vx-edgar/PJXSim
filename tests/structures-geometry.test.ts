@@ -54,3 +54,15 @@ test('square truss and Layher wall build inside their outside size', () => {
   w.computeBoundingBox();
   expect(w.boundingBox!.max.x - w.boundingBox!.min.x).toBeGreaterThan(6.2);
 });
+
+test('the plain boxes drawn while something moves stand where the structure does', () => {
+  for (const k of STRUCTURE_KINDS) {
+    const g = buildStructure(createSurface(k)), p = g.userData.plain as THREE.BufferGeometry;
+    g.computeBoundingBox(); p.computeBoundingBox();
+    const slack = k === 'scaffold-tower' ? 0.08 : 0.03; // the feet of a scaffold stick out of its box
+    for (const e of ['min', 'max'] as const) for (const a of ['x', 'y', 'z'] as const) near(p.boundingBox![e][a], g.boundingBox![e][a], slack);
+    expect(tris(p), k).toBeLessThan(tris(g) / 4);
+    const pos = p.getAttribute('position'), n = p.getAttribute('normal');
+    expect(pos.array.every(Number.isFinite) && n.array.every(Number.isFinite), k).toBe(true);
+  }
+});

@@ -10,6 +10,7 @@ const SIDES = 6, CHORD_R = TRUSS.chord / 2, DIAG_R = 0.009, HALF = TRUSS.size / 
 
 class Builder {
   pos: number[] = []; nor: number[] = []; idx: number[] = [];
+  constructor(readonly plain?: Builder) {} // takes the same structure as whole boxes, for the picture while something moves
   private vert(p: V, n: V) { this.pos.push(p.x, p.y, p.z); this.nor.push(n.x, n.y, n.z); return this.pos.length / 3 - 1; }
   tube(a: V, b: V, r: number) {
     const d = b.clone().sub(a); if (d.lengthSq() < 1e-10) return;
@@ -46,7 +47,15 @@ class Builder {
       if (k % 2 === 0) this.tube(corner(k, j), corner(k + 1, j2), DIAG_R); else this.tube(corner(k, j2), corner(k + 1, j), DIAG_R);
     }
   }
+  ring(P: V[], U: V[], W: V[]) { // the four faces of a square truss along centre points P[k]
+    const h = TRUSS.size / 2;
+    for (const [A, a, B] of [[U, 1, W], [U, -1, W], [W, 1, U], [W, -1, U]] as const) for (let k = 0; k + 1 < P.length; k++) {
+      const [p, q, r, s] = [[k, -h], [k + 1, -h], [k + 1, h], [k, h]].map(([i, b]) => this.vert(P[i].clone().addScaledVector(A[i], a * h).addScaledVector(B[i], b), A[i].clone().multiplyScalar(a)));
+      this.idx.push(p, q, r, p, r, s);
+    }
+  }
   block(c: V) { // a 0.29 m corner block (box corner): its 12 edges
+    this.plain?.box(c, TRUSS.size, TRUSS.size, TRUSS.size);
     const e = HALF, p = (x: number, y: number, z: number) => v3(c.x + x * e, c.y + y * e, c.z + z * e);
     for (const [i, j] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) { this.tube(p(i, -1, j), p(i, 1, j), CHORD_R); this.tube(p(-1, i, j), p(1, i, j), CHORD_R); this.tube(p(i, j, -1), p(i, j, 1), CHORD_R); }
   }
@@ -54,8 +63,10 @@ class Builder {
     const d = b.clone().sub(a), n = Math.max(1, Math.round(d.length() / TRUSS.size)), w = d.clone().normalize().cross(up).normalize();
     const P = Array.from({ length: n + 1 }, (_, k) => a.clone().addScaledVector(d, k / n));
     this.truss(P, P.map(() => up), P.map(() => w));
+    const long = (n: number) => Math.abs(n) > 1e-6 ? Math.abs(n) : TRUSS.size; // it runs along one axis
+    this.plain?.box(a.clone().add(b).multiplyScalar(0.5), long(d.x), long(d.y), long(d.z));
   }
-  plate(c: V, p: Record<string, number>) { if (p.plate === 1) this.disc(c, p.plateSize / 2, PLATE_THICK); else this.box(v3(c.x, c.y + PLATE_THICK / 2, c.z), p.plateSize, PLATE_THICK, p.plateSize); }
+  plate(c: V, p: Record<string, number>) { if (p.plate === 1) this.disc(c, p.plateSize / 2, PLATE_THICK); else this.box(v3(c.x, c.y + PLATE_THICK / 2, c.z), p.plateSize, PLATE_THICK, p.plateSize); this.plain?.plate(c, p); }
   geometry() {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
@@ -65,8 +76,9 @@ class Builder {
   }
 }
 
+// `userData.plain` of the shape holds the structure as plain boxes (sync.ts draws them while something moves).
 export function buildStructure(s: Surface): THREE.BufferGeometry {
-  const b = new Builder(), p = s.params, H = TRUSS.size / 2, X = v3(1, 0, 0), Y = v3(0, 1, 0);
+  const plain = new Builder(), b = new Builder(plain), p = s.params, H = TRUSS.size / 2, X = v3(1, 0, 0), Y = v3(0, 1, 0);
   switch (s.kind) {
     case 'truss-line': b.straightTruss(v3(-p.length / 2, H, 0), v3(p.length / 2, H, 0), Y); break;
     case 'truss-corner': { // a 0.29 m box (its 12 edges) with an arm out of each used face
@@ -85,7 +97,7 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
       const R = p.diameter / 2 - H, n = 64; // 8 steps per 45°, whatever the split (parts only change the piece list)
       const P: V[] = [], W: V[] = [];
       for (let k = 0; k <= n; k++) { const t = (k / n) * Math.PI * 2; P.push(v3(R * Math.cos(t), H, R * Math.sin(t))); W.push(v3(Math.cos(t), 0, Math.sin(t))); }
-      b.truss(P, P.map(() => Y), W);
+      b.truss(P, P.map(() => Y), W); plain.ring(P, P.map(() => Y), W);
       break;
     }
     case 'truss-tower': b.plate(v3(0, 0, 0), p); b.straightTruss(v3(0, PLATE_THICK, 0), v3(0, PLATE_THICK + p.height, 0), X); break;
@@ -98,6 +110,7 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
     case 'scaffold-tower': {
       // a wall of `bays` bays along X (1 = a tower); uprights on two lines, front (z = d) and back (z = -d)
       const bays = wallBays(p), W = p.width, x0 = -(bays * W) / 2, d = p.depth / 2, j = LAYHER.jack, h = p.height, r = LAYHER.tube / 2, levels = s.levels ?? [];
+      plain.box(v3(0, (j + h) / 2, 0), bays * W + 2 * r, j + h, p.depth + 2 * r);
       const xs = Array.from({ length: bays + 1 }, (_, i) => x0 + i * W);
       for (const x of xs) for (const z of [-d, d]) { b.box(v3(x, 0.003, z), 0.15, 0.006, 0.15); b.tube(v3(x, 0, z), v3(x, j, z), 0.019); b.tube(v3(x, j, z), v3(x, j + h, z), r); }
       for (const l of ledgerLevels(h, levels)) {
@@ -114,5 +127,7 @@ export function buildStructure(s: Surface): THREE.BufferGeometry {
       break;
     }
   }
-  return b.geometry();
+  const g = b.geometry(), boxes = g.userData.plain = plain.geometry();
+  g.addEventListener('dispose', () => boxes.dispose());
+  return g;
 }

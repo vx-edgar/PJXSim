@@ -596,6 +596,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **Save**: its icon spins, and turns back when the save is done.
 - [ ] **Settings**, **General**, **Autosave every** 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.
 
+## Trusses and scaffolds as boxes while moving (28 December)
+
+- [ ] With trusses and scaffolds in the scene, orbit, pan and zoom: they are plain see-through boxes, and every tube is back when you stop.
+- [ ] Drag a scaffold: the same, and its shadow on the wall stays that of the tubes.
+
 ## Big models that move like small ones (27 December)
 
 - [ ] Open a project with a big model. Orbit, pan and zoom: it moves at once, a little plainer, and is sharp again when you stop.
