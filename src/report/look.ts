@@ -87,7 +87,7 @@ ${PRINT_CSS} @media screen { body { width: max-content; margin: 16px auto; } .pg
 
 const SHEET_PRES = `.pg { padding: 7mm; } .pg > * { border: var(--hair) solid var(--edge); border-top: 0; } .pg > .body { border-top: var(--hair) solid var(--edge); border-bottom: 0; } /* the frame round the page, and the title block's top line */
 .pg > footer { border-bottom: 0; padding: 1.2mm 4mm; background: linear-gradient(var(--line), var(--line)) top / 100% var(--hair) no-repeat; }
-.pg > header { display: flex; border-top: var(--hair) solid var(--edge); } header > div { flex: 0 1 auto; min-width: 0; padding: 1.4mm 4mm; border-left: var(--hair) solid var(--line); } header > div:first-child { border-left: 0; } header > .long { flex: 1 1 14mm; }
+.pg > header { display: flex; border-top: var(--hair) solid var(--edge); } header > div { flex: 0 1 auto; min-width: 0; padding: 1.4mm 4mm; border-left: var(--hair) solid var(--line); } header > div:first-child { border-left: 0; } header > .long { flex: 1 1 14mm; } header > .first { flex-grow: 2.2; }
 header small { display: block; font-size: 7pt; color: var(--soft); } header b { display: block; font-size: 9.5pt; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .split { display: flex; height: 100%; } .pic { flex: 1; } .side { flex: 0 0 104mm; border-left: var(--hair) solid var(--line); } .side > * { padding: 5mm 6mm; border-bottom: var(--hair) solid var(--line); } .side > :last-child { border-bottom: 0; }
 .plain { padding: 7mm 9mm; height: 100%; display: flex; flex-direction: column; } .plain > .head { display: flex; justify-content: space-between; gap: 12mm; margin-bottom: 5mm; } .rest { flex: 1; min-height: 0; } .plain .pnote { flex: 0 0 110mm; } .side .pnote { margin-top: 2mm; }
