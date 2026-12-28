@@ -146,6 +146,18 @@
   "ET-DLE020G": {"fNumber": [2.0], "focalMm": [4.1, 4.4], "source": "https://bizpartner.panasonic.net/public/ppr/file_view/214356"},
   "ET-DLE250": {"fNumber": [1.8, 2.4], "focalMm": [33.9, 53.2], "source": "https://oc.connect.panasonic.com/sites/default/files/media/document/2023-02/et-dle250_spec_en.pdf"},
   "ET-DLE105": {"fNumber": [1.85, 2.35], "focalMm": [14.7, 19.7], "source": "https://eu.connect.panasonic.com/sites/default/files/media/document/2017-03/ET-DLE105_manual_en.pdf"},
-  "ET-DLE085": {"fNumber": [1.85, 2.2], "focalMm": [11.8, 14.6], "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"}
+  "ET-DLE085": {"fNumber": [1.85, 2.2], "focalMm": [11.8, 14.6], "source": "https://ap.pnd.panasonic.com/in/ko/et-dle085"},
+  "ET-DLE020": {"fNumber": [2.0], "focalMm": [4.1, 4.4], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-DLE035": {"fNumber": [2.0], "focalMm": [5.3], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-DLE055": {"fNumber": [1.8], "focalMm": [11.9], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-DLE060": {"fNumber": [1.85, 2.34], "focalMm": [9.16, 12.1], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-DLE150": {"fNumber": [1.8, 2.4], "focalMm": [19.4, 27.9], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-DLE350": {"fNumber": [1.8, 2.2], "focalMm": [52.8, 79.5], "source": "https://na.panasonic.com/ns/235391_et-dle350_spec_en.pdf"},
+  "ET-DLE450": {"fNumber": [1.8, 2.4], "focalMm": [79.5, 125.2], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-D75LE50": {"fNumber": [2.5], "focalMm": [14.8], "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"},
+  "ET-ELT22": {"fNumber": [1.8, 2.3], "focalMm": [45.6, 73.8], "source": "https://na.panasonic.com/ns/250273_ET-ELW21ELW20ELT22ELT23_Operating_Instructions_English.pdf"},
+  "ET-ELT23": {"fNumber": [1.8, 2.3], "focalMm": [73.9, 117.1], "source": "https://na.panasonic.com/ns/250273_ET-ELW21ELW20ELT22ELT23_Operating_Instructions_English.pdf"},
+  "ET-ELW20": {"fNumber": [1.8, 2.3], "focalMm": [20.4, 27.6], "source": "https://na.panasonic.com/ns/250273_ET-ELW21ELW20ELT22ELT23_Operating_Instructions_English.pdf"},
+  "ET-ELW21": {"fNumber": [2.0], "focalMm": [13.05], "source": "https://na.panasonic.com/ns/250273_ET-ELW21ELW20ELT22ELT23_Operating_Instructions_English.pdf"}
  }
 }

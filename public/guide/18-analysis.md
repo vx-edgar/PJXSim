@@ -93,7 +93,7 @@ The colours are a rule of thumb, not a standard. Where images overlap, the small
 - It is worked out for each projector from the maker's focal length and F-number at your zoom, the size of its chip, and the distance it is focused on. A long lens has a shallow range, a wide lens a deep one.
 - Set the focus in the inspector: see [Focus distance](14-projector-settings.md#focus-distance).
 - Where images overlap, each one counts by its share of the light. Use **Solo** to see one projector alone.
-- **Grey stripes** mean the maker's figures are not in the library. PJxSim then shows nothing rather than a guess. Most Panasonic lenses have them; the other makers do not yet.
+- **Grey stripes** mean the maker's figures are not in the library. PJxSim then shows nothing rather than a guess. Nearly all Panasonic lenses have them; the other makers do not yet.
 
 This is an estimate of focus only, for a perfect lens. A real picture is a little softer, most in the corners, and mirror and ultra short throw lenses follow it only roughly.
 
