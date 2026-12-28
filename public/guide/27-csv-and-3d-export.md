@@ -7,7 +7,7 @@
 **How to use it**
 
 1. Press **File › Report**.
-2. Press **Download CSV** for the projectors, **Structures CSV** for truss and scaffold pieces, or **Cameras CSV** for the calibration cameras.
+2. Press the small arrow beside **Open report**: **Projectors as CSV**, **Structures as CSV** for truss and scaffold pieces, or **Cameras as CSV** for the calibration cameras.
 
 There is one row per switched-on projector of the active design option, live copies included, and a list of how many of each projector and lens below them. A row holds the option, name, brand, model, lens, lumens, resolution, position (metres, Z up), pan, tilt and roll, throw ratio, lens shift and its limits, throw distance, image size, pixel size, lux and contrast at the image centre (estimates), group, test pattern, colour and ambient light.
 

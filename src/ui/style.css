@@ -531,36 +531,43 @@ body.home-window { overflow: hidden; }
 /* report dialog: logo (mid grey behind it, so white and black logos both show) */
 .report-logo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; } .report-logo .check { margin: 0; }
 .report-logo img { height: 34px; max-width: 140px; object-fit: contain; padding: 4px 8px; border-radius: 4px; background: #808080; } .report-logo img.off { opacity: .35; }
-/* the choices of the report: names in one column, every control the same width beside them */
-.report-opts { display: grid; gap: 8px; margin: 14px 0; padding: 12px 0; border-block: 1px solid var(--line); } .report-opts .f { display: grid; grid-template-columns: 84px minmax(0, 1fr); align-items: center; gap: 8px; margin: 0; } .report-opts .f > span { font-size: inherit; }
-.report-opts .seg { display: flex; flex-wrap: wrap; } .report-opts .seg > button { flex: 1; justify-content: center; }
-/* the report window floats over the stage; menus, Settings and Home open over it. Under 620 px its two columns become one. */
-.dialog.report-win { position: fixed; z-index: 38; top: 126px; right: 12px; width: min(600px, calc(100vw - 24px)); height: min(740px, calc(100vh - 150px)); min-width: 320px; min-height: 240px; max-width: 100vw; max-height: 100vh; padding: 0; display: flex; flex-direction: column; overflow: hidden; container: report / inline-size; }
-.win-edge { position: absolute; z-index: 2; touch-action: none; } .win-edge:is(.n, .s) { left: 0; right: 0; height: 6px; cursor: ns-resize; } .win-edge:is(.e, .w) { top: 0; bottom: 0; width: 6px; cursor: ew-resize; }
-.win-edge:is(.ne, .nw, .sw, .se) { width: 14px; height: 14px; } .win-edge:is(.n, .ne, .nw) { top: 0; } .win-edge:is(.s, .se, .sw) { bottom: 0; } .win-edge:is(.e, .ne, .se) { right: 0; } .win-edge:is(.w, .nw, .sw) { left: 0; }
-.touch .win-edge:is(.n, .s) { height: 12px; } .touch .win-edge:is(.e, .w) { width: 12px; } .touch .win-edge:is(.ne, .nw, .sw, .se) { width: 22px; height: 22px; }
-.win-edge:is(.nw, .se) { cursor: nwse-resize; } .win-edge:is(.ne, .sw) { cursor: nesw-resize; } .win-edge.se::before { content: ''; position: absolute; right: 4px; bottom: 4px; width: 8px; height: 8px; border: solid #6a6a6a; border-width: 0 2px 2px 0; border-radius: 0 0 4px; } .win-edge.se:hover::before { border-color: var(--text); }
-.report-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; } .report-win .dialog-foot { margin: 0; padding: 10px 16px; border-top: 1px solid var(--line); }
-.report-win .report-pres { max-height: none; overflow: visible; } @container report (max-width: 460px) { .report-opts .f { grid-template-columns: minmax(0, 1fr); gap: 3px; } } @container report (max-width: 620px) { .report-win .report-pres { grid-template-columns: minmax(0, 1fr); } .report-win .page-edit { order: -1; } }
-.report-zone { margin-bottom: 10px; } .report-win .snap { width: 100%; margin-bottom: 10px; } .report-win .preview { margin-right: auto; max-width: 100%; } .preview span { overflow: hidden; text-overflow: ellipsis; }
-.report-views { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin-bottom: 10px; } .report-views > div { position: relative; min-width: 0; }
-.report-views .shot { display: block; width: 100%; aspect-ratio: 14 / 9; padding: 0; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: #111; cursor: pointer; } .report-views .shot:hover { border-color: #6a6a6a; } .report-views img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.report-views .check, .report-views span { margin: 4px 0 0; overflow-wrap: anywhere; } .report-views .btn.icon { position: absolute; top: 4px; right: 4px; background: rgba(20, 20, 20, .75); }
-.report-win :is(.page-row, .page-list, h4) .btn.small { justify-content: center; } .page-row { display: flex; align-items: center; gap: 4px; border-radius: var(--r-m); padding: 0 4px; } .page-row .check { margin: 2px 0; } .page-row .btn.small { padding: 0 6px; } :is(.page-row, .page-list li).on { color: var(--on); background: var(--on-fill); }
-/* report dialog: presentation layout */
-.report-pres { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; max-height: 62vh; overflow: auto; margin-top: 8px; }
-.page-list { list-style: none; margin: 0; padding: 0; } .page-list li { display: flex; align-items: center; gap: 4px; } .page-list li .check { margin: 2px 0; } .page-list li:focus { outline: none; } .page-list li:focus-visible { outline: 2px solid var(--lamp); outline-offset: -2px; }
-.pick { flex: 1; min-width: 0; align-self: stretch; padding: 2px 0; text-align: left; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; } .touch .pick { min-height: 40px; }
-.page-list .btn.small { padding: 0 6px; }
-.page-list li { border-radius: var(--r-m); padding: 0 4px; } .page-list li:is(.drop-before, .drop-after) { border-radius: 0; } /* a straight line */
-.templates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .templates .btn { display: flex; flex-direction: column; align-items: center; gap: 5px; height: auto; padding: 8px 4px; }
+/* the report, in place of the inspector: rows that open one at a time, with the button that makes it at the foot */
+.right.for-report { overflow: hidden; } .right.for-report > :not(.report-panel) { display: none; }
+.report-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; font-size: 13px; } .report-panel > header { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 10px 4px 16px; } .report-panel h3 { margin: 0; padding: 0; font-size: 15px; }
+.report-panel > header > .btn.icon { margin-left: auto; } .report-panel > header .menu > .btn { border: 0; background: none; font-weight: 500; } .report-panel > header .menu > .btn:hover { background: var(--hover); }
+.report-panel .set-page { padding: 0 16px 12px; } .report-panel h5 { margin: 8px 0 0; font-size: 12px; font-weight: 500; color: var(--muted); }
+.report-panel .set-in { align-items: stretch; } .report-panel .set-in > .btn { align-self: flex-start; } .report-panel .set-in .check { margin: 0; min-height: 26px; } .report-panel .check i.muted { margin-left: auto; font-style: normal; font-size: 11.5px; }
+.report-panel > footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.split-btn { display: flex; } .split-btn > .btn { border-radius: var(--r-s) 0 0 var(--r-s); } .split-btn .menu > .btn { height: 100%; margin-left: 1px; padding: 0 7px; border-radius: 0 var(--r-s) var(--r-s) 0; color: var(--lamp-ink); background: var(--lamp); border-color: var(--lamp); }
+.report-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; align-items: end; } .report-two > .full { grid-column: 1 / -1; }
+.report-panel .f { display: flex; flex-direction: column; gap: 3px; margin: 0; min-width: 0; } .report-panel .f > span { font-size: 12px; color: var(--muted); display: block; white-space: normal; line-height: 1.3; } .report-panel .f i { font-style: normal; }
+.report-panel .f > .field { width: 100%; border-color: transparent transparent #3c3c3c; border-radius: 0; background: none; padding-inline: 1px; } .report-panel .f > .field:hover { border-bottom-color: #6a6a6a; } .report-panel .f > .field:focus { border-bottom-color: var(--lamp); } .report-panel .f option { background: var(--raise); }
+.report-panel textarea.field { height: auto; min-height: 40px; padding-block: 5px; resize: vertical; font: inherit; line-height: 1.45; }
+.report-none { list-style: none; margin: 0; padding: 0; } .report-none li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; } .report-none i { flex: none; font-style: normal; font-size: 11.5px; }
+.report-do { display: flex; gap: 6px; } .page-edit { display: flex; flex-direction: column; gap: 10px; } .page-edit > .btn { align-self: flex-start; } .page-pic, .page-pic > div { display: flex; flex-direction: column; gap: 10px; align-items: stretch; } .page-pic .btn { align-self: flex-start; }
+.page-pic .thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: var(--r-m); }
+.report-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; } .report-views > div { position: relative; min-width: 0; }
+.report-views .shot, .report-views .snap { display: block; width: 100%; aspect-ratio: 14 / 9; padding: 0; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: #111; cursor: pointer; } .report-views .shot:hover { border-color: #6a6a6a; } .report-views img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.report-views .snap { display: flex; align-items: center; justify-content: center; gap: 6px; border-style: dashed; border-color: #4a4a4a; color: var(--muted); background: none; } .report-views .snap:hover:not(:disabled) { color: var(--text); border-color: #6a6a6a; }
+.report-views .check, .report-views span { margin: 4px 0 0; overflow-wrap: anywhere; } .report-views .btn.icon { position: absolute; top: 4px; right: 4px; background: rgba(20, 20, 20, .75); opacity: 0; } .report-views > div:is(:hover, :focus-within) .btn.icon, .touch .report-views .btn.icon { opacity: 1; }
+/* the pages of the report under the 3D view */
+.centre-foot { flex: none; min-width: 0; } .upright .centre-foot { grid-area: bar; }
+.report-strip { display: flex; align-items: flex-start; gap: 14px; padding: 11px 14px 8px; overflow: auto hidden; border-top: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; }
+.strip-page { position: relative; scroll-margin-inline: 14px; flex: none; min-width: 84px; font-size: 11.5px; } .strip-page:focus { outline: none; } .strip-page .pick { display: flex; flex-direction: column; align-items: center; width: 100%; padding: 0; border: 0; background: none; color: var(--text); font: inherit; cursor: pointer; }
+.page-pic-in { position: relative; display: block; overflow: hidden; border-radius: 3px; background: #2a2b2e; box-shadow: 0 0 0 1px #3a3b3f; } .page-pic-in iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
+.strip-page .cap { align-self: stretch; width: 0; min-width: 100%; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; } .strip-page .cap i { font-style: normal; color: var(--muted); }
+.strip-page.on .page-pic-in { outline: 2px solid var(--on); outline-offset: 2px; } .strip-page.on .cap { color: var(--on); } .strip-page.off .page-pic-in { opacity: .35; } .strip-page.off:not(.on) .cap { color: var(--muted); }
+.strip-page .tick { position: absolute; top: 0; right: 0; display: grid; place-items: center; width: 26px; height: 26px; cursor: pointer; } .strip-page .tick input { width: 15px; height: 15px; margin: 0; accent-color: var(--on); cursor: pointer; }
+.strip-page .eye { position: absolute; top: 49px; right: 4px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 0; border-radius: 6px; background: rgba(20, 20, 20, .85); color: #fff; opacity: 0; cursor: pointer; } .strip-page:is(:hover, .on) .eye, .strip-page .eye:focus-visible { opacity: 1; }
+.strip-page .grip { display: none; } .touch .strip-page .grip { display: grid; position: absolute; top: 2px; left: 2px; width: 30px; height: 30px; border-radius: 6px; background: rgba(20, 20, 20, .85); color: #fff; opacity: 1; }
+.strip-page.drop-before { box-shadow: -8px 0 0 -6px var(--on); } .strip-page.drop-after { box-shadow: 8px 0 0 -6px var(--on); }
+.touch .strip-page { min-width: 104px; } .touch .strip-page .tick { width: 38px; height: 38px; } .touch .strip-page .tick input { width: 21px; height: 21px; } .touch .strip-page .eye { top: 42px; width: 34px; height: 34px; }
+.report-strip > .menu { flex: none; align-self: center; } .report-strip > .menu > .btn { border: 0; background: none; } .report-maker { position: fixed; left: -5000px; top: 0; width: 1600px; height: 1200px; border: 0; visibility: hidden; }
+/* the pages to add */
 .tpl { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 48px; height: 27px; padding: 3px; border: 1px solid currentColor; border-radius: 2px; } .tpl b { background: currentColor; opacity: .55; border-radius: 1px; }
 .tpl.picture b:first-child { grid-area: 1 / 1 / 3 / 3; } .tpl.picture b + b, .tpl.two b:nth-child(n + 3), .tpl.mixed b:nth-child(4) { display: none; }
 .tpl.mixed { grid-template-columns: 1.7fr 1fr; } .tpl.mixed b:first-child { grid-row: 1 / 3; } .tpl.mixed b + b { height: 2px; align-self: center; }
 .tpl.text { grid-template-columns: 1fr; align-items: center; } .tpl.text b { height: 2px; } .tpl.text b:last-child { width: 60%; } .tpl.table b:nth-child(-n + 2) { opacity: 1; } .tpl.table { grid-template-rows: 5px 1fr; }
-.page-edit h4 { display: flex; justify-content: space-between; align-items: center; } .page-pic { display: grid; grid-template-columns: 190px 1fr; gap: 10px; margin: 10px 0; align-items: start; }
-.page-pic .thumb { width: 190px; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: var(--r-m); } .page-edit textarea.field { resize: vertical; font: inherit; padding: 5px 7px; width: 100%; }
-.pres-text textarea.field { resize: vertical; min-height: 40px; font: inherit; padding: 5px 7px; }
 .import-check .group-block { padding: 2px 0 4px; } .import-check .group-block h4 { margin: 0 0 2px; }
 /* inspector sections: red titles (the app icon's red), fold open / shut */
 :root { --accent: #ff4040; --brand: var(--accent); --on: color-mix(in srgb, var(--brand) 63%, #c1c1c1); --on-fill: color-mix(in srgb, var(--on) 7%, transparent); --off: #a0a2a8; } /* Settings › Accent colour sets --accent; what is on takes --on, a softer accent */
@@ -781,7 +788,7 @@ input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:
 .touch .tree .row .btn.icon { width: 30px; } .touch .tree .row .twisty, .touch .tree .row .btn.twisty, .touch .tree .layer-dot { width: 22px; } .row .lm { white-space: nowrap; }
 /* a tablet held upright: tools down the left edge, the list over the inspector in one column on the right that folds away */
 .app.upright { position: relative; --pw: clamp(240px, var(--rw), 100vw - 420px); grid-template: "top top top" 44px "tools views views" auto "tools view left" clamp(150px, var(--lh), 70vh) "tools view grip" 22px "tools view right" minmax(0, 1fr) "bar bar bar" auto / 54px minmax(0, 1fr) var(--pw); }
-.upright .centre { display: contents; } .upright .viewbar { grid-area: views; } .upright .viewport-wrap { grid-area: view; } .upright .toolbar { grid-area: bar; }
+.upright .centre { display: contents; } .upright .viewbar { grid-area: views; } .upright .viewport-wrap { grid-area: view; }
 .upright aside.left { border: 0; border-left: 1px solid var(--line); } .upright aside.right { border-top: 0; }
 .upright .actionbar.actionbar { display: flex; flex-flow: column nowrap; align-items: center; justify-content: flex-start; gap: 13px; padding: 4px 0; overflow: hidden auto; scrollbar-width: none; border: 0; border-right: 1px solid var(--line); }
 .upright .mid-tools { position: relative; flex-direction: column; gap: 13px; } .upright .actionbar .seg { flex-direction: column; gap: 0; } .upright .actionbar .tname { display: none; }

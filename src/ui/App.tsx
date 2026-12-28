@@ -104,9 +104,10 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
         <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><LensFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
-        <ToolBar />
+        <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>
-      <aside class="right">
+      <aside class={`right${reportOpen.value ? ' for-report' : ''}`}>{/* the report takes the place of the inspector while it is open */}
+        {reportOpen.value && <Lazy key="report" name="Report" load={() => import('./ReportPanel').then((m) => m.ReportPanel)} />}
         <Inspector />
         <StatsPanel />
         {sprinklePanels.value.map((p) => <SprinklePanel key={p.id} panel={p} />)}
@@ -124,7 +125,6 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'wizard' && <Lazy key="wizard" name="Presets" load={() => import('./Wizard').then((m) => m.Wizard)} />}
       {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
-      {reportOpen.value && <Lazy key="report" name="Report" load={() => import('./ReportDialog').then((m) => m.ReportDialog)} />}
       {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
       {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}
       {o === 'share' && <Lazy key="share" name="Share preview" load={() => import('./ShareDialog').then((m) => m.ShareDialog)} />}

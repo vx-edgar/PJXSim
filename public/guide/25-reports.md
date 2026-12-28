@@ -11,8 +11,8 @@ Press **File › Report**, choose a layout, and save it as a PDF.
 
 **How to use it**
 
-1. Press **File › Report** and choose the layout at the top.
-2. Tick the views and pages you want. Add what you see on the stage with [Snapshot this view](#the-report-window).
+1. Press **File › Report** and choose the layout at the top of the panel on the right.
+2. Tick the pages you want in the strip under the 3D view. Add what you see on the stage with [This view](#the-report-window).
 3. Press **Open report**. It opens in a new tab, or in your browser from the desktop app.
 4. Press **Print or save as PDF** there. On an iPad, **Back to PJxSim** at the top left returns to your project.
 
@@ -26,27 +26,42 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. Press **File › Report**. The window floats over the stage: drag it by its title to any place, and drag any edge or corner to resize it. This device remembers the size; double-click an edge for the standard one.
-2. Go on in the 3D view behind it: orbit, pan, select, move things, change the analysis.
-3. Press **Snapshot this view** to add what the 3D view shows now. Its picture appears in the window, ticked for the report.
+1. Press **File › Report**. The pages stand as small pictures in a strip under the 3D view, and the report's panel takes the place of the inspector on the right.
+2. **Click a page** to work on it: its own fields and choices open at the top of the panel. **Tick** it to put it in the report. The **eye** opens it at full size.
+3. Go on in the 3D view: orbit, pan, move things, change the analysis. The page pictures follow once you rest.
+4. Open **Views** in the panel and press **This view** to add what the 3D view shows now, ticked for the report.
+5. Press **Open report**. Close the panel with its **×**: the inspector is back.
 
-![The report window beside the stage](img/25-window.jpg)
+![The pages under the stage and the report panel on the right](img/25-window.jpg)
 
-- A snapshot is a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp. Rename it under **Saved views**.
-- Click a picture to go to that view. The **×** deletes it.
-- In the Technical layout, untick a view to leave it out. In the Presentation, press the pencil on **Views** and untick it there.
-- The view through a lens can't be a snapshot; the Technical report has every lens under **Through each lens**.
-- The window stays open after **Open report**. Close it with its **×**.
+The panel opens one row at a time, and a closed row shows what it is set to:
+
+| Row | What is in it |
+|---|---|
+| The page you chose | What prints on that page: details and targets, texts, or the parts you can switch off |
+| **Pages** | All pages on or off, and the pages with nothing to show in this project |
+| **Views** | Your saved views as pictures |
+| **Look** | [Style](#style) and [background](#light-or-dark) |
+| **Paper** | [Paper size and orientation](#paper-size), Technical only |
+| **Logo** | [Your logo](#your-logo) |
+
+- **This view** saves a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp. Rename it under **Saved views**.
+- Click a view's picture to go to it. The **×** deletes it.
+- In the Technical layout, untick a view to leave it out. In the Presentation, choose the **Views** page and untick it there.
+- The view through a lens can't be added; the Technical report has every lens under **Through each lens**.
+- The number beside a page's name says how many sheets it takes.
+- The small arrow beside **Open report** has the CSV files, the reports of all zones and **Save as my default**.
 
 ## Preview a page
 
-**What it is for:** checking the page you work on at full size, without making the whole report.
+**What it is for:** checking one page at full size, without making the whole report.
 
-**How to use it:** press **Preview page** at the bottom of the Report window. Click a page's name to select it: only its checkbox puts it in the report or leaves it out. The page you selected, ticked, edited or typed in last opens in your browser and fills its window. The **eye** beside any page previews that one.
+**How to use it:** press the **eye** on the page's picture in the strip. The page opens in your browser and fills its window.
 
 ![One page at full size in the browser](img/25-page-preview.jpg)
 
-- It works for pages that are not ticked too. A page with nothing to show says why beside its name, such as **needs ambient light** beside Contrast, and its preview tells you what to do. The report leaves it out until then.
+- It works for pages that are not ticked too.
+- A page with nothing to show is not in the strip. Open **Pages** in the panel to see which ones and why, such as **needs ambient light** for the contrast page.
 - After a change, press it again for a new preview. In a preview the page numbers start at 1.
 
 ## Edit a standard page
@@ -55,15 +70,14 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. In the Report window, choose **Presentation** and press the **pencil** beside a page.
+1. Choose **Presentation** at the top of the report panel and click a page in the strip.
 2. Change its **title**, its **texts** and its **picture**: a standard view, a saved view, or on most pages your own picture. A **page note** puts a few words beside the title.
 3. On **Projection coverage** and **Brightness and uniformity**, type your own **points** in place of the ones written for you. On **Views**, untick the views you don't want.
-4. Press **Done**. **Reset** puts the page back as standard.
+4. **Reset** puts the page back as standard.
 
 ![Editing a standard page](img/25-edit-page.jpg)
 
 - The figures and tables always come from the project. Pages about one analysis keep its colours; only their view changes.
-- Changed pages say **edited** in the list.
 - An older version of PJxSim prints these pages as standard.
 
 ## Paper size
@@ -72,8 +86,8 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **How to use it**
 
-1. In the Report window, choose **Technical**.
-2. Pick the **Paper size**: A4, A3, A2, Letter, Legal or Tabloid.
+1. Choose **Technical** at the top of the report panel and open **Paper**.
+2. Pick the **Size**: A4, A3, A2, Letter, Legal or Tabloid.
 3. Pick **Landscape** or **Portrait**. The preview, the report and the PDF take it.
 
 ![A page on upright paper](img/25-paper.jpg)
@@ -87,7 +101,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **What it is for:** choosing the look of the pages. Each layout keeps its own style, so the Technical report can be a drawing sheet and the Presentation Classic, or the other way round.
 
-**How to use it:** in the Report window pick the layout, then its **Style**, and press **Open report**.
+**How to use it:** choose the layout, open **Look** in the report panel, pick the **Style**, and press **Open report**.
 
 - **Drawing sheet**: a thin frame, a [title block](#the-title-block) at the foot and a [colour legend](#colour-legends) under each picture.
 - **Classic**: large titles at the top of the page and no frame.
@@ -96,13 +110,13 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 ![The same page in Classic](img/25-style-classic.jpg)
 
-The figures, texts and page choices are the same in both. The style is saved with the project; **Preview page** shows it too.
+The figures, texts and page choices are the same in both. The style is saved with the project, and the page pictures show it.
 
 ## Light or dark
 
 **What it is for:** white pages for printing, dark pages for a screen or a dark room.
 
-**How to use it:** in the Report window pick the layout, then **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
+**How to use it:** choose the layout, open **Look** in the report panel, and pick **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
 
 ![A light Presentation page](img/25-theme-light.jpg)
 
@@ -120,7 +134,7 @@ The pictures of the stage keep their dark background in both. To print dark page
 
 **What it is for:** knowing which job, page and version you hold, on any sheet of a report.
 
-**How to use it:** fill in **Details** in the Report window. In the [Drawing sheet style](#style) every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
+**How to use it:** choose the **Summary** page of the Technical report, or the **Cover** of the Presentation, and fill in its fields. In the [Drawing sheet style](#style) every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
 
 ![The title block at the foot of a page](img/25-title-block.jpg)
 
@@ -149,8 +163,8 @@ The pictures of the stage keep their dark background in both. To print dark page
 **How to use it**
 
 1. Split the project into [zones](24-layers-and-options.md#zones).
-2. Press **File › Report**. Under **Zone**, at the top of the window, choose the zone to work on: its scene comes on the stage, and the window shows its own views, pages and texts.
-3. Choose the layout, and press **Open all zone reports**. The button says how many there are.
+2. Press **File › Report**. Under **Zone**, at the top of the report panel, choose the zone to work on: its scene comes on the stage, and the panel shows its own views, pages and texts.
+3. Choose the layout, press the small arrow beside **Open report**, then **Open all zone reports**. The line says how many there are.
 4. Pick a zone at the top of the page that opens, and press **Print or save as PDF**. Each zone is a PDF of its own.
 
 ![The reports of three zones](img/25-zones.jpg)
@@ -169,7 +183,9 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 **What it is for:** building the rig and checking every number.
 
-![The Technical layout](img/25-technical.jpg)
+![The Summary page of the Technical report in the panel](img/25-technical.jpg)
+
+Each page has its picture in the strip. Pages made of several parts let you switch off a single one: choose the page and untick the part, such as **Contrast** or **Sharpness** on **Light and pixels**.
 
 ![First page: the main view, the key figures and the projectors used](img/25-tech-first.jpg)
 
@@ -177,7 +193,7 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 ![The projector schedule](img/25-tech-schedule.jpg)
 
-- **Views**: tick the [saved views](04-moving-around.md#saved-views) to lay out, under their pictures at the top of the window. With none, you get 3D, plan and elevation. Under each picture is the **average lux and contrast** of the lit surfaces in it.
+- **Views**: tick the [saved views](04-moving-around.md#saved-views) to lay out, under **Views** in the report panel. With none, you get 3D, plan and elevation. Under each picture is the **average lux and contrast** of the lit surfaces in it.
 - **X-ray**: when a view would hide the projection, such as a dome lit on its inside seen from above, both reports draw the surfaces as lines with the light showing through. The line under the picture then starts with **X-ray**. Text seen from behind reads backwards.
 
 ![A dome lit on its inside: every view is an X-ray](img/25-xray.jpg)
@@ -186,7 +202,7 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
-- **Photometric pages**: brightness, contrast, pixel size, pixel stretch and sharpness with their scales. The contrast page needs an ambient light above 0 lx.
+- **Light and pixels**: brightness, contrast, pixel size, pixel stretch and sharpness with their scales, each with its own tick. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: gain, light, contrast and pixel size of each surface, under the tables of the faces.
 - **Projector schedule**: a column for every projector with its model, lens, position, aim, zoom, shift and lumens. Up to four projectors stand beside the plan, each with the picture through its own lens.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
@@ -273,7 +289,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **What it is for:** the last page, to agree on the design and sign it.
 
-**How to use it:** in the Report window, fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
+**How to use it:** choose the **Approval** page and fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
 
 ![Assumptions, site checks and approval](img/25-tech-approval.jpg)
 
@@ -283,7 +299,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **How to use it**
 
-1. In the Report window, choose **Technical** and fill in **Targets**: the share lit, the average brightness and contrast at least, the pixel size at most, the **light loss** to allow (lamps age, lenses collect dust) and the **evenness** of the nine points. Leave one blank and it is not checked.
+1. Choose the **Summary** page of the Technical report and fill in the figures under **Pass or fail**: the share lit, the average brightness and contrast at least, the pixel size at most, the **light loss** to allow (lamps age, lenses collect dust) and the **evenness** of the nine points. Leave one blank and it is not checked.
 2. Press **Open report**. **Checks** on page 1 lists each target, the figure of your design, and **PASS** or **FAIL**.
 
 - Two lines need no target: every zoom, shift and image size is within the limits of its lens, and no person on the stage stands in a beam. The names of those who do are under the table.
@@ -294,7 +310,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **What it is for:** telling the crew which job and which version they are holding.
 
-**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They are printed in [the title block](#the-title-block) of every page, in both layouts; **prepared by** is on the first page.
+**How to use it:** choose the **Summary** page of the Technical report and fill in location, client, prepared by, document no. and revision. They are printed in [the title block](#the-title-block) of every page, in both layouts; **prepared by** is on the first page.
 
 ## Presentation report
 
@@ -302,9 +318,9 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **How to use it**
 
-1. Tick the pages, and drag them into the order you want. On a tablet, drag a page by the dots in front of it. On a keyboard, press **Alt/⌥ ↑** or **↓** on the page's name.
-2. Fill in the text: client, prepared by, revision and so on. A blank field is written from the project for you.
-3. Press **Save as my default** to start new projects with these pages and your house text. The title, client and findings of this job are not kept.
+1. Tick the pages in the strip, and drag them into the order you want. On a tablet, drag a page by its dots. On a keyboard, press **Alt/⌥ ←** or **→** on the page.
+2. Click a page and fill in its text: client, prepared by, revision and so on. A blank field is written from the project for you.
+3. Press the small arrow beside **Open report**, then **Save as my default**, to start new projects with these pages and your house text. The title, client and findings of this job are not kept.
 
 ![The Presentation layout](img/25-presentation.jpg)
 
@@ -320,12 +336,12 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 
 **How to use it**
 
-1. In the Report window, choose **Presentation**. Under **Add a page**, press a template: **Full picture**, **Picture and text**, **Compare two**, **Four pictures**, **Text** or **Table**.
+1. Choose **Presentation** at the top of the report panel. Press **Add a page** at the end of the strip and pick a template: **Full picture**, **Picture and text**, **Compare two**, **Four pictures**, **Text** or **Table**.
 2. Type a **Page title**. Pick each **Picture**: a standard view or one of your [saved views](04-moving-around.md#saved-views). **Colours** shows it in any analysis, whatever it was saved with. **Your own picture…** takes a photo or a render instead.
 3. Type captions and text. Start a line with **-** for a bullet. For a table, paste the cells from Excel or Sheets.
-4. Drag the page to its place in the list. The pencil edits it, the two squares duplicate it, **×** deletes it.
+4. Drag the page to its place in the strip. Click it to change it again. **Duplicate** and **Delete** are under its fields.
 
-![A page of your own in the Report window](img/25-own-edit.jpg)
+![A page of your own in the report panel](img/25-own-edit.jpg)
 
 ![The page in the report](img/25-own-page.jpg)
 
@@ -339,7 +355,7 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 
 **What it is for:** your company's name on every report.
 
-**How to use it:** press **Add a logo…** in the Report window and choose a PNG, SVG or JPG. **Replace logo…** picks another; untick **Show logo** to leave it out once.
+**How to use it:** open **Logo** in the report panel, press **Add a logo…** and choose a PNG, SVG or JPG. **Replace logo…** picks another; untick **Show logo** to leave it out once.
 
 - It shows on every Technical page, and on the Presentation's cover, Thank you page and the corner of the others.
 - It is saved in the project file. Test patterns with **Show logo** use the same one.

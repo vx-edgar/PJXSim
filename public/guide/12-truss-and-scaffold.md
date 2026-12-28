@@ -53,4 +53,4 @@ Shadows, Surface stats, reports, saved pictures and 3D exports always use the re
 
 **What it is for:** ordering the pieces.
 
-**How to use it:** press **File › Report**, tick **Structures**, or press **Structures CSV** for a spreadsheet: totals first, then piece by piece for each structure.
+**How to use it:** press **File › Report** and tick **Structures** in the strip. For a spreadsheet, press the small arrow beside **Open report**, then **Structures as CSV**: totals first, then piece by piece for each structure.

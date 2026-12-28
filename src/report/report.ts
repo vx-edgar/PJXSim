@@ -32,7 +32,7 @@ export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x:
 };
 import { presentationHtml } from './presentation';
 import { logoHtml } from './logo';
-import { closeIn, DETAILS, isDark, resolveDesign, sheetOf, TEXT_FIELDS, textOf, type TextKey } from './design';
+import { closeIn, DETAILS, isDark, onlyPage, resolveDesign, sheetOf, TECH_PARTS, TEXT_FIELDS, textOf, ticksOf, type TechPage, type TechPart, type TextKey } from './design';
 import { gridHtml, gridPages, layOut, whole } from './layout';
 import { technicalCss } from './look';
 import type { Block } from './consultant';
@@ -57,8 +57,8 @@ export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', o
 export const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
 export const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
-export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; page?: string; /* only this page (Preview page): 'summary', 'views' or one of the ticks */ }
-export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, settingOut: true, faces: true, points: true, lensRoom: true, power: true, approval: true, structures: true, cameras: true });
+export interface ReportOptions extends Record<TechPart, boolean> { viewIds: string[] | 'standard' }
+export const defaultReportOptions = (p: Project): ReportOptions => ({ ...ticksOf(TECH_PARTS), viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard' });
 
 // The corners of what the projectors shine on, and of the projectors too when `all`.
 export function litPoints(all = false): Vec3[] {
@@ -172,8 +172,8 @@ export async function photographer(ids: string[], s: Settings, sharp = 1) {
   };
 }
 
-// step: told how far it is, and gets the time to show it.
-export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value), step: Step = async () => {}): Promise<string> {
+// step: told how far it is, and gets the time to show it. small: pictures at this share of their size, for the page strip.
+export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value), step: Step = async () => {}, small = 1): Promise<string> {
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', amb = s.ambient ?? 0;
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();
@@ -187,12 +187,11 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const shoot = await photographer(shown.map((x) => x.id), s, Math.min(2, Math.max(1, paper.zoom))); // sharper on larger paper
-  const on = (page: string) => !opts.page || opts.page === page;
-  const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const maps = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inMap(p, 'stretch')], ...(all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][]) : [];
+  const shoot = await photographer(shown.map((x) => x.id), s, small * Math.min(2, Math.max(1, paper.zoom))); // sharper on larger paper
+  const some = views.length ? views : standardViews(), base = some.find((v) => v.kind === 'persp') ?? some[0]; // no view ticked: the maps and page 1 still need one
+  const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
-  const steps = (on('views') ? views.length : 0) + maps.length + lensOf.length + 5; // the pictures, and five steps for the figures
+  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + 5; // the pictures, and five steps for the figures
   let done = 0;
   const next = () => step(++done / steps);
   await next();
@@ -201,16 +200,16 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
     const w = design.portrait ? room.w : room.w - (classic ? 94 : 76), h = Math.max(60, (design.portrait ? room.h * 0.55 : room.h + (classic ? 0 : 8)) / own), a = w / h, full = whole(base, a), back = add(base.target, scale(sub(base.position, base.target), base.zoom / full.zoom)), far = { ...base, position: back }, c = base.kind === 'persp' ? closeIn(far, litPoints(), vp.halfTan(), a) : far;
     photo.push({ mode, q, con: q.settings.brightnessUnit === 'contrast', own, unit, img: shoot({ ...(c === far ? full : c), mode }, 1400, Math.round(1400 / a), unit).img }); await next();
   }
-  for (const x of lensOf) { lensShots.push({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) }); await next(); }
+  for (const x of lensOf) { lensShots.push({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * small * aspect(x)), Math.round(600 * small)) }); await next(); }
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
-  const lead = star ?? views[0], wide = design.portrait ? 1.8 : 1.3, hero = lead && { name: lead.name, img: shoot(whole(lead, wide), 1400, Math.round(1400 / wide)).img };
+  const lead = star ?? some[0], wide = design.portrait ? 1.8 : 1.3, hero = opts.summary && { name: lead.name, img: shoot(whole(lead, wide), 1400, Math.round(1400 / wide)).img };
 
   const api = createAppApi(app);
   const extra = reportSections.value.map((sec) => { try { return sec.render(api); } catch { return ''; } }).join('');
   const totalLm = prj.reduce((a, x) => a + totalLumens(x), 0);
   const used = modelTotals(prj);
   const pages: string[] = [], { checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), { CONSULTANT_CSS, DOME_CSS, ...pro } = await import('./consultant'), { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
-  const about: { name: string; sim?: Simulated }[] = [], says = (name: string, sim?: Simulated) => { while (about.length < pages.length) about.push({ name, sim }); }; // the pages just added: their name in the title block, and what they say above it
+  const about: { page: string; name: string; sim?: Simulated }[] = [], says = (page: TechPage, name: string, sim?: Simulated) => { while (about.length < pages.length) about.push({ page, name, sim }); }; // the pages just added: the page of the report window they are, their name in the title block, and what they say above it
   const seen = await pro.study(prj, shown, facts, room);
   const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst } : null);
   const logo = await logoHtml(p, design.logo, dark);
@@ -219,10 +218,10 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
 
   const split = shown.flatMap((x) => pro.sidesOf(seen, x.id) ?? []).map((x) => ({ name: `${esc(x.name)}: `, r: x.r })), parts = sides && split.length ? split : all ? [{ name: '', r: all }] : [];
   const blk = (html: string) => (html ? `<div class="blk">${html}</div>` : ''); // a part of the column beside a picture
-  const drawn = prj.length && (on('summary') || opts.settingOut !== false) ? settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot, room) : null; // the plan is on page 1 and beside the schedule too
+  const drawn = prj.length && (opts.summary || opts.settingOut) ? settingOutPages(prj, facts, shown.map((x) => x.id), seen.faces, shoot, room) : null; // the plan is on page 1 and beside the schedule too
 
   // 1 summary
-  if (on('summary')) {
+  if (opts.summary) {
     const todo = pro.toClose(seen, checks.fails), close = todo.length ? `<h2>To close before approval</h2><ol class="close">${todo.map((x) => `<li>${x}</li>`).join('')}</ol>` : '';
     const most = Math.max(3, Math.min(12, 13 - checks.rows - (logo ? 3 : 0) - (extra ? 4 : 0))); // the kinds that fit under the checks
     const roomy = checks.rows + Math.min(used.length, 12) + 2 * todo.length + (sides ? 9 : 0) + (extra ? 6 : 0) <= (logo ? 10 : 13); // else the list takes the place of the drawings
@@ -239,10 +238,10 @@ ${blk(usedHtml)}
 ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
     if (classic) pages[0] = `<section class="page summary"><div class="hero">${picture}${detailsHtml(design)}${close}</div><div>${kpis}${checks.html}${usedHtml}${extra}</div></section>`;
   }
-  says('Summary', 'general');
+  says('summary', 'Summary', 'general');
 
   // 2 views, on a grid that fills the page
-  if (on('views')) for (const g of gridPages(views.length, 6, room.w, room.h - 7, 11)) {
+  if (opts.views) for (const g of gridPages(views.length, 6, room.w, room.h - 7, 11)) {
     const figs: string[] = [];
     for (const v of views.slice(g.from, g.from + g.count)) {
       const a = figs.length ? g.aspect : g.firstAspect, x = shoot(whole(v, a), 1400, Math.round(1400 / a)); await next();
@@ -250,11 +249,11 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
     }
     pages.push(`<section class="page tall"><h2>Views</h2>${gridHtml(g, figs, 'grid4')}</section>`);
   }
-  says('Views', 'pictures');
+  says('views', 'Views', 'pictures');
 
   // 2b plan and section with dimensions
-  if (opts.settingOut !== false && drawn) pages.push(...drawn.pages);
-  says('Plan and section', 'place'); await next();
+  if (opts.settingOut && drawn) pages.push(...drawn.pages);
+  says('plan', 'Plan and section', 'place'); await next();
 
   // 2c face by face, and the surface table in the room below its tables
   const surfaces: Block[] = [];
@@ -264,10 +263,10 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
     surfaces.push({ title: 'Surfaces', cls: 'surfaces', head: `<tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>`,
       rows: rows.map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '') });
   }
-  pages.push(...(opts.faces !== false ? pro.facesPages(seen, shoot, surfaces) : pro.flow(surfaces)));
-  says(opts.faces !== false && seen.faces.length ? 'Faces and surfaces' : 'Surfaces', 'figures'); await next();
-  if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot)); // 2d nine points
-  says('Points to measure', 'light'); await next();
+  pages.push(...(opts.faces ? pro.facesPages(seen, shoot, surfaces) : pro.flow(surfaces)));
+  says('faces', opts.faces && seen.faces.length ? 'Faces and surfaces' : 'Surfaces', 'figures'); await next();
+  if (opts.points) pages.push(...pro.pointsPages(seen, shoot)); // 2d nine points
+  says('points', 'Points to measure', 'light'); await next();
 
   // 3 photometric pages: brightness, contrast, the two about pixels on one, and sharpness
   const about3 = (ph: (typeof photo)[number]) => blk(`<h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2>${scaleHtml(ph.q, ph.mode, all)}
@@ -279,7 +278,7 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
   for (const list of [...photo.filter((x) => x.own === 1 && x.unit !== 'sharp').map((x) => [x]), photo.filter((x) => x.own === 2), photo.filter((x) => x.unit === 'sharp')]) if (list.length) {
     pages.push(`<section class="page photo split"><div class="left">${list.map((x) => `<img src="${x.img}" alt="">`).join('')}</div><div class="side">${list.map(about3).join('')}</div></section>`);
     const sharp = list[0].q.settings.pixelUnit === 'sharp';
-    says(sharp ? 'Sharpness' : list[0].mode === 'pixels' ? (list.length > 1 ? 'Pixel size and stretch' : 'Pixels') : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
+    says('light', sharp ? 'Sharpness' : list[0].mode === 'pixels' ? (list.length > 1 ? 'Pixel size and stretch' : 'Pixels') : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
   }
 
   // 5 projector schedule: every parameter, a column per projector; a few projectors have the plan beside it and their lens pictures in it
@@ -307,7 +306,7 @@ ${inTable.length ? `<tr class="lenses"><th>Through each lens</th>${inTable.map((
     const plan = few && !design.portrait && drawn?.pics[0], html = `<h2>Projector schedule</h2>${parts.join('')}${note}`;
     pages.push(plan ? `<section class="page split plan"><div class="left">${plan}</div><div class="side">${blk(html)}</div></section>` : `<section class="page flow">${html}</section>`);
   }
-  says('Projector schedule', 'figures');
+  says('schedule', 'Projector schedule', 'figures');
 
   // 6 lenses
   const lenses: Block[] = [];
@@ -317,23 +316,23 @@ ${inTable.length ? `<tr class="lenses"><th>Through each lens</th>${inTable.map((
     lenses.push({ title: 'Projectors and lenses', head: '<tr><th>Brand</th><th>Model</th><th>Lens</th><th class="n">Qty</th><th>Projector</th><th class="n">Throw used</th><th class="n">Throw range</th><th class="n">Shift H %</th><th class="n">Shift V %</th><th class="n">Lumens</th><th class="n">Resolution</th></tr>',
       rows: rows.map(({ y, first: k }) => `<tr>${k ? `<td>${esc(k.x.brand)}</td><td>${esc(k.x.model)}</td><td>${esc(k.x.lensName)}</td><td class="n b">${k.c}</td>` : '<td colspan="4"></td>'}<td><i class="sw" style="background:${esc(y.color)}"></i>${esc(y.name)}${y.stack ? ` ×${y.stack.units}` : ''}</td><td class="n b">${y.throwRatio.toFixed(2)}:1</td><td class="n">${y.limits.throwMin}–${y.limits.throwMax}:1</td><td class="n">${y.limits.shiftHMin} to ${y.limits.shiftHMax}</td><td class="n">${y.limits.shiftVMin} to ${y.limits.shiftVMax}</td><td class="n">${y.lumens.toLocaleString()}</td><td class="n">${y.resX}×${y.resY}</td></tr>`) });
   }
-  const lensRoom = opts.lensRoom !== false && prj.length > 0;
+  const lensRoom = opts.lensRoom && prj.length > 0;
   pages.push(...(lensRoom ? pro.lensPages(seen, lenses) : pro.flow(lenses)));
-  says('Projectors and lenses', lensRoom ? 'lens' : undefined); // the list alone is the makers' data
-  if (opts.power !== false && prj.length) pages.push(...pro.powerPages(seen));
-  says('Power and signal');
+  says('lenses', 'Projectors and lenses', lensRoom ? 'lens' : undefined); // the list alone is the makers' data
+  if (opts.power && prj.length) pages.push(...pro.powerPages(seen));
+  says('power', 'Power and signal');
 
   // 6b structures: rental pull list (totals) and what each structure is built from
   const st = structureReport(resolveScene(p).surfaces.filter((x) => x.visible));
-  if (opts.structures !== false && st.rows.length) pages.push(`<section class="page flow"><h2>Structures</h2><div class="cols2"><div><h3>Totals</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
+  if (opts.structures && st.rows.length) pages.push(`<section class="page flow"><h2>Structures</h2><div class="cols2"><div><h3>Totals</h3><table><tr><th>Piece</th><th class="n">Qty</th></tr>
 ${st.totals.map((x) => `<tr><td>${esc(x.name)}</td><td class="n b">${x.count}</td></tr>`).join('')}</table></div><div><h3>Per structure</h3><table><tr><th>Structure</th><th>Pieces</th></tr>
 ${st.rows.map((r) => `<tr><td>${esc(r.name)}</td><td>${r.pieces.map((x) => `${x.count} × ${esc(x.name)}`).join('<br>')}</td></tr>`).join('')}</table></div></div>
 <p class="note">Catalogue sizes for planning (30 cm truss, Layher Allround). No load check: the rigger signs the structures off.</p></section>`);
 
-  says('Structures');
+  says('structures', 'Structures');
 
   // 6c calibration cameras: what each one is, where it stands and what it sees
-  const cams = opts.cameras !== false ? resolveScene(p).cameras : [];
+  const cams = opts.cameras ? resolveScene(p).cameras : [];
   if (cams.length) {
     const figs = await cameraFigures(), share = (v?: number) => (v == null ? '–' : `${v > 99.5 ? 100 : Math.floor(v)}%`);
     pages.push(`<section class="page flow"><h2>Calibration cameras</h2><table>
@@ -344,17 +343,17 @@ ${cams.map((c) => { const l = cameraLens(c), full = figs?.rows.filter((r) => (r.
 <tr><th>Projector</th><th class="n">Seen by the cameras</th><th class="n">Hidden from them</th><th>Seen by</th><th class="n">Camera px per projector px, lowest</th><th class="n">average</th></tr>
 ${figs.rows.map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style="background:${esc(x.color)}"></i>${esc(x.name)}</td><td class="n b">${share(v.seen)}</td><td class="n">${share(v.hidden)}</td><td>${cams.filter((c) => (each.get(c.id)?.seen ?? 0) > 0).map((c) => `${esc(c.name)} ${share(each.get(c.id)!.seen)}`).join(', ') || '–'}</td><td class="n">${n(v.ratio?.min, 1)}</td><td class="n">${n(v.ratio?.avg, 1)}</td></tr>`).join('')}</table>
 <p class="note">Share of each projector's image on the surfaces that the cameras have in their picture with nothing in the way.</p></section>`);
-    says('Calibration cameras', 'place');
-    const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * cameraAspect(c)), 600) }));
+    says('cameras', 'Calibration cameras', 'place');
+    const pics = cams.map((c) => ({ c, img: vp.snapshot({ lens: c.id, mode: 'coverage' }, Math.round(600 * small * cameraAspect(c)), Math.round(600 * small)) }));
     for (const g of gridPages(pics.length, 9, room.w, room.h - 7, 5)) pages.push(`<section class="page tall"><h2>Through each camera</h2>${gridHtml(g, pics.slice(g.from, g.from + g.count).map(({ c, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(c.color)}"></i><b>${esc(c.name)}</b> · ${esc(c.model)} · ${esc(c.lens)}</figcaption></figure>`))}</section>`);
   }
 
   // 7 through-lens views, on the same grid as the views
   if (!inTable.length) for (const g of gridPages(lensShots.length, 9, room.w, room.h - 7, 5)) pages.push(`<section class="page tall"><h2>Through each lens</h2>${gridHtml(g, lensShots.slice(g.from, g.from + g.count).map(({ x, img }) => `<figure><img src="${img}" alt=""><figcaption><i class="sw" style="background:${esc(x.color)}"></i><b>${esc(x.name)}</b> · ${esc(x.model)} · ${x.throwRatio.toFixed(2)}:1</figcaption></figure>`))}</section>`);
 
-  says('Through the lenses', 'pictures');
-  if (opts.approval !== false) pages.push(pro.approvalPage(seen, design)); // the last page, for signing
-  says('Approval');
+  says('schedule', 'Through the lenses', 'pictures');
+  if (opts.approval) pages.push(pro.approvalPage(seen, design)); // the last page, for signing
+  says('approval', 'Approval');
 
   const total = pages.length, cell = (name: string, value: string, cls = '') => (value ? `<div class="${cls}"><small>${name}</small><b>${esc(value)}</b></div>` : ''), t = (k: TextKey) => textOf(design, k);
   // The title block: at the foot of the page, though it comes first for a screen reader.
@@ -362,7 +361,7 @@ ${figs.rows.map(({ projector: x, each, all: v }) => `<tr><td><i class="sw" style
   const head = (i: number) => classic ? `<header>${logo}<h1>${esc(projectTitle(p))}</h1><span>${doc}Option <b>${esc(layer.name)}</b> · ${new Date().toLocaleDateString()} · page <span class="pno">${i + 1}</span> of <span class="pall">${total}</span></span></header>` : `<header>${logo ? `<div>${logo}</div>` : ''}<div class="long first"><small>Project</small><h1>${esc(projectTitle(p))}</h1></div>${cell('Sheet', about[i].name, 'long')}${p.layers.length > 1 ? cell('Option', layer.name, 'long') : ''}${cell('Client', t('client'), 'long')}${cell('Location', t('location'), 'long')}${i ? '' : cell('Prepared by', t('preparedBy'))}${cell('Document', t('docNo'))}${cell('Revision', t('revision'))}${cell('Date', new Date().toLocaleDateString())}<div><small>Page</small><b><span class="pno">${i + 1}</span> of <span class="pall">${total}</span></b></div></header>`;
   const foot = (i: number) => `<footer>${disclaimer(about[i].sim)}Brightness figures are planning estimates: lumens × ${s.efficiency} efficiency over the lit area, adjusted for angle. Nits include the surface’s gain, lux does not. ${s.ambient ? `Contrast is against ${s.ambient} lx of ambient light, not in lux and nits.` : 'No ambient light (a dark site).'} Made with PJxSim.</footer>`;
   return `<!doctype html><html><head>${GUARD}<title>${esc(projectTitle(p))} report</title><style>${technicalCss(classic, dark, paper, design.portrait, `${SETTING_OUT_CSS} ${CONSULTANT_CSS} ${DOME_CSS} ${DISCLAIMER_CSS}`)}</style></head><body>${PRINT}
-${pages.map((pg, i) => `<div class="sheet">${head(i)}${pg}${foot(i)}</div>`).join('\n')}
+${pages.map((pg, i) => `<div class="sheet" data-page="${about[i].page}">${head(i)}${pg}${foot(i)}</div>`).join('\n')}
 </body></html>`;
 }
 
@@ -418,13 +417,13 @@ function fit() { if (one) document.getElementById('fit').textContent = '@media s
 fit(); addEventListener('resize', fit); })();</script></body>`);
 
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
-// page: just that page, filling the window (Preview page); in the Technical layout it is one of the ticks, 'summary' or 'views'.
+// page: just that page, filling the window (the eye in the page strip): one of TECH_PAGES in the Technical layout.
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
   const own = app.store.project.value, one = async (step: Step, o = opts) => {
     if (!page) return layout === 'presentation' ? presentationHtml(undefined, step) : reportHtml(o, step);
     if (layout === 'presentation') return fullPage(await presentationHtml(page, step), emptyPage(app.store.project.value, page)?.[1]);
-    const all = o ?? defaultReportOptions(own), off = Object.fromEntries(Object.entries(all).filter(([, v]) => v === true).map(([k]) => [k, false]));
-    return fullPage(await reportHtml({ ...all, ...off, [page]: true, page }, step), emptyPage(app.store.project.value, page)?.[1]);
+    const all = o ?? defaultReportOptions(own);
+    return fullPage(await reportHtml({ ...all, ...onlyPage(all, page as TechPage) }, step), emptyPage(app.store.project.value, page)?.[1]);
   };
   const all = async (step: Step) => {
     const list: { zone: string; title: string; html: string }[] = [], zones = own.zones ?? [];

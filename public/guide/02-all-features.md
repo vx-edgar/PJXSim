@@ -159,7 +159,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
-| [The report window](25-reports.md#the-report-window) | Working on the report and the stage at the same time, with snapshots of the 3D view |
+| [The report window](25-reports.md#the-report-window) | Working on the report beside the stage: its pages as pictures under the 3D view, their choices on the right |
 | [Preview a page](25-reports.md#preview-a-page) | Checking one page at full size without making the whole report |
 | [Edit a standard page](25-reports.md#edit-a-standard-page) | Changing the built-in pages of the Presentation before you send it |
 | [Paper size](25-reports.md#paper-size) | Printing the Technical report on A4, A3, A2, Letter, Legal or Tabloid, landscape or portrait |
