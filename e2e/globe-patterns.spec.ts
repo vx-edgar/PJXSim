@@ -5,7 +5,7 @@ test('dome and globe patterns: offered only with a dome or globe, and shown only
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await freshPreset(page);
   const select = (kind: string) => page.evaluate((k) => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select([k === 'projector' ? p.projectors[0].id : p.surfaces.find((s: any) => s.kind === k).id]); }, kind);
-  const field = page.locator('.inspector').getByRole('button', { name: 'Test pattern' }), group = page.getByRole('dialog', { name: 'Test patterns' }).getByRole('heading', { name: 'Dome and globe' });
+  const field = page.locator('.inspector').getByRole('button', { name: /^(Image|Test pattern)$/ }), group = page.getByRole('dialog', { name: 'Test patterns' }).getByRole('heading', { name: 'Dome and globe' });
   await select('projector'); await field.click(); await expect(page.getByRole('dialog', { name: 'Test patterns' })).toBeVisible();
   await expect(group).toHaveCount(0); await pickPattern(page, 'Grid');
 
