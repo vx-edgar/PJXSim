@@ -51,7 +51,7 @@ export function resolveDesign(saved?: ReportDesign, fallback?: ReportDesign): Re
   const pages = (src?.pages ?? []).filter((x) => known.has(x.id) || x.own);
   for (const [i, [id]] of PRES_PAGES.entries()) if (!pages.some((x) => x.id === id)) pages.splice(Math.min(i, pages.length), 0, { id, on: true });
   const text = saved ? { ...saved.text } : Object.fromEntries(HOUSE_KEYS.filter((k) => fallback?.text?.[k] != null).map((k) => [k, fallback!.text![k]]));
-  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, paper: PAPERS.some(([id]) => id === src?.paper) ? src!.paper! : 'a4', portrait: src?.portrait === true, targets: { ...saved?.targets } };
+  return { layout: src?.layout ?? 'technical', pages, text, logo: src?.logo ?? true, paper: PAPERS.some(([id]) => id === src?.paper) ? src!.paper! : 'a4', portrait: src?.portrait === true, style: { ...src?.style }, targets: { ...saved?.targets } };
 }
 
 export const textOf = (d: Required<ReportDesign>, k: TextKey) => d.text[k] ?? TEXT_FIELDS.find((f) => f[0] === k)![2];

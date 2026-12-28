@@ -301,3 +301,20 @@ test('pages of your own: six templates, a saved view in another analysis, a pict
   expect(await files()).toEqual(['render.jpg']);
   await page.getByRole('button', { name: 'Delete page Picture and text' }).click(); expect(await files()).toEqual([]);
 });
+
+test('each layout is exported in the style chosen for it', async ({ page, context }) => {
+  await freshPreset(page);
+  await toolBtn(page, 'Report').click();
+  const open = async () => { const [t] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.sheet, .pg').first().waitFor({ timeout: 60_000 }); return t; };
+  const layout = (name: RegExp) => page.getByRole('radio', { name }).click(), style = (name: string) => page.getByRole('radiogroup', { name: 'Report style' }).getByRole('radio', { name });
+  await layout(/Presentation/); await expect(style('Drawing sheet')).toBeChecked(); await style('Classic').click();
+  const classic = await open();
+  await expect(classic.locator('.pg').first()).toContainText('Simulation study');
+  await expect(classic.locator('.scale .band').first()).toBeVisible(); // its upright colour scale, only in this style
+  await layout(/Technical/); await expect(style('Drawing sheet')).toBeChecked();
+  await expect((await open()).locator('.key').first()).toBeVisible();
+  await style('Classic').click();
+  const old = await open(), head = await old.locator('.sheet > header').first().boundingBox(), body = await old.locator('.sheet > section').first().boundingBox();
+  expect(head!.y).toBeLessThan(body!.y);
+  await expect(old.locator('.key')).toHaveCount(0);
+});

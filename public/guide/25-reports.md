@@ -83,11 +83,26 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 - The choice is saved with the project. A new project starts with A4 landscape.
 - The Presentation stays 16:9, for a screen.
 
+## Style
+
+**What it is for:** choosing the look of the pages. Each layout keeps its own style, so the Technical report can be a drawing sheet and the Presentation Classic, or the other way round.
+
+**How to use it:** in the Report window pick the layout, then its **Style**, and press **Open report**.
+
+- **Drawing sheet**: a thin frame, a [title block](#the-title-block) at the foot and a [colour legend](#colour-legends) under each picture.
+- **Classic**: large titles at the top of the page, no frame, and more, simpler pages.
+
+![A Presentation page as a drawing sheet](img/25-style-sheet.jpg)
+
+![The same page in Classic](img/25-style-classic.jpg)
+
+The figures, texts and page choices are the same in both. The style is saved with the project; **Preview page** shows it too.
+
 ## The title block
 
 **What it is for:** knowing which job, page and version you hold, on any sheet of a report.
 
-**How to use it:** fill in **Details** in the Report window. Every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
+**How to use it:** fill in **Details** in the Report window. In the [Drawing sheet style](#style) every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
 
 ![The title block at the foot of a page](img/25-title-block.jpg)
 
@@ -95,7 +110,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 **What it is for:** reading the colours of a picture without looking anything up.
 
-**How to use it:** nothing to do. Under each view the report prints the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
+**How to use it:** nothing to do. In the [Drawing sheet style](#style) the report prints under each view the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
 
 ![The legends under the views](img/25-legends.jpg)
 

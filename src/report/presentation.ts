@@ -12,7 +12,7 @@ import { esc, GUARD, PRINT, MODE_NAME, standardViews, pageViews, scaleHtml, lege
 import { rangeFor } from '../core/view-prefs';
 import { PAGE_PARTS, STANDARD, STD_VIEWS, tableRows, textPages, type Piece } from './pages';
 import { resolveDesign, textOf, lines, stacks, planFrame, range, DARK, KEY_CSS, PRES_PAGES, type PresPage, type TextKey } from './design';
-import { loadDefaultDesign } from './design-store';
+import { isClassic, loadDefaultDesign } from './design-store';
 import type { Simulated } from './disclaimer';
 import { logoHtml } from './logo';
 import { projectTitle } from '../model/options';
@@ -44,6 +44,7 @@ export function pictureView(v: PagePicture, p: { views: SavedView[]; defaultView
 
 // only: just this page, ticked or not (Preview page).
 export async function presentationHtml(only?: string): Promise<string> {
+  if (isClassic(app.store.project.value, 'presentation')) return (await import('./classic/presentation')).presentationHtml(only);
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', bu = nits ? 'nits' : 'lx';
   const d = resolveDesign(p.report, loadDefaultDesign());
   const logo = await logoHtml(p, d.logo, true);

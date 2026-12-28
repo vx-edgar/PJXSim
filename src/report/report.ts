@@ -24,7 +24,7 @@ import { imageOutside } from '../model/frustum';
 import { imageLimits } from '../library/library';
 import type { Projector } from '../model/types';
 // Outside the maker's image size range for the lens: said in the image cell.
-const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projector) => {
+export const sizeNote = (f: { imageW: number | null; imageH: number | null }, x: Projector) => {
   const lim = x.ref.lensId === 'custom' ? undefined : imageLimits(x.ref), o = imageOutside({ width: f.imageW!, height: f.imageH! }, lim);
   return !o || !lim ? '' : `<br><b style="color:#c62828">${o === 'big' ? `over the maker's ${Math.round(lim[1] / 0.0254)} in max` : `under the maker's ${Math.round(lim[0] / 0.0254)} in min`}</b>`;
 };
@@ -33,7 +33,7 @@ import { logoHtml } from './logo';
 import { closeIn, DARK, KEY_CSS, resolveDesign, sheetOf, textOf, type TextKey } from './design';
 import type { Block } from './consultant';
 import type { Simulated } from './disclaimer';
-import { loadDefaultDesign } from './design-store';
+import { isClassic, loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
 import { autoFit, coverageLook, rangeFor, shadowsOn, solo } from '../core/view-prefs';
 import { download, toast, isDesktop } from '../actions';
@@ -49,8 +49,8 @@ export const GUARD = `<meta charset="utf-8"><meta http-equiv="Content-Security-P
 const onPress = (js: string) => `<script nonce="${NONCE}">document.currentScript.previousElementSibling.onclick = function () { ${js} };</script>`; // for the button just before it
 export const PRINT = `<button class="print">Print or save as PDF</button>${onPress('print()')}`;
 export const MODE_NAME: Record<AnalysisMode, string> = { coverage: 'Coverage', overlap: 'Overlap', pixels: 'Pixel size', brightness: 'Brightness (estimate)', acuity: 'Acuity from seat', cameras: 'What the cameras see' };
-const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
-const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
+export const deg = (r: number) => (r * 180 / Math.PI).toFixed(1);
+export const n = (v: number | null | undefined, d = 2) => (v == null || !Number.isFinite(v) ? '–' : v.toFixed(d));
 
 export interface ReportOptions { viewIds: string[] | 'standard'; photometric: boolean; schedule: boolean; lenses: boolean; lensViews: boolean; surfaces: boolean; settingOut?: boolean; faces?: boolean; points?: boolean; lensRoom?: boolean; power?: boolean; approval?: boolean; structures?: boolean; cameras?: boolean; page?: string; /* only this page (Preview page): 'summary', 'views' or one of the ticks */ }
 export const defaultReportOptions = (p: Project): ReportOptions => ({ viewIds: p.views.length ? p.views.map((v) => v.id) : 'standard', photometric: true, schedule: true, lenses: true, lensViews: true, surfaces: true, settingOut: true, faces: true, points: true, lensRoom: true, power: true, approval: true, structures: true, cameras: true });
@@ -65,28 +65,28 @@ function litPoints(all = false): Vec3[] {
   if (all) for (const x of prj) box.expandByPoint(new THREE.Vector3(...x.position));
   return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z]);
 }
-const near = <T extends Parameters<typeof closeIn>[0]>(v: T, all = false) => closeIn(v, litPoints(all), app.vp.halfTan());
+const near = <T extends Parameters<typeof closeIn>[0]>(v: T, close: boolean, all = false) => (close ? closeIn(v, litPoints(all), app.vp.halfTan()) : v);
 
-// When no views are saved: the current 3D view in coverage (moved in to what is lit), top and front, plus the two photometric looks.
-export function standardViews(): Omit<SavedView, 'id'>[] {
+// When no views are saved: the current 3D view in coverage (close: moved in to what is lit), top and front, plus the two photometric looks.
+export function standardViews(close = true): Omit<SavedView, 'id'>[] {
   const vp = app.vp, was = vp.view.value, here = vp.currentView();
   const box = vp.sceneBox(), side = (a: 'x' | 'y' | 'z') => box.max[a] - box.min[a];
   // the whole stage in the picture: a flat view shows 20 / zoom metres high, and the report's wide frames crop a quarter of that
   const flat = (k: 'top' | 'front') => { vp.setView(k); const v = vp.currentView()!; return box.isEmpty() ? v : { ...v, zoom: Math.min(v.zoom, 20 / Math.max(1.45 * side(k === 'top' ? 'z' : 'y'), side('x') / 1.4)) }; };
-  const top = flat('top'), front = near(flat('front'));
+  const top = flat('top'), front = near(flat('front'), close);
   if (here) vp.applyView(here); else vp.setView(was);
-  const persp = here ? near(here) : top;
+  const persp = here ? near(here, close) : top;
   return [
     { name: '3D view', mode: 'coverage', ...persp }, { name: 'Plan', mode: 'coverage', ...top },
     { name: 'Elevation', mode: 'overlap', ...front }, { name: '3D view', mode: 'brightness', ...persp },
   ];
 }
 // The standard pictures of the Presentation's pages: 3D, plan, elevation, isometric, and the 3D view with the projectors in it.
-export function pageViews(): Omit<SavedView, 'id'>[] {
-  const vp = app.vp, [persp, top, front] = standardViews(), was = vp.currentView(), before = vp.view.value;
+export function pageViews(close = true): Omit<SavedView, 'id'>[] {
+  const vp = app.vp, [persp, top, front] = standardViews(close), was = vp.currentView(), before = vp.view.value;
   vp.setView('iso'); const iso = vp.currentView()!;
   if (was) vp.applyView(was); else vp.setView(before);
-  return [persp, top, front, { name: 'Isometric', mode: 'coverage', ...near(iso, true) }, { ...persp, ...(was && near(was, true)) }];
+  return [persp, top, front, { name: 'Isometric', mode: 'coverage', ...near(iso, close, true) }, { ...persp, ...(was && near(was, close, true)) }];
 }
 
 // Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
@@ -140,14 +140,14 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
 // Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast and stretch have pages of its own, whatever the legend shows now.
 export const inLight = (p: Project): Project => ({ ...p, settings: { ...p.settings, ...(p.settings.brightnessUnit === 'contrast' && { brightnessUnit: 'lux' as const }), ...(p.settings.pixelUnit === 'stretch' && { pixelUnit: 'mm' as const }) } });
 export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
-const inStretch = (p: Project): Project => ({ ...p, settings: { ...p.settings, pixelUnit: 'stretch' } });
+export const inStretch = (p: Project): Project => ({ ...p, settings: { ...p.settings, pixelUnit: 'stretch' } });
 export const GAIN_NOTE = 'Nits include each surface’s gain, seen from straight in front; lux does not depend on it.';
 type Span = SurfaceStats['lux'];
 export const ratio = (lux: number, ambient: number) => `${contrastRatio(lux, ambient).toFixed(1)}:1`;
 // Small print under a view: average light and contrast on the surfaces that picture shows.
 export const viewLight = (light: { lux: number; nits: number } | null, s: Settings) => light == null ? 'No lit surface faces this view'
   : `Avg ${s.brightnessUnit === 'nits' ? `${light.nits.toFixed(0)} nits` : `${light.lux.toFixed(0)} lux`}${s.ambient ? ` · contrast ${ratio(light.lux, s.ambient)} in ${s.ambient} lx ambient` : ''} (estimate)`;
-const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
+export const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
 
 // Takes the report's pictures, each with its small print. Light that a view hides (the inside of a dome seen from outside) is shown as an X-ray.
 export async function photographer(ids: string[], s: Settings, sharp = 1) {
@@ -160,6 +160,7 @@ export async function photographer(ids: string[], s: Settings, sharp = 1) {
 }
 
 export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.store.project.value)): Promise<string> {
+  if (isClassic(app.store.project.value, 'technical')) return (await import('./classic/report')).reportHtml(opts);
   const p = inLight(app.store.project.value), s = p.settings, vp = app.vp, nits = s.brightnessUnit === 'nits', amb = s.ambient ?? 0;
   const layer = p.layers.find((l) => l.id === p.activeLayerId)!;
   const prj = app.actions.activeProjectors();

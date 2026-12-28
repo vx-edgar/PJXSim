@@ -112,6 +112,10 @@ export function ReportDialog() {
           {([['technical', 'Technical (full detail)'], ['presentation', 'Presentation (client, dark 16:9)']] as const).map(([k, n]) =>
             <button key={k} role="radio" aria-checked={d.layout === k} class={d.layout === k ? 'on' : ''} onClick={() => save('Report layout', (x) => { x.layout = k; })}>{n}</button>)}
         </div></div>
+        <div class="f"><span>Style</span><div class="seg" role="radiogroup" aria-label="Report style">
+          {([['sheet', 'Drawing sheet'], ['classic', 'Classic']] as const).map(([k, n]) => { const on = (d.style[d.layout] ?? 'sheet') === k; return (
+            <button key={k} role="radio" data-help="report.style" aria-checked={on} class={on ? 'on' : ''} onClick={() => save('Report style', (x) => { x.style = { ...x.style, [x.layout]: k }; })}>{n}</button>); })}
+        </div></div>
         <div class="report-logo">
           {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
           {logo && <img src={`data:${logo.format};base64,${logo.data}`} alt={logo.fileName} class={d.logo ? '' : 'off'} />}
@@ -192,6 +196,7 @@ for (const [id, name, tip, desc] of [
   ['page.move', 'Move this page', 'Drag to move this page', 'Drag the page higher or lower in the list. With its name focused, Alt + ↑ / ↓ does the same. On a tablet, drag it by these dots.'],
   ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you selected, ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
   ['report.eye', 'Preview', 'Open this page, full size, in the browser', 'Also when it is not ticked for the report.'],
+  ['report.style', 'Style', 'The look of the pages', 'Drawing sheet: a frame with a title block at the foot, and a colour legend under each picture. Classic: large titles at the top of the page and no frame. The pages, texts and figures are the same. Each layout keeps its own style, saved with the project.'],
   ['report.paper', 'Paper size', 'The paper of the Technical report', 'The pages, the preview and the PDF take this size. Larger paper prints everything larger, with sharper pictures. Saved with the project.'],
   ['report.orientation', 'Orientation', 'Wide or upright pages', 'Portrait puts pictures above their tables, and more rows on a page. Saved with the project.'],
 ] as const) registerHelp(id, { name, tip, desc });

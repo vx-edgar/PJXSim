@@ -2,7 +2,8 @@
 
 ## 28 December 2026
 
-- **New look for both reports:** every page is a drawing sheet with a thin frame and a title block, the tables that belong together share a page, and the pictures are larger. See [The title block](25-reports.md#the-title-block).
+- **Two styles for the reports:** pick **Drawing sheet** or **Classic** for each layout. See [Style](25-reports.md#style).
+- **Drawing sheet, a new look for both reports:** every page is a drawing sheet with a thin frame and a title block, the tables that belong together share a page, and the pictures are larger. See [The title block](25-reports.md#the-title-block).
 - **Colour legends in one line:** under each view in the reports, as in the 3D view. See [Colour legends](25-reports.md#colour-legends).
 - **The report is a floating window:** drag it anywhere, resize it by any edge or corner, and go on working in the 3D view behind it. **Snapshot this view** adds what you see to the report. See [The report window](25-reports.md#the-report-window).
 - **Drag the report's pages:** put the pages of the Presentation in order by dragging, instead of with arrows. See [Presentation](25-reports.md#presentation-report).

@@ -131,3 +131,9 @@ test('paper: A4 landscape unless chosen, never anything else from a file, and ev
     expect(w / zoom).toBeGreaterThan(portrait ? 214.9 : 276.9); expect(h / zoom).toBeGreaterThan(portrait ? 275 : 189.9); expect(rows).toBeGreaterThanOrEqual(1);
   }
 });
+
+test('each layout keeps its own style and a project without one gets the drawing sheet', () => {
+  expect(resolveDesign().style).toEqual({});
+  expect(resolveDesign({ layout: 'technical' }, { style: { presentation: 'classic' } }).style).toEqual({}); // the project's own choices win over the default
+  expect(resolveDesign(undefined, { style: { presentation: 'classic' } }).style.presentation).toBe('classic'); // the default is for new projects
+});
