@@ -30,6 +30,6 @@ export async function openSettings(page: Page, tab: string) {
 // Choose a test pattern from the floating panel (opens it from the inspector when it is shut).
 export async function pickPattern(page: Page, name: string) {
   const panel = page.getByRole('dialog', { name: 'Test patterns' });
-  if (!await panel.count()) await page.locator('.inspector').getByRole('button', { name: 'Test pattern' }).click();
+  if (!await panel.count()) await page.locator('.inspector').getByRole('button', { name: /^(Image|Test pattern)$/ }).click();
   await panel.getByRole('radio', { name, exact: true }).click();
 }

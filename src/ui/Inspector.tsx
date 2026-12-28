@@ -343,7 +343,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
   }, merge ? { merge } : undefined);
   const grid = value === 'grid' || value === 'checker';
   return (
-    <Group title={ids.length > 1 ? `Test pattern (${ids.length} projectors)` : 'Test pattern'}>
+    <Group id="Test pattern" title={ids.length > 1 ? `Image (${ids.length} projectors)` : 'Image'}>
       <PatternButton value={value} p={first} help="projector.pattern" />
       {COLOURED.has(value) && <div class="xyz">
         <label class="f" data-help="pattern.colour"><span>Colour</span><input type="color" class="swatch" value={o.color ?? first!.color} onChange={(e) => set('Pattern colour', { color: e.currentTarget.value })} /></label>

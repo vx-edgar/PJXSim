@@ -15,6 +15,8 @@ export const SECTIONS = {
   multi: ['Selection', 'Test pattern', 'Projector', 'Lens', 'Light', 'Position', 'Aim / Rotation', 'Fold mirror', 'Surface', 'Placement', 'Duplicate'],
 } satisfies Record<string, string[]>;
 export type Kind = keyof typeof SECTIONS;
+// Saved layouts know a section by its first title, so a renamed one keeps that as its id.
+export const sectionName = (id: string) => (id === 'Test pattern' ? 'Image' : id);
 // The sections open at the start, until Settings says otherwise (a person has no Surface section, everything else in that list has no Person).
 const START: Record<Kind, string[]> = { projector: ['Lens'], surface: ['Person', 'Surface'], group: ['Group'], component: ['Component'], effector: ['Effector'], seat: ['Seat'], camera: ['Camera'], measurement: ['Measurement'], multi: ['Selection'] };
 export const KIND_NAMES: Record<Kind, string> = { projector: 'Projectors', surface: 'Surfaces, models, structures and people', group: 'Groups and anchors', component: 'Components',
