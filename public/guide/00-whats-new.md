@@ -29,6 +29,7 @@
 - **Wireframe is now called X-ray:** the same button and the same view, also in split view and share previews. See [X-ray](04-moving-around.md#x-ray).
 - **Proxy is now called Boxy:** the same button, which draws library projectors as plain boxes. See [Boxy](04-moving-around.md#boxy).
 - **Tidier view bar:** its buttons are in groups: the camera, what shows, how it is drawn, and the analysis. See [The view bar](04-moving-around.md#the-view-bar).
+- **Selections in your accent colour:** the selected row in the Scene list, tick boxes, switches, the chosen picture or shape and the active view in split view all take the colour you pick in Settings. **Solo** stays white. See [Accent colour](28-settings.md#units-and-view).
 - **Inspector icons in your accent colour:** the icon of every section on the right takes the colour you pick in Settings. See [Accent colour](28-settings.md#units-and-view).
 - **Big models need far less memory:** a project keeps its models as they are, not as text. Files with models are a quarter smaller, and models of 500 MB open. PJxSim 1.5.2 and older can't open a project with models saved by this version, so update the app on every computer. See [Save and open](03-home-and-projects.md#save-and-open).
 - **Deleting a project frees its space:** its models leave this device too, unless another project uses them.
