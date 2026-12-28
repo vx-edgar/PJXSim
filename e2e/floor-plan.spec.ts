@@ -20,7 +20,7 @@ const look = async (page: Page) => { await page.waitForTimeout(700); return page
 test('a floor plan shows its picture, can hide it, and takes light', async ({ page }) => {
   await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
   await page.evaluate(() => { (window as any).__pjx.overlay.value = null; });
-  await page.getByRole('button', { name: 'Surface', exact: true }).click(); await page.getByRole('menuitem', { name: 'Floor plan' }).click();
+  await page.getByRole('tab', { name: 'Add' }).click(); await page.getByRole('button', { name: 'Surface', exact: true }).click(); await page.getByRole('button', { name: 'Floor plan', exact: true }).click();
   const plain = await look(page);
   const insp = page.locator('.inspector'), floor = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0]);
   await insp.getByRole('button', { name: 'Choose a plan…' }).click(); const chosen = page.waitForEvent('filechooser'); await page.getByRole('button', { name: 'Choose a file…' }).click();

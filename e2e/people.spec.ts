@@ -1,5 +1,6 @@
 // People from the Library: they cast shadows, show more detail close up, and the view can take their eyes.
 import { test, expect } from '@playwright/test';
+import { openLib } from './helpers';
 
 test('a person: shadow, detail by distance, view from their eyes', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -10,8 +11,7 @@ test('a person: shadow, detail by distance, view from their eyes', async ({ page
   const lit = () => page.evaluate(async () => { const { app, computeStats } = (window as any).__pjx; void computeStats; app.actions.select([]); await new Promise((r) => setTimeout(r, 1500)); for (let i = 0; i < 200 && (document.querySelector('.stats .updating') || !document.querySelector('.stats .meter-value')); i++) await new Promise((r) => setTimeout(r, 100)); return Number(document.querySelector('.stats .meter-value')?.textContent?.replace('%', '')); });
   const centre = () => page.evaluate(() => { const { app } = (window as any).__pjx; return app.vp.sync.centreOf(app.store.project.value.projectors[0].id)?.point; });
   const before = await lit(), plus = await centre();
-  await page.getByRole('tab', { name: 'Library' }).click();
-  await page.locator('.library').getByRole('tab', { name: 'People' }).click();
+  await openLib(page, 'People');
   await page.locator('.library').getByRole('button', { name: 'Man, standing', exact: true }).click();
   await page.waitForFunction(() => (window as any).__pjx.app.vp.sync.peopleDetails().length === 1);
   // in the beam: less of the screen is lit, and the + stays on the screen behind

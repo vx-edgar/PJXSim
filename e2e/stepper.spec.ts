@@ -75,6 +75,7 @@ test.describe('tablet held upright', () => {
 
 test('the plain number fields step by their own step and stay in range', async ({ page }) => {
   await freshPreset(page);
+  await page.getByRole('button', { name: 'Snap', exact: true }).click();
   const snap = page.getByLabel('Snap angle in degrees'); await snap.fill('5'); await snap.press('Enter'); await snap.focus();
   const s = page.locator('.stepper'); await expect(s.locator('.by')).toHaveCount(0);
   await s.getByRole('button', { name: 'Up' }).click(); await expect(snap).toHaveValue('10');

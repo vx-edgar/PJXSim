@@ -1,10 +1,11 @@
 // Orientation cube over the top right of the 3D view: it turns with the camera. Click a face for that flat view,
-// drag it to orbit, and use the buttons under it for the isometric and perspective views.
+// drag it to orbit; the isometric, perspective and zoom buttons under it come up while the mouse is on it. World / Object above it: the axes the handles follow.
 import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
 import { app } from './app-parts';
 import { resolveScene } from '../model/scene';
 import type { FlatView } from '../scene/viewport';
+import { gizmoSpace } from '../scene/interact';
 import { IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
 
 const FACES: [FlatView, string, string][] = [
@@ -24,6 +25,10 @@ export function cubeTransform(cam: THREE.Camera): string {
   return `matrix3d(${e.map((x) => x.toFixed(5)).join(',')})`;
 }
 
+// every visible surface, projector and seat (live copies too), seen from the current angle
+export const fitAll = () => { const r = resolveScene(app.store.project.value); app.vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats, ...r.cameras].map((x) => x.id), true); };
+export const zoomBy = (k: number) => { app.vp.orbit.dollyIn(k); app.vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
+
 export function ViewCube() {
   const { vp } = app;
   const cube = useRef<HTMLDivElement>(null);
@@ -33,9 +38,6 @@ export function ViewCube() {
 
   const at = vp.layout.value === 'one' ? undefined : vp.paneRects().find((r) => r.i === vp.activePane.value); // split view: over the active pane
   const v = vp.view.value, none = !app.store.selection.value.length;
-  // every visible surface, projector and seat (live copies too), seen from the current angle
-  const fitAll = () => { const r = resolveScene(app.store.project.value); vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats, ...r.cameras].map((x) => x.id), true); };
-  const zoom = (k: number) => { vp.orbit.dollyIn(k); vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
@@ -62,6 +64,10 @@ export function ViewCube() {
 
   return (
     <div class={`viewcube${at && at.h < 260 ? ' low' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+      <div class="cube-modes axes" role="radiogroup" aria-label="Handle axes">
+        {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
+          title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
+      </div>
       <div class="cube-stage" onPointerDown={drag} title="Click a face for that view · drag to turn">
         <div class="cube" ref={cube}>
           {FACES.map(([k, n, t]) => <button key={k} data-face={k} class={v === k ? 'face on' : 'face'} style={{ transform: t }}
@@ -73,8 +79,8 @@ export function ViewCube() {
         <button class={v === 'persp' ? 'on' : ''} aria-pressed={v === 'persp'} title="Perspective view, from the last ISO angle or where you left it" onClick={() => vp.setView('persp')}>3D</button>
       </div>
       <div class="cube-modes zoom">
-        <button aria-label="Zoom out" onClick={() => zoom(1.25)}><IconMinus size={14} /></button>
-        <button aria-label="Zoom in" onClick={() => zoom(0.8)}><IconPlus size={14} /></button>
+        <button aria-label="Zoom out" onClick={() => zoomBy(1.25)}><IconMinus size={14} /></button>
+        <button aria-label="Zoom in" onClick={() => zoomBy(0.8)}><IconPlus size={14} /></button>
         <button aria-label="Zoom extents" onClick={() => vp.frame()}><IconExtents size={14} /></button>
         <button aria-label="Frame selection" disabled={none} onClick={app.actions.frameSelection}><IconFrame size={14} /></button>
         <button aria-label="Fit all" onClick={fitAll}><IconFitAll size={14} /></button>

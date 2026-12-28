@@ -8,11 +8,11 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 **How to use it**
 
-1. Press **Surface** in the tool strip and pick a shape. It is added in front of the view. Or click one in **Library › Surfaces**.
+1. Open the **Add** tab on the left, press **Surface** and pick a shape. It is added in front of the view.
 2. Type its sizes under **Geometry** in the inspector.
 3. Move it into place with **M**.
 
-![The Surface menu](img/08-menu.jpg)
+![Surface in the Add tab](img/08-menu.jpg)
 
 ![Wall, floor, box, column, curved screen, dome and sphere](img/08-shapes.jpg)
 
@@ -33,7 +33,7 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 **How to use it**
 
-1. Press **Surface › Floor plan** in the tool strip, or click it in **Library › Surfaces**.
+1. Press **Add › Surface › Floor plan**.
 2. In the inspector, under **Floor plan**, press **Choose a plan…**. The picture window opens.
 3. Press **Choose a file…** for a PNG, a JPG or a [PDF](#a-page-of-a-pdf), or paste a picture you copied with **Paste picture**, **⌘V** or **Ctrl+V**. Crop or adjust it if you like, then press **Use picture**. See [Edit the picture](#edit-the-picture).
 4. Type its real width under **Geometry**. The depth follows the picture. Check a length you know with the **Measure** tool.
@@ -87,9 +87,9 @@ Surfaces are what the light lands on. Every surface takes part in the analysis a
 
 **What it is for:** a complete setting in one click: a 10 × 4 m screen wall, a 120° curved screen, an 8 m dome, a room or a building block.
 
-**How to use it:** open **Library › Surfaces** and click one under **Ready-made sets**. Click a red heading to fold that part away.
+**How to use it:** open the **Add** tab, press **Ready-made sets** under **From the library**, and click one.
 
-![The Surfaces tab of the Library](img/08-library.jpg)
+![Ready-made sets in the Add tab](img/08-library.jpg)
 
 ## Surface settings
 
@@ -171,7 +171,7 @@ The slice keeps its height and opens to the front; turn it with **Rotation Z**. 
 
 **How to use it**
 
-1. Click **Room** in **Library › Surfaces**.
+1. Click **Room** under **Add › Ready-made sets**.
 2. Type its **Length** (1), **Depth** and **Wall height** in the inspector.
 3. Untick a wall under **Accepts light** (2) if it won't be projected on.
 4. Tick **Door** (3) to add a door that cuts a real opening, so light passes through. **Open by** (4) is its angle.
@@ -186,7 +186,7 @@ The door starts at 0.9 × 2.1 m in the front wall, open at 45°. **In wall** mov
 
 **How to use it**
 
-1. Open **Library › Surfaces › Motorized screens** and open a maker.
+1. Open **Add › Motorized screens** and open a maker.
 2. Click a size. The screen comes in lowered, 1 m above the floor.
 3. Change it later with **Screen size** in the inspector.
 

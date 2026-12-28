@@ -1,9 +1,9 @@
-// Library, in a floating panel over the view: projectors (built-in, Panasonic first, and the user's own, kept in
-// this browser) and ready-made surfaces (single shapes and whole wall / screen / dome sets).
+// The library, in the Add tab of the left panel: projectors (built-in, Panasonic first, and the user's own, kept in
+// this browser), screens, ready-made sets, people, cameras and components, each under a row that opens it.
+import { Fragment, type VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { app, overlay } from './app-parts';
-import { Group } from './fields';
 import { searchModels, brands, saveCustomModel, deleteCustomModel, exportCustomModels, importCustomModels } from '../library/library';
 import { parseSpecCsv } from '../library/csv';
 import type { ProjectorModel, LensSpec } from '../library/types';
@@ -11,42 +11,27 @@ import { pickFiles, download, toast } from '../actions';
 import { newId } from '../core/ids';
 import { SCREENS, screenFields } from '../library/data/screens';
 import { CAMERA_KITS } from '../library/data/cameras';
-import { IconPlus, IconCamera, SurfaceGlyph, IconComponent } from './icons';
+import { IconBook, IconChevron, IconPlus, IconCamera, SurfaceGlyph, IconComponent } from './icons';
 import { componentOf, componentName, copiesOf } from '../model/scene';
-import type { SurfaceKind } from '../model/types';
 import { PEOPLE, POSES, WHO, personName, type PersonId } from '../model/people';
 import { fmtLen } from '../core/length';
 import { PRESET_NAMES, type PresetKind } from '../presets/presets';
 
-const SHAPES: [SurfaceKind, string, string][] = [['wall', 'Wall', 'Flat rectangle'], ['floor', 'Floor', 'Flat, lying down'], ['floor', 'Floor plan', 'A floor with your drawing on it'], ['box', 'Box', 'Six faces'],
-  ['column', 'Column', 'Round pillar'], ['curved', 'Curved screen', 'An arc'], ['dome', 'Dome', 'Half sphere, seen from inside'], ['sphere', 'Sphere', 'A ball, seen from outside']];
-const STRUCTURES: [SurfaceKind, string, string][] = [['truss-line', 'Truss line', 'Horizontal hang, 30 cm square truss'], ['truss-corner', 'Corner block', 'Box corner, truss in up to 4 directions'], ['truss-square', 'Square truss', 'Rectangle of truss, 4 corner blocks'],
-  ['truss-circle', 'Truss circle', 'Round hang, 2 to 10 m'],
-  ['truss-tower', 'Truss tower', 'Upright on a base plate'], ['goal-post', 'Goal post', 'Two towers and a beam'], ['scaffold-tower', 'Layher tower', 'Scaffold tower with platform']];
 const SETS: [PresetKind, string][] = [['flat', '10 × 4 m screen wall'], ['curved', '120° arc, 8 m radius'], ['dome', '8 m radius'], ['room', 'Four walls, a floor and a door you can turn on'], ['building', 'A block seen from outside']];
 
-function SurfaceList() {
-  return <div class="scroll surface-lib">
-    <Group title="Shapes">
-    {SHAPES.map(([k, n, note]) => <button key={n} class="model-add" data-help={n === 'Floor plan' ? 'library.plan' : 'library.surface'} onClick={() => app.actions.addSurface(k, n === 'Floor plan' ? { name: n } : {})}>
-      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
-    <Group title="Motorized screens">
-    {SCREENS.map((x) => <details key={x.name} class="lenses screens"><summary data-help="library.screens"><b>{x.name}</b> <span class="muted small">{x.note}</span></summary>
-      {x.sizes.map((z) => <button key={z.id} class="lens" data-help="library.screen" onClick={() => app.actions.addSurface('screen', { name: `Screen ${z.w.toFixed(2)} × ${z.h.toFixed(2)} m`, ...screenFields(z) })}>{z.label} <span class="muted">{z.aspect}</span></button>)}
-      <p class="small muted">Width × height of the fabric unless it says image. <Src href={x.source} text="size sheet" /></p></details>)}</Group>
-    <Group title="Structures">
-    {STRUCTURES.map(([k, n, note]) => <button key={k} class="model-add" data-help="library.structure" onClick={() => app.actions.addSurface(k)}>
-      <span class="model-name"><SurfaceGlyph /> <b>{n}</b></span><span class="muted small">{note}</span></button>)}</Group>
-    <Group title="Ready-made sets">
-    {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>
-      <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}</Group>
-    <p class="muted small">Added at 0, 0, 0, or inside the selected anchor. Sets come in an anchor so they move as one.</p>
-  </div>;
-}
+const ScreenList = () => <>
+  {SCREENS.map((x) => <details key={x.name} class="lenses screens"><summary data-help="library.screens"><b>{x.name}</b> <span class="muted small">{x.note}</span></summary>
+    {x.sizes.map((z) => <button key={z.id} class="lens" data-help="library.screen" onClick={() => app.actions.addSurface('screen', { name: `Screen ${z.w.toFixed(2)} × ${z.h.toFixed(2)} m`, ...screenFields(z) })}>{z.label} <span class="muted">{z.aspect}</span></button>)}
+    <p class="small muted">Width × height of the fabric unless it says image. <Src href={x.source} text="size sheet" /></p></details>)}</>;
+
+const SetList = () => <>
+  {SETS.map(([k, note]) => <button key={k} class="model-add" data-help="library.set" onClick={() => app.actions.addPresetSurfaces(k)}>
+    <span class="model-name"><SurfaceGlyph /> <b>{PRESET_NAMES[k]}</b></span><span class="muted small">{note}</span></button>)}
+  <p class="muted small">Added at 0, 0, 0, or inside the selected anchor. Sets come in an anchor so they move as one.</p></>;
 
 // Men, women and children, standing or seated: they block projector light, and the view can take their eyes.
 function PeopleList() {
-  return <div class="scroll surface-lib people-lib">
+  return <div class="people-lib">
     {WHO.map(([w, name]) => <div key={w} class="person-row">{POSES.map(([pose, label]) => { const id: PersonId = `${w}-${pose}`; return (
       <button key={id} class="model-add" data-help="library.person" aria-label={personName(id)} onClick={() => app.actions.addPerson(id)}>
         <img src={`${import.meta.env.BASE_URL}library/people/${id}.webp`} alt="" width="104" height="136" loading="lazy" />
@@ -61,8 +46,8 @@ function ComponentList() {
   const p = app.store.project.value, { actions } = app, sel = app.store.selection.value;
   const comps = p.nodes.filter((n) => n.component);
   const canReplace = (id: string) => sel.some((x) => { const c = componentOf(p, x); return c && c.id !== id; });
-  return <div class="scroll surface-lib comp-lib">
-    {comps.length === 0 && <p class="muted small">No components yet. Select items and press Component in the tool strip; every copy you place then changes together.</p>}
+  return <div class="comp-lib">
+    {comps.length === 0 && <p class="muted small">No components yet. Select items and press Component at the top; every copy you place then changes together.</p>}
     {comps.map((c) => { const n = copiesOf(p, c.id).length; return <div key={c.id} class="model-add comp-row" data-help="library.component">
       <span class="model-name"><IconComponent size={14} /> <b>{componentName(c)}</b><span class="muted small lm">{n} {n === 1 ? 'copy' : 'copies'}</span></span>
       <span class="actions wrap">
@@ -75,8 +60,7 @@ function ComponentList() {
 
 // VIOSO's calibration cameras, with every lens each kit comes in.
 function CameraList() {
-  return <div class="scroll surface-lib">
-    <h4>VIOSO calibration cameras</h4>
+  return <div>
     {CAMERA_KITS.map((k) => <div key={k.model} class="cam-kit">
       <button class="model-add" data-help="library.camera" onClick={() => { app.actions.addCamera(k); app.refreshHandles(); }}>
         <span class="model-name"><IconCamera /> <b>{k.model}</b><span class="muted small">{k.type}</span></span>
@@ -98,51 +82,51 @@ export const editing = signal<ProjectorModel | null>(null);
 export const bump = () => { libVersion.value++; };
 const throwText = (l: LensSpec) => (l.throwMin === l.throwMax ? `${l.throwMin}` : `${l.throwMin}–${l.throwMax}`);
 
+function ProjectorList({ q = '', mine }: { q?: string; mine?: boolean }) {
+  const [brand, setBrand] = useState('');
+  const list = searchModels(q, { brand: brand || undefined }).filter((m) => !mine || m.custom);
+  return <>
+    {!mine && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>
+      <option value="">All brands</option>{brands().map((b) => <option key={b}>{b}</option>)}</select>}
+    <ul class="models">
+      {list.length === 0 && <li class="empty">{mine ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
+      {bySeries(list).map(({ key, series, group, items }) => series
+        ? <li key={key} class="series"><details open={!!q.trim()}><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
+          <ul class="models">{items.map(modelRow)}</ul></details></li>
+        : items.map(modelRow))}
+    </ul></>;
+}
+
+const MyProjectors = () => <>
+    <div class="lib-tools">
+      <button class="btn small" onClick={() => { editing.value = blankModel(); overlay.value = 'model-editor'; }}><IconPlus size={12} />New</button>
+      <button class="btn small" onClick={async () => {
+        const [f] = await pickFiles('.csv,text/csv'); if (!f) return;
+        const { models, skipped } = parseSpecCsv(await f.text());
+        for (const m of models) await saveCustomModel(m);
+        bump(); toast(`Added ${models.length} projector${models.length === 1 ? '' : 's'}${skipped.length ? `, skipped ${skipped.length} line${skipped.length === 1 ? '' : 's'} (${skipped.slice(0, 3).map((s) => `line ${s.line}: ${s.reason}`).join('; ')})` : ''}`, 8000);
+      }}>Import CSV</button>
+      <button class="btn small" onClick={async () => {
+        const [f] = await pickFiles('.json'); if (!f) return;
+        try { toast(`Added ${await importCustomModels(await f.text())} projectors`); bump(); } catch (e) { toast((e as Error).message); }
+      }}>Import list</button>
+      <button class="btn small" onClick={async () => download('my-projectors.json', await exportCustomModels())}>Export list</button>
+    </div>
+    <ProjectorList mine /></>;
+
+const ROWS: [string, () => VNode][] = [['Projectors', () => <ProjectorList />], ['My projectors', MyProjectors], ['Motorized screens', ScreenList], ['Ready-made sets', SetList], ['People', PeopleList], ['Calibration cameras', CameraList], ['Components', ComponentList]];
+const openRow = signal(''); // one at a time; it stays open while the other tabs are used
+
 export function Library() {
   libVersion.value; // re-render on custom list changes
-  const [tab, setTab] = useState<'all' | 'mine' | 'cameras' | 'surfaces' | 'people' | 'components'>('all');
   const [q, setQ] = useState('');
-  const [brand, setBrand] = useState('');
-  const list = tab !== 'all' && tab !== 'mine' ? [] : searchModels(q, { brand: brand || undefined }).filter((m) => (tab === 'mine' ? m.custom : true));
-
   return (
-    <section class="panel library" aria-label="Library">
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === 'all'} class={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Projectors</button>
-        <button role="tab" aria-selected={tab === 'mine'} class={tab === 'mine' ? 'on' : ''} onClick={() => setTab('mine')}>My projectors</button>
-        <button role="tab" aria-selected={tab === 'cameras'} class={tab === 'cameras' ? 'on' : ''} onClick={() => setTab('cameras')}>Cameras</button>
-        <button role="tab" aria-selected={tab === 'surfaces'} class={tab === 'surfaces' ? 'on' : ''} onClick={() => setTab('surfaces')}>Surfaces</button>
-        <button role="tab" aria-selected={tab === 'people'} class={tab === 'people' ? 'on' : ''} onClick={() => setTab('people')}>People</button>
-        <button role="tab" aria-selected={tab === 'components'} class={tab === 'components' ? 'on' : ''} onClick={() => setTab('components')}>Components</button>
-      </div>
-      {tab === 'components' ? <ComponentList /> : tab === 'cameras' ? <CameraList /> : tab === 'people' ? <PeopleList /> : tab === 'surfaces' ? <SurfaceList /> : <>
-      <div class="lib-filters">
-        <input class="field" type="search" placeholder="Search" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
-        {tab === 'all' && <select class="field" aria-label="Brand" value={brand} onChange={(e) => setBrand(e.currentTarget.value)}>
-          <option value="">All brands</option>{brands().map((b) => <option key={b}>{b}</option>)}</select>}
-      </div>
-      {tab === 'mine' && <div class="lib-tools">
-        <button class="btn small" onClick={() => { editing.value = blankModel(); overlay.value = 'model-editor'; }}><IconPlus size={12} />New</button>
-        <button class="btn small" onClick={async () => {
-          const [f] = await pickFiles('.csv,text/csv'); if (!f) return;
-          const { models, skipped } = parseSpecCsv(await f.text());
-          for (const m of models) await saveCustomModel(m);
-          bump(); toast(`Added ${models.length} projector${models.length === 1 ? '' : 's'}${skipped.length ? `, skipped ${skipped.length} line${skipped.length === 1 ? '' : 's'} (${skipped.slice(0, 3).map((s) => `line ${s.line}: ${s.reason}`).join('; ')})` : ''}`, 8000);
-        }}>Import CSV</button>
-        <button class="btn small" onClick={async () => {
-          const [f] = await pickFiles('.json'); if (!f) return;
-          try { toast(`Added ${await importCustomModels(await f.text())} projectors`); bump(); } catch (e) { toast((e as Error).message); }
-        }}>Import list</button>
-        <button class="btn small" onClick={async () => download('my-projectors.json', await exportCustomModels())}>Export list</button>
-      </div>}
-      <ul class="scroll models">
-        {list.length === 0 && <li class="empty">{tab === 'mine' ? 'Add your own projectors here, or import a spec sheet as CSV.' : 'No projector matches that search.'}</li>}
-        {bySeries(list).map(({ key, series, group, items }) => series
-          ? <li key={key} class="series"><details open={!!q.trim()}><summary data-help="library.series"><b>{series}</b> <span class="muted small">{group} · {items.length}</span></summary>
-            <ul class="models">{items.map(modelRow)}</ul></details></li>
-          : items.map(modelRow))}
-      </ul></>}
-    </section>
+    <div class="library" role="group" aria-label="Library">
+      <input class="field" type="search" placeholder="Search projectors" aria-label="Search projectors" value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+      {q.trim() ? <ProjectorList q={q} /> : ROWS.map(([name, List]) => { const on = openRow.value === name; return <Fragment key={name}>
+        <button class="menu-item lib-row" data-help={`library.row.${name}`} aria-expanded={on} onClick={() => { openRow.value = on ? '' : name; }}><IconBook size={14} />{name}<IconChevron size={12} /></button>
+        {on && <div class="lib-in"><List /></div>}</Fragment>; })}
+    </div>
   );
 }
 

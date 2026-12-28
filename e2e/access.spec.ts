@@ -2,6 +2,7 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { accessLine } from '../src/access/line';
 import { CONFIG } from './fake-drive';
+import { settingsRow } from './helpers';
 
 const DB = 'https://pjx-test.firebasedatabase.app', OWNER = 'edgar@example.com', cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
 const line = accessLine({ webId: 'web.test', liveUrl: DB, liveKey: 'LIVE', desktopId: '', desktopSecret: '' });
@@ -40,12 +41,12 @@ class FakeAccess {
     return context;
   }
 }
-const openSettings = async (page: Page, tab = 'General') => { await page.waitForFunction(() => (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: tab, exact: true }).click(); }; // straight from Home
+const openSettings = async (page: Page, row?: string) => { await page.waitForFunction(() => (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; }); await page.getByRole('tab', { name: 'Sharing', exact: true }).click(); if (row) await settingsRow(page, row); }; // straight from Home
 const home = { name: 'From a preset' };
 
-test('without a lock the app opens as always, and Settings has no Access codes tab', async ({ page }) => {
+test('without a lock the app opens as always, and Settings has no Access codes row', async ({ page }) => {
   await page.goto('/'); await expect(page.getByRole('button', home)).toBeVisible();
-  await openSettings(page); await expect(page.getByRole('tab', { name: 'Shared folder' })).toBeVisible(); await expect(page.getByRole('tab', { name: 'Access codes' })).toHaveCount(0);
+  await openSettings(page); await expect(page.getByRole('button', { name: 'Shared folder', exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Access codes', exact: true })).toHaveCount(0);
 });
 
 test('a code lets one Google account in, for good, until the owner cancels it', async ({ browser }) => {
@@ -58,7 +59,7 @@ test('a code lets one Google account in, for good, until the owner cancels it', 
   for (const x of ['CCCC-DDDD', 'EEEE-FFFF']) { await code.fill(x); await send.click(); await expect(say).toContainText('can’t be used'); }
   await code.fill('k7q2 9mxa'); await send.click(); await expect(page.getByRole('button', home)).toBeVisible();
   expect(db.codes['K7Q2-9MXA'].by).toMatchObject({ uid: 'ana', email: 'ana@example.com' });
-  await openSettings(page); await expect(page.getByRole('tab', { name: 'Access codes' })).toHaveCount(0); // for the owner only
+  await openSettings(page); await expect(page.getByRole('button', { name: 'Access codes', exact: true })).toHaveCount(0); // for the owner only
 
   // someone else can't use it; Ana on another device needs no code
   const ben = await db.person(browser, 'ben@example.com'), his = await ben.newPage();
@@ -82,20 +83,20 @@ test('the owner makes codes, copies them, sees who used one and cancels it', asy
   const db = new FakeAccess(), me = await db.person(browser, OWNER, false), page = await me.newPage();
   await me.addInitScript((c) => localStorage.setItem('pjx:drive', c), JSON.stringify({ ...CONFIG, liveUrl: DB })); // not locked yet: the IDs come from the shared folder
   const clip = () => page.evaluate(() => navigator.clipboard.readText());
-  await page.goto('/'); await openSettings(page); await page.getByRole('tab', { name: 'Access codes' }).click();
+  await page.goto('/'); await openSettings(page, 'Access codes');
   await page.locator('.set-page').getByRole('button', { name: 'Sign in with Google' }).click();
   await page.getByRole('button', { name: 'Make 30 codes' }).click(); await expect(page.locator('.codes li')).toHaveCount(30);
   await page.getByRole('button', { name: 'Copy the 30 free codes' }).click(); await expect.poll(clip).toMatch(/^([2-9A-Z]{4}-[2-9A-Z]{4}\n?){30}$/);
   await page.getByRole('button', { name: 'Copy the access line' }).click(); await expect.poll(clip).toContain('PJXACCESS-');
   const [first] = Object.keys(db.codes); db.codes[first].by = { uid: 'ana', email: 'ana@example.com', name: 'Ana', at: Date.now() };
-  await page.getByRole('tab', { name: 'General' }).click(); await page.getByRole('tab', { name: 'Access codes' }).click();
+  await settingsRow(page, 'Shared folder'); await settingsRow(page, 'Access codes');
   await expect(page.locator('.codes li').first()).toContainText('ana@example.com');
   await page.getByRole('button', { name: `Cancel ${first}` }).click(); await expect(page.locator('.codes li').first()).toContainText('Cancelled'); expect(db.codes[first].off).toBe(true);
   await page.getByRole('button', { name: `Allow ${first}` }).click(); await expect(page.locator('.codes li').first()).not.toContainText('Cancelled');
   await me.close();
-  // with the lock on, the owner needs no code, and still has the tab
+  // with the lock on, the owner needs no code, and still has the row
   const locked = await db.person(browser, OWNER), p2 = await locked.newPage();
   await p2.goto('/'); await p2.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(p2.getByRole('button', home)).toBeVisible();
-  await openSettings(p2); await p2.getByRole('tab', { name: 'Access codes' }).click(); await expect(p2.getByText('The lock is on')).toBeVisible();
+  await openSettings(p2, 'Access codes'); await expect(p2.getByText('The lock is on')).toBeVisible();
   await locked.close();
 });

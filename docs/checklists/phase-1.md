@@ -125,7 +125,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Double-click any copy in the view (or Edit component). Expect a blue box, a bar "Editing … all 3 copies change", and its parts clickable; change one and every copy follows. Esc or a click outside closes it.
 - On one copy: Scale this copy 150 %, Flip X, then Reset scale. Expect only that copy to change.
 - Make unique on a copy, then edit it. Expect the others not to follow. Explode a copy. Expect loose items; the other copies stay. ⌘C / ⌘V a copy. Expect another linked copy.
-- Library → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
+- Add → Components. Expect each component with its copy count; Place a copy, Select copies, and Replace selected (with copies of another component selected) work.
 - Tool strip → Settings, change the snap steps. Start a new project. Expect them used.
 - Pick Brightness or Pixels. Expect a stepped legend: bands with values and a bar for the share of lit surface in each; Fit spreads the scene over the steps; "steps" changes the band count (or a plain ramp).
 - Import a model whose units you don't know. Expect a person (1.75 m), a 1 m cube and a car (4.5 m) beside it, and its size in the inspector; change File units until it looks right. View bar → Scale picks one, all or none.
@@ -147,13 +147,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Trackpad: two fingers pan, pinch zooms. A mouse wheel still zooms.
 - View cube top right: click a face for that flat view, drag to turn, ISO, 3D returns to where you were. From a seat: W A S D look around; Saved views keeps seat views.
 - Any element or symmetry / array → Make component. An anchor stays an anchor.
-- Tool strip under the title: File, Add, Organise, Copies. Drag the inner edge of the left or right pane to resize (double-click resets).
-- Library floats over the view: drag its title, resize from the corner, collapse, close and reopen from the tool strip. Surfaces tab adds shapes and ready-made walls, curved screen, dome, room and building.
+- Drag the inner edge of the left or right pane to resize (double-click resets).
 - Import a model → choose File units (mm, cm, m, inch, ft) and the size reference (person, box, car, all).
 
 ## Round 4 (Edgar's list)
 - Keys: V select only, M move, R rotate, P anchor point, T measure, N turns snap on and off. The bottom bar shows each key.
-- Header has no Project or Add menu: New, Open, Save, Versions, Report and Defaults sit in the File group of the tool strip; Model, Surface, Projector, Seat and Library in Add.
 - Draw a measurement. Expect a 3D arrowhead at both ends; click it to select it and move it with its gizmo.
 - Aim a projector at empty space and select it. Drag a corner or side of its beam rectangle in the air: the image grows or shrinks and the throw ratio follows. Custom lens: no limit. Library lens: stops at its range and the beam turns orange.
 
@@ -209,10 +207,10 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Room, doors, screens and UV maps (23 December)
 
-- [ ] Library > Surfaces > Room: type Length, Depth and Wall height; the walls and floor stay joined.
+- [ ] Add > Ready-made sets > Room: type Length, Depth and Wall height; the walls and floor stay joined.
 - [ ] Untick a wall under Accepts light: no light shows on it and the figures leave it out.
 - [ ] Select the room > tick Door: it stands open at 45° with a real opening. Change its wall, place, size and angle in the room's inspector; untick it and the wall is whole again.
-- [ ] Library > Motorized screens: pick a size; only the white area takes light.
+- [ ] Add > Motorized screens: pick a size; only the white area takes light.
 - [ ] Import a model with a UV map, select its group > Content > Choose an image: the picture follows your UV map on every part.
 - [ ] View bar > Wire: surfaces and models turn see-through with their edges drawn; light, shadows and figures stay the same.
 - [ ] Bottom of the left panel > selection dropdown: pick Projectors and click one behind a wall: only the projector is selected. All beside it selects every projector.
@@ -221,7 +219,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## Calibration cameras (23 December)
 
-- [ ] Library > Cameras lists the nine VIOSO kits with the same figures as VIOSO's table; CK_QXX-4 has six lenses.
+- [ ] Add > Calibration cameras lists the nine VIOSO kits with the same figures as VIOSO's table; CK_QXX-4 has six lenses.
 - [ ] Add one, move it, hold Alt and click a wall: it aims there. Child of a truss: it moves with the truss.
 - [ ] Look through camera: the frame is its true field of view, whatever the window's shape.
 - [ ] View bar > Cameras: each camera's colour shows what it sees, stripes where two do, red stripes behind an obstacle.
@@ -230,15 +228,11 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 
 ## People (23 December)
 
-- [ ] Library > People > Man, standing: he appears at 0, 0, 0 in a dark suit. Move him into a beam: his shadow falls on the screen behind.
+- [ ] Add > People > Man, standing: he appears at 0, 0, 0 in a dark suit. Move him into a beam: his shadow falls on the screen behind.
 - [ ] Inspector > Figure, Pose, Height: change him to a woman or a child, seated, taller or shorter.
 - [ ] View from this person: you look through their eyes, the way they face. W A S D look around, a click goes back.
 - [ ] Zoom in and out: faces and cloth are sharp close up and simplify far away, without you doing anything.
 - [ ] Bottom of the left panel > selection dropdown > People: clicks pick only people.
-
-## Library (23 December)
-
-- [ ] Library > Surfaces: click Shapes, Motorized screens, Structures or Ready-made sets: that part folds away; click again and it opens.
 
 ## Solo (23 December)
 
@@ -329,26 +323,13 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - [ ] Pick Projector colours: each spot takes the colour of its projector again.
 - [ ] Export a report and a share preview: both show the look you picked.
 
-## Settings with tabs
-
-- [ ] Tool strip → Settings: tabs on top, the settings of the open tab below. Click each tab.
-- [ ] Change something on two tabs, press Done and open Settings again: it opens on the last tab and both changes are there.
-- [ ] Settings › General: the Dimension colour is bright yellow-green, and so is a new measurement on the stage.
-- [ ] Inspector tab: drag a section and switch one off. The inspector follows.
-- [ ] Snapping tab → Use in this project: the snap steps in the tool bar change.
-- [ ] General tab: Update is at the top with its button. In the desktop app it shows the version and Check for updates looks for a new build.
-
 ## Active layer
 
-- [ ] Layers tab: add two layers and click one. Its row is marked, and its name shows at the bottom left of the 3D view.
+- [ ] Layers tab: add two layers and click one. Its row is marked, and its name shows at the foot of the left panel, beside **Everything**.
 - [ ] Add a projector, a wall, a room and an imported model: each has that layer's colour on its dot in the Scene tab.
-- [ ] Pick the other layer at the bottom left of the 3D view and add a seat: it goes on that one.
-- [ ] Hide the active layer: the 3D view says **hidden** beside its name.
+- [ ] Pick the other layer at the foot of the left panel and add a seat: it goes on that one.
+- [ ] Hide the active layer: the foot of the left panel says **hidden** beside its name.
 - [ ] Duplicate an item from another layer: the copy stays on the layer of the original.
-
-## Library tabs (24 December)
-
-- [ ] Open Library: Projectors, My projectors, Cameras, Surfaces, People and Components sit in two neat rows of three, and the chosen one is filled in. Drag the panel wider: one row of six.
 
 ## Tool bars on smaller windows (24 December)
 
@@ -440,7 +421,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Accent colour (25 December)
 
-- [ ] Settings, General: pick another Accent colour. The icons and section titles change at once, and stay after closing the app. Red puts it back.
+- [ ] Settings, Look: pick another Accent colour. The icons and section titles change at once, and stay after closing the app. Red puts it back.
 - [ ] Press the last circle and pick any colour, also a very dark one: the icons stay visible.
 
 ## Taller Continue card, scrolling projects (25 December)
@@ -506,7 +487,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Open source licenses (26 December)
 
-- [ ] Settings, Licenses: the parts are listed; press one and its license opens.
+- [ ] Settings, About, Open source licenses: the parts are listed; press one and its license opens.
 - [ ] Make a share preview, open it and press Licenses at the bottom: the notices show, and Escape or Close goes back.
 
 ## Home window (26 December)
@@ -594,7 +575,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Loading icon and autosave (27 December)
 
 - [ ] Press **Save**: its icon spins, and turns back when the save is done.
-- [ ] **Settings**, **General**, **Autosave every** 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.
+- [ ] **Settings**, **Working**, **Autosave**, 1 min. Change something in a saved project and wait: the amber light goes off by itself, with no message and no dialog.
 
 ## Simplify button (28 December)
 
@@ -625,7 +606,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Interface size (27 December)
 
-- [ ] On the 4K screen: **Settings**, **General**, **Interface size**, pick **Airy**, then **Comfy**. Text, buttons, panels and the labels in the 3D view grow at once.
+- [ ] On the 4K screen: **Settings**, **Look**, **Interface size**, pick **Airy**, then **Comfy**. Text, buttons, panels and the labels in the 3D view grow at once.
 - [ ] Close the app and open it again: the size is kept, on Home too.
 - [ ] Right-click in the 3D view and in the scene list: the ring and the menu open at the mouse.
 - [ ] On the iPad: the same three sizes. **Tight** looks as before.
@@ -715,6 +696,25 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] The view bar, split view and a share preview all say **X-ray**, and the view looks as it did before.
 - [ ] Open a saved view that was saved with Wireframe on: it opens with **X-ray** on.
+
+## Cleaner layout (28 December)
+
+- [ ] Tool strip: **File**, Home, Save and the wrench on the left, Organise and Copies in the middle. **File** has Open, Save as, Versions, Report, Share preview, Export 3D and Guide; Export 3D opens its formats under it.
+- [ ] Press the small arrow at the end of a group: it folds to one button, and stays folded after a restart.
+- [ ] **Add** tab: Model, Projector, Surface, Structure, Seat. Surface and Structure open their lists in place; the rows under **From the library** open one at a time.
+- [ ] **World / Object** is above the 3D cube and changes the handles of a turned projector.
+- [ ] Rest the mouse on the cube: ISO, 3D and the zoom buttons show. On the iPad they always show.
+- [ ] The lock and eye of a row in the Scene list show when you point at it or select it; a locked or hidden item keeps showing it.
+- [ ] Settings: six tabs. Each row shows what it is set to and opens in place. Close it with × and open it again: it is where you left it.
+- [ ] iPad, both ways up: every bar is one row, and nothing is cut off.
+
+## Your own shortcuts (28 December)
+
+- [ ] **Settings › Shortcuts**: click **Coverage** under Analysis, press **1**: it says Free. Saved. Close Settings and press 1: Coverage is on.
+- [ ] Click **Move**, press **R**: it says Rotate uses R. **Use it here** moves the key, and Rotate says Add.
+- [ ] Click **Measure**, press **⌘ T**: refused, with the reason. The desktop app refuses the same keys.
+- [ ] The tooltip of a button and the File menu show the new key.
+- [ ] Restart the app: your keys are still there. **Reset shortcuts** puts the built-in ones back.
 
 ## Selections in the accent colour (28 December)
 

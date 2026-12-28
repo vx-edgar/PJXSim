@@ -1,6 +1,6 @@
 // Presentation layout: picked and filled in the Report dialog, kept with the project, opens as 16:9 pages with saved views.
 import { test, expect } from '@playwright/test';
-import { freshPreset, toolBtn, viewportCentre } from './helpers';
+import { freshPreset, viewportCentre, report } from './helpers';
 
 test('presentation report', async ({ page, context }) => {
   await freshPreset(page);
@@ -8,7 +8,7 @@ test('presentation report', async ({ page, context }) => {
   await page.getByLabel('New view name').fill('Guest arrival');
   await page.getByRole('button', { name: 'Save current view' }).click();
   await page.keyboard.press('Escape');
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('radio', { name: /Presentation/ }).click();
   await page.getByLabel('Client', { exact: true }).fill('Example Events');
   await page.getByRole('checkbox', { name: 'Thank you' }).uncheck();
@@ -40,13 +40,13 @@ test('one throw ratio per projector, before the lens range, in both layouts', as
     return app.store.project.value.projectors.map((x: any) => [x.name, `${x.throwRatio.toFixed(2)}:1`]) as [string, string][];
   });
   const open = async () => (await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]))[0];
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const tech = await open(), lenses = tech.locator('section', { has: tech.getByRole('heading', { name: 'Projectors and lenses' }) });
   await expect(lenses.locator('th').nth(5)).toHaveText('Throw used', { timeout: 30_000 });
   await expect(lenses.locator('th').nth(6)).toHaveText('Throw range');
   expect(new Set(used.map(([, t]) => t)).size).toBe(2);
   for (const [name, t] of used) await expect(lenses.locator('table').first().locator('tr', { hasText: name })).toContainText(t);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('radio', { name: /Presentation/ }).click();
   const pres = await open(), card = pres.locator('.card', { hasText: 'Throw ratio range' }).first();
   await expect(card.locator('tr').nth(0)).toHaveText(`Throw ratio used${used.map((u) => u.join(' · ')).join(' ')}`, { timeout: 30_000 });
@@ -63,7 +63,7 @@ test('the starred view is the main picture of both layouts', async ({ page, cont
     app.store.commit('Views', (d: any) => { d.views = views; });
   });
   const pic = async (layout: RegExp, sel: string) => {
-    await toolBtn(page, 'Report').click();
+    await report(page);
     await page.getByRole('radio', { name: layout }).click();
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
     await expect(tab.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible({ timeout: 30_000 });
@@ -86,7 +86,7 @@ test('the starred view is the main picture of both layouts', async ({ page, cont
 
 test('logo on both layouts, and off again', async ({ page, context }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Add a logo…' }).click()]);
   await chooser.setFiles({ name: 'acme.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect x="20" y="20" width="260" height="60"/></svg>') });
   await expect(page.getByAltText('acme.svg')).toBeVisible();
@@ -99,13 +99,13 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
   await expect(tech.locator('header .logo')).toHaveCount(await tech.locator('.sheet').count());
   const bg = (t: typeof tech) => t.locator('.logo').first().evaluate((e) => getComputedStyle(e).backgroundColor);
   expect(await bg(tech)).toBe('rgba(0, 0, 0, 0)'); // as it is on white pages
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('radio', { name: /Presentation/ }).click();
   const pres = await open();
   await expect(pres.locator('.cover .logo')).toBeVisible();
   expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
   await expect(pres.locator('.pg:not(:has(.cover, .thanks)) > header .logo')).toHaveCount(await pres.locator('.pg:not(:has(.cover, .thanks))').count()); // those two show it large
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
   await expect((await open()).locator('.logo')).toHaveCount(0);
 });
@@ -113,7 +113,7 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
 test('claude.ai preview: no pop-up, the report is saved as a page', async ({ page }) => {
   await page.addInitScript(() => { (window as any).claude = { use: async (n: string) => (n === 'downloads' ? { save: async (r: any) => { (window as any).__saved = r; return { status: 'saved' }; } } : null) }; window.open = () => null; });
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('button', { name: 'Open report' }).click();
   await expect(page.locator('.toast').filter({ hasText: 'Open the saved report file' })).toBeVisible({ timeout: 30_000 });
   const f = await page.evaluate(() => (window as any).__saved);
@@ -134,7 +134,7 @@ test('claude.ai preview installed as an app: the report opens in the default bro
     w.claude = { use: async (n: string) => (n === 'desktop' ? desktop : n === 'downloads' ? { save: async (r: any) => { w.__calls.push(['save', r.filename]); return { status: 'saved' }; } } : null) };
   });
   await freshPreset(page);
-  const open = async () => { await toolBtn(page, 'Report').click(); await page.getByRole('button', { name: 'Open report' }).click(); };
+  const open = async () => { await report(page); await page.getByRole('button', { name: 'Open report' }).click(); };
   const calls = () => page.evaluate(() => (window as any).__calls);
   await open();
   await expect.poll(async () => (await calls()).length, { timeout: 30_000 }).toBe(2);
@@ -150,7 +150,7 @@ test('claude.ai preview installed as an app: the report opens in the default bro
 test('contrast: a page in both reports and a cursor line, only with an ambient light set', async ({ page, context }) => {
   await freshPreset(page);
   const open = async (layout: RegExp) => {
-    await toolBtn(page, 'Report').click();
+    await report(page);
     await page.getByRole('radio', { name: layout }).click();
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
     await tab.waitForLoadState();
@@ -187,7 +187,7 @@ test('contrast: a page in both reports and a cursor line, only with an ambient l
 
 test('technical report: details, pass or fail, plan and section', async ({ page, context }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   for (const [k, v] of [['Client', 'Example Events'], ['Document no.', 'EX-001'], ['Lit, at least', '100'], ['Average brightness, at least', '1']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
   expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.report.targets)).toEqual({ lit: 100, lux: 1 });
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
@@ -208,7 +208,7 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
     const w = d.surfaces[0], half = w.params.width / 2; w.name = 'Left wing'; w.params.width = half; w.position = [-half / 2, 0, 0];
     d.surfaces.push({ ...JSON.parse(JSON.stringify(w)), id: 'right', name: 'Right wing', position: [half / 2, 0, 2] });
   }));
-  await toolBtn(page, 'Report').click();
+  await report(page);
   for (const [k, v] of [['Average brightness, at least', '1'], ['Light loss to allow', '20'], ['Evenness of 9 points, at least', '10'], ['Average pixel size, at most', '0.1'], ['What changed', 'Right wing moved']]) { const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
@@ -236,7 +236,7 @@ test('technical report on a dome lit inside and outside: each side on its own', 
     d.projectors = [at('in', 'IN', [0, 0.5, 0], 0, Math.PI / 2, 0.8), at('out', 'OUT', [-20, 2, 0], -Math.PI / 2, 0, 1.6)];
     d.settings.ambient = 1; d.settings.blend = true;
   }));
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
   const both = sheet('Inside and outside').locator('table.sides');
@@ -261,7 +261,7 @@ test('technical report on a dome lit inside and outside: each side on its own', 
 test('pages of your own: six templates, a saved view in another analysis, a picture, rename, duplicate, delete, my default', async ({ page, context }) => {
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('v', (d: any) => { d.views = [{ id: 'v1', name: 'From the street', mode: 'coverage', ...app.vp.currentView() }]; }); });
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('radio', { name: /Presentation/ }).click();
   await page.locator('.report-pres').getByRole('button', { name: 'None', exact: true }).click(); // only the new ones
   const add = (name: string) => page.getByRole('button', { name: `Add page: ${name}` }).click(), editor = page.getByRole('group', { name: 'Page', exact: true });
@@ -297,7 +297,7 @@ test('pages of your own: six templates, a saved view in another analysis, a pict
   expect(await tab.locator('.pg .body').evaluateAll((all) => all.filter((x) => x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1).length)).toBe(0);
 
   // a new project starts with the pages, without this job's view and picture; deleting the page frees its picture
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await page.getByRole('button', { name: 'Save as my default' }).click();
   const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:reportDesign')!).pages.filter((x: any) => x.own).map((x: any) => x.own));
   expect(kept.map((x: any) => x.title)).toEqual(['The big idea', 'Compare two', 'Four pictures', 'Picture and text', 'Table', 'Text']); expect(JSON.stringify(kept)).not.toContain('"v1"'); expect(JSON.stringify(kept)).not.toContain('asset');
@@ -308,7 +308,7 @@ test('pages of your own: six templates, a saved view in another analysis, a pict
 
 test('each layout is exported in the style chosen for it', async ({ page, context }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const open = async () => { const [t] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.sheet, .pg').first().waitFor({ timeout: 60_000 }); return t; };
   const layout = (name: RegExp) => page.getByRole('radio', { name }).click(), style = (name: string) => page.getByRole('radiogroup', { name: 'Report style' }).getByRole('radio', { name });
   await layout(/Presentation/); await expect(style('Drawing sheet')).toBeChecked(); await style('Classic').click();
@@ -334,7 +334,7 @@ test('a project with a lot in it keeps everything inside the pages, light and da
   }));
   for (const [layout, style, theme, bg] of [['technical', 'sheet', 'dark', 'rgb(32, 32, 34)'], ['presentation', 'classic', 'light', 'rgb(255, 255, 255)']]) {
     await page.evaluate(([l, s, t]) => (window as any).__pjx.app.store.commit('Look', (d: any) => { d.report = { ...d.report, layout: l, style: { [l]: s }, theme: { [l]: t } }; }), [layout, style, theme]);
-    await toolBtn(page, 'Report').click();
+    await report(page);
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
     await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes', { timeout: 60_000 });
     const pages = tab.locator('.sheet, .pg');

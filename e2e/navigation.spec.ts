@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshPreset, viewportCentre, toolBtn } from './helpers';
+import { freshPreset, viewportCentre, addItem, openLib } from './helpers';
 
 const cam = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const { app } = (window as any).__pjx;
@@ -97,15 +97,15 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await cube.getByRole('button', { name: '3D' }).click(); // ISO to 3D keeps the ISO angle
   (await dir()).forEach((x, i) => expect(x).toBeCloseTo(iso[i], 3));
   // seat
-  await toolBtn(page, 'Seat').click();
+  await addItem(page, 'Seat');
   await page.getByRole('button', { name: 'From seat' }).click();
   await page.getByRole('menuitem').first().click();
   const look = () => page.evaluate(() => { const { app } = (window as any).__pjx; const d = app.vp.camera.getWorldDirection(new (app.vp.camera.position.constructor)()); return d.toArray(); });
   const l0 = await look();
   await page.locator('.viewport .view-pad').hover();
-  await page.keyboard.down('a'); await page.waitForTimeout(400); await page.keyboard.up('a');
-  const l1 = await look();
-  expect(Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2])).toBeGreaterThan(0.05);
+  await page.keyboard.down('a');
+  await expect.poll(async () => { const l1 = await look(); return Math.abs(l1[0] - l0[0]) + Math.abs(l1[2] - l0[2]); }).toBeGreaterThan(0.05);
+  await page.keyboard.up('a'); const l1 = await look();
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.getByLabel('New view name').fill('From the seat');
   await page.getByRole('button', { name: 'Save current view' }).click();
@@ -165,7 +165,7 @@ test('a big imported model is framed whole', async ({ page }) => {
   // 150 000 mm = a 150 m building, much bigger than the default view
   const s = 150000, h = 40000, v = [[0, 0, 0], [s, 0, 0], [s, h, 0], [0, h, 0], [0, 0, s], [s, 0, s], [s, h, s], [0, h, s]];
   const obj = v.map((p) => `v ${p.join(' ')}`).join('\n') + '\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\nf 1 4 8 5\nf 2 3 7 6\n';
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), addItem(page, 'Model')]);
   await chooser.setFiles({ name: 'building.obj', mimeType: 'text/plain', buffer: Buffer.from(obj) });
   await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText('building.obj');
   await page.waitForTimeout(300);
@@ -256,10 +256,10 @@ test('value fields step 1, Shift 10, Ctrl 0.1; new items start at 0,0,0; duplica
   expect(q.projectors.at(-1).position[1]).toBeCloseTo(1, 6); // data stays Y up
 });
 
-test('layout: tool groups, resizable panes, floating library with surface sets', async ({ page }) => {
+test('layout: tool groups, resizable panes, library with surface sets', async ({ page }) => {
   await freshPreset(page);
   const tools = page.getByRole('navigation', { name: 'Tools' });
-  for (const g of ['File', 'Add', 'Organise', 'Copies']) await expect(tools.getByRole('group', { name: g })).toBeVisible();
+  for (const g of ['File', 'Organise', 'Copies']) await expect(tools.getByRole('group', { name: g })).toBeVisible();
   // left pane widens by dragging its edge
   const left = page.locator('aside.left');
   const w0 = (await left.boundingBox())!.width;
@@ -267,12 +267,9 @@ test('layout: tool groups, resizable panes, floating library with surface sets',
   await page.mouse.move(s.x + s.width / 2, s.y + 200); await page.mouse.down();
   await page.mouse.move(s.x + 80, s.y + 200, { steps: 5 }); await page.mouse.up();
   expect((await left.boundingBox())!.width).toBeGreaterThan(w0 + 60);
-  // the library is a tab of the left panel; the tool strip's Library button opens and closes it
-  const lib = page.getByRole('region', { name: 'Library' });
-  await expect(lib).toBeHidden();
-  await tools.getByRole('button', { name: 'Library' }).click();
-  await expect(lib).toBeVisible();
-  await page.getByRole('tab', { name: 'Surfaces' }).click();
+  // the library is part of the Add tab of the left panel
+  await expect(page.locator('.library')).toBeHidden();
+  const lib = await openLib(page, 'Ready-made sets');
   await lib.getByRole('button', { name: /Dome/ }).last().click();
   const p = await page.evaluate(() => (window as any).__pjx.app.store.project.value);
   const anchor = p.nodes.find((n: any) => n.name === 'Dome');
@@ -280,7 +277,7 @@ test('layout: tool groups, resizable panes, floating library with surface sets',
   // it never covers the 3D view
   const v = (await page.locator('.viewport').boundingBox())!, l = (await lib.boundingBox())!;
   expect(l.x + l.width).toBeLessThanOrEqual(v.x);
-  await tools.getByRole('button', { name: 'Library' }).click();
+  await page.getByRole('tab', { name: 'Scene' }).click();
   await expect(lib).toBeHidden();
   await expect(page.locator('.outliner')).toContainText('Screen wall');
 });

@@ -18,8 +18,8 @@ export default {
     await s.shot('01-overlap', { clip: VIEW });
     await s.mode('Coverage'); await s.select('PJ 1');
     await s.shot('01-screen', { marks: [['.project-name', 1, 'c'], ['.actionbar', 2, 'c'], ['.outliner', 3, 'c'], ['.viewbar', 4, 'c'], [VIEW, 5, 'c'], ['.toolbar', 6, 'c'], [s.insp(), 7, 'c'], ['.info', 8, 'c']] });
-    await s.select(); await s.page.locator('.info-head').click(); await s.tool('Report').hover(); await s.wait(1200);
-    const b = await s.box(s.tool('Report'));
+    await s.select(); await s.page.locator('.info-head').click(); const report = await s.file('Report'); await report.hover(); await s.wait(1200);
+    const b = await s.box(report);
     await s.shot('01-help', { mouse: [b.x + 8, b.y + 8], marks: [['.tip'], ['.info']] });
   },
   '03': async () => {
@@ -35,8 +35,8 @@ export default {
     await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4, 't'], ['.home .starts', 5], ['.home-tabs', 7], [s.page.locator('.home-help').getByRole('button', { name: "What's new" }), 6]] });
     const row = s.page.locator('.home .recent li').first(); await row.hover(); await row.getByRole('button', { name: /^Rename/ }).click(); await s.page.getByLabel('New name').fill('Opera house'); const at = await s.box(row); await s.shot('03-rename', { mouse: [at.x + 20, at.y + 60], clip: '.home', marks: [[row.getByRole('button', { name: /^Rename/ })], ['.name-field']] }); await s.page.getByLabel('New name').press('Escape');
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
-    await s.tool('Save').hover(); await s.wait(1200); const save = await s.box(s.tool('Save')); await s.shot('03-save-menu', { clip: ['.act-group[aria-label=File]', '.hold-menu .menu-list'], pad: 10, mouse: [save.x + 8, save.y + 8] }); await s.page.mouse.move(800, 600); await s.wait();
-    await s.tool('Versions').click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
+    await s.tool('Save').hover(); await s.wait(1200); const save = await s.box(s.tool('Save')); await s.shot('03-save-menu', { clip: ['.seg.file', '.hold-menu .menu-list'], pad: 10, mouse: [save.x + 8, save.y + 8] }); await s.page.mouse.move(800, 600); await s.wait();
+    await (await s.file('Versions')).click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
   },
   '04': async () => {
     let s = await town(bars);
@@ -46,9 +46,11 @@ export default {
     await s.shot('04-saved-views', { clip: [s.view('Saved views'), '.menu-list'], pad: 10, marks: [[s.page.locator('.menu-list .star').first(), 1], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Update/ }), 2, 'b'], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /Rename/ }), 3, 'b'], [s.page.getByLabel('New view name'), 4], [s.page.locator('.menu-list .menu-row').nth(3).getByRole('button', { name: /as PNG/ }), 5, 'b']] });
     await s.page.keyboard.press('Escape'); await s.page.mouse.click(900, 700);
     s = await town();
-    for (const n of ['Left panel', 'Right panel']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait();
-    await s.shot('04-panels', { marks: [[s.page.getByRole('button', { name: 'Left panel', exact: true })], [s.page.getByRole('button', { name: 'Right panel', exact: true })], [s.page.locator('.grab.at-left')], [s.page.locator('.grab.at-right')]] });
-    for (const n of ['Left panel', 'Right panel']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait();
+    const panels = async () => { for (const n of ['Left panel handle', 'Right panel handle']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait(); };
+    await panels(); await s.shot('04-panels', { marks: [[s.page.locator('.grab.at-left')], [s.page.locator('.grab.at-right')]] }); await panels();
+    for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Fold ${n}`, exact: true }).click(); await s.wait();
+    await s.shot('04-folded', { clip: ['.actionbar', '.viewbar'] }); await s.page.evaluate(() => localStorage.removeItem('pjx:folded'));
+    for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Open ${n}`, exact: true }).click(); await s.wait();
     await s.shot('04-cube', { clip: '.viewcube', pad: 10 });
     await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('X-ray').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('X-ray').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));

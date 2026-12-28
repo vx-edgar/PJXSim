@@ -1,5 +1,7 @@
 # Shortcuts
 
+These are the built-in keys. You can change them, and give other buttons a key, in **Settings › Shortcuts**: see [Your own shortcuts](28-settings.md#your-own-shortcuts).
+
 On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 
 ## Tools

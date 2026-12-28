@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, addItem } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
 const edit = (page: Page, fn: string, arg?: unknown) => page.evaluate(([fn, arg]) => (window as any).__pjx.app.store.commit('t', (d: any) => new Function('d', 'arg', fn as string)(d, arg)), [fn, arg]);
@@ -92,7 +92,7 @@ test('a dimension from one object to another follows both', async ({ page }) => 
 
 test('a dimension on an imported model grows with it at both ends', async ({ page }) => {
   await oneBox(page);
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), addItem(page, 'Model')]);
   await chooser.setFiles('tests/fixtures/box.obj');
   await page.getByRole('button', { name: /Confirm/ }).click();
   await edit(page, `const s = d.surfaces.find((x) => x.kind === 'model'); d.surfaces = [s]; d.measurements = []; s.id = 'model';`);

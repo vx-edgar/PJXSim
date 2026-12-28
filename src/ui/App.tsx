@@ -12,7 +12,7 @@ import { toast } from '../core/platform';
 import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
-import { ActiveLayer, Outliner } from './Outliner';
+import { Outliner } from './Outliner';
 import { LensFrame, Panes } from './Panes';
 import { DuplicateAsk } from './DuplicateAsk';
 import { Inspector } from './Inspector';
@@ -26,7 +26,6 @@ import { Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
-import { openGuide } from './guide-open';
 
 // A window loaded the first time it opens (it keeps the app's first download small).
 function Lazy({ name, load }: { name: string; load: () => Promise<() => ComponentChild> }) {
@@ -76,12 +75,6 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
   const [dropping, setDropping] = useState(false);
   useEffect(() => { slot.current!.appendChild(viewportHost); startClearance(); }, []);
 
-  // F1 opens the user guide from anywhere.
-  useEffect(() => {
-    const f1 = (e: KeyboardEvent) => { if (e.key === 'F1') { e.preventDefault(); openGuide(); } };
-    window.addEventListener('keydown', f1); return () => window.removeEventListener('keydown', f1);
-  }, []);
-
   // Drop a model or a project file anywhere on the window.
   useEffect(() => {
     let depth = 0;
@@ -110,7 +103,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
-        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><LensFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar /><ActiveLayer />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
+        <div class="viewport-wrap"><div class="viewport" data-help="viewport" ref={slot} /><LensFrame /><Panes /><ViewCube /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <ToolBar />
       </main>
       <aside class="right">

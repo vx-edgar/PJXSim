@@ -22,11 +22,40 @@ export async function saveMenu(page: Page, name: string) {
   await page.mouse.move(700, 500); await toolBtn(page, 'Save').hover(); // after a click on Save it opens only once the mouse has left
   await page.getByRole('menuitem', { name }).click();
 }
-// Open Settings on one of its tabs.
-export async function openSettings(page: Page, tab: string) {
-  await toolBtn(page, 'Settings').click();
-  await page.getByRole('tab', { name: tab, exact: true }).click();
+// An item of the File menu, which opens first.
+export async function fileItem(page: Page, name: string) {
+  const item = page.getByRole('menuitem', { name, exact: true });
+  if (!await item.count()) await toolBtn(page, 'File').click();
+  return item;
 }
+export const report = async (page: Page) => (await fileItem(page, 'Report')).click();
+// A button of the Add tab (Model, Projector, Surface, Structure, Seat); of Surface and Structure, a kind from its list.
+export async function addItem(page: Page, tile: string, kind?: string) {
+  await page.getByRole('tab', { name: 'Add' }).click();
+  const button = page.locator('.tiles').getByRole('button', { name: tile, exact: true }), list = page.getByRole('group', { name: tile, exact: true });
+  if (!kind || !await list.count()) await button.click();
+  if (kind) await list.getByRole('button', { name: kind, exact: true }).click();
+}
+// A row under "From the library", opened.
+export async function openLib(page: Page, row: string) {
+  await page.getByRole('tab', { name: 'Add' }).click();
+  const lib = page.locator('.library'), button = lib.getByRole('button', { name: row, exact: true });
+  if (await button.getAttribute('aria-expanded') !== 'true') await button.click();
+  return lib;
+}
+// Open Settings on one of its rows.
+const PAGES = { Look: ['Interface size', 'Accent colour', 'Dimension colour', 'Coverage look'], View: ['Renderer'], Working: ['Units', 'Snapping', 'Autosave', 'Inspector sections'], Shortcuts: ['Tools', 'View', 'Analysis', 'Edit', 'Add', 'Arrange', 'File and app'], Sharing: ['Shared folder', 'Access codes', 'Claude connector'], About: ['Version', 'Open source licenses', 'Reset'] };
+export async function settingsRow(page: Page, row: string) {
+  const tab = Object.entries(PAGES).find(([, rows]) => rows.includes(row))![0];
+  await page.getByRole('tab', { name: tab, exact: true }).click();
+  const top = page.locator('.set-page').getByRole('button', { name: row, exact: true });
+  if (await top.getAttribute('aria-expanded') !== 'true') await top.click();
+}
+export async function openSettings(page: Page, row: string) {
+  await toolBtn(page, 'Settings').click();
+  await settingsRow(page, row);
+}
+export const closeSettings = (page: Page) => page.getByRole('button', { name: 'Close settings' }).click();
 // Choose a test pattern from the floating panel (opens it from the inspector when it is shut).
 export async function pickPattern(page: Page, name: string) {
   const panel = page.getByRole('dialog', { name: 'Image', exact: true });

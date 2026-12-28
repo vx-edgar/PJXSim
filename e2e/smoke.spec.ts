@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshPreset, count, viewportCentre, toolBtn } from './helpers';
+import { freshPreset, count, viewportCentre, addItem } from './helpers';
 
 test('first launch shows the start screen', async ({ page }) => {
   await page.goto('/');
@@ -9,7 +9,7 @@ test('first launch shows the start screen', async ({ page }) => {
 test('preset, library, layer and undo', async ({ page }) => {
   await freshPreset(page);
   expect(await count(page, 'Projectors')).toBe(2);
-  await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByRole('tab', { name: 'Add' }).click();
   await page.getByLabel('Search projectors').fill('PT-RZ17K');
   await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
   await page.getByLabel('Search projectors').fill('PT-MZ14KL');
@@ -38,23 +38,21 @@ test('click selects, dragging the object does not move it, Delete key, undo', as
   expect(await count(page, 'Surfaces')).toBe(1);
 });
 
-test('tool strip Surface menu opens over the view and adds a surface', async ({ page }) => {
+test('Add: Surface and Structure open their lists in place, one at a time, and add an item', async ({ page }) => {
   await freshPreset(page);
   const n = await count(page, 'Surfaces');
-  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
-  const strip = (await page.getByRole('navigation', { name: 'Tools' }).boundingBox())!;
-  const at = await page.getByRole('menuitem', { name: 'Dome' }).evaluate((el) => { const r = el.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === el && r.y > 0; });
-  expect(at).toBe(true); // the list shows over the view, not clipped inside the scrolling strip
-  expect((await page.getByRole('menu').boundingBox())!.y).toBeGreaterThan(strip.y + strip.height - 8);
-  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  await addItem(page, 'Surface', 'Dome');
   expect(await count(page, 'Surfaces')).toBe(n + 1);
+  await addItem(page, 'Structure', 'Square truss');
+  await expect(page.getByRole('group', { name: 'Surface', exact: true })).toHaveCount(0);
+  expect(await count(page, 'Surfaces')).toBe(n + 2);
 });
 
 for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
   test(`import ${f} from the Add menu`, async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Empty project' }).click();
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), addItem(page, 'Model')]);
     await chooser.setFiles(`tests/fixtures/${f}`);
     await expect(page.getByRole('dialog', { name: "Check the model's size" })).toContainText(f);
     expect(await count(page, 'Surfaces')).toBeGreaterThan(0);
@@ -64,14 +62,14 @@ for (const f of ['box.obj', 'box.glb', 'box.dae', 'box.fbx', 'box.skp']) {
 test('a broken SketchUp file explains what to do', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Empty project' }).click();
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Model').click()]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), addItem(page, 'Model')]);
   await chooser.setFiles('tests/fixtures/corrupt.skp');
   await expect(page.locator('.toast').filter({ hasText: 'COLLADA' })).toBeVisible();
 });
 
 test('refresh keeps the project (autosave)', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('tab', { name: 'Library' }).click();
+  await page.getByRole('tab', { name: 'Add' }).click();
   await page.getByLabel('Search projectors').fill('PT-RZ17K');
   await page.getByRole('button', { name: /PT-RZ17K/ }).first().click();
   await page.waitForTimeout(1200); // autosave debounce
@@ -363,8 +361,7 @@ test('number fields keep a typed decimal point (preset wizard, inspector)', asyn
 
 test('a dome slices by degrees, undoes, and an old dome without an angle reads 360', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: 'Surface' }).click();
-  await page.getByRole('menuitem', { name: 'Dome' }).click();
+  await addItem(page, 'Surface', 'Dome');
   const slice = page.locator('.inspector').getByLabel('Slice');
   const angle = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces.at(-1).params.angleDeg);
   await expect(slice).toHaveValue('360');

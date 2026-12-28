@@ -43,6 +43,19 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 
 Each button is explained below.
 
+## Fold the button groups
+
+**What it is for:** keeping only the buttons you use on screen.
+
+**How to use it**
+
+1. Press the small arrow at the end of a group to fold it: Organise, Copies, the camera, what shows, the analysis, or the light buttons under the view.
+2. A folded group is one button with the group's icon, and the analysis mode that is on. Press it to open the group again.
+
+![Folded groups in the bars](img/04-folded.jpg)
+
+PJxSim remembers which groups are folded.
+
 ## Look through a lens
 
 **What it is for:** seeing exactly what a projector sees: what its image covers and what blocks it.
@@ -149,15 +162,13 @@ Selecting, handles, aiming and measuring work in every pane. **One view** shows 
 
 **How to use it**
 
-1. Press the button at the far left of the title bar to fold the left panel away (Scene, Layers and Library).
-2. Press the one beside **Undo** to fold the right panel away (the inspector, stats and Info).
-3. Press again to bring them back. **Library** in the tool strip opens the left one too.
+1. Press the **handle** in the middle of a side panel's inner edge to fold that panel away: Scene, Layers and Add on the left, the inspector and Info on the right.
+2. Press it again, at the edge of the window, to bring the panel back.
+3. Drag the handle to resize the panel, or all the way to the edge to hide it.
 
 ![Both panels folded away](img/04-panels.jpg)
 
-Or use the **handle** in the middle of each panel's inner edge: tap it to hide or show the panel, drag it to resize the panel, or drag it all the way to the edge to hide it. The handle stays at the edge of the window to bring the panel back.
-
-PJxSim remembers which ones are folded. On an iPad held upright one button folds both: see [Held upright](28-settings.md#held-upright).
+PJxSim remembers which ones are folded. On an iPad held upright one handle folds both: see [Held upright](28-settings.md#held-upright).
 
 ## Axes, units and labels
 

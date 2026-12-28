@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, report } from './helpers';
 
 const prj = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0]);
 const pick = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.projectors[0].id]); });
@@ -78,7 +78,7 @@ for (const touch of [true, false]) test.describe(touch ? 'report on a tablet' : 
   test(touch ? 'Back to PJxSim closes the report, or loads the app again where a page may not close' : 'no back button: it is a normal tab', async ({ page, context, browserName }) => {
     test.skip(touch && browserName !== 'chromium', 'isMobile needs Chromium');
     await freshPreset(page);
-    const open = async () => { await page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name: /report/i }).click();
+    const open = async () => { await report(page);
       const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
       await tab.getByRole('button', { name: 'Print or save as PDF' }).waitFor({ timeout: 60000 }); return tab; };
     let tab = await open(); const back = tab.getByRole('button', { name: 'Back to PJxSim' });

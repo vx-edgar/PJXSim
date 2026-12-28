@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, openSettings, saveMenu, toolBtn } from './helpers';
+import { freshPreset, openSettings, saveMenu, toolBtn, closeSettings } from './helpers';
 
 // The desktop app with Tauri's side faked: a disk that outlives a reload, and a save dialog that answers window.answer.
 const fakeDesktop = (page: Page) => page.addInitScript(() => {
@@ -98,7 +98,7 @@ test('desktop: Save a copy writes another file as a project of its own, and the 
 test('the list under Save: opens when the mouse rests on it, not in passing, by keyboard and by right-click', async ({ page }) => {
   await fakeDesktop(page); await preset(page);
   const save = toolBtn(page, 'Save'), list = page.getByRole('menu', { name: 'Save' }), tip = page.locator('.tip');
-  await save.hover(); await page.waitForTimeout(300); await toolBtn(page, 'Versions').hover(); await page.waitForTimeout(900); await expect(list).toHaveCount(0);
+  await save.hover(); await page.waitForTimeout(300); await toolBtn(page, 'Settings').hover(); await page.waitForTimeout(900); await expect(list).toHaveCount(0);
   await save.hover(); await expect(list).toBeVisible(); await expect(tip).toBeHidden();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/save-menu.png` });
   await page.getByRole('menuitem', { name: 'Save a copy' }).hover(); await page.waitForTimeout(500); await expect(list).toBeVisible();
@@ -200,9 +200,9 @@ test('the Save icon spins until the save is done', async ({ page }) => {
 
 test('autosave writes to the project\'s own file on the set interval, and never asks', async ({ page }) => {
   await page.clock.install(); await fakeDesktop(page); await preset(page);
-  await openSettings(page, 'General'); await page.getByLabel('Autosave every').selectOption('5 min');
+  await openSettings(page, 'Autosave'); await page.getByRole('radiogroup', { name: 'Autosave every' }).getByRole('radio', { name: '5 min', exact: true }).click();
   if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/autosave.png` });
-  await page.getByRole('button', { name: 'Done' }).click();
+  await closeSettings(page);
   await page.clock.fastForward('05:01'); expect(await dialogs(page)).toEqual([]); await expect(light(page)).toBeVisible(); // never saved: waits for the first Save
   await page.keyboard.press('Control+s'); await page.clock.runFor(1000); await expect(light(page)).toBeHidden();
   await rename(page, 'Later'); await page.clock.fastForward('03:00'); expect(await disk(page)).toEqual({ '/jobs/Show.pjx': 'Flat wall' });

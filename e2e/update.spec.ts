@@ -108,8 +108,8 @@ test('no update information: a plain message, and the button can be pressed agai
 });
 
 test('in the browser: Check for updates stays in Settings; a newer page reloads with the work kept, not while offline or when it cannot be kept', async ({ page, context }) => {
-  await freshPreset(page); await openSettings(page, 'General');
-  const card = page.locator('.set-page .group-block', { has: page.locator('h4', { hasText: 'Update' }) }), button = card.getByRole('button', { name: 'Check for updates' });
+  await freshPreset(page); await openSettings(page, 'Version');
+  const card = page.locator('.set-page .group-block', { has: page.locator('h4', { hasText: 'Version' }) }), button = card.getByRole('button', { name: 'Check for updates' });
   await expect(card).toContainText(/Version \d+\.\d+\.\d+ \(web, /);
   await page.evaluate(() => { (window as any).same = true; });
   const name = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.projectors[0]?.name);

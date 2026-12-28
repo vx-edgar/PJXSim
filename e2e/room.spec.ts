@@ -1,6 +1,7 @@
 // Room sizes, a door that opens its wall, walls that take no light, motorized screens, and imported models' own UV maps.
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { openLib } from './helpers';
 
 async function empty(page: Page) {
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
@@ -17,9 +18,7 @@ const noHelp = (page: Page) => page.evaluate(() => { const { controlName, helpFo
 
 test('a room from the Library: sizes, a door in its wall, and a wall that takes no light', async ({ page }) => {
   const errors = await empty(page);
-  await page.getByRole('tab', { name: 'Library' }).click();
-  const lib = page.locator('.library');
-  await lib.getByRole('tab', { name: 'Surfaces' }).click();
+  const lib = await openLib(page, 'Ready-made sets');
   await lib.getByRole('button', { name: /^Room/ }).click();
   await type(page, 'Length', '14'); await type(page, 'Depth', '8'); await type(page, 'Wall height', '5');
   let p = await project(page);
@@ -63,9 +62,7 @@ test('a room from the Library: sizes, a door in its wall, and a wall that takes 
 
 test('a motorized screen at a catalogue size: only its white area counts as lit', async ({ page }) => {
   const errors = await empty(page);
-  await page.getByRole('tab', { name: 'Library' }).click();
-  const lib = page.locator('.library');
-  await lib.getByRole('tab', { name: 'Surfaces' }).click();
+  const lib = await openLib(page, 'Motorized screens');
   await lib.getByText('Projecta Elpro Concept').click();
   expect(await noHelp(page)).toEqual([]);
   await lib.getByRole('button', { name: '300 × 191 cm' }).click();
@@ -168,17 +165,12 @@ test('WebGPU renderer: an empty room has no shadow on its back wall (the shadow 
   expect(rgb[0]).toBeGreaterThan(200); // lit in the projector's colour, not striped
 });
 
-test('Library › Surfaces: each heading folds its part away and stays folded', async ({ page }) => {
+test('From the library: one row open at a time, and it stays open while another tab is used', async ({ page }) => {
   await empty(page);
-  await page.getByRole('tab', { name: 'Library' }).click();
-  const lib = page.locator('.library'), box = lib.getByRole('button', { name: /^Box/ });
-  await lib.getByRole('tab', { name: 'Surfaces' }).click();
-  await expect(box).toBeVisible();
-  await lib.locator('summary', { hasText: 'Shapes' }).click();
-  await expect(box).toBeHidden();
-  await expect(lib.getByRole('button', { name: /^Room/ })).toBeVisible();
-  await lib.getByRole('tab', { name: 'People' }).click(); await lib.getByRole('tab', { name: 'Surfaces' }).click();
-  await expect(box).toBeHidden();
-  await lib.locator('summary', { hasText: 'Shapes' }).click();
-  await expect(box).toBeVisible();
+  const lib = await openLib(page, 'Ready-made sets'), room = lib.getByRole('button', { name: /^Room/ });
+  await expect(room).toBeVisible();
+  await page.getByRole('tab', { name: 'Scene' }).click(); await page.getByRole('tab', { name: 'Add' }).click();
+  await expect(room).toBeVisible();
+  await openLib(page, 'People'); await expect(room).toBeHidden();
+  await lib.getByRole('button', { name: 'People', exact: true }).click(); await expect(lib.locator('.people-lib')).toHaveCount(0);
 });

@@ -18,11 +18,13 @@ import { createInteraction } from './scene/interact';
 import { startAutosave, recoverLeft, listRecent, openRecent, loadHistory } from './store/autosave';
 import { loadCustomModels, findModel, loadLibrary } from './library/library';
 import { loadMeshes } from './library/meshes';
-import { setApp, overlay, app, upright } from './ui/app-parts';
+import { setApp, overlay, app, settingsRow, settingsTab, upright } from './ui/app-parts';
 import { App } from './ui/App';
 import { libVersion } from './ui/Library';
 import { settingsOver } from './ui/update';
 import { computeStats } from './ui/StatsPanel';
+import { installShortcuts, RUN } from './ui/run-keys';
+import { KEY_GROUPS } from './core/keys';
 import { ring } from './scene/interact';
 import { installHelp, helpFor, controlName } from './ui/help';
 
@@ -63,11 +65,11 @@ async function boot() {
   if (!fromFile && !resumed) overlay.value = 'start';
   // <html data-start="new"> (the browser preview link): start on a new, empty job every time; Home still lists recent ones
   const [last] = fromFile || resumed || document.documentElement.dataset.start === 'new' ? [] : await listRecent().catch(() => []);
-  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) overlay.value = 'defaults'; } catch { /* stays on Home */ } }
+  if (last) { try { const p = await openRecent(last.id); store.load(p, await loadHistory(p)); vp.sync.whenLoaded().then(() => vp.frameAll()); if (p.id === settingsOver) { settingsTab.value = 'about'; settingsRow.value = 'version'; overlay.value = 'defaults'; } } catch { /* stays on Home */ } }
   loadCustomModels().then(() => { libVersion.value++; }).catch(() => {});
 
-  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
-  installHelp();
+  if (import.meta.env.DEV || new URLSearchParams(location.search).has('debug') || navigator.webdriver) (window as any).__pjx = { app, KEY_GROUPS, RUN, THREE, handles: interaction.handles, computeStats, ring, helpFor, controlName, overlay, findModel, SECTIONS, connector: { handlers: async () => (await import('./connector/handlers')).HANDLERS, connectorOn, connectorKey, connectorState } };
+  installHelp(); installShortcuts();
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
   if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));

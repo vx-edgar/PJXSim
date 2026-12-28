@@ -42,7 +42,7 @@ All copies are equal: there is no master copy, and deleting one leaves the other
 
 **How to use it**
 
-1. Open **Library › Components**. Each one shows how many copies it has.
+1. Open **Add › Components**. Each one shows how many copies it has.
 2. **Place a copy** adds one, **Select copies** picks them all.
 3. To swap, select some copies of another component and press **Replace selected**. They keep their place, turn and scale.
 

@@ -1,6 +1,6 @@
 // The whole phase 1 path in one run, as Edgar would click it.
 import { test, expect } from '@playwright/test';
-import { count, viewportCentre, toolBtn } from './helpers';
+import { count, viewportCentre, toolBtn, report, addItem, fileItem } from './helpers';
 
 test('full journey', async ({ page, context }) => {
   const errors: string[] = [];
@@ -25,7 +25,7 @@ test('full journey', async ({ page, context }) => {
   expect(await count(page, 'Measurements')).toBe(1);
 
   // seat and the Acuity map
-  await toolBtn(page, 'Seat').click();
+  await addItem(page, 'Seat');
   await page.getByRole('radio', { name: 'Pixels' }).click();
   await page.getByRole('radio', { name: 'Acuity' }).click();
   await expect(page.locator('.legend')).toContainText('Acuity from seat');
@@ -42,7 +42,7 @@ test('full journey', async ({ page, context }) => {
   const saved = await (await import('node:fs/promises')).readFile((await dl.path())!, 'utf8');
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
   for (const name of ['new.pjx', 'older.pjx.json']) { // files saved before .pjx still open
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), toolBtn(page, 'Open').click()]);
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), (await fileItem(page, 'Open')).click()]);
     await chooser.setFiles({ name, mimeType: '', buffer: Buffer.from(saved) });
     await expect(page.locator('.toast').filter({ hasText: `Opened ${name}` })).toBeVisible();
     const after = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value));
@@ -57,7 +57,7 @@ test('full journey', async ({ page, context }) => {
   expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.views)).map((v: any) => [v.name, v.mode])).toEqual([['Stage left', 'brightness']]);
 
   // full CSV: every projector parameter plus measurements at the image centre
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download CSV' }).click()]);
   expect(csv.suggestedFilename()).toMatch(/\.csv$/);
   const text = (await import('node:fs')).readFileSync(await csv.path(), 'utf8').split('\n');

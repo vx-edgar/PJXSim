@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import readline from 'node:readline';
 import { TOOLS } from '../connector/tools.mjs';
-import { freshPreset, openSettings } from './helpers';
+import { freshPreset, openSettings, closeSettings } from './helpers';
 
 test('Claude can read, change, check, undo and save a project through the connector', async ({ page }) => {
   test.setTimeout(120_000);
@@ -32,7 +32,7 @@ test('Claude can read, change, check, undo and save a project through the connec
     await page.getByLabel('Connector key').fill(JSON.stringify(key));
     await page.getByLabel('Connector key').blur();
     await expect(page.getByRole('dialog', { name: 'Settings' })).toContainText('Connected');
-    await page.getByRole('button', { name: 'Done' }).click();
+    await closeSettings(page);
     await expect(page.getByRole('button', { name: 'Claude connector' }).locator('.claude-dot.connected')).toBeVisible();
 
     const before = json(await call('get_project'));

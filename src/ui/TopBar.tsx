@@ -1,16 +1,17 @@
-import { app, listSide, overlay, reportOpen, setShut, settingsTab, shut, upright, type PanelSide } from './app-parts';
+import { useState } from 'preact/hooks';
+import { app, overlay, reportOpen, openSharing } from './app-parts';
+import { Fold } from './Fold';
 import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { HoldMenu, Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { ZoneMenu } from './ZoneMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconGear, IconReport, IconClientFile, IconExport, IconCube, SurfaceGlyph, Beam, IconSeat, IconBook, IconHome, IconSidePanel, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror } from './icons';
-import { leftTab, showTab } from './Outliner';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconWrench, IconReport, IconClientFile, IconExport, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror, IconMenu, IconChevron } from './icons';
+import { hintOf } from '../core/keys';
 import { openGuide } from './guide-open';
 import type { ComponentChildren } from 'preact';
-import { pickFiles, IMPORT_ACCEPT, OPEN_ACCEPT } from '../actions';
-import type { SurfaceKind } from '../model/types';
+import { pickFiles, OPEN_ACCEPT } from '../actions';
 import { FORMATS_3D } from '../export/formats';
 import { signal } from '@preact/signals';
 import { UpdateButton } from './update';
@@ -19,20 +20,11 @@ import { connectorOn, connectorState } from '../connector/bridge';
 
 const exportBeams = signal(false); // include each projector's beam pyramid in 3D exports
 
-const SURFACES: [SurfaceKind, string][] = [['wall', 'Wall'], ['floor', 'Floor'], ['floor', 'Floor plan'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
-  ['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']];
-
-// Folds a panel away and brings it back.
-const PanelButton = ({ side, name }: { side: PanelSide; name: string }) =>
-  <button class="btn icon ghost panel-btn" aria-label={name} aria-pressed={!shut.value[side]} onClick={() => setShut(side, !shut.value[side])}><IconSidePanel /></button>;
-
 export function TopBar() {
   const { store, actions } = app;
   const p = store.project.value;
-  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
   return (
     <header class="topbar">
-      {!upright.value && <PanelButton side="left" name="Left panel" />}
       <span class={`unsaved-dot${actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />
       <input class="project-name" aria-label="Project name" value={p.name} disabled={looking.value}
         onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />
@@ -43,12 +35,11 @@ export function TopBar() {
       <span class="brand mid" aria-label="PJxSim"><AppLogo />PJxSim</span>
       <div class="spacer" />
       <UpdateButton auto class="small" />
-      {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => { settingsTab.value = 'claude'; overlay.value = 'defaults'; }}>
+      {connectorOn.value && <button class="btn small claude-pill" aria-label="Claude connector" onClick={() => openSharing('claude')}>
         <span class={`claude-dot ${connectorState.value}`} />Claude</button>}
-      {upright.value ? <PanelButton side="side" name="Side panel" /> : <PanelButton side="right" name="Right panel" />}
       <div class="group" role="group" aria-label="History">
-        <button class="btn icon" title={`Undo (${mod}Z)`} aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
-        <button class="btn icon" title={`Redo (${mod}⇧Z)`} aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
+        <button class="btn icon" title="Undo" aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
+        <button class="btn icon" title="Redo" aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
       </div>
       <ZoneMenu />
       <LayerMenu />
@@ -59,58 +50,60 @@ export function TopBar() {
 // On its own, so that the strip around it (and the focus on Save) stays as it is while the icon changes.
 const SaveIcon = () => app.actions.file.saving.value ? <i class="saving" /> : <IconSave />;
 
-const libraryOn = () => leftTab.value === 'library' && !shut.value[listSide()];
-
-// The tool strip under the title bar (down the left edge on an upright tablet): the common commands as icon + text, in labelled groups.
+// The strip under the title bar (down the left edge on an upright tablet): the File menu and the few commands always at hand, then what works on the selection.
 export function ActionBar() {
   const { actions } = app;
-  const mod = navigator.platform.includes('Mac') ? '⌘' : 'Ctrl+';
-  const B = ({ icon, label, title, on, off, onClick }: { icon: ComponentChildren; label: string; title?: string; on?: boolean; off?: boolean; onClick: () => void }) =>
-    <button class={on ? 'act on' : 'act'} title={title ?? label} aria-label={label} aria-pressed={on} disabled={off} onClick={onClick}>{icon}<span>{label}</span></button>;
-  const G = ({ name, children }: { name: string; children: ComponentChildren }) =>
-    <div class="act-group" role="group" aria-label={name} inert={looking.value && name !== 'File'}><span class="act-name">{name}</span><div class="act-row">{children}</div></div>;
+  const B = ({ icon, label, title, onClick }: { icon: ComponentChildren; label: string; title?: string; onClick: () => void }) =>
+    <button class="act" title={title ?? label} aria-label={label} onClick={onClick}>{icon}<span>{label}</span></button>;
   return (
     <nav class="actionbar" aria-label="Tools">
-      <G name="File">
+      <div class="seg file" role="group" aria-label="File">
+        <Menu help="file.menu" name="File" cls="drawer" label={<><IconMenu /><span class="tname">File</span></>}>{(close) => <FileMenu close={close} />}</Menu>
         <B icon={<IconHome />} label="Home" title="Home: recent projects and new" onClick={goHome} />
-        <B icon={<IconOpen />} label="Open" title="Open a project file" onClick={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
-        <HoldMenu icon={<SaveIcon />} label="Save" title={`Save the project file (${mod}S)`} onClick={() => actions.saveProjectFile()}>
-          {(close) => <>
-            <MenuItem hint={`${mod}⇧S`} onClick={() => { close(); void actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
-            <MenuItem onClick={() => { close(); void actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem>
-          </>}
-        </HoldMenu>
-        <B icon={<IconHistory />} label="Versions" title="Earlier versions of this project" onClick={() => { overlay.value = 'versions'; }} />
-        <B icon={<IconReport />} label="Report" title="Report (PDF) and CSV" onClick={() => { reportOpen.value = true; }} />
-        <B icon={<IconClientFile />} label="Share preview" off={looking.value} title="Let your client look around the stage in a browser" onClick={() => { overlay.value = 'share'; }} />
-        <Menu label={<><IconExport /><span>Export</span></>} title="Export the scene as a 3D file" name="Export 3D">
-          {(close) => <>
-            {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
-            <label class="menu-item check" data-help="export.beams"><input type="checkbox" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
-          </>}
-        </Menu>
-        <B icon={<IconGear />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
-        <B icon={<IconBook />} label="Guide" title="User guide (F1)" onClick={() => openGuide()} />
-      </G>
-      <G name="Add">
-        <B icon={<IconCube />} label="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
-        <Menu label={<><SurfaceGlyph />Surface</>} title="Add a surface">
-          {(close) => SURFACES.map(([k, n]) => <MenuItem key={n} onClick={() => { actions.addSurface(k, n === 'Floor plan' ? { name: n } : {}); close(); }}>{n}</MenuItem>)}
-        </Menu>
-        <B icon={<Beam color="currentColor" />} label="Projector" title="Add a generic projector (or pick a model in the library)" onClick={() => actions.addProjector()} />
-        <B icon={<IconSeat />} label="Seat" onClick={() => actions.addSeat()} />
-        <B icon={<IconBook />} label="Library" title="Projector and surface library (left panel)" on={libraryOn()} onClick={() => showTab(libraryOn() ? 'scene' : 'library')} />
-      </G>
-      <G name="Organise">
-        <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
-        <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
-        <B icon={<IconComponent />} label="Component" title="Make the selection a component: copies of it all change together" onClick={() => actions.makeComponent()} />
-      </G>
-      <G name="Copies">
-        <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />
-        <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => openSpread('circle')} />
-        <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
-      </G>
+        <HoldMenu icon={<SaveIcon />} label="Save" title="Save the project file" onClick={() => actions.saveProjectFile()}>{(close) => <SaveItems close={close} />}</HoldMenu>
+        <B icon={<IconWrench />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
+      </div>
+      <div class="mid-tools" inert={looking.value}>
+        <Fold name="Organise" icon={<IconGroup />} title>
+          <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
+          <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
+          <B icon={<IconComponent />} label="Component" title="Make the selection a component: copies of it all change together" onClick={() => actions.makeComponent()} />
+        </Fold>
+        <Fold name="Copies" icon={<IconRepeat />} title>
+          <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />
+          <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => openSpread('circle')} />
+          <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
+        </Fold>
+      </div>
     </nav>
   );
+}
+
+const SaveItems = ({ close }: { close: () => void }) => <>
+  <MenuItem hint={hintOf('saveAs')} onClick={() => { close(); void app.actions.saveProjectFile(true); }}><IconSaveAs />Save as</MenuItem>
+  <MenuItem hint={hintOf('saveCopy')} onClick={() => { close(); void app.actions.saveCopy(); }}><IconCopy />Save a copy</MenuItem></>;
+
+function FileMenu({ close }: { close: () => void }) {
+  const { actions } = app, [formats, setFormats] = useState(false);
+  const I = ({ icon, name, hint, off, go }: { icon: ComponentChildren; name: string; hint?: string; off?: boolean; go: () => void }) =>
+    <MenuItem hint={hint} disabled={off} onClick={() => { close(); go(); }}>{icon}{name}</MenuItem>;
+  return <>
+    <div class="col"><h5>Project</h5>
+      <I icon={<IconHome />} name="Home" hint={hintOf('home')} go={goHome} />
+      <I icon={<IconOpen />} name="Open" hint={hintOf('open')} go={async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) actions.openProjectFile(f); }} />
+      <I icon={<IconSave />} name="Save" hint={hintOf('save')} go={() => actions.saveProjectFile()} />
+      <SaveItems close={close} />
+      <I icon={<IconHistory />} name="Versions" hint={hintOf('versions')} go={() => { overlay.value = 'versions'; }} />
+    </div>
+    <div class="col"><h5>Give to others</h5>
+      <I icon={<IconReport />} name="Report" hint={hintOf('report')} go={() => { reportOpen.value = true; }} />
+      <I icon={<IconClientFile />} name="Share preview" hint={hintOf('share')} off={looking.value} go={() => { overlay.value = 'share'; }} />
+      <button class="menu-item" role="menuitem" aria-expanded={formats} onClick={() => setFormats(!formats)}><IconExport />Export 3D<IconChevron size={12} /></button>
+      {formats && <div class="under">
+        {FORMATS_3D.map((f) => <MenuItem key={f.id} help={`export.${f.id}`} onClick={() => { close(); actions.export3d(f.id, exportBeams.value); }}>{f.label}</MenuItem>)}
+        <label class="menu-item check" data-help="export.beams"><input type="checkbox" data-help="export.beams" checked={exportBeams.value} onChange={(e) => { exportBeams.value = e.currentTarget.checked; }} /> Include projector beams</label>
+      </div>}
+    </div>
+    <div class="col"><h5>App</h5><I icon={<IconBook />} name="Guide" hint={hintOf('guide')} go={() => openGuide()} /></div>
+  </>;
 }

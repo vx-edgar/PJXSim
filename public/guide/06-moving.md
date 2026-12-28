@@ -14,7 +14,7 @@ The tool bar under the view holds the tools. Each has a key.
 | **Measure** | T | [Dimensions](07-measuring.md) |
 | **Tape** | ⇧ T | [Dotted guides](07-measuring.md#tape-and-guides) |
 
-**World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
+Pick **World** or **Object** above the view cube. **World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
 
 ## Move
 
@@ -97,7 +97,7 @@ The item itself doesn't move. **To centre** puts the point in the middle; **Rese
 
 **What it is for:** clean, round positions.
 
-**How to use it:** press **Snap** (N) and type the move step and the angle step beside it. Moves and turns go in those steps, and scaling in steps of 5 %. [Settings](28-settings.md#snapping) sets what new projects start with.
+**How to use it:** press **Snap** in the tool bar under the view, tick **Snap** (N) and type the move step and the angle step. Moves and turns go in those steps, and scaling in steps of 5 %. [Settings](28-settings.md#snapping) sets what new projects start with.
 
 ## Duplicate, copy and paste
 

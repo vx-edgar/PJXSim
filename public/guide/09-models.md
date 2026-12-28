@@ -8,7 +8,7 @@ Bring in the real building, set or object.
 
 **How to use it**
 
-1. Press **Model** in the tool strip and pick the file, or drop it on the window.
+1. Press **Add › Model** and pick the file, or drop it on the window.
 2. Check its size on the card that opens: a person, box or car stands beside it (2).
 3. If it is far too big or small, pick the **Units** the file was drawn in (1): mm, cm, m, inch or ft.
 4. Press **Confirm size** (3).

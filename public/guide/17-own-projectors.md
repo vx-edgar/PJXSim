@@ -6,7 +6,7 @@
 
 **How to use it**
 
-1. Open **Library › My projectors** and press **New**.
+1. Open **Add › My projectors** and press **New**.
 2. Type the brand, model, lumens and pixels.
 3. Fill in the lens: its throw range and shift range. **Add lens** adds more.
 4. Press **Save projector**. Click it in the list to add it to the stage.

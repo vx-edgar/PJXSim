@@ -39,6 +39,10 @@ export class Shots {
     await c.setFiles(file); await this.wait(2500);
   }
   tool(name) { return this.page.getByRole('navigation', { name: 'Tools' }).getByRole('button', { name, exact: true }); }
+  // an item of the File menu, which opens first
+  async file(name) { const item = this.page.getByRole('menuitem', { name, exact: true }); if (!await item.count()) await this.tool('File').click(); return item; }
+  // a row under "From the library" in the Add tab
+  async lib(name) { await this.page.getByRole('tab', { name: 'Add' }).click(); const row = this.page.locator('.library').getByRole('button', { name, exact: true }); if (await row.getAttribute('aria-expanded') !== 'true') await row.click(); await row.evaluate((e) => e.scrollIntoView({ block: 'start' })); await this.wait(400); }
   mode(name) { return this.page.getByRole('radiogroup', { name: 'Analysis' }).getByRole('radio', { name }).dispatchEvent('click'); }
   view(name) { return this.page.locator('.viewbar').getByRole('button', { name }); }
   insp() { return this.page.locator('.inspector'); }

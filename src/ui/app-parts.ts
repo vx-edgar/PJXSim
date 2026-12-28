@@ -27,9 +27,11 @@ export const upright = signal(false);
 export type PanelSide = 'left' | 'right' | 'side';
 export const shut = signal<Partial<Record<PanelSide, boolean>>>(JSON.parse(globalThis.localStorage?.getItem('pjx:shut') ?? '{}'));
 export const setShut = (side: PanelSide, on: boolean) => { shut.value = { ...shut.value, [side]: on }; localStorage.setItem('pjx:shut', JSON.stringify(shut.value)); };
-export const listSide = () => (upright.value ? 'side' : 'left'); // where the Scene list and Library are now
-// The open tab of Settings; it stays on the last one used.
-export const settingsTab = signal<'general' | 'look' | 'graphics' | 'inspector' | 'snapping' | 'drive' | 'access' | 'claude' | 'licenses'>('general');
+export const listSide = () => (upright.value ? 'side' : 'left'); // where the Scene list is now
+// The open tab of Settings and the row open in it; both stay as last used.
+export type SettingsTab = 'look' | 'view' | 'working' | 'shortcuts' | 'sharing' | 'about';
+export const settingsTab = signal<SettingsTab>('look'), settingsRow = signal('size');
+export const openSharing = (row: 'drive' | 'claude') => { settingsTab.value = 'sharing'; settingsRow.value = row; overlay.value = 'defaults'; };
 // Panels sprinkles add; rendered in the right column.
 export const sprinklePanels = signal<{ id: string; title: string; render: (el: HTMLElement) => void | (() => void) }[]>([]);
 

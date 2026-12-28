@@ -1,9 +1,9 @@
 // Settings › Interface size: everything grows by the same factor, a bigger size behaves like a smaller window, and what is placed at the mouse stays at the mouse.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, openSettings, viewportCentre } from './helpers';
+import { closeSettings, freshPreset, openSettings, viewportCentre } from './helpers';
 
-const pick = async (page: Page, name: string) => { await openSettings(page, 'General'); await page.getByRole('radiogroup', { name: 'Interface size' }).getByRole('radio', { name }).click(); await page.getByRole('button', { name: 'Done' }).click(); };
-const boxes = (page: Page, by = 1) => page.evaluate((by) => Object.fromEntries(['.topbar', '.actionbar', 'aside.left', 'aside.right', '.viewbar', '.toolbar', '.outliner .row', '.outliner .row svg', '.viewcube', '.legend', '.actionbar .act:last-child']
+const pick = async (page: Page, name: string) => { await openSettings(page, 'Interface size'); await page.getByRole('radiogroup', { name: 'Interface size' }).getByRole('radio', { name }).click(); await closeSettings(page); };
+const boxes = (page: Page, by = 1) => page.evaluate((by) => Object.fromEntries(['.topbar', '.actionbar', 'aside.left', 'aside.right', '.viewbar', '.toolbar', '.outliner .row', '.outliner .row svg', '.viewcube', '.legend', '.mid-tools .act']
   .map((s) => { const r = document.querySelector(s)!.getBoundingClientRect(); return [s, [r.width / by, r.height / by]]; })), by);
 
 test('interface size: bigger at once, kept, and like a smaller window', async ({ page }) => {
@@ -18,7 +18,7 @@ test('interface size: bigger at once, kept, and like a smaller window', async ({
   await expect(page.locator('.home-frame')).toBeVisible();
   await expect(same).toPass({ timeout: 30_000 }); // the narrow-window layout too, right after a start
   await freshPreset(page);
-  await openSettings(page, 'General');
+  await openSettings(page, 'Reset');
   await page.getByRole('button', { name: 'Reset all settings' }).click();
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('12.5px');
 });

@@ -8,7 +8,7 @@ A calibration camera looks at the projected images so that VIOSO's software can 
 
 **How to use it**
 
-1. Open **Library › Cameras** and click a kit.
+1. Open **Add › Calibration cameras** and click a kit.
 2. The CK_QXX-4 has six lenses: open **Lenses and specs** and click the one you want.
 
 ![The cameras in the Library](img/20-library.jpg)

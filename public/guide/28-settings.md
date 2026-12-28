@@ -1,8 +1,19 @@
 # Settings and the desktop app
 
-Press **Settings** (the gear in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
+Press **Settings** (the wrench in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
 
-The tabs are on top. Below them, each part of the open tab has its name on the left and its settings on the right (in a narrow window, under the name). With a tab in focus, ← and → move to the next one. Settings opens again on the last tab you used, until the app restarts. **Done** closes it; every change counts at once.
+There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
+
+| Tab | What is in it |
+|---|---|
+| **Look** | Interface size, accent colour, dimension colour, coverage look |
+| **View** | Projector beams, fast view, plain bodies while moving, renderer |
+| **Working** | Units, snapping, autosave, inspector sections |
+| **Shortcuts** | The key of every button |
+| **Sharing** | Shared folder, access codes, Claude connector |
+| **About** | Version and updates, open source licenses, reset |
+
+With a tab in focus, ← and → move to the next one. Settings opens again where you left it, until the app restarts. The **×** closes it; every change counts at once.
 
 ![Settings](img/28-settings.jpg)
 
@@ -10,7 +21,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **What it is for:** reading the app easily on a 4K or other high-resolution screen, where everything can look small.
 
-**How to use it:** on the **General** tab, pick **Tight** (the smallest, and how PJxSim comes), **Airy** (a quarter bigger) or **Comfy** (half as big again). Text, buttons, fields, panels, menus and the labels in the 3D view all grow at once. Reports and share previews stay as they are. On a small screen Tight leaves the most room for the 3D view.
+**How to use it:** open **Look › Interface size** and pick **Tight** (the smallest, and how PJxSim comes), **Airy** (a quarter bigger) or **Comfy** (half as big again). Text, buttons, fields, panels, menus and the labels in the 3D view all grow at once. Reports and share previews stay as they are. On a small screen Tight leaves the most room for the 3D view.
 
 ![The same 4K screen in Tight and in Comfy](img/28-interface-size.jpg)
 
@@ -18,19 +29,19 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **What it is for:** working in the unit of your drawings, and the colours of the app.
 
-**How to use it:** pick **mm**, **cm**, **m** or **inch**. Files always store metres. Under **View**, pick the **Accent colour** of the section icons in the inspector and of everything that is selected or on: buttons, tabs, tick boxes, switches, the row in the Scene list and the active view in split view; only **Solo** stays white (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it), and whether all **Projector beams** show. All are on the **General** tab. **Reset all settings**, below them, puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
+**How to use it:** under **Working › Units** pick **mm**, **cm**, **m** or **inch**. Files always store metres. On the **Look** tab, pick the **Accent colour** of the section icons in the inspector and of everything that is selected or on: buttons, tabs, tick boxes, switches, the row in the Scene list and the active view in split view; only **Solo** stays white (red unless you change it; the last circle takes any colour, and a very dark one is shown lighter), the **Dimension colour** new measurements start with (bright yellow-green unless you change it). On the **View** tab, choose whether all **Projector beams** show. **About › Reset** puts every setting back to how PJxSim came; the Claude connector and your projects are not touched.
 
 ## Coverage look
 
 **What it is for:** the colours that Coverage paints the light in.
 
-**How to use it:** pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
+**How to use it:** open **Look › Coverage look** and pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
 
 ## Graphics
 
 **What it is for:** a smoother view on a slow computer.
 
-**How to use it**
+**How to use it:** open the **View** tab.
 
 - **Fast view** draws one pixel per screen point: smoother on high-resolution screens, slightly softer. Without it the 3D view matches the screen the window is on, up to 4K: more would take gigabytes of memory on a 5K, 6K or 8K display.
 - **Plain projector bodies while moving** draws library projectors as boxes only while something moves.
@@ -44,7 +55,7 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **How to use it**
 
-1. Open the **Inspector** tab and choose the kind under **Sections for**.
+1. Open **Working › Inspector sections** and choose the kind under **Sections for**.
 2. Drag the rows into the order you want. Switch **Open** on for the sections that should start open. After that, opening one folds the others.
 3. **Reset these sections** goes back to the built-in order.
 
@@ -54,27 +65,46 @@ The tabs are on top. Below them, each part of the open tab has its name on the l
 
 **What it is for:** the steps new projects start with.
 
-**How to use it:** set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
+**How to use it:** open **Working › Snapping** and set **Snap on**, the **Move step** and the **Rotate step**. **Use in this project** applies them to the open project now.
+
+## Your own shortcuts
+
+**What it is for:** giving any button in the bars and menus the key you like.
+
+**How to use it**
+
+1. Open the **Shortcuts** tab and a group, such as **Tools** or **Analysis**. Or type a button's name in **Find a button or press its key**.
+2. Click the button's row, then press the new key, alone or with Ctrl/⌘, Alt/⌥ or Shift.
+3. The key is checked at once:
+   - **✓ Free:** it is saved and works right away.
+   - **! Used by another button:** **Use it here** moves the key; the other button has none until you give it one. **Cancel** leaves both.
+   - **✕ Kept by the browser, the system or the app:** the row says what the key does there. Press another one.
+
+**Backspace** takes the key away, **Esc** leaves it as it was. **Reset shortcuts** puts every built-in key back. Tooltips and menus always show the key a button has now. The web and the desktop app refuse the same keys, but each keeps its own shortcuts.
+
+Esc, W A S D and what you do with the mouse are fixed. Buttons that open a list, such as Lens, Seat and Scale, have no shortcut. Right after you drag a handle, a number is the exact distance, not a shortcut.
+
+![The Shortcuts tab, checking a key](img/28-shortcuts.jpg)
 
 ## Shared folder
 
 **What it is for:** your projects in one Google Drive folder, on every device.
 
-**How to use it:** paste the setup code from a device that has it already, or follow [Set it up](34-shared-folder.md#set-it-up).
+**How to use it:** open **Sharing › Shared folder** and paste the setup code from a device that has it already, or follow [Set it up](34-shared-folder.md#set-it-up).
 
 ## Access codes
 
-The owner makes codes here for the people who may use PJxSim. See [Give and cancel codes](35-access-codes.md#give-and-cancel-codes).
+The owner makes codes under **Sharing › Access codes** for the people who may use PJxSim. See [Give and cancel codes](35-access-codes.md#give-and-cancel-codes).
 
 ## Claude
 
-**Let Claude use PJxSim** lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
+**Let Claude use PJxSim**, under **Sharing › Claude connector**, lets Claude on this computer operate the app. It is off to start with. See [Claude connector](32-claude-connector.md).
 
 ## Open source licenses
 
 **What it is for:** seeing which open source parts PJxSim is made with, and the license of each.
 
-**How to use it:** open the **Licenses** tab and press a name to read its license. A share preview has the ones it needs too: press **Licenses** at the bottom of it.
+**How to use it:** open **About › Open source licenses** and press a name to read its license. A share preview has the ones it needs too: press **Licenses** at the bottom of it.
 
 ![Open source licenses](img/28-licenses.jpg)
 
@@ -98,7 +128,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 1. Open **https://vx-edgar.github.io/PJXSim/** in Safari.
 2. Press **Share**, then **Add to Home Screen**. PJxSim gets its own icon and opens full screen.
-3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **Open** and pick it.
+3. To move a project, press **Save** on one device and keep the `.pjx` file in iCloud Drive. On the other device press **File › Open** and pick it.
 
 - Press and hold an item in the Scene list for its menu, with Delete.
 - For the right-click actions, press and hold an item or a spot in the 3D view until the round buttons appear. See [The action ring](05-selecting.md#the-action-ring).
@@ -117,10 +147,9 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 ![The iPad held upright](img/28-upright.jpg)
 
 - The tools run down the left edge. The Scene list and the inspector share one column on the right.
-- **Side panel**, at the top beside Undo, folds that column away and the 3D view gets the full width. Press it again, or **Library** in the tools, to bring it back.
-- The **handle** on the column's left edge does the same with a tap. Drag it to make the column wider or narrower.
+- The **handle** on the column's left edge folds that column away with a tap, and the 3D view gets the full width. Tap it again to bring the column back. Drag it to make the column wider or narrower.
 - Drag the bar under the list to make the list taller or shorter. Double-tap the bar or the column's edge to go back to the usual size. PJxSim remembers both.
-- **World** in the bottom bar switches to **Object** when you tap it, and back.
+- **File** at the top of the tools opens beside them.
 
 ## Updates
 
@@ -128,7 +157,7 @@ The browser version needs no install: see [PJxSim on an iPad](#pjxsim-on-an-ipad
 
 **How to use it**
 
-1. The desktop app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and at the top of the **General** tab of Settings. A test build says **(pre-release)**.
+1. The desktop app looks for a new build when it starts and every four hours. When there is one, **Update to …** appears in the title bar, on Home and under **About › Version** in Settings. A test build says **(pre-release)**.
 2. Press it once. It downloads the build, saves your work, installs it and restarts with the same project open, in the same view, with your undo steps. That works for a project you never saved to a file too.
 
 **Check for updates** on Home and in Settings looks right away. If your work can't be saved, the update stops and tells you.

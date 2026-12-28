@@ -1,6 +1,6 @@
 // The report window floats over the stage: drag it, orbit behind it, add the view on screen, preview one page, edit the standard pages.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, toolBtn, report, closeSettings } from './helpers';
 
 const project = (page: Page) => page.evaluate(() => { const p = (window as any).__pjx.app.store.project.value; return { views: p.views, report: p.report }; });
 const win = (page: Page) => page.getByRole('dialog', { name: 'Report' });
@@ -8,7 +8,7 @@ const opened = async (page: Page, name: RegExp | string) => (await Promise.all([
 
 test('drag it, orbit behind it, snapshot the view, preview only the page worked on', async ({ page }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const was = (await win(page).boundingBox())!;
   await page.mouse.move(was.x + 120, was.y + 14); await page.mouse.down(); await page.mouse.move(was.x - 380, was.y + 74, { steps: 5 }); await page.mouse.up();
   const now = (await win(page).boundingBox())!;
@@ -37,12 +37,12 @@ test('drag it, orbit behind it, snapshot the view, preview only the page worked 
   await expect((await opened(page, 'Preview Structures: truss')).getByText('no truss or scaffold')).toBeVisible({ timeout: 30_000 });
 
   // Settings open over it, and it is still there after; Home closes it
-  await toolBtn(page, 'Settings').click(); await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Done' }).click(); await expect(win(page)).toBeVisible();
+  await toolBtn(page, 'Settings').click(); await closeSettings(page); await expect(win(page)).toBeVisible();
   await toolBtn(page, 'Home').click(); await expect(win(page)).toHaveCount(0);
 });
 
 test('resize it by any edge or corner; the size is remembered, a double-click puts it back', async ({ page }) => {
-  await freshPreset(page); await toolBtn(page, 'Report').click();
+  await freshPreset(page); await report(page);
   const box = async () => { const b = (await win(page).boundingBox())!; return [b.x, b.y, b.x + b.width, b.y + b.height].map(Math.round); };
   const drag = async (x: number, y: number, dx: number, dy: number) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 4 }); await page.mouse.up(); };
   const near = async (want: number[]) => (await box()).forEach((v, i) => expect(Math.abs(v - want[i])).toBeLessThan(3));
@@ -54,14 +54,14 @@ test('resize it by any edge or corner; the size is remembered, a double-click pu
   await drag(l - 90 + 317, my, 5000, 0); expect((await box())[2]).toBeLessThanOrEqual(page.viewportSize()!.width);
   const [x0, y0, x1, y1] = await box();
   await page.reload(); await page.locator('.continue').click();
-  await toolBtn(page, 'Report').click(); const again = await box();
+  await report(page); const again = await box();
   expect(Math.abs(again[2] - again[0] - (x1 - x0))).toBeLessThan(3); expect(Math.abs(again[3] - again[1] - (y1 - y0))).toBeLessThan(3);
   expect(again[0]).toBeGreaterThanOrEqual(0); expect(again[3]).toBeLessThanOrEqual(page.viewportSize()!.height);
   await page.mouse.dblclick(again[2] - 3, (again[1] + again[3]) / 2); await near([l, t, r, b]);
 });
 
 test('clicking a page selects it; only its checkbox includes it', async ({ page }) => {
-  await freshPreset(page); await toolBtn(page, 'Report').click();
+  await freshPreset(page); await report(page);
   for (const [layout, name] of [['Technical', 'Surface table'], ['Presentation', 'Pixel density']]) {
     await win(page).getByRole('radio', { name: new RegExp(layout) }).click();
     const box = win(page).getByRole('checkbox', { name, exact: true }); await expect(box).toBeChecked();
@@ -72,7 +72,7 @@ test('clicking a page selects it; only its checkbox includes it', async ({ page 
 });
 
 test('drag the pages into order; dropping one where it was changes nothing', async ({ page }) => {
-  await freshPreset(page); await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  await freshPreset(page); await report(page); await win(page).getByRole('radio', { name: /Presentation/ }).click();
   const row = (name: string) => win(page).locator('.page-list li', { hasText: name }), names = () => win(page).locator('.page-list .pick').evaluateAll((a) => a.slice(0, 5).map((x) => x.firstChild!.textContent));
   const drag = async (name: string, to: string, y: number) => { await row(name).scrollIntoViewIfNeeded(); const a = (await row(name).boundingBox())!, b = (await row(to).boundingBox())!;
     await page.mouse.move(a.x + 80, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + b.height * y, { steps: 6 }); await page.waitForTimeout(60); await page.mouse.up(); };
@@ -86,7 +86,7 @@ test('drag the pages into order; dropping one where it was changes nothing', asy
 
 test('a page with nothing to show says why, in the list and in its preview', async ({ page }) => {
   await freshPreset(page); await page.evaluate(() => (window as any).__pjx.app.store.commit('dark', (d: any) => { d.settings.ambient = 0; }));
-  await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  await report(page); await win(page).getByRole('radio', { name: /Presentation/ }).click();
   const row = win(page).locator('.page-list li', { hasText: 'Contrast in ambient light' }), eye = 'Preview Contrast in ambient light';
   await expect(row).toContainText('needs ambient light');
   await expect((await opened(page, eye)).getByText('Set it on the stage')).toBeVisible({ timeout: 30_000 });
@@ -99,7 +99,7 @@ test('edit the standard pages: title, note, points, picture, views left off, res
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('v', (d: any) => { d.settings.ambient = 5; d.views = ['Street', 'Balcony'].map((name, i) => ({ id: `v${i}`, name, mode: 'coverage', ...app.vp.currentView() }));
     d.assets.logo = { format: 'image/svg+xml', fileName: 'l.svg', data: btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><path fill="#f00" d="M0 0h100v20H0z"/></svg>') }; d.logoAssetId = 'logo'; }); });
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await win(page).getByRole('radio', { name: /Presentation/ }).click();
   const edit = (name: string) => win(page).getByRole('button', { name: `Edit page ${name}` }).click(), editor = win(page).getByRole('group', { name: 'Page', exact: true });
   await edit('Projection coverage');
@@ -126,7 +126,7 @@ test('edit the standard pages: title, note, points, picture, views left off, res
 
 test('the Technical report on Letter, upright: the PDF has that paper and nothing runs off a page', async ({ page }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await win(page).getByLabel('Paper size').selectOption('letter'); await win(page).getByRole('radio', { name: 'Portrait' }).click();
   await expect(win(page).getByText('Letter portrait pages.')).toBeVisible();
   expect((await project(page)).report).toMatchObject({ paper: 'letter', portrait: true });
@@ -145,7 +145,7 @@ test('the Technical report on Letter, upright: the PDF has that paper and nothin
 test('disclaimers: a general one on the first page, one that fits on every page with simulated results, none on the makers\' data', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('a', (d: any) => { d.settings.ambient = 5; }));
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const tab = await opened(page, 'Open report'), says = (t: Page, sel: string, title: string) => t.locator(sel, { has: t.locator('h2', { hasText: title }) }).first().locator('.sim-note');
   await expect(tab.locator('.sheet').first().locator('.sim-note')).toHaveText(/^General disclaimer: /, { timeout: 30_000 });
   await expect(says(tab, '.sheet', 'Brightness (estimate)')).toContainText('Simulated: brightness'); await expect(says(tab, '.sheet', 'Contrast in ambient light')).toContainText('Simulated: contrast'); await expect(says(tab, '.sheet', 'Pixel size')).toContainText('Simulated: pixel');

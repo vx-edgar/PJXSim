@@ -1,4 +1,4 @@
-// Settings → Shared folder: the one-time setup, and who is signed in.
+// Settings → Sharing → Shared folder: the one-time setup, and who is signed in.
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { isDesktop, toast } from '../actions';
@@ -40,7 +40,7 @@ export function DriveSettings({ Card }: { Card: (p: { title?: string; note?: Com
     {wrong && <p class="small warn" role="status">The live database address ends in firebasedatabase.app or firebaseio.com.</p>}
   </Card>;
   if (!c || open) return <>
-    <Card title="Already set up on another device?" note="Copy the setup code there (Settings → Shared folder) and paste it here."><label class="f set-row" data-help="drive.code"><span>Setup code</span><input class="field wide" data-help="drive.code" autocomplete="off" placeholder="PJXDRIVE-…" value={code} onInput={(e) => setCode(e.currentTarget.value)} /></label>
+    <Card title="Already set up on another device?" note="Copy the setup code there (Settings → Sharing → Shared folder) and paste it here."><label class="f set-row" data-help="drive.code"><span>Setup code</span><input class="field wide" data-help="drive.code" autocomplete="off" placeholder="PJXDRIVE-…" value={code} onInput={(e) => setCode(e.currentTarget.value)} /></label>
       <button class="set-row" data-help="drive.usecode" disabled={!code.trim()} onClick={paste}>Use this code</button></Card>
     {form}
   </>;
@@ -71,7 +71,7 @@ for (const [id, name, tip, desc] of [
   ['drive.liveKey', 'Live web key', 'For the live cursor, optional', 'The Web API key from the Firebase project settings. It is a different key from the one above.'],
   ['drive.use', 'Use this folder', 'Save these and start using the folder', undefined],
   ['drive.code', 'Setup code', 'From the device that is set up already', 'One line that holds the folder and the IDs, so you type them only once.'], ['drive.usecode', 'Use this code', 'Set up this device', undefined],
-  ['drive.copycode', 'Copy the setup code', 'To set up another device', 'Paste it in Settings → Shared folder there, then sign in. Send it only to the person who shares the folder with you.'],
+  ['drive.copycode', 'Copy the setup code', 'To set up another device', 'Paste it in Settings → Sharing → Shared folder there, then sign in. Send it only to the person who shares the folder with you.'],
   ['drive.change', 'Change the folder or IDs', 'Open the fields again', undefined],
   ['drive.author', 'Author name', 'The name others see', 'Shows as the author on Home, when you have a project open, on snapshots and beside your live cursor, for everyone who uses the shared folder and on all your devices. It covers projects you saved before too. Clear it to go back to the name of your Google account.'],
   ['drive.signout', 'Sign out on this device', 'Take PJxSim’s access back here', 'Projects you opened stay on this device. The shared folder shows again after you sign in.'],

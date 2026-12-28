@@ -1,7 +1,7 @@
 // Zones: projects inside the project, each with its own scene and its own report (src/model/zones.ts).
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { count, freshPreset, toolBtn } from './helpers';
+import { count, freshPreset, report, fileItem } from './helpers';
 
 const menu = (page: Page) => page.locator('.topbar').getByRole('button', { name: /^Zone/ });
 const pick = async (page: Page, name: string | RegExp) => { await menu(page).click(); await page.getByRole('menuitem', { name }).click(); };
@@ -34,10 +34,10 @@ async function twoZones(page: Page) {
 }
 
 test('the report window picks the zone to work on', async ({ page }) => {
-  await freshPreset(page); await toolBtn(page, 'Report').click();
+  await freshPreset(page); await report(page);
   const win = page.getByRole('dialog', { name: 'Report' }), zone = win.getByLabel('Zone', { exact: true }), client = win.getByLabel('Client', { exact: true });
   await expect(zone).toHaveCount(0); await win.getByRole('button', { name: 'Close' }).click(); // one scene: nothing to choose
-  await twoZones(page); await toolBtn(page, 'Report').click();
+  await twoZones(page); await report(page);
   await expect(zone.locator('option:checked')).toHaveText('Lounge'); await client.fill('Lounge client');
   await zone.selectOption({ label: 'Zone 1' });
   await expect(menu(page)).toHaveText('Zone: Zone 1'); await expect(client).not.toHaveValue('Lounge client'); await expect(win.getByRole('checkbox', { name: 'Front row' })).toBeVisible();
@@ -48,7 +48,7 @@ test('one report for each zone, with its own projectors and views', async ({ pag
   await twoZones(page);
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value)), at = await camera(page);
   for (const layout of ['Technical', 'Presentation']) {
-    await toolBtn(page, 'Report').click(); await page.getByRole('radio', { name: new RegExp(layout) }).click();
+    await report(page); await page.getByRole('radio', { name: new RegExp(layout) }).click();
     expect(await page.locator('.dialog-foot').evaluate((f) => [...f.children].every((b) => b.getBoundingClientRect().left >= f.getBoundingClientRect().left - 1)), 'no button is cut off').toBe(true);
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open all 2 zone reports' }).click()]);
     await expect(tab.getByRole('navigation', { name: 'Zones' }).getByRole('button')).toHaveText(['Zone 1', 'Lounge'], { timeout: 60_000 });
@@ -66,7 +66,7 @@ test('one report for each zone, with its own projectors and views', async ({ pag
 test('a share preview shows only the ticked zones, each from its own view', async ({ page, browser }, info) => {
   test.skip(info.project.name === 'webkit', 'the file is opened in Chromium');
   await twoZones(page); await pick(page, 'New empty zone'); await rename(page, 'Hidden bar'); await pick(page, /Lounge/);
-  await toolBtn(page, 'Share preview').click();
+  await (await fileItem(page, 'Share preview')).click();
   await expect(page.getByRole('group', { name: 'Zones and options your client sees' }).getByRole('checkbox')).toHaveCount(3);
   await page.getByRole('checkbox', { name: 'Zone 1' }).check();
   const [file] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByRole('button', { name: 'Save the file' }).click()]);

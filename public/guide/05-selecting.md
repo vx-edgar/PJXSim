@@ -24,7 +24,7 @@ A click on a member of a **group** picks the whole group; a member of an **ancho
 2. Clicks in the view now select only that type, even through a wall or inside a group.
 3. Press **All** to select them all again. Go back to **Everything** when you are done; what is selected stays selected.
 
-While the left panel is folded away, the dropdown is in the tool bar under the view.
+While the left panel is folded away, the dropdown and the active layer are in the tool bar under the view.
 
 ![Projectors chosen in the selection dropdown](img/05-dropdown.jpg)
 

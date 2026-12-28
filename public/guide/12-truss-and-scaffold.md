@@ -6,7 +6,7 @@
 
 **How to use it**
 
-1. Press **Surface** in the tool strip and pick a structure, or open **Library › Surfaces › Structures**.
+1. Open the **Add** tab, press **Structure** and pick one.
 2. Type its sizes in the inspector. A value that isn't stocked jumps to the nearest one, and a note says so.
 3. Read **Pieces** in the inspector to see what it is built from.
 
@@ -53,4 +53,4 @@ Shadows, Surface stats, reports, saved pictures and 3D exports always use the re
 
 **What it is for:** ordering the pieces.
 
-**How to use it:** press **Report**, tick **Structures**, or press **Structures CSV** for a spreadsheet: totals first, then piece by piece for each structure.
+**How to use it:** press **File › Report**, tick **Structures**, or press **Structures CSV** for a spreadsheet: totals first, then piece by piece for each structure.

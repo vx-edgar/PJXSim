@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, report } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value)));
 const last = async (page: Page) => (await P(page)).surfaces.at(-1);
@@ -14,9 +14,8 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `test-results
 
 test('structures: add each template, fields keep only standards, wireframe, effector copies', async ({ page }) => {
   await freshPreset(page);
-  await toolBtn(page, 'Library').click();
-  await page.getByRole('tab', { name: 'Surfaces' }).click();
-  const lib = page.getByRole('region', { name: 'Library' });
+  await page.getByRole('tab', { name: 'Add' }).click(); await page.locator('.tiles').getByRole('button', { name: 'Structure' }).click();
+  const lib = page.getByRole('group', { name: 'Structure' });
   for (const n of ['Square truss', 'Corner block', 'Truss line', 'Truss circle', 'Truss tower', 'Goal post', 'Layher tower']) {
     await lib.getByRole('button', { name: new RegExp(n) }).click();
     expect((await last(page)).name).toContain(n);
@@ -123,7 +122,7 @@ test('structures: add each template, fields keep only standards, wireframe, effe
 test('structures report: a Structures page with totals and per structure', async ({ page, context }) => {
   await freshPreset(page);
   await page.evaluate(() => { const a = (window as any).__pjx.app.actions; a.addSurface('goal-post'); a.addSurface('truss-square'); a.addSurface('scaffold-tower'); });
-  await toolBtn(page, 'Report').click();
+  await report(page);
   await expect(page.getByRole('checkbox', { name: /Structures: truss and scaffold pieces/ })).toBeChecked();
   expect((await missingHelp(page)).filter((n: string) => /Structure/.test(n))).toEqual([]); // the layout radios have no entry yet (not structures)
   await expect(page.getByRole('button', { name: 'Structures CSV' })).toBeVisible();

@@ -1,7 +1,7 @@
 // A dome lit on its inside: views from outside are drawn as an X-ray in the report, so the projection shows.
 import { test, expect } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
-import { freshPreset, toolBtn } from './helpers';
+import { freshPreset, report } from './helpers';
 
 test('report views show the projection inside a dome', async ({ page, context }) => {
   test.setTimeout(300_000);
@@ -21,7 +21,7 @@ test('report views show the projection inside a dome', async ({ page, context })
   });
   const look = () => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.currentView()));
   const before = await look();
-  await toolBtn(page, 'Report').click();
+  await report(page);
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const fig = tab.locator('.grid4 figure');
   await expect(fig).toHaveCount(4, { timeout: 170_000 });

@@ -6,10 +6,11 @@ import { hideTip } from './help';
 import { eatClick } from '../scene/interact';
 
 // fixed to the button so a scrolling parent (the tool strip) can't clip the list
-function fixedBelow(el: HTMLElement | null, align: 'left' | 'right') {
+function fixedBelow(el: HTMLElement | null, align: 'left' | 'right' | 'up') {
   if (!el) return undefined;
   const r = el.getBoundingClientRect();
   if (el.closest('.upright .actionbar')) return `position: fixed; top: ${r.top}px; left: ${r.right + 6}px`; // tools down the edge: the list opens beside them
+  if (align === 'up') return `position: fixed; top: auto; bottom: ${window.innerHeight - r.top + 4}px; left: ${r.left}px`;
   return `position: fixed; top: ${r.bottom + 4}px; ${align === 'left' ? `left: ${r.left}px` : `right: ${window.innerWidth - r.right}px`}`;
 }
 // Closes on a press outside or Escape, and keeps the list inside the window.
@@ -17,7 +18,7 @@ function useList(open: boolean, setOpen: (on: boolean) => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const off = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const off = (e: Event) => { const at = e.target as Element; if (!ref.current?.contains(at) && !at.closest?.('.stepper')) setOpen(false); }; // the stepper belongs to a field in the list
     const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('pointerdown', off); window.addEventListener('keydown', esc);
     return () => { window.removeEventListener('pointerdown', off); window.removeEventListener('keydown', esc); };
@@ -29,13 +30,13 @@ function useList(open: boolean, setOpen: (on: boolean) => void) {
   }, [open]);
   return ref;
 }
-export function Menu({ label, children, title, help, name, align = 'left' }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; help?: string; name?: string; align?: 'left' | 'right' }) {
+export function Menu({ label, children, title, help, name, align = 'left', cls = '', on }: { label: ComponentChildren; children: (close: () => void) => ComponentChildren; title?: string; help?: string; name?: string; align?: 'left' | 'right' | 'up'; cls?: string; on?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useList(open, setOpen);
   return (
     <div class="menu" ref={ref}>
-      <button class="btn" title={title} data-help={help} aria-label={name} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
-      {open && <div class={`menu-list ${align}`} role="menu" style={fixedBelow(ref.current, align)}>{children(() => setOpen(false))}</div>}
+      <button class={`btn${on ? ' on' : ''}`} title={title} data-help={help} aria-label={name} aria-expanded={open} onClick={() => setOpen(!open)}>{label}<IconChevron size={12} /></button>
+      {open && <div class={`menu-list ${align} ${cls}`} role="menu" style={fixedBelow(ref.current, align)}>{children(() => setOpen(false))}</div>}
     </div>
   );
 }

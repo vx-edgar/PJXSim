@@ -8,7 +8,7 @@ See where the audience can stand, and what they see from there.
 
 **How to use it**
 
-1. Open **Library › People** and click a man, a woman or a child, standing or seated.
+1. Open **Add › People** and click a man, a woman or a child, standing or seated.
 2. Move the figure into place.
 3. Change **Figure**, **Pose** and **Height** in the inspector.
 
@@ -39,7 +39,7 @@ See where the audience can stand, and what they see from there.
 
 **How to use it**
 
-1. Press **Seat** in the tool strip and move it into place.
+1. Press **Add › Seat** and move it into place.
 2. Type the **Eye height** in the inspector.
 3. Press **View from this seat** to look from it, or tick **Use this seat for the Acuity map**.
 
