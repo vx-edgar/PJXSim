@@ -137,7 +137,7 @@ Each report has the zone's name in its title and counts only that zone: its proj
 
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
-- **Photometric pages**: brightness, contrast, pixel size and pixel stretch with their scales. The contrast page needs an ambient light above 0 lx.
+- **Photometric pages**: brightness, contrast, pixel size, pixel stretch and sharpness with their scales. The contrast page needs an ambient light above 0 lx.
 - **Surface table**: size, area and lit share of each surface.
 - **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
@@ -202,9 +202,15 @@ An imported dome that is stretched, or cut into many separate parts, is still on
 
 **What it is for:** seeing what the installer can still correct with zoom and shift.
 
-The dot shows where each setting stands between the limits of its lens; a figure in red is outside. **Lit depth** is how far apart the nearest and the farthest lit parts are, and **Blur** how soft they get when the focus is set between them, an estimate for a perfect lens. A tilted projector shows the vertical shift that would let it stand level.
+The dot shows where each setting stands between the limits of its lens; a figure in red is outside. **Lit depth** is how far apart the nearest and the farthest lit parts are. A tilted projector shows the vertical shift that would let it stand level.
 
 ![Room left in each lens](img/25-tech-room.jpg)
+
+## Focus of each lens
+
+**What it is for:** telling the installer where to focus, and seeing if one focus can keep the whole surface sharp.
+
+For each projector, the Technical report lists the focal length and F-number at your zoom, the distance it is focused on, from where to where it stays sharp, and how sharp the nearest and the farthest lit parts are. **Best focus** is the distance that treats both the same. Anything under 50 % is marked in red, and page 1 names the projectors that can't keep both sharp. All of it is an estimate, see [Sharpness](18-analysis.md#sharpness).
 
 ## Power and weight
 

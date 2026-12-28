@@ -27,7 +27,7 @@ import type { Project, ReportDesign, SavedView } from '../model/types';
 const LONG = new Set<TextKey>(['overview', 'objectives', 'scope', 'assessment', 'outstanding', 'disclaimer', 'excluded']);
 
 const TECH_PAGES = [['settingOut', 'Plan and section with dimensions'], ['faces', 'Faces, blend and canvas'], ['points', 'Nine points to measure on site'],
-  ['photometric', 'Photometric pages: brightness, contrast, pixel size and stretch'], ['surfaces', 'Surface table'], ['schedule', 'Projector schedule with every parameter'], ['lenses', 'Projectors and lenses list'],
+  ['photometric', 'Photometric pages: brightness, contrast, pixel size, stretch and sharpness'], ['surfaces', 'Surface table'], ['schedule', 'Projector schedule with every parameter'], ['lenses', 'Projectors and lenses list'],
   ['lensRoom', 'Room left in each lens'], ['power', 'Power, heat, noise, weight and signal'], ['lensViews', 'Through each lens'], ['structures', 'Structures: truss and scaffold pieces'],
   ['cameras', 'Calibration cameras'], ['approval', 'Assumptions, site checks and approval']] as const;
 const place = signal<{ x: number; y: number } | null>(null); // where it was dragged to, for the next time it opens; null = over the inspector

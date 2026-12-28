@@ -5,7 +5,7 @@ import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainOn, writeProjectorRows } from './shader';
+import { RAMP_STOPS, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainOn, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms } from './looks';
@@ -28,11 +28,11 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const dataTex = texture(data), shadowTex = texture(shadow), patternTex = texture(blankArray());
   const globeTex = GLOBE_PATTERNS.slice(0, 3).map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
   const px = (k: number, i: any) => textureLoad(dataTex, ivec2(int(k), i));
-  const S = RAMP_STOPS.map((c) => vec3(...c));
-  const ramp = (t: any) => {
-    const x = clamp(t, 0, 1).mul(S.length - 1);
-    let c: any = mix(S[0], S[1], clamp(x, 0, 1));
-    for (let i = 1; i < S.length - 1; i++) c = select(x.greaterThanEqual(i), mix(S[i], S[i + 1], clamp(x.sub(i), 0, 1)), c);
+  const S = RAMP_STOPS.map((c) => vec3(...c)), K = SHARP_STOPS.map((c) => vec3(...c));
+  const ramp = (t: any, stops = S) => {
+    const x = clamp(t, 0, 1).mul(stops.length - 1);
+    let c: any = mix(stops[0], stops[1], clamp(x, 0, 1));
+    for (let i = 1; i < stops.length - 1; i++) c = select(x.greaterThanEqual(i), mix(stops[i], stops[i + 1], clamp(x.sub(i), 0, 1)), c);
     return pow(c, vec3(2.2)); // stops are sRGB; the shader works in linear light
   };
 
@@ -101,7 +101,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
     const outC = vec3(0).toVar(), outW = float(1).toVar(); // warp preview (uOut in shader.ts)
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
-    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), cover = float(0).toVar();
+    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), sharp = float(0).toVar(), sharpBy = float(0).toVar(), known = int(1).toVar(), cover = float(0).toVar();
     const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
@@ -162,6 +162,13 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const cosA = z.div(dist);
       const l = a.w.mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
       lux.addAssign(l); luxW.addAssign(w.mul(l));
+      If(u.mode.equal(2).and(u.pixelUnit.equal(3)), () => { // sharpness of every image here, each by its share of the light (as shader.ts)
+        If(f.w.greaterThan(0), () => {
+          const by = select(u.blend.equal(1), w.mul(l), l).toVar(), blur = f.w.mul(abs(t.w.sub(float(1).div(z)))).toVar(), q = blur.mul(blur).mul(0.61685).toVar();
+          const left = [30, 20, 12, 6, 2].reduce((k: any, d) => q.div(d).mul(k).oneMinus(), q.div(42).oneMinus());
+          sharp.addAssign(by.mul(select(blur.greaterThanEqual(2.44), float(0), max(left, 0)))); sharpBy.addAssign(by);
+        }).Else(() => { known.assign(0); });
+      });
       pv.mulAssign(dimmed(l)); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
       const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
       If(own.lessThan(pix), () => {
@@ -195,10 +202,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     }).ElseIf(u.mode.equal(4), () => {
       If(count.greaterThan(0).and(u.hasEye.equal(1)), () => {
         const arcmin = pix.div(1000).div(length(u.eye.sub(positionWorld))).mul(3437.7468);
-        col.assign(select(arcmin.lessThan(1), vec3(0.24, 0.81, 0.43), select(arcmin.lessThan(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
+        col.assign(ramp(float(1).sub(arcmin.div(2)), K).mul(shade.mul(0.25).add(0.75)));
       }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     }).ElseIf(count.greaterThan(0).and(u.mode.equal(2)).and(u.pixelUnit.equal(2)), () => {
-      col.assign(select(stretch.lessThanEqual(1.5), vec3(0.24, 0.81, 0.43), select(stretch.lessThanEqual(2), vec3(0.95, 0.75, 0.2), vec3(0.91, 0.27, 0.17))).mul(shade.mul(0.25).add(0.75)));
+      col.assign(ramp(float(2).sub(stretch), K).mul(shade.mul(0.25).add(0.75)));
+    }).ElseIf(count.greaterThan(0).and(u.mode.equal(2)).and(u.pixelUnit.equal(3)), () => {
+      col.assign(select(known.equal(1), ramp(sharp.div(max(sharpBy, 1e-9)), K).mul(shade.mul(0.25).add(0.75)), vec3(stripe.mul(0.2).add(0.3)).mul(shade)));
     }).ElseIf(count.greaterThan(0), () => {
       const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.mul(gain).div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
@@ -231,14 +240,14 @@ export function updateNodeAnalysis(a: NodeAnalysis, project: Project, projectors
   const { u } = a, s = project.settings;
   u.count.value = projectors.length;
   u.mode.value = MODE_INDEX[s.mode];
-  u.pixelUnit.value = s.pixelUnit === 'stretch' ? 2 : s.pixelUnit === 'px/m' ? 1 : 0;
+  u.pixelUnit.value = PIXEL_UNIT[s.pixelUnit];
   u.brightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.range.value.set(range[0], range[1]);
   u.efficiency.value = s.efficiency;
   u.ambient.value = s.ambient ?? 0;
   u.brightest.value = brightest;
-  u.steps.value = s.steps ?? 8;
+  u.steps.value = s.mode === 'pixels' ? 0 : s.steps ?? 8;
   u.blend.value = s.blend ? 1 : 0;
   u.rearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value);

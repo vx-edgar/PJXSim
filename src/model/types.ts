@@ -68,6 +68,8 @@ export interface Projector {
   stack?: ProjectorStack; // none = a single projector; lumens stays per unit
   clearance?: Clearance; // copied from the library with the model
   fold?: Plate; // only on the folded copy analysis uses (model/fold.ts): light passes through this plate
+  focus?: number; // what the lens is focused on, metres from the lens front; none = where the image centre lands
+  lens?: { reach: number; at: number }; // only on the copy analysis uses (model/focus.ts): the lens's figures, and its focus along the axis from the beam start
   patternOptions?: Partial<PatternOptions>;
   position: Vec3; pan: number; tilt: number; roll: number;
   throwRatio: number; shiftH: number; shiftV: number;
@@ -153,7 +155,7 @@ export type ZoneData = Stage & Pick<Project, 'layers' | 'activeLayerId' | 'views
 export type AnalysisMode = 'coverage' | 'overlap' | 'pixels' | 'brightness' | 'acuity' | 'cameras';
 export type ShotUnit = Settings['brightnessUnit'] | Settings['pixelUnit']; // what a report picture's colours measure
 export interface Settings {
-  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m' | 'stretch'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
+  mode: AnalysisMode; pixelUnit: 'mm' | 'px/m' | 'stretch' | 'sharp'; brightnessUnit: 'lux' | 'nits' | 'contrast'; // contrast: the map shows projector light against the ambient light
   ranges: Record<'pixels' | 'brightness', [number, number]>; efficiency: number;
   snap: { on: boolean; move: number; rotateDeg: number }; acuitySeatId: string | null;
   steps: number; // colour bands for pixel size / brightness; 0 = smooth
@@ -174,7 +176,7 @@ export interface PageEdit { title?: string; note?: string; points?: string; pict
 // A page of the person's own (src/report/pages.ts). text: paragraphs, or the rows of a table.
 export interface CustomPage { kind: 'picture' | 'mixed' | 'two' | 'four' | 'text' | 'table'; title: string; pictures: PagePicture[]; text: string; }
 // One picture: an uploaded image (asset), else a view: a saved one's id or a standard one ('std:…'), in its own analysis or this mode.
-export interface PagePicture { asset?: string; view?: string; mode?: AnalysisMode | 'stretch' | 'contrast'; caption?: string; }
+export interface PagePicture { asset?: string; view?: string; mode?: AnalysisMode | 'stretch' | 'sharp' | 'contrast'; caption?: string; }
 export interface Project extends Stage { // its own lists are the active option's, in the active zone
   schemaVersion: 3 | 4; // 4: it has zones, which older versions can't keep
   id: string; name: string; views: SavedView[]; layers: Layer[]; activeLayerId: string; settings: Settings;

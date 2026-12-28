@@ -29,6 +29,7 @@
 | **Protrusion** | How far the lens front stands out from the case front (Panasonic's L1). |
 | **Seat** | A viewer's eye point, for the audience view and Acuity. |
 | **Share preview** | One file your client opens in a browser to look around the stage. |
+| **Sharpness** | The contrast left in lines one pixel wide, in %: 100 % is in focus. An estimate from the lens figures. |
 | **Sprinkle** | A feature of your own, written in JavaScript and loaded by the app. |
 | **Stack** | Two or more of the same projector on one image, for more light. |
 | **Throw distance** | From the lens front to the surface, along the beam. |

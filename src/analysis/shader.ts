@@ -9,6 +9,7 @@ import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
 import { DIMMEST, UNLIT } from '../model/photometry';
+import { SHARP_HEX } from '../model/focus';
 
 // Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
@@ -16,7 +17,8 @@ export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 
 // gets the same stops in linear light (built below), so view, legend and report agree.
 const RAMP_HEX = ['#3a2fbf', '#1e7bff', '#00c8d7', '#2fc84a', '#f2e01c', '#ff8c00', '#e8202a'];
 export const RAMP_CSS = `linear-gradient(90deg, ${RAMP_HEX.join(', ')})`;
-export const RAMP_STOPS = RAMP_HEX.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255)); // sRGB 0–1, blended in sRGB
+const rgbs = (l: string[]) => l.map((h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16) / 255));
+export const RAMP_STOPS = rgbs(RAMP_HEX), SHARP_STOPS = rgbs(SHARP_HEX); // sRGB 0–1, blended in sRGB
 export function rampCss(t: number) {
   const n = RAMP_STOPS.length - 1, x = Math.min(Math.max(t, 0), 1) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
   return `rgb(${RAMP_STOPS[i].map((a, k) => Math.round((a + (RAMP_STOPS[i + 1][k] - a) * f) * 255)).join(',')})`;
@@ -24,7 +26,8 @@ export function rampCss(t: number) {
 // Colour of band i of n: the bands spread over the whole ramp (first = low end, last = high end), so neighbours stay apart.
 // The view blends smoothly through these same colours, each reached at its band's middle (see the shader).
 export const bandCss = (i: number, n: number) => rampCss(n > 1 ? i / (n - 1) : 0.5);
-const GLSL_RAMP = `const vec3 RAMP[${RAMP_STOPS.length}] = vec3[](${RAMP_STOPS.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
+const glslStops = (name: string, l: number[][]) => `const vec3 ${name}[${l.length}] = vec3[](${l.map((c) => `vec3(${c.map((v) => v.toFixed(5)).join(', ')})`).join(', ')});`;
+export const PIXEL_UNIT: Record<Project['settings']['pixelUnit'], number> = { mm: 0, 'px/m': 1, stretch: 2, sharp: 3 };
 export const ROW = 10; // texels per projector
 export const REAR_BACK = 0.15; // how strongly a rear-projection screen shows its image on the projector's own side (for the eye only, the figures don't use it)
 
@@ -57,7 +60,7 @@ uniform int uXray;       // report picture with the light inside: 1 = only lit f
 layout(location = 0) out vec4 fragColor;
 uniform int uCount;
 uniform int uMode;
-uniform int uPixelUnit;      // 0 mm, 1 px/m
+uniform int uPixelUnit;      // PIXEL_UNIT
 uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
 uniform float uEfficiency;
@@ -95,11 +98,24 @@ in vec2 vUv;
 
 vec4 px(int k, int i) { return texelFetch(uData, ivec2(k, i), 0); }
 
-${GLSL_RAMP}
+${glslStops('RAMP', RAMP_STOPS)}
+${glslStops('SHARP', SHARP_STOPS)}
 vec3 ramp(float t) {
   float x = clamp(t, 0.0, 1.0) * float(RAMP.length() - 1);
   int i = min(RAMP.length() - 2, int(floor(x)));
   return pow(mix(RAMP[i], RAMP[i + 1], x - float(i)), vec3(2.2)); // stops are sRGB; the shader works in linear light
+}
+
+vec3 sharpColour(float t) { // good (1) to bad (0): sharpness, stretch and acuity
+  float x = clamp(t, 0.0, 1.0) * float(SHARP.length() - 1);
+  int i = min(SHARP.length() - 2, int(floor(x)));
+  return pow(mix(SHARP[i], SHARP[i + 1], x - float(i)), vec3(2.2));
+}
+// Contrast left in one-pixel lines by a disc of blur pixels (model/focus.ts, sharpOf).
+float sharpOf(float blur) {
+  if (blur >= 2.44) return 0.0;
+  float q = 0.61685 * blur * blur;
+  return max(0.0, 1.0 - q / 2.0 * (1.0 - q / 6.0 * (1.0 - q / 12.0 * (1.0 - q / 20.0 * (1.0 - q / 30.0 * (1.0 - q / 42.0))))));
 }
 
 float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
@@ -206,7 +222,7 @@ void main() {
   bool shadowed = false;
   vec3 colorSum = vec3(0.0);
   float lux = 0.0;
-  float pix = 1e9, stretch = 1.0;
+  float pix = 1e9, stretch = 1.0, sharp = 0.0, sharpBy = 0.0; bool known = true; // sharp: of every image here, each by its share of the light
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
   float cover = 0.0;
@@ -272,6 +288,10 @@ void main() {
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
     lux += l; luxW += w * l;
+    if (uMode == 2 && uPixelUnit == 3) {
+      float by = uBlend == 1 ? w * l : l;
+      if (f.w > 0.0) { sharp += by * sharpOf(f.w * abs(t.w - 1.0 / z)); sharpBy += by; } else known = false;
+    }
     pv *= dimmed(l); patternSum += pv; patternW += w * pv;
     float own = 1000.0 * sqrt(area / r.w * cosA / cosT);
     if (own < pix) { // the finest image counts
@@ -305,10 +325,12 @@ void main() {
   } else if (uMode == 4) {
     if (count > 0 && uHasEye == 1) {
       float arcmin = pix / 1000.0 / length(uEye - vWorld) * 3437.7468;
-      col = (arcmin < 1.0 ? vec3(0.24, 0.81, 0.43) : arcmin < 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
+      col = sharpColour(1.0 - arcmin / 2.0) * (0.75 + 0.25 * shade);
     } else if (shadowed) col = base * 0.5;
   } else if (count > 0 && uMode == 2 && uPixelUnit == 2) {
-    col = (stretch <= 1.5 ? vec3(0.24, 0.81, 0.43) : stretch <= 2.0 ? vec3(0.95, 0.75, 0.2) : vec3(0.91, 0.27, 0.17)) * (0.75 + 0.25 * shade);
+    col = sharpColour(2.0 - stretch) * (0.75 + 0.25 * shade);
+  } else if (count > 0 && uMode == 2 && uPixelUnit == 3) {
+    col = known ? sharpColour(sharp / max(sharpBy, 1e-9)) * (0.75 + 0.25 * shade) : vec3(0.3 + 0.2 * stripe) * shade; // grey stripes: the maker's lens figures are not in the library
   } else if (count > 0) {
     float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux * uGain / 3.14159265 : lux;
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
@@ -387,14 +409,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   const u = mat.uniforms, s = project.settings;
   u.uCount.value = projectors.length;
   u.uMode.value = MODE_INDEX[s.mode];
-  u.uPixelUnit.value = s.pixelUnit === 'stretch' ? 2 : s.pixelUnit === 'px/m' ? 1 : 0;
+  u.uPixelUnit.value = PIXEL_UNIT[s.pixelUnit];
   u.uBrightUnit.value = s.brightnessUnit === 'contrast' ? 2 : s.brightnessUnit === 'nits' ? 1 : 0;
   const range = rangeFor(s, s.mode === 'pixels' ? 'pixels' : 'brightness');
   u.uRange.value.set(range[0], range[1]);
   u.uEfficiency.value = s.efficiency;
   u.uAmbient.value = s.ambient ?? 0;
   u.uBrightest.value = brightest;
-  u.uSteps.value = s.steps ?? 8;
+  u.uSteps.value = s.mode === 'pixels' ? 0 : s.steps ?? 8; // the pixel maps have no steps
   u.uBlend.value = s.blend ? 1 : 0;
   u.uRearOn.value = s.mode === 'cameras' ? 0 : 1;
   const look = lookUniforms(s.mode === 'cameras' ? 'projector' : coverageLook.value); // Cameras tells the cameras apart by colour
@@ -416,14 +438,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up + pixels across, forward, frustum, colour, pattern,
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up + pixels across, forward + the lens's reach (0 = not known), frustum, colour, pattern + 1 ÷ its focus,
 // then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
-    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, p.resX, ...b.forward, 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
+    a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, p.resX, ...b.forward, p.lens?.reach ?? 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
+      globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, p.lens ? 1 / p.lens.at : 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
       ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }

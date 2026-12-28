@@ -1,5 +1,6 @@
 // Fields for whatever is selected. All edits go through the store, so they undo.
 import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
+import { focused, glass, SHARP, sharpRange } from '../model/focus';
 import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
 import { fmtLen, fmtLens } from '../core/length';
@@ -14,7 +15,8 @@ import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
 import type { ProjectorModel } from '../library/types';
-import { changeModel, clampToLens } from '../model/projector';
+import { basis, changeModel, clampToLens } from '../model/projector';
+import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
 import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
@@ -434,6 +436,18 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
 const inches = (m: number) => `${Math.round(m / 0.0254)} in`;
 const diagText = (m: number) => `${m.toFixed(2)} m (${inches(m)})`;
 
+// What the lens is focused on: the image centre, or a typed distance. From where to where it is sharp comes from the maker's figures.
+function Focus({ p, depth, set }: { p: Projector; depth: number | null; set: (focus: number | undefined) => void }) {
+  const auto = p.focus == null, at = p.focus ?? (depth === null ? null : depth - tipOffset(p)), r = sharpRange(focused(p, depth)), g = glass(p);
+  return <Sub title="Focus">
+    <label class="check"><input type="checkbox" checked={auto} disabled={auto && at === null} onChange={() => set(auto ? Math.max(0.01, +at!.toFixed(3)) : undefined)} /> Focus on the image centre</label>
+    {at !== null && <Num label="Focus distance" unit="m" min={0.01} value={at} onCommit={set} />}
+    <p class="muted small">{!g ? 'No sharpness for this lens: its focal length, F-number or chip size is not in the library.'
+      : r ? <>Sharp ({100 * SHARP} % or better) from <b>{fmtLen(r.near)}</b> {r.far === Infinity ? 'on, with no far end' : <>to <b>{fmtLen(r.far)}</b></>}. Estimate.</> : 'Aim it at a surface, or type a distance.'}</p>
+    {g && <p class="muted small">At this zoom: {g.focal.toFixed(1)} mm, F{g.stop.toFixed(2)}.</p>}
+  </Sub>;
+}
+
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
@@ -499,6 +513,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           <dt>Diagonal</dt><dd class={outside ? 'warn' : ''}>{diagText(Math.hypot(img.width, img.height))}{lim && <span class="muted"> (maker: {Math.round(lim[0] / 0.0254)}–{inches(lim[1])})</span>}</dd></>}
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
+      <Focus p={p} depth={hit ? dot(sub(hit.point, f.position), basis(f).forward) : null} set={(focus) => set('Focus distance', { focus })} />
       {outside && lim && <p class="warn small" role="status">{outside === 'big'
         ? `Bigger than the largest image the maker gives for this lens (${inches(lim[1])}, ${lim[1].toFixed(2)} m diagonal): it may not focus sharply and will look dim. Move closer or zoom in.`
         : `Smaller than the smallest image the maker gives for this lens (${inches(lim[0])}, ${lim[0].toFixed(2)} m diagonal): it may not focus. Move further away or zoom out.`}</p>}
