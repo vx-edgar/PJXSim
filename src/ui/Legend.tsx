@@ -8,7 +8,7 @@ import { bandShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
 import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
 import { computeStats } from './StatsPanel';
-import { autoFit, coverageLook, held, rangeFor, solo } from '../core/view-prefs';
+import { autoFit, coverageLook, held, rangeFor, shadowsOn, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
 import { fitRange, stretchShares, STRETCH_KEYS } from '../analysis/stats';
 import type { Settings } from '../model/types';
@@ -37,7 +37,8 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const title = { coverage: 'Coverage', overlap: 'Overlap', cameras: 'What the cameras see', acuity: store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view',
     pixels: flat ? 'Pixel stretch' : s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density', brightness: s.brightnessUnit === 'contrast' ? 'Contrast' : 'Brightness' }[s.mode];
   const unit = s.mode === 'pixels' && !flat ? s.pixelUnit : s.mode === 'brightness' && s.brightnessUnit !== 'contrast' ? s.brightnessUnit : '';
-  const name = <><b>{title}</b>{unit && <span class="scale-unit">{unit}</span>}{s.mode === 'brightness' && <span class="muted small">estimate</span>}</>;
+  const noShadows = !shadowsOn.value && s.mode !== 'cameras';
+  const name = <><b>{title}</b>{unit && <span class="scale-unit">{unit}</span>}{s.mode === 'brightness' && <span class="muted small">estimate</span>}{noShadows && <span class="warn-inline" data-help="legend.shadowsOff">Shadows off</span>}</>;
   const fold = !readOnly && <button class="btn ghost legend-fold" data-help="legend.fold" aria-label={open ? 'Fold legend' : 'Open legend'} aria-expanded={open}
     onClick={() => { setOpen(!open); requestAnimationFrame(() => document.querySelector<HTMLElement>('.legend-fold')?.focus()); }}>{!open && name}<IconChevron size={14} /></button>;
   if (!open) return <div class={`legend folded${ramped ? ' scale' : ''}`}>{fold}</div>;
@@ -45,12 +46,12 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   if (look) return (
     <div class="legend">{name}
       <span class="key"><i class="wide" style={{ background: look.light }} />lit, dimmer = less light</span>
-      <span class="key" data-help="legend.blend"><i style={{ background: s.blend ? look.light : look.over }} />{s.blend ? 'blend (faded)' : 'blend'}</span><span class="key"><i style={{ background: look.shadow }} />shadow</span>{fold}</div>
+      <span class="key" data-help="legend.blend"><i style={{ background: s.blend ? look.light : look.over }} />{s.blend ? 'blend (faded)' : 'blend'}</span>{!noShadows && <span class="key"><i style={{ background: look.shadow }} />shadow</span>}{fold}</div>
   );
   if (s.mode === 'coverage') return (
     <div class="legend">{name}
       <span class="key"><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />projector colour, dimmer = less light</span>
-      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span><span class="key"><i class="shadowed" />shadow</span>{fold}</div>
+      <span class="key" data-help="legend.blend">{s.blend ? <><i style={{ background: 'linear-gradient(90deg,#ff6b4a,#3fb6ff)' }} />blend (faded)</> : <><i class="striped" />blend</>}</span>{!noShadows && <span class="key"><i class="shadowed" />shadow</span>}{fold}</div>
   );
   if (s.mode === 'overlap') return (
     <div class="legend">{name}

@@ -7,6 +7,7 @@
 
 ## 27 December 2026
 
+- **Shadows on / off:** a button beside Blend takes the shadows out of the 3D view, which also makes big projects lighter. They are on again every time you open a project. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Save to the shared folder is done at once:** the project is saved on this device first and uploads by itself while you go on working, however big its models are. See [Saving](34-shared-folder.md#saving).
 - **Fixed: lost changes in a project with a very big model:** with a model of about 95 MB or more, the browser kept neither the model nor any change after it. Now it does.
 - **Aim lock in arrays:** each copy keeps its own aim point, and the points move and turn with the array. **Lock aim** is an on / off tick in the inspector, and a button on every projector in the Scene list. See [Aim](14-projector-settings.md#aim).
