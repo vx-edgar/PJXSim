@@ -217,7 +217,7 @@ async function boot() {
           <B on={!!s.blend} go={() => { set((x) => { x.blend = !x.blend; }); hide(); }}>Edge blending</B>
           <B on={room.value} go={() => { room.value = !room.value; }}>Ambient light</B>
           <B on={defaults.value.beams} go={toggleBeams}>Beams</B>
-          <B on={structureWire.value} go={() => { structureWire.value = !structureWire.value; }}>Wireframe</B><i />
+          <B on={structureWire.value} go={() => { structureWire.value = !structureWire.value; }}>X-ray</B><i />
           <B on={equipment.value} go={() => { equipment.value = !equipment.value; }}>Equipment</B>
           <B on={report.value} go={() => { report.value = true; }}>Report</B><i />
           {videos.length > 0 && <button class="v-b" onClick={() => videos.forEach((v) => { if (isPlaying(v) === playing) togglePlay(v); })}>{playing ? <><IconPause />Pause</> : <><IconPlay />Play</>}</button>}

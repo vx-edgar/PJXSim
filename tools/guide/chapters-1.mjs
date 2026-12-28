@@ -50,7 +50,7 @@ export default {
     await s.shot('04-panels', { marks: [[s.page.getByRole('button', { name: 'Left panel', exact: true })], [s.page.getByRole('button', { name: 'Right panel', exact: true })], [s.page.locator('.grab.at-left')], [s.page.locator('.grab.at-right')]] });
     for (const n of ['Left panel', 'Right panel']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait();
     await s.shot('04-cube', { clip: '.viewcube', pad: 10 });
-    await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('Wireframe').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('Wireframe').click();
+    await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('X-ray').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('X-ray').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
     if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();
     await s.wait(1000); await s.shot('04-beams', { clip: VIEW });

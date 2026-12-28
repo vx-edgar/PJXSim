@@ -14,11 +14,11 @@ test('lens shift: a reset button beside each slider', async ({ page }) => {
   }
 });
 
-test('split view: Wireframe, Beams and Boxy under each view change that view only', async ({ page }) => {
+test('split view: X-ray, Beams and Boxy under each view change that view only', async ({ page }) => {
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.vp.setLayout('four'); });
   await expect(page.locator('.pane-look')).toHaveCount(4);
-  await expect(page.locator('.viewbar').getByRole('button', { name: 'Wireframe' })).toHaveCount(0);
+  await expect(page.locator('.viewbar').getByRole('button', { name: 'X-ray' })).toHaveCount(0);
   // the pixels of each view, without the buttons
   const shots = async () => { await page.waitForTimeout(700); const rects = await page.evaluate(() => (window as any).__pjx.app.vp.paneRects());
     const url = await page.evaluate(() => (window as any).__pjx.app.vp.screenshot()), out: string[] = [];
@@ -27,7 +27,7 @@ test('split view: Wireframe, Beams and Boxy under each view change that view onl
     return out; };
   const top = page.getByRole('group', { name: 'Look of view 1' });
   let was = await shots();
-  for (const n of ['Wireframe', 'Beams', 'Boxy']) {
+  for (const n of ['X-ray', 'Beams', 'Boxy']) {
     await top.getByRole('button', { name: n }).click(); await expect(top.getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('group', { name: 'Look of view 2' }).getByRole('button', { name: n })).toHaveAttribute('aria-pressed', 'false');
     const now = await shots();
@@ -36,7 +36,7 @@ test('split view: Wireframe, Beams and Boxy under each view change that view onl
   }
   // back to one view: it looks as it did before the split
   await page.evaluate(() => { (window as any).__pjx.app.vp.setLayout('one'); });
-  await expect(page.locator('.viewbar').getByRole('button', { name: 'Wireframe' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('.viewbar').getByRole('button', { name: 'X-ray' })).toHaveAttribute('aria-pressed', 'false');
   await page.waitForTimeout(400);
   expect(await page.evaluate(() => { const v: boolean[] = []; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData?.lens && o.userData.box) v.push(o.userData.box.material.wireframe, o.userData.lines.visible); }); return v; })).toEqual([false, false, false, false]);
 });

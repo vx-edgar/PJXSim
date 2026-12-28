@@ -55,7 +55,7 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler2DArray;
-uniform float uOpacity; // below 1 in Wire: see-through
+uniform float uOpacity; // below 1 in X-ray: see-through
 uniform int uXray;       // report picture with the light inside: 1 = only lit faces are drawn, 2 = the same through their back; 0 = off
 layout(location = 0) out vec4 fragColor;
 uniform int uCount;
@@ -387,7 +387,7 @@ export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture |
 export const withGlobe = (base: THREE.ShaderMaterial, axes: Vec3, own: number) => new THREE.ShaderMaterial({ defines: { GLOBE: 1 }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
   uniforms: { ...base.uniforms, uGlobe: { value: new THREE.Vector3(...axes) }, uGlobeOwn: { value: own } } });
 
-// The same for a person with their own colours; solid in Wire too.
+// The same for a person with their own colours; solid in X-ray too.
 export const withSkin = (base: THREE.ShaderMaterial, skin: THREE.Texture) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
   uniforms: { ...base.uniforms, uSkin: { value: skin }, uHasSkin: { value: 1 }, uOpacity: { value: 1 } } });
 

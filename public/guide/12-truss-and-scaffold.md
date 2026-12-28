@@ -37,7 +37,7 @@ Truss is built from the fewest stocked pieces: 4, 3, 2.5, 2, 1.5, 1, 0.5 and 0.2
 
 ![Two projectors hung from a truss](img/12-hang.jpg)
 
-Structures can hang from each other the same way. Deleting a structure keeps what hung from it. They cast shadows but don't count as lit area. **Wireframe** in the view bar draws them as lines.
+Structures can hang from each other the same way. Deleting a structure keeps what hung from it. They cast shadows but don't count as lit area. **X-ray** in the view bar draws them as lines.
 
 ## Boxes while moving
 
