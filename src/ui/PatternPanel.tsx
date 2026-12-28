@@ -42,10 +42,11 @@ function Thumb({ kind, p }: { kind: Kind; p: Projector }) {
 // A surface's pattern, dressed as a projector's so both draw the same way.
 const asProjector = (color: string, pattern?: TestPattern) => ({ color, pattern, patternOptions: undefined }) as Projector;
 
-// The inspector's field: the pattern in use; opens the panel.
+// The inspector's field: the pattern in use; opens the panel. A projector's is called Image; a surface's stays Test pattern, as its own image has a button beside it.
 export function PatternButton({ value, p, color, help }: { value: string; p?: Projector; color?: string; help: string }) {
-  return <div class="f"><span>Test pattern</span>
-    <button class="field pat-field" data-help={help} aria-label="Test pattern" aria-expanded={open.value} onClick={() => { open.value = !open.value; }}>
+  const name = p ? 'Image' : 'Test pattern';
+  return <div class="f"><span>{name}</span>
+    <button class="field pat-field" data-help={help} aria-label={name} aria-expanded={open.value} onClick={() => { open.value = !open.value; }}>
       {value !== 'mixed' && <Thumb kind={value as Kind} p={p ?? asProjector(color!)} />}<span>{nameOf(value)}</span><IconChevron size={12} /></button></div>;
 }
 
