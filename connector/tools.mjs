@@ -40,7 +40,7 @@ const surfaceFields = {
 export const TOOLS = [
   { name: 'get_project', description: 'Everything in the open PJxSim project: projectors (model, lens, lumens, position, aim, where the image centre lands, throw distance, image size), surfaces, seats, groups, saved views, analysis mode and selection. Call this first.',
     inputSchema: obj({}) },
-  { name: 'get_stats', description: 'Coverage, blend and shadow share, brightness (lux, and nits with each surface\'s gain) and pixel size and stretch (long side ÷ short side) over the visible surfaces, or the ones given. Brightness figures are planning estimates, not site measurements.',
+  { name: 'get_stats', description: 'Coverage, blend and shadow share, brightness (lux, and nits with each surface\'s gain) pixel size and stretch (long side ÷ short side), and sharpness in % (100 = in focus; null when the maker\'s lens figures are not known) over the visible surfaces, or the ones given. Brightness and sharpness figures are planning estimates, not site measurements.',
     inputSchema: obj({ surface_ids: { type: 'array', items: { type: 'string' } } }) },
   { name: 'search_library', description: 'Find projector models and lenses in the built-in library (makers\' spec sheets) and the person\'s own models.',
     inputSchema: obj({ query: { type: 'string', description: 'Words to match, e.g. "panasonic rq35"' }, brand: { type: 'string' }, min_lumens: { type: 'number' }, limit: { type: 'integer', description: 'default 20' } }) },
@@ -56,7 +56,7 @@ export const TOOLS = [
   { name: 'select_items', description: 'Select elements in the app, as a click would, and optionally frame them in the view.',
     inputSchema: obj({ ids: { type: 'array', items: { type: 'string' } }, frame: { type: 'boolean' } }, ['ids']) },
   { name: 'set_analysis', description: 'Switch the analysis shown on the surfaces.',
-    inputSchema: obj({ mode: { type: 'string', enum: ['coverage', 'overlap', 'pixels', 'brightness', 'acuity'] }, brightness_unit: { type: 'string', enum: ['lux', 'nits'] }, pixel_unit: { type: 'string', enum: ['mm', 'px/m', 'stretch'] } }, ['mode']) },
+    inputSchema: obj({ mode: { type: 'string', enum: ['coverage', 'overlap', 'pixels', 'brightness', 'acuity'] }, brightness_unit: { type: 'string', enum: ['lux', 'nits'] }, pixel_unit: { type: 'string', enum: ['mm', 'px/m', 'stretch', 'sharp'] } }, ['mode']) },
   { name: 'set_view', description: 'Point the camera: perspective, a flat view, or through a projector\'s lens; then frame the whole scene or the given ids.',
     inputSchema: obj({ view: { type: 'string', enum: ['persp', 'top', 'front', 'back', 'side', 'left', 'iso'] }, lens_of: { type: 'string', description: 'Projector id: look through its lens instead' }, frame_ids: { type: 'array', items: { type: 'string' } } }) },
   { name: 'screenshot', description: 'A picture of the 3D view as it is on screen now.', inputSchema: obj({ max_width: { type: 'integer', description: 'default 1280' } }) },

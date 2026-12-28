@@ -6,11 +6,12 @@ import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
 import { bandShares, type SurfaceStats } from '../analysis/stats';
 import type { LitSample } from '../analysis/lit-samples';
-import { contrastRatio, nitsFromLux, AMBIENT_PRESETS } from '../model/photometry';
+import { contrastRatio, nitsFromLux, AMBIENT_PRESETS, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { computeStats } from './StatsPanel';
 import { autoFit, coverageLook, held, rangeFor, shadowsOn, solo } from '../core/view-prefs';
 import { lookCss } from '../analysis/looks';
-import { fitRange, stretchShares, STRETCH_KEYS } from '../analysis/stats';
+import { fitRange, sharpSpan, stretchShares } from '../analysis/stats';
+import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
 import type { Settings } from '../model/types';
 
 // readOnly: the scale without its controls, for a share preview; its range and its samples (`lit`) come with the file.
@@ -18,7 +19,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const { store } = app;
   const s = store.project.value.settings;
   const [live, setStats] = useState<Pick<SurfaceStats, 'lit'> | null>(null), stats = lit ? { lit } : live;
-  const flat = s.mode === 'pixels' && s.pixelUnit === 'stretch', measured = s.mode === 'pixels' || s.mode === 'brightness', ramped = measured && !flat; // flat: three colours, no range
+  const sharp = s.mode === 'pixels' && s.pixelUnit === 'sharp', flat = sharp || (s.mode === 'pixels' && s.pixelUnit === 'stretch'), measured = s.mode === 'pixels' || s.mode === 'brightness', ramped = measured && !flat; // flat: fixed colours, no range
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
     if (!stats || !ramped || readOnly || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
@@ -35,10 +36,10 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const group = s.mode === 'acuity' ? 'pixels' : s.mode, [open, setOpen] = useState(true);
   useLayoutEffect(() => setOpen(true), [group]);
   const title = { coverage: 'Coverage', overlap: 'Overlap', cameras: 'What the cameras see', acuity: store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view',
-    pixels: flat ? 'Pixel stretch' : s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density', brightness: s.brightnessUnit === 'contrast' ? 'Contrast' : 'Brightness' }[s.mode];
+    pixels: sharp ? 'Sharpness' : flat ? 'Pixel stretch' : s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density', brightness: s.brightnessUnit === 'contrast' ? 'Contrast' : 'Brightness' }[s.mode];
   const unit = s.mode === 'pixels' && !flat ? s.pixelUnit : s.mode === 'brightness' && s.brightnessUnit !== 'contrast' ? s.brightnessUnit : '';
   const noShadows = !shadowsOn.value && s.mode !== 'cameras';
-  const name = <><b>{title}</b>{unit && <span class="scale-unit">{unit}</span>}{s.mode === 'brightness' && <span class="muted small">estimate</span>}{noShadows && <span class="warn-inline" data-help="legend.shadowsOff">Shadows off</span>}</>;
+  const name = <><b>{title}</b>{unit && <span class="scale-unit">{unit}</span>}{(s.mode === 'brightness' || sharp) && <span class="muted small">estimate</span>}{noShadows && <span class="warn-inline" data-help="legend.shadowsOff">Shadows off</span>}</>;
   const fold = !readOnly && <button class="btn ghost legend-fold" data-help="legend.fold" aria-label={open ? 'Fold legend' : 'Open legend'} aria-expanded={open}
     onClick={() => { setOpen(!open); requestAnimationFrame(() => document.querySelector<HTMLElement>('.legend-fold')?.focus()); }}>{!open && name}<IconChevron size={14} /></button>;
   if (!open) return <div class={`legend folded${ramped ? ' scale' : ''}`}>{fold}</div>;
@@ -64,16 +65,30 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
       {!readOnly && !store.project.value.cameras.length && <span class="warn-inline">Add a camera from Library › Cameras</span>}{fold}</div>
   );
   const pixelKinds = !readOnly && <PixelKinds s={s} commit={commit} />;
+  if (sharp) { const r = stats && sharpSpan(stats.lit); return (
+    <div class="legend scale" role="group" aria-label="Sharpness scale">
+      <div class="scale-head">{name}{fold}</div>{pixelKinds}
+      <span class="ramp" style={{ background: SHARP_CSS }} />
+      <div class="ticks" aria-hidden="true">{[0, 25, 50, 75, 100].map((v) => <span key={v}>{v} %</span>)}</div>
+      {r && <p class="small">Average <b>{(100 * r.avg).toFixed(0)} %</b>, lowest {(100 * r.min).toFixed(0)} %. {r.good.toFixed(0)} % of the lit surface is {100 * SHARP} % sharp or better.</p>}
+      {stats && stats.lit.length > 0 && (r?.known ?? 0) < 99.5 && <span class="key"><i class="striped" />no lens figures from the maker</span>}
+      <p class="muted small">100 % = in focus, 0 % = one-pixel detail is gone.</p></div>
+  ); }
   if (flat) { const part = stats?.lit.length ? stretchShares(stats.lit) : null; return (
-    <div class="legend" role="group" aria-label="Pixel stretch scale">{name}{pixelKinds}
-      {STRETCH_KEYS.map(([c, t], i) => <span key={c} class="key"><i style={{ background: c }} />{t}{part && <span class="muted small">{part[i].toFixed(0)} %</span>}</span>)}
-      <span class="muted small">long side ÷ short side, 1 = square</span>{fold}</div>
+    <div class="legend scale" role="group" aria-label="Pixel stretch scale">
+      <div class="scale-head">{name}{fold}</div>{pixelKinds}
+      <span class="ramp" style={{ background: GOOD_FIRST_CSS }} />
+      <div class="ticks" aria-hidden="true">{['1', '1.25', '1.5', '1.75', '2 +'].map((v) => <span key={v}>{v}</span>)}</div>
+      {part && <p class="small"><b>{part[0].toFixed(0)} %</b> of the lit surface is fine ({STRETCH_OK} or less), {part[2].toFixed(0)} % is too stretched (over {STRETCH_MAX}).</p>}
+      <p class="muted small">Long side ÷ short side of a pixel, 1 = square.</p></div>
   ); }
   if (s.mode === 'acuity') return (
-    <div class="legend">{name}{pixelKinds}
-      <span class="key"><i style={{ background: '#3ccf6e' }} />pixels can't be seen (&lt; 1′)</span>
-      <span class="key"><i style={{ background: '#f2c033' }} />1–2′</span><span class="key"><i style={{ background: '#e8452c' }} />visible pixels</span>
-      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}{fold}</div>
+    <div class="legend scale" role="group" aria-label="Acuity scale">
+      <div class="scale-head">{name}{fold}</div>{pixelKinds}
+      <span class="ramp" style={{ background: GOOD_FIRST_CSS }} />
+      <div class="ticks" aria-hidden="true">{['0′', '0.5′', '1′', '1.5′', '2′ +'].map((v) => <span key={v}>{v}</span>)}</div>
+      <p class="muted small">Arc-minutes per pixel. Under 1′ pixels can't be seen; from 2′ they are clearly visible.</p>
+      {!readOnly && !store.project.value.seats.length && <span class="warn-inline">Add a seat to judge from a fixed viewer position</span>}</div>
   );
   const pix = s.mode === 'pixels', key = pix ? 'pixels' : 'brightness';
   const contrast = !pix && s.brightnessUnit === 'contrast'; // fixed scale: no range controls
@@ -81,7 +96,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const [lo, hi] = rangeFor(s, key);
   // typing a value takes over from Auto, starting from the range on show
   const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [lo, hi] as [number, number]; r[i] = v; d.ranges[key] = r; d.autoRange = false; });
-  const steps = s.steps ?? 8;
+  const steps = pix ? 0 : s.steps ?? 8; // the pixel maps are smooth
   const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
   const value = (x: LitSample) => valueOf(s, key, x);
@@ -93,7 +108,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
     <div class="legend scale" role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
       <div class="scale-head">
         {name}
-        {pix ? pixelKinds : !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
+        {!pix && !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
           {(['lux', 'nits', 'contrast'] as const).map((u) => {
             const on = s.brightnessUnit === u;
             return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
@@ -104,7 +119,8 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
         </div>}
         {fold}
       </div>
-      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={label} />}
+      {pix && pixelKinds}
+      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={steps ? label : undefined} />}
       {steps > 0 ? (
         <ol class="bands" aria-label="Colour steps, highest first">
           {bands.map((i) => (
@@ -128,17 +144,17 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
           commit('Fit range', (d) => { d.ranges[key] = [r(a), r(b > a ? b : a + 1)]; d.autoRange = false; });
         }}>Fit</button>}
         <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button></>}
-        <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
-          {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>
+        {!pix && <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
+          {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>}
       </div>}
       {!pix && !readOnly && <Ambient s={s} commit={commit} />}
-      {shares && <p class="muted small">Bars: share of the lit surface in each step{pix ? (s.pixelUnit === 'mm' ? '. Smaller is sharper.' : '. Higher is sharper.') : '.'}</p>}
+      {pix ? <p class="muted small">Curve: how much of the lit surface has each value. {s.pixelUnit === 'mm' ? 'Smaller' : 'Higher'} is sharper.</p> : shares && <p class="muted small">Bars: share of the lit surface in each step.</p>}
     </div>
   );
 }
 
-// The four maps under Pixels. Acuity is an analysis of its own in the project, so older files and saved views keep it.
-const KINDS = [['mm', 'Size'], ['px/m', 'Density'], ['stretch', 'Stretch'], ['acuity', 'Acuity']] as const;
+// The five maps under Pixels. Acuity is an analysis of its own in the project, so older files and saved views keep it.
+const KINDS = [['mm', 'Size'], ['px/m', 'Density'], ['stretch', 'Stretch'], ['sharp', 'Sharpness'], ['acuity', 'Acuity']] as const;
 function PixelKinds({ s, commit }: { s: Settings; commit: (label: string, fn: (d: Settings) => void) => void }) {
   const now = s.mode === 'acuity' ? 'acuity' : s.pixelUnit;
   return <div class="seg small" role="radiogroup" aria-label="Pixels">
@@ -149,10 +165,10 @@ function PixelKinds({ s, commit }: { s: Settings; commit: (label: string, fn: (d
   </div>;
 }
 
-function Histogram({ values, lo, hi, label }: { values: { v: number; area: number }[]; lo: number; hi: number; label: (v: number) => string }) {
+function Histogram({ values, lo, hi, label }: { values: { v: number; area: number }[]; lo: number; hi: number; label?: (v: number) => string }) {
   return <div class="histogram" data-help="legend.histogram" aria-label="Histogram: share of the lit area per value" role="img">
     <div class="hist-plot" dangerouslySetInnerHTML={{ __html: histogramSvg(values, lo, hi) }} />
-    <div class="ticks" aria-hidden="true">{[0, 0.5, 1].map((t) => <span key={t}>{label(lo + (hi - lo) * t)}</span>)}</div>
+    {label && <div class="ticks" aria-hidden="true">{[0, 0.5, 1].map((t) => <span key={t}>{label(lo + (hi - lo) * t)}</span>)}</div>}
   </div>;
 }
 

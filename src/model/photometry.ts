@@ -81,7 +81,7 @@ export function pixelShapeAt(p: Projector, point: Vec3, normal: Vec3, o = optics
   const q = Math.sqrt(Math.max(sum * sum - 4 * det * det, 0)), fast = Math.sqrt((sum + q) / 2);
   return { long: (1000 * fast) / det, short: 1000 / fast, stretch: (sum + q) / (2 * det) };
 }
-export const STRETCH_OK = 1.5, STRETCH_MAX = 2; // green up to the first, amber up to the second, red above (the shaders use the same)
+export const STRETCH_OK = 1.5, STRETCH_MAX = 2; // fine up to the first, too stretched over the second. The map goes smoothly from green at 1 over yellow to red at the second
 
 export function pixelDensityAt(p: Projector, point: Vec3, normal: Vec3): number | null {
   const mm = pixelSizeAt(p, point, normal);

@@ -7,7 +7,7 @@ import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
-import { contrastRatio, contrastWord } from '../model/photometry';
+import { contrastRatio, contrastWord, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
 import { resolveScene } from '../model/scene';
 import { countUnits, modelTotals, totalLumens } from '../model/stack';
@@ -15,7 +15,8 @@ import { aspect } from '../model/projector';
 import { cameraAspect, cameraLens } from '../model/camera';
 import { cameraFigures } from '../ui/camera-figures';
 import { toUp } from '../core/axes';
-import { bandShares, fitRange, stretchShares, STRETCH_KEYS, type SurfaceStats } from '../analysis/stats';
+import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
+import { bandShares, fitRange, sharpSpan, stretchShares, type SurfaceStats } from '../analysis/stats';
 import { histogramSvg } from '../analysis/histogram';
 import { lookCss } from '../analysis/looks';
 import { bandCss, RAMP_CSS } from '../analysis/shader';
@@ -89,10 +90,15 @@ export function pageViews(close = true): Omit<SavedView, 'id'>[] {
   return [persp, top, front, { name: 'Isometric', mode: 'coverage', ...near(iso, close, true) }, { ...persp, ...(was && near(was, close, true)) }];
 }
 
-// Stepped scale with the share of the lit area in each step: the same bands as the 3D view.
+// The colour scale of a photometric page: smooth for the pixel maps, in steps with their share of the lit area for brightness.
 export function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: SurfaceStats | undefined, ink = '#333') {
-  if (mode === 'pixels' && p.settings.pixelUnit === 'stretch') return `<table class="scale"><caption>Pixel stretch · long side ÷ short side</caption>${stretchShares(stats?.lit ?? []).map((v, i) => `<tr><td><i class="sq" style="background:${STRETCH_KEYS[i][0]}"></i></td><td class="n b">${STRETCH_KEYS[i][1]}</td><td class="barc"><span class="bar" style="width:${v}%;background:${STRETCH_KEYS[i][0]}"></span></td><td class="n">${v.toFixed(0)} %</td></tr>`).join('')}</table>
-<p class="note">Bars: share of the lit surface. 1 is a square pixel; 2 is twice as long as it is wide.</p>`;
+  const smooth = (caption: string, css: string, ticks: string[], curve = '') => `<table class="scale"><caption>${caption}</caption></table>${curve}<div style="height:5mm;border-radius:1mm;background:${css}"></div><div class="hist-ticks">${ticks.map((t) => `<span>${t}</span>`).join('')}</div>`;
+  if (mode === 'pixels' && p.settings.pixelUnit === 'stretch') { const r = stretchShares(stats?.lit ?? []); return `${smooth('Pixel stretch · long side ÷ short side', GOOD_FIRST_CSS, ['1', '1.5', '2 or more'])}
+<p><b>${r[0].toFixed(0)} %</b> of the lit surface is fine (${STRETCH_OK} or less), <b>${r[2].toFixed(0)} %</b> is too stretched (over ${STRETCH_MAX}).</p>
+<p class="note">1 is a square pixel; 2 is twice as long as it is wide.</p>`; }
+  if (mode === 'pixels' && p.settings.pixelUnit === 'sharp') { const r = sharpSpan(stats?.lit ?? []); return `${smooth('Sharpness · % · estimate', SHARP_CSS, ['0 %', '50 %', '100 %'])}
+${r ? `<p><b>${r.good.toFixed(0)} %</b> of the lit surface is ${100 * SHARP} % sharp or better.${r.known < 99.5 ? ` Grey stripes: ${(100 - r.known).toFixed(0)} % is lit by lenses whose figures are not known.` : ''}</p>` : ''}
+<p class="note">Sharpness is the contrast left in one-pixel lines: 100 % is in focus, 0 % is gone. From the maker’s focal length, F-number and chip size, with each projector focused as in the project. Focus only: a real lens is a little softer, most in the corners.</p>`; }
   const s = p.settings, pix = mode === 'pixels', con = !pix && s.brightnessUnit === 'contrast', steps = s.steps || 8;
   const unit = pix ? s.pixelUnit : s.brightnessUnit;
   const value = (x: { lux: number; pix: number }) => valueOf(s, mode, x);
@@ -106,26 +112,31 @@ export function scaleHtml(p: Project, mode: 'pixels' | 'brightness', stats: Surf
     const c = bandCss(i, steps);
     return `<tr><td><i class="sq" style="background:${c}"></i></td><td class="n b">${r}</td><td class="barc"><span class="bar" style="width:${(100 * shares[i]) / top}%;background:${c}"></span></td><td class="n">${shares[i].toFixed(0)} %</td></tr>`;
   }).join('');
-  const hist = !pix && stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, ink)}</div><div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)}${con ? '' : ` ${unit}`}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>` : '';
-  return `${hist}<table class="scale"><caption>${pix ? 'Pixel size' : con ? `Contrast in ${s.ambient ?? 0} lx ambient` : `Brightness · ${unit}`}${pix ? ` · ${unit}` : ''}${pix ? '' : ' · estimate'}</caption>${rows}</table>
-<p class="note">Bars: share of the lit surface in each step.${pix ? (s.pixelUnit === 'mm' ? ' Smaller is sharper.' : ' Higher is sharper.') : ''}</p>`;
+  const curve = stats?.lit.length ? `<div class="hist">${histogramSvg(stats.lit.map((x) => ({ v: value(x), area: x.area })), lo, hi, ink)}</div>` : '';
+  if (pix) return `${smooth(`${s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density'} · ${unit}`, RAMP_CSS, [lab(lo), lab((lo + hi) / 2), `${lab(hi)} ${unit}`], curve)}
+<p class="note">Curve: how much of the lit surface has each value. ${s.pixelUnit === 'mm' ? 'Smaller' : 'Higher'} is sharper.</p>`;
+  const hist = curve && `${curve}<div class="hist-ticks"><span>${lab(lo)}</span><span>${lab((lo + hi) / 2)}</span><span>${lab(hi)}${con ? '' : ` ${unit}`}</span></div><p class="note">Histogram: share of the lit surface at each value.</p>`;
+  return `${hist}<table class="scale"><caption>${con ? `Contrast in ${s.ambient ?? 0} lx ambient` : `Brightness · ${unit}`} · estimate</caption>${rows}</table>
+<p class="note">Bars: share of the lit surface in each step.</p>`;
 }
 
 // The key under a picture, on one line: the legend of the 3D view, small. A scale is a bar between its lowest and highest value.
 export function legendRow(p: Project, mode: AnalysisMode, unit: ShotUnit = mode === 'pixels' ? p.settings.pixelUnit : p.settings.brightnessUnit) {
   const row = (name: string, ...keys: string[]) => `<span class="key"><b>${name}</b>${keys.join('')}</span>`, k = (css: string, words: string) => `<span><i style="background:${css}"></i>${words}</span>`;
   if (mode === 'overlap') return row('Overlap', k('#3ccf6e', '1 projector'), k('#f2d43a', '2'), k('#e8452c', '3 or more'));
-  if (mode === 'acuity') return row(MODE_NAME.acuity, k('#3ccf6e', 'pixels can’t be seen'), k('#f2c033', '1–2′'), k('#e8452c', 'visible'));
-  if (mode === 'pixels' && unit === 'stretch') return row('Pixel stretch', ...STRETCH_KEYS.map(([c, t]) => k(c, t)));
+  const smooth = (name: string, from: string, css: string, to: string) => row(name, `<span>${from}<i class="scale" style="background:${css}"></i>${to}</span>`);
+  if (mode === 'acuity') return smooth(MODE_NAME.acuity, 'pixels can’t be seen', GOOD_FIRST_CSS, 'visible');
+  if (mode === 'pixels' && unit === 'stretch') return smooth('Pixel stretch', '1', GOOD_FIRST_CSS, '2 or more');
+  if (mode === 'pixels' && unit === 'sharp') return smooth('Sharpness (estimate)', '0 %', SHARP_CSS, '100 %');
   if (mode === 'coverage' || mode === 'cameras') {
     const look = mode === 'coverage' && lookCss(coverageLook.value), own = 'linear-gradient(90deg,#ff6b4a,#3fb6ff)', striped = 'repeating-linear-gradient(45deg,#d4d4d4 0 3px,#808080 3px 6px)', cam = mode === 'cameras';
     return row(MODE_NAME[mode], k(look ? look.light : own, cam ? 'seen, in the camera’s colour' : 'lit'), k(cam || !p.settings.blend ? (look ? look.over : striped) : look ? look.light : own, cam ? '2 or more' : p.settings.blend ? 'blend (faded)' : 'blend'),
       cam || shadowsOn.value ? k(look ? look.shadow : 'repeating-linear-gradient(45deg,#b3141b 0 3px,#2a2a2a 3px 6px)', cam ? 'hidden' : 'shadow') : '');
   }
   const con = mode === 'brightness' && unit === 'contrast', s = con ? inContrast(p).settings : { ...p.settings, ...(mode === 'pixels' ? { pixelUnit: unit as Settings['pixelUnit'] } : { brightnessUnit: unit as Settings['brightnessUnit'] }) };
-  const [lo, hi] = rangeFor(s, mode as 'pixels' | 'brightness'), n = s.steps ?? 8, v = (x: number) => (con ? `${+x.toFixed(1)}:1` : hi - lo >= 20 ? Math.round(x).toLocaleString() : `${+x.toFixed(2)}`);
+  const [lo, hi] = rangeFor(s, mode as 'pixels' | 'brightness'), n = mode === 'pixels' ? 0 : s.steps ?? 8, v = (x: number) => (con ? `${+x.toFixed(1)}:1` : hi - lo >= 20 ? Math.round(x).toLocaleString() : `${+x.toFixed(2)}`);
   const bar = n ? `linear-gradient(90deg,${Array.from({ length: n }, (_, i) => `${bandCss(i, n)} ${(100 * i) / n}% ${(100 * (i + 1)) / n}%`).join(',')})` : RAMP_CSS;
-  return row(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', `<span>${v(lo)}<i class="scale" style="background:${bar}"></i>${v(hi)}${con ? '' : ` ${unit}`}</span>`);
+  return smooth(mode === 'pixels' ? (unit === 'mm' ? 'Pixel size' : 'Pixel density') : con ? 'Contrast (estimate)' : 'Brightness (estimate)', v(lo), bar, `${v(hi)}${con ? '' : ` ${unit}`}`);
 }
 
 // The 3D view's auto range is fitted by the legend only for the mode on screen: fit both here, so every snapshot's colours match the report's scales.
@@ -137,10 +148,10 @@ export function fitAutoRanges(p: Project, stats: SurfaceStats | undefined) {
   }
 }
 
-// Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast and stretch have pages of its own, whatever the legend shows now.
-export const inLight = (p: Project): Project => ({ ...p, settings: { ...p.settings, ...(p.settings.brightnessUnit === 'contrast' && { brightnessUnit: 'lux' as const }), ...(p.settings.pixelUnit === 'stretch' && { pixelUnit: 'mm' as const }) } });
+// Lux or nits for the report's brightness figures, mm or px/m for its pixels; contrast, stretch and sharpness have pages of their own, whatever the legend shows now.
+export const inLight = (p: Project): Project => ({ ...p, settings: { ...p.settings, ...(p.settings.brightnessUnit === 'contrast' && { brightnessUnit: 'lux' as const }), ...((p.settings.pixelUnit === 'stretch' || p.settings.pixelUnit === 'sharp') && { pixelUnit: 'mm' as const }) } });
 export const inContrast = (p: Project): Project => ({ ...p, settings: { ...p.settings, brightnessUnit: 'contrast' } });
-export const inStretch = (p: Project): Project => ({ ...p, settings: { ...p.settings, pixelUnit: 'stretch' } });
+export const inMap = (p: Project, pixelUnit: Settings['pixelUnit']): Project => ({ ...p, settings: { ...p.settings, pixelUnit } });
 export const GAIN_NOTE = 'Nits include each surface’s gain, seen from straight in front; lux does not depend on it.';
 type Span = SurfaceStats['lux'];
 export const ratio = (lux: number, ambient: number) => `${contrastRatio(lux, ambient).toFixed(1)}:1`;
@@ -179,7 +190,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inStretch(p)]] as ['brightness' | 'pixels', Project][])
+  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inMap(p, 'stretch')], ...(all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][])
     .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: shoot({ ...base, mode: m }, 1400, 900, m === 'pixels' ? q.settings.pixelUnit : q.settings.brightnessUnit).img })) : [];
   const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
@@ -238,15 +249,17 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
   if (opts.points !== false) pages.push(...pro.pointsPages(seen, shoot)); // 2d nine points
   says('Points to measure', 'light');
 
-  // 3 photometric pages: brightness, contrast, and the two about pixels on one
-  const about3 = (ph: (typeof photo)[number]) => blk(`<h2>${ph.mode === 'pixels' ? (ph.q.settings.pixelUnit === 'stretch' ? 'Pixel stretch' : 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2>${scaleHtml(ph.q, ph.mode, all)}
-${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
+  // 3 photometric pages: brightness, contrast, the two about pixels on one, and sharpness
+  const about3 = (ph: (typeof photo)[number]) => blk(`<h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2>${scaleHtml(ph.q, ph.mode, all)}
+${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'sharp'
+    ? ((q) => (q ? `<tr><th>${name}Sharpness %</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${(100 * q[k]).toFixed(0)}</td>`).join('')}</tr>` : ''))(sharpSpan(r.lit)) : ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
     ? `<tr><th>${name}Stretch</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.stretch[k].toFixed(1)}</td>`).join('')}</tr>` : ph.mode === 'pixels'
     ? `<tr><th>${name}Pixel mm</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.pixelMm[k].toFixed(1)}</td>`).join('')}</tr>`
     : `<tr><th>${name}${nits ? 'Nits' : 'Lux'}</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${b(r, k)}</td>`).join('')}</tr>${s.ambient ? `<tr><th>${name}Contrast</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${contrastRatio(r.lux[k], s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`).join('')}</table>` : ''}${ph.con ? `${all && !sides ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}`);
-  for (const list of [...photo.filter((x) => x.mode === 'brightness').map((x) => [x]), photo.filter((x) => x.mode === 'pixels')]) if (list.length) {
+  for (const list of [...photo.filter((x) => x.mode === 'brightness').map((x) => [x]), photo.filter((x) => x.mode === 'pixels' && x.q.settings.pixelUnit !== 'sharp'), photo.filter((x) => x.q.settings.pixelUnit === 'sharp')]) if (list.length) {
     pages.push(`<section class="page photo split"><div class="left">${list.map((x) => `<img src="${x.img}" alt="">`).join('')}</div><div class="side">${list.map(about3).join('')}</div></section>`);
-    says(list[0].mode === 'pixels' ? 'Pixel size and stretch' : list[0].con ? 'Contrast' : 'Brightness', list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
+    const sharp = list[0].q.settings.pixelUnit === 'sharp';
+    says(sharp ? 'Sharpness' : list[0].mode === 'pixels' ? 'Pixel size and stretch' : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
   }
 
   // 5 projector schedule: every parameter, a column per projector; a few projectors have the plan beside it and their lens pictures in it

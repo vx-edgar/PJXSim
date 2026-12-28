@@ -1,5 +1,6 @@
 // Client presentation report: dark 16:9 pages, one idea per page, printed to PDF from its tab like the technical report.
 // Which pages and the editable text come from project.report (src/report/design.ts).
+import { sharpSpan } from '../analysis/stats';
 import { takesLight } from '../model/structures';
 import { app } from '../ui/app-parts';
 import { computeStats } from '../ui/StatsPanel';
@@ -29,7 +30,7 @@ export function pageView(p: { views: SavedView[] }, id: string | undefined, stan
   const i = STANDARD.findIndex(([k]) => k === id);
   return i >= 0 ? standard[i] : p.views.find((v) => v.id === id) ?? standard[0];
 }
-export const pageMode = (v: View, mode: PagePicture['mode']): { mode: SavedView['mode']; unit?: ShotUnit } => mode === 'stretch' ? { mode: 'pixels', unit: 'stretch' } : mode === 'contrast' ? { mode: 'brightness', unit: 'contrast' } : { mode: mode ?? v.mode };
+export const pageMode = (v: View, mode: PagePicture['mode']): { mode: SavedView['mode']; unit?: ShotUnit } => mode === 'stretch' || mode === 'sharp' ? { mode: 'pixels', unit: mode } : mode === 'contrast' ? { mode: 'brightness', unit: 'contrast' } : { mode: mode ?? v.mode };
 // What a standard page shows until its picture is changed. std: 3D, plan, elevation, isometric.
 function standardPicture(id: PresPage, p: { views: SavedView[]; defaultViewId?: string }, [persp, , front, side, whole]: View[]): View {
   if (id === 'cover') return p.views.find((v) => v.id === p.defaultViewId) ?? persp;
@@ -175,10 +176,10 @@ ${free(ox, oy, 14 * gName(g).length) ? `<text x="${ox}" y="${oy}" text-anchor="m
       bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, split(full(pic().src), points(bl)));
     } else if (id === 'pixels') {
-      const top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
-      const bars = groups.slice(0, 10).map((g) => { const v = centrePix[prj.indexOf(g[0])]; return `<div class="hb"><span class="hl">${esc(gName(g))}</span><span class="hbar" style="width:${Number.isFinite(v) ? (70 * v) / top : 0}%;background:${lensCol(g[0])}"></span><span>${n1(v, 2)}</span></div>`; }).join('');
+      const sharp = all && sharpSpan(all.lit), top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
+      const bars = groups.slice(0, 6).map((g) => { const v = centrePix[prj.indexOf(g[0])]; return `<div class="hb"><span class="hl">${esc(gName(g))}</span><span class="hbar" style="width:${Number.isFinite(v) ? (70 * v) / top : 0}%;background:${lensCol(g[0])}"></span><span>${n1(v, 2)}</span></div>`; }).join('');
       add(id, split(full(pic().src), `<div class="kpis2">${kpi('Pixel size at image centres', `${range(centrePix, 1)} mm`)}${all ? kpi('Across the lit surfaces', `${range([all.pixelMm.min, all.pixelMm.max], 1)} mm`) : ''}
-${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}</div>`, `<h4>Pixel size at each image centre, mm</h4><div class="bars">${bars}</div><p class="note">${groups.length > 10 ? `The first 10 of ${groups.length} positions. ` : ''}Stacked projectors add brightness, not resolution.</p>`));
+${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}${sharp ? kpi('Average sharpness (estimate)', `${(100 * sharp.avg).toFixed(0)} %`) : ''}</div>`, `<h4>Pixel size at each image centre, mm</h4><div class="bars">${bars}</div><p class="note">${groups.length > 6 ? `The first 6 of ${groups.length} positions. ` : ''}Stacked projectors add brightness, not resolution.</p>`));
     } else if (id === 'views') {
       const vs: View[] = [...std.filter((_, i) => !edit.hide?.includes(STD_VIEWS[i][0])), ...p.views.filter((v) => !edit.hide?.includes(v.id))];
       for (let i = 0; i < vs.length; i += 4) {

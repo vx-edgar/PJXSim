@@ -1,6 +1,7 @@
 # Builds src/library/data/panasonic.json from:
 #  - src/library/data/panasonic-sheets/*.json: facts read from Panasonic's public spec files (projector and lens), with the
 #    file id of each sheet. Typed out from the sheets, checked against the text; unclear points are listed in "unverified".
+#    optics.json there: chip sizes, and the F-numbers and focal lengths lenses.json does not have.
 #  - src/library/data/panasonic-geometry.json: body and lens shapes measured from Panasonic's public STEP data
 #    (tools/library/build-panasonic-geometry.mjs).
 # Run: python3 tools/library/build-panasonic-library.py
@@ -11,6 +12,7 @@ D = os.path.join(ROOT, 'src', 'library', 'data')
 sheets = lambda n: json.load(open(os.path.join(D, 'panasonic-sheets', n)))
 BODIES = sheets('bodies-3chip.json') + sheets('bodies-1chip.json')
 LENSES = {l['lens']: l for l in sheets('lenses.json')}
+OPTICS = sheets('optics.json')
 GEO = json.load(open(os.path.join(D, 'panasonic-geometry.json')))['bodies']
 
 # spec files that Panasonic serves from its media server; the rest from its partner file server
@@ -130,6 +132,7 @@ def cut_of(text):  # "full vertical ±aV only at horizontal 0; at full horizonta
 LIMIT = re.compile(r'cannot|can not|not support|not be used|only on|handle|bracket|attachment|remove|must|fixed|vibration|not possible', re.I)
 def lens_info(name, bl, body):
     L = LENSES.get(name, {})
+    O = L if L.get('focalMm') else OPTICS['builtIn'].get(body['model'], {}) if name == 'Built-in lens' else OPTICS['lenses'].get(name, {})
     fmt = lambda v, u='': None if not v else (f'{v[0]}{u}' if len(v) == 1 or v[0] == v[1] else f'{v[0]}–{v[1]}{u}')
     dims = L.get('dimsMm') or {}
     size = (f"{dims['w']} × {dims['h']} × {dims['d']} mm (W × H × D)" if dims.get('w') and dims.get('h') and dims.get('d') else
@@ -140,9 +143,9 @@ def lens_info(name, bl, body):
     notes = [re.sub(r'^(\*|NOTE:|Note:)\s*', '', n) for n in notes if 'only on the specified' not in n]
     unv = list(bl.get('unverified') or []) + list(L.get('unverified') or [])
     kind = L.get('type')
-    info = {'kind': kind, 'focal': fmt(L.get('focalMm'), ' mm'), 'fNumber': fmt(L.get('fNumber')), 'zoom': L.get('zoom'), 'focus': L.get('focus'),
+    info = {'kind': kind, 'focal': fmt(O.get('focalMm'), ' mm'), 'fNumber': fmt(O.get('fNumber')), 'zoom': L.get('zoom'), 'focus': L.get('focus'),
             'weightKg': L.get('weightKg'), 'size': size, 'l1': bl.get('l1'), 'nodal': nodal_of(bl.get('formula')), 'notes': notes,
-            'unverified': unv[:4], 'source': sheet_url(L['specFileId']) if L.get('specFileId') else sheet_url(body['specFileId'])}
+            'unverified': unv[:4], 'source': sheet_url(L['specFileId']) if L.get('specFileId') else O.get('source') or sheet_url(body['specFileId'])}
     if bl.get('shiftCut') and not cut_of(bl['shiftCut']): info['notes'].append('Lens shift area: ' + bl['shiftCut'])
     return {k: v for k, v in info.items() if v not in (None, [], '')}
 
@@ -254,7 +257,7 @@ for b in BODIES:
     lenses.remove(first); lenses.insert(0, first)
     sname, sgroup = lineup(b['model'])
     models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'series': sname, 'group': sgroup, 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'],
-                   'lenses': lenses, 'source': sheet_url(b['specFileId']), 'body': body, **({'clearance': c} if (c := clearance(b)) else {}),
+                   'lenses': lenses, 'source': sheet_url(b['specFileId']), **({'chip': c} if (c := OPTICS['chips'].get(b['model'])) else {}), 'body': body, **({'clearance': c} if (c := clearance(b)) else {}),
                    'info': {'weightKg': b.get('weightKg'), 'size': size_txt, 'note': b.get('chip'), 'geometry': geometry, **({'geometrySource': geo_src} if geo_src else {}), 'unverified': (b.get('unverified') or [])[:3]}})
 
 ORDER = [name for _, rows in LINEUP for name, _ in rows]

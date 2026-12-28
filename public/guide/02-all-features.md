@@ -92,6 +92,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Aim](14-projector-settings.md#aim) | Pointing the projector |
 | [Distance and labels](14-projector-settings.md#distance-and-labels) | Reading the throw, the image size and the figures at the centre without opening anything |
 | [Image size limit](14-projector-settings.md#image-size-limit) | Knowing when a picture is bigger than the projector can show well |
+| [Focus distance](14-projector-settings.md#focus-distance) | Choosing which part of a deep surface is sharpest |
 | [Light](14-projector-settings.md#light) | Planning with a dimmer setting or an older unit, and telling projectors apart |
 | [Several projectors at once](14-projector-settings.md#several-projectors-at-once) | Changing the lens, height or test pattern of a whole rig in one go |
 | [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector) | Checking alignment, blend seams and pixel layout exactly where the light lands, cut by shadows |
@@ -116,6 +117,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Overlap](18-analysis.md#overlap) | Checking that neighbours meet in a clean, even band |
 | [Pixel size](18-analysis.md#pixel-size) | Checking that the surface the audience sees closest gets enough resolution |
 | [Pixel stretch](18-analysis.md#pixel-stretch) | Finding where a steep angle pulls the pixels long |
+| [Sharpness](18-analysis.md#sharpness) | Seeing which parts are in focus, in % |
 | [Brightness](18-analysis.md#brightness) | Checking that the picture is bright enough and even |
 | [Acuity](18-analysis.md#acuity) | Checking if people can see single pixels |
 | [The legend](18-analysis.md#the-legend) | Reading the colours, and seeing how much of the surface gets each value; it folds to its title |
@@ -169,6 +171,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Domes inside and outside](25-reports.md#domes-inside-and-outside) | A dome or globe lit from inside, from outside or both, with content sizes |
 | [Nine points to measure](25-reports.md#nine-points-to-measure) | Comparing the design with a light meter on site |
 | [Lens room](25-reports.md#lens-room) | Seeing what the installer can still correct with zoom and shift |
+| [Focus of each lens](25-reports.md#focus-of-each-lens) | Telling the installer where to focus each projector |
 | [Power and weight](25-reports.md#power-and-weight) | The electrician, the rigger and the hire list |
 | [Assumptions and approval](25-reports.md#assumptions-and-approval) | Agreeing on the design and signing it |
 | [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |

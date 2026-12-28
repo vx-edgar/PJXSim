@@ -12,9 +12,9 @@ import { aspect } from '../../model/projector';
 import { cameraAspect, cameraLens } from '../../model/camera';
 import { cameraFigures } from '../../ui/camera-figures';
 import { toUp } from '../../core/axes';
-import type { SurfaceStats } from '../../analysis/stats';
+import { sharpSpan, type SurfaceStats } from '../../analysis/stats';
 import { projectorFacts } from '../facts';
-import { CONTRAST_NOTE, defaultReportOptions, deg, esc, fitAutoRanges, GUARD, inContrast, inLight, inStretch, MODE_NAME, n, photographer, PRINT, ratio, scaleHtml, sizeNote, standardViews, type ReportOptions } from '../report';
+import { CONTRAST_NOTE, defaultReportOptions, deg, esc, fitAutoRanges, GUARD, inContrast, inLight, inMap, MODE_NAME, n, photographer, PRINT, ratio, scaleHtml, sizeNote, standardViews, type ReportOptions } from '../report';
 import { logoHtml } from '../logo';
 import { DETAILS, resolveDesign, sheetOf, TEXT_FIELDS, textOf } from '../design';
 import type { Simulated } from '../disclaimer';
@@ -29,9 +29,9 @@ type Span = SurfaceStats['lux'];
 export const legendLine = (mode: AnalysisMode) => ({
   coverage: coverageLook.value === 'projector' ? 'Colour = projector · striped = blend · dark red = shadow' : coverageLook.value === 'halftone' ? 'Dots = lit · bigger dots = blend · dark = shadow' : 'Coloured = lit · brighter = more light · dark = shadow',
   overlap: 'Green 1 projector · yellow 2 · red 3 or more',
-  acuity: 'Green: pixels can’t be seen · amber 1–2′ · red: visible pixels',
+  acuity: 'Green: pixels can’t be seen · yellow 1′: the limit of the eye · red 2′ or more: visible pixels',
   cameras: 'Colour = camera · striped = 2 or more · dark red = hidden from them',
-  pixels: 'Stepped scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
+  pixels: 'Smooth scale: see the photometric page', brightness: 'Stepped scale: see the photometric page',
 }[mode]);
 
 // Client, venue, document number…: only what was filled in.
@@ -64,7 +64,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const star = p.views.find((v) => v.id === p.defaultViewId); // the starred view leads page 1, also when it is not ticked for the Views pages
   const hero = star ? shots[views.indexOf(star)]?.img ?? shoot(star, 1400, 900).img : shots[0]?.img;
   const base = views.find((v) => v.kind === 'persp') ?? views[0];
-  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inStretch(p)]] as ['brightness' | 'pixels', Project][])
+  const photo = opts.photometric && base ? ([['brightness', p], ...(amb ? [['brightness', inContrast(p)]] : []), ['pixels', p], ['pixels', inMap(p, 'stretch')], ...(all && sharpSpan(all.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][])
     .map(([m, q]) => ({ mode: m, q, con: q.settings.brightnessUnit === 'contrast', img: shoot({ ...base, mode: m }, 1400, 900, m === 'pixels' ? q.settings.pixelUnit : q.settings.brightnessUnit).img })) : [];
   const lensShots = opts.lensViews ? prj.map((x) => ({ x, img: vp.snapshot({ lens: x.id, mode: 'coverage' }, Math.round(600 * aspect(x)), 600) })) : [];
 
@@ -108,13 +108,14 @@ ${extra}</div></section>`);
   says('light');
 
   // 3 photometric pages
-  for (const ph of photo) { pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? (ph.q.settings.pixelUnit === 'stretch' ? 'Pixel stretch' : 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
+  for (const ph of photo) { pages.push(`<section class="page photo"><h2>${ph.mode === 'pixels' ? ({ stretch: 'Pixel stretch', sharp: 'Sharpness (estimate)' }[ph.q.settings.pixelUnit as string] ?? 'Pixel size') : ph.con ? 'Contrast in ambient light (estimate)' : 'Brightness (estimate)'}</h2><div class="pgrid"><img src="${ph.img}" alt="">
 <div>${scaleHtml(ph.q, ph.mode, all)}
-${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
+${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th class="n">max</th></tr>${parts.map(({ name, r }) => ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'sharp'
+    ? ((q) => (q ? `<tr><th>${name}Sharpness %</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${(100 * q[k]).toFixed(0)}</td>`).join('')}</tr>` : ''))(sharpSpan(r.lit)) : ph.mode === 'pixels' && ph.q.settings.pixelUnit === 'stretch'
     ? `<tr><th>${name}Stretch</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.stretch[k].toFixed(1)}</td>`).join('')}</tr>` : ph.mode === 'pixels'
     ? `<tr><th>${name}Pixel mm</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${r.pixelMm[k].toFixed(1)}</td>`).join('')}</tr>`
     : `<tr><th>${name}${nits ? 'Nits' : 'Lux'}</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${b(r, k)}</td>`).join('')}</tr>${s.ambient ? `<tr><th>${name}Contrast</th>${(['min', 'avg', 'max'] as const).map((k) => `<td class="n">${contrastRatio(r.lux[k], s.ambient!).toFixed(1)}:1</td>`).join('')}</tr>` : ''}`).join('')}</table>` : ''}${ph.con ? `${all && !sides ? `<p>On average the image looks <b>${contrastWord(contrastRatio(all.lux.avg, amb))}</b> in ${amb} lx of ambient light.</p>` : ''}<p class="note">${CONTRAST_NOTE}</p>` : ''}
-</div></div></section>`); says(ph.mode === 'pixels' ? 'pixels' : ph.con ? 'contrast' : 'light'); }
+</div></div></section>`); says(ph.q.settings.pixelUnit === 'sharp' ? 'lens' : ph.mode === 'pixels' ? 'pixels' : ph.con ? 'contrast' : 'light'); }
 
   // 4 surfaces
   if (opts.surfaces && shown.length) {

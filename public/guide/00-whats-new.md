@@ -2,6 +2,8 @@
 
 ## 28 December 2026
 
+- **Sharpness in %:** a new map under **Pixels** shows what is in focus and what is not, in colours that blend smoothly from green to red. It uses the maker's focal length, F-number and chip size, and each projector now has a **Focus distance**. Both reports have it too. See [Sharpness](18-analysis.md#sharpness).
+- **Smooth colours in every Pixels map:** Size, Density, Stretch and Acuity now blend from colour to colour without steps, in the 3D view, the legend and the reports. See [Pixel size](18-analysis.md#pixel-size).
 - **Two styles for the reports:** pick **Drawing sheet** or **Classic** for each layout. See [Style](25-reports.md#style).
 - **Drawing sheet, a new look for both reports:** every page is a drawing sheet with a thin frame and a title block, the tables that belong together share a page, and the pictures are larger. See [The title block](25-reports.md#the-title-block).
 - **Colour legends in one line:** under each view in the reports, as in the 3D view. See [Colour legends](25-reports.md#colour-legends).
