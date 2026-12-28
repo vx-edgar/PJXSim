@@ -231,7 +231,7 @@ test('technical report on a dome lit inside and outside: each side on its own', 
     const w = d.surfaces[0], q = JSON.parse(JSON.stringify(d.projectors[0])), at = (id: string, name: string, position: number[], pan: number, tilt: number, throwRatio: number) => ({ ...JSON.parse(JSON.stringify(q)), id, name, position, pan, tilt, roll: 0, shiftH: 0, shiftV: 0, throwRatio, stack: undefined, parentId: undefined });
     d.surfaces = [{ ...w, kind: 'dome', name: 'Dome', position: [0, 0, 0], rotation: [0, 0, 0], params: { radius: 5 } }];
     d.projectors = [at('in', 'IN', [0, 0.5, 0], 0, Math.PI / 2, 0.8), at('out', 'OUT', [-20, 2, 0], -Math.PI / 2, 0, 1.6)];
-    d.settings.ambient = 0; d.settings.blend = true;
+    d.settings.ambient = 1; d.settings.blend = true;
   }));
   await toolBtn(page, 'Report').click();
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);

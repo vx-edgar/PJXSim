@@ -78,10 +78,26 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 
 ![A page on upright paper](img/25-paper.jpg)
 
-- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule becomes two tables.
+- Portrait puts the pictures above their tables, with more rows on a page. The projector schedule has fewer projectors on a page.
 - Larger paper prints everything larger, with sharper pictures.
 - The choice is saved with the project. A new project starts with A4 landscape.
 - The Presentation stays 16:9, for a screen.
+
+## The title block
+
+**What it is for:** knowing which job, page and version you hold, on any sheet of a report.
+
+**How to use it:** fill in **Details** in the Report window. Every page of both layouts stands in a thin frame, with the title block at its foot: your logo, project, sheet, client, location, document number, revision, date and page number. A blank field is left out.
+
+![The title block at the foot of a page](img/25-title-block.jpg)
+
+## Colour legends
+
+**What it is for:** reading the colours of a picture without looking anything up.
+
+**How to use it:** nothing to do. Under each view the report prints the legend of its analysis on one line, as in the 3D view: a colour bar from the lowest to the highest value, or a colour for each meaning.
+
+![The legends under the views](img/25-legends.jpg)
 
 ## Disclaimers
 
@@ -137,12 +153,12 @@ Each report has the zone's name in its title and counts only that zone: its proj
 ![Plan and section, measured from the zero point](img/25-tech-plan.jpg)
 
 - **Photometric pages**: brightness, contrast, pixel size and pixel stretch with their scales. The contrast page needs an ambient light above 0 lx.
-- **Surface table**: size, area and lit share of each surface.
-- **Projector schedule**: model, lens, position, aim, zoom, shift and lumens of every projector.
+- **Surface table**: gain, light, contrast and pixel size of each surface, under the tables of the faces.
+- **Projector schedule**: a column for every projector with its model, lens, position, aim, zoom, shift and lumens. Up to four projectors stand beside the plan, each with the picture through its own lens.
 - **Projectors and lenses list**: how many of each, for hire, with the throw ratio of each projector and then the range of its lens.
 - **Room left in each lens**: see [Lens room](#lens-room).
 - **Power, heat, noise, weight and signal**: see [Power and weight](#power-and-weight).
-- **Through each lens**: the view from every projector.
+- **Through each lens**: the view from every projector, on a page of their own when there are more than four.
 - **Structures**: the truss and scaffold pull list.
 - **Calibration cameras**: the cameras and what they see.
 
@@ -238,7 +254,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **What it is for:** telling the crew which job and which version they are holding.
 
-**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They stand under the picture on page 1; the document number and revision are at the top of every page. The Presentation uses the same ones.
+**How to use it:** in the Report window, fill in **Details**: location, client, prepared by, document no. and revision. They are printed in [the title block](#the-title-block) of every page, in both layouts; **prepared by** is on the first page.
 
 ## Presentation report
 
