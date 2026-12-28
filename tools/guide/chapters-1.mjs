@@ -35,6 +35,7 @@ export default {
     await s.shot('03-home', { clip: '.home', marks: [['.home .continue', 1], [s.page.locator('.home .continue').getByRole('button', { name: /Duplicate/ }), 2, 't'], ['.home .recent', 3], ['.home-search', 4, 't'], ['.home .starts', 5], ['.home-tabs', 7], [s.page.locator('.home-help').getByRole('button', { name: "What's new" }), 6]] });
     const row = s.page.locator('.home .recent li').first(); await row.hover(); await row.getByRole('button', { name: /^Rename/ }).click(); await s.page.getByLabel('New name').fill('Opera house'); const at = await s.box(row); await s.shot('03-rename', { mouse: [at.x + 20, at.y + 60], clip: '.home', marks: [[row.getByRole('button', { name: /^Rename/ })], ['.name-field']] }); await s.page.getByLabel('New name').press('Escape');
     await s.page.keyboard.press('Escape'); await s.page.locator('.continue').getByRole('button', { name: 'Open' }).click().catch(() => {}); await s.wait();
+    await s.tool('Save').hover(); await s.wait(1200); const save = await s.box(s.tool('Save')); await s.shot('03-save-menu', { clip: ['.act-group[aria-label=File]', '.hold-menu .menu-list'], pad: 10, mouse: [save.x + 8, save.y + 8] }); await s.page.mouse.move(800, 600); await s.wait();
     await s.tool('Versions').click(); await s.wait(); await s.shot('03-versions', { clip: DIALOG });
   },
   '04': async () => {

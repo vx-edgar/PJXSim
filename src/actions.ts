@@ -82,6 +82,14 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     void vp.sync.whenLoaded().then(() => { if (store.project.value.activeZoneId !== p.activeZoneId) return; if ('kind' in cam) vp.applyView(cam); else vp.frameAll(); });
   });
   let saving: Promise<unknown> = Promise.resolve(), paused = ''; // paused: the project whose next save has a question, which autosave leaves to the person
+  // Saves run one at a time, and a quick one still shows the loading icon for half a second.
+  const inTurn = (save: () => Promise<unknown>) => {
+    const from = Date.now();
+    file.saving.value++;
+    return (saving = saving.then(() => new Promise((r) => setTimeout(r, 30))) // lets the icon show before a big project keeps the page busy; no animation frame, a hidden window gets none
+      .then(save).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000)).finally(() => { setTimeout(() => file.saving.value--, from + 500 - Date.now()); }));
+  };
+  const pjx = (p: Project) => `${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, PJX = 'application/octet-stream'; // not JSON's type: some browsers would add .json to the name
   const sel = () => store.selection.value;
   const select = (ids: string[]) => { store.selection.value = ids; vp.sync.updateSelection(); };
 
@@ -557,12 +565,10 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
     // Writes to the project's own file; asks where only the first time, with `as` (Save as), or when that file can't be used.
     // auto: the timer of Settings → Autosave, which never asks anything and stays quiet when all is well.
     saveProjectFile(as = false, auto = false) {
-      const p = store.project.value, from = Date.now();
-      file.saving.value++;
+      const p = store.project.value;
       if (!auto) paused = '';
       const pause = () => { paused = p.id; toast(`Autosave paused: “${p.name}” was changed elsewhere, or its file is gone or locked. Press Save to choose`, 12_000); };
       const save = async () => {
-        await new Promise((r) => setTimeout(r, 30)); // lets the loading icon show before a big project keeps the page busy; no animation frame, a hidden window gets none
         const drive = driveConfig.value && await (await import('./drive/drive')).save(p, as, auto);
         if (drive === 'done' || drive === 'wait') return drive;
         if (drive === 'ask') return pause();
@@ -574,12 +580,24 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           else if (!newer && await writeAt(path, data)) { file.wrote(p, path, await fileTime(path)); if (!auto) toast(`Saved ${name}`, 2000); return; }
         }
         if (auto) return pause();
-        const to = await download(`${p.name.replace(/[^\w-]+/g, '_') || 'project'}.pjx`, data, 'application/octet-stream', path); // not JSON's type: some browsers would add .json to the name
+        const to = await download(pjx(p), data, PJX, path);
         if (to) file.wrote(p, to === true ? undefined : to, to === true ? undefined : await fileTime(to));
       };
-      return (saving = saving.then(save).then((how) => {
+      return inTurn(async () => {
+        const how = await save();
         if (!auto && driveConfig.value && !file.unsaved.value && how !== 'wait' && store.project.value.shares?.some((s) => s.kind === 'live')) void import('./drive/link').then((m) => m.renewLive());
-      }).catch((e) => toast(`Could not save: ${(e as Error)?.message ?? e}`, 8000)).finally(() => { setTimeout(() => file.saving.value--, from + 500 - Date.now()); })); // one at a time; a quick save still shows its icon for half a second
+      });
+    },
+    // The project as it is now into another file, as a project of its own. The one on screen stays open, with its own file and its unsaved changes.
+    saveCopy() {
+      return inTurn(async () => {
+        const p = store.project.value, copy: Project | null = driveConfig.value ? await (await import('./drive/drive')).saveCopy() : { ...p, id: newId('prj'), name: `${p.name} copy` };
+        if (!copy) return;
+        const path = await download(pjx(copy), serializeProject(copy), PJX, file.entry(p.id)?.path?.replace(/[^\\/]+$/, pjx(copy)));
+        if (typeof path !== 'string') return; // cancelled, or a browser's download, which shows itself
+        file.wrote(copy, path, await fileTime(path));
+        toast(`Saved a copy: ${path.split(/[\\/]/).pop()}. You are still in “${store.project.value.name}”`, 5000);
+      });
     },
     // Only a project that has a file of its own, with changes: a first save asks where, and a plain browser would download a copy each time.
     async autosaveFile() {

@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, openSettings, toolBtn } from './helpers';
+import { freshPreset, openSettings, saveMenu, toolBtn } from './helpers';
 
 // The desktop app with Tauri's side faked: a disk that outlives a reload, and a save dialog that answers window.answer.
 const fakeDesktop = (page: Page) => page.addInitScript(() => {
@@ -67,12 +67,58 @@ test('desktop: Save as moves on to a new file, and Cancel saves nothing', async 
   await toolBtn(page, 'Save').click(); await expect(light(page)).toBeHidden();
   await rename(page, 'B');
   await page.evaluate(() => { (window as any).answer = null; });
-  await toolBtn(page, 'Save as').click(); await expect.poll(async () => (await dialogs(page)).length).toBe(2);
+  await saveMenu(page, 'Save as'); await expect.poll(async () => (await dialogs(page)).length).toBe(2);
   await expect(light(page)).toBeVisible();
   await page.evaluate(() => { (window as any).answer = '/jobs/B.pjx'; });
   await page.keyboard.press('Control+Shift+s'); await expect(light(page)).toBeHidden();
   await rename(page, 'B2'); await page.keyboard.press('Control+s');
   await expect.poll(() => disk(page)).toEqual({ '/jobs/Show.pjx': 'Flat wall', '/jobs/B.pjx': 'B2' });
+});
+
+test('desktop: Save a copy writes another file as a project of its own, and the work goes on in the first', async ({ page }) => {
+  await fakeDesktop(page); await preset(page);
+  await page.keyboard.press('Control+s'); await expect(light(page)).toBeHidden();
+  const id = await page.evaluate(() => (window as any).__pjx.app.store.project.value.id);
+  await rename(page, 'B'); await page.evaluate(() => { (window as any).answer = '/jobs/Backup.pjx'; });
+  await saveMenu(page, 'Save a copy'); await expect(page.locator('.toast', { hasText: 'Saved a copy: Backup.pjx. You are still in “B”' })).toBeVisible();
+  expect((await dialogs(page))[1]).toBe('/jobs/B_copy.pjx'); // beside its own file
+  expect(await disk(page)).toEqual({ '/jobs/Show.pjx': 'Flat wall', '/jobs/Backup.pjx': 'B copy' });
+  await expect(light(page)).toBeVisible(); await expect(page.getByLabel('Project name')).toHaveValue('B');
+  await page.keyboard.press('Control+s'); await expect(light(page)).toBeHidden();
+  expect(await disk(page)).toEqual({ '/jobs/Show.pjx': 'B', '/jobs/Backup.pjx': 'B copy' }); expect((await dialogs(page)).length).toBe(2);
+  expect(await page.evaluate(() => JSON.parse((window as any).disk()['/jobs/Backup.pjx'].text).id)).not.toBe(id);
+  // over its own file: that file is the copy's now, so the next Save asks
+  await rename(page, 'C'); await page.evaluate(() => { (window as any).answer = '/jobs/Show.pjx'; }); await saveMenu(page, 'Save a copy');
+  await expect.poll(async () => (await disk(page))['/jobs/Show.pjx']).toBe('C copy');
+  await page.evaluate(() => { (window as any).answer = '/jobs/C.pjx'; }); await page.keyboard.press('Control+s'); await expect(light(page)).toBeHidden();
+  expect(await disk(page)).toMatchObject({ '/jobs/Show.pjx': 'C copy', '/jobs/C.pjx': 'C' });
+});
+
+test('the list under Save: opens when the mouse rests on it, not in passing, by keyboard and by right-click', async ({ page }) => {
+  await fakeDesktop(page); await preset(page);
+  const save = toolBtn(page, 'Save'), list = page.getByRole('menu', { name: 'Save' }), tip = page.locator('.tip');
+  await save.hover(); await page.waitForTimeout(300); await toolBtn(page, 'Versions').hover(); await page.waitForTimeout(900); await expect(list).toHaveCount(0);
+  await save.hover(); await expect(list).toBeVisible(); await expect(tip).toBeHidden();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/save-menu.png` });
+  await page.getByRole('menuitem', { name: 'Save a copy' }).hover(); await page.waitForTimeout(500); await expect(list).toBeVisible();
+  await page.mouse.move(700, 500); await expect(list).toHaveCount(0);
+  await save.click(); await expect(light(page)).toBeHidden(); await page.waitForTimeout(900); await expect(list).toHaveCount(0); // a click only saves
+  await save.focus(); await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitem', { name: 'Save as' })).toBeFocused();
+  await page.keyboard.press('ArrowDown'); await expect(page.getByRole('menuitem', { name: 'Save a copy' })).toBeFocused();
+  await page.keyboard.press('Escape'); await expect(list).toHaveCount(0); await expect(save).toBeFocused();
+  await save.click({ button: 'right' }); await expect(list).toBeVisible();
+});
+
+test('tablet: press and hold Save opens the list without saving, a tap saves', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 834, height: 1194 }, hasTouch: true, isMobile: true, baseURL: 'http://localhost:4173/' }), page = await context.newPage();
+  await fakeDesktop(page); await preset(page);
+  const b = (await toolBtn(page, 'Save').boundingBox())!, at = { x: b.x + b.width / 2, y: b.y + b.height / 2 }, cdp = await context.newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] }); await page.waitForTimeout(600); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const list = page.getByRole('menu', { name: 'Save' }); await expect(list).toBeVisible(); await page.waitForTimeout(500); await expect(list).toBeVisible(); expect(await dialogs(page)).toEqual([]);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/save-menu-ipad.png` });
+  await page.getByRole('menuitem', { name: 'Save a copy' }).tap(); await expect.poll(() => disk(page)).toEqual({ '/jobs/Show.pjx': 'Flat wall copy' }); await expect(list).toHaveCount(0);
+  await toolBtn(page, 'Save').tap(); await expect(light(page)).toBeHidden(); await expect(list).toHaveCount(0);
+  await context.close();
 });
 
 test('desktop: Save asks again rather than replace a file changed elsewhere, one it cannot write, or one another project took', async ({ page }) => {
@@ -147,7 +193,7 @@ test('the Save icon spins until the save is done', async ({ page }) => {
   await page.evaluate(() => (window as any).finish());
   await expect(spin).toHaveCount(0); await expect(light(page)).toBeHidden(); await expect(toolBtn(page, 'Save')).toBeFocused();
   // Cancel in the dialog ends it too
-  await page.evaluate(() => { (window as any).answer = null; }); await toolBtn(page, 'Save as').click();
+  await page.evaluate(() => { (window as any).answer = null; }); await saveMenu(page, 'Save as');
   await expect(spin).toHaveCount(1); await expect(spin).toHaveCount(0);
 });
 
