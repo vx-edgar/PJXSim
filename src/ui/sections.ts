@@ -56,11 +56,12 @@ export function setStartsOpen(kind: Kind, id: string, open: boolean) {
   const { [kind]: _, ...rest } = byHand.value; byHand.value = rest;
 }
 
-// Handlers for a section's title (inspector) or row (Settings): drag to move it among its [data-section] siblings, or Alt + ↑ / ↓.
+// Handlers for a section's title (inspector) or a row (Settings, the report's pages): drag to move it among its [data-section] siblings, or Alt + ↑ / ↓. `put` puts it before or after the target.
 const itemsOf = (el: Element) => [...el.parentElement!.children].filter((x): x is HTMLElement => x instanceof HTMLElement && !!x.dataset.section)
   .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
 const scrollerOf = (el: Element | null): Element | null => !el || (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) ? el : scrollerOf(el.parentElement);
-export const dragProps = (kind: Kind) => ({
+export const dragProps = (kind: Kind) => sortProps((id, target, after) => save(kind, { order: moveBeside(sectionOrder(kind), id, target, after) }));
+export const sortProps = (put: (id: string, target: string, after: boolean) => void) => ({
   onPointerDown: (e: PointerEvent) => {
     if (e.button !== 0 || (e.target as Element).closest('input')) return;
     const el = (e.currentTarget as Element).closest<HTMLElement>('[data-section]')!, items = itemsOf(el), scroller = scrollerOf(el), y0 = e.clientY;
@@ -84,7 +85,7 @@ export const dragProps = (kind: Kind) => ({
       if (!on) return;
       const noClick = (c: Event) => { c.preventDefault(); c.stopPropagation(); }; // the click that ends a drag must not fold the section
       addEventListener('click', noClick, { capture: true, once: true }); setTimeout(() => removeEventListener('click', noClick, true));
-      if (keep && drop) save(kind, { order: moveBeside(sectionOrder(kind), el.dataset.section!, drop.el.dataset.section!, drop.after) });
+      if (keep && drop) put(el.dataset.section!, drop.el.dataset.section!, drop.after);
     };
     const up = () => end(true), cancel = () => end(false), esc = (k: KeyboardEvent) => { if (k.key === 'Escape' && on) { k.stopPropagation(); end(false); } };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', cancel); addEventListener('keydown', esc, true);
@@ -94,7 +95,7 @@ export const dragProps = (kind: Kind) => ({
     e.preventDefault(); e.stopPropagation();
     const handle = e.currentTarget as HTMLElement, el = handle.closest<HTMLElement>('[data-section]')!, items = itemsOf(el), to = items[items.indexOf(el) + (e.key === 'ArrowUp' ? -1 : 1)];
     if (!to) return;
-    save(kind, { order: moveBeside(sectionOrder(kind), el.dataset.section!, to.dataset.section!, e.key === 'ArrowDown') });
+    put(el.dataset.section!, to.dataset.section!, e.key === 'ArrowDown');
     requestAnimationFrame(() => { handle.focus(); handle.scrollIntoView({ block: 'nearest' }); });
   },
 });

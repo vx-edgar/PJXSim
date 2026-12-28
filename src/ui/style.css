@@ -536,7 +536,7 @@ body.home-window { overflow: hidden; }
 .report-win :is(.page-row, .page-list, h4) .btn.small { justify-content: center; } .page-row { display: flex; align-items: center; gap: 4px; border-radius: var(--r-m); padding: 0 4px; } .page-row .check { margin: 2px 0; } .page-row .btn.small { padding: 0 6px; } .page-row.on { background: var(--line); }
 /* report dialog: presentation layout */
 .report-pres { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; max-height: 62vh; overflow: auto; margin-top: 8px; }
-.page-list { list-style: none; margin: 0; padding: 0; } .page-list li { display: flex; align-items: center; gap: 4px; } .page-list li .check { margin: 2px 0; }
+.page-list { list-style: none; margin: 0; padding: 0; } .page-list li { display: flex; align-items: center; gap: 4px; } .page-list li .check { margin: 2px 0; } .page-list li:focus { outline: none; } .page-list li:focus-visible { outline: 2px solid var(--lamp); outline-offset: -2px; }
 .pick { flex: 1; min-width: 0; align-self: stretch; padding: 2px 0; text-align: left; color: inherit; font: inherit; background: none; border: 0; cursor: pointer; } .touch .pick { min-height: 40px; }
 .page-list .btn.small { padding: 0 6px; }
 .page-list li { border-radius: var(--r-m); padding: 0 4px; } .page-list li.on { background: var(--line); }

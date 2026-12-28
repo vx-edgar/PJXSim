@@ -71,6 +71,19 @@ test('clicking a page selects it; only its checkbox includes it', async ({ page 
   }
 });
 
+test('drag the pages into order; dropping one where it was changes nothing', async ({ page }) => {
+  await freshPreset(page); await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();
+  const row = (name: string) => win(page).locator('.page-list li', { hasText: name }), names = () => win(page).locator('.page-list .pick').evaluateAll((a) => a.slice(0, 5).map((x) => x.firstChild!.textContent));
+  const drag = async (name: string, to: string, y: number) => { await row(name).scrollIntoViewIfNeeded(); const a = (await row(name).boundingBox())!, b = (await row(to).boundingBox())!;
+    await page.mouse.move(a.x + 80, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(b.x + 80, b.y + b.height * y, { steps: 6 }); await page.waitForTimeout(60); await page.mouse.up(); };
+  const was = await names(); expect(was[0]).toBe('Cover');
+  await drag(was[3]!, was[1]!, 0.2); expect(await names()).toEqual([was[0], was[3], was[1], was[2], was[4]]);
+  await expect(win(page).getByRole('checkbox', { name: was[3]!, exact: true })).toBeChecked(); // moved, not ticked off
+  const pages = JSON.stringify((await project(page)).report.pages);
+  await drag(was[1]!, was[1]!, 0.9); expect(JSON.stringify((await project(page)).report.pages)).toBe(pages);
+  await page.getByRole('button', { name: 'Undo', exact: true }).click(); expect(await names()).toEqual(was);
+});
+
 test('a page with nothing to show says why, in the list and in its preview', async ({ page }) => {
   await freshPreset(page); await page.evaluate(() => (window as any).__pjx.app.store.commit('dark', (d: any) => { d.settings.ambient = 0; }));
   await toolBtn(page, 'Report').click(); await win(page).getByRole('radio', { name: /Presentation/ }).click();

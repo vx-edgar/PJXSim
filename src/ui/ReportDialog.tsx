@@ -18,7 +18,8 @@ import { rem, uiScale } from '../core/view-prefs';
 import { projectTitle } from '../model/options';
 import { copyPage, emptyPage, PAGE_PARTS } from '../report/pages';
 import { AddPage, PageEditor, StandardEditor } from './PageEditor';
-import { IconEye, IconPencil, IconPicture } from './icons';
+import { moveBeside, sortProps } from './sections';
+import { IconEye, IconGrip, IconPencil, IconPicture } from './icons';
 import { looking } from '../drive/config';
 import { registerHelp } from './help';
 import type { Project, ReportDesign, SavedView } from '../model/types';
@@ -81,7 +82,10 @@ export function ReportDialog() {
   const allNone = (on: (v: boolean) => void) => <span class="all-none">
     <button class="btn small" data-help="report.all" onClick={() => on(true)}>All</button>
     <button class="btn small" data-help="report.none" onClick={() => on(false)}>None</button></span>;
-  const move = (i: number, by: number) => save('Report page order', (x) => { const [pg] = x.pages.splice(i, 1); x.pages.splice(i + by, 0, pg); }, `order${i}`);
+  const sort = sortProps((id, target, after) => {
+    const ids = d.pages.map((x) => x.id), to = moveBeside(ids, id, target, after); work(id);
+    if (to.join() !== ids.join()) save('Report page order', (x) => { x.pages.sort((a, b) => to.indexOf(a.id) - to.indexOf(b.id)); }, newId('order'));
+  });
   const field = ([k, label]: (typeof TEXT_FIELDS)[number]) => (
     <label key={k} class="f" onFocusIn={() => work(pres ? (open || Object.entries(PAGE_PARTS).find(([, x]) => x.texts?.includes(k))?.[0]) ?? 'cover' : DETAILS.includes(k) ? 'summary' : 'approval')}><span>{label}</span>
       {LONG.has(k)
@@ -142,15 +146,14 @@ export function ReportDialog() {
         </>}
         {pres && <div class="report-pres">
           <div>
-            <h4>Pages <span class="muted small">tick to include, arrows to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
+            <h4>Pages <span class="muted small">tick to include, drag to reorder</span> {allNone((v) => save('Report pages', (x) => { for (const pg of x.pages) pg.on = v; }, 'all'))}</h4>
             <ol class="page-list">{d.pages.map((pg, i) => { const name = pg.own ? presName(pg) : pg.id, full = presName(pg), edit = () => { work(pg.id); setOpen(pg.id); }; return (
-              <li key={pg.id} class={pg.id === here ? 'on' : ''}>
+              <li key={pg.id} class={pg.id === here ? 'on' : ''} data-section={pg.id} tabIndex={-1} {...sort}>
+                <span class="grip" data-help="page.move"><IconGrip size={12} /></span>
                 <label class="check"><input type="checkbox" aria-label={full} checked={pg.on} onChange={(e) => { const on = e.currentTarget.checked; work(pg.id); save('Report pages', (x) => { x.pages[i].on = on; }, `on${pg.id}`); }} /></label>{pick(pg.id, full, pg.edit && Object.values(pg.edit).some((v) => (typeof v === 'string' ? v.trim() : v && Object.keys(v).length)) && <i class="muted"> · edited</i>)}
                 {eye(pg.id, full)}<button class="btn small" data-help="page.edit" aria-label={`Edit page ${full}`} onClick={edit}><IconPencil /></button>
                 {pg.own && <><button class="btn small" data-help="page.copy" aria-label={`Duplicate page ${name}`} onClick={() => { const to = copyPage(pg.own!); save('Duplicate page', (x) => { x.pages.splice(i + 1, 0, to); }, to.id); work(to.id); setOpen(to.id); }}>⧉</button>
                   <button class="btn small" data-help="page.delete" aria-label={`Delete page ${name}`} onClick={() => save('Delete page', (x, draft) => { x.pages.splice(i, 1); dropUnused(draft); }, `del${pg.id}`)}>×</button></>}
-                <button class="btn small" aria-label={`Move ${name} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
-                <button class="btn small" aria-label={`Move ${name} down`} disabled={i === d.pages.length - 1} onClick={() => move(i, 1)}>↓</button>
               </li>); })}
             </ol>
             <h4>Add a page <span class="muted small">goes before the conclusion</span></h4>
@@ -186,6 +189,7 @@ for (const [id, name, tip, desc] of [
   ['report.zone', 'Zone', 'Choose the zone to work on', 'Its scene comes on the stage, and this window shows its views, pages, texts and paper. The same as picking it under Zone at the top of the app.'],
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it under Saved views.'],
   ['report.pick', 'Select page', 'Click to select this page', 'The selected page is the one Preview page opens. Only the checkbox puts a page in the report or leaves it out.'],
+  ['page.move', 'Move this page', 'Drag to move this page', 'Drag the page higher or lower in the list. With its name focused, Alt + ↑ / ↓ does the same. On a tablet, drag it by these dots.'],
   ['report.preview', 'Preview page', 'Open the page you work on, full size, in the browser', 'The page you selected, ticked, edited or typed in last. Nothing else is made, so it is quicker than the whole report.'],
   ['report.eye', 'Preview', 'Open this page, full size, in the browser', 'Also when it is not ticked for the report.'],
   ['report.paper', 'Paper size', 'The paper of the Technical report', 'The pages, the preview and the PDF take this size. Larger paper prints everything larger, with sharper pictures. Saved with the project.'],

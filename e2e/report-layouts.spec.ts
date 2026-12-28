@@ -12,7 +12,7 @@ test('presentation report', async ({ page, context }) => {
   await page.getByRole('radio', { name: /Presentation/ }).click();
   await page.getByLabel('Client', { exact: true }).fill('Example Events');
   await page.getByRole('checkbox', { name: 'Thank you' }).uncheck();
-  await page.getByRole('button', { name: 'Move summary up' }).click();
+  await page.getByRole('button', { name: 'Select Technical summary' }).focus(); await page.keyboard.press('Alt+ArrowUp');
   const rep = await page.evaluate(() => (window as any).__pjx.app.store.project.value.report);
   expect(rep.layout).toBe('presentation');
   expect(rep.text.client).toBe('Example Events');
