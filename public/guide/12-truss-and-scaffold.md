@@ -43,7 +43,7 @@ Structures can hang from each other the same way. Deleting a structure keeps wha
 
 **What it is for:** keeping the view quick with many trusses and scaffolds.
 
-**How to use it:** nothing to switch on. While you orbit, pan, zoom or drag, every structure is a plain see-through box; when you stop, or hold still for a moment, all its tubes are back.
+**How to use it:** nothing to switch on. ([Simplify](04-moving-around.md#simplify) in the view bar turns it off.) While you orbit, pan, zoom or drag, every structure is a plain see-through box; when you stop, or hold still for a moment, all its tubes are back.
 
 ![The same structures while the view turns, and once it stops](img/12-boxes.jpg)
 

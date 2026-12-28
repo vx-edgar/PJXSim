@@ -4,7 +4,7 @@ import { viewers } from '../model/people';
 import { app } from './app-parts';
 import { IconCamera, IconGrid, IconPencil, IconPicture, IconRefresh } from './icons';
 import { IconLens, IconLight, IconOverlap } from './section-icons';
-import { defaults, toggleBeams, toggleProxy } from '../store/defaults';
+import { defaults, toggleBeams, toggleProxy, toggleSimplify } from '../store/defaults';
 import { lastView, structureWire } from '../core/view-prefs';
 import { Menu, MenuItem } from './Menu';
 import { LayoutMenu } from './Panes';
@@ -51,26 +51,18 @@ export function ViewBar() {
   const p = store.project.value, v = vp.view.value, mode = shown(p.settings.mode);
   const prj = app.actions.activeProjectors(), cams = resolveScene(p).cameras;
   const setMode = (k: AnalysisMode) => k !== mode && store.commit('Analysis mode', (d) => { d.settings.mode = k; }, { merge: 'mode' });
+  const one = vp.layout.value === 'one'; // split view: Beams, Wireframe and Boxy are under each view (Panes.tsx)
   const lensOn = typeof v === 'object' && 'lens' in v;
   return (
     <div class="viewbar">
-      <div class="seg" role="group" aria-label="View">
+      <div class="seg" role="group" aria-label="Camera">
         <LayoutMenu />
         {VIEWS.map(([k, n]) => <button key={k} class={`${v === k ? 'on' : ''} view-${k}`} aria-label={n} aria-pressed={v === k} onClick={() => vp.setView(k)}>{k === 'persp' ? L(n, '3D') : n}</button>)}
         <Menu help="view.lens" name={lensOn ? undefined : 'Through lens'} label={lensOn ? `Lens: ${[...prj, ...cams].find((x) => x.id === (v as { lens: string }).lens)?.name}` : L('Through lens', 'Lens')}>
           {(close) => prj.length + cams.length ? [...prj, ...cams].map((x) => <MenuItem key={x.id} help="view.lens.pick" onClick={() => { vp.setView({ lens: x.id }); close(); }}>{x.name}</MenuItem>) : <p class="menu-empty">No projectors or cameras yet</p>}
         </Menu>
-        <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
-        {vp.layout.value === 'one' && <>{/* split view: under each view (Panes.tsx) */}
-        <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>
-        <button aria-label="Proxy" class={defaults.value.proxy ? 'on' : ''} aria-pressed={defaults.value.proxy} onClick={toggleProxy}>Proxy</button>
-        <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>
-        </>}
-        <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
-          {(close) => <>
-            {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
-            <p class="menu-empty">Stands beside the selected model to check its size.</p>
-          </>}
+        <Menu name="From seat" label={L('From seat', 'Seat')}>
+          {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
         </Menu>
         <Menu name="Saved views" label={L('Saved views', 'Views')}>
           {(close) => <>
@@ -83,9 +75,21 @@ export function ViewBar() {
             </form>
           </>}
         </Menu>
-        <Menu name="From seat" label={L('From seat', 'Seat')}>
-          {(close) => viewers(p).length ? viewers(p).map((s) => <MenuItem key={s.id} help="view.seat.pick" onClick={() => { vp.setView({ seat: s.id }); close(); }}>{s.name}</MenuItem>) : <p class="menu-empty">Add a seat, or a person from the Library</p>}
+      </div>
+      <div class="seg" role="group" aria-label="Show">
+        <button aria-label="Grid" class={vp.showGrid.value ? 'on' : ''} aria-pressed={vp.showGrid.value} title="Show or hide the floor grid (G)" onClick={() => { vp.showGrid.value = !vp.showGrid.value; }}>Grid<kbd>G</kbd></button>
+        {one && <button aria-label="Beams" class={defaults.value.beams ? 'on' : ''} aria-pressed={defaults.value.beams} title="Beams of all projectors on / off; a selected projector always shows its beam (B)" onClick={toggleBeams}>Beams<kbd>B</kbd></button>}
+        <Menu help="view.scale" name={`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`} label={L(`Scale: ${SCALE_REFS.find(([k]) => k === vp.scaleRef.value)![1].split(' ')[0]}`, 'Scale')}>
+          {(close) => <>
+            {SCALE_REFS.map(([k, n]) => <MenuItem key={k} onClick={() => { vp.scaleRef.value = k; close(); }}>{vp.scaleRef.value === k ? '✓ ' : ''}{n}</MenuItem>)}
+            <p class="menu-empty">Stands beside the selected model to check its size.</p>
+          </>}
         </Menu>
+      </div>
+      <div class="seg" role="group" aria-label="Draw">
+        {one && <button aria-label="Wireframe" class={structureWire.value ? 'on' : ''} aria-pressed={structureWire.value} onClick={() => { structureWire.value = !structureWire.value; }}>{L('Wireframe', 'Wire')}</button>}
+        {one && <button aria-label="Boxy" class={defaults.value.proxy ? 'on' : ''} aria-pressed={defaults.value.proxy} onClick={toggleProxy}>Boxy</button>}
+        <button aria-label="Simplify" class={defaults.value.simplify ? 'on' : ''} aria-pressed={defaults.value.simplify} onClick={toggleSimplify}>Simplify</button>
       </div>
       {document.documentElement.classList.contains('touch') ? <div class="seg"><Menu help="view.analysis" name="Analysis" label={MODES.find((m) => m[0] === mode)![1]} align="right">
         {(close) => MODES.map(([k, n]) => <MenuItem key={k} help={n} onClick={() => { setMode(k); close(); }}>{mode === k ? '✓ ' : ''}{n}</MenuItem>)}

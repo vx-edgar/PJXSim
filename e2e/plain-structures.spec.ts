@@ -60,3 +60,21 @@ test('trusses and scaffolds are plain boxes while the view turns or an item move
   await page.waitForTimeout(1500);
   await expect.poll(() => page.evaluate(() => (window as any).SEEN.view.at(-1))).toBe(full);
 });
+
+test('Simplify off: structures stay in full while something moves', async ({ page }) => {
+  await stage(page);
+  const button = page.getByRole('button', { name: 'Simplify', exact: true });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  const during = () => page.evaluate(async () => {
+    const S = (window as any).SEEN, { vp } = (window as any).__pjx.app, n = S.view.length;
+    vp.camera.position.x += 0.2; vp.invalidate();
+    do await new Promise((r) => requestAnimationFrame(r)); while (S.view.length === n);
+    return S.view[n];
+  });
+  await watch(page);
+  expect(await during()).toBe(12); // one box
+  await button.click(); await page.waitForTimeout(1200);
+  expect(await during()).toBeGreaterThan(100);
+  await page.reload();
+  await expect(button).toHaveAttribute('aria-pressed', 'false'); // kept
+});

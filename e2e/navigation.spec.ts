@@ -475,7 +475,7 @@ test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older 
   const go = async (n: string) => { await press('Saved views'); await page.getByRole('menuitem', { name: new RegExp(n) }).click(); };
   const plain = await look();
   await page.keyboard.press('Shift+V');
-  for (const n of ['Grid', 'Beams', 'Proxy', 'Wireframe']) await press(n);
+  for (const n of ['Grid', 'Beams', 'Boxy', 'Wireframe']) await press(n);
   await bar.getByRole('button', { name: /^Scale/ }).click(); await page.getByRole('menuitem', { name: 'Person' }).click();
   await page.getByRole('button', { name: 'Simulate blend' }).click();
   await page.keyboard.press('Shift+V');
