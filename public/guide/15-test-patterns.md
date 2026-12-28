@@ -11,7 +11,7 @@
 3. Click one: the panel closes and the pattern shows. Stay in **Coverage** mode; patterns show only there.
 4. To change it, click **Image** again. Drag the panel by its title; **Esc** closes it without a change.
 
-![The Test patterns panel, with Radar on PJ 1](img/15-panel.jpg)
+![The Image panel, with Radar on PJ 1](img/15-panel.jpg)
 
 ![Grid on one projector and the UV colour grid on the other](img/15-grid.jpg)
 
@@ -41,7 +41,7 @@
 
 **What it is for:** lining up projectors on a dome or a globe, where a flat grid bends.
 
-**How to use it:** add a **Dome** or a **Sphere**. The **Test patterns** panel then has a **Dome and globe** group. Pick one for a projector, or select the dome or globe itself and pick it as its [content](10-content.md).
+**How to use it:** add a **Dome** or a **Sphere**. The **Image** panel then has a **Dome and globe** group. Pick one for a projector, or select the dome or globe itself and pick it as its [content](10-content.md).
 
 - **Degree grid**: a line every 5° and 15°, with bearings along the amber line and heights on the way up. The red line is the front.
 - **Compass colours**: 12 numbered colour wedges of 30°. Wedge 1 is the front.
