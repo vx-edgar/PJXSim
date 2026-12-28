@@ -534,6 +534,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           // every import lands in a group named after the file, its pivot at the model's base centre (the origin after placementOffset)
           const group: SceneNode = { id: newId('grp'), name: file.name.replace(/\.[^.]+$/, ''), type: 'group', position: [0, 0, 0], rotation: [0, 0, 0], visible: true };
           const surfaces = parts.map((part) => createSurface('model', { name: part ?? file.name, position, parentId: group.id, model: { assetId, ...m.surfaceModel, ...(part ? { part } : {}) } }));
+          m.object.removeFromParent(); vp.sync.adopt(assetId, m.object);
           commit(`Import ${file.name}`, (d) => { d.assets[assetId] = m.asset; d.nodes.push(onActiveLayer(d, group)); d.surfaces.push(...surfaces); nestNew(d, home, group.id); });
           select([group.id]);
           await vp.sync.whenLoaded();

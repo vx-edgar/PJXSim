@@ -3,7 +3,7 @@
 // or onto the empty list to take it out of every folder. Click selects; Ctrl / Cmd adds or removes one; Shift selects a
 // range; Ctrl+Shift adds a range. Only the current design option's items are listed.
 import { SelectFilter } from './SelectFilter';
-import { Fragment } from 'preact';
+import { Fragment, type VNode } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import { looking } from '../drive/config';
 import { app, listSide, setShut, shut } from './app-parts';
@@ -157,6 +157,18 @@ function SceneList() {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect(), f = (e.clientY - r.top) / r.height;
     return isFolder(x) && f > 0.25 && f < 0.75 ? 'into' : f < 0.5 ? 'before' : 'after';
   };
+  // A drag changes the project at every step, but hardly ever what a row shows: a row that would look the same is handed back as it
+  // was, and is then not gone through again (with 2,000 items that took a tenth of a second a step). So `looks` names everything a
+  // row draws, and its handlers take what changes at the moment they run: `now`.
+  const drawn = useRef(new Map<string, { looks: string; node: VNode }>()), now = useRef({ click }); now.current = { click };
+  const layerList = JSON.stringify((p.viewLayers ?? []).map((l) => [l.id, l.name, l.color, l.visible]));
+  const once = (x: Posed, more: unknown[], make: () => VNode) => {
+    const { position, rotation, ...rest } = x as Posed & { position?: unknown; rotation?: unknown };
+    const looks = JSON.stringify([rest, 'a' in x ? nameOf(x) : 0, isNode(x) && onlyMeasures(p, x), more]) + layerList, was = drawn.current.get(x.id);
+    if (was?.looks === looks) return was.node;
+    const node = make(); drawn.current.set(x.id, { looks, node }); return node;
+  };
+  if (drawn.current.size > rows.length) { const here = new Set(rows.map((r) => r.x.id)); for (const id of drawn.current.keys()) if (!here.has(id)) drawn.current.delete(id); }
   const toggleOpen = (id: string) => setClosed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const folders = [...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))];
@@ -181,7 +193,8 @@ function SceneList() {
         {rows.map(({ x, depth }) => {
           const on = inSel.has(x.id), folder = isFolder(x), open = filtering || !closed.has(x.id);
           const dz = drop?.id === x.id ? drop.where : null, head = depth ? undefined : heads.get(x.id);
-          return (<Fragment key={x.id}>
+          const warn = clearance.value?.issues.some((i) => i.id === x.id);
+          return once(x, [depth, on, open, dz, head?.name, head?.items.length, warn], () => (<Fragment key={x.id}>
             {head?.name && <li role="none" class="tree-head"><span>{head.name}</span><span>{head.items.length}</span></li>}
             <li role="treeitem" aria-selected={on} aria-expanded={folder ? open : undefined}
               class={`row ${on ? 'on' : ''} ${isOff(x) || !viewLayerOn(p, x as { viewLayerId?: string }) ? 'off' : ''} ${dz ? `drop-${dz}` : ''}`} style={{ paddingLeft: rem(4 + depth * 14) }} draggable
@@ -191,17 +204,17 @@ function SceneList() {
               onDragLeave={() => setDrop(null)}
               onDrop={(e) => { e.preventDefault(); e.stopPropagation(); const w = zone(e, x); setDrop(null); actions.moveInList(JSON.parse(e.dataTransfer!.getData(DRAG)), x.id, w); }}>
               {folder ? <button class="btn icon ghost twisty" data-help="scene.folder" aria-label={open ? `Close ${nameOf(x)}` : `Open ${nameOf(x)}`} onClick={() => toggleOpen(x.id)}><IconChevron size={14} /></button> : <span class="twisty" />}
-              <LayerDot x={x} />
-              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => click(e, x.id)} onDblClick={() => actions.frameSelection()}>
+              {layerDot(x, p)}
+              <button class="row-main" data-help="scene.row" aria-pressed={on} onClick={(e) => now.current.click(e, x.id)} onDblClick={() => actions.frameSelection()}>
                 {icon(x, p)}<span class="row-name">{nameOf(x)}</span>
-                {clearance.value?.issues.some((i) => i.id === x.id) && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
+                {warn && <span class="warn-inline" data-help="clearance.mark" title="Too close to something: see the clearance check">⚠</span>}
               </button>
               {extra(x)}
               {'pan' in x && <button class={`btn icon ghost ${x.aimLock ? 'is-locked' : ''}`} data-help="scene.aimLock" title={x.aimLock ? 'Aim locked: click to unlock' : 'Lock aim'} aria-label={`${x.aimLock ? 'Unlock' : 'Lock'} the aim of ${nameOf(x)}`} onClick={() => actions.setAimLock(!x.aimLock, [x.id])}>{x.aimLock ? <IconAimLock /> : <IconAimUnlock />}</button>}
               <button class={`btn icon ghost ${x.locked ? 'is-locked' : ''}`} data-help="scene.lock" title={x.locked ? 'Locked in the view: click to unlock' : 'Lock'} aria-label={`${x.locked ? 'Unlock' : 'Lock'} ${nameOf(x)}`} onClick={() => actions.setLocked(!x.locked, [x.id])}>{x.locked ? <IconLock /> : <IconUnlock />}</button>
               <button class="btn icon ghost" data-help="scene.hide" title={isOff(x) ? 'Show' : 'Hide'} aria-label={`${isOff(x) ? 'Show' : 'Hide'} ${nameOf(x)}`} onClick={() => actions.toggleEnabled([x.id])}>{isOff(x) ? <IconEyeOff /> : <IconEye />}</button>
             </li></Fragment>
-          );
+          ));
         })}
         {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Add a surface, import a model or pick a projector in the library.'}</li>}
       </ul>
@@ -210,12 +223,11 @@ function SceneList() {
 }
 
 // The row's layer: a coloured dot over a native picker; applies to the whole selection when the row is selected.
-function LayerDot({ x }: { x: Posed }) {
-  const p = app.store.project.value, l = layerOf(p, x);
-  const ids = app.store.selection.value.includes(x.id) ? app.store.selection.value : [x.id];
+function layerDot(x: Posed, p: Project) {
+  const l = layerOf(p, x);
   return <label class="layer-dot" title={`Layer: ${l?.name ?? 'Default'}`}>
     <span class="dot" style={`background: ${l?.color ?? 'var(--muted)'}`} />
-    <select data-help="scene.layer" aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(ids, e.currentTarget.value || undefined)}>
+    <select data-help="scene.layer" aria-label={`Layer of ${nameOf(x)}`} value={l?.id ?? ''} onChange={(e) => app.actions.setViewLayerOf(dragIds(x.id), e.currentTarget.value || undefined)}>
       <option value="">Default</option>{(p.viewLayers ?? []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
     </select></label>;
 }

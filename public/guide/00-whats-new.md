@@ -9,6 +9,9 @@
 - **Safer Save on Mac and Windows:** the new file is complete before it replaces the old one, so a crash or a full disk never spoils your project.
 - **Safer project files:** a project file from someone else can no longer run code in a report.
 - **Less work when nothing moves, and no memory that grows while you drag.**
+- **Big sites are much lighter:** models with thousands of parts, stages with 100 projectors, scaffolding and trusses open faster, move more smoothly and take less memory. See [Big models](09-models.md#big-models).
+- **Fixed: FBX files too small:** an FBX file now comes in at the size it was drawn in. See [Import a model](09-models.md#import-a-model).
+- **A clear message for a .gltf that can't open:** when its shapes are in a separate .bin file, it now says what to do instead.
 
 ## 27 December 2026
 

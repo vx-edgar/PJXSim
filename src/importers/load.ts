@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import type { Asset, SurfaceModel } from '../model/types';
 import { fromBase64, rawBlob } from '../model/file';
-import { guessUnits, partName } from './helper';
+import { weld } from './weld';
+import { fbxUnits, guessUnits, partName } from './helper';
 
 export const MODEL_EXTENSIONS = ['.obj', '.glb', '.gltf', '.dae', '.fbx', '.skp'];
 export const SKP_HELP = "This SketchUp file couldn't be read. In SketchUp, use File → Export → 3D Model → COLLADA (.dae) and import that.";
@@ -18,18 +19,22 @@ const buf = (b: Uint8Array) => (b.byteLength === b.buffer.byteLength ? b.buffer 
 // unpacked they take far more memory than the model (64 MB for one of 4096 x 4096).
 const unread = () => ({ name: 'unread', loadTexture: async () => new THREE.Texture() });
 
+const welded = (o: THREE.Object3D) => { o.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh) weld(m.geometry); }); return o; };
+
 // Each loader is fetched the first time a file of its kind is read, so the app starts without them.
 async function parse(format: string, bytes: Uint8Array): Promise<THREE.Object3D> {
   switch (format) {
-    case 'obj': { const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js'); return new OBJLoader().parse(new TextDecoder().decode(bytes)); }
-    case 'glb': case 'gltf': { const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); return (await new GLTFLoader().register(unread).parseAsync(buf(bytes), '')).scene; }
+    case 'obj': { const { OBJLoader } = await import('three/examples/jsm/loaders/OBJLoader.js'); return welded(new OBJLoader().parse(new TextDecoder().decode(bytes))); }
+    case 'glb': case 'gltf': {
+      if (format === 'gltf' && /"uri"\s*:\s*"(?!data:)[^"]*\.bin"/.test(new TextDecoder().decode(bytes))) throw new Error('This .gltf keeps its shapes in a second file (.bin), which PJxSim can\'t reach. Export it as GLB: one file with everything in it.');
+      const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js'); return (await new GLTFLoader().register(unread).parseAsync(buf(bytes), '')).scene; }
     case 'dae': {
       const { ColladaLoader } = await import('three/examples/jsm/loaders/ColladaLoader.js');
       const r = new ColladaLoader().parse(new TextDecoder().decode(bytes), '');
       if (!r?.scene) throw new Error('This COLLADA file has no scene');
-      return r.scene;
+      return welded(r.scene);
     }
-    case 'fbx': { const { FBXLoader } = await import('three/examples/jsm/loaders/FBXLoader.js'); return new FBXLoader().parse(buf(bytes), ''); }
+    case 'fbx': { const { FBXLoader } = await import('three/examples/jsm/loaders/FBXLoader.js'); return welded(new FBXLoader().parse(buf(bytes), '')); }
     case 'skp': {
       let glb: Uint8Array;
       try {
@@ -58,13 +63,13 @@ export async function loadModelFile(file: File): Promise<ImportedModel> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   const format = ext.slice(1);
   const object = await parse(format, bytes);
-  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+  const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3()), extent = Math.max(size.x, size.y, size.z);
   if (!Number.isFinite(size.x)) throw new Error(`${file.name} has no geometry PJxSim can show`);
   // SketchUp (via openskp) and glTF are metres by definition; COLLADA declares its unit, applied by the loader.
   const known = format === 'skp' || format === 'glb' || format === 'gltf' || format === 'dae';
   return {
     object, parts: listParts(object),
     asset: { format, fileName: file.name, data: rawBlob([bytes]) },
-    surfaceModel: { units: known ? 'm' : guessUnits(Math.max(size.x, size.y, size.z)), upAxis: 'y' },
+    surfaceModel: { units: known ? 'm' : format === 'fbx' ? fbxUnits(object.userData.unitScaleFactor, extent) : guessUnits(extent), upAxis: 'y' },
   };
 }

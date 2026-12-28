@@ -44,6 +44,9 @@ Surface stats, reports, saved pictures and 3D exports always use the full model.
 ## Good to know
 
 - Keep models light: the venue's surfaces are enough. Furniture and small detail slow the view without changing the plan.
+- **GLB is the easiest file type:** the smallest file, the fastest to open, and it arrives at the right size. An OBJ file does not say its unit, so check the size.
+- A .gltf with a separate .bin file can't be opened: export it as GLB, one file with everything in it.
+- A very detailed model, such as a site with a million parts, looks rougher while you move and may show gaps between its parts. They close when you stop.
 - If an SKP file won't load, export a DAE or GLB from SketchUp instead.
 - A model is stored in the project once, even when you use it several times, and travels inside the saved file.
 - To send the scene the other way, see [Export to other 3D apps](27-csv-and-3d-export.md#export-to-other-3d-apps).
