@@ -5,7 +5,7 @@
 - **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).
 - **Ambient light as a list**, in the Brightness legend. See [Ambient light](19-ambient-and-blend.md#ambient-light).
 - **True colours on a selected surface:** in Overlap, Pixels, Brightness and Cameras a selected surface shows only its outline, so its colours match the legend.
-- **New view buttons on the iPad:** a rail under the view cube has 3D / ISO, World / Object, Zoom extents, Frame selection, Fit all and the orbit speed, and a **zoom slider** stands half way down the right edge. With a mouse the controls round the cube stay as they were. See [The view cube](04-moving-around.md#the-view-cube).
+- **New view buttons on the iPad:** a rail under the view cube has 3D / ISO, World / Object, Zoom extents, Frame selection, Fit all and the orbit speed, and a **zoom slider** stands half way down the right side and grows while you slide it. With a mouse the controls round the cube stay as they were. See [The view cube](04-moving-around.md#the-view-cube).
 - **Calmer bars:** the accent colour marks only the current tab, view, map and tool. What is just on, such as Grid or Shadows, is grey. The fold arrows are gone, and on a smaller screen the maps are one list.
 - **An empty project shows where to start**, on the stage. With nothing selected, the inspector shows the project's totals. See [Your first project](01-getting-started.md).
 - **Beam labels stay readable** at the edge of the view, and the shift sliders fill from 0.

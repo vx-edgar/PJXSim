@@ -279,6 +279,20 @@ test('the zoom slider by the cube: up is closer, it follows the wheel, and works
   await slider.fill((v + 0.4).toFixed(2)); await expect.poll(zoom).toBeGreaterThan(z * 2);
 });
 
+test('held, the zoom slider grows to three quarters of the view under the finger, and shrinks back when let go', async ({ page }) => {
+  await freshPreset(page); const cdp = await page.context().newCDPSession(page), slider = page.getByRole('slider', { name: 'Zoom' });
+  const touch = (type: string, x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}` as 'touchStart', touchPoints: type === 'End' ? [] : [{ x, y }] });
+  const box = async (q: string) => (await page.locator(q).boundingBox())!, at = () => slider.evaluate((e: HTMLInputElement) => +e.value);
+  await slider.fill('-1.5'); await page.waitForTimeout(300);
+  const small = await box('.zoom-slide'), view = await box('.viewport-wrap'), t = await box('.zoom-slide input'), x = t.x + t.width / 2, y = t.y + t.height / 2; // -1.5 is half way
+  await touch('Start', x, y);
+  await expect.poll(async () => (await box('.zoom-slide')).height / view.height).toBeCloseTo(0.75, 2); expect(await at()).toBeCloseTo(-1.5, 2); // growing does not zoom
+  const big = await box('.zoom-slide'), long = await box('.zoom-slide input'); expect(big.y).toBeGreaterThanOrEqual(view.y); expect(big.y + big.height).toBeLessThanOrEqual(view.y + view.height);
+  expect(Math.abs(long.y + long.height / 2 - y)).toBeLessThan(12); // the thumb is still under the finger
+  await touch('Move', x, y - 60); await expect.poll(at).toBeCloseTo(-1.5 + 60 / (long.height - 16) * 3.6, 1);
+  await touch('End'); await expect.poll(async () => (await box('.zoom-slide')).height).toBeCloseTo(small.height, 0); await expect.poll(async () => (await box('.zoom-slide')).y).toBeCloseTo(small.y, 0);
+});
+
 test('on a tablet the gauge in the rail opens the speed slider, the zoom slider stands half way down the right edge; the mouse controls are not there', async ({ page }) => {
   await freshPreset(page);
   const cube = page.getByRole('group', { name: 'View cube' });
@@ -290,6 +304,6 @@ test('on a tablet the gauge in the rail opens the speed slider, the zoom slider 
   for (const [width, height] of [[1690, 1230], [1194, 834], [1366, 1024]]) {
     await page.setViewportSize({ width, height });
     await expect.poll(async () => { const v = await box('.viewport-wrap'), z = await box('.zoom-slide'); return Math.abs(v.y + v.height / 2 - z.y - z.height / 2); }).toBeLessThan(41);
-    const r = await box('.cube-rail'), z = await box('.zoom-slide'); expect(r.y + r.height <= z.y || r.x + r.width <= z.x, `${width}: they do not overlap`).toBe(true);
+    const r = await box('.cube-rail'), z = await box('.zoom-slide'); expect(r.y + r.height <= z.y || z.x + z.width <= r.x, `${width}: they do not overlap`).toBe(true);
   }
 });

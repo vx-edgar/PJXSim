@@ -45,7 +45,7 @@ On an iPad or tablet, press the **gauge** at the foot of the buttons under the c
 
 The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits every surface and model. **Frame selection** fits what is selected. **Fit all** fits everything visible, projectors and seats too, without turning the camera.
 
-On an iPad or tablet the buttons stand in a rail under the cube: **3D** or **ISO**, the three small axes for **World** or **Object**, **Zoom extents**, **Frame selection**, **Fit all** and the gauge for the speed. Zoom with a pinch, or with the **zoom slider** half way down the right edge (up is closer).
+On an iPad or tablet the buttons stand in a rail under the cube: **3D** or **ISO**, the three small axes for **World** or **Object**, **Zoom extents**, **Frame selection**, **Fit all** and the gauge for the speed. Zoom with a pinch, or with the **zoom slider** half way down the right side (up is closer). While you hold the slider it grows to three quarters of the view, for finer steps, and it shrinks back when you let go.
 
 ![The rail and the zoom slider on an iPad](img/04-cube-tablet.jpg)
 
