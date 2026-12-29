@@ -32,10 +32,10 @@ async function pass(): Promise<string> {
   held = { id: j.id_token, until: Date.now() + (+j.expires_in - 120) * 1000 };
   return held.id;
 }
-const NO = Symbol('no');
-async function db(method: string, path: string, body?: unknown): Promise<any> {
+export const NO = Symbol('no');
+export async function db(method: string, path: string, body?: unknown, top = 'access'): Promise<any> {
   const key = await pass();
-  const r = await fetch(`${accessIds()!.liveUrl}/access${path && `/${path}`}.json?auth=${key}`, { method, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => { throw new Offline(); });
+  const r = await fetch(`${accessIds()!.liveUrl}/${top}${path && `/${path}`}.json?auth=${key}`, { method, body: body === undefined ? undefined : JSON.stringify(body) }).catch(() => { throw new Offline(); });
   if (r.status === 401) return NO;
   if (!r.ok) throw new Error(`The database answered ${r.status}`);
   return r.json();
