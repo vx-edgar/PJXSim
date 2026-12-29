@@ -22,7 +22,7 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 **How to use it**
 
-1. Drag the slider under the view cube **up** to turn and slide further with the same drag, to 4×, or **down** for finer moves, to 0.25×.
+1. Drag the slider under the view cube **up** to turn and slide further with the same drag, to 2×, or **down** for finer moves, to 0.1×.
 2. Right-click it to go back to **1×**.
 
 ![The speed slider under the view cube](img/04-speed.jpg)
