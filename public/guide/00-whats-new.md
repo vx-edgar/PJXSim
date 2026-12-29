@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Closed groups stay closed:** the Scene list remembers which groups, anchors and effectors you closed, also after another tab or a restart. See [The Scene list](05-selecting.md#the-scene-list).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
