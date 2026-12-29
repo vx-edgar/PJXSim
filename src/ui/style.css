@@ -311,7 +311,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .kind { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px; border-radius: var(--r-m); border: 1px solid var(--line); background: var(--ground); cursor: pointer; }
 .kind:hover { background: var(--raise); } .kind.on { border-color: var(--on); color: var(--on); background: var(--on-fill); }
 .lens-edit { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 4px; }
-.lens-edit .f.narrow { width: 82px; } .lens-edit .f.grow { flex: 1; min-width: 160px; }
+.lens-edit > .btn { margin-bottom: 5px; } .lens-edit .f.narrow { width: 82px; } .lens-edit .f.grow { flex: 1; min-width: 160px; }
 .hw-row { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; } .hw-row .hw-edit { flex: 1; min-width: 380px; }
 .hw-preview { width: 320px; height: 260px; background: var(--ground); border-radius: var(--r-m); }
 .hw-edit .row-fields .f.narrow { width: 104px; } .hw-cuts { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; margin-top: 6px; } .hw-cuts > span { width: 100%; }
@@ -360,8 +360,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .start-tile > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .home-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 16px; margin-bottom: 10px; } .home-main > .home-head:first-child { margin-top: 0; }
 .home-head h3 { margin: 0; font-size: 14px; } .home-head .home-filters { margin: 0; }
-.home-search { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; max-width: 312px; min-width: 0; padding: 7px 12px; font-size: 1.3em; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); }
-.home-search svg { width: 18px; height: 18px; }
+.home-search { display: flex; align-items: center; gap: 10px; flex: 1 1 200px; max-width: 312px; min-width: 0; height: 30px; /* as the buttons beside it */ padding: 0 12px; font-size: 14px; color: var(--muted); background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-m); }
+.home-search svg { flex: none; width: 16px; height: 16px; } .home-head .home-filters .field { height: 30px; }
 .home-search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; }
 .home-empty { margin-top: 30px; }
 /* what is inside follows the size of Home itself, not of the screen */
@@ -454,16 +454,17 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.card.low .bands li { flex: 1; flex-direction: column-reverse; height: 62px; padding: 0; border-radius: 0; background: linear-gradient(0deg, var(--c) 4px, transparent 4px), linear-gradient(0deg, var(--c), transparent var(--share)) #26282b; background-size: 100% calc(100% - 20px); background-repeat: no-repeat; background-color: transparent; }
 .legend.card.low .bands .to { display: none; } .legend.card.low .bands .range { font-size: 12px; line-height: 18px; } .legend.card.low .bands .pct { font-size: 12px; line-height: 20px; }
 .legend.card.low .ambient { border: 0; padding: 0; } .legend.card.low .scale-more .muted { margin: 0; }
+.scale-range .btn, .split-btn .menu > .btn { justify-content: center; } .scale-range label { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; } .ambient label { display: flex; align-items: center; gap: 6px; } .ambient .field.tiny { height: 26px; }
 .scale-more { display: flex; align-items: center; gap: 6px; padding: 2px 0; border: 0; background: none; font-variant-numeric: tabular-nums; cursor: pointer; } .scale-more .muted { margin-right: auto; } .scale-more.open svg { transform: rotate(180deg); }
 .legend.scale .ramp { width: 100%; height: 18px; border-radius: 4px; }
 .legend.scale .ticks { display: flex; justify-content: space-between; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text); font-weight: 600; }
-.legend.scale .scale-range { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); }
+.legend.scale .scale-range { display: flex; align-items: flex-end; /* the names stand above the fields in a narrow card */ justify-content: space-between; gap: 8px; color: var(--muted); }
 .legend.scale .bands { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .legend.scale .bands li { display: flex; align-items: center; justify-content: space-between; height: 24px; padding: 0 10px 0 16px; border-radius: 4px; font-size: 13px; font-variant-numeric: tabular-nums; background: linear-gradient(90deg, var(--c) 6px, transparent 6px), linear-gradient(90deg, var(--c), transparent var(--share)) #26282b; text-shadow: 0 0 2px #000a, 0 1px 3px #000c; } /* the true colour of the map, fading out where its share ends */
 .legend.scale .bands .range { font-weight: 500; white-space: nowrap; } .legend.scale .bands .pct { font-weight: 650; }
 .seg.wrap { flex-wrap: wrap; } .seg.wrap > button { white-space: nowrap; }
 .menu-row { display: flex; align-items: center; } .menu-row .menu-item, .menu-row .field { flex: 1; } .menu-row.last { background: var(--on-fill); box-shadow: inset 2px 0 0 var(--on); } .menu-row.last .menu-item { font-weight: 600; }
-.menu-form { display: flex; gap: 6px; padding: 4px; } .menu-form .field { flex: 1; min-width: 120px; }
+.menu-form { display: flex; gap: 6px; padding: 4px; } .menu-form .field { flex: 1; min-width: 120px; } .menu-form .btn.small { height: 26px; }
 /* scene tree */
 .outliner .filter-row { display: flex; gap: 6px; margin: 0 10px 8px; } .outliner .filter-row .field { flex: 1; min-width: 0; }
 .tree { list-style: none; margin: 0; }
@@ -624,7 +625,7 @@ body.home-window { overflow: hidden; }
 body.section-drag, body.section-drag * { cursor: grabbing !important; user-select: none; }
 .sub-block { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--line); } .inspector .sub-block { border-top: 0; padding-top: 2px; } .inspector .sub-block h4 { margin: 0 0 4px; }
 /* the inspector as an accordion: an icon, a title and an arrow per section, one open at a time */
-.inspector h3 { font-size: 15px; padding: 14px 16px 8px; } .inspector .scroll { padding: 0 16px 12px; }
+.inspector h3 { align-items: center; font-size: 15px; padding: 14px 16px 8px; } .inspector .scroll { padding: 0 16px 12px; }
 .inspector [data-section] { padding: 0; border: 0; } .inspector [data-section][open] { padding-bottom: 14px; }
 .inspector [data-section] > summary { height: 36px; gap: 10px; border-radius: var(--r-m); }
 .inspector [data-section] > summary > h4 { margin: 0; font-size: 13px; color: var(--text); } .inspector [data-section] > summary > h4::before { content: none; }
@@ -818,10 +819,11 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .touch .zoom-slide { width: 44px; } .touch .viewcube .zoom-slide input { width: 36px; } .touch .zoom-slide input::-webkit-slider-thumb { width: 26px; height: 16px; border-radius: 6px; }
 .touch .move-speed { width: 270px; padding: 10px 18px; } .touch .move-speed input { height: 40px; } .touch .move-speed input::-webkit-slider-thumb { width: 16px; height: 26px; border-radius: 6px; }
 .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
+.touch .legend.scale .scale-head { align-items: center; }
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; }
-.touch .home-search { padding: 0 12px; } .touch .home-search input { height: 42px; } /* with its border as tall as the Thumbnails / List buttons beside it */
+.touch :is(.home-search, .home-head .home-filters .field) { height: 44px; } .touch .home-search input { height: 42px; } .touch .home-search svg { width: 18px; height: 18px; } /* as tall as the Thumbnails / List buttons beside them */
 .touch .recent-acts .btn { opacity: 1; } .touch :is(.side-item.side-item, .home-help .btn) { height: 44px; } .touch .home-side > .home-help { gap: 0; } .touch .home-frame { width: min(var(--hw, 100vw), 100vw - 48px); } .touch .home-edge.se { width: 36px; height: 36px; }
-@container page (max-width: 900px) { .touch .home-search { flex-basis: 221px; }
+@container page (max-width: 900px) { .touch .home-search { flex-basis: 221px; max-width: none; }
   .touch .home .list-head, .touch .recent.list .recent-open { grid-template-columns: 60px minmax(0, 1fr) auto 15% 27%; column-gap: 8px; } }
 .touch .list-head, .touch .recent.list .recent-open { padding-right: 146px; } /* no hover to bring them up */
 .touch .guide-nav nav button { padding-block: 11px; } .touch .set-tabs button { height: 44px; } .touch .set-top { height: 52px; } .touch .choose button { height: 40px; } .touch .settings .section-list li { min-height: 44px; } .touch :is(.set-row, .settings > header .btn) { min-height: 40px; } .touch label.set-row > :is(select.field, .field.wide) { height: 40px; }
@@ -923,7 +925,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 /* the project map (ZoneMap.tsx) */
 .topbar .map-btn { border-color: transparent; background: none; } .topbar .map-btn:hover { background: var(--hover); } @container page (max-width: 1000px) { .map-btn > span { display: none; } }
 .dialog.zone-map { display: flex; flex-direction: column; max-width: calc(100vw - 48px); max-height: 92vh; padding: 0; overflow: hidden; background: #191919; }
-.zone-map header { display: flex; align-items: baseline; gap: 12px; padding: 14px 14px 10px 20px; } .zone-map h2 { margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zone-map header .muted { flex: none; font-size: 11.5px; } .zone-map header .btn { margin-left: auto; align-self: center; }
+.zone-map header { display: flex; align-items: center; gap: 12px; padding: 14px 14px 10px 20px; } .zone-map h2 { margin: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .zone-map header .muted { flex: none; font-size: 11.5px; } .zone-map header .btn { margin-left: auto; align-self: center; }
 .map-rows { overflow-y: auto; padding: 0 8px 6px 0; } /* the rest of the right margin is for a scroll bar */
 .map-rows section { position: relative; padding: 6px 0 18px 64px; } .map-rows.plain section { padding-left: 20px; }
 /* the line from the project down to its zones: a corner into each, and on to the next; the way to the open one is lit */
