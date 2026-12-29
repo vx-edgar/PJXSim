@@ -83,7 +83,7 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .rulers output { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--on); color: var(--lamp-ink); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ruler-x output { top: 2px; transform: translateX(-50%); } .ruler-y output { left: 2px; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); padding: 5px 1px; }
 .ruler-note { position: absolute; margin: 6px 8px; font-size: 10.5px; color: var(--muted); text-shadow: 0 0 3px #000; } .viewport-wrap:has(> .pane) .ruler-note { margin-top: 40px; }
-.big-cross { position: absolute; overflow: hidden; } .big-cross :is(i, b) { position: absolute; left: 0; top: 0; }
+.big-cross { position: absolute; overflow: hidden; } .big-cross :is(i, b) { position: absolute; left: 0; top: 0; opacity: .5; } /* half see-through (Edgar); not on .big-cross itself, or the lines could not read the picture under them */
 .big-cross i { --bw: grayscale(1) invert(1) brightness(1.8) contrast(20); -webkit-backdrop-filter: var(--bw); backdrop-filter: var(--bw); } /* one pixel of the screen thin (Edgar), so no dark edge: white, and black where the picture under it is nearly white */
 .big-cross .x { width: 100%; height: var(--hair); } .big-cross .y { width: var(--hair); height: 100%; }
 .big-cross b { width: 9px; height: 9px; margin: -4px; border: var(--hair) solid #fff; }
