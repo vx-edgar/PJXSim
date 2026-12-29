@@ -13,7 +13,7 @@ import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
-import { ROOM, follow, newRoom, roomOf, stopFollow } from './follow';
+import { ROOM, follow, late, newRoom, roomOf, stopFollow } from './follow';
 import { ASK, STALE, byMe, editWaiting, fileName, freeName, gone, holderNote, loadWaiting, putPicture, readHolder, refresh, savedBy, stem, waiting, type Holder, type Waiting } from './list';
 
 const session = (() => { const k = 'pjx:drive:session', s = sessionStorage.getItem(k) ?? newId('s').slice(-8); sessionStorage.setItem(k, s); return s; })();
@@ -170,7 +170,7 @@ function status() {
     : r.id && r.id === gone.value ? { text: 'Not in the shared folder any more. Save asks where to keep it', tone: 'wait' }
     : looking && looking.id === r.id && !looking.by ? { text: 'Free to edit', tone: 'look', turn: { label: 'Edit', help: 'drive.edit', go: () => void take(looking!.id) } }
     : looking && looking.id === r.id && looking.asked ? { text: `Asked ${looking.by} to let you edit`, tone: 'look', turn: { label: 'Cancel', help: 'drive.unask', go: () => void askTurn(false) } }
-    : looking && looking.id === r.id ? { text: `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
+    : looking && looking.id === r.id ? { text: late.value ? 'Looking only: new models show after the next Save' : `Looking only: ${looking.by} ${looking.by.startsWith('You') ? 'have' : 'has'} it open`, tone: 'look', turn: { label: 'Ask to edit', help: 'drive.ask', go: () => void askTurn(true) } }
       : r.waiting && goingUp() && !waiting.value.some((w) => w.project === p.id && w.clash) ? { text: going ? 'Uploading, then released' : 'Uploading to Shared folder…', tone: 'wait', turn }
       : r.waiting ? { text: signedIn.value || !navigator.onLine ? 'Waiting to upload' : 'Waiting: sign in to upload', tone: 'wait', turn }
         : { text: `Saved to Shared folder${r.at ? ` ${clock(r.at)}` : ''}`, tone: 'ok', turn };
@@ -432,7 +432,7 @@ export async function start() {
   window.addEventListener('pagehide', () => release(true));
   window.addEventListener('beforeunload', (e) => { if (goingUp()) e.preventDefault(); }); // the browser asks: leave, or stay until it is up. The desktop: ui/close-window.ts
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { beating = beat(); void flush(); void watch(); } }); // an iPad stops the page while another app is up
-  effect(() => { void signedIn.value; void gone.value; untracked(status); });
+  effect(() => { void signedIn.value; void gone.value; void late.value; untracked(status); });
   signedIn.subscribe((on) => { if (on) void flush(); }); // wherever they signed in: Home, Settings, a share link
   void flush();
   if (driveConfig.value?.liveUrl) void import('./live').then((m) => m.startLive());

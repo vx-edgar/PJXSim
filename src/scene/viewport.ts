@@ -138,6 +138,20 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return box;
   }
 
+  // Whether any surface is in the picture. null: there is none (yet), so nothing to miss.
+  function inView(): boolean | null {
+    camera.updateMatrixWorld();
+    const seen = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    let any: boolean | null = null;
+    for (const r of sync.surfaceRoots()) {
+      const b = new THREE.Box3().expandByObject(r);
+      if (b.isEmpty()) continue;
+      if (seen.intersectsBox(b)) return true;
+      any = false;
+    }
+    return any;
+  }
+
   // Makes a pane the active one: its cameras, target and view take over.
   function activate(i: number) {
     if (i === activePane.value) return;
@@ -520,7 +534,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     probe: sync.probe,
     onPane(fn: (camera: THREE.Camera, view: ViewKind) => void) { paneHooks.add(fn); },
     onFrame(fn: () => void) { frameHooks.add(fn); return () => frameHooks.delete(fn); },
-    sceneBox,
+    sceneBox, inView,
   };
 }
 
