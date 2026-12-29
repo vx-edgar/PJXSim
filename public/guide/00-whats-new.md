@@ -2,7 +2,7 @@
 
 ## 29 December 2026
 
-- **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
+- **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
@@ -16,6 +16,7 @@
 - **Shortcuts go with you:** the keys you set are saved with the Google account you open PJxSim with, so your other devices have them too. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
+- **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
 
 ## 28 December 2026
 

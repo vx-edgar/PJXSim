@@ -52,7 +52,7 @@ The panel opens one row at a time, and a closed row shows what it is set to:
 - In the Technical layout, untick a view to leave it out. In the Presentation, choose the **Views** page and untick it there.
 - The view through a lens can't be added; the Technical report has every lens under **Through each lens**.
 - The number beside a page's name says how many sheets it takes.
-- The small arrow beside **Open report** has the CSV files, the reports of all zones and **Save as my default**.
+- The small arrow beside **Open report** has [PowerPoint](#presentation-as-powerpoint) for the Presentation, the CSV files, the reports of all zones and **Save as my default**.
 
 ## Preview a page
 
@@ -331,6 +331,24 @@ It shows the power, current, heat, noise and weight of each model with the total
 ![The illuminance page](img/25-pres-page.jpg)
 
 Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
+
+## Presentation as PowerPoint
+
+**What it is for:** changing the Presentation in PowerPoint, or adding its pages to a deck you already have.
+
+**How to use it**
+
+1. Choose the **Presentation** layout and tick the pages you want.
+2. Press the small arrow beside **Open report**, then **Save as PowerPoint**.
+3. Open the saved `.pptx` file in PowerPoint, Keynote or Google Slides.
+
+![Save as PowerPoint, under the arrow of Open report](img/25-pptx.jpg)
+
+- Each page is a 16:9 slide in the style and background you chose. Titles, texts, lists and tables can be edited there.
+- Views of the stage, plans and logos are pictures.
+- The letters are Arial, so the slides look the same on every computer.
+- In a project with zones, it saves the zone you have open.
+- The slides don't follow the project. Save them again after a change.
 
 ## Pages of your own
 
