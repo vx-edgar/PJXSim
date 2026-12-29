@@ -568,11 +568,11 @@ test('the speed slider in the bar under the view cube: orbit and pan go further 
   expect(await moves(2, zoom)).toBeCloseTo(await moves(1, zoom), 2);
 
   await open(); await slider.click({ button: 'right' }); await expect(page.locator('.move-speed output')).toHaveText('1×');
-  await slider.fill('2'); await page.reload(); await open();
+  await slider.fill('2'); await page.reload(); await page.waitForFunction(() => (window as any).__pjx?.app?.vp); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await open();
   await expect(page.locator('.move-speed output')).toHaveText('2×');
   await expect(slider).toHaveAttribute('min', '0.1'); await expect(slider).toHaveAttribute('max', '2');
   // a speed saved while the slider still went to 4x
   await page.addInitScript(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); localStorage.setItem('pjx:defaults', JSON.stringify({ ...d, moveSpeed: 4 })); });
-  await page.reload(); await open(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
+  await page.reload(); await page.waitForFunction(() => (window as any).__pjx?.app?.vp); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await open(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
 });
