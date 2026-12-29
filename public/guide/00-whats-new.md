@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Settings in the report panel:** look, paper and logo are together in one row at the top. See [The report window](25-reports.md#the-report-window).
 - **More built-in shortcuts:** ⇧ 1 to ⇧ 4 for Coverage, Overlap, Pixels and Brightness, ⇧ 5 Shadows, ⇧ 6 Blend, X for X-ray, + and - to zoom, Ctrl/⌘ F to fit all, ⇧ F for the extents and \ for World / Object. Keys you set yourself stay. See [Shortcuts](29-shortcuts.md).
 - **No shadow stripes in share previews:** places the light can't reach stay plain for your client, whatever the **Shadows** button says. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Image diagonal in inches:** shown on the beam and in the inspector. Type a size and the lens zooms to it. See [Distance and labels](14-projector-settings.md#distance-and-labels).

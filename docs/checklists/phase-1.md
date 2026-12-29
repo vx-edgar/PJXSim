@@ -666,9 +666,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press the **eye** on a page: only that page opens in your browser, as large as the window. On the Mac app it opens in your default browser.
 - [ ] Presentation: click **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad, wide and upright: open the report, pick a page, add a view.
-- [ ] In **Technical**, open **Paper**, pick another **Size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
-- [ ] **Look**, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
-- [ ] **Look**, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
+- [ ] In **Technical**, open **Settings** at the top of the report panel, pick another **Size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+- [ ] **Settings**, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
+- [ ] **Settings**, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
 - [ ] A large project (20 projectors or more), both reports: no text or table outside a page, no cropped picture, long tables go on on the next page.
 - [ ] Both reports, in **Drawing sheet**: every page has a thin frame and a title block with project, sheet, client, location, document, revision, date and page.
 - [ ] Technical, up to four projectors: the schedule has a column for each, with its own picture through the lens, apart from the next.

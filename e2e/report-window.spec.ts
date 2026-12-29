@@ -38,7 +38,7 @@ test('page pictures: one for each page, how many sheets there are, and they foll
   await expect(strip(page).locator('.strip-page').first().frameLocator('iframe').locator('.sheet')).toContainText('Projectors used');
   expect(await page.locator('#app').getAttribute('inert')).toBeNull(); await expect(page.locator('.report-maker')).toHaveCount(0);
   await strip(page).getByRole('checkbox', { name: 'Light and pixels' }).uncheck(); await expect.poll(sheets).toBeLessThan(all); await expect(pics).toHaveCount(10); // the page stays in the strip
-  await reportRow(page, 'Paper'); await page.getByRole('radio', { name: 'Portrait' }).click();
+  await reportRow(page, 'Settings'); await page.getByRole('radio', { name: 'Portrait' }).click();
   await expect.poll(async () => { const b = (await strip(page).locator('.page-pic-in').first().boundingBox())!; return b.height > b.width; }, { timeout: 60_000 }).toBe(true);
 });
 
@@ -142,7 +142,7 @@ test('edit the standard pages: title, note, points, picture, views left off, res
 test('the Technical report on Letter, upright: the PDF has that paper and nothing runs off a page', async ({ page }) => {
   await freshPreset(page);
   await report(page);
-  await reportRow(page, 'Paper'); await page.getByLabel('Paper size').selectOption('letter'); await page.getByRole('radio', { name: 'Portrait' }).click();
+  await reportRow(page, 'Settings'); await page.getByLabel('Paper size').selectOption('letter'); await page.getByRole('radio', { name: 'Portrait' }).click();
   expect((await project(page)).report).toMatchObject({ paper: 'letter', portrait: true });
   expect(await unhelped(page)).toEqual([]); await reportRow(page, 'Pages'); await expect(panel(page).getByText('Letter portrait')).toBeVisible();
   const tab = await opened(page, 'Open report'), sheets = tab.locator('.sheet');
