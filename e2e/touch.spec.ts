@@ -266,6 +266,21 @@ test.describe('seat view', () => {
   });
 });
 
+for (const touch of [true, false]) test.describe(touch ? 'finger' : 'mouse', () => {
+  test.use({ hasTouch: touch });
+  test('fields and buttons of one row have the same height and line up', async ({ page }) => {
+    const even = async (row: string, items: string) => { // top and bottom of each, in whole pixels
+      const at = await page.locator(row).evaluate((e, s) => [...e.querySelectorAll(s)].map((x) => { const r = x.getBoundingClientRect(); return `${Math.round(r.top)} ${Math.round(r.bottom)}`; }), items);
+      expect(at.length).toBeGreaterThan(1); expect(new Set(at).size, `${row}: ${at.join(', ')}`).toBe(1);
+    };
+    await page.goto('/'); await even('.home-head', '.home-search, .home-view');
+    await freshPreset(page);
+    await page.evaluate(() => { (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.mode = 'brightness'; }); });
+    await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
+    await even('.scale-range', '.btn, .field'); await even('.ambient', '.field');
+  });
+});
+
 test('the zoom slider by the cube: up is closer, it follows the wheel, and works in ISO', async ({ page }) => {
   await freshPreset(page); const cam = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return { pos: vp.camera.position.toArray() as number[], target: vp.orbit.target.toArray() as number[] }; });
   const slider = page.getByRole('slider', { name: 'Zoom' }), at = () => slider.evaluate((e: HTMLInputElement) => +e.value), c = await viewportCentre(page);
