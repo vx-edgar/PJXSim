@@ -250,6 +250,10 @@ export default {
     const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection coverage' }).click()]); await t.locator('.pg').waitFor({ timeout: 60000 }); await t.setViewportSize({ width: 1440, height: 810 }); await t.waitForTimeout(800);
     await t.screenshot({ path: `${IMG}/25-page-preview.jpg`, type: 'jpeg', quality: 80 }); await t.close();
   },
+  '25-pptx': async () => {
+    const s = await town({ width: 1600, height: 950 }); await (await s.file('Report')).click(); await lay(s, /Presentation/); await settled(s);
+    await s.page.getByRole('button', { name: 'More of the report' }).click(); const item = s.page.getByRole('menuitem', { name: 'Save as PowerPoint' }); await item.hover(); await s.wait(); await s.shot('25-pptx', { clip: { x: 1180, y: 640, width: 420, height: 310 }, marks: [[item]] });
+  },
   '25': async () => {
     const z = await zones(); await (await z.file('Report')).click(); const [all] = await Promise.all([z.page.context().waitForEvent('page'), (async () => { await z.page.getByRole('button', { name: 'More of the report' }).click(); await z.page.getByRole('menuitem', { name: /^Open all/ }).click(); })()]);
     await all.setViewportSize({ width: 1300, height: 900 }); await all.getByRole('navigation', { name: 'Zones' }).waitFor({ timeout: 60000 }); await all.getByRole('button', { name: 'Main stage' }).click(); await all.waitForTimeout(1500); await all.screenshot({ path: `${IMG}/25-zones.jpg`, type: 'jpeg', quality: 80 }); await all.close();
