@@ -198,7 +198,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
-  const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|Diagonal ${fmtDiag(w, h)}` : '';
+  const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|${fmtDiag(w, h)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
@@ -210,7 +210,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
-  at(label(td, '', 1, undefined, false), V(2));
+  at(label(td, '', 1, undefined, false, true), V(2));
   if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
   if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
@@ -258,17 +258,19 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
   lines.geometry.computeBoundingSphere();
 }
 
-// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
-export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true) {
+// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line; diagonal: a screen with an arrow from corner to corner before the text.
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true, diagonal = false) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = '24px system-ui, sans-serif';
   ctx.font = big; let w = ctx.measureText(text).width;
   if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
-  c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
+  const icon = diagonal ? 56 : 0; // px of the canvas, with the gap after it
+  c.width = Math.ceil(w + 32 + icon); c.height = note ? 96 : 64;
   ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
+  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, (c.width + icon) / 2, 33);
+  if (diagonal) { ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D('M16 17h44v30H16zM24 41 52 23M24 33v8h9M43 23h9v8')); }
   if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   const h = size * (c.height / 34); // the main line's letters are `size` tall
