@@ -3,6 +3,7 @@ import { get, set } from 'idb-keyval';
 import { insideShift } from '../model/shift';
 import type { LensSpec, ProjectorModel } from './types';
 import { glassOf, useGlass } from '../model/focus';
+import { useImageLimits } from '../model/frustum';
 import other from './data/other.json';
 
 let BUILT_IN = other as ProjectorModel[];
@@ -29,6 +30,7 @@ export const findModel = (id: string | null) => allModels().find((m) => m.id ===
 useGlass((p) => { const m = findModel(p.ref.modelId); return glassOf(p, m, m?.lenses.find((l) => l.id === p.ref.lensId)); });
 // The maker's smallest and largest image (diagonal, m) for a projector's model and lens; none for a custom lens.
 export const imageLimits = (ref: { modelId: string | null; lensId: string | null }) => findModel(ref.modelId)?.lenses.find((l) => l.id === ref.lensId)?.imageDiag;
+useImageLimits(imageLimits);
 
 export async function loadCustomModels() {
   custom = (await get(KEY)) ?? [];

@@ -42,7 +42,7 @@ export function createProjectorGizmo(p: Projector) {
 }
 
 // f: the folded projector when p has a fold mirror (model/fold.ts): the beam runs lens → plate → surfaces.
-export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p) {
+export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number, selected: boolean, atLimit = false, hit: { point: Vec3; normal?: Vec3; distance: number } | null = null, efficiency = 1, f: Projector = p, sizeEnd = false) {
   const { body, lines, box, centre } = g.userData;
   setHardware(g, p);
   setStack(g, p);
@@ -74,7 +74,7 @@ export function updateProjectorGizmo(g: THREE.Group, p: Projector, depth: number
     const end = pl ? hit!.point : throwDistance(p, hit!).foot;
     centre.geometry.setFromPoints([p.position, ...mid, end].map((v) => new THREE.Vector3(...v))); centre.computeLineDistances();
   }
-  beamTags(g, f, c, selected, hit, efficiency, p.position);
+  beamTags(g, f, c, selected, hit, efficiency, p.position, sizeEnd);
 }
 
 // The fold mirror's plate: glass blue, red where the beam runs past its edge.
@@ -188,17 +188,18 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
 }
 
-// Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner, diagonal in inches at the top-right one.
+// Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner, diagonal in inches at the top-right one,
+// amber (sizeEnd) at the end of the zoom or at the maker's smallest or largest image (Edgar).
 // And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
 // lux (an estimate) and pixel size there, on two lines (Edgar).
-function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
+function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position, sizeEnd = false) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
   const sq = hit ? throwDistance(p, hit) : null; // p is the folded projector: its position is the virtual lens
   const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate)\n${pix.toFixed(1)} mm pixel` : '';
-  const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|${fmtDiag(w, h)}` : '';
+  const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|${fmtDiag(w, h)}|${sizeEnd ? 'limit' : ''}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
@@ -210,7 +211,8 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
-  const d = diagonalLabel(td); d.center.set(0, 0); at(d, V(2)); // its lower arrow points at the corner
+  // labels are drawn paler than their colour (no sRGB on the canvas texture): this one lands on the #ff9f43 of a beam at its limit
+  at(label(td, '', 1, sizeEnd ? '#ff590e' : undefined, false, undefined, true), V(2));
   if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
   if (hit && atCentre) { const [lux, px] = atCentre.split('\n'), t = label(lux, px, 1, '#ffffff', false, 34); t.center.set(0.5, 1.6); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
@@ -258,42 +260,23 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
   lines.geometry.computeBoundingSphere();
 }
 
-// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
-export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true, noteSize = 24) {
+// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line; diagonal: a slanted two-way arrow before the text (Edgar's sketch).
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true, noteSize = 24, diagonal = false) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = `${noteSize}px system-ui, sans-serif`;
   ctx.font = big; let w = ctx.measureText(text).width;
   if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
-  c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
+  const icon = diagonal ? 38 : 0; // px of the canvas, with the gap after it
+  c.width = Math.ceil(w + 32 + icon); c.height = note ? 96 : 64;
   ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
+  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, (c.width + icon) / 2, 33);
+  if (diagonal) { ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D('M17 45 43 19M17 35v10h10M33 19h10v10')); }
   if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   const h = size * (c.height / 34); // the main line's letters are `size` tall
   sprite.scale.set(h * c.width / c.height, h, 1);
-  sprite.renderOrder = 10;
-  return sprite;
-}
-
-// The image diagonal as Edgar drew it: one slanted line with an arrow at each end, passing behind the level number. No box: a dark edge keeps it readable on a bright image.
-function diagonalLabel(text: string) {
-  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif', slant = Math.PI / 5;
-  ctx.font = font;
-  const x = ctx.measureText(text).width / 2 + 24, y = x * Math.tan(slant); // an arrow's tip, from the middle
-  c.width = Math.ceil(2 * (x + 8)); c.height = Math.ceil(2 * (y + 8));
-  ctx.translate(c.width / 2, c.height / 2);
-  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineCap = ctx.lineJoin = 'round';
-  const at = (s: number, turn: number) => `${s * (x - 16 * Math.cos(slant + turn))} ${-s * (y - 16 * Math.sin(slant + turn))}`; // the ends of an arrow's head
-  const line = new Path2D(`M${-x} ${y}L${x} ${-y}` + [-1, 1].map((s) => `M${at(s, 0.6)}L${s * x} ${-s * y}L${at(s, -0.6)}`).join(''));
-  const draw = (colour: string, width: number) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(line); };
-  draw('rgba(20,20,20,0.85)', 10); draw('#ffd166', 3.5);
-  ctx.lineWidth = 14; ctx.globalCompositeOperation = 'destination-out'; ctx.strokeText(text, 0, 1); ctx.globalCompositeOperation = 'source-over'; // the line stops short of the digits
-  ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 10; ctx.strokeText(text, 0, 1);
-  ctx.fillStyle = '#ffd166'; ctx.fillText(text, 0, 1);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
-  sprite.scale.set(c.width / 34, c.height / 34, 1);
   sprite.renderOrder = 10;
   return sprite;
 }

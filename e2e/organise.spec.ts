@@ -766,7 +766,7 @@ test('projector: type the diagonal in inches, the lens zooms to it and the beam 
   await row(page, 'PJ 1').locator('.row-main').click();
   const diag = page.getByLabel('Diagonal "', { exact: true });
   const read = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0]; let tag = '';
-    app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) tag = o.userData.tagText.split('|').at(-1); }); return { tag, throwRatio: p.throwRatio, position: p.position, limits: p.limits }; });
+    app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) tag = o.userData.tagText.split('|').slice(-2).join(' ').trim(); }); return { tag, throwRatio: p.throwRatio, position: p.position, limits: p.limits }; });
   const before = await read(), start = Number(await diag.inputValue());
   expect(before.tag).toBe(`${start.toFixed(0)}"`);
   const typed = Math.round(start * 0.9);
@@ -779,6 +779,8 @@ test('projector: type the diagonal in inches, the lens zooms to it and the beam 
   // more than the lens can do: it stops at its limit and says so
   await diag.fill('5000'); await diag.press('Enter');
   await expect.poll(async () => (await read()).throwRatio).toBe(before.limits.throwMin);
+  await expect.poll(async () => (await read()).tag).toMatch(/" limit$/); // amber
+  await page.screenshot({ path: 'test-results/diagonal-limit.png' });
   await expect(page.locator('.inspector').getByText('This is the biggest image the lens makes from here.')).toBeVisible();
 });
 
