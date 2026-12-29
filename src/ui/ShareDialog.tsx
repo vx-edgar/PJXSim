@@ -103,7 +103,7 @@ for (const [id, name, tip, desc] of [
   ['share.name', 'Name of the share', 'Only you see it', 'Helps you tell your shares apart in the list below.'],
   ['share.pin', 'PIN code', 'Your client types it to open the share', 'At least 4 characters, digits or letters. The page is locked with it. A short PIN can be guessed by someone determined who has the link, so use a longer one for anything secret.'],
   ['share.preview', 'Preview', 'See what your client will see', 'Makes the client’s page and opens it here. Nothing leaves your computer until you press the button beside it.'], ['share.back', 'Back', 'Change something first', undefined],
-  ['share.go', 'Make it', 'Make the share preview', 'Takes a few seconds, longer with videos and several options. The stage shows each ticked option while its pictures are taken.'],
+  ['share.go', 'Make it', 'Make the share preview', 'Takes a few seconds, longer with several options, and with videos: they are made smaller for the web first. The stage shows each ticked option while its pictures are taken.'],
   ['share.link', 'Link', 'Click to select the link', undefined], ['share.copy', 'Copy link', 'Copy it to paste in a message', undefined], ['share.done', 'Done', 'Close', undefined],
   ['share.stop', 'Stop sharing', 'Take this share away', 'Deletes the page from the shared folder, so the link stops working at once. Files you sent yourself can’t be taken back: that only removes the line here.'],
   ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],

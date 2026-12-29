@@ -20,14 +20,24 @@ import { base64, clientHtml, pack, takePictures, thinLit, type ClientData, type 
 import { packModels } from './pack-model';
 import { lockPage } from './lock';
 
+const MAKING = 'Making the share preview…';
 const LIMIT = 9_900_000; // under 10 MB (Edgar): small enough for email
 
 const SLICE = 48 << 20; // a multiple of 3, so the slices' texts join up
 const TYPES: Record<string, string> = { webm: 'video/webm', mkv: 'video/x-matroska' }; // the rest play as mp4, .mov included
-async function packVideo({ name, ref }: { name: string; ref: VideoRef }): Promise<ClientVideo> {
-  const file = await videoBlob(ref), b64: string[] = [];
-  for (let at = 0; at < file.size; at += SLICE) b64.push(await base64(file.slice(at, at + SLICE)));
-  return { name, type: TYPES[name.split('.').pop()!.toLowerCase()] ?? 'video/mp4', b64 };
+// Its start, middle and end tell one file from another without reading it all.
+async function mark(f: Blob): Promise<string> {
+  const some = new Blob([0, f.size / 2 | 0, Math.max(0, f.size - 65536)].map((at) => f.slice(at, at + 65536)));
+  return `${f.size}/${String(new Uint8Array(await crypto.subtle.digest('SHA-256', await some.arrayBuffer())))}`;
+}
+// shortcut: kept until the app closes, so the first Save of a live link after a restart makes them again; store them with the project's own files if that is too slow.
+const small = new Map<string, Blob | null>();
+async function packVideo({ name, ref }: { name: string; ref: VideoRef }, onProgress: (at: number) => void): Promise<ClientVideo> {
+  const file = await videoBlob(ref), id = await mark(file), b64: string[] = [];
+  if (!small.has(id)) try { small.set(id, await (await import('./small-video')).smallVideo(file, onProgress)); } catch (e) { console.warn(name, e); } // then the file itself travels
+  const web = small.get(id) ?? file;
+  for (let at = 0; at < web.size; at += SLICE) b64.push(await base64(web.slice(at, at + SLICE)));
+  return { name, type: small.get(id)?.type ?? TYPES[name.split('.').pop()!.toLowerCase()] ?? 'video/mp4', b64 };
 }
 
 const asset = async (path: string) => { const r = await fetch(`${import.meta.env.BASE_URL}${path}`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r; };
@@ -99,11 +109,11 @@ async function makePage({ pin = '', options = [], live }: ShareWhat, step: Step)
   await vp.sync.whenLoaded();
   const { projects, videos: refs } = clientOptions(ids.map((id) => inOption(p, id)));
   const videos: ClientVideo[] = [], missing: string[] = [];
-  for (const v of refs) await packVideo(v).then((x) => videos.push(x), () => missing.push(v.ref.name));
+  for (const [i, v] of refs.entries()) await packVideo(v, (at) => void step((i + at) / refs.length, 'Making the videos smaller…')).then((x) => videos.push(x), () => missing.push(v.ref.name));
   if (missing.length) { toast(`Can’t make the share preview: pick ${missing.length > 1 ? 'these videos' : 'this video'} again first: ${missing.join(', ')}`, 8000); return null; }
   const page: string = await asset('client-page.json').then((r) => r.json()).catch(() => { throw new Error('The client page is missing from this build'); });
 
-  await step(0.05);
+  await step(0.05, MAKING);
   const look = vp.orbitView().look!, taken = await takeEach(ids, step), { view } = taken[0], only = solo.value;
   const lit = taken.flatMap((x) => (p.settings.blend ? x.lit.blend : x.lit.plain)), ranges = fixedRanges(p, lit), nits = fixedRanges(p, lit, 'nits').ranges.brightness; // one scale for all options, so their colours compare
   const all: Project['assets'] = Object.assign({}, ...projects.map((x) => x.assets)), at = new Map<string, number>(), surfaces = projects.flatMap((x) => x.surfaces);
@@ -136,7 +146,7 @@ async function makePage({ pin = '', options = [], live }: ShareWhat, step: Step)
 let last: Promise<unknown> = Promise.resolve();
 export function clientPage(what: ShareWhat) {
   const next = last.then(async () => {
-    const bar = progress('Making the share preview…', 0);
+    const bar = progress(MAKING, 0);
     try { return await makePage(what, bar.step); } finally { bar.close(); }
   });
   last = next.catch(() => {});
@@ -146,6 +156,6 @@ export function clientPage(what: ShareWhat) {
 export const shareFileName = (name: string) => `${name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim() || 'project'}.pjxV.html`;
 export async function saveClientFile(made: ClientPage): Promise<boolean> {
   const mb = made.html.size / 1e6, saved = await download(shareFileName(app.store.project.value.name), new Uint8Array(await made.html.arrayBuffer()), 'text/html');
-  if (saved) toast(`Share preview ready: ${mb.toFixed(1)} MB. It opens in any computer browser${made.pin ? ' with the PIN' : ''}.${mb <= 10 ? '' : made.videos ? ' Its videos make it bigger than 10 MB: shorter or smaller ones help.' : ' It may be too big for email.'}`, 8000);
+  if (saved) toast(`Share preview ready: ${mb.toFixed(1)} MB. It opens in any computer browser${made.pin ? ' with the PIN' : ''}.${mb <= 10 ? '' : made.videos ? ' Its videos make it bigger than 10 MB: shorter ones help.' : ' It may be too big for email.'}`, 8000);
   return !!saved;
 }
