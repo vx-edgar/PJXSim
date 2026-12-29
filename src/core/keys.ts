@@ -8,7 +8,7 @@ type Line = readonly [id: string, name: string, ...keys: string[]];
 export const KEY_GROUPS: Record<string, readonly Line[]> = {
   Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object']],
   View: [['frame', 'Zoom to selection', 'f'], ['fitAll', 'Fit all'], ['extents', 'Zoom extents'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['persp', '3D'], ['iso', 'ISO'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side'],
-    ['grid', 'Grid', 'g'], ['beams', 'Beams', 'b'], ['xray', 'X-ray'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
+    ['grid', 'Grid', 'g'], ['ruler', 'Ruler'], ['beams', 'Beams', 'b'], ['xray', 'X-ray'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
   Analysis: [['coverage', 'Coverage'], ['overlap', 'Overlap'], ['pixels', 'Pixels'], ['brightness', 'Brightness'], ['cameras', 'Cameras'], ['blend', 'Blend'], ['shadows', 'Shadows'], ['clearance', 'Clearance']],
   Edit: [['undo', 'Undo', 'mod+z'], ['redo', 'Redo', 'mod+shift+z', 'mod+y'], ['cut', 'Cut', 'mod+x'], ['copy', 'Copy', 'mod+c'], ['paste', 'Paste', 'mod+v'], ['duplicate', 'Duplicate', 'mod+d'], ['enabled', 'Selection on / off', 'h'], ['delete', 'Delete', 'backspace', 'delete']],
   Add: [['add.model', 'Model'], ['add.projector', 'Projector'], ['add.seat', 'Seat'],

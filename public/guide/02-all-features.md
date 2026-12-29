@@ -27,6 +27,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [The view bar](04-moving-around.md#the-view-bar) | Choosing where you look from, what shows, how it is drawn, and the analysis mode |
 | [Fold the button groups](04-moving-around.md#fold-the-button-groups) | Keeping only the buttons you use on screen |
 | [Look through a lens](04-moving-around.md#look-through-a-lens) | Seeing exactly what a projector sees: what its image covers and what blocks it |
+| [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair) | Reading places and sizes straight off the view, and seeing what lines up |
 | [Beams](04-moving-around.md#beams) | Seeing where every projector throws, and what stands in the way |
 | [X-ray](04-moving-around.md#x-ray) | Seeing what stands behind or inside something |
 | [Boxy](04-moving-around.md#boxy) | Keeping the view quick with many projectors |
