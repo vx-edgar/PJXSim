@@ -864,7 +864,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     },
     setOnly: (ids: Set<string> | null) => { only = ids; redrawShadows(); },
     adopt: (assetId: string, o: THREE.Object3D) => { assetCache.set(assetId, Promise.resolve(o)); }, // a model just read by its import: not read a second time
-    whenLoaded: () => Promise.all([...loading]),
+    whenLoaded: async () => { while (loading.size) await Promise.all([...loading]); }, // also what came in while waiting, such as the editor's stage on a project just opened to look
     resync: () => { redrawShadows(); syncAll(store.project.value); },
   };
 }

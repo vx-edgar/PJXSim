@@ -92,7 +92,8 @@ To use a deleted project again, download its file from **Archive** in Google Dri
 - Click anything to see its values. The handles stay hidden, the fields are grey, and nothing moves or gets deleted.
 - With the [live cursor](#the-live-cursor) set up, their changes show on your screen as they work, and so does the option they switch to. You also see their cursor with their name, on the spot they point at. Without it, your screen follows each time they save.
 - You still choose your own view, analysis and scale. You can look at another option too, until they switch.
-- A model or picture they add shows after their next Save.
+- If their change leaves nothing in your view, such as a switch to an option that stands somewhere else, the view turns to what they have.
+- A model or picture they add shows after their next Save. Until then a message beside the project name says so for models, so an empty stage is no surprise.
 - To change something, press **Ask to edit**.
 
 ![Above, the person who edits; below, the one who looks](img/34-look.jpg)

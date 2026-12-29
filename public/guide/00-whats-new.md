@@ -4,6 +4,7 @@
 
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
+- **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
 - **New Move, Rotate and Scale handles:** fine lines with a mouse, solid shapes on the iPad. The handle you drag lights up and the others fade, a dotted line shows where the item came from, and a dial shows how far you have turned. See [Moving, turning and scaling](06-moving.md).
 - **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
