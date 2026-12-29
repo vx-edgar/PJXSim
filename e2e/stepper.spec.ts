@@ -40,7 +40,7 @@ for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () 
     expect(await field.boundingBox()).toEqual(small);
     await page.evaluate(() => (window as any).__pjx.app.store.undo()); expect(await px(page)).toBeCloseTo(was, 3);
 
-    // in the field itself: up for more with a mouse, sideways with a finger, Shift = 10 each; the field doesn't keep the focus (no keyboard on a tablet)
+    // in the field itself: up or right for more with a mouse, sideways with a finger, Shift = 10 each; the field doesn't keep the focus (no keyboard on a tablet)
     const fx = small.x + 10, fy = small.y + small.height / 2;
     if (touch) {
       const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
@@ -51,7 +51,7 @@ for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () 
       await expect.poll(() => px(page)).toBeCloseTo(at - 0.5, 1); await expect(up).toBeVisible();
     } else {
       await field.click(); await field.press('ControlOrMeta+a'); // selected digits must not be dragged as text
-      await page.mouse.move(fx, fy); await page.mouse.down(); await page.mouse.move(fx + 60, fy, { steps: 6 }); expect(await px(page)).toBeCloseTo(was, 3); await page.mouse.move(fx + 60, fy - 30, { steps: 6 }); await page.mouse.up();
+      await page.mouse.move(fx, fy); await page.mouse.down(); await page.mouse.move(fx, fy - 30, { steps: 6 }); await page.mouse.up();
       await expect.poll(() => px(page)).toBeCloseTo(was + 5, 1);
       await page.keyboard.down('Shift'); await page.mouse.move(fx, fy); await page.mouse.down(); await page.mouse.move(fx, fy + 6, { steps: 3 }); await page.mouse.up(); await page.keyboard.up('Shift');
       await expect.poll(() => px(page)).toBeCloseTo(was - 5, 1);

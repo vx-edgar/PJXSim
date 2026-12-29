@@ -22,7 +22,7 @@ import { ViewBar } from './ViewBar';
 import { ViewCube } from './ViewCube';
 import { Legend } from './Legend';
 import { ClearancePanel, startClearance } from './Clearance';
-import { Stepper } from './Stepper';
+import { HeldValue, Stepper } from './Stepper';
 import { RotateSliders } from './RotateSliders';
 import { Readout, ContextMenu, Toasts, ToolBar, TransformTag, TypeBox, ComponentBanner, SoloBanner } from './Overlays';
 import { StartScreen } from './StartScreen';
@@ -117,6 +117,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <TransformTag />
       <TypeBox />
       <Stepper />
+      <HeldValue />
       <RotateSliders />
       <ContextMenu />
       <ActionRing />

@@ -18,7 +18,8 @@ addEventListener('focusin', (e) => { const t = e.target as Element; if (t.matche
 addEventListener('focusout', () => shrink());
 document.addEventListener('pointerdown', (e) => { macMenu = false;
   if (input.value && e.target !== input.value && document.activeElement !== input.value && !(e.target as Element).closest?.('.stepper')) shrink(); // tapped elsewhere
-  const t = e.target as HTMLInputElement; if (t.matches?.(NUMBER) && !t.disabled) press(t, 0, e, t); });
+  const at = e.target as HTMLElement, name = at.closest?.('.scrub'), t = (name ? name.closest('label')?.control : at) as HTMLInputElement | null;
+  if (t?.matches?.(NUMBER) && !t.disabled) { if (name) e.preventDefault(); press(t, 0, e, at); } });
 addEventListener('dragstart', (e) => { if ((e.target as Element).matches?.(NUMBER)) e.preventDefault(); }); // selected digits would be dragged as text
 // Right-click (on the field or its label) brings the default back (Edgar): data-reset, in the unit on show. On a tablet a button between the arrows does it: there a long press starts a drag.
 function toDefault(el: HTMLInputElement) {
@@ -97,30 +98,72 @@ function nudge(el: HTMLInputElement, dir: number, e: Keys) {
   el.value = String(+Math.min(el.max === '' ? Infinity : +el.max, Math.max(el.min === '' ? -Infinity : +el.min, v)).toFixed(4));
   app.store.withMerge('number', () => { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }); // one undo step per drag
 }
-// Drag = one step per 6 pixels: up for more with a mouse (Edgar); up or right by touch, unless the finger is scrolling the panel. On an arrow (dir) a press is one step and holding keeps going.
+// What a mouse drag shows at the top of the 3D view (Edgar): the pointer is held there, so it never runs out of screen. Esc, or a browser that can't hold it: the plain drag goes on.
+const held = signal<{ name: string; value: string; unit: string; across: boolean } | null>(null);
+document.addEventListener('pointerlockchange', () => { if (document.pointerLockElement && !held.value) document.exitPointerLock(); }); // let go before the browser had it
+function show(el: HTMLInputElement, across: boolean) {
+  const words = el.closest('label')?.querySelector('span'), unit = words?.querySelector('i')?.textContent?.trim() ?? '';
+  held.value = { name: el.getAttribute('aria-label') ?? words?.firstChild?.textContent?.trim() ?? '', value: el.value, unit, across };
+}
+export function HeldValue() {
+  const h = held.value; if (!h) return null;
+  const r = document.querySelector('.viewport-wrap')!.getBoundingClientRect();
+  return <div class="held-value" aria-hidden="true" style={{ left: `${r.left + r.width / 2}px`, top: `${r.top + 14}px` }}>
+    <svg viewBox="0 0 24 24" width={rem(24)} height={rem(24)} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path transform={h.across ? 'rotate(90 12 12)' : undefined} d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5" /></svg>
+    <span>{h.name}</span><b>{h.value}{h.unit && <i> {h.unit}</i>}</b><small>Shift faster · Ctrl slower</small></div>;
+}
+// Drag = one step per 6 pixels: up or right for more with a mouse, whichever way it starts; up or right by touch, unless the finger is scrolling the panel. On an arrow (dir) a press is one step and holding keeps going.
+// b is what was pressed: the field, its name or an arrow.
 function press(el: HTMLInputElement, dir: number, e: PointerEvent, b: HTMLElement) {
   if (e.button !== 0) return;
   macMenu = e.ctrlKey; b.setPointerCapture(e.pointerId);
-  const waits = !dir && e.pointerType === 'touch'; // until the touch listeners above know that it isn't a scroll
-  let used = !dir, at = 0, t: ReturnType<typeof setTimeout> | undefined;
-  let done: (() => void) | undefined;
+  const mouse = e.pointerType === 'mouse', name = !dir && b !== el;
+  const waits = !dir && !name && e.pointerType === 'touch'; // until the touch listeners above know that it isn't a scroll
+  let used = !dir, t: ReturnType<typeof setTimeout> | undefined, done: (() => void) | undefined;
+  let x = e.clientX, y = e.clientY, dx = 0, dy = 0, across: boolean | undefined, run = 0, had = false, lx = 0, ly = 0; // run: steps not made yet; lx, ly: ways reported without a button
   if (dir) t = setTimeout(function again() { used = true; done ??= holdStill(el); el.classList.add('sliding'); nudge(el, dir, e); t = setTimeout(again, 90); }, 450);
-  const move = (m: PointerEvent) => {
-    const dx = m.clientX - e.clientX, dy = e.clientY - m.clientY, to = Math.trunc((e.pointerType === 'mouse' ? dy : dx + dy) / 6);
-    if (to === at || waits && !tap?.slides) return;
+  const start = () => {
     used = true; done ??= holdStill(el); clearTimeout(t);
-    if (!el.classList.contains('sliding')) { if (!dir && document.activeElement === el) { el.blur(); if (tablet()) grow(el); } el.classList.add('sliding'); } // blur: no text selection, no keyboard
-    for (const d = Math.sign(to - at); at !== to; at += d) nudge(el, d, m);
+    if (!dir && document.activeElement === el) { el.blur(); if (tablet()) grow(el); } // blur: no text selection, no keyboard
+    el.classList.add('sliding');
+    if (mouse) { 
+      show(el, !!across);
+      void (document.body.requestPointerLock?.() as Promise<void> | undefined)?.catch(() => {});
+    }
   };
-  const up = () => {
+  const move = (m: PointerEvent) => {
+    if (m.pointerId !== e.pointerId || waits && !tap?.slides) return;
+    const locked = !!document.pointerLockElement; had ||= locked;
+    if (mouse && !m.buttons) { // Chrome can report moves to 0,0 and back without a button while it takes and holds the pointer: they cancel out
+      if (had && !locked) return up(); // after Esc: let go outside the window
+      lx += m.movementX; ly += m.movementY; return;
+    }
+    const mx = locked ? m.movementX + lx : m.clientX - x, my = locked ? m.movementY + ly : m.clientY - y;
+    lx = ly = 0; if (!locked) { x = m.clientX; y = m.clientY; }
+    if (locked && Math.abs(mx) + Math.abs(my) > 600) return; // Chrome on Windows now and then reports a jump that no hand made
+    dx += mx; dy += my;
+    let go = mx - my;
+    if (mouse) {
+      if (across === undefined) { if (Math.max(Math.abs(dx), Math.abs(dy)) < 3) return; across = Math.abs(dx) > Math.abs(dy); go = across ? dx : -dy; }
+      else go = across ? mx : -my;
+    } else if (name) go = mx; // up and down scrolls the panel there
+    // Ctrl is a tenth of a step; where that is finer than the field takes, a step takes ten times the way.
+    run += go / (el.dataset.whole != null && !m.shiftKey && (m.ctrlKey || m.metaKey) ? 60 : 6);
+    const n = Math.trunc(run + Math.sign(run) * 1e-6); if (!n) return;
+    run -= n; if (!el.classList.contains('sliding')) start();
+    for (let i = Math.abs(n); i; i--) nudge(el, Math.sign(n), m);
+    if (mouse) show(el, !!across);
+  };
+  const up = (u?: PointerEvent) => {
+    if (u && u.pointerId !== e.pointerId) return;
     clearTimeout(t); if (!used) { done ??= holdStill(el); nudge(el, dir, e); }
-    done?.();
+    done?.(); held.value = null; if (document.pointerLockElement) document.exitPointerLock();
     el.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowUp' })); // ends the undo step
     if (el.classList.contains('sliding')) { el.classList.remove('sliding'); el.dispatchEvent(new Event('change', { bubbles: true })); } // shows the stored value
     requestAnimationFrame(() => app.store.endMerge());
-    b.removeEventListener('pointermove', move); b.removeEventListener('lostpointercapture', up);
+    removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
   };
-  b.addEventListener('pointermove', move); b.addEventListener('lostpointercapture', up);
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up); // on the window: holding the pointer ends its capture by b
 }
 
 // The first place that covers no other control (the few over the 3D view don't count): right of the field, left of it, just outside its panel, under it.
