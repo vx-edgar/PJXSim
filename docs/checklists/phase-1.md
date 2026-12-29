@@ -763,3 +763,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click an option of another zone: that zone and option open. Undo goes back.
 - [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
 - [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
+
+## Presentation as PowerPoint (29 December)
+
+- [ ] **File › Report**, Presentation, small arrow beside **Open report**, **Save as PowerPoint**: a `.pptx` file is saved, on the Mac, on the web and on the iPad.
+- [ ] Open it in PowerPoint: no repair message, one slide for each page, and it looks like the PDF. Click a title, a list and a table: you can type in them.
+- [ ] The same with **Classic** and **Light**, and with your logo.
