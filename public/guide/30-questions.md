@@ -30,7 +30,7 @@ An iPhone or iPad does not run a file opened from Mail or Files, so the share pr
 
 ## A video is black in the share preview
 
-The client's browser can't play that kind of video. **H.264 MP4** plays everywhere; ProRes, HAP and some H.265 files don't. Convert the video, pick it again on the surface, and save a new share preview.
+The share has the video as you imported it, because your browser could not [make it smaller](26-share-preview.md#smaller-videos), and the client's browser can't play that kind. **H.264 MP4** works everywhere; HAP and some H.265 files don't. Convert the video, pick it again on the surface, and save a new share preview.
 
 ## Some buttons of the view bar or tool bar are missing
 

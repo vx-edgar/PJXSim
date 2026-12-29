@@ -779,6 +779,14 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Type a size in **Diagonal "** under **Lens** in the inspector: the lens zooms to it and the projector stays where it is. Type a size the lens can't reach: it stops at its limit, the value on the beam turns amber and a note says so.
 - [ ] Right-click a projector and press the small *i*: the values on the beam go; press it again and they come back. On the iPad: press and hold.
 
+## Smaller videos in share previews (29 December)
+
+- [ ] Share a project with a big video, as a file and as a link: the bar says **Making the videos smaller…**, and the page is much smaller than the video.
+- [ ] Open it in Chrome, in Safari and on the iPad: the video plays, loops without a gap, and looks as good as in PJxSim.
+- [ ] Share the same project again: the video is not made smaller a second time.
+- [ ] The same from the desktop app on the Mac and on Windows, once with a ProRes video.
+- [ ] The video in your project is untouched: same file, same size.
+
 ## Imported models in the Scene list (29 December)
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.

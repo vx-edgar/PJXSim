@@ -1,6 +1,6 @@
 // The share preview: one HTML page with the live stage, for looking only (src/share/, src/viewer/).
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { freshPreset, fileItem } from './helpers';
 
 const project = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value);
@@ -333,6 +333,36 @@ test('big pictures are made smaller, and see-through ones stay see-through', asy
     const c = Object.assign(document.createElement('canvas'), { width: im.naturalWidth, height: im.naturalHeight }), g = c.getContext('2d')!; g.drawImage(im, 0, 0);
     return [c.width, c.height, g.getImageData(100, 100, 1, 1).data[3], g.getImageData(c.width - 100, 100, 1, 1).data[3]];
   })).toEqual([2048, 1024, 255, 0]);
+});
+
+test('a big video travels as a small copy; the one in the project stays', async ({ page, browser }, info) => {
+  test.setTimeout(400_000);
+  await freshPreset(page);
+  const was = await page.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 2560, height: 1440 }), x = c.getContext('2d')!;
+    const paint = () => { for (let i = 0; i < 4000; i++) { x.fillStyle = `hsl(${Math.random() * 360},80%,50%)`; x.fillRect(Math.random() * 2560, Math.random() * 1440, 40, 40); } };
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: 'video/webm', videoBitsPerSecond: 80e6 }), parts: Blob[] = [], done = new Promise((r) => { rec.onstop = r; });
+    paint(); rec.ondataavailable = (e) => parts.push(e.data); rec.start(); const t = setInterval(paint, 60);
+    await new Promise((r) => setTimeout(r, 1500)); rec.stop(); clearInterval(t); await done;
+    const file = new Blob(parts, { type: 'video/webm' });
+    await new Promise<void>((r) => { const q = indexedDB.open('keyval-store'); q.onupgradeneeded = () => q.result.createObjectStore('keyval');
+      q.onsuccess = () => { const tx = q.result.transaction('keyval', 'readwrite'); tx.objectStore('keyval').put(file, 'pjx:video:big.webm'); tx.oncomplete = () => r(); }; });
+    (window as any).__pjx.app.store.commit('v', (d: any) => { d.surfaces[0].video = { name: 'big.webm' }; for (const p of d.projectors) p.pattern = 'surface'; });
+    const v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(file); await v.play(); v.currentTime = 1e6; await new Promise((r) => { v.onended = v.onseeked = r; }); // a recording says how long it is only once its end was reached
+    return { size: file.size, long: v.currentTime };
+  });
+  const file = info.outputPath('big.pjxV.html');
+  await saveFile(page, file);
+  const kept = await page.evaluate(() => new Promise<number>((r) => { const q = indexedDB.open('keyval-store'); q.onsuccess = () => { const g = q.result.transaction('keyval').objectStore('keyval').get('pjx:video:big.webm'); g.onsuccess = () => r(g.result.size); }; }));
+  expect(kept).toBe(was.size);
+  const text = readFileSync(file, 'utf8'), [, type, b64] = /data-video="big\.webm" data-type="([^"]+)">([^<]*)</.exec(text)!;
+  expect(type).toBe('video/webm'); expect(b64.length * 0.75).toBeLessThan(was.size * 0.7);
+  const { page: client, bad, context } = await open(browser, file);
+  await ready(client);
+  const size = await client.evaluate(async ([type, b64]) => { const v = document.createElement('video'); v.muted = true; v.src = `data:${type};base64,${b64}`; await v.play(); return [v.videoWidth, v.videoHeight, v.duration]; }, [type, b64]);
+  expect(size.slice(0, 2)).toEqual([1920, 1080]); expect(Math.abs(size[2] - was.long)).toBeLessThan(0.15); await expect(btn(client, 'Pause')).toBeVisible();
+  expect(bad).toEqual([]);
+  await context.close();
 });
 
 test('a video this machine does not have: no file, and its name', async ({ page }) => {

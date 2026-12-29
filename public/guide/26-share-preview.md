@@ -28,9 +28,19 @@ Before you send it:
 
 - Switched-off items, hidden layers and options you did not tick are left out. The equipment, positions and the full Technical report are inside for anyone who can open it.
 - Without videos it aims to stay under 10 MB: PJxSim sends only the shape of an imported model, not its own materials and pictures, and makes images smaller. Very detailed models lose their smallest details.
-- Videos travel as they are, so a video can still make it bigger. **H.264 MP4** plays everywhere.
+- Videos are made smaller for the web first, see [Smaller videos](#smaller-videos). A long one can still go over 10 MB.
 - If a video has to be picked again first, PJxSim names it and makes nothing.
 - A file needs a computer with Chrome, Edge, Safari or Firefox: an iPhone or iPad shows only a still picture of it.
+
+## Smaller videos
+
+**What it is for:** a share that opens fast. A 30-second Full HD video of 23 MB travels as about 12 MB and looks almost the same (only the finest texture gets a little softer); big masters shrink far more, 88 MB to about 4 MB in one test.
+
+**How to use it:** nothing to press. While the share is made, the progress bar says **Making the videos smaller…**. That takes about as long as the video plays, less on a fast computer, and only once per video until you close PJxSim.
+
+- Your project and the video you imported stay exactly as they are. Only the copy in the share is smaller.
+- A video larger than Full HD goes down to as many pixels as Full HD, in its own shape: 3840 × 2160 becomes 1920 × 1080, a wide 7680 × 1080 becomes 3840 × 540. The frame rate stays; the sound, which PJxSim never plays, is left out.
+- A video that is already small, or that your browser can't convert (HAP), travels as it is. **ProRes** is converted, so it plays for your client too.
 
 ## Choose the options
 
