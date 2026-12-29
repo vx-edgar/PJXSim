@@ -523,6 +523,7 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 /* narrower still: tools as icons (names in the tooltips), and bars wrap rather than hide anything */
 @container page (max-width: 1100px) { .act > span { display: none; } }
 .centre { container-type: inline-size; }
+@container page (min-width: 1780px) { @container (max-width: 1440px) { :root:not(.touch) .viewbar :is(.seg > button, .menu > button) { padding: 0 7px; } } } /* one row at 1920, also with Ruler */
 @container (max-width: 640px) { .toolbar .tname { display: none; } }
 @container (max-width: 1560px) { .viewbar :is(.view-top, .view-front, .view-side, [role=radio] svg), .toolbar .hint.idle { display: none; } } /* Top / Front / Side: the view cube has them */
 @container (max-width: 1100px) { .viewbar.viewbar :is(.seg > button, .menu > button) { padding: 0 6px; gap: 4px; } .viewbar.viewbar .seg { gap: 0; } }

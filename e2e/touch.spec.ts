@@ -213,13 +213,14 @@ test('a tablet on its side: the analysis modes are a list, the view bar one row'
 // Edgar, 2026-12-29: more air between the buttons on the iPad, the tools under the view in the middle there; the mouse layout stays as it was.
 for (const [width, height, touch] of [[1690, 1230, true], [1376, 960, true], [820, 1106, true], [1440, 900, false], [1920, 1080, false]] as const) test(`bars at ${width} × ${height}: ${touch ? 'air between the buttons, the bottom one centred' : 'with a mouse as before, tools at the left'}`, async ({ browser, browserName }) => {
   test.skip(touch && browserName !== 'chromium', 'isMobile needs Chromium');
-  const page = await (await browser.newContext({ viewport: { width, height }, ...(touch ? { isMobile: true, hasTouch: true } : {}) })).newPage();
+  const page = await (await browser.newContext({ viewport: { width, height }, isMobile: touch, hasTouch: touch })).newPage();
   await freshPreset(page);
   const [off, view, tools] = await page.evaluate(() => { const box = (q: string) => [...document.querySelectorAll(q)].map((x) => x.getBoundingClientRect());
     const bar = box('.toolbar')[0], seg = box('.toolbar > .seg'), gap = (q: string) => { const [a, b] = box(q); return b.left - a.right; };
     return [(seg[0].left + seg.at(-1)!.right) / 2 - (bar.left + bar.right) / 2, gap('.viewbar [aria-label=Show] > button'), gap('.toolbar [role=radio]')]; });
   if (touch) expect(Math.abs(off)).toBeLessThan(2); else { expect(off).toBeLessThan(-50); expect(tools).toBeLessThan(3); }
   if (touch) { expect(view).toBeGreaterThan(4); expect(tools).toBeGreaterThan(4); for (const b of ['.viewbar', '.toolbar']) expect((await page.locator(b).boundingBox())!.height, b).toBeLessThan(60); }
+  if (width === 1920) expect((await page.locator('.viewbar').boundingBox())!.height).toBeLessThan(60); // one row, with Ruler
   await page.context().close();
 });
 
