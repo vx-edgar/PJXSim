@@ -132,3 +132,13 @@ test('in the browser: Check for updates stays in Settings; a newer page reloads 
   await Promise.all([page.waitForEvent('load'), home.click()]);
   await expect(page.locator('.home')).toContainText('You have the latest version.');
 });
+
+test('desktop: Settings on Home opens in the main window, and closing it opens Home again', async ({ page }) => {
+  await fakeDesktop(page); await page.goto('/#home');
+  await page.locator('.home').getByRole('button', { name: 'Settings' }).click(); await expect.poll(() => calls(page)).toEqual(['home:pick']);
+  await page.goto('about:blank'); await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx); // the main window, after that pick
+  const homes = () => page.evaluate(() => (window as any).calls.filter((c: string) => c === 'home window').length);
+  await expect.poll(homes).toBe(1);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'home-settings'; });
+  await page.getByRole('button', { name: 'Close settings' }).click(); await expect.poll(homes).toBe(2);
+});

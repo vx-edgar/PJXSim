@@ -111,14 +111,14 @@ export async function showMainWindow() {
 }
 
 // An update restarts the app: save the project and note where the person is, so the app opens there again and not on Home.
-// Not when the main window is still hidden behind Home: nothing was open. False: the project could not be saved.
+// Not when the main window is still hidden behind Home, or shows only Home's Settings: nothing was open. False: the project could not be saved.
 const PLACE = 'resume';
 interface Place { id: string; view: Omit<SavedView, 'id' | 'name' | 'mode'>; selection: string[] }
 export async function saveForRestart(): Promise<boolean> {
   const { getCurrentWindow } = await import('@tauri-apps/api/window');
   if (!await app.flushAutosave()) return false;
   const { store, vp } = app;
-  if (await getCurrentWindow().isVisible()) await set(PLACE, { id: store.project.value.id, view: vp.currentView() ?? vp.orbitView(), selection: store.selection.value } satisfies Place);
+  if (overlay.value !== 'home-settings' && await getCurrentWindow().isVisible()) await set(PLACE, { id: store.project.value.id, view: vp.currentView() ?? vp.orbitView(), selection: store.selection.value } satisfies Place);
   return true;
 }
 export const forgetPlace = () => del(PLACE);

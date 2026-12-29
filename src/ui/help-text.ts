@@ -553,6 +553,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'home.preset': { name: 'From a preset', tip: 'Wall, curved screen, dome, room…', desc: 'Pick a shape, type its size, and the projectors are placed and blended for you.' },
   'home.import': { name: 'Import a 3D model', tip: 'Start from a 3D model', desc: 'OBJ, GLB / glTF, DAE, FBX or SKP. A size check helps you confirm the file\'s units.' },
   'home.open': { name: 'Open a project file', tip: 'Open a .pjx project file', desc: 'Opens a project saved with Save, for example from another computer.' },
+  'home.settings': { name: 'Settings', tip: 'Open Settings', desc: 'Units, look, shortcuts, the shared folder and the version. Closing Settings brings you back to Home.' },
   'home.guide': { name: 'User guide', tip: 'Open the user guide', key: '@guide', desc: 'How to use every part of PJxSim, from a first plan to the report and sprinkles.' },
   'home.whatsnew': { name: "What's new", tip: 'Changes in recent builds', desc: 'Opens the What\'s new page of the user guide: what changed in each build, newest first.' },
   'home.update': { name: 'Update', tip: 'Get the latest build', desc: 'The desktop app looks for a new build by itself. When one is out, this button names it, and says so if it is a pre-release (a test build). One press downloads it, saves your work, installs it and restarts with the same project open where you left it. In the browser and on an iPad it says when you have the latest version. If there is a newer one, it keeps your work and reloads the page.' },
