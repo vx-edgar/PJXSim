@@ -75,7 +75,9 @@ export function Ruler() {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!defaults.value.ruler) return;
-    const { vp } = app, el = box.current!, $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
+    const { vp } = app, was = vp.view.value, pane = vp.activePane.value, turned = was === 'persp' || typeof was === 'object';
+    if (turned) vp.setView('iso'); // no perspective, so one scale fits the whole picture (Edgar); 3D can still be picked
+    const el = box.current!, $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!;
     const top = $<HTMLCanvasElement>('.ruler-x canvas'), left = $<HTMLCanvasElement>('.ruler-y canvas'), cross = $('.big-cross'), lineX = $('.big-cross .x'), lineY = $('.big-cross .y'), pick = $('.big-cross b');
     const tagX = $('.ruler-x output'), tagY = $('.ruler-y output'), note = $('.ruler-note'), unit = $('.ruler-unit'), spotOf = spots();
     let mouse: [number, number] | null = null, drawn = '', crossed = '';
@@ -106,7 +108,8 @@ export function Ruler() {
         tagX.style.left = `${r.x + x}px`; tagY.style.top = `${r.y + y}px`;
       }
     });
-    return () => { off(); vp.pad.removeEventListener('pointermove', move); vp.pad.removeEventListener('pointerdown', move); vp.pad.removeEventListener('pointerleave', leave); };
+    return () => { if (turned && vp.activePane.value === pane && vp.view.value === 'iso') vp.setView(was);
+      off(); vp.pad.removeEventListener('pointermove', move); vp.pad.removeEventListener('pointerdown', move); vp.pad.removeEventListener('pointerleave', leave); };
   }, [defaults.value.ruler]);
   if (!defaults.value.ruler) return null;
   return <div class="rulers" ref={box} aria-hidden="true">
