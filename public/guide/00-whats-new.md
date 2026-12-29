@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks almost the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
 - **Imported models have their own heading in the Scene list**, no longer under Anchors and groups. See [The Scene list](05-selecting.md#the-scene-list).
 - **Project map:** the **Map** button at the top right shows every zone in a row with its options side by side, each with a small plan. Click an option to open it, or the page button on it for its report. See [Project map](24-layers-and-options.md#project-map).
 - **Fit all fits an upright iPad too:** a wide stage is no longer cut off at the sides, when a project opens and with **Fit all**. See [The view cube](04-moving-around.md#the-view-cube).

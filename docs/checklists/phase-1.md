@@ -773,6 +773,14 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open it in PowerPoint: no repair message, one slide for each page, and it looks like the PDF. Click a title, a list and a table: you can type in them.
 - [ ] The same with **Classic** and **Light**, and with your logo.
 
+## Smaller videos in share previews (29 December)
+
+- [ ] Share a project with a big video, as a file and as a link: the bar says **Making the videos smaller…**, and the page is much smaller than the video.
+- [ ] Open it in Chrome, in Safari and on the iPad: the video plays, loops without a gap, and looks as good as in PJxSim.
+- [ ] Share the same project again: the video is not made smaller a second time.
+- [ ] The same from the desktop app on the Mac and on Windows, once with a ProRes video.
+- [ ] The video in your project is untouched: same file, same size.
+
 ## Imported models in the Scene list (29 December)
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
