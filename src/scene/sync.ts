@@ -813,7 +813,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; untracked(() => { syncAll(store.project.value); onRedraw?.(); }); }); // labels and beams follow Settings, at once
   function setWire(on: boolean) {
     wire = on;
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);
@@ -824,7 +824,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
   effect(() => { const on = structureWire.value; untracked(() => { setWire(on); onRedraw?.(); }); });
   effect(() => { void shadowsOn.value; untracked(() => onRedraw?.()); });
-  effect(() => { void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); }); }); // the case shape or its wireframe changed: shadows too
+  effect(() => { void proxyBodies.value; void splitView.value; void structureWire.value; untracked(() => { redrawShadows(); syncAll(store.project.value); onRedraw?.(); }); }); // the case shape or its wireframe changed: shadows too
   syncAll(store.project.value);
 
   return {

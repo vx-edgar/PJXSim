@@ -777,7 +777,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Select a projector: the beam shows the diagonal in inches, beside a slanted arrow, at the top right corner of its image.
 - [ ] Type a size in **Diagonal "** under **Lens** in the inspector: the lens zooms to it and the projector stays where it is. Type a size the lens can't reach: it stops at its limit, the value on the beam turns amber and a note says so.
-- [ ] Right-click a projector and press the small *i*: the values on the beam go; press it again and they come back. On the iPad: press and hold.
+- [ ] Right-click a projector and press the small *i*: the values on the beam go; press it again and they come back, both at once, without moving the mouse. The same for **Boxy**. On the iPad: press and hold.
 
 ## Smaller videos in share previews (29 December)
 

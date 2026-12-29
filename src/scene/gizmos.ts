@@ -207,7 +207,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   if (!text) return;
   const [tw, th, tr, , , td] = text.split('|');
   // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 9.75, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
