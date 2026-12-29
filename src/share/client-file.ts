@@ -1,4 +1,5 @@
 // Share preview: the stage as it is now, in one HTML page a client opens in a browser without PJxSim (built from src/viewer/).
+import type { Box3 } from 'three';
 import { app } from '../ui/app-parts';
 import { litSamples, type LitSample } from '../analysis/lit-samples';
 import { valueOf } from '../ui/Legend';
@@ -11,10 +12,11 @@ import { videoBlob } from '../core/video';
 import { packedMeshes } from '../library/meshes';
 import { personFiles } from '../scene/people';
 import { everyOption, inOption } from '../model/options';
+import { activeProjectors } from '../model/project';
 import { resolveScene } from '../model/scene';
 import { takesLight } from '../model/structures';
-import type { Asset, Project, VideoRef } from '../model/types';
-import { clientOptions, openingView, type OpeningView } from './client-project';
+import type { Asset, Project, Vec3, VideoRef } from '../model/types';
+import { clientOptions, frontView, openingView, type OpeningView } from './client-project';
 import { onStage } from './on-stage';
 import { base64, clientHtml, pack, takePictures, thinLit, type ClientData, type ClientVideo } from './payload';
 import { packModels } from './pack-model';
@@ -87,10 +89,17 @@ export interface ClientPage { html: Blob; open: Blob; pin: boolean; videos: bool
 export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live'] } // options: the design options the client can pick from, first one first; none = the one on stage
 interface Taken { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
 
+// What the view from the front has to show: the corners of the box round the surfaces, and of one round each projector on show.
+function corners(surfaces: Box3, p: Project): Vec3[] {
+  if (surfaces.isEmpty()) return [];
+  const boxes = [[surfaces.min.toArray(), surfaces.max.toArray()], ...activeProjectors(p).map((q) => [-0.7, 0.7].map((r) => q.position.map((x) => x + r)))]; // 0.7 m: half a big body
+  return boxes.flatMap(([a, b]) => [a[0], b[0]].flatMap((x) => [a[1], b[1]].flatMap((y) => [a[2], b[2]].map((z): Vec3 => [x, y, z]))));
+}
+
 async function takeEach(options: string[], step: Step): Promise<Taken[]> {
   const { vp } = app, own = app.store.project.value, names = everyOption(own), out: Taken[] = [], only = solo.value;
   await onStage(options.map((id) => inOption(own, id)), async (p) => {
-    const view = openingView(p, { ...vp.orbitView(), mode: p.settings.mode });
+    const view = openingView(p, frontView({ ...vp.orbitView(), mode: p.settings.mode }, corners(vp.sceneBox(), p), vp.halfTan()));
     const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view, 1400, 900, 'lux', undefined, false, false);
     solo.value = null; // like Open report: the figures are for the whole show
     let report: string;

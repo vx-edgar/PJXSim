@@ -4,17 +4,25 @@ import { assetsOf } from '../model/picture';
 import { resolveScene, ancestors, measureOffset, viewLayerOn } from '../model/scene';
 import { eyesOf } from '../model/people';
 import { videoKey } from '../core/video';
+import { closeIn } from '../report/design';
 import { clone } from '../store/store';
 import type { Asset, Project, SavedView, Vec3, VideoRef } from '../model/types';
 
 export type OpeningView = Omit<SavedView, 'id' | 'name'>;
 
-// The view a share preview opens on, and Reset view goes back to: the starred one, else the camera on screen.
-export function openingView(p: Project, current: OpeningView): OpeningView {
+// The view a share preview opens on, and Reset view goes back to: the starred one as it was saved, else from the front.
+export function openingView(p: Project, front: OpeningView): OpeningView {
   const v = p.views.find((x) => x.id === p.defaultViewId);
-  if (!v) return current;
+  if (!v) return front;
   const { id: _, name: __, ...rest } = v;
   return rest;
+}
+
+// 3D from the front (+Z, a little above the middle) with all the corners in sight, in the look of the view given. half: as in closeIn.
+export function frontView(now: OpeningView, corners: Vec3[], half: number): OpeningView {
+  if (!corners.length) return now;
+  const { seatId: _, ...rest } = now;
+  return closeIn({ ...rest, kind: 'persp', target: [0, 0, 0], position: [0, 1.5e5, 1e6], up: [0, 1, 0], zoom: 1 }, corners, half);
 }
 
 export const clientProject = (p: Project): Project => build(p).project;
