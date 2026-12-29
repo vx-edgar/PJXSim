@@ -66,6 +66,17 @@ for (const [width, height] of [[1194, 790], [1024, 690], [1376, 960], [820, 1106
 
 for (const touch of [true, false]) test.describe(touch ? 'tablet' : 'mouse', () => {
   test.use({ isMobile: touch, hasTouch: touch, viewport: { width: 1194, height: 790 } });
+  test(`the values on a beam are ${touch ? '75% of their size' : 'their full size'}`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'isMobile needs Chromium');
+    await freshPreset(page);
+    // letter height on screen: a label is 64 high for letters of 34
+    const letters = () => page.evaluate(() => { const { app } = (window as any).__pjx, vp = app.vp, c = vp.camera; app.actions.select([app.store.project.value.projectors[0].id]); vp.invalidate();
+      let t: any; vp.scene.traverse((o: any) => { t = o.userData.tags?.[0] ?? t; }); if (!t) return 0;
+      const far = -t.getWorldPosition(c.position.clone()).applyMatrix4(c.matrixWorldInverse).z;
+      return (t.scale.y * 34) / 64 / ((2 * Math.tan((c.fov * Math.PI) / 360) * far) / vp.pad.getBoundingClientRect().height); });
+    await expect.poll(letters).toBeCloseTo(touch ? 9.75 : 13, 1);
+    await page.screenshot({ path: `test-results/beam-values-${touch ? 'ipad' : 'mouse'}.png` });
+  });
   test(touch ? 'dragging a handle opens no text field, so no keyboard' : 'with a mouse the box to type a value still opens', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'real touches need Chromium');
     await freshPreset(page);
