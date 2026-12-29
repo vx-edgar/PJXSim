@@ -18,6 +18,7 @@ import { clearance } from './Clearance';
 import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
 import { headOf, KINDS, onlyMeasures, type Kind } from '../model/pick';
+import { stored } from '../core/platform';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
@@ -54,7 +55,7 @@ const leftTab = signal<LeftTab>('scene');
 ['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
 
 // Folders (groups, anchors, effectors…) closed by hand in the Scene list, by id: kept while another tab is open, and in this browser.
-const closedFolders = signal<Set<string>>(new Set(JSON.parse(localStorage.getItem('pjx:sceneClosed') ?? '[]')));
+const closedFolders = signal(new Set(stored<string[]>('pjx:sceneClosed', [])));
 
 export function Outliner() {
   const tab = leftTab.value;

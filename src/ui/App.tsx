@@ -8,7 +8,7 @@ import { signal } from '@preact/signals';
 import { rem, uiScale } from '../core/view-prefs';
 import { app, overlay, reportOpen, setShut, shut, sprinklePanels, upright } from './app-parts';
 import { driveAsk, looking, turnAsk } from '../drive/config';
-import { toast } from '../core/platform';
+import { stored, toast } from '../core/platform';
 import { importCheck } from '../actions';
 import type { ComponentChild } from 'preact';
 import { TopBar, ActionBar } from './TopBar';
@@ -43,7 +43,7 @@ function SprinklePanel({ panel }: { panel: { id: string; title: string; render: 
 
 // Side panes are resizable by dragging their inner edge, and on an upright tablet the list by the bar under it (its height); remembered in this browser, as they are at Tight (Settings › Interface size).
 const PANES = { left: 264, right: 300, list: 380 };
-const paneWidths = signal<typeof PANES>({ ...PANES, ...JSON.parse(localStorage.getItem('pjx:panes') ?? '{}') });
+const paneWidths = signal<typeof PANES>({ ...PANES, ...stored('pjx:panes', {}) });
 let dragged = false; // the click that ends a drag of the handle is not a tap on it
 function Splitter({ side }: { side: keyof typeof PANES }) {
   const panel = side === 'list' ? null : upright.value ? 'side' : side; // what the handle folds away; the list only resizes

@@ -62,7 +62,7 @@ export function installHelp() {
     if (c.hasAttribute('title')) { (c as HTMLElement).dataset.tip = c.getAttribute('title')!; c.removeAttribute('title'); }
     const h = helpFor(c);
     hovered.value = h;
-    if (!h) return;
+    if (!h || c.matches('.viewport')) return; // the 3D view fills the window: its tooltip would lie on the tool bar
     timer = window.setTimeout(() => {
       tip.textContent = h.key ? `${h.tip}  ·  ${h.key}` : h.tip;
       tip.hidden = false;
