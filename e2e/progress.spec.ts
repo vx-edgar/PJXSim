@@ -79,13 +79,13 @@ test('shared folder: the upload shows how far it is in the left corner, and Rele
   await expect(page.locator('.drive-note')).toContainText('Saved to Shared folder'); await expect(bar(page)).toHaveCount(0);
 
   await page.evaluate(() => { (window as any).wait = true; }); await rename('One'); await page.keyboard.press('Control+s');
-  const work = page.locator('.toast.work'); await expect(work).toContainText('Uploading Museum…42%'); await page.waitForTimeout(600);
+  const work = page.locator('.toast.work'); await expect(work).toContainText('Uploading Museum… Don’t close this page yet42%'); await page.waitForTimeout(600);
   const at = (await work.boundingBox())!; expect(at.x).toBeLessThan(20); expect(at.y + at.height).toBeGreaterThan(820); // the bottom left corner
   await shot(page, 'upload');
   await page.evaluate(() => (window as any).go()); await expect(page.locator('.drive-note')).toContainText('Saved to Shared folder'); expect(drive.named('Museum.pjx')!.data.toString()).toContain('"One"');
 
   await rename('Two'); await page.getByRole('button', { name: 'Release edit' }).click();
-  await expect(work).toContainText('Releasing: uploading…'); await expect(work.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38'); await page.waitForTimeout(600); await shot(page, 'release');
+  await expect(work).toContainText('Releasing: uploading… Don’t close this page yet'); await expect(work.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '38'); await page.waitForTimeout(600); await shot(page, 'release');
   await page.evaluate(() => (window as any).go()); await expect(page.locator('.drive-note')).toContainText('Free to edit'); await expect(work).toHaveCount(0);
   expect(drive.named('Museum.pjx')!.data.toString()).toContain('"Two"');
   await context.close();

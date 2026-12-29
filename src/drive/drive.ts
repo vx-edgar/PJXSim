@@ -9,7 +9,7 @@ import { projectBlob, readProject, serializeProject } from '../model/file';
 import { fillAssets, keepAssets, listRecent, loadHistory, openRecent, withoutAssetData } from '../store/autosave';
 import { everyOption } from '../model/options';
 import type { Project } from '../model/types';
-import { ask, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
+import { ask, driveAsk, driveConfig, driveNote, turnAsk, type DriveRef } from './config';
 import * as api from './api';
 import { NeedSignIn, Offline, me, signedIn } from './auth';
 import { keepSnapshot } from './snapshots';
@@ -200,7 +200,11 @@ async function put(w: Waiting, name: string): Promise<api.DriveFile> {
   return api.upload(w.id, { name: fileName(name), ...(w.id ? {} : { parents: [driveConfig.value!.folder] }), properties: { ...note(Date.now()).properties, ...byMe(), pjxAt: w.at.toString(36), pjxOptions: String(everyOption(p).length) } }, projectBlob(p), (at) => uploaded(name, at));
 }
 let upBar: ReturnType<typeof progress> | null = null;
-const uploaded = (name: string, at: number) => void (going ? handBar?.step(at * 0.9, 'Releasing: uploading…') : (upBar ??= progress(`Uploading ${name}…`, at)).step(at));
+let moved = 0; // when the upload last got further
+let rest: Promise<unknown> = Promise.resolve(); // the small things after an upload: the note who has it, Home's picture
+const also = (x: Promise<unknown>) => { rest = Promise.all([rest, x.catch(() => {})]); };
+const KEEP = isDesktop ? '' : ' Don’t close this page yet'; // a closed page can't go on, and an iPad asks nothing when it is closed
+const uploaded = (name: string, at: number) => { moved = Date.now(); void (going ? handBar?.step(at * 0.9, `Releasing: uploading…${KEEP}`) : (upBar ??= progress(`Uploading ${name}…${KEEP}`, at)).step(at)); };
 const pictures = new Map<string, string>(); // Home's picture of a copy that was saved and never opened, by its project
 // f: the file with this save in it.
 function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unknown> } {
@@ -214,14 +218,14 @@ function sent(w: Waiting, f: api.DriveFile): { held: boolean; kept: Promise<unkn
     if (held && held !== f.id) release();
     if (held !== f.id) room = ''; // hold() gives it one
     held = f.id; looking = null;
-    if (!room) void hold(f).then(status, () => {}); // else at the next sign of life
+    if (!room) also(hold(f).then(status)); // else at the next sign of life
     followName({ id: f.id, name: f.name });
     const pic = app.vp.thumbnail();
-    if (pic) void putPicture(f.id, pic).catch(() => {});
+    if (pic) also(putPicture(f.id, pic));
   } else {
     const pic = pictures.get(w.project);
-    if (pic) { pictures.delete(w.project); void putPicture(f.id, pic).catch(() => {}); }
-    void api.patch(f.id, { properties: { pjxOpen: null } }).catch(() => {});
+    if (pic) { pictures.delete(w.project); also(putPicture(f.id, pic)); }
+    also(api.patch(f.id, { properties: { pjxOpen: null } }));
   }
   return { held: held === f.id, kept };
 }
@@ -322,9 +326,22 @@ export async function save(p: Project, as: boolean, auto = false): Promise<'here
 }
 
 // Saves that wait go up by themselves when nothing changed on the other side; the rest are asked about when opened.
-export const flush = () => (flushing ??= work().finally(() => { flushing = null; status(); }));
+// One window at a time on the desktop: on Windows PJxSim can be started again while a closed one still uploads, and both would send the same save.
+const alone = (fn: () => Promise<void>): Promise<void> => (isDesktop && navigator.locks ? navigator.locks.request('pjx:upload', fn) : fn());
+export const flush = () => (flushing ??= alone(work).finally(() => { flushing = null; status(); }));
 // From the Save on: the upload itself starts a moment later, once it has read its list. Closing in between would stop it unseen.
 export const goingUp = () => !!flushing && signedIn.value && navigator.onLine && waiting.value.some((w) => !w.clash);
+// The desktop closes: its window is hidden and this ends what is under way (ui/close-window.ts). False: the window came back meanwhile.
+export const unfinished = () => goingUp() || (going && signedIn.value && navigator.onLine);
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export async function finish(back: () => Promise<boolean>): Promise<boolean> {
+  moved = Date.now();
+  // A question can't be answered in a hidden window, and an upload that stands still must not keep PJxSim running: both wait for the next start.
+  while (unfinished() && !driveAsk.value && Date.now() - moved < 120_000) { await pause(300); if (await back()) return false; }
+  const free = async () => { await rest; if (held && !coming(held)) await api.patch(held, { properties: { pjxOpen: null } }); };
+  if (navigator.onLine) await Promise.race([free().catch(() => {}), pause(10_000)]);
+  return !await back();
+}
 const upload = () => (flushing ? flushing.then(flush) : flush()); // whatever waits by now
 async function work() {
   await loadWaiting();

@@ -28,10 +28,12 @@
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
 - **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
+- **Close PJxSim while it uploads:** in the desktop app the window goes away, the upload finishes in the background, and then PJxSim quits by itself. On the web and the iPad the bar says **Don’t close this page yet**. See [Saving](34-shared-folder.md#saving).
 - **More room between the buttons on the iPad:** in the three bars around the 3D view, as far as the screen allows. The tool bar under the view now sits in the middle there.
 - **Ruler and crosshair:** the **Ruler** button beside Grid shows rulers along the view, in your unit, and a crosshair as wide as the view in place of the mouse pointer. See [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair).
 - **All your settings go with you:** not only the shortcuts, also the interface size, colours, units, snapping and the rest are saved with your Google account, so every device is the same. See [The same on every device](28-settings.md#the-same-on-every-device).
 - **Share previews start on your starred view**, just as you saved it. With no star they start in 3D from the front. See [Share preview](26-share-preview.md).
+- **Offline only when it is:** Home asks Google a second time before it says **Offline**. See [Without internet](34-shared-folder.md#without-internet).
 
 ## 28 December 2026
 
