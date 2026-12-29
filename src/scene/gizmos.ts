@@ -206,7 +206,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   if (!text) return;
   const [tw, th, tr, , , td] = text.split('|');
   // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 9.75, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
@@ -277,15 +277,15 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
   return sprite;
 }
 
-// The image diagonal as Edgar drew it: the number on a slant, an arrow at each end. No box: a dark edge keeps it readable on a bright image.
+// The image diagonal as Edgar drew it: the number level, a short slanted arrow at each end. No box: a dark edge keeps it readable on a bright image.
 function diagonalLabel(text: string) {
-  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif', slant = Math.PI / 6;
+  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif';
   ctx.font = font;
-  const half = ctx.measureText(text).width / 2 + 12, end = half + 46; // from the middle to where an arrow starts and to its tip
-  c.width = Math.ceil(2 * (end * Math.cos(slant) + 16)); c.height = Math.ceil(2 * (end * Math.sin(slant) + 22));
-  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(-slant);
+  const x = ctx.measureText(text).width / 2 + 6, y = 8, long = 24; // where an arrow starts, from the middle, and how far it goes each way
+  c.width = Math.ceil(2 * (x + long + 8)); c.height = 2 * (y + long + 8);
+  ctx.translate(c.width / 2, c.height / 2);
   ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineCap = ctx.lineJoin = 'round';
-  const arrows = new Path2D([-1, 1].map((s) => `M${s * half} 0H${s * end}M${s * (end - 13)} -10L${s * end} 0L${s * (end - 13)} 10`).join(''));
+  const arrows = new Path2D([-1, 1].map((s) => `M${s * x} ${-s * y}l${s * long} ${-s * long}m${-s * 14} 0h${s * 14}v${s * 14}`).join(''));
   ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 10; ctx.stroke(arrows); ctx.strokeText(text, 0, 1);
   ctx.strokeStyle = ctx.fillStyle = '#ffd166'; ctx.lineWidth = 3.5; ctx.stroke(arrows); ctx.fillText(text, 0, 1);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
