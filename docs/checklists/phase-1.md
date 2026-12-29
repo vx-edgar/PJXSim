@@ -740,6 +740,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Drag to slide the view, **Shift + left drag** to orbit, and drag the view cube: each time the view stops the moment your mouse does.
 
+## Orbit and pan speed, and the zoom (29 December)
+
+- [ ] Drag the slider under the view cube up: the same drag orbits and pans further. Down: finer. Right-click it: 1× again.
+- [ ] Close PJxSim and open it again: the slider is where you left it.
+- [ ] Turn the wheel in on a wall for a long time: the zoom keeps going, through the wall, without **Zoom extents**.
+- [ ] On the iPad: the slider changes one-finger orbit and two-finger pan, and a new pinch carries on where the last one slowed.
+
 ## New Move, Rotate and Scale handles (29 December)
 
 - [ ] Select a wall and press **M**, **R**, then **E**: thin arrows, rings and boxes. Red is X, green is Y, blue is Z, and each arrow points the way that axis counts up.
