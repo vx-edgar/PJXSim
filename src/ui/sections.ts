@@ -62,25 +62,26 @@ export function setStartsOpen(kind: Kind, id: string, open: boolean) {
 const itemsOf = (el: Element) => [...el.parentElement!.children].filter((x): x is HTMLElement => x instanceof HTMLElement && !!x.dataset.section)
   .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
 const scrollerOf = (el: Element | null): Element | null => !el || (el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY)) ? el : scrollerOf(el.parentElement);
-// across: the items stand side by side (the page strip), so ← / → too.
+// across: the items stand side by side (the page strip), so ← / → too. 'grid': side by side in rows that go on below (the report's views).
 export const dragProps = (kind: Kind) => sortProps((id, target, after) => save(kind, { order: moveBeside(sectionOrder(kind), id, target, after) }));
-export const sortProps = (put: (id: string, target: string, after: boolean) => void, across = false) => ({
+export const sortProps = (put: (id: string, target: string, after: boolean) => void, across: boolean | 'grid' = false) => ({
   onPointerDown: (e: PointerEvent) => {
     if (e.button !== 0 || (e.target as Element).closest('input')) return;
-    const el = (e.currentTarget as Element).closest<HTMLElement>('[data-section]')!, items = itemsOf(el), scroller = across ? el.parentElement : scrollerOf(el), at = (m: PointerEvent) => (across ? m.clientX : m.clientY), y0 = at(e);
-    const span = (x: Element) => { const r = x.getBoundingClientRect(); return across ? [r.left, r.right] : [r.top, r.bottom]; };
-    let y = y0, on = false, frame = 0, drop: { el: HTMLElement; after: boolean } | null = null;
+    const el = (e.currentTarget as Element).closest<HTMLElement>('[data-section]')!, items = itemsOf(el), grid = across === 'grid', strip = across === true, scroller = strip ? el.parentElement : scrollerOf(el), at = (m: PointerEvent) => (strip ? m.clientX : m.clientY), y0 = at(e), x0 = e.clientX;
+    const span = (x: Element) => { const r = x.getBoundingClientRect(); return strip ? [r.left, r.right] : [r.top, r.bottom]; };
+    let y = y0, x = x0, on = false, frame = 0, drop: { el: HTMLElement; after: boolean } | null = null;
     const unmark = () => { for (const x of items) x.classList.remove('drop-before', 'drop-after'); };
     const tick = () => {
-      if (scroller) { const [a, b] = span(scroller); scroller[across ? 'scrollLeft' : 'scrollTop'] += y < a + 40 ? -10 : y > b - 40 ? 10 : 0; }
-      const next = items.find((x) => { const [a, b] = span(x); return y < (a + b) / 2; });
-      drop = next ? { el: next, after: false } : { el: items[items.length - 1], after: true };
+      if (scroller) { const [a, b] = span(scroller); scroller[strip ? 'scrollLeft' : 'scrollTop'] += y < a + 40 ? -10 : y > b - 40 ? 10 : 0; }
+      const mid = (i: HTMLElement) => { const r = i.getBoundingClientRect(); return [(r.left + r.right) / 2, (r.top + r.bottom) / 2]; }, far = (i: HTMLElement) => { const [a, b] = mid(i); return Math.hypot(x - a, y - b); };
+      const near = grid && items.reduce((a, b) => (far(b) < far(a) ? b : a)), next = items.find((i) => { const [a, b] = span(i); return y < (a + b) / 2; });
+      drop = near ? { el: near, after: x > mid(near)[0] } : next ? { el: next, after: false } : { el: items[items.length - 1], after: true };
       unmark(); drop.el.classList.add(drop.after ? 'drop-after' : 'drop-before');
       frame = requestAnimationFrame(tick);
     };
     const move = (m: PointerEvent) => {
-      y = at(m);
-      if (on || Math.abs(y - y0) < 5) return;
+      y = at(m); x = m.clientX;
+      if (on || (Math.abs(y - y0) < 5 && !(grid && Math.abs(x - x0) >= 5))) return;
       on = true; el.classList.add('dragged'); document.body.classList.add('section-drag'); tick();
     };
     const end = (keep: boolean) => {

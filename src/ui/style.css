@@ -549,7 +549,10 @@ body.home-window { overflow: hidden; }
 .report-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: start; } .report-views > div { position: relative; min-width: 0; }
 .report-views .shot, .report-views .snap { display: block; width: 100%; aspect-ratio: 14 / 9; padding: 0; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; background: #111; cursor: pointer; } .report-views .shot:hover { border-color: #6a6a6a; } .report-views img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .report-views .snap { display: flex; align-items: center; justify-content: center; gap: 6px; border-style: dashed; border-color: #4a4a4a; color: var(--muted); background: none; } .report-views .snap:hover:not(:disabled) { color: var(--text); border-color: #6a6a6a; }
-.report-views .check, .report-views span { margin: 4px 0 0; overflow-wrap: anywhere; } .report-views .btn.icon { position: absolute; top: 4px; right: 4px; background: rgba(20, 20, 20, .75); opacity: 0; } .report-views > div:is(:hover, :focus-within) .btn.icon, .touch .report-views .btn.icon { opacity: 1; }
+.report-views .check, .report-views .name { margin: 4px 0 0; overflow-wrap: anywhere; } .report-views .btn.icon { position: absolute; top: 4px; right: 4px; background: rgba(20, 20, 20, .75); opacity: 0; } .report-views > div:is(:hover, :focus-within) .btn.icon, .touch .report-views .btn.icon { opacity: 1; }
+.report-views .btn.pen { right: 36px; } .touch .report-views .btn.pen { right: 46px; } .report-views > div:focus { outline: none; } .report-views .field { margin-top: 4px; width: 100%; }
+.report-views .grip { display: none; } .touch .report-views .grip { display: grid; position: absolute; top: 4px; left: 4px; width: 34px; height: 34px; border-radius: 6px; background: rgba(20, 20, 20, .75); color: #fff; opacity: 1; }
+.report-views > .drop-before { box-shadow: -7px 0 0 -5px var(--on); } .report-views > .drop-after { box-shadow: 7px 0 0 -5px var(--on); }
 /* the pages of the report under the 3D view */
 .centre-foot { flex: none; min-width: 0; } .upright .centre-foot { grid-area: bar; }
 .report-strip { display: flex; align-items: flex-start; gap: 14px; padding: 11px 14px 8px; overflow: auto hidden; border-top: 1px solid var(--line); background: var(--panel); scrollbar-width: thin; }
