@@ -49,7 +49,7 @@ async function loop() {
       if (res.status !== 200) { await sleep(3000); continue; }
       const cmd = await res.json() as { id: number; tool: string; args: Record<string, unknown> };
       connectorLast.value = cmd.tool;
-      if (overlay.value === 'start') overlay.value = null; // Claude works in the open project, so show it
+      if (overlay.value === 'start' || overlay.value === 'home-settings') overlay.value = null; // Claude works in the open project, so show it
       if (isDesktop) await import('../ui/home-window').then((m) => m.showMainWindow()).catch(() => {});
       const { runTool } = await import('./handlers'); // loaded on first use, not at app start
       const out = await runTool(cmd.tool, cmd.args);
