@@ -3,8 +3,9 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { app } from './app-parts';
 import { ringsAt } from '../scene/interact';
+import { AXIS_COLOUR } from '../scene/handle-look';
 
-const AXES = [['x', 'X', '#ff4040'], ['y', 'Y', '#2ad02a'], ['z', 'Z', '#5b8cff']] as const; // the colours of the rings
+const AXES = [['x', 'X', AXIS_COLOUR.X], ['y', 'Y', AXIS_COLOUR.Z], ['z', 'Z', AXIS_COLOUR.Y]] as const; // the colours of the rings
 
 export function RotateSliders() {
   const at = document.documentElement.classList.contains('touch') ? ringsAt.value : null, ref = useRef<HTMLDivElement>(null);
