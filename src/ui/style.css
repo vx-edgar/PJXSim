@@ -75,6 +75,18 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .cube-modes button.on { color: var(--on); background: var(--on-fill); }
 .viewport-host { position: absolute; inset: 0; }
 .viewport-host canvas { display: block; touch-action: none; }
+/* rulers and the big crosshair (ui/Ruler.tsx): they stand outside the view, which makes room, so what lies over the view moves along */
+.viewport-wrap.ruled { --ruler: 22px; margin: var(--ruler) 0 0 var(--ruler); } .ruled .view-pad { cursor: none; } .rulers { position: absolute; inset: 0; pointer-events: none; }
+:is(.ruler-x, .ruler-y, .ruler-unit) { position: absolute; background: var(--panel); } .rulers canvas { position: absolute; }
+.ruler-x { left: 0; right: 0; top: calc(-1 * var(--ruler)); height: var(--ruler); border-bottom: 1px solid var(--line); } .ruler-y { top: 0; bottom: 0; left: calc(-1 * var(--ruler)); width: var(--ruler); border-right: 1px solid var(--line); }
+.ruler-unit { top: calc(-1 * var(--ruler)); left: calc(-1 * var(--ruler)); width: var(--ruler); height: var(--ruler); display: grid; place-items: center; font-size: 9.5px; color: var(--muted); border: solid var(--line); border-width: 0 1px 1px 0; }
+.rulers output { position: absolute; padding: 1px 5px; border-radius: 3px; background: var(--on); color: var(--lamp-ink); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ruler-x output { top: 2px; transform: translateX(-50%); } .ruler-y output { left: 2px; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg); padding: 5px 1px; }
+.ruler-note { position: absolute; margin: 6px 8px; font-size: 10.5px; color: var(--muted); text-shadow: 0 0 3px #000; } .viewport-wrap:has(> .pane) .ruler-note { margin-top: 40px; }
+.big-cross { position: absolute; overflow: hidden; } .big-cross :is(i, b) { position: absolute; left: 0; top: 0; }
+.big-cross i { --bw: grayscale(1) invert(1) brightness(1.8) contrast(20); -webkit-backdrop-filter: var(--bw); backdrop-filter: var(--bw); } /* one pixel of the screen thin (Edgar), so no dark edge: white, and black where the picture under it is nearly white */
+.big-cross .x { width: 100%; height: var(--hair); } .big-cross .y { width: var(--hair); height: 100%; }
+.big-cross b { width: 9px; height: 9px; margin: -4px; border: var(--hair) solid #fff; }
 .view-pad { position: absolute; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pane { position: absolute; pointer-events: none; border: 1px solid var(--line); }
 .pane.on { border-color: var(--on); z-index: 1; }
@@ -775,7 +787,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .touch .viewbar.viewbar :is(.seg > button, .menu > button) { min-width: 0; padding: 0 4px; } .touch .viewbar.viewbar .seg > .fold { min-width: 20px; padding: 0; } .touch .left-foot .active-layer > span { display: none; } /* one row on an 11" with both panels open */
 .touch .viewbar .seg:not(:last-child) .menu:not(:first-child) > .btn > svg:last-child { display: none; }
 /* --sp: more air between the buttons (Edgar), up to 18px, as far as the bar has room for it on one row */
-.touch .actionbar { --sp: clamp(0px, (100cqi - 900px) / 16, 18px); } .touch .viewbar { --sp: clamp(0px, (100cqi - 700px) / 13, 18px); }
+.touch .actionbar { --sp: clamp(0px, (100cqi - 900px) / 16, 18px); } .touch .viewbar { --sp: clamp(0px, (100cqi - 745px) / 14, 18px); }
 .touch .toolbar { --sp: clamp(0px, (100cqi - 680px) / 11, 18px); } .touch .toolbar:has(.pick) { --sp: clamp(0px, (100cqi - 780px) / 13, 18px); } .touch .toolbar:has(.hint:not(.idle)) { --sp: clamp(0px, (100cqi - 1340px) / 20, 18px); } /* while measuring */
 .touch :is(.actionbar, .viewbar.viewbar, .toolbar) .seg { gap: var(--sp); } .touch :is(.viewbar, .toolbar) { column-gap: calc(11px + var(--sp)); } .touch :is(.viewbar, .toolbar) .seg + .seg::before { left: calc(-6px - var(--sp) / 2); }
 .touch :is(.actionbar, .mid-tools) { column-gap: calc(15px + var(--sp)); } .touch .actionbar :is(.seg + .seg, .mid-tools)::before { left: calc(-8px - var(--sp) / 2); }
@@ -817,13 +829,14 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .upright .centre { display: contents; } .upright .viewbar { grid-area: views; } .upright .viewport-wrap { grid-area: view; }
 .upright aside.left { border: 0; border-left: 1px solid var(--line); } .upright aside.right { border-top: 0; }
 .upright .actionbar.actionbar { display: flex; flex-flow: column nowrap; align-items: center; justify-content: flex-start; gap: calc(13px + var(--sp)); padding: 4px 0; overflow: hidden auto; scrollbar-width: none; border: 0; border-right: 1px solid var(--line); }
-.upright .actionbar.actionbar { --sp: clamp(0px, (100cqb - 800px) / 14, 14px); } .upright .viewbar.viewbar { --sp: clamp(0px, (100cqi - 754px) / 13, 18px); }
+.upright .actionbar.actionbar { --sp: clamp(0px, (100cqb - 800px) / 14, 14px); } .upright .viewbar.viewbar { --sp: clamp(0px, (100cqi - 799px) / 14, 18px); }
 .upright .mid-tools.mid-tools { position: relative; flex-direction: column; gap: calc(13px + var(--sp)); } .upright .actionbar .seg { flex-direction: column; } .upright .actionbar .tname { display: none; }
 .upright .actionbar.actionbar :is(.seg > button, .menu > button) { width: 48px; padding: 0; gap: 2px; } .upright .actionbar .fold.fold { height: 26px; } .upright .actionbar button.fold svg { transform: rotate(90deg); }
 .upright .actionbar.actionbar :is(.seg + .seg, .mid-tools)::before { left: 6px; right: 6px; top: calc(-7px - var(--sp) / 2); bottom: auto; width: auto; height: 1px; transform: scaleY(.5); }
 .upright .actionbar :is(.menu > .btn, .seg > button) { position: relative; } .upright .actionbar :is(.menu > .btn > svg:last-child, i.fold) { position: absolute; right: 2px; bottom: 5px; } .upright .actionbar .menu > .btn > svg:last-child { transform: scale(.7); } /* the icon in line with the others, its caret small in the corner */
 .upright .viewbar :is(.view-top, .view-front, .view-side) { display: none; } .upright .toolbar:has(.pick):not(:has(.hint:not(.idle))) { --sp: clamp(0px, (100cqi - 840px) / 14, 18px); } .upright .toolbar { column-gap: calc(3px + var(--sp)); padding-inline: 3px; } .upright .toolbar .seg + .seg::before { left: calc(-2px - var(--sp) / 2); } /* one row each on an 11" */
 @container page (max-width: 799px) { .app.upright { grid-template-areas: "top top top" "tools views views" "tools view left" "tools view grip" "tools view right" "tools bar bar"; } } /* iPad mini: the bottom bar takes two rows, so the tools keep their height */
+@container page (max-width: 1250px) { .touch .viewbar.viewbar :is(.seg > button, .menu > button) { padding: 0 2px; } .touch .viewbar.viewbar { --sp: clamp(0px, (100cqi - 650px) / 14, 18px); } .touch .upright .viewbar.viewbar { --sp: clamp(0px, (100cqi - 704px) / 14, 18px); } } /* one row still, with Ruler */
 .upright .splitter.right, .upright .grab.at-right { grid-area: view; }
 .upright .splitter.list { grid-area: grip; position: relative; inset: 0; width: auto; display: grid; place-items: center; cursor: row-resize; background: var(--panel); border-left: 1px solid var(--line); }
 .upright .splitter.list::before { content: ''; width: 46px; height: 5px; border-radius: 3px; background: #6a6a6a; }

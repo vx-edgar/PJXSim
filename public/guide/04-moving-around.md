@@ -50,7 +50,7 @@ The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits e
 ![The view bar](img/04-viewbar.jpg)
 
 1. **Camera:** the layout, **Perspective** (3D), **Top**, **Front**, **Side**, **Through lens**, **From seat** and **Saved views**. The flat views read like a plan or an elevation. On a laptop screen they are on the view cube.
-2. **What shows:** **Grid** (G), the 1 m floor grid, **Beams** (B) and **Scale**.
+2. **What shows:** **Grid** (G), the 1 m floor grid, **Ruler**, **Beams** (B) and **Scale**.
 3. **How it is drawn:** **X-ray**, **Boxy** and **Simplify**.
 4. **Analysis:** the [analysis modes](18-analysis.md).
 
@@ -82,6 +82,20 @@ PJxSim remembers which groups are folded.
 ![Looking through a projector's lens](img/04-lens.jpg)
 
 **Look through lens** in the inspector and **View from projector** in the action ring do the same.
+
+## Ruler and crosshair
+
+**What it is for:** reading places and sizes straight off the view, and seeing what lines up with what.
+
+**How to use it:** press **Ruler**, beside Grid. Rulers stand along the top and left of the view, in the unit from [Settings](28-settings.md#units-and-view), and the mouse pointer becomes a crosshair as wide as the view. Its place is marked on both rulers. Press **Ruler** again to turn it off.
+
+![The rulers and the crosshair in the Front view](img/04-ruler.jpg)
+
+- **Top, Front, Side and the other flat views:** the rulers read the project's own X, Y and Z, named at the end of each ruler.
+- **3D, ISO, through a lens and from a seat:** 0 is at the item you selected, else at the point the view turns about. Sizes are true at the distance named at the top left, for what faces you: things nearer look bigger, things further away smaller. For an exact size use **Measure**.
+- **Measure and Tape:** the big crosshair jumps to the corner or edge they snap to.
+- **Split view:** the rulers and the crosshair belong to the view you work in.
+- **On the iPad:** the crosshair goes where you touch.
 
 ## Beams
 

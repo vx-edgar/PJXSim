@@ -795,3 +795,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## No stripes in the share preview (29 December)
 
 - [ ] Put something between a projector and the wall, with **Shadows** on, and make a share preview: the blocked place is plain there, with no stripes, also in the picture you see while it opens.
+
+## Ruler and crosshair (29 December)
+
+- [ ] Press **Ruler** beside Grid: rulers stand along the top and left of the view and the mouse becomes a crosshair as wide as the view, with its place marked on both rulers.
+- [ ] Change **Settings › Working › Units**: the rulers follow.
+- [ ] In Top, Front and Side the marks read the same X, Y and Z as the hover box.
+- [ ] In 3D, select a wall: 0 is at its middle, and the top left says **Sizes true at** its name.
+- [ ] iPad: touch the view and the crosshair goes there.

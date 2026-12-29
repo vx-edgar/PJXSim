@@ -56,6 +56,7 @@ export default {
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
     if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();
     await s.wait(1000); await s.shot('04-beams', { clip: VIEW });
+    await s.run(({ vp }) => vp.setView('front')); await s.view('Ruler').click(); await s.wait(1000); { const b = await s.page.locator('.view-pad').boundingBox(); await s.page.mouse.move(b.x + b.width * .4, b.y + b.height * .45); } await s.wait(800); await s.shot('04-ruler', { clip: '.centre', mouse: null }); await s.view('Ruler').click();
     await s.run(({ vp, P }) => vp.setView({ lens: P().projectors[0].id })); await s.wait(1000); await s.shot('04-lens', { clip: VIEW });
     await s.run(({ vp }) => { vp.setView('persp'); vp.setLayout('four'); vp.frameAll(); }); await s.select('PJ 1'); await s.wait(1500);
     await s.shot('04-split', { clip: '.centre', marks: [[s.page.locator('.viewbar .menu').first()], [s.page.locator('.pane select').first()]] });
