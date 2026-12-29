@@ -22,13 +22,14 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 **How to use it**
 
-1. Press the **gauge** in the bar under the view cube.
-2. Drag the slider **right** to turn and slide further with the same drag, to 2×, or **left** for finer moves, to 0.1×.
-3. Right-click it to go back to **1×**.
+1. Drag the slider under the view cube **up** to turn and slide further with the same drag, to 2×, or **down** for finer moves, to 0.1×.
+2. Right-click it to go back to **1×**.
 
-![The speed slider in the bar under the view cube](img/04-speed.jpg)
+![The speed slider under the view cube](img/04-speed.jpg)
 
-PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own.
+PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low view, or with a long legend open, the slider stands beside the cube.
+
+On an iPad or tablet, press the **gauge** in the bar under the cube: the slider opens there, and goes right for further, left for finer.
 
 ## The view cube
 
@@ -37,12 +38,16 @@ PJxSim keeps the speed for all your projects. The wheel and **W A S D** have the
 **How to use it**
 
 1. Click a face, such as **Front** or **Top**, to look straight at it.
-2. Press **3D** in the bar under it for a list: **3D** goes back to the perspective view, **ISO** is 3D with parallel lines, handy for drawings. **World** and **Object** choose [which way the handles point](06-moving.md).
-3. Use the two buttons beside it to fit the stage in the view.
+2. Press **3D** to go back to the perspective view, or **ISO** for 3D with parallel lines, handy for drawings.
+3. Use the buttons under it to zoom and fit.
 
 ![The view cube and its buttons](img/04-cube.jpg)
 
-**Zoom extents** fits every surface and model. **Fit all** fits everything visible, projectors and seats too, without turning the camera. To zoom, drag the **zoom slider** under the cube (up is closer), turn the wheel, pinch, or press + and -. **F** goes to what is selected.
+The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits every surface and model. **Frame selection** fits what is selected. **Fit all** fits everything visible, projectors and seats too, without turning the camera.
+
+On an iPad or tablet there is one short bar under the cube: **3D** opens a list with **ISO**, **World** and **Object**, two buttons are **Zoom extents** and **Fit all**, and the gauge is the speed. Zoom with a pinch, or with the **zoom slider** at the right edge (up is closer).
+
+![The bar and the zoom slider on an iPad](img/04-cube-tablet.jpg)
 
 ## The view bar
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshPreset, cubeItem } from './helpers';
+import { freshPreset, cubeItem, viewportCentre } from './helpers';
 
 test.use({ hasTouch: true });
 
@@ -264,4 +264,25 @@ test.describe('seat view', () => {
     await page.evaluate(() => (window as any).__pjx.app.vp.setView('persp')); await expect(stick).toHaveCount(0); expect(await pushed()).toEqual({ x: 0, y: 0 });
     await touch('End');
   });
+});
+
+test('the zoom slider by the cube: up is closer, it follows the wheel, and works in ISO', async ({ page }) => {
+  await freshPreset(page); const cam = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return { pos: vp.camera.position.toArray() as number[], target: vp.orbit.target.toArray() as number[] }; });
+  const slider = page.getByRole('slider', { name: 'Zoom' }), at = () => slider.evaluate((e: HTMLInputElement) => +e.value), c = await viewportCentre(page);
+  const away = async () => { const v = await cam(); return Math.hypot(...v.pos.map((p, i) => p - v.target[i])); };
+  await slider.fill('-0.5'); await expect.poll(away).toBeCloseTo(10 ** 0.5, 1);
+  await slider.fill('-2'); await expect.poll(away).toBeCloseTo(100, 0);
+  await page.mouse.move(c.x, c.y); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100);
+  await expect.poll(at).toBeGreaterThan(-1.95);
+  await (await cubeItem(page, 'ISO')).click();
+  const zoom = () => page.evaluate(() => (window as any).__pjx.app.vp.camera.zoom), z = await zoom(), v = await at();
+  await slider.fill((v + 0.4).toFixed(2)); await expect.poll(zoom).toBeGreaterThan(z * 2);
+});
+
+test('on a tablet the gauge in the short bar opens the speed slider; the mouse controls are not there', async ({ page }) => {
+  await freshPreset(page);
+  const cube = page.getByRole('group', { name: 'View cube' });
+  await expect(cube.getByRole('radio', { name: 'World', exact: true })).toHaveCount(0); await expect(cube.getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
+  await cube.getByRole('button', { name: 'Speed', exact: true }).tap(); await page.getByRole('slider', { name: 'Orbit and pan speed' }).fill('2');
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
 });
