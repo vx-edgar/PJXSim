@@ -122,9 +122,8 @@ test('shortcuts go with the person: another device has them, another person does
   await a.reload(); await expect.poll(() => keys(a)).toEqual({ measure: ['7'], tape: ['8'] });
   // Ben on Ana's Mac starts with the built-in keys, and Ana's stay hers
   await a.evaluate(() => localStorage.removeItem('pjx:access')); await enter(a); // Ana again: nothing changes
-  await a.evaluate(() => localStorage.setItem('pjx:access', JSON.stringify({ refresh: 'ben@example.com', uid: 'ben', email: 'ben@example.com', name: 'BEN', ok: Date.now() })));
   const ben = await db.person(browser, 'ben@example.com'), c = await ben.newPage(), state = await mac.storageState();
-  await c.addInitScript((s) => { if (!localStorage.getItem('pjx:access')) for (const { name, value } of s) localStorage.setItem(name, value); }, state.origins[0].localStorage);
+  await c.addInitScript((s) => { if (!localStorage.getItem('pjx:access')) for (const { name, value } of s) localStorage.setItem(name, name === 'pjx:access' ? JSON.stringify({ refresh: 'ben@example.com', uid: 'ben', email: 'ben@example.com', name: 'BEN', ok: Date.now() }) : value); }, state.origins[0].localStorage); // Ana's Mac as she left it, with Ben signed in
   await c.goto('/'); await expect.poll(() => keys(c)).toEqual({}); expect(db.users.ana).toContain('"measure":["7"]');
   for (const x of [mac, ipad, ben]) await x.close();
 });
