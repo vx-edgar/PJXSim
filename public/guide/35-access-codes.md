@@ -51,6 +51,14 @@ The lock stops ordinary use. The web page and the code of PJxSim are public, so 
         ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')"
       }
     },
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "keys": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+        "$other": { ".validate": false }
+      }
+    },
     "access": {
       ".read": "auth != null && auth.token.email_verified === true && auth.token.email === 'you@gmail.com'",
       ".write": "auth != null && auth.token.email_verified === true && auth.token.email === 'you@gmail.com'",
