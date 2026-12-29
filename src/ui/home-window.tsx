@@ -8,7 +8,7 @@ import { app, overlay } from './app-parts';
 import { toast, toasts } from '../actions';
 import type { Toast } from '../core/platform';
 import { driveAsk, turnAsk } from '../drive/config';
-import { filePaths } from '../core/platform';
+import { filePaths, stored } from '../core/platform';
 import { StartScreen, runPick, runRename, type HomePick, type HomeRename } from './StartScreen';
 import { Guide } from './Guide';
 import { Toasts } from './Overlays';
@@ -78,10 +78,10 @@ export async function startHomeWindow(): Promise<boolean> {
       if (open) return open.setFocus();
       const visible = await main.isVisible();
       // the side menu and three project cards, the shape Home has in the browser
-      const kept: { w: number; h: number } | null = JSON.parse(localStorage.getItem(SIZE) ?? 'null'); // the size Home was last given
+      const kept = stored<{ w?: number; h?: number }>(SIZE, {}); // the size Home was last given
       const k = uiScale.value; // Settings › Interface size: the size is kept as at Tight
-      const w = Math.min((kept?.w ?? 1120) * k, screen.availWidth);
-      const h = Math.min(kept?.h ? kept.h * k : Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
+      const w = Math.min((kept.w ?? 1120) * k, screen.availWidth);
+      const h = Math.min(kept.h ? kept.h * k : Math.max(560, Math.round(screen.availHeight * 0.92)), screen.availHeight);
       const home = new WebviewWindow(LABEL, {
         url: 'index.html#home', title: 'PJxSim', width: w, height: h, center: true,
         minWidth: Math.min(640 * k, w), minHeight: Math.min(480 * k, h), backgroundColor: '#161616',

@@ -2,9 +2,10 @@
 import { signal } from '@preact/signals';
 import { useEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { stored } from '../core/platform';
 import { IconFold } from './icons';
 
-const folded = signal<Record<string, boolean>>(JSON.parse(localStorage.getItem('pjx:folded') ?? '{}'));
+const folded = signal(stored<Record<string, boolean>>('pjx:folded', {}));
 const set = (id: string, on: boolean) => { folded.value = { ...folded.value, [id]: on }; localStorage.setItem('pjx:folded', JSON.stringify(folded.value)); };
 
 // icon and now: what the folded button shows (now: what is chosen inside, else the name); on: something in it is on.

@@ -381,9 +381,10 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     persp.near = Math.min(0.05, Math.max(0.005, size / 20000)) * (size > 200 ? size / 200 : 1);
     persp.far = Math.max(2000, size * 20);
     persp.updateProjectionMatrix();
-    if (camera === persp) { persp.position.copy(c).addScaledVector(dir, size * 1.2); persp.lookAt(c); }
-    else { (camera as THREE.OrthographicCamera).zoom = 20 / (size * 0.6); (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
-    return size;
+    const far = size * 1.2 * Math.max(1, 1.2 / persp.aspect); // a view narrower than 6:5, such as an upright tablet, stands further back so the sides fit
+    if (camera === persp) { persp.position.copy(c).addScaledVector(dir, far); persp.lookAt(c); }
+    else { (camera as THREE.OrthographicCamera).zoom = 20 * Math.min(1 / 0.6, persp.aspect) / size; (camera as THREE.OrthographicCamera).updateProjectionMatrix(); }
+    return far;
   }
 
   // A flat view in a pane of any shape: surfaces, projectors and seats all fit, with a small margin.
@@ -402,8 +403,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // A project opened: every pane on screen shows the whole of it.
   function frameAll() {
     const was = activePane.value;
-    batch(() => { for (const r of rects()) if (typeof panes[r.i].view === 'string') { activate(r.i); const size = frame();
-      if (size && P.view !== 'persp') P.lastPersp = { pos: orbit.target.clone().addScaledVector(new THREE.Vector3(0.6, 0.45, 1).normalize(), size * 1.2), target: orbit.target.clone() }; // not the last project's 3D camera
+    batch(() => { for (const r of rects()) if (typeof panes[r.i].view === 'string') { activate(r.i); const far = frame();
+      if (far && P.view !== 'persp') P.lastPersp = { pos: orbit.target.clone().addScaledVector(new THREE.Vector3(0.6, 0.45, 1).normalize(), far), target: orbit.target.clone() }; // not the last project's 3D camera
       if (layout.value !== 'one') fitFlat(); } activate(was); });
     panes.forEach((q, i) => { if (!rects().some((r) => r.i === i)) { q.view = 'persp'; q.camera = q.persp; q.lastPersp = null; } }); // fitted again when the split comes back
   }
