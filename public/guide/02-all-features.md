@@ -33,7 +33,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Simplify](04-moving-around.md#simplify) | Choosing between smooth movement and full detail while you move |
 | [Scale reference](04-moving-around.md#scale-reference) | Checking that a model has its true size |
 | [Saved views](04-moving-around.md#saved-views) | Coming back to the same picture with one click, laying out the report, and giving your client ready-made views |
-| [From a seat](04-moving-around.md#from-a-seat) | Seeing the show as the audience does |
+| [From a seat](04-moving-around.md#from-a-seat) | Seeing the show as the audience does, with a joystick on the iPad |
 | [Split view](04-moving-around.md#split-view) | Working in plan, elevation and 3D at the same time, like a CAD program |
 | [Show or hide the panels](04-moving-around.md#show-or-hide-the-panels) | Giving the 3D view the whole window |
 | [Select in the view](05-selecting.md#select-in-the-view) | Telling the app which item you want to change |

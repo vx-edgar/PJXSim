@@ -38,6 +38,7 @@ export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: n
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean } | null>(null);
+export const stick = { x: 0, y: 0 }; // the joystick of a seat view on a tablet (ui/SeatStick.tsx): right and up, -1 to 1
 // After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
 export function eatClick() {
   const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
@@ -757,6 +758,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1);
     last = now;
+    if (stick.x || stick.y) vp.turnSeat(-stick.x * 1.4 * dt, stick.y * 1.4 * dt); // radians per second at full push
     if (!['w', 'a', 's', 'd'].some((k) => held.has(k))) return;
     const v = vp.view.value;
     if (typeof v === 'object') { // from a seat: A / D look left / right, W / S look up / down
