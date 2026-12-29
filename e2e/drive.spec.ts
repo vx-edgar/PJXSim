@@ -185,6 +185,25 @@ test('only looking: no handles, no fields, no menu; the editor’s work and opti
   expect(errors).toEqual([]); await ana.context.close(); await ben.context.close(); db.stop();
 });
 
+test('only looking: the stage is never blank after the editor switches option, and a model that waits for a Save is told', async ({ browser }) => {
+  test.setTimeout(90_000);
+  const db = new FakeDatabase(); await db.start();
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz', db.url), ben = await person(browser, drive, 'Ben Lee', db.url), a = ana.page, b = ben.page;
+  const commit = (fn: string) => a.evaluate((f) => (window as any).__pjx.app.store.commit('Edit', new Function('d', f)), fn), inView = () => b.evaluate(() => (window as any).__pjx.app.vp.inView());
+  await signIn(a); await saveShared(a, 'Opera house'); await signIn(b); await card(b, 'Opera house').click(); await b.getByRole('button', { name: 'Open to look' }).click(); await expect(note(b)).toContainText('Looking only: Ana Cruz'); await expect.poll(inView).toBe(true);
+  // an empty option, then a wall far from where the first one stands
+  await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem', { name: 'New empty option' }).click(); await expect.poll(() => count(b, 'Surfaces')).toBe(0);
+  await commit('const w = structuredClone(d.layers[0].stage.surfaces[0]); w.position = [300, 0, 0]; d.surfaces.push(w)'); await expect.poll(() => count(b, 'Surfaces')).toBe(1); await expect.poll(inView).toBe(true);
+  await a.locator('.topbar').getByRole('button', { name: /^Option/ }).click(); await a.getByRole('menuitem').first().click(); await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBeLessThan(100); await expect.poll(inView).toBe(true);
+  // Ben looks away: her edits leave his view alone
+  await b.evaluate(() => { const { vp } = (window as any).__pjx.app; vp.orbit.target.set(900, 0, 0); vp.camera.position.set(895, 2, 0); }); await b.waitForTimeout(300); expect(await inView()).toBe(false); // away from the wall
+  await commit('d.surfaces[0].position[0] += 1'); const x = (await project(a)).surfaces[0].position[0]; await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(x); await b.waitForTimeout(300); expect(await inView()).toBe(false);
+  // a new model travels with her Save
+  await a.evaluate(() => (window as any).__pjx.app.actions.importFiles([new File(['o hall\nv 0 0 0\nv 9 0 0\nv 9 5 0\nv 0 5 0\nf 1 2 3 4\n'], 'hall.obj')])); await expect(note(b)).toContainText('New models show after the next Save'); const n = await count(b, 'Surfaces');
+  await a.keyboard.press('Enter'); await save(a); await expect.poll(() => count(b, 'Surfaces'), { timeout: 20_000 }).toBe(n + 1); await expect(note(b)).not.toContainText('New models');
+  await ana.context.close(); await ben.context.close(); db.stop();
+});
+
 test('on a tablet, View only stands in amber beside Ask to edit, both ways up', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'); await signIn(ana.page); await saveShared(ana.page, 'Opera house'); await expect(ana.page.locator('.view-only')).toHaveCount(0);
   const context = await browser.newContext({ viewport: { width: 1194, height: 790 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, baseURL: 'http://localhost:4173/' }), b = await context.newPage(); await drive.connect(context, 'Ben Lee');

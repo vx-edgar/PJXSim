@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
 - **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
 - **The mouse wheel no longer changes numbers:** it only scrolls the panel.
