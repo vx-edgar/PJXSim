@@ -247,9 +247,8 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 :is(.actionbar, .viewbar, .toolbar, .left-foot) { display: flex; align-items: center; column-gap: 15px; row-gap: 4px; padding: 7px 10px; background: var(--panel); }
 .actionbar { display: grid; grid-template-columns: 1fr auto 1fr; border-bottom: 1px solid var(--line); }
 .viewbar { flex-wrap: wrap; justify-content: center; min-width: 0; border-bottom: 1px solid var(--line); }
-.toolbar { flex-wrap: wrap; justify-content: center; border-top: 1px solid var(--line); }
-.toolbar .hint { flex: 1 0 0; min-width: max-content; text-align: right; color: var(--muted); }
-.toolbar:has(.hint)::before { content: ''; flex: 1 0 0; } /* as wide as the hint at the right, so the tools stay in the middle */
+.toolbar { flex-wrap: wrap; border-top: 1px solid var(--line); }
+.toolbar .hint { color: var(--muted); margin-left: auto; }
 .mid-tools { display: flex; gap: 15px; }
 :is(.actionbar, .viewbar, .toolbar, .left-foot) .seg { position: relative; gap: 2px; padding: 0; border: 0; border-radius: 0; background: none; }
 :is(.seg + .seg:not(.first), .mid-tools, .active-layer)::before { content: ''; position: absolute; left: -8px; top: 3px; bottom: 3px; width: 1px; transform: scaleX(.5); background: #4a4c51; }
@@ -519,14 +518,13 @@ input[type=color] { width: 36px; height: 26px; padding: 0 2px; background: var(-
 @container page (width < 1780px) {
   :is(.actionbar, .viewbar, .toolbar, .left-foot) { padding: 5px 8px; }
   .seg.pick .field { max-width: 112px; }
-  .toolbar .hint { display: none; } .toolbar.toolbar::before { content: none; }
+  .toolbar .hint { display: none; }
 }
 /* narrower still: tools as icons (names in the tooltips), and bars wrap rather than hide anything */
 @container page (max-width: 1100px) { .act > span { display: none; } }
 .centre { container-type: inline-size; }
-@container (max-width: 2240px) { .toolbar .hint.idle { display: none; } .toolbar:has(.hint.idle)::before { content: none; } } /* only where it fits beside the centred tools */
 @container (max-width: 640px) { .toolbar .tname { display: none; } }
-@container (max-width: 1560px) { .viewbar :is(.view-top, .view-front, .view-side, [role=radio] svg) { display: none; } } /* Top / Front / Side: the view cube has them */
+@container (max-width: 1560px) { .viewbar :is(.view-top, .view-front, .view-side, [role=radio] svg), .toolbar .hint.idle { display: none; } } /* Top / Front / Side: the view cube has them */
 @container (max-width: 1100px) { .viewbar.viewbar :is(.seg > button, .menu > button) { padding: 0 6px; gap: 4px; } .viewbar.viewbar .seg { gap: 0; } }
 
 /* action ring: round buttons around the cursor */
@@ -786,6 +784,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .touch :is(.viewbar, .toolbar, .left-foot) :is(.seg > button, .menu > button) { height: 38px; min-width: 38px; justify-content: center; } .touch .seg > .fold.fold.fold { min-width: 24px; padding: 0 4px; }
 .touch .viewbar.viewbar :is(.seg > button, .menu > button) { min-width: 0; padding: 0 4px; } .touch .viewbar.viewbar .seg > .fold { min-width: 20px; padding: 0; } .touch .left-foot .active-layer > span { display: none; } /* one row on an 11" with both panels open */
 .touch .viewbar .seg:not(:last-child) .menu:not(:first-child) > .btn > svg:last-child { display: none; }
+.touch .toolbar { justify-content: center; } .touch .toolbar .hint.idle { display: none; } /* centred on the iPad only: the mouse layout stays (Edgar) */
 /* --sp: more air between the buttons (Edgar), up to 18px, as far as the bar has room for it on one row */
 .touch .actionbar { --sp: clamp(0px, (100cqi - 900px) / 16, 18px); } .touch .viewbar { --sp: clamp(0px, (100cqi - 745px) / 14, 18px); }
 .touch .toolbar { --sp: clamp(0px, (100cqi - 680px) / 11, 18px); } .touch .toolbar:has(.pick) { --sp: clamp(0px, (100cqi - 780px) / 13, 18px); } .touch .toolbar:has(.hint:not(.idle)) { --sp: clamp(0px, (100cqi - 1340px) / 20, 18px); } /* while measuring */
