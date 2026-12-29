@@ -27,6 +27,7 @@
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
 - **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
+- **Share previews start on your starred view**, just as you saved it. With no star they start in 3D from the front. See [Share preview](26-share-preview.md).
 
 ## 28 December 2026
 

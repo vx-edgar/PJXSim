@@ -792,6 +792,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
 
+## Start of the share preview (29 December)
+
+- [ ] Star a saved view and make a share preview: it opens on that view as you saved it.
+- [ ] Clear the star and turn the stage any way you like: the share preview opens in 3D from the front, with the whole stage in sight, and **Reset view** goes back there.
+
 ## No stripes in the share preview (29 December)
 
 - [ ] Put something between a projector and the wall, with **Shadows** on, and make a share preview: the blocked place is plain there, with no stripes, also in the picture you see while it opens.

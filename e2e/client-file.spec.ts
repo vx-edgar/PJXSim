@@ -312,6 +312,8 @@ test('two files keep their own look, in the same browser', async ({ page, browse
   }
   const { page: one, context } = await open(browser, files[0]); await ready(one);
   await expect(btn(one, 'Beams')).toHaveAttribute('aria-pressed', 'true'); await expect(btn(one, 'Views')).toHaveCount(0); await expect(btn(one, 'Pause')).toHaveCount(0);
+  const v = await one.evaluate(() => (window as any).__viewer.vp.orbitView()), off = [0, 1, 2].map((i) => v.position[i] - v.target[i]); // no star: 3D from the front, wherever the stage was turned to
+  expect(v.kind).toBe('persp'); expect(Math.abs(off[0])).toBeLessThan(0.01); expect(off[2]).toBeGreaterThan(3); expect(off[1] / off[2]).toBeCloseTo(0.15);
   const two = await context.newPage(); await two.goto(`file://${files[1]}`); await ready(two);
   await expect(btn(two, 'Beams')).toHaveAttribute('aria-pressed', 'false'); expect(await two.evaluate(() => (window as any).__viewer.vp.showGrid.value)).toBe(true); expect(await one.evaluate(() => (window as any).__viewer.vp.showGrid.value)).toBe(false);
   await context.close();
