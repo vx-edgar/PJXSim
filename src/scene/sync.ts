@@ -2,7 +2,7 @@
 // analysis uniforms and shadow maps. Rebuilds only what changed.
 import { effect, untracked } from '@preact/signals';
 import { lengthUnit } from '../core/length';
-import { solo, showBeams, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
+import { solo, showBeams, beamInfo, measureColor, structureWire, proxyBodies, shadowsOn, simplify, splitView, type PaneLook } from '../core/view-prefs';
 import { isStructure } from '../model/structures';
 import { shadedMaterial } from './projector-mesh';
 import * as THREE from 'three';
@@ -23,7 +23,7 @@ import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis
 import { createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
-import { rayDirection, cornersAt } from '../model/frustum';
+import { rayDirection, cornersAt, atSizeLimit, imageSizeAt, makerLimits } from '../model/frustum';
 import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
@@ -523,8 +523,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   // The selected projectors' image outline on the surfaces: drag it to zoom; orange when the lens is at its limit.
   const outlines = new Map<string, { key: string; line: THREE.LineSegments; segs: { a: Vec3; b: Vec3; side: number }[] }>();
-  const atLimit = (x: Projector) => x.ref.lensId !== 'custom' && ((x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6))
-    || atShiftEdge(x.limits, x.shiftH, x.shiftV));
+  const atZoomEnd = (x: Projector) => x.ref.lensId !== 'custom' && x.limits.throwMax > x.limits.throwMin && (x.throwRatio <= x.limits.throwMin + 1e-6 || x.throwRatio >= x.limits.throwMax - 1e-6);
+  const atLimit = (x: Projector) => atZoomEnd(x) || (x.ref.lensId !== 'custom' && atShiftEdge(x.limits, x.shiftH, x.shiftV));
   function updateOutline(x: Projector, key: string, selected: boolean) {
     if (!selected) return;
     let o = outlines.get(x.id);
@@ -580,7 +580,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
         for (const [u, v] of hit ? [] : [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) reach.lit ??= probeFrom(fx, rayDirection(fx, u, v));
         reachCache.set(x.id, reach);
       }
-      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx);
+      updateProjectorGizmo(g, x, reach.depth, sel.has(x.id), atLimit(x), reach.hit, p.settings.efficiency, fx,
+        atZoomEnd(x) || (!!reach.hit && atSizeLimit(imageSizeAt(fx, reach.depth), makerLimits(x))));
       if (one && one !== x && !sel.has(x.id)) g.userData.lines.visible = g.userData.beam = false; // a dark projector has no beam
       frames.set(x.id, { corners: cornersAt(fx, reach.depth), depth: reach.depth });
       updateCentreMark(x, reach.hit);
@@ -812,7 +813,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   }
 
   store.subscribe(syncAll);
-  effect(() => { void lengthUnit.value; void showBeams.value; void solo.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
+  effect(() => { void lengthUnit.value; void showBeams.value; void beamInfo.value; void solo.value; void measureColor.value; untracked(() => syncAll(store.project.value)); }); // labels and beams follow Settings
   function setWire(on: boolean) {
     wire = on;
     for (const m of [material, darkMat, ...contentMaterials.values()]) if (m) xray(m);

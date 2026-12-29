@@ -8,8 +8,9 @@ import { ring, contextMenu, aimPop } from '../scene/interact';
 import { isLocked } from '../model/scene';
 import { soloed } from '../model/project';
 import { SoloButton } from './Overlays';
+import { defaults, toggleBeamInfo } from '../store/defaults';
 import type { Projector } from '../model/types';
-import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus } from './icons';
+import { IconLock, IconUnlock, IconEye, IconAimLock, IconFrame, IconCopy, IconTrash, IconMore, IconPicture, IconPlus, IconInfo } from './icons';
 
 interface Slot { name: string; icon: (p: { size?: number }) => any; run: () => void; on?: boolean }
 const RADIUS = 66;
@@ -39,6 +40,7 @@ export function ActionRing() {
       slots.push({ name: prj.aimLock ? 'Unlock aim' : 'Lock aim', icon: IconAimLock, on: !!prj.aimLock, run: () => actions.setAimLock(!prj.aimLock, [prj.id]) });
       slots.push({ name: 'Aim point…', icon: IconPlus, run: () => { aimPop.value = { id: prj.id, x: r.x, y: r.y }; } });
     }
+    if (alone) slots.push({ name: 'Info', icon: IconInfo, on: defaults.value.beamInfo, run: toggleBeamInfo });
     if (p.cameras.some((x) => x.id === r.targetId)) slots.push({ name: 'View from camera', icon: IconEye, run: () => vp.setView({ lens: r.targetId! }) });
     const viewer = viewers(p).find((x) => x.id === r.targetId);
     if (viewer) slots.push({ name: `View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, icon: IconEye, run: () => vp.setView({ seat: viewer.id }) });
@@ -63,7 +65,7 @@ export function ActionRing() {
       {alone && <SoloButton id={alone.id} after={() => { ring.value = null; }} />}
       {slots.map((s, i) => {
         const a = -Math.PI / 2 + (2 * Math.PI * i) / slots.length;
-        return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} title={s.name}
+        return <button key={s.name} role="menuitem" class={`ring-btn${s.on ? ' on' : ''}`} aria-label={s.name} aria-pressed={s.name === 'Info' ? s.on : undefined} title={s.name}
           style={{ transform: `translate(${Math.cos(a) * reach}px, ${Math.sin(a) * reach}px)` }}
           onPointerEnter={() => setHot(s.name)} onPointerLeave={() => setHot(null)}
           onClick={() => { ring.value = null; s.run(); refreshHandles(); }}><s.icon size={18} /></button>;

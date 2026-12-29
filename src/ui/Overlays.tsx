@@ -14,14 +14,14 @@ import { Fold, useRows } from './Fold';
 import { Menu } from './Menu';
 import { toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
-import { defaults } from '../store/defaults';
+import { defaults, toggleBeamInfo } from '../store/defaults';
 import { soloed } from '../model/project';
-import { shadowsOn, solo } from '../core/view-prefs';
+import { beamInfo, shadowsOn, solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
 import { cameraPixelAt } from '../model/camera';
 import { readoutLines } from '../sprinkles/host';
 import { towards, blendWeight, luxAt, nitsFromLux, pixelShapeAt, pixelSizeAt, acuityOf, STRETCH_OK, STRETCH_MAX, contrastRatio, contrastWord } from '../model/photometry';
-import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow } from './icons';
+import { IconMove, IconRotate, IconScale, IconPointer, IconRuler, IconTape, IconMagnet, IconAnchor, IconBlend, IconShadow, IconInfo } from './icons';
 import { basis } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { blurOf, sharpnessAt } from '../model/focus';
@@ -85,6 +85,9 @@ export function SoloButton({ id, after }: { id: string; after: () => void }) {
   const on = soloed(app.store.project.value, solo.value)?.id === id;
   return <button class={`btn small solo-btn${on ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={on} aria-label="Solo" onClick={() => { solo.value = on ? null : id; after(); }}>SOLO</button>;
 }
+// Info, beside Solo: the values on the beam of a selected projector on / off, for every projector.
+const InfoButton = ({ after }: { after: () => void }) =>
+  <button class={`btn small info-btn${beamInfo.value ? ' on' : ''}`} role="menuitemcheckbox" aria-checked={beamInfo.value} aria-label="Info" onClick={() => { toggleBeamInfo(); after(); }}><IconInfo size={18} /></button>;
 export function SoloBanner() {
   const x = soloed(app.store.project.value, solo.value);
   return x ? <div class="comp-banner solo-banner" role="status"><span>Solo: only <b>{x.name}</b> is shining</span><button class="btn small" onClick={() => { solo.value = null; }}>Turn off solo</button></div> : null;
@@ -115,7 +118,7 @@ export function ContextMenu() {
   return (
     <div class="menu-list context" role="menu" style={{ left: `${m.x}px`, top: `${m.y}px` }} ref={(el) => { if (!el) return; el.style.top = `${Math.max(8, Math.min(m.y, innerHeight - el.offsetHeight - 8))}px`; el.style.left = `${Math.max(8, Math.min(m.x, innerWidth - el.offsetWidth - 8))}px`; }} onPointerDown={(e) => e.stopPropagation()}>
       {sel.length > 0 && <>
-        {alone && <><div class="menu-head"><b>{alone.name}</b><SoloButton id={alone.id} after={close} /></div><hr /></>}
+        {alone && <><div class="menu-head"><b>{alone.name}</b><InfoButton after={close} /><SoloButton id={alone.id} after={close} /></div><hr /></>}
         {viewer && item(`View from ${'eyeHeight' in viewer ? 'seat' : 'person'}`, () => app.vp.setView({ seat: viewer.id }))}
         {prj && item('View from projector', () => app.vp.setView({ lens: prj.id }))}
         {prj && item('Warp preview…', () => openWarp(prj.id))}

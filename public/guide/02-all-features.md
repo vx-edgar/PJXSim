@@ -94,7 +94,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Model and lens](14-projector-settings.md#model-and-lens) | Choosing the hardware |
 | [Zoom and lens shift](14-projector-settings.md#zoom-and-lens-shift) | The size of the image, and sliding it into place without turning the projector, so it stays a clean rectangle |
 | [Aim](14-projector-settings.md#aim) | Pointing the projector |
-| [Distance and labels](14-projector-settings.md#distance-and-labels) | Reading the throw, the image size and the figures at the centre without opening anything |
+| [Distance and labels](14-projector-settings.md#distance-and-labels) | Reading the throw, the image size, its diagonal in inches and the figures at the centre without opening anything |
 | [Image size limit](14-projector-settings.md#image-size-limit) | Knowing when a picture is bigger than the projector can show well |
 | [Focus distance](14-projector-settings.md#focus-distance) | Choosing which part of a deep surface is sharpest |
 | [Light](14-projector-settings.md#light) | Planning with a dimmer setting or an older unit, and telling projectors apart |

@@ -71,6 +71,7 @@ The list is grouped by type, with the number of items beside each heading. A mod
 | **Delete** | Delete it |
 | **View from projector / seat / person** | Look from there |
 | **SOLO** | Only this projector shines |
+| *i* (**Info**) | Show or hide the [values on the beam](14-projector-settings.md#distance-and-labels), for every projector |
 | **Aim point…** | Aim the selected projector at this spot |
 | **Add projector** | Add a projector aimed at this spot |
 | **More…** | The full menu: lock all, unlock all, aim lock and more |

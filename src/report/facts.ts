@@ -21,6 +21,20 @@ export interface ProjectorFacts {
   hitSurface?: string; point?: Vec3; // where the image centre lands
 }
 
+// The throw ratio that makes the image `diagonal` metres across its corners from where the projector stands; null: not aimed at a surface.
+// With lens shift the image centre moves as the lens zooms, and on a slanted surface its distance with it: a few rounds settle that.
+export function zoomToDiagonal(p: Projector, diagonal: number, probe: Probe): number | null {
+  let throwRatio = p.throwRatio;
+  for (let i = 0; i < 6; i++) {
+    const f = projectorFacts({ ...p, throwRatio }, probe, 1);
+    if (f.imageW === null) return i ? throwRatio : null;
+    const k = Math.hypot(f.imageW, f.imageH!) / diagonal;
+    throwRatio *= k;
+    if (Math.abs(k - 1) < 1e-4 || !(p.shiftH || p.shiftV)) break;
+  }
+  return throwRatio;
+}
+
 export function projectorFacts(real: Projector, probe: Probe, efficiency: number): ProjectorFacts {
   const p = folded(real), dir = rayDirection(p);
   // a folded beam is traced from where it leaves the mirror; its throw distance runs lens → mirror → surface

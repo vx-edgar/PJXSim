@@ -26,6 +26,17 @@ export function imageOutside(img: { width: number; height: number }, limits?: [n
   return d > limits[1] * 1.005 ? 'big' : d < limits[0] * 0.995 ? 'small' : null; // half a percent: a typed size right at the limit is fine
 }
 
+// The maker's range comes from the library, told here as for glass() (model/focus.ts): share previews carry no library.
+let limitsOf: (ref: Projector['ref']) => [number, number] | undefined = () => undefined;
+export const useImageLimits = (fn: typeof limitsOf) => { limitsOf = fn; };
+export const makerLimits = (p: Pick<Projector, 'ref'>) => (p.ref.lensId === 'custom' ? undefined : limitsOf(p.ref));
+
+// The image has reached the maker's smallest or largest diagonal (m) for the lens, or is past it.
+export function atSizeLimit(img: { width: number; height: number }, limits?: [number, number]): boolean {
+  const d = Math.hypot(img.width, img.height);
+  return !!limits && (d >= limits[1] * 0.995 || d <= limits[0] * 1.005);
+}
+
 // Normalised image coords (0..1) of a world point when it is inside the beam, else null.
 export function projectPoint(p: Projector, point: Vec3, b: Basis = basis(p), f: Frustum = frustumAtUnit(p)) {
   const l = toLocal(p, point, b);

@@ -2,6 +2,8 @@
 
 ## 29 December 2026
 
+- **Image diagonal in inches:** shown on the beam and in the inspector. Type a size and the lens zooms to it. See [Distance and labels](14-projector-settings.md#distance-and-labels).
+- **Values on the beam on / off:** right-click a projector and press the small ***i***. See [The action ring](05-selecting.md#the-action-ring).
 - **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks almost the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
 - **Imported models have their own heading in the Scene list**, no longer under Anchors and groups. See [The Scene list](05-selecting.md#the-scene-list).
 - **Project map:** the **Map** button at the top right shows every zone in a row with its options side by side, each with a small plan. Click an option to open it, or the page button on it for its report. See [Project map](24-layers-and-options.md#project-map).

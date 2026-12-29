@@ -761,6 +761,29 @@ test('projector: type the throw distance, it slides along its centre line', asyn
   await page.screenshot({ path: 'test-results/distance-tag.png' });
 });
 
+test('projector: type the diagonal in inches, the lens zooms to it and the beam says it', async ({ page }) => {
+  await freshPreset(page);
+  await row(page, 'PJ 1').locator('.row-main').click();
+  const diag = page.getByLabel('Diagonal "', { exact: true });
+  const read = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0]; let tag = '';
+    app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) tag = o.userData.tagText.split('|').slice(-2).join(' ').trim(); }); return { tag, throwRatio: p.throwRatio, position: p.position, limits: p.limits }; });
+  const before = await read(), start = Number(await diag.inputValue());
+  expect(before.tag).toBe(`${start.toFixed(0)}"`);
+  const typed = Math.round(start * 0.9);
+  await diag.fill(String(typed)); await diag.press('Enter');
+  await expect.poll(async () => (await read()).tag).toBe(`${typed}"`);
+  const after = await read();
+  expect(after.position).toEqual(before.position);
+  expect(after.throwRatio).toBeCloseTo(before.throwRatio / (typed / start), 2);
+  await page.screenshot({ path: 'test-results/diagonal.png' });
+  // more than the lens can do: it stops at its limit and says so
+  await diag.fill('5000'); await diag.press('Enter');
+  await expect.poll(async () => (await read()).throwRatio).toBe(before.limits.throwMin);
+  await expect.poll(async () => (await read()).tag).toMatch(/" limit$/); // amber
+  await page.screenshot({ path: 'test-results/diagonal-limit.png' });
+  await expect(page.locator('.inspector').getByText('This is the biggest image the lens makes from here.')).toBeVisible();
+});
+
 test('projector anchor Reset goes back to the lens nodal point from the model data, not the case origin', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
@@ -1210,6 +1233,18 @@ test('Solo beside the projector name: only that one shines, until it is pressed 
   await ring.getByRole('menuitemcheckbox', { name: 'Solo' }).click();
   await expect.poll(lit).toEqual([all[0]]);
   await expect(page.locator('.solo-banner')).toContainText(all[0]);
+  // the small i: values on the selected beam off, and back on from the full menu
+  const tags = () => page.evaluate(() => { let n = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { n += o.userData?.tags?.length ?? 0; }); return n; });
+  await expect.poll(tags).toBeGreaterThan(3);
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await page.screenshot({ path: 'test-results/info-ring.png' });
+  await ring.getByRole('menuitem', { name: 'Info' }).click();
+  await expect.poll(tags).toBe(0);
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await ring.getByRole('menuitem', { name: 'More…' }).click();
+  await page.screenshot({ path: 'test-results/info-menu.png' });
+  await page.locator('.menu-list.context .menu-head').getByRole('menuitemcheckbox', { name: 'Info' }).click();
+  await expect.poll(tags).toBeGreaterThan(3);
   // the full menu shows it beside the name, pressed; pressing it brings the others back
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'More…' }).click();
