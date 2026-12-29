@@ -14,8 +14,8 @@ export function parseLen(text: string, u?: LengthUnit): number | null {
   const m = /^\s*(-?(?:\d+[.,]?\d*|[.,]\d+))\s*(mm|cm|m|in|")?\s*$/i.exec(text);
   return m && parseFloat(m[1].replace(',', '.')) / lenFactor(m[2] ? (m[2] === '"' ? 'in' : m[2].toLowerCase() as LengthUnit) : u);
 }
-// An image's diagonal is always in inches, as screens are sold, whatever unit is chosen: 185.7"
-export const fmtDiag = (width: number, height: number) => `${(Math.hypot(width, height) / 0.0254).toFixed(1)}"`;
+// An image's diagonal is always in inches, as screens are sold, whatever unit is chosen: 186"
+export const fmtDiag = (width: number, height: number) => `${(Math.hypot(width, height) / 0.0254).toFixed(0)}"`;
 // metres → "12.34 m" / "12340 mm" / "485.83 in"
 export const fmtLen = (metres: number, u?: LengthUnit) => `${(metres * lenFactor(u)).toFixed(lenDigits(u))} ${lenLabel(u)}`;
 export const fmtLens = (metres: number[], sep = ' × ', u?: LengthUnit) => metres.map((m) => (m * lenFactor(u)).toFixed(lenDigits(u))).join(sep) + ` ${lenLabel(u)}`;

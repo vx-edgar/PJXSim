@@ -768,10 +768,10 @@ test('projector: type the diagonal in inches, the lens zooms to it and the beam 
   const read = () => page.evaluate(() => { const { app } = (window as any).__pjx; const p = app.store.project.value.projectors[0]; let tag = '';
     app.vp.scene.traverse((o: any) => { if (o.userData?.tagText) tag = o.userData.tagText.split('|').at(-1); }); return { tag, throwRatio: p.throwRatio, position: p.position, limits: p.limits }; });
   const before = await read(), start = Number(await diag.inputValue());
-  expect(before.tag).toBe(`${start.toFixed(1)}"`);
-  const typed = +(start * 0.9).toFixed(1);
+  expect(before.tag).toBe(`${start.toFixed(0)}"`);
+  const typed = Math.round(start * 0.9);
   await diag.fill(String(typed)); await diag.press('Enter');
-  await expect.poll(async () => (await read()).tag).toBe(`${typed.toFixed(1)}"`);
+  await expect.poll(async () => (await read()).tag).toBe(`${typed}"`);
   const after = await read();
   expect(after.position).toEqual(before.position);
   expect(after.throwRatio).toBeCloseTo(before.throwRatio / (typed / start), 2);

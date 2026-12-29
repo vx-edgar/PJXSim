@@ -19,4 +19,4 @@ for (const [name, deg, shift] of [['square on', 0, {}], ['with lens shift', 0, {
   });
 
 test('not aimed at a surface: no zoom to give', () => expect(zoomToDiagonal(createProjector(), 5, () => null)).toBe(null));
-test('the diagonal reads in inches', () => expect(fmtDiag(4, 3)).toBe('196.9"'));
+test('the diagonal reads in inches', () => expect(fmtDiag(4, 3)).toBe('197"'));

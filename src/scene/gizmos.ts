@@ -206,11 +206,11 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   if (!text) return;
   const [tw, th, tr, , , td] = text.split('|');
   // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13))); g.userData.tags.push(t); };
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
-  at(label(td, '', 1, undefined, false, true), V(2));
+  const d = diagonalLabel(td); d.center.set(0, 0); at(d, V(2)); // its lower arrow points at the corner
   if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
   if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
@@ -258,23 +258,38 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
   lines.geometry.computeBoundingSphere();
 }
 
-// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line; diagonal: a screen with an arrow from corner to corner before the text.
-export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true, diagonal = false) {
+// A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
   const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = '24px system-ui, sans-serif';
   ctx.font = big; let w = ctx.measureText(text).width;
   if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
-  const icon = diagonal ? 56 : 0; // px of the canvas, with the gap after it
-  c.width = Math.ceil(w + 32 + icon); c.height = note ? 96 : 64;
+  c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
   ctx.fillStyle = 'rgba(20,20,20,0.85)'; ctx.fillRect(0, 0, c.width, c.height);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, (c.width + icon) / 2, 33);
-  if (diagonal) { ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineCap = ctx.lineJoin = 'round'; ctx.stroke(new Path2D('M16 17h44v30H16zM24 41 52 23M24 33v8h9M43 23h9v8')); }
+  ctx.fillStyle = color; ctx.font = big; ctx.fillText(text, c.width / 2, 33);
   if (note) { ctx.fillStyle = '#d8d8d8'; ctx.font = small; ctx.fillText(note, c.width / 2, 72); }
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   const h = size * (c.height / 34); // the main line's letters are `size` tall
   sprite.scale.set(h * c.width / c.height, h, 1);
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+// The image diagonal as Edgar drew it: the number on a slant, an arrow at each end. No box: a dark edge keeps it readable on a bright image.
+function diagonalLabel(text: string) {
+  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif', slant = Math.PI / 6;
+  ctx.font = font;
+  const half = ctx.measureText(text).width / 2 + 12, end = half + 46; // from the middle to where an arrow starts and to its tip
+  c.width = Math.ceil(2 * (end * Math.cos(slant) + 16)); c.height = Math.ceil(2 * (end * Math.sin(slant) + 22));
+  ctx.translate(c.width / 2, c.height / 2); ctx.rotate(-slant);
+  ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineCap = ctx.lineJoin = 'round';
+  const arrows = new Path2D([-1, 1].map((s) => `M${s * half} 0H${s * end}M${s * (end - 13)} -10L${s * end} 0L${s * (end - 13)} 10`).join(''));
+  ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 10; ctx.stroke(arrows); ctx.strokeText(text, 0, 1);
+  ctx.strokeStyle = ctx.fillStyle = '#ffd166'; ctx.lineWidth = 3.5; ctx.stroke(arrows); ctx.fillText(text, 0, 1);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
+  sprite.scale.set(c.width / 34, c.height / 34, 1);
   sprite.renderOrder = 10;
   return sprite;
 }
@@ -289,10 +304,10 @@ function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
 }
 
 // Rescale a label (made with size 1) before each draw so its letters stay `px` pixels tall on screen.
-function screenSized(sprite: THREE.Sprite, px: number) {
+function screenSized(sprite: THREE.Sprite, px: number, tall = 64) {
   const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
   sprite.onBeforeRender = (renderer: any, _s, camera) => {
-    const h = px * (64 / 34) * perPixel(renderer, camera, at.setFromMatrixPosition(sprite.matrixWorld)); // the label's canvas is 64 px tall for 34 px letters
+    const h = px * (tall / 34) * perPixel(renderer, camera, at.setFromMatrixPosition(sprite.matrixWorld)); // the label's canvas is `tall` px for 34 px letters
     sprite.scale.set(h * aspect, h, 1);
     sprite.updateMatrixWorld();
   };
