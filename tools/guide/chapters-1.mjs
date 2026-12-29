@@ -48,7 +48,7 @@ export default {
     s = await town();
     const panels = async () => { for (const n of ['Left panel handle', 'Right panel handle']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait(); };
     await panels(); await s.shot('04-panels', { marks: [[s.page.locator('.grab.at-left')], [s.page.locator('.grab.at-right')]] }); await panels();
-    await s.shot('04-cube', { clip: '.viewcube', pad: 10 }); await s.page.getByRole('button', { name: 'Speed', exact: true }).click(); await s.shot('04-speed', { clip: ['.viewcube', '.move-speed'], pad: 10 }); await s.page.keyboard.press('Escape');
+    await s.page.locator('.cube-stage').hover({ position: { x: 4, y: 80 } }); await s.wait(300); await s.shot('04-cube', { clip: '.viewcube', pad: 10, mouse: null }); await s.shot('04-speed', { clip: ['.viewcube', '.move-speed'], pad: 10 });
     await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('X-ray').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('X-ray').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
     if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();
@@ -57,7 +57,7 @@ export default {
     await s.run(({ vp, P }) => vp.setView({ lens: P().projectors[0].id })); await s.wait(1000); await s.shot('04-lens', { clip: VIEW });
     await s.run(({ vp }) => { vp.setView('persp'); vp.setLayout('four'); vp.frameAll(); }); await s.select('PJ 1'); await s.wait(1500);
     await s.shot('04-split', { clip: '.centre', marks: [[s.page.locator('.viewbar .menu').first()], [s.page.locator('.pane select').first()]] });
-    await s.page.close(); s = await town({ width: 1194, height: 790, touch: true }); await s.run(({ vp, P }) => vp.setView({ seat: P().surfaces.find((x) => x.name === 'Man 1').id })); await s.wait(1500);
+    await s.page.close(); s = await town({ width: 1194, height: 790, touch: true }); await s.shot('04-cube-tablet', { clip: '.viewcube', pad: 10 }); await s.run(({ vp, P }) => vp.setView({ seat: P().surfaces.find((x) => x.name === 'Man 1').id })); await s.wait(1500);
     await s.shot('04-seat-stick', { clip: VIEW, marks: [[s.page.locator('.seat-stick')]] });
   },
   '05': async () => {
