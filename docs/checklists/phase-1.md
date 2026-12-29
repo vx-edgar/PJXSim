@@ -762,3 +762,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **File › Report**, Presentation, small arrow beside **Open report**, **Save as PowerPoint**: a `.pptx` file is saved, on the Mac, on the web and on the iPad.
 - [ ] Open it in PowerPoint: no repair message, one slide for each page, and it looks like the PDF. Click a title, a list and a table: you can type in them.
 - [ ] The same with **Classic** and **Light**, and with your logo.
+
+## Diagonal in inches and Info (29 December)
+
+- [ ] Select a projector: the beam shows **Diagonal** in inches at the top right corner of its image.
+- [ ] Type a size in **Diagonal "** under **Lens** in the inspector: the lens zooms to it and the projector stays where it is. Type a size the lens can't reach: it stops at its limit and a note says so.
+- [ ] Right-click a projector and press the small *i*: the values on the beam go; press it again and they come back. On the iPad: press and hold.

@@ -9,6 +9,7 @@ export type UiSize = keyof typeof SIZES;
 export const uiScale = signal(1); // Settings › Interface size
 export const rem = (px: number) => `${px / ROOT_PX}rem`; // a size set in code that grows with the interface, as the lengths in style.css do (tools/css-rem.ts)
 export const showBeams = signal(true); // off: only the selected projector's beam lines are drawn
+export const beamInfo = signal(true); // off: a selected projector's beam shows no values (sizes, throw, lux)
 // Auto legend range, fitted to the lit surfaces by the legend (not saved: it follows the scene)
 export const autoFit = signal<Partial<Record<'pixels' | 'brightness', [number, number]>>>({});
 export const rangeFor = (s: { ranges: Record<'pixels' | 'brightness', [number, number]>; autoRange?: boolean; brightnessUnit: string }, key: 'pixels' | 'brightness') =>

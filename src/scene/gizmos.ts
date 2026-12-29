@@ -10,8 +10,8 @@ import { add, scale } from '../core/vec';
 import { cornersAt } from '../model/frustum';
 import { HELPER_LAYER, BODY_LAYER, bodies } from '../analysis/shadowmaps';
 import { closestOnLine, formatDistance } from './measure-math';
-import { showBeams, measureColor, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
-import { fmtLen } from '../core/length';
+import { showBeams, beamInfo, measureColor, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
+import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
 import { hardwareGeometry, shadedMaterial } from './projector-mesh';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -188,7 +188,7 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
   return new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
 }
 
-// Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner.
+// Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner, diagonal in inches at the top-right one.
 // And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
 // lux (an estimate) and pixel size there.
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
@@ -198,18 +198,19 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
   const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
-  const text = selected ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}` : '';
+  const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|Diagonal ${fmtDiag(w, h)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
   for (const t of g.userData.tags ?? []) { t.material.map.dispose(); t.material.dispose(); t.removeFromParent(); }
   g.userData.tags = [];
-  if (!selected) return;
-  const [tw, th, tr] = text.split('|');
+  if (!text) return;
+  const [tw, th, tr, , , td] = text.split('|');
   // the same size on screen however big the image is or however far you zoom (Edgar), in regular weight
   const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, 13))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
+  at(label(td, '', 1, undefined, false), V(2));
   if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
   if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }

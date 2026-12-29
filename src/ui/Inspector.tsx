@@ -23,6 +23,7 @@ import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
 import { newId } from '../core/ids';
+import { zoomToDiagonal } from '../report/facts';
 import { toUp, fromUp, rotToUp, rotFromUp, axisFromUp, sizeToUp } from '../core/axes';
 import { pickVideo, videoMissing } from '../core/video';
 import { ndiNote } from '../core/ndi';
@@ -439,7 +440,6 @@ export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => voi
 }
 
 const inches = (m: number) => `${Math.round(m / 0.0254)} in`;
-const diagText = (m: number) => `${fmtLen(m)} (${inches(m)})`;
 
 // What the lens is focused on: the image centre, or a typed distance. From where to where it is sharp comes from the maker's figures.
 function Focus({ p, depth, set }: { p: Projector; depth: number | null; set: (focus: number | undefined) => void }) {
@@ -456,8 +456,10 @@ function Focus({ p, depth, set }: { p: Projector; depth: number | null; set: (fo
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
+  const [zoomEnd, setZoomEnd] = useState<'big' | 'small' | null>(null); // a typed diagonal was past what the lens can zoom to
   const set = (label: string, patch: Partial<Projector>, merge?: string) => {
     const { projector, clamped } = clampToLens({ ...p, ...patch });
+    setZoomEnd(null);
     setWarn(clamped.length ? `Kept inside the lens range: ${clamped.map((c) => CLAMP_TEXT[c]).join(', ')}.` : null);
     edit<Projector>(p.id, label, (x) => Object.assign(x, projector, { id: x.id }), merge);
   };
@@ -465,7 +467,8 @@ function ProjectorFields({ p }: { p: Projector }) {
   const model = findModel(p.ref.modelId);
   const f = folded(p), fdir = rayDirection(f, 0.5, 0.5), start = beamStart(f, fdir), h0 = vp.probe(start.from, fdir);
   const hit = h0 && { ...h0, distance: h0.distance + start.k }; // a folded beam's throw runs lens → mirror → surface
-  const img = hit ? imageSizeAt(f, hit.distance) : null;
+  const depth = hit ? dot(sub(hit.point, f.position), basis(f).forward) : null; // along the lens axis: with lens shift the ray to the + is longer
+  const img = depth !== null ? imageSizeAt(f, depth) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
   const lim = custom ? undefined : imageLimits(p.ref), outside = img ? imageOutside(img, lim) : null;
   return <>
@@ -512,13 +515,21 @@ function ProjectorFields({ p }: { p: Projector }) {
         const k = (d + tipOffset(p)) / (throwDistance(p, hit).distance + tipOffset(p));
         set('Throw distance', { position: hit.point.map((c, i) => c + (p.position[i] - c) * k) as Vec3 });
       }} />}
+      {/* always in inches; typing it zooms, the projector stays where it is */}
+      {img && <Num label="Diagonal" unit={'"'} digits={1} min={0.1} value={Math.hypot(img.width, img.height) / 0.0254} reset={(Math.hypot(img.width, img.height) * p.throwRatio) / startThrow(L) / 0.0254} onCommit={(v) => {
+        const throwRatio = zoomToDiagonal(p, v * 0.0254, vp.probe);
+        if (throwRatio === null) return;
+        set('Image diagonal', { throwRatio });
+        if (clampToLens({ ...p, throwRatio }).clamped.includes('throw')) setZoomEnd(throwRatio < L.throwMin ? 'big' : 'small');
+      }} />}
+      {zoomEnd && <p class="warn small" role="status">{zoomEnd === 'big' ? 'This is the biggest image the lens makes from here. For a bigger one, raise the throw distance.' : 'This is the smallest image the lens makes from here. For a smaller one, lower the throw distance.'}</p>}
       <dl class="readonly">
         {!hit && <><dt>Throw distance</dt><dd>Not aimed at a surface</dd></>}
         {img && <><dt>Image</dt><dd>{fmtLens([img.width, img.height])}</dd>
-          <dt>Diagonal</dt><dd class={outside ? 'warn' : ''}>{diagText(Math.hypot(img.width, img.height))}{lim && <span class="muted"> (maker: {Math.round(lim[0] / 0.0254)}–{inches(lim[1])})</span>}</dd></>}
+          {lim && <><dt>Maker's diagonal</dt><dd class={outside ? 'warn' : ''}>{Math.round(lim[0] / 0.0254)}–{inches(lim[1])}</dd></>}</>}
         <dt>Pixels</dt><dd>{p.resX} × {p.resY}</dd>
       </dl>
-      <Focus p={p} depth={hit ? dot(sub(hit.point, f.position), basis(f).forward) : null} set={(focus) => set('Focus distance', { focus })} />
+      <Focus p={p} depth={depth} set={(focus) => set('Focus distance', { focus })} />
       {outside && lim && <p class="warn small" role="status">{outside === 'big'
         ? `Bigger than the largest image the maker gives for this lens (${inches(lim[1])}, ${fmtLen(lim[1])} diagonal): it may not focus sharply and will look dim. Move closer or zoom in.`
         : `Smaller than the smallest image the maker gives for this lens (${inches(lim[0])}, ${fmtLen(lim[0])} diagonal): it may not focus. Move further away or zoom out.`}</p>}
