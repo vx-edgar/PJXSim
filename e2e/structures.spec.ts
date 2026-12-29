@@ -110,8 +110,8 @@ test('structures: add each template, fields keep only standards, wireframe, effe
   await expect.poll(meshes).toBe(7 - 1 + 4); // the tower becomes 4 live copies (line array count 4)
   await shot(page, 'line-array');
 
-  // big meshes get a raycast tree, like imported models (keeps dragging projectors light)
-  expect(await page.evaluate((id) => { let ok = false; (window as any).__pjx.app.vp.sync.objectFor(id).traverse((o: any) => { if (o.isMesh && o.geometry.boundsTree) ok = true; }); return ok; }, circle.id)).toBe(true);
+  // every structure has a raycast tree: a report sends thousands of rays past each one
+  expect(await page.evaluate(() => { let without = 0; (window as any).__pjx.app.vp.scene.traverse((o: any) => { if (o.userData.structure && !o.geometry.boundsTree) without++; }); return without; })).toBe(0);
 
   // a symmetry copy of a goal post is a true mirror image and is drawn
   await page.evaluate((id) => { const a = (window as any).__pjx.app; a.actions.select([id]); a.actions.addEffector('mirror'); }, gp.id);

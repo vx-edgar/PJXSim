@@ -467,7 +467,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     let e = shapes.get(k);
     if (!e) {
       shapes.set(k, e = { g: buildSurfaceGeometry(s), users: 0 }); e.g.userData.shape = k;
-      if (e.g.getAttribute('position').count > 3000) e.g.computeBoundsTree(); // fast rays (outlines, picking), like models
+      if (e.g.getAttribute('position').count > 300) e.g.computeBoundsTree(); // fast rays: a report sends thousands past every truss
     }
     e.users++;
     return e.g;
