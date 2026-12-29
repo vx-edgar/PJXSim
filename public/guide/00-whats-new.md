@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **New Move, Rotate and Scale handles:** fine lines with a mouse, solid shapes on the iPad. The handle you drag lights up and the others fade, a dotted line shows where the item came from, and a dial shows how far you have turned. See [Moving, turning and scaling](06-moving.md).
 - **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
 - **The mouse wheel no longer changes numbers:** it only scrolls the panel.

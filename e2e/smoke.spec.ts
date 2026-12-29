@@ -28,8 +28,9 @@ test('click selects, dragging the object does not move it, Delete key, undo', as
   await page.mouse.click(c.x, c.y);
   await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
   const x0 = await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue();
-  await page.mouse.move(c.x, c.y); await page.mouse.down();
-  await page.mouse.move(c.x + 60, c.y, { steps: 8 }); await page.mouse.up();
+  await page.mouse.move(c.x, c.y); expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBe('Y'); // the up arrow reaches here, so drag beside it
+  await page.mouse.move(c.x + 120, c.y); expect(await page.evaluate(() => (window as any).__pjx.handles.axis)).toBeNull(); await page.mouse.down();
+  await page.mouse.move(c.x + 180, c.y, { steps: 8 }); await page.mouse.up();
   await page.waitForTimeout(200);
   expect(await page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first().inputValue()).toBe(x0); // the drag orbits the view instead
   await page.keyboard.press('Delete');
@@ -374,4 +375,26 @@ test('a dome slices by degrees, undoes, and an old dome without an angle reads 3
   await expect(slice).toHaveValue('90');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Old file', (p: any) => { delete p.surfaces.at(-1).params.angleDeg; }));
   await expect(slice).toHaveValue('360');
+});
+
+test('Fine line handles: arrows on one side only, a trail while moving, a dial while turning', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page);
+  await page.mouse.click(c.x, c.y);
+  await expect(page.locator('.inspector h3')).toHaveText('Screen wall');
+  const drawn = () => page.evaluate(() => { const look = (window as any).__pjx.handles._gizmo, [trail, dial] = look.children.filter((o: any) => o.isGroup); return { trail: trail.visible, dial: dial.visible, turn: dial.children.at(-1).rotation.z, shaded: look.gizmo.translate.children.some((m: any) => m.material.isMeshMatcapMaterial) }; });
+  expect(await drawn()).toMatchObject({ trail: false, dial: false, shaded: false });
+  await expect(handlePoint(page, 'X', [-1, 0, 0])).rejects.toThrow('no X handle'); // nothing drawn there, so nothing to catch the mouse
+  let p = await handlePoint(page, 'X', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x + 80, p.y, { steps: 8 });
+  await expect.poll(async () => (await drawn()).trail).toBe(true);
+  await page.mouse.up(); await page.keyboard.press('Escape'); await expect.poll(async () => (await drawn()).trail).toBe(false);
+  await page.evaluate(() => (window as any).__pjx.app.store.undo());
+  await page.keyboard.press('r');
+  p = await handlePoint(page, 'Y', [1, 0, 0]);
+  await page.mouse.down(); await page.mouse.move(p.x + 40, p.y, { steps: 8 });
+  await expect.poll(async () => (await drawn()).dial).toBe(true);
+  // the dial's hand stands at the turn the wall really made
+  expect((await drawn()).turn).toBeCloseTo(await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].rotation[1]), 3);
+  await page.mouse.up(); await expect.poll(async () => (await drawn()).dial).toBe(false);
 });
