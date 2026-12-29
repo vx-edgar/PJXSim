@@ -137,9 +137,9 @@ A view keeps the camera, the analysis mode, and Grid, Beams, Boxy, X-ray, Scale 
 **How to use it**
 
 1. Press **From seat** (Seat) and pick a seat or a person.
-2. **W A S D** turn your head. On the iPad, hold the **W A S D** buttons at the bottom left of the view. Click or tap anywhere else to go back.
+2. **W A S D** turn your head. On the iPad, push the **joystick** at the bottom left of the view: further is faster, and letting go stops. Click or tap anywhere else to go back.
 
-![The W A S D buttons on the iPad](img/04-seat-pad.jpg)
+![The joystick on the iPad](img/04-seat-stick.jpg)
 
 See [People and seats](11-people-and-seats.md) to add them.
 

@@ -11,7 +11,6 @@ import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
 import { createGuideGizmo } from './gizmos';
-import { AXIS_COLOUR, dressHandles, RINGS_BOTTOM } from './handle-look';
 import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
@@ -37,7 +36,7 @@ export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: n
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean } | null>(null);
-export const held = new Set<string>(); // the W A S D (and shift) being held, on the keyboard or on a tablet's buttons (ui/SeatPad.tsx)
+export const stick = { x: 0, y: 0 }; // the joystick of a seat view on a tablet (ui/SeatStick.tsx): right and up, -1 to 1
 // After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
 export function eatClick() {
   const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
@@ -102,7 +101,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const proxy = new THREE.Object3D();
   vp.scene.add(proxy);
   const handles = new TransformControls(vp.camera, dom);
-  dressHandles(handles, document.documentElement.classList.contains('touch'));
+  handles.setSize(0.85);
+  handles.setColors(0xff0000, 0x2f6bff, 0x00d000, 0xffff00); // Z up for the person: the vertical handle is blue (Z), depth green (Y)
+  // scaling: one axis, or all from the middle; no plane squares (three.js's showXY = false would hide the middle handle too)
+  for (const part of ['gizmo', 'picker']) for (const o of [...(handles as any)._gizmo[part].scale.children]) if (/^(XY|YZ|XZ)$/.test(o.name)) o.removeFromParent();
   const helper = handles.getHelper();
   helper.traverse((o) => o.layers.set(HELPER_LAYER));
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
@@ -281,7 +283,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     let at: typeof ringsAt.value = null;
     if (handles.object && handles.mode === 'rotate') {
       const b = dom.getBoundingClientRect(), [x, y] = screenOf(proxy.position.toArray() as Vec3);
-      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * RINGS_BOTTOM))), deg: angles() };
+      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * 0.17))), deg: angles() }; // 0.17: just under the outer ring, which three.js keeps the same size on screen
     }
     if (JSON.stringify(at) !== JSON.stringify(ringsAt.value)) ringsAt.value = at;
   });
@@ -630,6 +632,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   // like SketchUp's. Click or type the length; it works in empty space too. ----
   let pull: Snapped | null = null, pullTo: Vec3 | null = null; // where the tape started, and where it ends now
   let preview: THREE.Group | null = null;
+  const AXIS_COLOUR = ['#ff4040', '#4f8bff', '#2fd02f']; // data X, Y, Z in the colours the person sees (Z up)
   const planeHit = (e: { clientX: number; clientY: number }, at: Vec3, n: Vec3): Vec3 | null =>
     ray(e).ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...n), new THREE.Vector3(...at)), new THREE.Vector3())?.toArray() as Vec3 ?? null;
   function tapePoint(e: { clientX: number; clientY: number }): Snapped | null {
@@ -657,7 +660,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     if (!a || !pull) { pull = null; pullTo = null; return; }
     if (m) pullTo = tapeEnd(a, m.p, pull.dir);
     if (!pullTo || Math.hypot(pullTo[0] - a[0], pullTo[1] - a[1], pullTo[2] - a[2]) < 1e-6) return;
-    preview = createGuideGizmo({ ...guideOf('', a, pullTo), ...(m?.axis !== undefined && { color: Object.values(AXIS_COLOUR)[m.axis] }) });
+    preview = createGuideGizmo({ ...guideOf('', a, pullTo), ...(m?.axis !== undefined && { color: AXIS_COLOUR[m.axis] }) });
     delete preview.userData.pickId;
     vp.scene.add(preview);
   }
@@ -749,6 +752,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----
+  const held = new Set<string>();
   window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
   window.addEventListener('keyup', (e) => { held.delete(e.key.toLowerCase()); if (!e.shiftKey) held.delete('shift'); });
   window.addEventListener('blur', () => held.clear());
@@ -756,6 +760,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   vp.onFrame(() => {
     const now = performance.now(), dt = Math.min((now - last) / 1000, 0.1);
     last = now;
+    if (stick.x || stick.y) vp.turnSeat(-stick.x * 1.4 * dt, stick.y * 1.4 * dt); // radians per second at full push
     if (!['w', 'a', 's', 'd'].some((k) => held.has(k))) return;
     const v = vp.view.value;
     if (typeof v === 'object') { // from a seat: A / D look left / right, W / S look up / down

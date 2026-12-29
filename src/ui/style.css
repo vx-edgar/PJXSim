@@ -872,9 +872,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .warp-tools { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 14px; } .warp-tools .f { width: auto; }
 .warp-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; } .warp-pics figure { margin: 0; min-width: 0; } .warp-pics figure > div { background: #000; border-radius: 6px; overflow: hidden; } .warp-pics img { display: block; width: 100%; } .warp-pics figcaption { margin-top: 7px; }
 @container page (max-width: 800px) { .warp-pics { grid-template-columns: 1fr; } }
-/* W A S D on a tablet, in a seat view (SeatPad.tsx) */
-.seat-pad { position: absolute; z-index: 5; transform: translateY(-100%); padding: 0 0 12px 12px; display: grid; grid-template: "q w e" 52px "a s d" 52px / 52px 52px 52px; gap: 6px; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.touch .seat-pad .btn { pointer-events: auto; touch-action: none; width: 52px; height: 52px; padding: 0; justify-content: center; font-size: 17px; font-weight: 600; background: rgba(29, 29, 29, .85); border: 1px solid var(--line); border-radius: var(--r-m); }
-.touch .seat-pad .btn:active { color: var(--on); background: var(--raise); border-color: var(--on); }
-.seat-pad .w { grid-area: w; } .seat-pad .a { grid-area: a; } .seat-pad .s { grid-area: s; } .seat-pad .d { grid-area: d; }
-.viewport-wrap:has(> .seat-pad) > .viewcube.low > .zoom { display: none; } /* a seat view has no zoom, and a low pane no room for both */
+/* the joystick of a seat view on a tablet (SeatStick.tsx) */
+.seat-stick { position: absolute; z-index: 5; transform: translate(12px, calc(-100% - 12px)); display: grid; place-items: center; width: 128px; height: 128px; padding: 0; border-radius: 50%; background: rgba(29, 29, 29, .7); border: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.seat-stick i { width: 56px; height: 56px; border-radius: 50%; background: #3a3c40; border: 1px solid #5a5d63; } .seat-stick:active i { border-color: var(--on); background: color-mix(in srgb, var(--on) 35%, #3a3c40); }
+.viewport-wrap:has(> .seat-stick) > .viewcube.low > .zoom { display: none; } /* a seat view has no zoom, and a low pane no room for both */
