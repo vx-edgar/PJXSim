@@ -1,8 +1,8 @@
-// Shadows on / off: a viewing aid. Off lets the light through and gives the shadow maps' memory back; reports keep the shadows.
+// Shadows on / off: the stripes where the light is blocked. Light never shows there, on or off; reports keep the stripes.
 import { test, expect, type Page } from '@playwright/test';
 import { freshPreset } from './helpers';
 
-// The stage from one place, small, in the view or as a report picture; how many points of two of them differ; and the size of the shadow maps in use.
+// The stage from one place, small, in the view or as a report picture; how many points of two of them differ.
 const look = (page: Page, how: 'view' | 'report') => page.evaluate(async (how) => {
   const { vp } = (window as any).__pjx.app, v = { kind: 'persp', mode: 'coverage', position: [9, 4, 9], target: [0, 2, 0], up: [0, 1, 0], zoom: 1 };
   vp.applyView(v); await new Promise((r) => setTimeout(r, 900));
@@ -10,30 +10,32 @@ const look = (page: Page, how: 'view' | 'report') => page.evaluate(async (how) =
   const k = Object.assign(document.createElement('canvas'), { width: 120, height: 80 }), g = k.getContext('2d')!; g.drawImage(im, 0, 0, 120, 80);
   return [...g.getImageData(0, 0, 120, 80).data];
 }, how);
-const differ = (a: number[], b: number[]) => a.filter((v, i) => i % 4 === 1 && Math.abs(v - b[i]) > 20).length; // by green: the light has some, the shadow little
-const map = (page: Page) => page.evaluate(() => (window as any).__pjx.app.vp.sync.shadowSize());
+const differ = (a: number[], b: number[]) => a.filter((v, i) => i % 4 === 1 && Math.abs(v - b[i]) > 20).length; // by green
 
-test('Shadows off lets the light through, frees the maps, leaves reports alone, and is on again in the next project', async ({ page }) => {
+for (const renderer of ['webgl', 'webgpu']) test(`Shadows only adds the stripes: blocked light shows neither way, reports keep them, on again in the next project (${renderer})`, async ({ page }, info) => {
+  test.skip(info.project.name === 'webgpu' && renderer === 'webgl');
+  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ units: 'm', unitsRev: 1, renderer: r })); }, renderer);
   await freshPreset(page);
-  const button = page.getByRole('button', { name: 'Shadows', exact: true }), note = page.locator('.legend').getByText('Shadows off');
+  const button = page.getByRole('button', { name: 'Shadows', exact: true }), key = page.locator('.legend').getByText('shadow', { exact: true });
   await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await page.evaluate(() => { // a wide board close in front of the first lens: most of its image is shadow
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('One', (d: any) => { d.projectors = [d.projectors[0]]; d.surfaces = [d.surfaces[0]]; }); });
+  const open = await look(page, 'view');
+  await page.evaluate(() => { // a wide board close in front of the lens: most of its image is blocked
     const { app } = (window as any).__pjx;
-    app.store.commit('Board', (d: any) => { const p = d.projectors[0]; d.projectors = [p]; d.surfaces = [d.surfaces[0], { id: 'B', name: 'Board', kind: 'box', visible: true, position: [p.position[0], 0, p.position[2] / 2], rotation: [0, 0, 0], params: { width: 1, height: 6, depth: 0.1 } }]; });
+    app.store.commit('Board', (d: any) => { const p = d.projectors[0]; d.surfaces.push({ id: 'B', name: 'Board', kind: 'box', visible: true, position: [p.position[0], 0, p.position[2] / 2], rotation: [0, 0, 0], params: { width: 1, height: 6, depth: 0.1 } }); });
   });
   const on = await look(page, 'view'), report = await look(page, 'report');
-  expect(await map(page)).toBe(1024);
+  await expect(key).toBeVisible();
 
   await button.click();
-  await expect(note).toBeVisible();
+  await expect(key).toHaveCount(0);
   const off = await look(page, 'view');
-  expect(differ(off, on)).toBeGreaterThan(100);
-  expect(await map(page)).toBe(1);
-  expect(differ(await look(page, 'report'), report)).toBeLessThan(10); // the report's picture keeps its shadows
-  await expect.poll(() => map(page)).toBe(1); // and hands the memory back
+  expect(differ(off, open)).toBeGreaterThan(100); // no light behind the board
+  expect(differ(off, on)).toBeGreaterThan(50); // only the stripes went
+  expect(differ(await look(page, 'report'), report)).toBeLessThan(10); // the report's picture keeps its stripes
 
   await button.click();
-  await expect(note).toHaveCount(0);
+  await expect(key).toBeVisible();
   expect(differ(await look(page, 'view'), on)).toBeLessThan(10);
 
   await button.click();

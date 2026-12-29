@@ -41,9 +41,9 @@ export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
   const clear = new THREE.Color();
   const dist = distanceMaterial(renderer);
 
-  function makeTarget(depth: number, across = size) {
+  function makeTarget(depth: number) {
     // half floats: half the memory, and every GPU can draw into them (2 cm at 50 m, well inside the shadow bias)
-    const t = renderTarget(renderer, across, { depth, type: THREE.HalfFloatType, format: THREE.RedFormat });
+    const t = renderTarget(renderer, size, { depth, type: THREE.HalfFloatType, format: THREE.RedFormat });
     t.texture.minFilter = t.texture.magFilter = THREE.NearestFilter;
     return t;
   }
@@ -52,19 +52,10 @@ export function createShadowMaps(renderer: AnyRenderer, size = SIZE) {
   return {
     get texture() { return target.texture; },
     get triangles() { return triangles; }, // that the last map drew
-    // Shadows off: gives the maps' memory back and leaves an empty point, which reads as nothing in the way. render() makes them again.
-    free() {
-      if (target.width === 1) return;
-      target.dispose(); target = makeTarget(2, 1); // two layers: three.js's WebGPU renderer takes a single one for a plain picture, not an array
-      const prevTarget = renderer.getRenderTarget(), prevAlpha = renderer.getClearAlpha();
-      renderer.getClearColor(clear); renderer.setClearColor(0x000000, 0);
-      for (const i of [0, 1]) { (renderer as THREE.WebGLRenderer).setRenderTarget(target as THREE.WebGLRenderTarget, i); renderer.clear(); }
-      (renderer as THREE.WebGLRenderer).setRenderTarget(prevTarget as THREE.WebGLRenderTarget); renderer.setClearColor(clear, prevAlpha);
-    },
     // Redraw all layers, or only the projectors named in `only` (used while dragging).
     render(scene: THREE.Scene, projectors: Projector[], only?: Set<string>) {
       const room = layersFor(projectors.length);
-      if (projectors.length > target.depth || room < target.depth / 2 || target.width === 1) { // too few, another project's many, or freed
+      if (projectors.length > target.depth || room < target.depth / 2) { // too few, or another project's many
         target.dispose();
         target = makeTarget(room);
         only = undefined;

@@ -622,10 +622,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Shadows on / off (27 December)
 
-- [ ] Put something between a projector and the wall, then press **Shadows** beside **Blend**: the shadow goes, the whole image shows, and the legend says **Shadows off**. Press it again: the shadow is back.
+- [ ] Put something between a projector and the wall: clear stripes where the light is blocked. Press **Shadows** beside **Blend**: the stripes go and the place stays plain, with no coverage on it. Press it again: the stripes are back.
 - [ ] With shadows off, open another project, or close the app and open it again: shadows are on.
-- [ ] With shadows off, make a report: its pictures and figures still have the shadows.
-- [ ] In your biggest project, with shadows off: dragging feels lighter and Activity Monitor shows less memory.
+- [ ] With shadows off, make a report: its pictures and figures still have the stripes.
 
 ## Saving to the shared folder (27 December)
 
