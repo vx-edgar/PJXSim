@@ -6,6 +6,7 @@ import { app } from './app-parts';
 import { resolveScene } from '../model/scene';
 import type { FlatView } from '../scene/viewport';
 import { gizmoSpace } from '../scene/interact';
+import { uiScale } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import { IconSpeed, IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
 
@@ -50,6 +51,7 @@ export function ViewCube() {
   }), []);
 
   const at = vp.layout.value === 'one' ? undefined : vp.paneRects().find((r) => r.i === vp.activePane.value); // split view: over the active pane
+  const h = at?.h ?? vp.paneRects()[0].h; // no room under the zoom buttons: the speed slider stands beside the cube
   const v = vp.view.value, none = !app.store.selection.value.length;
   const drag = (e: PointerEvent) => {
     if (e.button !== 0) return;
@@ -76,7 +78,7 @@ export function ViewCube() {
   };
 
   return (
-    <div class={`viewcube${at && at.h < 260 ? ' low' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+    <div class={`viewcube${h < 260 ? ' low' : ''}${h < 520 * uiScale.value ? ' short' : h < 1080 * uiScale.value ? ' mid' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
       {typeof v !== 'object' && <SpeedSlider />}
       <div class="cube-modes axes" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}

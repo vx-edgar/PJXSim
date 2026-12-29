@@ -22,12 +22,12 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 **How to use it**
 
-1. Drag the slider beside the view cube **up** to turn and slide further with the same drag, to 4×, or **down** for finer moves, to 0.25×.
+1. Drag the slider under the view cube **up** to turn and slide further with the same drag, to 4×, or **down** for finer moves, to 0.25×.
 2. Right-click it to go back to **1×**.
 
-![The speed slider beside the view cube](img/04-speed.jpg)
+![The speed slider under the view cube](img/04-speed.jpg)
 
-PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own.
+PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low view, or with a long legend open, the slider stands beside the cube.
 
 ## The view cube
 

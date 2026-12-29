@@ -51,7 +51,7 @@ export default {
     for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Fold ${n}`, exact: true }).click(); await s.wait();
     await s.shot('04-folded', { clip: ['.actionbar', '.viewbar'] }); await s.page.evaluate(() => localStorage.removeItem('pjx:folded'));
     for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Open ${n}`, exact: true }).click(); await s.wait();
-    await s.shot('04-cube', { clip: '.viewcube', pad: 10 }); await s.shot('04-speed', { clip: ['.move-speed', '.cube-stage'], pad: 10 });
+    await s.shot('04-cube', { clip: '.viewcube', pad: 10 }); await s.shot('04-speed', { clip: ['.viewcube', '.move-speed'], pad: 10 });
     await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('X-ray').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('X-ray').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
     if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();
