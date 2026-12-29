@@ -82,6 +82,24 @@ test('drag the pages into order; dropping one where it was changes nothing', asy
   await page.getByRole('button', { name: 'Undo', exact: true }).click(); expect(await names()).toEqual(was);
 });
 
+test('views in the report: drag into order, Alt + arrows, rename', async ({ page }) => {
+  await freshPreset(page); for (let i = 0; i < 4; i++) await page.keyboard.press('Shift+V');
+  await report(page); await reportRow(page, 'Views');
+  const names = async () => (await project(page)).views.map((v: any) => v.name), pic = (n: string) => panel(page).getByRole('button', { name: `Go to ${n}`, exact: true });
+  await expect(panel(page).locator('.report-views img')).toHaveCount(4);
+  const drag = async (n: string, to: string, x: number) => { await pic(to).scrollIntoViewIfNeeded(); const a = (await pic(n).boundingBox())!, b = (await pic(to).boundingBox())!;
+    await page.mouse.move(a.x + 40, a.y + 50); await page.mouse.down(); await page.mouse.move(b.x + b.width * x, b.y + 50, { steps: 6 }); await page.waitForTimeout(60); await page.mouse.up(); };
+  await drag('View 4', 'View 1', 0.2); expect(await names()).toEqual(['View 4', 'View 1', 'View 2', 'View 3']); // up a row
+  await drag('View 4', 'View 1', 0.8); expect(await names()).toEqual(['View 1', 'View 4', 'View 2', 'View 3']); // sideways
+  await drag('View 1', 'View 3', 0.8); expect(await names()).toEqual(['View 4', 'View 2', 'View 3', 'View 1']); // down a row
+  await pic('View 1').focus(); await page.keyboard.press('Alt+ArrowLeft'); await expect.poll(names).toEqual(['View 4', 'View 2', 'View 1', 'View 3']);
+  await panel(page).getByRole('button', { name: 'Rename view View 2' }).click(); await page.getByLabel('View name', { exact: true }).fill('Hero'); expect(await unhelped(page)).toEqual([]); await page.keyboard.press('Enter');
+  expect(await names()).toEqual(['View 4', 'Hero', 'View 1', 'View 3']); await expect(panel(page).getByRole('checkbox', { name: 'Hero' })).toBeChecked(); expect(await unhelped(page)).toEqual([]);
+  const views = await opened(page, 'Preview Views'), sheet = views.locator('.sheet').first(); await expect(sheet).toContainText('Hero', { timeout: 30_000 });
+  const text = await sheet.innerText(), at = (await names()).map((n: string) => text.toLowerCase().indexOf(n.toLowerCase())); expect(at).toEqual([...at].sort((a, b) => a - b)); await views.close();
+  await page.keyboard.press('ControlOrMeta+z'); expect(await names()).toEqual(['View 4', 'View 2', 'View 1', 'View 3']);
+});
+
 test('a page with nothing to show is not in the strip; the Pages row says why', async ({ page }) => {
   await freshPreset(page); await page.evaluate(() => (window as any).__pjx.app.store.commit('dark', (d: any) => { d.settings.ambient = 0; }));
   await report(page); await layout(page, 'Presentation'); await reportRow(page, 'Pages');

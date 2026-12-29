@@ -656,6 +656,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press **File › Report**: the pages stand under the 3D view and the report panel is on the right. Orbit, select and move things: the stage works as usual, and the page pictures follow once you rest.
 - [ ] Close the report with **×**: the inspector is back.
 - [ ] **Views**, then **This view**: the picture shows in the panel, ticked. Open the report: the view is in it, in both layouts.
+- [ ] **Views**: drag a picture to another place and rename one with the pencil. The report and the **Saved views** list have the new order and name; undo puts them back.
 - [ ] Presentation: drag a page left or right in the strip; a line shows where it lands. On the iPad, drag it by the dots. Undo puts it back.
 - [ ] In a project with zones, choose another one under **Zone** in the report panel: its scene comes on the stage, and the views and texts are that zone's.
 - [ ] Click a page: its fields open on the right and its tick stays as it was. Only the checkbox changes the tick.
