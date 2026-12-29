@@ -76,9 +76,10 @@ export async function pickPattern(page: Page, name: string) {
   if (!await panel.count()) await page.locator('.inspector').getByRole('button', { name: 'Image', exact: true }).click();
   await panel.getByRole('radio', { name, exact: true }).click();
 }
-// On a tablet, an item of the rail's lists: 3D, ISO, World, Object.
+// On a tablet: turns the rail's switch to 3D, ISO, World or Object.
 export async function cubeItem(page: Page, name: '3D' | 'ISO' | 'World' | 'Object') {
-  await page.getByRole('button', { name: name === '3D' || name === 'ISO' ? 'View' : 'Handle axes', exact: true }).click(); return page.getByRole('menuitemradio', { name });
+  const it = page.getByRole('switch', { name: name === '3D' || name === 'ISO' ? 'ISO view' : 'Object handles', exact: true }), on = String(name === 'ISO' || name === 'Object');
+  if (await it.getAttribute('aria-checked') !== on) await it.tap(); await expect(it).toHaveAttribute('aria-checked', on); await expect(it).toHaveText(name);
 }
 // An analysis mode of the view bar: a button, or in a narrow bar an item of its list.
 export async function analysis(page: Page, name: 'Coverage' | 'Overlap' | 'Pixels' | 'Brightness' | 'Cameras') {

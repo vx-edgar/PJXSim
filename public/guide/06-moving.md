@@ -14,7 +14,7 @@ The tool bar under the view holds the tools. Each has a key.
 | **Measure** | T | [Dimensions](07-measuring.md) |
 | **Tape** | ⇧ T | [Dotted guides](07-measuring.md#tape-and-guides) |
 
-Pick **World** or **Object** above the view cube (on a tablet: press the three small axes under the cube). **World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
+Pick **World** or **Object** above the view cube (on a tablet: the switch under the cube). **World** handles follow the world's X, Y and Z. **Object** handles follow the item's own directions, which is easier for a turned projector.
 
 The arrows point the way each axis counts up: X red, Y green, Z blue. While you drag, the handle you hold lights up and the others fade. With a mouse the handles are fine lines; on an iPad they are solid and thicker, for your finger.
 

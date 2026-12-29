@@ -823,5 +823,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A new empty project shows its first steps on the stage, and the project's totals on the right.
 - [ ] **Brightness**: each row is filled in its true colour, fading out at its share. Pick an ambient light from the list in the panel.
 - [ ] Make the window small: when the panel would cover more than 20% of the 3D view, it turns low and wide by itself.
-- [ ] iPad: the buttons stand in a rail under the cube; the axes button picks World or Object, the gauge opens the speed slider. With a mouse the controls are as in 1.7.2.
-- [ ] iPad: drag the zoom slider to the left of the rail: it grows to 75 % of the view while held and shrinks back when let go; pinch: the slider follows.
+- [ ] iPad: one rail under the cube; tap 3D / ISO and World / Object: the icon changes to what is on. With a mouse the controls are as in 1.7.2.
+- [ ] iPad: press zoom or speed in the rail and slide: a big slider (75 % of the view) pops out and closes when let go.

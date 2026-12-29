@@ -29,7 +29,7 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low view, or with a long legend open, the slider stands beside the cube.
 
-On an iPad or tablet, press the **gauge** at the foot of the buttons under the cube: the slider opens beside it.
+On an iPad or tablet, press the **gauge** at the foot of the rail under the cube and slide up or down: a big slider pops out beside it.
 
 ## The view cube
 
@@ -45,9 +45,9 @@ On an iPad or tablet, press the **gauge** at the foot of the buttons under the c
 
 The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits every surface and model. **Frame selection** fits what is selected. **Fit all** fits everything visible, projectors and seats too, without turning the camera.
 
-On an iPad or tablet the buttons stand in a rail under the cube: **3D** or **ISO**, the three small axes for **World** or **Object**, **Zoom extents**, **Frame selection**, **Fit all** and the gauge for the speed. Zoom with a pinch, or with the **zoom slider** half way down the right side (up is closer). While you hold the slider it grows to three quarters of the view, for finer steps, and it shrinks back when you let go.
+On an iPad or tablet everything stands in one rail under the cube. The first two are switches, and show what is on: **3D** or **ISO**, and **World** or **Object** handles. Then **Zoom extents**, **Frame selection** and **Fit all**. The last two, **zoom** and **speed**, are sliders: press one and slide, and a big slider pops out beside the rail until you let go (up is closer, or faster). A pinch zooms too.
 
-![The rail and the zoom slider on an iPad](img/04-cube-tablet.jpg)
+![The rail on an iPad](img/04-cube-tablet.jpg)
 
 ## The view bar
 

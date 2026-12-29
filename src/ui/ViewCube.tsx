@@ -34,8 +34,8 @@ export const fitAll = () => { const r = resolveScene(app.store.project.value); a
 export const zoomBy = (k: number) => { app.vp.keepReach(); app.vp.orbit.dollyIn(k); app.vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
 
 // Orbit and pan speed. A right-click brings 1x back.
-const setSpeed = (moveSpeed: number) => { defaults.value = { ...defaults.value, moveSpeed }; };
-export function SpeedSlider() {
+export const setSpeed = (moveSpeed: number) => { defaults.value = { ...defaults.value, moveSpeed }; };
+function SpeedSlider() {
   const v = defaults.value.moveSpeed, [min, max] = SPEEDS, text = `${v}×`;
   return <label class="move-speed" onContextMenu={(e) => { e.preventDefault(); setSpeed(1); }}>
     <IconSpeed size={16} />

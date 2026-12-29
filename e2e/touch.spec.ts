@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshPreset, cubeItem, viewportCentre } from './helpers';
+import { analysis, freshPreset, cubeItem, viewportCentre } from './helpers';
 
 test.use({ hasTouch: true });
 
@@ -160,7 +160,7 @@ test.describe('tablet held upright', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Analysis' }).tap(); await page.getByRole('menuitem', { name: 'Overlap' }).tap();
     expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.mode)).toBe('overlap');
-    await (await cubeItem(page, 'World')).tap(); await (await cubeItem(page, 'Object')).tap();
+    await cubeItem(page, 'Object'); await cubeItem(page, 'World');
     await page.setViewportSize({ width: 1106, height: 820 }); await expect(side).toHaveCount(0); await expect(page.locator('aside.left')).toBeVisible(); // turned: the usual layout
   });
 });
@@ -274,36 +274,27 @@ test('the zoom slider by the cube: up is closer, it follows the wheel, and works
   await slider.fill('-2'); await expect.poll(away).toBeCloseTo(100, 0);
   await page.mouse.move(c.x, c.y); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100);
   await expect.poll(at).toBeGreaterThan(-1.95);
-  await (await cubeItem(page, 'ISO')).click();
+  await cubeItem(page, 'ISO');
   const zoom = () => page.evaluate(() => (window as any).__pjx.app.vp.camera.zoom), z = await zoom(), v = await at();
   await slider.fill((v + 0.4).toFixed(2)); await expect.poll(zoom).toBeGreaterThan(z * 2);
 });
 
-test('held, the zoom slider grows to three quarters of the view under the finger, and shrinks back when let go', async ({ page }) => {
-  await freshPreset(page); const cdp = await page.context().newCDPSession(page), slider = page.getByRole('slider', { name: 'Zoom' });
+test('pressed and slid, zoom and speed in the rail pop out a slider of three quarters of the view, gone when let go', async ({ page }) => {
+  await freshPreset(page); const cdp = await page.context().newCDPSession(page), cube = page.getByRole('group', { name: 'View cube' }), big = page.locator('.slide-big');
   const touch = (type: string, x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type: `touch${type}` as 'touchStart', touchPoints: type === 'End' ? [] : [{ x, y }] });
-  const box = async (q: string) => (await page.locator(q).boundingBox())!, at = () => slider.evaluate((e: HTMLInputElement) => +e.value);
-  await slider.fill('-1.5'); await page.waitForTimeout(300);
-  const small = await box('.zoom-slide'), view = await box('.viewport-wrap'), t = await box('.zoom-slide input'), x = t.x + t.width / 2, y = t.y + t.height / 2; // -1.5 is half way
-  await touch('Start', x, y);
-  await expect.poll(async () => (await box('.zoom-slide')).height / view.height).toBeCloseTo(0.75, 2); expect(await at()).toBeCloseTo(-1.5, 2); // growing does not zoom
-  const big = await box('.zoom-slide'), long = await box('.zoom-slide input'); expect(big.y).toBeGreaterThanOrEqual(view.y); expect(big.y + big.height).toBeLessThanOrEqual(view.y + view.height);
-  expect(Math.abs(long.y + long.height / 2 - y)).toBeLessThan(12); // the thumb is still under the finger
-  await touch('Move', x, y - 60); await expect.poll(at).toBeCloseTo(-1.5 + 60 / (long.height - 16) * 3.6, 1);
-  await touch('End'); await expect.poll(async () => (await box('.zoom-slide')).height).toBeCloseTo(small.height, 0); await expect.poll(async () => (await box('.zoom-slide')).y).toBeCloseTo(small.y, 0);
-});
-
-test('on a tablet the gauge in the rail opens the speed slider, the zoom slider stands half way down the right edge; the mouse controls are not there', async ({ page }) => {
-  await freshPreset(page);
-  const cube = page.getByRole('group', { name: 'View cube' });
-  await expect(cube.getByRole('radio', { name: 'World', exact: true })).toHaveCount(0); await expect(cube.getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
-  await cube.getByRole('button', { name: 'Speed', exact: true }).tap(); await page.getByRole('slider', { name: 'Orbit and pan speed' }).fill('2');
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2); await page.keyboard.press('Escape');
-  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled();
-  const box = async (q: string) => (await page.locator(q).boundingBox())!;
-  for (const [width, height] of [[1690, 1230], [1194, 834], [1366, 1024]]) {
-    await page.setViewportSize({ width, height });
-    await expect.poll(async () => { const v = await box('.viewport-wrap'), z = await box('.zoom-slide'); return Math.abs(v.y + v.height / 2 - z.y - z.height / 2); }).toBeLessThan(41);
-    const r = await box('.cube-rail'), z = await box('.zoom-slide'); expect(r.y + r.height <= z.y || z.x + z.width <= r.x, `${width}: they do not overlap`).toBe(true);
+  const view = (await page.locator('.viewport-wrap').boundingBox())!;
+  for (const [name, from, range] of [['Zoom', '-1.5', 3.6], ['Orbit and pan speed', '1', 1.9]] as const) {
+    const slider = page.getByRole('slider', { name, exact: true }), at = () => slider.evaluate((e: HTMLInputElement) => +e.value);
+    await slider.fill(from); await expect(big).toHaveCount(0);
+    const b = (await slider.boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2; await touch('Start', x, y); await page.waitForTimeout(300);
+    const s = (await big.boundingBox())!; expect(s.height / view.height).toBeCloseTo(0.75, 2); expect(s.x + s.width).toBeLessThan(b.x); expect(s.y).toBeGreaterThanOrEqual(view.y); expect(s.y + s.height).toBeLessThanOrEqual(view.y + view.height);
+    expect(await at()).toBeCloseTo(+from, 1); // pressing alone changes nothing
+    await touch('Move', x, y - 80); await expect.poll(async () => Math.abs(await at() - +from - 80 / (s.height - 62) * range)).toBeLessThan(0.08);
+    await touch('End'); await expect(big).toHaveCount(0);
   }
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBeGreaterThan(1);
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled(); await expect(cube.getByRole('button', { name: 'Zoom in' })).toHaveCount(0); await expect(cube.getByRole('radio', { name: 'World', exact: true })).toHaveCount(0); // the mouse's controls are not there
+  await analysis(page, 'Brightness'); // the rail keeps clear of the legend
+  for (const [width, height] of [[1690, 1230], [1194, 834], [834, 1194]]) { await page.setViewportSize({ width, height });
+    await expect.poll(async () => { const r = (await page.locator('.cube-rail').boundingBox())!, l = (await page.locator('.legend').boundingBox())!; return l.y - r.y - r.height; }, `${width} wide`).toBeGreaterThan(0); }
 });
