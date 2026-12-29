@@ -6,6 +6,7 @@
 - **Values on the beam on / off:** right-click a projector and press the small ***i***. See [The action ring](05-selecting.md#the-action-ring).
 - **Imported models have their own heading in the Scene list**, no longer under Anchors and groups. See [The Scene list](05-selecting.md#the-scene-list).
 - **Project map:** the **Map** button at the top right shows every zone in a row with its options side by side, each with a small plan. Click an option to open it, or the page button on it for its report. See [Project map](24-layers-and-options.md#project-map).
+- **Fit all fits an upright iPad too:** a wide stage is no longer cut off at the sides, when a project opens and with **Fit all**. See [The view cube](04-moving-around.md#the-view-cube).
 - **Closed groups stay closed:** the Scene list remembers which groups, anchors and effectors you closed, also after another tab or a restart. See [The Scene list](05-selecting.md#the-scene-list).
 - **No light where it can't land:** Coverage never colours a place that something blocks, also with **Shadows** off. The button now only adds the stripes there, and they are clearer. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
