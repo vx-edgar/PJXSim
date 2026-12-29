@@ -723,3 +723,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a projector: its row in the Scene list, its **On** tick box and its chosen pattern are in the accent colour, not white or grey.
 - [ ] Split the view: the active view has an accent coloured frame. Switches in Settings that are on are in the accent colour too.
 - [ ] Right-click a projector and press **SOLO**: the button is still white.
+
+## The view stops with the mouse (29 December)
+
+- [ ] Drag to slide the view, **Shift + left drag** to orbit, and drag the view cube: each time the view stops the moment your mouse does.

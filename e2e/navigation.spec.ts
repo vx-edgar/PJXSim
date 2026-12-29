@@ -63,7 +63,6 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   await page.waitForTimeout(300); // the trackpad swipe is over
   await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
   await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
-  await page.waitForTimeout(1000); // let the earlier gestures' damping settle
   const w = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
@@ -298,11 +297,32 @@ test('coordinates read with Z up: height is Z, axis letters follow', async ({ pa
   expect((await page.evaluate(() => (window as any).__pjx.app.store.project.value.effectors[0].axis))).toBe('y');
 });
 
+test('the view stops with the mouse: no glide after an orbit or a pan', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page), cube = (await page.locator('[data-face]').first().boundingBox())!;
+  const stops = async (button: 'left' | 'middle' | 'right', x: number, y: number, key?: string) => {
+    const before = await cam(page);
+    if (key) await page.keyboard.down(key);
+    await page.mouse.move(x, y); await page.mouse.down({ button });
+    await page.mouse.move(x + 80, y + 20, { steps: 8 });
+    const stopped = await cam(page); // the button is still down
+    await page.waitForTimeout(500);
+    const later = await cam(page);
+    await page.mouse.up({ button }); if (key) await page.keyboard.up(key);
+    expect(Math.hypot(...stopped.pos.map((v, i) => v - before.pos[i]))).toBeGreaterThan(0.05);
+    later.pos.forEach((v, i) => expect(v).toBeCloseTo(stopped.pos[i], 6));
+  };
+  await stops('right', c.x, c.y + 150);
+  await stops('middle', c.x, c.y + 150);
+  await stops('left', c.x - 300, c.y + 250);
+  await stops('left', c.x - 300, c.y + 250, 'Shift'); // orbits
+  await stops('left', cube.x + cube.width / 2, cube.y + cube.height / 2);
+});
+
 test('left drag pans, right drag orbits without opening the action ring', async ({ page }) => {
   await freshPreset(page);
   const c = await viewportCentre(page);
   const drag = async (button: 'left' | 'right') => {
-    await page.waitForTimeout(1200); // let the previous move's damping settle
     const before = await cam(page);
     await page.mouse.move(c.x - 60, c.y + 150); await page.mouse.down({ button });
     await page.mouse.move(c.x + 40, c.y + 150, { steps: 8 }); await page.mouse.up({ button });
@@ -359,16 +379,14 @@ test('zoom buttons by the view cube: − / + zoom, extents fits everything, fram
   await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
 });
 
-test('3D and ISO swap only the projection: the same angle, target and size; orbit momentum never carries over', async ({ page }) => {
+test('3D and ISO swap only the projection: the same angle, target and size', async ({ page }) => {
   await freshPreset(page);
   const r = await page.evaluate(() => {
-    const vp = (window as any).__pjx.app.vp, o = vp.orbit as any;
+    const vp = (window as any).__pjx.app.vp;
     const dir = () => vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray().map((x: number) => +x.toFixed(3));
     vp.setView('persp'); vp.camera.position.set(-7, 10, 6); vp.camera.lookAt(vp.orbit.target); const a = dir(), d = vp.camera.position.distanceTo(vp.orbit.target);
-    o._sphericalDelta.theta = 0.8; // still spinning when ISO is pressed
     vp.setView('iso'); vp.orbit.update(); const a2 = dir(), h = 20 / vp.camera.zoom;
     vp.camera.position.set(2, 84, -57); vp.camera.lookAt(vp.orbit.target); const b = dir(); // turned in ISO
-    o._sphericalDelta.theta = -0.8;
     vp.setView('persp'); vp.orbit.update(); const b2 = dir();
     const seen = 2 * d * Math.tan((vp.camera.fov / 2) * Math.PI / 180);
     return { a, a2, b, b2, h, seen };
