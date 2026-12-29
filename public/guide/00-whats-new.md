@@ -17,6 +17,7 @@
 - **Shortcuts go with you:** the keys you set are saved with the Google account you open PJxSim with, so your other devices have them too. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
+- **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
 
 ## 28 December 2026
 

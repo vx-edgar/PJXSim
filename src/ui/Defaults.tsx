@@ -157,8 +157,8 @@ function Snapping() {
         onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1) })} /></label>
       <label class="f set-row"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" data-reset={START.rotateDeg} min="0.1" aria-label="Default rotate snap in degrees" value={snap.rotateDeg}
         onChange={(e) => setSnap({ rotateDeg: Math.max(0.1, +e.currentTarget.value || 15) })} /></label>
-    <button class="set-row" onClick={() => app.store.commit('Snap from defaults', (p) => { p.settings.snap = { ...defaults.value.snap }; })}>Use in this project</button>
-    <Note>The steps a new project starts with. Use in this project gives the open one the same.</Note>
+    {overlay.value !== 'home-settings' && <button class="set-row" onClick={() => app.store.commit('Snap from defaults', (p) => { p.settings.snap = { ...defaults.value.snap }; })}>Use in this project</button>}
+    <Note>The steps a new project starts with.{overlay.value !== 'home-settings' && ' Use in this project gives the open one the same.'}</Note>
   </>;
 }
 
@@ -195,7 +195,7 @@ const About = () => <>
 const PAGES: Record<SettingsTab, () => ComponentChildren> = { look: Look, view: View, working: Working, shortcuts: () => <Shortcuts Row={Row} />, sharing: Sharing, about: About };
 
 export function DefaultsPage() {
-  const close = () => { overlay.value = null; }, tab = settingsTab.value, Page = PAGES[tab];
+  const home = overlay.value === 'home-settings', close = () => { overlay.value = home ? 'start' : null; }, tab = settingsTab.value, Page = PAGES[tab];
   const bar = useRef<HTMLDivElement>(null);
   useEffect(() => { bar.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [tab]); // a narrow window shows only some of the tabs
   const onKeyDown = (e: KeyboardEvent) => { // ← / → / Home / End move through the tabs
@@ -207,7 +207,7 @@ export function DefaultsPage() {
     bar.current!.querySelectorAll<HTMLElement>('[role=tab]')[to].focus();
   };
   return (
-    <div class="overlay" role="dialog" aria-label="Settings" onClick={(e) => e.target === e.currentTarget && close()}>
+    <div class={`overlay${home ? ' home-backdrop' : ''}`} role="dialog" aria-label="Settings" onClick={(e) => e.target === e.currentTarget && close()}>
       <div class="dialog settings">
         <header><h2>Settings</h2><button class="btn icon ghost" aria-label="Close settings" onClick={close}><IconClose /></button></header>
         <div class="set-tabs" ref={bar} role="tablist" aria-label="Settings" onKeyDown={onKeyDown}>

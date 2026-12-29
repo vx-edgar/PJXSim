@@ -497,6 +497,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Desktop app on the Mac: do the same with the main window in full screen (the green button). No empty black screen stays behind, and it goes back to full screen.
 - [ ] Drag Home bigger and smaller, on the desktop and in the browser: the projects and buttons rearrange to fit. Close and open it: the size is kept.
 - [ ] In the browser nothing of the stage shows behind Home.
+- [ ] Press **Settings** in Home's side menu, change the accent colour and close Settings: Home is back, in the new colour. In the desktop app too.
 - [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).
 
 ## Zones (26 December)

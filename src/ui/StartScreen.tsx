@@ -13,7 +13,7 @@ import { openGuide } from './guide-open';
 import { HomeFilters, NO_FILTER, filtering, passes, type HomeFilter } from './HomeFilter';
 import { UpdateButton, updateState, version } from './update';
 import { AppLogo } from './icons';
-import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconHistory, IconList, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch, IconSpark } from './icons';
+import { IconBook, IconClose, IconCopy, IconCube, IconGrid, IconHistory, IconList, IconOpen, IconPencil, IconPlus, IconPreset, IconSearch, IconSpark, IconWrench } from './icons';
 
 export const ago = (t: number) => {
   const m = (Date.now() - t) / 60000;
@@ -44,7 +44,7 @@ export async function goHome() {
 }
 
 // What Home asks the app to do. On the desktop, Home is its own window and sends this to the main one (home-window.tsx).
-export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' };
+export type HomePick = { kind: 'recent' | 'drive'; id: string } | { kind: 'new' | 'preset' | 'import' | 'open' | 'settings' };
 export async function runPick(pick: HomePick) {
   const { store, actions, vp } = app, close = () => { overlay.value = null; };
   const cur = store.project.value, work = hasWork(cur);
@@ -55,6 +55,7 @@ export async function runPick(pick: HomePick) {
     try { const p = await openRecent(pick.id); store.load(p, await loadHistory(p)); close(); vp.sync.whenLoaded().then(() => vp.frameAll()); } catch (e) { toast((e as Error).message); }
   } else if (pick.kind === 'new') { store.load(newProject()); close(); }
   else if (pick.kind === 'preset') overlay.value = 'wizard';
+  else if (pick.kind === 'settings') overlay.value = 'home-settings';
   else if (pick.kind === 'import') { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) { store.load(newProject()); close(); await actions.importFiles(fs); } }
   else if (pick.kind === 'open') { const [f] = await pickFiles(OPEN_ACCEPT); if (f) { await actions.openProjectFile(f); close(); } }
 }
@@ -151,6 +152,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
           <button class="btn ghost" data-help="home.whatsnew" onClick={() => openGuide(0)}><IconSpark size={15} />What's new</button>
           <UpdateButton class="ghost" />
           {updateState.value && <span class="muted small home-update" role="status">{updateState.value}</span>}
+          <button class="btn ghost" data-help="home.settings" onClick={() => go({ kind: 'settings' })}><IconWrench size={15} />Settings</button>
           <button class="btn ghost" data-help="home.guide" onClick={() => openGuide()}><IconBook size={15} />User guide</button>
         </div>
       </div>
