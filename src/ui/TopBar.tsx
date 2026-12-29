@@ -7,7 +7,7 @@ import { HoldMenu, Menu, MenuItem } from './Menu';
 import { LayerMenu } from './LayerMenu';
 import { ZoneMenu } from './ZoneMenu';
 import { AppLogo } from './icons';
-import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconWrench, IconReport, IconClientFile, IconExport, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror, IconMenu, IconChevron } from './icons';
+import { IconRedo, IconUndo, IconOpen, IconSave, IconSaveAs, IconHistory, IconWrench, IconReport, IconClientFile, IconExport, IconBook, IconHome, IconAnchor, IconGroup, IconComponent, IconCopy, IconRepeat, IconCircleArray, IconMirror, IconMenu, IconChevron, IconMap } from './icons';
 import { hintOf } from '../core/keys';
 import { openGuide } from './guide-open';
 import type { ComponentChildren } from 'preact';
@@ -41,6 +41,7 @@ export function TopBar() {
         <button class="btn icon" title="Undo" aria-label="Undo" disabled={!store.canUndo.value || looking.value} onClick={store.undo}><IconUndo /></button>
         <button class="btn icon" title="Redo" aria-label="Redo" disabled={!store.canRedo.value || looking.value} onClick={store.redo}><IconRedo /></button>
       </div>
+      <button class="btn map-btn" data-help="map.open" aria-label="Map" onClick={() => { overlay.value = 'map'; }}><IconMap /><span>Map</span></button>
       <ZoneMenu />
       <LayerMenu />
     </header>

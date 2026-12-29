@@ -37,7 +37,7 @@ export const RUN: Record<string, () => unknown> = {
   anchor: () => app.actions.addNode('anchor', true), group: () => app.actions.addNode('group'), ungroup: () => app.actions.ungroup(), component: () => app.actions.makeComponent(),
   line: () => openSpread('line'), circle: () => openSpread('circle'), symmetry: () => { overlay.value = 'symmetry'; },
   home: goHome, open: async () => { const [f] = await pickFiles(OPEN_ACCEPT); if (f) app.actions.openProjectFile(f); }, save: () => app.actions.saveProjectFile(), saveAs: () => app.actions.saveProjectFile(true), saveCopy: () => app.actions.saveCopy(),
-  versions: () => { overlay.value = 'versions'; }, report: () => { reportOpen.value = true; }, share: () => { overlay.value = 'share'; }, settings: () => { overlay.value = 'defaults'; }, guide: () => openGuide(),
+  versions: () => { overlay.value = 'versions'; }, map: () => { overlay.value = 'map'; }, report: () => { reportOpen.value = true; }, share: () => { overlay.value = 'share'; }, settings: () => { overlay.value = 'defaults'; }, guide: () => openGuide(),
 };
 const EDITS = new Set([...KEY_GROUPS.Add, ...KEY_GROUPS.Arrange].map(([id]) => id).concat('share')); // off while only looking, as their buttons are
 const REPEATS = ['undo', 'redo', 'paste', 'duplicate', 'delete', 'zoomIn', 'zoomOut']; // go on while the key is held

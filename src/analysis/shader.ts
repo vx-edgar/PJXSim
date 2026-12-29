@@ -3,7 +3,7 @@
 // Projector data lives in a float texture (one row per projector), so there's no fixed projector count.
 import * as THREE from 'three';
 import { rangeFor, coverageLook } from '../core/view-prefs';
-import { lookUniforms } from './looks';
+import { lookUniforms, STRIPE } from './looks';
 import { globeClock, globeIndex } from './globe-patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
@@ -88,6 +88,7 @@ uniform int uBlend;          // 1 = simulate edge blending (model/photometry.ts 
 uniform int uSteps;          // 0 smooth, else number of colour bands          // 1 = normal; < 1 dims (hidden-in-analysis look)
 uniform int uOut;            // warp preview: draw what this projector sends out, in its own picture (-1 = off)
 uniform float uGrid;         // warp preview: a grid of this many metres in place of the surfaces' own content (0 = off)
+uniform int uStripes;        // 1 = stripes where something blocks the light; 0 = left plain (the Shadows button)
 uniform int uRear;           // 1 = rear projection: the image shows on the side away from the lens (0 in Cameras: a camera looks at the image side)
 uniform int uLook;           // Coverage look (looks.ts): -1 projector colours, 0 plain, 1 grid, 2 lines, 3 dots, 4 edge glow, 5 pearl
 uniform vec3 uLookC[6];      // gradient start / middle / end, overlap, line, shadow
@@ -138,12 +139,19 @@ vec3 warpGrid(vec3 n, float px) {
   float w = uGrid * 0.02, h = uGrid * 0.5;
   return vec3(0.03 + 0.97 * max(max(rule(p.x, uGrid, w, px), rule(p.y, uGrid, w, px)), 0.15 * max(rule(p.x, h, w * 0.6, px), rule(p.y, h, w * 0.6, px))));
 }
+// The stripes of a shadow, 0 to 1: at least 14 screen pixels apart, so they stay clear from far away.
+float hatch(vec3 n, float px) {
+  vec3 an = abs(n);
+  vec2 p = an.z >= an.x && an.z >= an.y ? vWorld.xy : an.x >= an.y ? vWorld.zy : vWorld.xz;
+  float period = 0.3 * exp2(ceil(log2(max(1.0, px * 14.0 / 0.3))));
+  return rule(p.x + p.y, period, 0.2 * period, px);
+}
 // Coverage in the chosen look. edge = metres to the nearest image edge, frame = how much of an image's edge line is here, uv = place in the image.
 vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, float px) {
   vec3 an = abs(n);
   vec2 p = an.z >= an.x && an.z >= an.y ? vWorld.xy : an.x >= an.y ? vWorld.zy : vWorld.xz;
   float relief = 0.42 + 0.58 * clamp(dot(n, normalize(vec3(0.35, 0.55, 0.75))), 0.0, 1.0);
-  if (count == 0) return uLookC[5] * mix(1.0, 2.6, 0.6 * rule(p.x + p.y, 0.22, 0.03, px)) * (0.6 + 0.4 * relief); // shadow, faintly hatched
+  if (count == 0) return mix(uLookC[5], uLookC[4], ${STRIPE} * hatch(n, px)) * (0.6 + 0.4 * relief); // shadow
   float t = dot(uv, uLookK.xy);
   if (uLook == 4) t = 0.12 + 0.88 * exp(-edge / 0.7);
   if (uLook == 5) t = 1.0 - abs(1.0 - 2.0 * fract(0.7 * (t + 0.8 * (1.0 - abs(dot(n, normalize(cameraPosition - vWorld)))))));
@@ -300,6 +308,7 @@ void main() {
     }
   }
 
+  if (uStripes == 0) shadowed = false;
   if (uOut >= 0) { // black where its light meets nothing
     fragColor = linearToOutputTexel(vec4(uHasSkin == 1 ? vec3(0.0) : outC * (uBlend == 1 && wSum > 0.0 ? outW / wSum : 1.0), 1.0));
     return;
@@ -316,7 +325,7 @@ void main() {
     if (count == 1) col = mix(base, colorSum, 0.7);
     else if (count > 1 && blended) col = mix(base, colorW / wLit, 0.7); // blended: one colour fades into the next
     else if (count > 1) col = mix(colorSum / float(count), vec3(1.0), 0.25 + 0.25 * stripe);
-    else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * stripe); // dark grey with red stripes
+    else if (shadowed) col = mix(base * 0.3, vec3(0.7, 0.06, 0.08), 0.85 * hatch(n, px1)); // dark grey with red stripes
   } else if (uMode == 1) {
     if (count == 1) col = mix(base, vec3(0.24, 0.81, 0.43), 0.75);
     else if (count == 2) col = vec3(0.95, 0.83, 0.23);
@@ -359,7 +368,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
-      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 }, uOut: { value: -1 }, uGrid: { value: 0 },
+      uContent: { value: null }, uHasContent: { value: 0 }, uSkin: { value: null }, uHasSkin: { value: 0 }, uOpacity: { value: 1 }, uXray: { value: 0 }, uRear: { value: 0 }, uRearOn: { value: 1 }, uStripes: { value: 1 }, uOut: { value: -1 }, uGrid: { value: 0 },
       uTime: { value: 0 }, uGlobe0: { value: null }, uGlobe1: { value: null }, uGlobe2: { value: null },
     },
   });

@@ -6,7 +6,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 
 | Feature | What it is for |
 |---|---|
-| [Home](03-home-and-projects.md#home) | Picking up a project or starting a new one |
+| [Home](03-home-and-projects.md#home) | Picking up a project, starting a new one, or opening Settings first |
 | [Start from a preset](03-home-and-projects.md#start-from-a-preset) | A finished first layout in seconds, with projectors placed and blended for you |
 | [Save and open](03-home-and-projects.md#save-and-open) | Keeping a copy, or moving a project to another computer |
 | [Three ways to save](03-home-and-projects.md#three-ways-to-save) | Choosing whether you go on in the same file, move to a new one, or only put a copy aside |
@@ -130,7 +130,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Contrast](19-ambient-and-blend.md#contrast) | Knowing whether the picture will look strong or washed out |
 | [See the picture wash out](19-ambient-and-blend.md#see-the-picture-wash-out) | Showing a client why the lights have to go down |
 | [Blend](19-ambient-and-blend.md#blend) | Seeing the stage with edge blending, the fade that the projectors or the media server apply on site |
-| [Shadows](19-ambient-and-blend.md#shadows) | Looking past what stands in the light, and moving a big project faster |
+| [Shadows](19-ambient-and-blend.md#shadows) | Marking with stripes where something blocks the light |
 | [Warp preview](19-ambient-and-blend.md#warp-preview) | Seeing how much the picture must bend to land straight, for each projector |
 | [Add a camera](20-calibration-cameras.md#add-a-camera) | Testing which kit sees the whole screen |
 | [Place and aim a camera](20-calibration-cameras.md#place-and-aim-a-camera) | Finding a spot that sees everything |
@@ -155,6 +155,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
 | [Zones](24-layers-and-options.md#zones) | Planning the entrance, the main stage and the lounge in one project, each in its own scene |
+| [Project map](24-layers-and-options.md#project-map) | Seeing every zone and option at once, and jumping to any of them or its report |
 
 ## Share
 

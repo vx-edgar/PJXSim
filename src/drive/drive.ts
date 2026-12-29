@@ -102,7 +102,7 @@ async function handOver(asked?: string) {
   if (held !== id) return;
   held = null;
   try { await api.patch(id, { properties: { pjxOpen: null, [ASK]: null } }); } catch (e) { held = id; notReleased(e); return; }
-  const close = away && (isDesktop || overlay.value === 'start'); // Home is still up
+  const close = away && (isDesktop || overlay.value === 'start' || overlay.value === 'home-settings'); // Home is still up
   away = false; looking = { id, by: '' }; status(); if (overlay.value === 'start') void refresh(); // its card no longer says we have it
   toast(asked ? `Released to ${asked}` : 'Released. The other editor can press Edit now', 5000);
   if (close && await app.flushAutosave() && app.store.project.value.id === p.id) app.store.close(newProject());

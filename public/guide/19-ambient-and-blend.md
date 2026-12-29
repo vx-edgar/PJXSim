@@ -76,15 +76,15 @@ It also changes the hover figures, the surface stats and the report. Overlap sti
 
 ## Shadows
 
-**What it is for:** seeing each whole image without what stands in its way. A big project also moves faster and uses less memory with shadows off.
+**What it is for:** making the places stand out that a projector aims at but its light can't reach, because something stands in the way.
 
-**How to use it:** press **Shadows** in the tool bar under the view, beside **Blend**. Press it again to bring the shadows back.
+**How to use it:** press **Shadows** in the tool bar under the view, beside **Blend**. In **Coverage** the blocked places get stripes. Press it again to leave them plain, like a surface with no light.
 
-![Shadows on: two columns block part of the light](img/19-shadows-on.jpg)
+![Shadows on: stripes where two columns block the light](img/19-shadows-on.jpg)
 
-![Shadows off: the whole image shows, and the legend says so](img/19-shadows-off.jpg)
+![Shadows off: the blocked places stay plain](img/19-shadows-off.jpg)
 
-Only the 3D view changes. The stats, the hover figures, reports, share previews and exported pictures always count shadows, and so does **Cameras**. While shadows are off, the legend says **Shadows off**. They are on again every time you open a project.
+Light is never drawn where it can't land, with Shadows on or off, and the figures are the same either way. In **Overlap**, **Pixels** and **Brightness** the button darkens the blocked places instead of striping them. Reports, share previews, exported pictures and **Cameras** always mark them. Shadows are on again every time you open a project.
 
 ## Warp preview
 

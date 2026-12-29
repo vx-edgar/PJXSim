@@ -241,6 +241,8 @@ export default {
     await s.shot('24-layers', { clip: { x: 0, y: 78, width: 268, height: 300 } });
     s = await flat(); await s.run(({ commit }) => commit((d) => { d.layers[0].name = 'Two projectors'; })); const options = s.page.locator('.topbar').getByRole('button', { name: /^Option/ }); await options.click(); await s.wait(); await s.page.getByRole('menuitem', { name: 'Duplicate this option' }).click(); await s.wait(); if (!await s.page.locator('.menu-list').count()) await options.click(); await s.wait(); await s.shot('24-options', { clip: { x: 1200, y: 0, width: 400, height: 260 } });
     s = await zones(); await s.page.locator('.topbar').getByRole('button', { name: /^Zone/ }).click(); await s.wait(); await s.shot('24-zones', { clip: { x: 1100, y: 0, width: 500, height: 420 } });
+    await s.page.keyboard.press('Escape'); await s.run(({ commit }) => commit((d) => { const four = {}; for (const k of ['surfaces', 'projectors', 'seats', 'cameras', 'measurements', 'nodes', 'effectors', 'instances']) four[k] = structuredClone(d[k]); four.projectors.push(...four.projectors.map((x, i) => ({ ...structuredClone(x), id: `more${i}`, name: `PJ ${i + 3}`, color: ['#7bd66f', '#e8c14a'][i], position: [x.position[0] + (i ? 5 : -5), x.position[1], x.position[2]] }))); d.layers[0].name = 'Two projectors'; d.layers.push({ id: 'four', name: 'Four projectors', stage: four }); }));
+    await s.page.getByRole('button', { name: 'Map', exact: true }).click(); await s.wait(2500); await s.shot('24-map', { clip: '.dialog.zone-map' });
   },
   '25-window': async () => {
     const s = await town({ width: 1600, height: 950 }), snap = () => s.page.getByRole('button', { name: 'Snapshot this view' }).click();
