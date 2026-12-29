@@ -745,3 +745,4 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag an arrow: it lights up, the others fade, and a dotted line shows where the wall came from.
 - [ ] Drag a ring: a dial with marks opens, and the filled part grows as you turn.
 - [ ] On the iPad: the same handles are solid and thicker. Drag one with your finger.
+- [ ] On the iPad, choose **From seat** and hold **W A S D** at the bottom left: the view turns until you let go. Two at once look diagonally. A tap elsewhere goes back.

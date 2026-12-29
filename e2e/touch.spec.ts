@@ -210,3 +210,31 @@ test('a big tablet held upright, zoomed out: the list and the inspector still sh
   expect((await box('aside.left')).height).toBeCloseTo(list.height - 120, 0); expect((await box('aside.right')).height).toBeCloseTo(insp.height + 120, 0);
   await page.context().close();
 });
+
+test.describe('seat view', () => {
+  test.use({ viewport: { width: 1194, height: 790 }, isMobile: true });
+  test('W A S D buttons at the bottom left turn the view while held', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'real touches need Chromium');
+    await freshPreset(page);
+    const pad = page.getByRole('group', { name: 'Look around' }), look = () => page.evaluate(() => { const c = (window as any).__pjx.app.vp.camera; return c.getWorldDirection(c.position.clone()).toArray() as number[]; });
+    await expect(pad).toHaveCount(0);
+    await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSeat(); app.vp.setView({ seat: app.store.project.value.seats[0].id }); });
+    await page.waitForTimeout(300);
+    const view = (await page.locator('.viewport').boundingBox())!, d = (await pad.getByRole('button', { name: 'Look right' }).boundingBox())!, w = (await pad.getByRole('button', { name: 'Look up' }).boundingBox())!;
+    expect(d.x + d.width).toBeLessThan(view.x + 200); expect(view.y + view.height - d.y - d.height).toBeLessThan(90);
+    const legend = (await page.locator('.legend').boundingBox())!; expect(legend.x > d.x + d.width || legend.y >= d.y + d.height).toBe(true); // never under the legend
+    const cdp = await page.context().newCDPSession(page), mid = (b: typeof d, id: number) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2, id });
+    await page.waitForTimeout(300); const was = await look();
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [mid(d, 0)] });
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [mid(d, 0), mid(w, 1)] });
+    await page.waitForTimeout(700); // longer than press and hold: no menu
+    await expect(ring(page)).toHaveCount(0);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForTimeout(100); const now = await look();
+    expect(was[0] * now[2] - was[2] * now[0]).toBeGreaterThan(0.05); // turned right
+    expect(now[1]).toBeGreaterThan(was[1] + 0.05); // and up
+    await page.waitForTimeout(300); expect(await look()).toEqual(now); // letting go stops it
+    await expect(pad).toBeVisible();
+    await page.evaluate(() => (window as any).__pjx.app.vp.setView('persp')); await expect(pad).toHaveCount(0);
+  });
+});

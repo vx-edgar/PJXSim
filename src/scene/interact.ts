@@ -37,6 +37,7 @@ export const typeBox = signal<{ kind: 'move' | 'rotate' | 'scale' | 'tape'; x: n
 export const ring = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; aim?: boolean } | null>(null);
 // list: opened on a row of the Scene list, so without the lines that add something at a spot in the view.
 export const contextMenu = signal<{ x: number; y: number; point: Vec3 | null; targetId?: string; projectorId?: string; planId?: string; list?: boolean } | null>(null);
+export const held = new Set<string>(); // the W A S D (and shift) being held, on the keyboard or on a tablet's buttons (ui/SeatPad.tsx)
 // After a press and hold, lifting the finger still sends a click, to whatever is under it by then: the menu that just opened.
 export function eatClick() {
   const eat = (c: MouseEvent) => { c.preventDefault(); c.stopPropagation(); };
@@ -748,7 +749,6 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
 
   // ---- WASD: fly the camera (and its orbit point) forward / left / back / right; Shift is faster ----
-  const held = new Set<string>();
   window.addEventListener('keydown', (e) => { const k = e.key.toLowerCase(); if (!typing() && !e.metaKey && !e.ctrlKey && 'wasd'.includes(k) && k.length === 1) held.add(k); if (e.shiftKey) held.add('shift'); });
   window.addEventListener('keyup', (e) => { held.delete(e.key.toLowerCase()); if (!e.shiftKey) held.delete('shift'); });
   window.addEventListener('blur', () => held.clear());

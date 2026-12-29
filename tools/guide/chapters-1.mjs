@@ -59,6 +59,8 @@ export default {
     await s.run(({ vp, P }) => vp.setView({ lens: P().projectors[0].id })); await s.wait(1000); await s.shot('04-lens', { clip: VIEW });
     await s.run(({ vp }) => { vp.setView('persp'); vp.setLayout('four'); vp.frameAll(); }); await s.select('PJ 1'); await s.wait(1500);
     await s.shot('04-split', { clip: '.centre', marks: [[s.page.locator('.viewbar .menu').first()], [s.page.locator('.pane select').first()]] });
+    await s.page.close(); s = await town({ width: 1194, height: 790, touch: true }); await s.run(({ vp, P }) => vp.setView({ seat: P().surfaces.find((x) => x.name === 'Man 1').id })); await s.wait(1500);
+    await s.shot('04-seat-pad', { clip: VIEW, marks: [[s.page.locator('.seat-pad')]] });
   },
   '05': async () => {
     let s = await town();
