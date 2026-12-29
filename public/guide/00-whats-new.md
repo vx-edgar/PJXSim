@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Shortcuts go with you:** the keys you set are saved with the Google account you open PJxSim with, so your other devices have them too. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
 - **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
 
@@ -12,7 +13,7 @@
 - **Add tab:** everything you add is in one place, a tab of the left panel: Model, Projector, Surface, Structure and Seat, with the library under them. See [The Add tab](13-adding-projectors.md#the-add-tab).
 - **World / Object above the view cube:** pick whether the handles follow the scene or the object. See [Moving, turning and scaling](06-moving.md).
 - **Active layer at the foot of the left panel**, beside **Everything**. See [Display layers](24-layers-and-options.md#display-layers).
-- **Your own shortcuts:** give any button the key you like in **Settings › Shortcuts**. Each key is checked first, and they go with your Google account to your other devices. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
+- **Your own shortcuts:** give any button the key you like in **Settings › Shortcuts**. Each key is checked first. See [Your own shortcuts](28-settings.md#your-own-shortcuts).
 - **Settings in six tabs:** Look, View, Working, Shortcuts, Sharing and About. Each row shows what it is set to and opens in place. See [Settings](28-settings.md).
 - **Progress bars:** importing a model, opening a project, reports, share previews, 3D export, uploads to the shared folder and **Release edit** now show how far they are. See [Progress bars](03-home-and-projects.md#progress-bars).
 - **Test pattern is now called Image**, for projectors, for a surface's content and on the panel they open: the same field, where you choose a test pattern or your own content. See [Put a pattern on a projector](15-test-patterns.md#put-a-pattern-on-a-projector).
