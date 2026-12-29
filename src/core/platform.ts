@@ -2,6 +2,11 @@
 // No editing code here, so the share preview's viewer can use it too.
 import { signal } from '@preact/signals';
 
+// What was kept in this browser; the start value when there is nothing, or it can't be read: a panel's state must never stop the app from opening.
+export function stored<T extends object>(key: string, start: T): T {
+  try { const v = JSON.parse(localStorage.getItem(key) ?? 'null'); return v && typeof v === 'object' && Array.isArray(v) === Array.isArray(start) ? v : start; } catch { return start; }
+}
+
 export interface Toast { id: number; text: string; at?: number | null } // at: it has a progress bar, 0 to 1; null: how far can't be told
 export const toasts = signal<Toast[]>([]);
 let toastId = 0;
