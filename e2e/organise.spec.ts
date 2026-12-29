@@ -27,6 +27,23 @@ test('filter the scene list, switch elements on and off', async ({ page }) => {
   expect(await lit(page)).toContain('PJ 1');
 });
 
+test('closed groups and effectors stay closed in the Scene list, after another tab and a reload', async ({ page }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { actions, store } = (window as any).__pjx.app; const p = store.project.value;
+    actions.select([p.surfaces[0].id]); actions.addNode('group'); actions.select([p.projectors[0].id]); actions.addEffector('line'); });
+  const folders = page.locator('.outliner .row[aria-expanded]'), tab = (name: string) => page.locator('.outliner').getByRole('tab', { name }).click();
+  const allAre = async (open: string) => { await expect(folders).toHaveCount(2); for (const i of [0, 1]) await expect(folders.nth(i)).toHaveAttribute('aria-expanded', open); };
+  await allAre('true');
+  for (const i of [0, 1]) await folders.nth(i).locator('.twisty').click();
+  await allAre('false');
+  await tab('Add'); await tab('Scene'); await allAre('false');
+  await folders.nth(0).locator('.twisty').click(); await tab('Layers'); await tab('Scene');
+  await expect(folders.nth(0)).toHaveAttribute('aria-expanded', 'true'); await expect(folders.nth(1)).toHaveAttribute('aria-expanded', 'false');
+  await folders.nth(0).locator('.twisty').click();
+  await page.waitForTimeout(1500); // autosave
+  await page.reload(); await page.waitForFunction(() => (window as any).__pjx?.app?.store.project.value.effectors.length); await allAre('false');
+});
+
 test('design options are separate: anchors, arrays and surfaces of one never touch another', async ({ page }) => {
   await freshPreset(page);
   const option = async (name: RegExp | string) => { await page.getByRole('button', { name: /^Option:/ }).click(); await page.getByRole('menuitem', { name }).click(); };
@@ -479,6 +496,7 @@ test('geometry: sizes and scale factor stay in proportion, or change alone when 
   // an imported 2 × 0.5 × 1 m crate: W 4 m scales it all to 200 %
   const obj = 'v 0 0 0\nv 2000 0 0\nv 2000 1000 0\nv 0 1000 0\nv 0 0 500\nv 2000 0 500\nv 2000 1000 500\nv 0 1000 500\nf 1 2 3 4\nf 5 6 7 8\nf 1 2 6 5\nf 4 3 7 8\n';
   await page.evaluate((o) => (window as any).__pjx.app.actions.importFiles([new File([o], 'crate.obj')]), obj);
+  expect(await page.locator('.tree > li').evaluateAll((l) => { const i = l.findIndex((e) => e.textContent!.startsWith('crate')); return l.slice(0, i).findLast((e) => e.classList.contains('tree-head'))!.textContent; })).toBe('Imported models1'); // not under Anchors and groups
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces.at(-1).id]); }); // the import selects its group; open the model itself
   await expect(field('W')).toHaveValue('2');
   await field('W').fill('4'); await field('W').press('Enter');

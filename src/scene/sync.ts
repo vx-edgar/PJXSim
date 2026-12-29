@@ -761,11 +761,11 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value;
     return (modeOverride ?? p.settings.mode) === 'cameras' ? cameraLenses(p) : litProjectors(p, warp ? undefined : solo.value).filter((x) => !only || only.has(x.id)).map((x) => warp?.show(x) ?? x);
   }
-  const shadowed = () => shadowsOn.value || !!modeOverride || store.project.value.settings.mode === 'cameras'; // reports and exported pictures always have them, and Cameras is about what is hidden
+  const striped = () => shadowsOn.value || !!modeOverride || store.project.value.settings.mode === 'cameras'; // reports and exported pictures always have the stripes, and Cameras is about what is hidden
   // After a move with light copies: draws one full shadow map that is still out of date; true while more are left. One in each
   // frame, with the last moving picture still up, so letting go of a big model is no halt.
   function nextShadow() {
-    if (!lights.size || !shadowsDirty || !shadowed()) return false;
+    if (!lights.size || !shadowsDirty) return false;
     const list = shining(), left: Set<string> = shadowsDirty === true ? new Set(list.map((x) => x.id)) : shadowsDirty, x = list.find((x) => left.has(x.id));
     if (!x || left.size < 2) return false; // the last one comes with the picture
     shadows.render(scene, list, new Set([x.id]));
@@ -788,8 +788,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   function beforeRender(eye: Vec3 | null) {
     const p0 = store.project.value, mode = modeOverride ?? p0.settings.mode, seen = mode === 'cameras', list = shining();
     const p = modeOverride || seen ? { ...p0, settings: { ...p0.settings, mode, ...(unitOverride && { [PIXEL_UNITS.includes(unitOverride) ? 'pixelUnit' : 'brightnessUnit']: unitOverride }), blend: !seen && (warp?.blend ?? p0.settings.blend) } } : p0; // cameras don't blend: a spot two of them see is striped
-    if (!shadowed()) { shadows.free(); lightShadows.free(); shadowsDirty = lightDirty = true; }
-    else if (lightOn) {
+    if (lightOn) {
       lightDirty = drawShadows(lightShadows, list, lightDirty);
     } else if (shadowsDirty) {
       const left = drawShadows(shadows, list, shadowsDirty);
@@ -807,6 +806,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     // of every projector, also with one on Solo: it keeps the brightness it has in the show
     const brightest = still || seen ? 0 : brightestLux(only ? list : litProjectors(p0), (id) => reachCache.get(id)?.lit ?? null, p0.settings.efficiency);
     const drawn = p.settings.mode === 'pixels' && p.settings.pixelUnit === 'sharp' ? focusedOn(list) : list;
+    (nodeAnalysis?.u.stripes ?? (material as THREE.ShaderMaterial).uniforms.uStripes).value = Number(striped());
     if (nodeAnalysis) kit.node!.updateNodeAnalysis(nodeAnalysis, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
     else updateAnalysisUniforms(material as THREE.ShaderMaterial, p, drawn, shadowTex, eye, { texture: patterns.texture, layers }, brightest, globes.list);
   }
@@ -840,7 +840,6 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
-    shadowSize: () => (shadows.texture.image as { width: number }).width, // (tests)
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
     showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
@@ -864,6 +863,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     },
     setOnly: (ids: Set<string> | null) => { only = ids; redrawShadows(); },
     adopt: (assetId: string, o: THREE.Object3D) => { assetCache.set(assetId, Promise.resolve(o)); }, // a model just read by its import: not read a second time
+    modelOf: ({ model: m }: Surface) => m && (m.part ? assetCache.get(m.assetId) : joinedCache.get(m.assetId) ?? assetCache.get(m.assetId)), // a model already read, if it is
     whenLoaded: async () => { while (loading.size) await Promise.all([...loading]); }, // also what came in while waiting, such as the editor's stage on a project just opened to look
     resync: () => { redrawShadows(); syncAll(store.project.value); },
   };

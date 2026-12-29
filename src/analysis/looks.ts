@@ -31,6 +31,7 @@ export const LOOK_NAMES: [LookId, string][] = [...Object.entries(LOOKS).map(([k,
 const PATTERNS: Pattern[] = ['plain', 'grid', 'lines', 'dots', 'glow', 'pearl'];
 const lookOf = (id: LookId) => (id === 'projector' ? null : LOOKS[id] ?? LOOKS.aurora); // an id this version doesn't know: the default
 
+export const STRIPE = 0.45; // how much of the line colour is in the stripes of a shadow (the Shadows button)
 // What the shaders take: colours in linear light, and the pattern's number (-1 = projector colours).
 export function lookUniforms(id: LookId) {
   const l = lookOf(id) ?? LOOKS.aurora;
@@ -48,5 +49,5 @@ export function lookCss(id: LookId) {
     dots: `radial-gradient(circle, ${l.line} 1.3px, #0000 1.8px) 0 0 / 6px 6px, `,
   };
   const over = new Color(b).lerp(new Color(l.over), l.overMix).getStyle();
-  return { light: (marks[l.pattern] ?? '') + light, over: l.pattern === 'dots' ? `radial-gradient(circle, ${l.line} 2.1px, #0000 2.6px) 0 0 / 6px 6px, ${l.shadow}` : over, shadow: l.shadow };
+  return { light: (marks[l.pattern] ?? '') + light, over: l.pattern === 'dots' ? `radial-gradient(circle, ${l.line} 2.1px, #0000 2.6px) 0 0 / 6px 6px, ${l.shadow}` : over, shadow: `repeating-linear-gradient(45deg, ${new Color(l.shadow).lerp(new Color(l.line), STRIPE).getStyle()} 0 2px, ${l.shadow} 2px 5px)` };
 }
