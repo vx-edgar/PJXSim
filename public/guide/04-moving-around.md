@@ -125,6 +125,7 @@ Light models never change, because they already move fast.
 - The **highlighted** view is the one you last opened, saved or updated. It stays lit when you move the camera, so you know which one to update.
 - **Update** (2, the round arrow) replaces the view with what you see now, under the same name.
 - **Rename** (3, the pencil) changes its name. The **×** deletes it.
+- To change their **order**, drag their pictures under **Views** in [the report](25-reports.md#the-report-window).
 - **PNG** (5, the picture) saves the view as a `.png` picture, 16:9, for a slide or a message. It shows the view as you saved it; the legend is not on it.
 
 A view keeps the camera, the analysis mode, and Grid, Beams, Boxy, X-ray, Scale and Blend, on or off. A view saved before 23 December 2026 has no look stored; press **Update** to add it.

@@ -25,13 +25,18 @@ const MODES: [AnalysisMode, string, string][] = [
 const MODE_ICONS: Partial<Record<AnalysisMode, typeof IconLens>> = { coverage: IconLens, overlap: IconOverlap, pixels: IconGrid, brightness: IconLight, cameras: IconCamera };
 const shown = (m: AnalysisMode) => (m === 'acuity' ? 'pixels' : m); // Acuity is one of the maps under Pixels, picked in the legend
 
+// The name of a saved view while it is typed: Enter or a click outside keeps it, Escape or an empty name does not.
+export function ViewName({ sv, done }: { sv: SavedView; done: () => void }) {
+  const rename = (name: string) => { app.actions.renameView(sv.id, name); done(); };
+  return <input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
+    onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; done(); /* closing blurs, which saves */ } }} />;
+}
+
 // One saved view: click its name to go there, or update, rename or delete it.
 function SavedViewRow({ sv, close }: { sv: SavedView; close: () => void }) {
   const { actions } = app;
   const [renaming, setRenaming] = useState(false);
-  const rename = (name: string) => { actions.renameView(sv.id, name); setRenaming(false); };
-  if (renaming) return <div class="menu-row"><input class="field" aria-label="View name" value={sv.name} ref={(el) => { if (el && document.activeElement !== el) { el.focus(); el.select(); } }}
-    onBlur={(e) => rename(e.currentTarget.value)} onKeyDown={(e) => { if (e.key === 'Enter') rename(e.currentTarget.value); if (e.key === 'Escape') { e.stopPropagation(); e.currentTarget.value = sv.name; setRenaming(false); /* closing blurs, which saves */ } }} /></div>;
+  if (renaming) return <div class="menu-row"><ViewName sv={sv} done={() => setRenaming(false)} /></div>;
   const star = app.store.project.value.defaultViewId === sv.id;
   const last = lastView.value === sv.id;
   return <div class={`menu-row${last ? ' last' : ''}`} aria-current={last}>
