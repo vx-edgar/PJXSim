@@ -1,5 +1,9 @@
 # What's new
 
+## 29 December 2026
+
+- **The view stops with your mouse:** orbiting and sliding no longer glide on after you stop. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
+
 ## 28 December 2026
 
 - **A cleaner window:** fewer buttons, in groups that fold with the small arrow at their end. PJxSim remembers which ones are folded. See [Fold the button groups](04-moving-around.md#fold-the-button-groups).
