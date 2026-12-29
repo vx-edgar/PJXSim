@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { freshPreset, viewportCentre, addItem, openLib, analysis, cubeItem } from './helpers';
+import { freshPreset, viewportCentre, addItem, openLib, analysis } from './helpers';
 
 const cam = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const { app } = (window as any).__pjx;
@@ -86,16 +86,16 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   const cube = page.getByRole('group', { name: 'View cube' });
   await cube.getByRole('button', { name: 'Front view' }).click();
   expect(await view()).toBe('"front"');
-  await (await cubeItem(page, '3D')).click();
+  await cube.getByRole('button', { name: '3D' }).click();
   expect(await view()).toBe('"persp"');
   const back = await cam(page); // a flat view goes back to the last perspective
   back.pos.forEach((x, i) => expect(x).toBeCloseTo(settled.pos[i], 1));
   const dir = () => page.evaluate(() => { const vp = (window as any).__pjx.app.vp; return vp.camera.position.clone().sub(vp.orbit.target).normalize().toArray(); });
   await cube.getByRole('button', { name: 'Front view' }).click();
-  await (await cubeItem(page, 'ISO')).click();
+  await cube.getByRole('button', { name: 'ISO' }).click();
   expect(await view()).toBe('"iso"');
   const iso = await dir();
-  await (await cubeItem(page, '3D')).click(); // ISO to 3D keeps the ISO angle
+  await cube.getByRole('button', { name: '3D' }).click(); // ISO to 3D keeps the ISO angle
   (await dir()).forEach((x, i) => expect(x).toBeCloseTo(iso[i], 3));
   // seat
   await addItem(page, 'Seat');
@@ -112,7 +112,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await page.getByRole('button', { name: 'Save current view' }).click();
   const sv = (await page.evaluate(() => (window as any).__pjx.app.store.project.value.views))[0];
   expect(sv.kind).toBe('seat');
-  await (await cubeItem(page, '3D')).click();
+  await cube.getByRole('button', { name: '3D' }).click();
   // Shift+V saves at once under the next free name
   const names = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.views.map((v: any) => v.name));
   await page.keyboard.press('Shift+V'); await page.keyboard.press('Shift+V');
@@ -147,7 +147,7 @@ test('view cube: faces, ISO, back to the last perspective; seat view turns with 
   await page.getByRole('button', { name: 'Saved views' }).click();
   expect(await lit()).toHaveLength(1); expect((await lit())[0]).toContain('Stage');
   await page.keyboard.press('Escape');
-  await (await cubeItem(page, '3D')).click();
+  await cube.getByRole('button', { name: '3D' }).click();
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.screenshot({ path: 'test-results/shift-v.png' });
   await page.getByRole('menuitem', { name: /From the seat/ }).click();
@@ -362,33 +362,23 @@ test('right drag turns the view about the point under the cursor: that point sta
   await expect(page.locator('.action-ring')).toHaveCount(0);
 });
 
-test('the zoom slider by the cube: up is closer, it follows the wheel, and works in ISO', async ({ page }) => {
-  await freshPreset(page);
-  const slider = page.getByRole('slider', { name: 'Zoom' }), at = () => slider.evaluate((e: HTMLInputElement) => +e.value), c = await viewportCentre(page);
-  const away = async () => { const v = await cam(page); return Math.hypot(...v.pos.map((p, i) => p - v.target[i])); };
-  await slider.fill('-0.5'); await expect.poll(away).toBeCloseTo(10 ** 0.5, 1);
-  await slider.fill('-2'); await expect.poll(away).toBeCloseTo(100, 0);
-  await page.mouse.move(c.x, c.y); for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100);
-  await expect.poll(at).toBeGreaterThan(-1.95);
-  await (await cubeItem(page, 'ISO')).click();
-  const zoom = () => page.evaluate(() => (window as any).__pjx.app.vp.camera.zoom), z = await zoom(), v = await at();
-  await slider.fill((v + 0.4).toFixed(2)); await expect.poll(zoom).toBeGreaterThan(z * 2);
-});
-
-test('+ and - zoom, and Zoom extents by the view cube fits everything', async ({ page }) => {
+test('zoom buttons by the view cube: − / + zoom, extents fits everything, frame needs a selection', async ({ page }) => {
   await freshPreset(page);
   const dist = (v: { pos: number[]; target: number[] }) => Math.hypot(...v.pos.map((p, i) => p - v.target[i]));
   const cube = page.getByRole('group', { name: 'View cube' });
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled();
   const a = dist(await cam(page));
-  await page.keyboard.press('+');
+  await cube.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(async () => dist(await cam(page))).toBeLessThan(a - 0.1);
   const b = dist(await cam(page));
-  await page.keyboard.press('-');
+  await cube.getByRole('button', { name: 'Zoom out' }).click();
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(b + 0.1);
-  for (let i = 0; i < 6; i++) await page.keyboard.press('+');
+  for (let i = 0; i < 6; i++) await cube.getByRole('button', { name: 'Zoom in' }).click();
   const c = dist(await cam(page));
   await cube.getByRole('button', { name: 'Zoom extents' }).click();
   await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(c + 0.5);
+  await page.locator('.outliner .row-main', { hasText: 'PJ 1' }).click();
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeEnabled();
 });
 
 test('3D and ISO swap only the projection: the same angle, target and size', async ({ page }) => {
@@ -535,20 +525,19 @@ test('the wheel zooms towards the mouse and never stalls: it carries on past the
   for (let i = 0; i < 90; i++) await notch(-100);
   expect(await notch(-100)).toBeGreaterThan(0.03);
   expect(await notch(100)).toBeGreaterThan(0.03);
-  // the + and - keys too
+  // the + and − buttons too
   await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.orbit.target.copy(vp.camera.position).add(vp.camera.getWorldDirection(vp.camera.position.clone()).multiplyScalar(0.001)); });
   const a = (await cam(page)).pos;
-  await page.keyboard.press('+');
+  await page.getByRole('group', { name: 'View cube' }).getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(async () => Math.hypot(...(await cam(page)).pos.map((v, i) => v - a[i]))).toBeGreaterThan(0.1);
 });
 
-test('the speed slider in the bar under the view cube: orbit and pan go further for the same drag, zoom does not, and it is remembered', async ({ page }) => {
+test('the speed slider beside the view cube: orbit and pan go further for the same drag, zoom does not, and it is remembered', async ({ page }) => {
   await freshPreset(page);
   const slider = page.getByRole('slider', { name: 'Orbit and pan speed' }), c = await viewportCentre(page);
-  const open = async () => { if (!await slider.isVisible()) await page.getByRole('button', { name: 'Speed', exact: true }).click(); };
   const cube = (await page.locator('[data-face]').first().boundingBox())!;
   const moves = async (speed: number, go: () => Promise<void>) => { // how far the camera goes, always from the same place
-    await open(); await slider.fill(String(speed)); await page.keyboard.press('Escape');
+    await slider.fill(String(speed));
     await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.frame(); }); await page.waitForTimeout(100);
     const a = (await cam(page)).pos; await go(); await page.waitForTimeout(100); const b = (await cam(page)).pos;
     return Math.hypot(...b.map((v, i) => v - a[i]));
@@ -567,12 +556,12 @@ test('the speed slider in the bar under the view cube: orbit and pan go further 
   const zoom = async () => { await page.mouse.move(c.x, c.y); await page.mouse.wheel(0, -100); };
   expect(await moves(2, zoom)).toBeCloseTo(await moves(1, zoom), 2);
 
-  await open(); await slider.click({ button: 'right' }); await expect(page.locator('.move-speed output')).toHaveText('1×');
-  await slider.fill('2'); await page.reload(); await page.waitForFunction(() => (window as any).__pjx?.app?.vp); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await open();
+  await slider.click({ button: 'right' }); await expect(page.locator('.move-speed output')).toHaveText('1×');
+  await slider.fill('2'); await page.reload();
   await expect(page.locator('.move-speed output')).toHaveText('2×');
   await expect(slider).toHaveAttribute('min', '0.1'); await expect(slider).toHaveAttribute('max', '2');
   // a speed saved while the slider still went to 4x
   await page.addInitScript(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); localStorage.setItem('pjx:defaults', JSON.stringify({ ...d, moveSpeed: 4 })); });
-  await page.reload(); await page.waitForFunction(() => (window as any).__pjx?.app?.vp); await page.evaluate(() => { (window as any).__pjx.overlay.value = null; }); await open(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
+  await page.reload(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
 });

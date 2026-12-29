@@ -707,7 +707,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press the small arrow at the end of a group: it folds to one button, and stays folded after a restart.
 - [ ] **Add** tab: Model, Projector, Surface, Structure, Seat. Surface and Structure open their lists in place; the rows under **From the library** open one at a time.
 - [ ] **World / Object** is above the 3D cube and changes the handles of a turned projector.
-- [ ] Under the cube is one short bar: **3D** opens ISO, World and Object, then two buttons that fit the stage, and the gauge for the orbit speed.
+- [ ] Rest the mouse on the cube: ISO, 3D and the zoom buttons show.
 - [ ] The lock and eye of a row in the Scene list show when you point at it or select it; a locked or hidden item keeps showing it.
 - [ ] Settings: six tabs. Each row shows what it is set to and opens in place. Close it with × and open it again: it is where you left it.
 - [ ] iPad, both ways up: every bar is one row, and nothing is cut off.
@@ -746,7 +746,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Orbit and pan speed, and the zoom (29 December)
 
-- [ ] Press the gauge under the view cube and drag its slider right: the same drag orbits and pans further. Left: finer. Right-click it: 1× again.
+- [ ] Drag the slider under the view cube up: the same drag orbits and pans further. Down: finer. Right-click it: 1× again.
 - [ ] Close PJxSim and open it again: the slider is where you left it.
 - [ ] Turn the wheel in on a wall for a long time: the zoom keeps going, through the wall, without **Zoom extents**.
 - [ ] On the iPad: the slider changes one-finger orbit and two-finger pan, and a new pinch carries on where the last one slowed.
@@ -823,4 +823,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A new empty project shows its first steps on the stage, and the project's totals on the right.
 - [ ] **Brightness**: each row is filled in its true colour, fading out at its share. Pick an ambient light from the list in the panel.
 - [ ] Make the window small: when the panel would cover more than 20% of the 3D view, it turns low and wide by itself.
-- [ ] Drag the zoom slider at the right edge up and down; turn the wheel: the slider follows.
+- [ ] iPad: one rail under the cube; tap 3D / ISO and World / Object: the icon changes to what is on. With a mouse the controls are as in 1.7.2.
+- [ ] iPad: press zoom or speed in the rail and slide: a big slider (75 % of the view) pops out and closes when let go.
