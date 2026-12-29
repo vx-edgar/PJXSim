@@ -9,8 +9,8 @@ const line = accessLine({ webId: 'web.test', liveUrl: DB, liveKey: 'LIVE', deskt
 type Codes = Record<string, { made?: number; off?: boolean; by?: any }>;
 class FakeAccess {
   codes: Codes = {}; people: Record<string, string> = {}; users: Record<string, string> = {}; ruled = true; down = false;
-  async person(browser: Browser, email: string, locked = true): Promise<BrowserContext> {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:4173/' }), uid = email.split('@')[0];
+  async person(browser: Browser, email: string, locked = true, fresh = false): Promise<BrowserContext> {
+    const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:4173/', ...(fresh && { storageState: { cookies: [], origins: [] } }) }), uid = email.split('@')[0];
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     if (locked) await context.route((u) => u.host === 'localhost:4173' && u.pathname === '/', async (r) => { const a = await r.fetch(); await r.fulfill({ response: a, body: (await a.text()).replace('<head>', `<head><meta name="pjx-access" content="${line}">`) }); });
     await context.route('https://accounts.google.com/gsi/client', (r) => r.fulfill({ contentType: 'text/javascript', body: `window.google = { accounts: { oauth2: { initTokenClient: (o) => ({ requestAccessToken: () => { window.scope = o.scope; setTimeout(() => o.callback({ access_token: 'T', expires_in: 3600 }), 20); } }) } } };` }));
@@ -113,7 +113,7 @@ test('shortcuts go with the person: another device has them, another person does
   // the database has no rule for it yet: the key stays on the device, and goes up once it has
   db.ruled = false; await enter(a); await tab(a); await expect(a.getByText('Saved on this device.')).toBeVisible();
   await set(a, 'Measure', '7'); await a.waitForTimeout(1200); expect(db.users).toEqual({});
-  db.ruled = true; await a.reload(); await expect.poll(() => db.users.ana).toBe('{"measure":["7"]}');
+  db.ruled = true; await a.reload(); await expect.poll(() => db.users.ana).toContain('"measure":["7"]');
   await enter(b); await expect.poll(() => keys(b)).toEqual({ measure: ['7'] });
   // changed without internet on one: goes up later and reaches the other
   await tab(b); await expect(b.getByText('Saved with ana@example.com.')).toBeVisible();
@@ -127,4 +127,23 @@ test('shortcuts go with the person: another device has them, another person does
   await c.addInitScript((s) => { if (!localStorage.getItem('pjx:access')) for (const { name, value } of s) localStorage.setItem(name, value); }, state.origins[0].localStorage);
   await c.goto('/'); await expect.poll(() => keys(c)).toEqual({}); expect(db.users.ana).toContain('"measure":["7"]');
   for (const x of [mac, ipad, ben]) await x.close();
+});
+
+test('all settings go with the person, and changes on two devices both stay', async ({ browser }) => {
+  const db = new FakeAccess(); db.codes = { 'AAAA-BBBB': { made: 1, by: { uid: 'ana' } } }; db.people = { ana: 'AAAA-BBBB' };
+  const enter = async (page: Page) => { await page.goto('/'); await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByRole('button', home)).toBeVisible(); };
+  const kept = (page: Page) => page.evaluate(() => { const { accent, units, uiSize } = JSON.parse(localStorage.getItem('pjx:defaults')!); return [accent, units, uiSize]; });
+  const open = async (page: Page, tab: string, row: string) => { await openSettings(page); await page.getByRole('tab', { name: tab, exact: true }).click(); await settingsRow(page, row); };
+  const mac = await db.person(browser, 'ana@example.com', true, true), ipad = await db.person(browser, 'ana@example.com', true, true), a = await mac.newPage(), b = await ipad.newPage();
+  await enter(b); await open(b, 'Look', 'Accent colour'); await expect(b.getByText('Saved with ana@example.com.')).toBeVisible(); expect(db.users).toEqual({}); // nothing changed, nothing sent
+  await enter(a); await open(a, 'Look', 'Accent colour'); await a.getByRole('radio', { name: 'Green' }).click(); await expect.poll(() => db.users.ana).toContain('#34c759');
+  // the other one changes something else before it has heard of it
+  await open(b, 'Working', 'Units'); await b.getByRole('radio', { name: 'm', exact: true }).click(); await expect.poll(() => kept(b)).toEqual(['#34c759', 'm', 'tight']);
+  await expect.poll(() => b.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('#34c759');
+  await expect.poll(() => db.users.ana).toContain('"units":"m"');
+  await a.reload(); await expect.poll(() => kept(a)).toEqual(['#34c759', 'm', 'tight']);
+  // back to the built-in settings: on both
+  await open(a, 'About', 'Reset'); await a.getByRole('button', { name: 'Reset all settings' }).click(); await expect.poll(() => db.users.ana).toContain('"units":"mm"');
+  await b.reload(); await expect.poll(() => kept(b)).toEqual(['#ff4040', 'mm', 'tight']);
+  for (const x of [mac, ipad]) await x.close();
 });

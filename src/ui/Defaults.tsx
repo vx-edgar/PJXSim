@@ -21,6 +21,7 @@ import { DriveSettings } from './DriveSettings';
 import { AccessSettings } from './AccessSettings';
 import { LicensesPage } from './Licenses';
 import { accessIds, kept, lock } from '../access/access';
+import { savedWith } from '../access/my-settings';
 import { UpdateButton, updateState, version } from './update';
 
 export const CONNECTOR_TEXT = {
@@ -57,7 +58,7 @@ for (const [n] of ACCENTS) registerHelp(`settings.accent.${n}`, { name: `Accent 
 registerHelp('settings.accent.custom', { name: 'Accent colour: your own', tip: 'Pick any colour', desc: ACCENT_DESC });
 for (const [k, [n, by]] of Object.entries(SIZES)) registerHelp(`settings.size.${k}`, { name: `Interface size: ${n}`, tip: by === 1 ? 'The smallest size (default)' : `Everything ${Math.round(by * 100 - 100)} % bigger`,
   desc: 'How big the text, buttons, fields and panels are, in this app only: projects, reports and share previews stay as they are. Tight leaves the most room for the 3D view; Airy and Comfy are easier to read on a 4K screen.' });
-registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order too. The Claude connector and your projects stay as they are.' });
+registerHelp('Reset all settings', { tip: 'Back to the built-in settings', desc: 'Every setting in this window goes back to how PJxSim came, the inspector order and shortcuts too, on every device where you sign in. The Claude connector and your projects stay as they are.' });
 
 // "group-block" lets the help find "Units › mm" by the row's name.
 function Row({ id, name, value, children }: { id: keyof typeof ROW_TIPS | `keys.${string}`; name: string; value?: string; children: ComponentChildren }) {
@@ -189,7 +190,7 @@ const About = () => <>
     <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     <p class="muted small" role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Looks for a newer version. If there is one, the page reloads with your work kept.')}</p></Row>
   <Row id="licenses" name="Open source licenses"><LicensesPage Card={Card} /></Row>
-  <Row id="reset" name="Reset"><button class="set-row danger" onClick={resetDefaults}>Reset all settings</button><Note>Settings are kept on this computer, not in the project; shortcuts go with your account when you are signed in. Your projects and the Claude connector stay as they are.</Note></Row>
+  <Row id="reset" name="Reset"><button class="set-row danger" onClick={resetDefaults}>Reset all settings</button><Note>{savedWith.value ? 'On every device where you sign in, since your settings go with your account.' : 'Settings are kept on this device, not in the project.'} Your projects and the Claude connector stay as they are.</Note></Row>
 </>;
 
 const PAGES: Record<SettingsTab, () => ComponentChildren> = { look: Look, view: View, working: Working, shortcuts: () => <Shortcuts Row={Row} />, sharing: Sharing, about: About };
@@ -214,7 +215,8 @@ export function DefaultsPage() {
           {TABS.map(([id, name, , Icon]) => <button key={id} role="tab" id={`set-${id}`} aria-selected={id === tab} aria-controls="set-page" tabIndex={id === tab ? 0 : -1} data-help={`settings.tab.${id}`}
             onClick={() => { settingsTab.value = id; }}><Icon size={14} />{name}</button>)}
         </div>
-        <div class="set-page" key={tab} id="set-page" role="tabpanel" aria-labelledby={`set-${tab}`}><Page /></div>
+        <div class="set-page" key={tab} id="set-page" role="tabpanel" aria-labelledby={`set-${tab}`}><Page />
+          {tab !== 'sharing' && tab !== 'about' && <p class="muted small saved-with" role="status">{savedWith.value ? `Saved with ${savedWith.value}. The same on every device where you sign in.` : 'Saved on this device.'}</p>}</div>
       </div>
     </div>
   );

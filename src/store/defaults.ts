@@ -12,7 +12,7 @@ export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev:
   sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
-const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
+export const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
 
 function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');

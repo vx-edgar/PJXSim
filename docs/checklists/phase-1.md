@@ -790,3 +790,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Imported models in the Scene list (29 December)
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
+
+## Settings on every device (29 December)
+
+- [ ] Change the accent colour, the units and the interface size on the Mac. Open PJxSim on the iPad with the same Google account: they are the same.
+- [ ] Change one of them on the iPad and go back to PJxSim on the Mac: it follows.
+- [ ] The line at the bottom of **Look**, **View**, **Working** and **Shortcuts** says **Saved with** your address.
