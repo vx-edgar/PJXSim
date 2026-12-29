@@ -279,10 +279,17 @@ test('the zoom slider by the cube: up is closer, it follows the wheel, and works
   await slider.fill((v + 0.4).toFixed(2)); await expect.poll(zoom).toBeGreaterThan(z * 2);
 });
 
-test('on a tablet the gauge in the short bar opens the speed slider; the mouse controls are not there', async ({ page }) => {
+test('on a tablet the gauge in the rail opens the speed slider, the zoom slider stands half way down the right edge; the mouse controls are not there', async ({ page }) => {
   await freshPreset(page);
   const cube = page.getByRole('group', { name: 'View cube' });
   await expect(cube.getByRole('radio', { name: 'World', exact: true })).toHaveCount(0); await expect(cube.getByRole('button', { name: 'Zoom in' })).toHaveCount(0);
   await cube.getByRole('button', { name: 'Speed', exact: true }).tap(); await page.getByRole('slider', { name: 'Orbit and pan speed' }).fill('2');
-  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2); await page.keyboard.press('Escape');
+  await expect(cube.getByRole('button', { name: 'Frame selection' })).toBeDisabled();
+  const box = async (q: string) => (await page.locator(q).boundingBox())!;
+  for (const [width, height] of [[1690, 1230], [1194, 834], [1366, 1024]]) {
+    await page.setViewportSize({ width, height });
+    await expect.poll(async () => { const v = await box('.viewport-wrap'), z = await box('.zoom-slide'); return Math.abs(v.y + v.height / 2 - z.y - z.height / 2); }).toBeLessThan(41);
+    const r = await box('.cube-rail'), z = await box('.zoom-slide'); expect(r.y + r.height <= z.y || r.x + r.width <= z.x, `${width}: they do not overlap`).toBe(true);
+  }
 });

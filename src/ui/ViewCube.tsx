@@ -1,6 +1,6 @@
 // Orientation cube over the top right of the 3D view: it turns with the camera. Click a face for that flat view,
 // drag it to orbit. With a mouse: World / Object (the axes the handles follow) above it, ISO, 3D and the zoom buttons under it while the mouse is on it, and the speed slider.
-// On a tablet instead: one short bar (3D / ISO and World / Object in one list, two buttons that fit the stage, the speed) and a zoom slider (Edgar, 2026-12-29).
+// On a tablet instead: a rail of buttons and a zoom slider, CubeTablet.tsx (Edgar, 2026-12-29).
 import type { ComponentChild } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import * as THREE from 'three';
@@ -35,10 +35,10 @@ export const zoomBy = (k: number) => { app.vp.keepReach(); app.vp.orbit.dollyIn(
 
 // Orbit and pan speed. A right-click brings 1x back.
 const setSpeed = (moveSpeed: number) => { defaults.value = { ...defaults.value, moveSpeed }; };
-export function SpeedSlider({ row }: { row?: boolean }) { // row: lying down, in the bar's list
+export function SpeedSlider() {
   const v = defaults.value.moveSpeed, [min, max] = SPEEDS, text = `${v}×`;
-  return <label class={row ? 'speed-row' : 'move-speed'} onContextMenu={(e) => { e.preventDefault(); setSpeed(1); }}>
-    {!row && <IconSpeed size={16} />}
+  return <label class="move-speed" onContextMenu={(e) => { e.preventDefault(); setSpeed(1); }}>
+    <IconSpeed size={16} />
     <input type="range" data-help="view.speed" min={min} max={max} step={0.1} value={v} style={{ '--at': `${(v - min) / (max - min) * 100}%` }} aria-label="Orbit and pan speed" aria-valuetext={text}
       onInput={(e) => setSpeed(+e.currentTarget.value)} onPointerUp={(e) => e.currentTarget.blur()} />
     <output>{text}</output>

@@ -29,7 +29,7 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low view, or with a long legend open, the slider stands beside the cube.
 
-On an iPad or tablet, press the **gauge** in the bar under the cube: the slider opens there, and goes right for further, left for finer.
+On an iPad or tablet, press the **gauge** at the foot of the buttons under the cube: the slider opens beside it.
 
 ## The view cube
 
@@ -45,9 +45,9 @@ On an iPad or tablet, press the **gauge** in the bar under the cube: the slider 
 
 The buttons, from left to right: **−** and **+** zoom. **Zoom extents** fits every surface and model. **Frame selection** fits what is selected. **Fit all** fits everything visible, projectors and seats too, without turning the camera.
 
-On an iPad or tablet there is one short bar under the cube: **3D** opens a list with **ISO**, **World** and **Object**, two buttons are **Zoom extents** and **Fit all**, and the gauge is the speed. Zoom with a pinch, or with the **zoom slider** at the right edge (up is closer).
+On an iPad or tablet the buttons stand in a rail under the cube: **3D** or **ISO**, the three small axes for **World** or **Object**, **Zoom extents**, **Frame selection**, **Fit all** and the gauge for the speed. Zoom with a pinch, or with the **zoom slider** half way down the right edge (up is closer).
 
-![The bar and the zoom slider on an iPad](img/04-cube-tablet.jpg)
+![The rail and the zoom slider on an iPad](img/04-cube-tablet.jpg)
 
 ## The view bar
 
