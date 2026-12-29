@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **No light where it can't land:** Coverage never colours a place that something blocks, also with **Shadows** off. The button now only adds the stripes there, and they are clearer. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
@@ -61,7 +62,7 @@
 
 ## 27 December 2026
 
-- **Shadows on / off:** a button beside Blend takes the shadows out of the 3D view, which also makes big projects lighter. They are on again every time you open a project. See [Shadows](19-ambient-and-blend.md#shadows).
+- **Shadows on / off:** a button beside Blend. Shadows are on again every time you open a project. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Save to the shared folder is done at once:** the project is saved on this device first and uploads by itself while you go on working, however big its models are. See [Saving](34-shared-folder.md#saving).
 - **Fixed: lost changes in a project with a very big model:** with a model of about 95 MB or more, the browser kept neither the model nor any change after it. Now it does.
 - **Aim lock in arrays:** each copy keeps its own aim point, and the points move and turn with the array. **Lock aim** is an on / off tick in the inspector, and a button on every projector in the Scene list. See [Aim](14-projector-settings.md#aim).

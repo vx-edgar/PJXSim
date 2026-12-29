@@ -3,12 +3,12 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
-  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
 import { RAMP_STOPS, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainOn, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
-import { lookUniforms } from './looks';
+import { lookUniforms, STRIPE } from './looks';
 import { GLOBE_PATTERNS, globeClock } from './globe-patterns';
 import { DIMMEST, UNLIT } from '../model/photometry';
 
@@ -20,7 +20,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const u = {
     count: uniform(0, 'int'), mode: uniform(0, 'int'), pixelUnit: uniform(0, 'int'), brightUnit: uniform(0, 'int'),
     range: uniform(new THREE.Vector2(0, 1)), efficiency: uniform(1), ambient: uniform(0), brightest: uniform(0), eye: uniform(new THREE.Vector3()), hasEye: uniform(0, 'int'),
-    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0),
+    dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), stripes: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
   const gain = uniform(1).onObjectUpdate(({ object }: any) => gainOn(object)); // of the surface being drawn (uGain in shader.ts)
@@ -39,14 +39,15 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const dimmed = (lux: any) => select(u.brightest.greaterThan(0), clamp(lux.mul(gain).div(max(u.brightest, 1e-6)), DIMMEST, 1), float(1)); // as shader.ts
 
   // Coverage in the chosen look (as shader.ts: rule and paintLook)
-  const rule = (x: any, period: number, width: number, px1: any) => smoothstep(width, px1.mul(1.3).add(width), abs(fract(x.div(period).sub(0.5)).sub(0.5)).mul(period)).oneMinus().mul(clamp(float(period / 4).div(px1), 0, 1));
+  const rule = (x: any, period: any, width: any, px1: any) => smoothstep(width, px1.mul(1.3).add(width), abs(fract(x.div(period).sub(0.5)).sub(0.5)).mul(period)).oneMinus().mul(clamp(float(period).div(px1.mul(4)), 0, 1));
   const plane = (n: any) => { const an: any = abs(n), p = positionWorld; return select(an.z.greaterThanEqual(an.x).and(an.z.greaterThanEqual(an.y)), p.xy, select(an.x.greaterThanEqual(an.y), p.zy, p.xz)); };
   const warpGrid = (n: any, px1: any) => { // as shader.ts
     const p = plane(n).toVar(), w = u.grid.mul(0.02), h = u.grid.mul(0.5), line = (x: any, every: any, wide: any) => smoothstep(wide, px1.mul(1.3).add(wide), abs(fract(x.div(every).sub(0.5)).sub(0.5)).mul(every)).oneMinus().mul(clamp(every.div(px1.mul(4)), 0, 1));
     return vec3(max(max(line(p.x, u.grid, w), line(p.y, u.grid, w)), max(line(p.x, h, w.mul(0.6)), line(p.y, h, w.mul(0.6))).mul(0.15)).mul(0.97).add(0.03));
   };
   const relief = (n: any) => clamp(dot(n, normalize(vec3(0.35, 0.55, 0.75))), 0, 1).mul(0.58).add(0.42);
-  const lookShadow = (n: any, px1: any) => { const p = plane(n); return lookC[5].mul(mix(1, 2.6, rule(p.x.add(p.y), 0.22, 0.03, px1).mul(0.6))).mul(relief(n).mul(0.4).add(0.6)); };
+  const hatch = (n: any, px1: any) => { const p = plane(n), period = exp2(ceil(log2(max(1, px1.mul(14 / 0.3))))).mul(0.3).toVar(); return rule(p.x.add(p.y), period, period.mul(0.2), px1); }; // as shader.ts
+  const lookShadow = (n: any, px1: any) => mix(lookC[5], lookC[4], hatch(n, px1).mul(STRIPE)).mul(relief(n).mul(0.4).add(0.6));
   const lookLight = (n: any, over: any, edge: any, frame: any, uv: any, px1: any) => {
     const p = plane(n).toVar(), t = dot(uv, u.lookK.xy).toVar(), mark = float(0).toVar();
     If(u.look.equal(4), () => { t.assign(exp(edge.div(-0.7)).mul(0.88).add(0.12)); });
@@ -184,6 +185,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const blended = u.blend.equal(1).and(wSum.greaterThan(0));
     If(blended, () => { lux.assign(luxW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
 
+    If(u.stripes.equal(0), () => { shadowed.assign(0); });
     const col = base.toVar();
     const stripe = step(0.5, fract(positionWorld.x.add(positionWorld.y).add(positionWorld.z).mul(6)));
     If(u.mode.equal(0).and(u.look.greaterThanEqual(0)), () => {
@@ -193,7 +195,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       If(count.equal(1), () => { col.assign(mix(base, colorSum, 0.7)); })
         .ElseIf(count.greaterThan(1).and(blended), () => { col.assign(mix(base, colorW.div(wLit), 0.7)); })
         .ElseIf(count.greaterThan(1), () => { col.assign(mix(colorSum.div(float(count)), vec3(1), stripe.mul(0.25).add(0.25))); })
-        .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.3), vec3(0.7, 0.06, 0.08), stripe.mul(0.85))); }); // dark grey with red stripes
+        .ElseIf(shadowed.equal(1), () => { col.assign(mix(base.mul(0.3), vec3(0.7, 0.06, 0.08), hatch(n, px1).mul(0.85))); }); // dark grey with red stripes
     }).ElseIf(u.mode.equal(1), () => {
       If(count.equal(1), () => { col.assign(mix(base, vec3(0.24, 0.81, 0.43), 0.75)); })
         .ElseIf(count.equal(2), () => { col.assign(vec3(0.95, 0.83, 0.23)); })

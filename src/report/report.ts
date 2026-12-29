@@ -39,7 +39,7 @@ import type { Block } from './consultant';
 import type { Simulated } from './disclaimer';
 import { isClassic, loadDefaultDesign } from './design-store';
 import { valueOf } from '../ui/Legend';
-import { autoFit, coverageLook, rangeFor, shadowsOn, solo } from '../core/view-prefs';
+import { autoFit, coverageLook, rangeFor, solo } from '../core/view-prefs';
 import { download, progress, toast, isDesktop } from '../actions';
 import type { Step } from '../core/platform';
 import { inZone, projectTitle } from '../model/options';
@@ -133,7 +133,7 @@ export function legendRow(p: Project, mode: AnalysisMode, unit: ShotUnit = mode 
   if (mode === 'coverage' || mode === 'cameras') {
     const look = mode === 'coverage' && lookCss(coverageLook.value), own = 'linear-gradient(90deg,#ff6b4a,#3fb6ff)', striped = 'repeating-linear-gradient(45deg,#d4d4d4 0 3px,#808080 3px 6px)', cam = mode === 'cameras';
     return row(MODE_NAME[mode], k(look ? look.light : own, cam ? 'seen, in the camera’s colour' : 'lit'), k(cam || !p.settings.blend ? (look ? look.over : striped) : look ? look.light : own, cam ? '2 or more' : p.settings.blend ? 'blend (faded)' : 'blend'),
-      cam || shadowsOn.value ? k(look ? look.shadow : 'repeating-linear-gradient(45deg,#b3141b 0 3px,#2a2a2a 3px 6px)', cam ? 'hidden' : 'shadow') : '');
+      k(look ? look.shadow : 'repeating-linear-gradient(45deg,#b3141b 0 3px,#2a2a2a 3px 6px)', cam ? 'hidden' : 'shadow'));
   }
   const con = mode === 'brightness' && unit === 'contrast', s = con ? inContrast(p).settings : { ...p.settings, ...(mode === 'pixels' ? { pixelUnit: unit as Settings['pixelUnit'] } : { brightnessUnit: unit as Settings['brightnessUnit'] }) };
   const [lo, hi] = rangeFor(s, mode as 'pixels' | 'brightness'), n = mode === 'pixels' ? 0 : s.steps ?? 8, v = (x: number) => (con ? `${+x.toFixed(1)}:1` : hi - lo >= 20 ? Math.round(x).toLocaleString() : `${+x.toFixed(2)}`);
