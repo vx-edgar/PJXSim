@@ -84,7 +84,7 @@ It also changes the hover figures, the surface stats and the report. Overlap sti
 
 ![Shadows off: the blocked places stay plain](img/19-shadows-off.jpg)
 
-Light is never drawn where it can't land, with Shadows on or off, and the figures are the same either way. In **Overlap**, **Pixels** and **Brightness** the button darkens the blocked places instead of striping them. Reports, share previews, exported pictures and **Cameras** always mark them. Shadows are on again every time you open a project.
+Light is never drawn where it can't land, with Shadows on or off, and the figures are the same either way. In **Overlap**, **Pixels** and **Brightness** the button darkens the blocked places instead of striping them. Reports, exported pictures and **Cameras** always mark them; a [share preview](26-share-preview.md) never does. Shadows are on again every time you open a project.
 
 ## Warp preview
 

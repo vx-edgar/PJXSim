@@ -465,9 +465,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let shotCamera: THREE.Camera = new THREE.PerspectiveCamera(); // where the last snapshot was taken from
   // Renders a preset (or a lens view) at a fixed size with its own analysis, then puts everything back.
   // inside: an X-ray picture, for light that this view would hide: surfaces as lines, with the light on them seen from any side.
-  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: ShotUnit, type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false): string {
+  function snapshot(s: Omit<SavedView, 'id' | 'name'> | { lens: string; mode: SavedView['mode'] }, w = 1400, h = 900, unit?: ShotUnit, type: 'image/jpeg' | 'image/png' = 'image/jpeg', inside = false, stripes = true): string {
     const before = { view: view.value, cv: currentView(), look: currentLook() };
-    sync.setModeOverride(s.mode, unit);
+    sync.setModeOverride(s.mode, unit, stripes);
     fullQuality();
     if ('lens' in s) setView({ lens: s.lens }); else applyView(s);
     camera.userData.ui = 1; // Settings › Interface size is for the screen; resize() below puts it back
