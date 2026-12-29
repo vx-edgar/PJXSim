@@ -40,12 +40,14 @@ The panel opens one row at a time, and a closed row shows what it is set to:
 |---|---|
 | The page you chose | What prints on that page: details and targets, texts, or the parts you can switch off |
 | **Pages** | All pages on or off, and the pages with nothing to show in this project |
-| **Views** | Your saved views as pictures |
+| **Views** | Your saved views as pictures: add, move, rename or delete them |
 | **Look** | [Style](#style) and [background](#light-or-dark) |
 | **Paper** | [Paper size and orientation](#paper-size), Technical only |
 | **Logo** | [Your logo](#your-logo) |
 
-- **This view** saves a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp. Rename it under **Saved views**.
+- **This view** saves a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp.
+- **Drag** a view's picture to move it: the reports show the views in this order, and so does the **Saved views** list. On a tablet, drag it by the dots.
+- The **pencil** on a picture renames the view. Press **Enter** to keep the name.
 - Click a view's picture to go to it. The **×** deletes it.
 - In the Technical layout, untick a view to leave it out. In the Presentation, choose the **Views** page and untick it there.
 - The view through a lens can't be added; the Technical report has every lens under **Through each lens**.

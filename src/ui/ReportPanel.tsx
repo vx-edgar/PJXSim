@@ -15,7 +15,9 @@ import { projectTitle } from '../model/options';
 import { copyPage, emptyPage, PAGE_PARTS } from '../report/pages';
 import { PageEditor, StandardEditor } from './PageEditor';
 import { busy, choose, designOf, include, pageNow, pagesOf, row, run, save, shots, skip, startReport, ticks } from './report-state';
-import { IconChevron, IconClose, IconPlus } from './icons';
+import { moveBeside, sortProps } from './sections';
+import { ViewName } from './ViewBar';
+import { IconChevron, IconClose, IconGrip, IconPencil, IconPlus } from './icons';
 import { Menu, MenuItem } from './Menu';
 import { looking } from '../drive/config';
 import { registerHelp } from './help';
@@ -31,7 +33,22 @@ function ViewPicture({ v }: { v: SavedView }) {
     const t = setTimeout(async () => { await app.vp.sync.whenLoaded(); if (on) setSrc(app.vp.snapshot(v, 320, 206)); }); // after this frame, so the panel is up first
     return () => { on = false; clearTimeout(t); };
   }, [JSON.stringify([v.position, v.target, v.up, v.zoom, v.kind, v.mode, v.look])]);
-  return src ? <img alt="" src={src} /> : <i />;
+  return src ? <img alt="" draggable={false} src={src} /> : <i />;
+}
+
+// One saved view: its picture goes there, its place in the list is its place in the report. Drag it by the picture (by the dots on a tablet).
+function ViewCard({ v, tick }: { v: SavedView; tick: boolean }) {
+  const [renaming, setRenaming] = useState(false), { store, actions } = app;
+  const sort = sortProps((id, target, after) => {
+    const ids = store.project.value.views.map((x) => x.id), to = moveBeside(ids, id, target, after);
+    if (to.join() !== ids.join()) store.commit('View order', (d) => { d.views.sort((a, b) => to.indexOf(a.id) - to.indexOf(b.id)); });
+  }, 'grid');
+  return <div data-section={v.id} tabIndex={-1} {...(looking.value || renaming ? {} : sort)}>
+    <button class="shot" data-help="view.go" aria-label={`Go to ${v.name}`} onClick={() => actions.goToView(v.id)}><ViewPicture v={v} /></button>
+    {renaming ? <ViewName sv={v} done={() => setRenaming(false)} /> : tick ? <label class="check"><input type="checkbox" aria-label={v.name} data-help="report.view" checked={!skip.value.includes(v.id)} onChange={(e) => { skip.value = e.currentTarget.checked ? skip.value.filter((x) => x !== v.id) : [...skip.value, v.id]; }} /> {v.name}</label> : <span class="name">{v.name}</span>}
+    {!looking.value && <span class="grip" data-help="view.move"><IconGrip size={12} /></span>}
+    <button class="btn icon ghost pen" data-help="view.rename" aria-label={`Rename view ${v.name}`} disabled={looking.value} onClick={() => setRenaming(true)}><IconPencil size={12} /></button>
+    <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => actions.deleteView(v.id)}><IconClose size={12} /></button></div>;
 }
 
 function Row({ id, name, value, children }: { id: string; name: string; value?: string; children: ComponentChildren }) {
@@ -97,10 +114,7 @@ export function ReportPanel() {
           {empty.length > 0 && <><h5>Nothing to show in this project</h5><ul class="report-none">{empty.map((x) => <li key={x.id} title={emptyPage(p, x.id)![1]}>{x.name}<i class="muted">{x.empty}</i></li>)}</ul></>}
         </Row>
         <Row id="views" name="Views" value={pres ? String(p.views.length) : p.views.length ? `${views} of ${p.views.length}` : 'Standard'}>
-          <div class="report-views" role="group" aria-label="Views in the report">{p.views.map((v) => <div key={v.id}>
-            <button class="shot" data-help="view.go" aria-label={`Go to ${v.name}`} onClick={() => app.actions.goToView(v.id)}><ViewPicture v={v} /></button>
-            {pres ? <span>{v.name}</span> : <label class="check"><input type="checkbox" aria-label={v.name} data-help="report.view" checked={!skip.value.includes(v.id)} onChange={(e) => { skip.value = e.currentTarget.checked ? skip.value.filter((x) => x !== v.id) : [...skip.value, v.id]; }} /> {v.name}</label>}
-            <button class="btn icon ghost" data-help="view.delete" aria-label={`Delete view ${v.name}`} disabled={looking.value} onClick={() => app.actions.deleteView(v.id)}><IconClose size={12} /></button></div>)}
+          <div class="report-views" role="group" aria-label="Views in the report">{p.views.map((v) => <ViewCard key={v.id} v={v} tick={!pres} />)}
             <button class="snap" data-help="report.snapshot" aria-label="Snapshot this view" disabled={looking.value} onClick={() => app.actions.saveView()}><IconPlus /> This view</button></div>
           {pres && <p class="muted small">All of them go on the Views pages. Choose that page to leave one off.</p>}
         </Row>
@@ -138,7 +152,7 @@ for (const [id, name, tip, desc] of [
   ['report.close', 'Close the report', 'Back to the inspector', 'What you set for the report is saved with the project.'],
   ['report.row.page', 'This page', 'What this page shows', 'The fields and choices of the page chosen in the strip under the 3D view.'],
   ['report.row.pages', 'Pages', 'All pages on or off', 'Also lists the pages that have nothing to show in this project, and why.'],
-  ['report.row.views', 'Views', 'The views in the report', 'Your saved views as pictures. Add what the 3D view shows now with This view.'],
+  ['report.row.views', 'Views', 'The views in the report', 'Your saved views as pictures, in the order of the report. Drag one to move it; the pencil renames it. Add what the 3D view shows now with This view.'],
   ['report.row.look', 'Look', 'Style and background of the pages', undefined],
   ['report.row.paper', 'Paper', 'Paper size and orientation', undefined],
   ['report.row.logo', 'Logo', 'Your logo on every page', undefined],
@@ -146,7 +160,8 @@ for (const [id, name, tip, desc] of [
   ['report.view', 'View in the report', 'Tick to include this view', undefined],
   ['report.all', 'All pages', 'All pages in the report, or none', 'Tick single pages in the strip under the 3D view.'],
   ['report.zone', 'Zone', 'Choose the zone to work on', 'Its scene comes on the stage, and the report shows its views, pages, texts and paper. The same as picking it under Zone at the top of the app.'],
-  ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it under Saved views.'],
+  ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it with the pencil on its picture.'],
+  ['view.move', 'Move this view', 'Drag to move this view', 'The report and the Saved views list follow this order. With a view\'s picture focused, Alt + ← / → does the same. On a tablet, drag it by these dots.'],
   ['report.more', 'More of the report', 'CSV files and more', undefined],
   ['report.default', 'Save as my default', 'New projects start with these pages and the house text', 'Study type, your own pages without this job\'s pictures, prepared by, objectives, scope, requirements and disclaimer.'],
   ['report.style', 'Style', 'The look of the pages', 'Drawing sheet: a frame with a title block at the foot, and a colour legend under each picture. Classic: large titles at the top of the page and no frame. The pages, texts and figures are the same. Each layout keeps its own style, saved with the project.'],
