@@ -1,5 +1,7 @@
 // Looking on while someone else edits: their stage and their cursor as they work (through the free Firebase database, src/drive/live.ts), else as of their last Save.
+import { signal } from '@preact/signals';
 import { app } from '../ui/app-parts';
+import { toast } from '../core/platform';
 import { readProject } from '../model/file';
 import { everyOption } from '../model/options';
 import { followLook } from '../store/look';
@@ -20,8 +22,21 @@ export const newRoom = (id: string) => `${id}_${crypto.randomUUID()}`;
 
 // base: as in the file; was: the editor's project as last shown; items: what the room says now
 let now: { base: Project; was: Project; room: string; items: Items | null; cursor?: Cursor | null; by?: string; stop?: () => void; busy?: boolean } | null = null;
-const show = (n: NonNullable<typeof now>, next: Project) => { const { store } = app; store.look(followLook(n.was, next, store.project.value)); n.was = next; };
-const live = (n: NonNullable<typeof now>) => { const p = n.items && fromPieces(n.items, n.base); if (p) show(n, p); return !!p; };
+// Models the editor added since their last Save: not in the file yet, so not on this stage.
+export const late = signal(false);
+const lack = (on: boolean) => { if (on && !late.value) toast('The editor added a new model. It shows here after their next Save', 9000); late.value = on; };
+// Their change must not leave this screen looking at nothing (another option, or a stage that was still empty). Who looked away already stays there.
+function inSight(change: () => void) {
+  const { vp, store } = app, away = vp.inView() === false, { id } = store.project.value;
+  change();
+  if (!away) void vp.sync.whenLoaded().then(() => { if (now && store.project.value.id === id && vp.inView() === false) vp.frameAll(); });
+}
+const show = (n: NonNullable<typeof now>, next: Project) => { const { store } = app; inSight(() => store.look(followLook(n.was, next, store.project.value))); n.was = next; };
+const live = (n: NonNullable<typeof now>) => {
+  const p = n.items && fromPieces(n.items, n.base);
+  if (p) { show(n, p); lack(p.surfaces.length < JSON.parse(n.items!.surfaces)['~ids'].length); }
+  return !!p;
+};
 
 // Their cursor, while this screen shows the option they are on.
 let hand: ReturnType<typeof createHand> | undefined;
@@ -41,7 +56,7 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
     const deaf = room ? listen({ url, room, stamp: 0 }, (r) => {
       if (now !== n) return;
       const was = n.items; n.items = r?.items ?? null; n.cursor = r?.cursor; n.by = r?.by;
-      if (n.items !== was) { if (n.items) live(n); else again(); } // they stopped: is there a new Save?
+      if (n.items !== was) { if (n.items) live(n); else { lack(false); again(); } } // they stopped: is there a new Save?
       point();
     }) : undefined, off = store.subscribe(point);
     n.stop = () => { deaf?.(); off(); };
@@ -57,7 +72,7 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
       if (now !== n || file.id !== n.base.id) return;
       if (stem(fileName(file.name)) !== name) file.name = name;
       const seen = store.project.value, ids = store.selection.value;
-      store.load(file); // kept on this device as well
+      inSight(() => store.load(file)); // kept on this device as well
       wrote(file, { id: f.id, rev: f.headRevisionId, name: file.name, at: parseInt(f.properties?.pjxAt ?? '', 36) || Date.parse(f.modifiedTime) });
       store.selection.value = ids; n.base = file;
       store.look(followLook(n.was, file, seen)); if (!n.items) n.was = file;
@@ -70,6 +85,6 @@ export async function follow(f: api.DriveFile, free: boolean, again: () => void,
 export function stopFollow() {
   const n = now; now = null;
   if (!n) return;
-  n.stop?.(); point();
+  n.stop?.(); point(); lack(false);
   if (app.store.project.value.id === n.base.id) app.store.look(n.base);
 }
