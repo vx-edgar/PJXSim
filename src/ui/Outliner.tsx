@@ -17,14 +17,11 @@ import { formatDistance } from '../scene/measure-math';
 import { clearance } from './Clearance';
 import { sortedChildren, withContents, isCamera, isNode, isEffector, viewLayerOn, activeViewLayer, type Posed } from '../model/scene';
 import { isStructure } from '../model/structures';
-import { KINDS, kindOf, type Kind } from '../model/pick';
+import { headOf, KINDS, onlyMeasures, type Kind } from '../model/pick';
 import type { ComponentChildren } from 'preact';
 import type { Project } from '../model/types';
 
 const isFolder = (x: Posed) => isNode(x) || isEffector(x) || ('kind' in x && isStructure(x.kind)); // structures hold what hangs from them
-// A folder holding only measurements (e.g. the auto "Measurements" folder) reads as one.
-const onlyMeasures = (p: Project, x: Posed) => { const c = sortedChildren(p, x.id); return c.length > 0 && c.every((k) => 'a' in k); };
-const headOf = (p: Project, x: Posed): Kind => (kindOf(x) === 'folder' && onlyMeasures(p, x) ? 'measure' : kindOf(x));
 const isOff = (x: Posed) => 'visible' in x && x.visible === false;
 const layerOf = (p: Project, x: Posed) => ('viewLayerId' in x && x.viewLayerId ? p.viewLayers?.find((l) => l.id === x.viewLayerId) : undefined);
 const nameOf = (x: Posed) => ('a' in x && 'b' in x ? x.label || (x.guide ? 'Guide ' : '') + formatDistance(x.a, x.b) : x.name);
@@ -111,10 +108,11 @@ function SceneList() {
   const filtering = !!needle || kind !== 'all';
 
   const kids = (id?: string) => sortedChildren(p, id);
-  const hit = (x: Posed) => (!needle || nameOf(x).toLowerCase().includes(needle)) && (kind === 'all' || kindOf(x) === kind);
+  const hit = (x: Posed) => (!needle || nameOf(x).toLowerCase().includes(needle)) && (kind === 'all' || headOf(p, x) === kind);
   const keep = (x: Posed): boolean => hit(x) || (isFolder(x) && kids(x.id).some(keep)); // a folder stays to show matches inside
   // the top of the list stands under a heading per type; inside a folder everything keeps the order you gave it
-  const groups = inFolder ? [{ name: '', items: kids(inFolder) }] : KINDS.map(([k, name]) => ({ name, items: kids(undefined).filter((x) => headOf(p, x) === k && keep(x)) })).filter((g) => g.items.length);
+  const top = inFolder ? [] : kids(undefined).filter(keep).map((x) => ({ x, head: headOf(p, x) }));
+  const groups = inFolder ? [{ name: '', items: kids(inFolder) }] : KINDS.map(([k, name]) => ({ name, items: top.filter((t) => t.head === k).map((t) => t.x) })).filter((g) => g.items.length);
   const heads = new Map(groups.map((g) => [g.items[0]?.id, g]));
 
   // the rows as shown, flattened, for Shift ranges

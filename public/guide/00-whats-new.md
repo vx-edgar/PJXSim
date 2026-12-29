@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Imported models have their own heading in the Scene list**, no longer under Anchors and groups. See [The Scene list](05-selecting.md#the-scene-list).
 - **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).

@@ -44,7 +44,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 ![The Scene list](img/05-scene-list.jpg)
 
-The list is grouped by type, with the number of items beside each heading. Dragging changes the order inside a group.
+The list is grouped by type, with the number of items beside each heading. A model you import stands under **Imported models**, with its parts inside. Dragging changes the order inside a group.
 
 - The **arrow** (3) opens or closes a group or an effector.
 - The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).

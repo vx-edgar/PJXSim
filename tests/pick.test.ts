@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { pickKind, allOfKind } from '../src/model/pick';
+import { headOf, pickKind, allOfKind } from '../src/model/pick';
 import { emptyProject, createSurface } from '../src/model/project';
 import { createProjector } from '../src/model/projector';
 
@@ -38,5 +38,15 @@ describe('selection filter', () => {
     p.projectors[1]!.visible = false;
     const q = { ...p }; // the resolved scene is cached per project object
     expect(allOfKind(q, 'projector')).toEqual(['a']);
+  });
+});
+describe('headings of the scene list', () => {
+  it('an imported model has its own, other groups and anchors stay together', () => {
+    const p = scene(), part = (id: string, parentId: string) => ({ ...createSurface('model'), id, parentId }) as any;
+    p.surfaces.push(part('m1', 'import'), part('m2', 'import'), part('m3', 'origin'));
+    p.projectors.push({ ...createProjector(), id: 'c', parentId: 'import' } as any); // hung on the model
+    p.nodes.push(node('import', { parentId: 'both' }), node('both'), node('origin', { type: 'anchor' }), node('empty'));
+    const head = (id: string) => headOf(p, p.nodes.find((n) => n.id === id)!);
+    expect(['import', 'both', 'origin', 'empty', 'g', 'rig'].map(head)).toEqual(['model', 'model', 'folder', 'folder', 'folder', 'folder']);
   });
 });
