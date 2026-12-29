@@ -190,14 +190,14 @@ export function creaseLines(geo: THREE.BufferGeometry, deg: number) {
 
 // Selected projector: image width on the top edge, height on the left edge, throw ratio at the top-left corner, diagonal in inches at the top-right one.
 // And the distance from the lens to the "+" (image centre), halfway along the dashed line; under the "+", this projector's
-// lux (an estimate) and pixel size there.
+// lux (an estimate) and pixel size there, on two lines (Edgar).
 function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean, hit: { point: Vec3; normal?: Vec3; distance: number } | null, efficiency: number, lens: Vec3 = p.position) {
   const V = (i: number) => new THREE.Vector3(...c[i]);
   const w = V(0).distanceTo(V(1)), h = V(1).distanceTo(V(2));
   const sq = hit ? throwDistance(p, hit) : null; // p is the folded projector: its position is the virtual lens
   const dist = sq ? fmtLen(sq.distance) : '';
   const pix = hit?.normal ? pixelSizeAt(p, hit.point, hit.normal) : null;
-  const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate) · ${pix.toFixed(1)} mm pixel` : '';
+  const atCentre = hit?.normal && pix !== null ? `${luxAt(p, hit.point, hit.normal, efficiency).toFixed(0)} lx (estimate)\n${pix.toFixed(1)} mm pixel` : '';
   const text = selected && beamInfo.value ? `${fmtLen(w)}|${fmtLen(h)}|Throw ${p.throwRatio.toFixed(2)}:1|${dist}|${atCentre}|${fmtDiag(w, h)}` : '';
   if (g.userData.tagText === text) return;
   g.userData.tagText = text;
@@ -212,7 +212,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   at(label(tr, '', 1, undefined, false), V(3));
   const d = diagonalLabel(td); d.center.set(0, 0); at(d, V(2)); // its lower arrow points at the corner
   if (hit) at(label(dist, '', 1, undefined, false), new THREE.Vector3(...(p.fold ? p.fold.c : lens)).lerp(new THREE.Vector3(...(p.fold ? hit.point : sq!.foot)), 0.5));
-  if (hit && atCentre) { const t = label(atCentre, '', 1, '#ffffff', false); t.center.set(0.5, 1.9); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
+  if (hit && atCentre) { const [lux, px] = atCentre.split('\n'), t = label(lux, px, 1, '#ffffff', false, 34); t.center.set(0.5, 1.6); at(t, new THREE.Vector3(...hit.point)); } // just under the "+"
 }
 
 export function createSeatGizmo(s: Seat) {
@@ -259,10 +259,10 @@ export function updateCameraGizmo(g: THREE.Group, c: CalCamera, corners: Vec3[],
 }
 
 // A text tag that always faces the camera. size: letter height in metres; note: a smaller second line.
-export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true) {
+export function label(text: string, note = '', size = 0.12, color = '#ffd166', bold = true, noteSize = 24) {
   const c = document.createElement('canvas');
   const ctx = c.getContext('2d')!;
-  const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = '24px system-ui, sans-serif';
+  const big = `${bold ? 'bold ' : ''}34px system-ui, sans-serif`, small = `${noteSize}px system-ui, sans-serif`;
   ctx.font = big; let w = ctx.measureText(text).width;
   if (note) { ctx.font = small; w = Math.max(w, ctx.measureText(note).width); }
   c.width = Math.ceil(w + 32); c.height = note ? 96 : 64;
@@ -277,17 +277,21 @@ export function label(text: string, note = '', size = 0.12, color = '#ffd166', b
   return sprite;
 }
 
-// The image diagonal as Edgar drew it: the number level, a short slanted arrow at each end. No box: a dark edge keeps it readable on a bright image.
+// The image diagonal as Edgar drew it: one slanted line with an arrow at each end, passing behind the level number. No box: a dark edge keeps it readable on a bright image.
 function diagonalLabel(text: string) {
-  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif';
+  const c = document.createElement('canvas'), ctx = c.getContext('2d')!, font = '34px system-ui, sans-serif', slant = Math.PI / 5;
   ctx.font = font;
-  const x = ctx.measureText(text).width / 2 + 6, y = 8, long = 24; // where an arrow starts, from the middle, and how far it goes each way
-  c.width = Math.ceil(2 * (x + long + 8)); c.height = 2 * (y + long + 8);
+  const x = ctx.measureText(text).width / 2 + 24, y = x * Math.tan(slant); // an arrow's tip, from the middle
+  c.width = Math.ceil(2 * (x + 8)); c.height = Math.ceil(2 * (y + 8));
   ctx.translate(c.width / 2, c.height / 2);
   ctx.font = font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineCap = ctx.lineJoin = 'round';
-  const arrows = new Path2D([-1, 1].map((s) => `M${s * x} ${-s * y}l${s * long} ${-s * long}m${-s * 14} 0h${s * 14}v${s * 14}`).join(''));
-  ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 10; ctx.stroke(arrows); ctx.strokeText(text, 0, 1);
-  ctx.strokeStyle = ctx.fillStyle = '#ffd166'; ctx.lineWidth = 3.5; ctx.stroke(arrows); ctx.fillText(text, 0, 1);
+  const at = (s: number, turn: number) => `${s * (x - 16 * Math.cos(slant + turn))} ${-s * (y - 16 * Math.sin(slant + turn))}`; // the ends of an arrow's head
+  const line = new Path2D(`M${-x} ${y}L${x} ${-y}` + [-1, 1].map((s) => `M${at(s, 0.6)}L${s * x} ${-s * y}L${at(s, -0.6)}`).join(''));
+  const draw = (colour: string, width: number) => { ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(line); };
+  draw('rgba(20,20,20,0.85)', 10); draw('#ffd166', 3.5);
+  ctx.lineWidth = 14; ctx.globalCompositeOperation = 'destination-out'; ctx.strokeText(text, 0, 1); ctx.globalCompositeOperation = 'source-over'; // the line stops short of the digits
+  ctx.strokeStyle = 'rgba(20,20,20,0.85)'; ctx.lineWidth = 10; ctx.strokeText(text, 0, 1);
+  ctx.fillStyle = '#ffd166'; ctx.fillText(text, 0, 1);
   const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false }));
   sprite.scale.set(c.width / 34, c.height / 34, 1);
   sprite.renderOrder = 10;

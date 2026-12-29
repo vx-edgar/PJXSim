@@ -58,7 +58,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 - **Throw distance** runs from the front of the lens to the surface along the beam, and ends in vertical line with the +. Vertical lens shift moves the + but not this distance.
 - Type a new throw distance in the inspector and the projector slides along its beam, keeping the + where it is.
-- **Diagonal** is the image size corner to corner, always in inches, at the top right corner of the image, between two slanted arrows, and under **Lens** in the inspector. Type a size there and the lens zooms to it; the projector stays where it is. When the lens cannot zoom that far, it stops at its limit and a note says so: change the throw distance for the rest.
+- **Diagonal** is the image size corner to corner, always in inches, at the top right corner of the image, on a slanted line with an arrow at each end, and under **Lens** in the inspector. Type a size there and the lens zooms to it; the projector stays where it is. When the lens cannot zoom that far, it stops at its limit and a note says so: change the throw distance for the rest.
 - To hide the values on the beam, right-click a projector and press the small ***i***. Press it again to bring them back. It goes for every projector, and PJxSim remembers it on this device.
 - Under the + you see this projector's own lux there (an estimate) and its pixel size.
 - The projector turns around its **lens nodal point**, a little behind the lens front, where the beam starts.
