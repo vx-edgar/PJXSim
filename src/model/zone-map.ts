@@ -1,4 +1,4 @@
-// The map of a project (ui/ZoneMap.tsx): its zones, their options and what each holds, and where each one is drawn.
+// The map of a project (ui/ZoneMap.tsx): its zones, their options and what each holds.
 import type { Project, Surface, Vec3 } from './types';
 import { inOption } from './options';
 import { resolveScene } from './scene';
@@ -9,22 +9,13 @@ import { basis } from './projector';
 import { folded } from './fold';
 import { dot } from '../core/vec';
 
-export interface MapOption { id: string; name: string; open: boolean; stage: Project; y: number }
-export interface MapZone { id?: string; name?: string; open: boolean; y: number; options: MapOption[] } // no id: a project without zones
-export const CARD = 92, GAP = 12, ZONE_GAP = 26, EDGE = 20;
+export interface MapOption { id: string; name: string; open: boolean; stage: Project }
+export interface MapZone { id?: string; name?: string; open: boolean; options: MapOption[] } // no id: a project without zones
 
-// Every option under its zone, one below the other; y: the middle of its box.
-export function mapOf(p: Project): { zones: MapZone[]; height: number } {
-  let y = EDGE;
-  const zones = (p.zones ?? [undefined]).map((z): MapZone => {
-    const open = !z || z.id === p.activeZoneId, { layers, activeLayerId } = z?.data ?? p, top = y;
-    const options = layers.map(({ id, name }) => { const at = y + CARD / 2; y += CARD + GAP; return { id, name, open: open && id === activeLayerId, stage: inOption(p, id), y: at }; });
-    const mid = (top + y - GAP) / 2;
-    y += ZONE_GAP - GAP;
-    return { id: z?.id, name: z?.name, open, y: mid, options };
-  });
-  return { zones, height: y - ZONE_GAP + EDGE };
-}
+export const mapOf = (p: Project): MapZone[] => (p.zones ?? [undefined]).map((z) => {
+  const open = !z || z.id === p.activeZoneId, { layers, activeLayerId } = z?.data ?? p;
+  return { id: z?.id, name: z?.name, open, options: layers.map(({ id, name }) => ({ id, name, open: open && id === activeLayerId, stage: inOption(p, id) })) };
+});
 
 // What an option holds, live copies and the units of a stack counted; what is hidden or switched off is not.
 export function holds(p: Project): string[] {

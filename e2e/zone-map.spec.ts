@@ -1,4 +1,4 @@
-// The project map: zones and options as a tree; a click opens one (src/ui/ZoneMap.tsx).
+// The project map: a row for each zone with its options; a click opens one (src/ui/ZoneMap.tsx).
 import { test, expect, type Page } from '@playwright/test';
 import { count, freshPreset } from './helpers';
 
@@ -30,6 +30,6 @@ test('stays inside an upright tablet, however many options there are', async ({ 
   await page.setViewportSize({ width: 820, height: 1180 }); await freshPreset(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Many', (d: any) => { for (let i = 0; i < 20; i++) d.layers.push({ id: `l${i}`, name: `A long name for option number ${i}` }); }));
   await open(page); const b = (await map(page).locator('.dialog').boundingBox())!;
-  expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(820); expect(b.y + b.height).toBeLessThanOrEqual(1180);
+  expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width).toBeLessThanOrEqual(820); expect(await map(page).locator('.map-rows').evaluate((e) => e.scrollWidth - e.clientWidth)).toBe(0); expect(b.y + b.height).toBeLessThanOrEqual(1180);
   await map(page).getByRole('button', { name: 'A long name for option number 19', exact: true }).click(); await expect(bar(page)).toContainText('number 19');
 });

@@ -12,17 +12,16 @@ describe('project map', () => {
   it('a project without zones goes straight to its options', () => {
     const p = emptyProject(); p.projectors.push(createProjector({ stack: { units: 3, side: 'top' } }), createProjector({ visible: false }));
     addOption(p, createLayer('B'));
-    const { zones } = mapOf(p);
+    const zones = mapOf(p);
     expect(zones.map((z) => [z.id, z.options.map((o) => [o.name, o.open, holds(o.stage)])])).toEqual([[undefined, [['Option A', false, ['3 projectors']], ['B', true, []]]]]);
   });
   it('lists the options of every zone with what each holds, and marks the open one only', () => {
     const p = emptyProject(); p.surfaces.push(createSurface('wall'), createSurface('person')); addOption(p, createLayer('B'), p);
     addZone(p, 'Lounge', 'empty');
-    const { zones, height } = mapOf(p), all = zones.flatMap((z) => z.options);
+    const zones = mapOf(p), all = zones.flatMap((z) => z.options);
     expect(all.map((o) => [o.name, o.open, holds(o.stage)])).toEqual([['Option A', false, ['1 surface', '1 person']], ['B', false, ['1 surface', '1 person']], ['Option A', true, []]]);
     expect(zones.map((z) => z.open)).toEqual([false, true]);
     expect(lookOnly(p, inOption(p, all[0].id))?.activeLayerId).toBe(all[0].id); // also allowed while someone else edits
-    expect(zones[0].y).toBe((all[0].y + all[1].y) / 2); expect(all[2].y).toBeLessThan(height);
   });
   it('a beam ends on the wall it meets, as wide as its picture there', () => {
     const p = emptyProject(); p.projectors.push(createProjector({ position: [0, 1, 6], pan: 0, tilt: 0, throwRatio: 2, shiftH: 0, shiftV: 0 }));

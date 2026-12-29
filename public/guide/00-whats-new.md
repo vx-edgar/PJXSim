@@ -2,7 +2,7 @@
 
 ## 29 December 2026
 
-- **Project map:** the **Map** button at the top right shows every zone and option as a tree, with a small plan of each. Click an option to open it, or the button beside it for its report. See [Project map](24-layers-and-options.md#project-map).
+- **Project map:** the **Map** button at the top right shows every zone in a row with its options side by side, each with a small plan. Click an option to open it, or the page button on it for its report. See [Project map](24-layers-and-options.md#project-map).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).

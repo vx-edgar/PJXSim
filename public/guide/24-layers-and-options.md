@@ -70,11 +70,11 @@ See [a report for every zone](25-reports.md#a-report-for-every-zone).
 
 1. Press **Map** at the top right, beside Zones.
 2. Click an option to open it. Its zone opens with it.
-3. Press the page button beside an option to make its report: the option opens with the [report panel](25-reports.md).
+3. Press the page button on an option to make its report: the option opens with the [report panel](25-reports.md).
 
 ![The project map](img/24-map.jpg)
 
-- The coloured line leads to the option that is open now. Click a zone to open it on the option it was left on.
+- Each zone has its own row. The coloured line and frame show what is open now. Click a zone's name to open it on the option it was left on.
 - The map grows with the project. When it gets taller than the window, scroll in it.
 - The small plan is a sketch from above: surfaces and models in grey, each beam in the colour of its projector. Beams end at the first wall or the floor; heights and shadows are not looked at.
 - The counts include live copies and every projector in a stack. What is hidden or switched off is not counted.

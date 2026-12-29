@@ -757,7 +757,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Project map (29 December)
 
-- [ ] In a project with zones, press **Map** at the top right: every zone and option is there, with what it holds and a small plan, and the coloured line leads to the open one.
+- [ ] In a project with zones, press **Map** at the top right: every zone and option is there, with what it holds and a small plan, and the coloured line and frame show the open one.
 - [ ] Click an option of another zone: that zone and option open. Undo goes back.
-- [ ] Rest the mouse on the page button beside an option: a tooltip shows. Press it: the option opens with the report panel.
+- [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
 - [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
