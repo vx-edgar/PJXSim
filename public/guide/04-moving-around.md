@@ -89,6 +89,8 @@ PJxSim remembers which groups are folded.
 
 **How to use it:** press **Ruler**, beside Grid. Rulers stand along the top and left of the view, in the unit from [Settings](28-settings.md#units-and-view), and the mouse pointer becomes a crosshair as wide as the view. Its place is marked on both rulers. Press **Ruler** again to turn it off.
 
+A 3D, lens or seat view turns to **ISO** when you switch the ruler on, because ISO has no perspective. Switching it off brings the view back. Top, Front and Side stay as they are. You can still pick **3D** while the ruler is on.
+
 ![The rulers and the crosshair in the Front view](img/04-ruler.jpg)
 
 - **Top, Front, Side and the other flat views:** the rulers read the project's own X, Y and Z, named at the end of each ruler.

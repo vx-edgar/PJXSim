@@ -52,6 +52,11 @@ test('the crosshair fills the view in place of the pointer, and goes with the ru
 test('3D: sizes are true at the selected item, and 0 is at its middle', async ({ page }) => {
   await freshPreset(page);
   await page.getByRole('button', { name: 'Ruler', exact: true }).click();
+  const view = () => page.evaluate(() => (window as any).__pjx.app.vp.view.value);
+  await expect(page.locator('.ruler-note')).toHaveText('Sizes true facing you'); expect(await view()).toBe('iso'); // on: 3D turns to ISO
+  await page.getByRole('button', { name: 'Ruler', exact: true }).click(); await expect.poll(view).toBe('persp'); // off: back
+  await setView(page, 'top'); await page.getByRole('button', { name: 'Ruler', exact: true }).click(); await page.waitForTimeout(300); expect(await view()).toBe('top');
+  await setView(page, 'persp');
   await expect(page.locator('.ruler-note')).toContainText('Sizes true at');
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.select([app.store.project.value.surfaces[0].id]); });
   await expect(page.locator('.ruler-note')).toHaveText('Sizes true at Screen wall');
