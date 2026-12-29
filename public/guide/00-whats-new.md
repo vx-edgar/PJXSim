@@ -41,6 +41,7 @@
 - **All your settings go with you:** not only the shortcuts, also the interface size, colours, units, snapping and the rest are saved with your Google account, so every device is the same. See [The same on every device](28-settings.md#the-same-on-every-device).
 - **Share previews start on your starred view**, just as you saved it. With no star they start in 3D from the front. See [Share preview](26-share-preview.md).
 - **Offline only when it is:** Home asks Google a second time before it says **Offline**. See [Without internet](34-shared-folder.md#without-internet).
+- **Faster reports with truss and scaffolding:** a report of a stage full of structures no longer takes many times longer to make. See [Reports](25-reports.md).
 - **A lower search bar on Home on the iPad:** as tall as the Thumbnails / List buttons beside it.
 
 ## 28 December 2026
