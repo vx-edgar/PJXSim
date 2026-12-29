@@ -199,8 +199,8 @@ test('only looking: the stage is never blank after the editor switches option, a
   await b.evaluate(() => { const { vp } = (window as any).__pjx.app; vp.orbit.target.set(900, 0, 0); vp.camera.position.set(895, 2, 0); }); await b.waitForTimeout(300); expect(await inView()).toBe(false); // away from the wall
   await commit('d.surfaces[0].position[0] += 1'); const x = (await project(a)).surfaces[0].position[0]; await expect.poll(async () => (await project(b)).surfaces[0].position[0]).toBe(x); await b.waitForTimeout(300); expect(await inView()).toBe(false);
   // a new model travels with her Save
-  await a.evaluate(() => (window as any).__pjx.app.actions.importFiles([new File(['o hall\nv 0 0 0\nv 9 0 0\nv 9 5 0\nv 0 5 0\nf 1 2 3 4\n'], 'hall.obj')])); await expect(note(b)).toContainText('New models show after the next Save'); const n = await count(b, 'Surfaces');
-  await a.keyboard.press('Enter'); await save(a); await expect.poll(() => count(b, 'Surfaces'), { timeout: 20_000 }).toBe(n + 1); await expect(note(b)).not.toContainText('New models');
+  await a.evaluate(() => (window as any).__pjx.app.actions.importFiles([new File(['o hall\nv 0 0 0\nv 9 0 0\nv 9 5 0\nv 0 5 0\nf 1 2 3 4\n'], 'hall.obj')])); await expect(note(b)).toContainText('new models show after the next Save'); const [k, logo] = [(await b.getByRole('button', { name: 'Ask to edit' }).boundingBox())!, (await b.locator('.brand.mid').boundingBox())!]; expect(k.x + k.width).toBeLessThan(logo.x); const n = await count(b, 'Surfaces');
+  await a.keyboard.press('Enter'); await save(a); await expect.poll(() => count(b, 'Surfaces'), { timeout: 20_000 }).toBe(n + 1); await expect(note(b)).not.toContainText('new models');
   await ana.context.close(); await ben.context.close(); db.stop();
 });
 
