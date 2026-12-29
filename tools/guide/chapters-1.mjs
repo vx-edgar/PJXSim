@@ -91,6 +91,7 @@ export default {
     await s.shot('06-type', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
     await s.select('Screen wall'); await s.sections('Position', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
     await s.section('Position').locator('input[type=number]').first().click(); await s.wait(); await s.shot('06-arrows', { clip: ['.stepper', s.section('Position')], pad: 6, mouse: null });
+    { const b = await s.section('Position').locator('input[type=number]').first().boundingBox(); await s.page.mouse.move(b.x + 12, b.y + 8); await s.page.mouse.down(); await s.page.mouse.move(b.x + 72, b.y + 8, { steps: 5 }); await s.wait(); await s.shot('06-drag-number', { mouse: null }); await s.page.mouse.up(); }
     await s.run(({ A, P }) => { A.select([P().projectors[0].id]); A.addNode('group'); A.select([P().projectors[0].id]); A.duplicateSelection(); }); await s.wait(); await s.shot('06-ask', { clip: DIALOG });
     await s.page.close(); s = await town({ width: 1194, height: 790, touch: true }); await s.select('PJ 1'); await s.run(({ app }) => app.actions.frameSelection()); await s.page.keyboard.press('r'); await s.wait();
     await s.shot('06-rotate-ipad', { clip: '.centre' });

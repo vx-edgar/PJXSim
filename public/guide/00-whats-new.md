@@ -7,7 +7,8 @@
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
 - **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
 - **New Move, Rotate and Scale handles:** fine lines with a mouse, solid shapes on the iPad. The handle you drag lights up and the others fade, a dotted line shows where the item came from, and a dial shows how far you have turned. See [Moving, turning and scaling](06-moving.md).
-- **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
+- **Drag any number:** press on a number and drag up or right for more, down or left for less, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
+- **Room to drag:** the pointer stays put while you drag a number, so the edge of the screen never stops you, and the value shows at the top of the 3D view. **Shift** goes faster, **Ctrl/⌘** slower.
 - **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
 - **The mouse wheel no longer changes numbers:** it only scrolls the panel.
 - **Lengths in mm:** PJxSim now starts in millimetres. Choose cm, m or inch in **Settings › Working › Units**. Your projects stay the same size. See [Units and view](28-settings.md#units-and-view).

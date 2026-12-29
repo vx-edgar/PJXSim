@@ -7,7 +7,7 @@ import { IconChevron, IconGrip, IconReset } from './icons';
 import { SectionIcon } from './section-icons';
 import { dragProps, isOpen, orderOf, setOpen, type Kind } from './sections';
 
-// Applies live as you type, spin or drag the label sideways; one undo step per edit (merged until blur / Enter / release).
+// Applies live as you type, spin or drag the field or its label (Stepper.tsx); one undo step per edit (merged until blur / Enter / release).
 // While focused the field keeps what you typed, so "1.0" isn't rewritten to "1" mid-typing.
 // Every value field steps by 1, or by its own `step` where 1 says little (10 mm, 100 lumens, 0.01 of a throw ratio); Shift is ten times that, Ctrl or Cmd a tenth
 // (arrow keys, and dragging the field or its label).
@@ -26,6 +26,7 @@ function NumRaw({ label, value, mixed, onCommit, unit, step = unit === 'mm' ? 10
   mixed?: boolean; // several items with different values: the field is empty until a number is typed for all of them
 }) {
   const shown = mixed ? '' : Number.isFinite(value) ? +value.toFixed(digits) : 0;
+  const whole = step / 10 < 10 ** -digits * 0.999; // a tenth of a step would not show: the number would stay
   const ref = useRef<HTMLInputElement>(null);
   const key = useRef(`num:${Math.random()}`).current;
   const latest = useRef<number | string>(shown);
@@ -48,24 +49,14 @@ function NumRaw({ label, value, mixed, onCommit, unit, step = unit === 'mm' ? 10
   const stepBy = (el: HTMLInputElement, dir: number, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) => {
     const cur = parseFloat(el.value);
     if (mixed && !Number.isFinite(cur)) return; // nothing to step from
-    const v = clampV(+((Number.isFinite(cur) ? cur : value) + dir * increment(e) * step).toFixed(Math.max(digits, 3)));
+    const v = clampV(+((Number.isFinite(cur) ? cur : value) + dir * (whole ? Math.max(1, increment(e)) : increment(e)) * step).toFixed(Math.max(digits, 3)));
     el.value = String(+v.toFixed(digits));
     live(v);
   };
-  // Drag the label left / right to scrub the value: one increment per 6 pixels (see increment()).
-  const scrub = (e: PointerEvent) => {
-    if (disabled || mixed || e.button !== 0) return;
-    e.preventDefault();
-    const x0 = e.clientX, v0 = value, el = e.currentTarget as HTMLElement;
-    el.setPointerCapture(e.pointerId);
-    const move = (m: PointerEvent) => live(+(v0 + Math.round((m.clientX - x0) / 6) * increment(m) * step).toFixed(Math.max(digits, 3)));
-    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); done(); };
-    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
-  };
   return (
     <label class="f">
-      <span class="scrub" onPointerDown={scrub}>{label}{unit && <i> {unit}</i>}</span>
-      <input ref={ref} class="field" data-steps={step} data-reset={reset == null ? undefined : +reset.toFixed(6)} type="number" step="any" min={min} max={max} defaultValue={String(shown)} placeholder={mixed ? 'Mixed' : undefined} disabled={disabled}
+      <span class="scrub">{label}{unit && <i> {unit}</i>}</span>
+      <input ref={ref} class="field" data-steps={step} data-whole={whole ? '' : undefined} data-reset={reset == null ? undefined : +reset.toFixed(6)} type="number" step="any" min={min} max={max} defaultValue={String(shown)} placeholder={mixed ? 'Mixed' : undefined} disabled={disabled}
         onInput={(e) => live(parseFloat(e.currentTarget.value))}
         onChange={done} onBlur={done}
         onKeyDown={(e) => {
