@@ -742,8 +742,8 @@ function StdLen({ label, value, snap, reset, onSet }: { label: string; value: nu
     if (el.value !== show(now.current)) { const v = parseLen(el.value); if (v === null || v < 0 || (!v && snap(0))) toast(`${label}: type a length above 0`); else onSet(v); }
     requestAnimationFrame(() => { if (document.activeElement !== el) el.value = show(now.current); });
   };
-  return <label class="f"><span>{label} <i>{lenLabel()}</i></span>
-    <input class="field" ref={ref} data-number data-reset={show(reset)} inputMode="decimal" defaultValue={show(value)} onChange={(e) => change(e.currentTarget)} onKeyUp={() => app.store.endMerge()} onKeyDown={(e) => {
+  return <label class="f"><span class="scrub">{label} <i>{lenLabel()}</i></span>
+    <input class="field" ref={ref} data-number data-whole data-reset={show(reset)} inputMode="decimal" defaultValue={show(value)} onChange={(e) => change(e.currentTarget)} onKeyUp={() => app.store.endMerge()} onKeyDown={(e) => {
       if (e.key === 'Enter') e.currentTarget.blur();
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
       e.preventDefault();

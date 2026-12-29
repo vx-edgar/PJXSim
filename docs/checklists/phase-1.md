@@ -730,6 +730,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Lengths are in mm: select a wall, **Width mm** says for example 10000. A project you made before is still the same size.
 - [ ] Press on any number and drag up, then down: it changes, also the sizes of a truss or scaffold, **Snap distance**, and **from** / **to** in the Brightness legend. **⌘ Z** takes the whole drag back.
+- [ ] Drag a number up, down, left and right, as far as you like: the pointer stays put, no screen edge stops it, and the value shows at the top of the 3D view.
+- [ ] While you drag, hold **Shift**: it goes faster. Hold **Ctrl**: slower, also on **Projectors in the stack** and the length of a truss.
 - [ ] Turn the mouse wheel over a number, also over one you are typing in: the panel scrolls and the number stays.
 - [ ] Right-click a number: its default is back (position and angles 0, scale 100 %, lumens as in the maker's sheet).
 - [ ] On the iPad, tap a number, then the round arrow between the big arrows: the default is back.
