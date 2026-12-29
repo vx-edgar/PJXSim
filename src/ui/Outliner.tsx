@@ -53,6 +53,9 @@ type LeftTab = 'scene' | 'layers' | 'add';
 const leftTab = signal<LeftTab>('scene');
 ['pjx:libOpen', 'pjx:libPos', 'pjx:libFolded'].forEach((k) => localStorage.removeItem(k)); // the floating library's old state
 
+// Folders (groups, anchors, effectors…) closed by hand in the Scene list, by id: kept while another tab is open, and in this browser.
+const closedFolders = signal<Set<string>>(new Set(JSON.parse(localStorage.getItem('pjx:sceneClosed') ?? '[]')));
+
 export function Outliner() {
   const tab = leftTab.value;
   const T = ({ k, n, Icon }: { k: LeftTab; n: string; Icon: typeof IconPlus }) => <button role="tab" aria-selected={tab === k} class={tab === k ? 'on' : ''} onClick={() => { leftTab.value = k; }}><Icon size={14} />{n}</button>;
@@ -101,7 +104,7 @@ function SceneList() {
   const [kind, setKind] = useState<Kind>('all');
   const [inFolder, setInFolder] = useState('');
   const [showFilters, setMore] = useState(false); // the two lists under the search; closing them clears them
-  const [closed, setClosed] = useState<Set<string>>(new Set());
+  const closed = closedFolders.value;
   const [anchor, setAnchor] = useState<string | null>(null); // where a Shift range starts
   const [drop, setDrop] = useState<{ id: string; where: 'before' | 'after' | 'into' } | null>(null);
   const needle = q.trim().toLowerCase();
@@ -166,7 +169,10 @@ function SceneList() {
     const node = make(); drawn.current.set(x.id, { looks, node }); return node;
   };
   if (drawn.current.size > rows.length) { const here = new Set(rows.map((r) => r.x.id)); for (const id of drawn.current.keys()) if (!here.has(id)) drawn.current.delete(id); }
-  const toggleOpen = (id: string) => setClosed((c) => { const n = new Set(c); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggleOpen = (id: string) => {
+    const n = new Set(closedFolders.value); if (!n.delete(id)) n.add(id);
+    closedFolders.value = n; localStorage.setItem('pjx:sceneClosed', JSON.stringify([...n]));
+  };
 
   const folders = [...p.nodes, ...p.effectors, ...p.surfaces.filter((s) => isStructure(s.kind))];
   return (

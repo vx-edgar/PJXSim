@@ -764,6 +764,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click an option of another zone: that zone and option open. Undo goes back.
 - [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
 - [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
+## Closed groups stay closed (29 December)
+
+- [ ] Close a group and an effector in the Scene list, open the **Add** tab, then go back to **Scene**: both are still closed. They are also closed after you restart PJxSim.
 
 ## Presentation as PowerPoint (29 December)
 

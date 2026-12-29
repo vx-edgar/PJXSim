@@ -46,7 +46,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 
 The list is grouped by type, with the number of items beside each heading. A model you import stands under **Imported models**, with its parts inside. Dragging changes the order inside a group.
 
-- The **arrow** (3) opens or closes a group or an effector.
+- The **arrow** (3) opens or closes a group or an effector. The list remembers it, also after you open another tab or restart PJxSim.
 - The **dot** (4), beside the item's icon, puts the item on a [display layer](24-layers-and-options.md#display-layers).
 - The **eye** (5) switches it on or off, like **H**. An item that is off gives no light, casts no shadow and is left out of the figures and the report.
 - The **lock** (6) stops an item from being clicked or moved in the view. It is coloured while the item is locked; click it again to unlock.
