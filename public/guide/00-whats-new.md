@@ -2,7 +2,7 @@
 
 ## 29 December 2026
 
-- **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
+- **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks almost the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
 - **Imported models have their own heading in the Scene list**, no longer under Anchors and groups. See [The Scene list](05-selecting.md#the-scene-list).
 - **Project map:** the **Map** button at the top right shows every zone in a row with its options side by side, each with a small plan. Click an option to open it, or the page button on it for its report. See [Project map](24-layers-and-options.md#project-map).
 - **Closed groups stay closed:** the Scene list remembers which groups, anchors and effectors you closed, also after another tab or a restart. See [The Scene list](05-selecting.md#the-scene-list).

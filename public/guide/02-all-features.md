@@ -188,7 +188,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Pages of your own](25-reports.md#pages-of-your-own) | Adding your concept, a comparison or a table to the Presentation |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
-| [Smaller videos](26-share-preview.md#smaller-videos) | A share that opens fast, with your video looking the same |
+| [Smaller videos](26-share-preview.md#smaller-videos) | A share that opens fast, with your video looking almost the same |
 | [Choose the options](26-share-preview.md#choose-the-options) | Showing one or several design options, and keeping the others to yourself |
 | [Live link](26-share-preview.md#live-link) | Walking a client through your work, with your cursor and changes on their screen |
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
