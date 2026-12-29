@@ -11,6 +11,7 @@ import type { LookId } from '../analysis/looks';
 export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev: number; beams: boolean; beamInfo: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; moveSpeed: number; measureColor: string; accent: string; uiSize: UiSize; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
   sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
+export const SPEEDS = [0.1, 2] as const; // slowest and fastest orbit and pan (Edgar)
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css
 const factory = (): Defaults => ({ snap: emptyProject().settings.snap, units: 'mm', unitsRev: 1, beams: false, beamInfo: true, proxy: false, quickBodies: false, simplify: true, moveSpeed: 1, measureColor: '#c6ff00', accent: ACCENT, uiSize: 'tight', look: 'aurora', fastView: false, renderer: 'webgl', autosave: 0, keys: {}, sections: {} });
 
@@ -18,6 +19,7 @@ function load(): Defaults {
   try { const d = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (d?.measureColor === '#ffd166') delete d.measureColor; // the default until 1.0.2, saved in every install
     if (d && !d.unitsRev && d.units === 'm') delete d.units; // the default until 1.7.0, saved in every install; metres chosen since then stay
+    if (d) d.moveSpeed = Math.min(SPEEDS[1], Math.max(SPEEDS[0], Math.round((+d.moveSpeed || 1) * 10) / 10)); // it went from 0.25 to 4 for a day
     return d ? { ...factory(), ...d, snap: { ...factory().snap, ...d.snap }, keys: cleanKeys(d.keys) } : factory(); } catch { return factory(); }
 }
 export const defaults = signal<Defaults>(load());

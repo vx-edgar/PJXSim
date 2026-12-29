@@ -11,7 +11,7 @@
 - **Closed groups stay closed:** the Scene list remembers which groups, anchors and effectors you closed, also after another tab or a restart. See [The Scene list](05-selecting.md#the-scene-list).
 - **No light where it can't land:** Coverage never colours a place that something blocks, also with **Shadows** off. The button now only adds the stripes there, and they are clearer. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
-- **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
+- **Orbit and pan speed:** a slider under the view cube, from 0.1× to 2×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
 - **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
