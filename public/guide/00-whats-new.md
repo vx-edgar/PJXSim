@@ -28,6 +28,9 @@
 - **Order and names of the report's views:** drag a view's picture in the report panel to move it, and rename it with the pencil. The reports follow that order. See [The report window](25-reports.md#the-report-window).
 - **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
 - **Share previews start on your starred view**, just as you saved it. With no star they start in 3D from the front. See [Share preview](26-share-preview.md).
+- **More room between the buttons on the iPad:** in the three bars around the 3D view, as far as the screen allows. The tool bar under the view now sits in the middle there.
+- **Ruler and crosshair:** the **Ruler** button beside Grid shows rulers along the view, in your unit, and a crosshair as wide as the view in place of the mouse pointer. See [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair).
+- **All your settings go with you:** not only the shortcuts, also the interface size, colours, units, snapping and the rest are saved with your Google account, so every device is the same. See [The same on every device](28-settings.md#the-same-on-every-device).
 
 ## 28 December 2026
 

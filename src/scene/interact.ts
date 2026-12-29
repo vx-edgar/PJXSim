@@ -25,6 +25,7 @@ import { moveNode, pickTarget, isInside, componentOf, isLocked, findPosed, canSc
 export type Tool = 'select' | 'move' | 'rotate' | 'scale' | 'pivot' | 'measure' | 'tape'; // pivot: move the anchor point, not the element
 import { pickKind, type Kind } from '../model/pick';
 export const tool = signal<Tool>('move');
+export const crossSnap = signal<[number, number] | null>(null); // where Measure or Tape has snapped, on screen: the ruler's crosshair (ui/Ruler.tsx) goes there too
 export const measuring = () => tool.value === 'measure' || tool.value === 'tape'; // both click points with the snapping crosshair
 export const pickFilter = signal<Kind>('all'); // the selection filter: the only kind of item a click in the view selects
 export const hover = signal<{ point: Vec3; normal: Vec3; surfaceId?: string; x: number; y: number } | null>(null);
@@ -692,6 +693,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     measureSnapKind.value = m?.kind ?? null;
     marker.visible = false;
     const snapped = !!m && m.kind !== 'surface' && m.kind !== 'free', on = !!e && measuring();
+    crossSnap.value = on && snapped ? screenOf(m.p) : null;
     showCross(on ? (snapped ? screenOf(m.p) : [e.clientX, e.clientY]) : null, snapped);
     dom.style.cursor = measuring() ? 'none' : '';
     if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }

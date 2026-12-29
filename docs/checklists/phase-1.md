@@ -800,3 +800,18 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## No stripes in the share preview (29 December)
 
 - [ ] Put something between a projector and the wall, with **Shadows** on, and make a share preview: the blocked place is plain there, with no stripes, also in the picture you see while it opens.
+
+## Ruler and crosshair (29 December)
+
+- [ ] Press **Ruler** beside Grid: rulers stand along the top and left of the view and the mouse becomes a crosshair as wide as the view, with its place marked on both rulers.
+- [ ] In 3D, press **Ruler**: the view turns to ISO at the same angle. Press it again: 3D is back.
+- [ ] Change **Settings › Working › Units**: the rulers follow.
+- [ ] In Top, Front and Side the marks read the same X, Y and Z as the hover box.
+- [ ] In 3D, select a wall: 0 is at its middle, and the top left says **Sizes true at** its name.
+- [ ] iPad: touch the view and the crosshair goes there.
+
+## Settings on every device (29 December)
+
+- [ ] Change the accent colour, the units and the interface size on the Mac. Open PJxSim on the iPad with the same Google account: they are the same.
+- [ ] Change one of them on the iPad and go back to PJxSim on the Mac: it follows.
+- [ ] The line at the bottom of **Look**, **View**, **Working** and **Shortcuts** says **Saved with** your address.
