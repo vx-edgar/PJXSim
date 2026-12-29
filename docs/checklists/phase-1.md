@@ -803,3 +803,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] In Top, Front and Side the marks read the same X, Y and Z as the hover box.
 - [ ] In 3D, select a wall: 0 is at its middle, and the top left says **Sizes true at** its name.
 - [ ] iPad: touch the view and the crosshair goes there.
+
+## Settings on every device (29 December)
+
+- [ ] Change the accent colour, the units and the interface size on the Mac. Open PJxSim on the iPad with the same Google account: they are the same.
+- [ ] Change one of them on the iPad and go back to PJxSim on the Mac: it follows.
+- [ ] The line at the bottom of **Look**, **View**, **Working** and **Shortcuts** says **Saved with** your address.

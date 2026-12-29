@@ -29,6 +29,7 @@
 - **Settings on Home:** open Settings from the side menu before you open a project. Closing it brings you back to Home. See [Home](03-home-and-projects.md#home).
 - **More room between the buttons on the iPad:** in the three bars around the 3D view, as far as the screen allows. The tool bar under the view now sits in the middle there.
 - **Ruler and crosshair:** the **Ruler** button beside Grid shows rulers along the view, in your unit, and a crosshair as wide as the view in place of the mouse pointer. See [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair).
+- **All your settings go with you:** not only the shortcuts, also the interface size, colours, units, snapping and the rest are saved with your Google account, so every device is the same. See [The same on every device](28-settings.md#the-same-on-every-device).
 
 ## 28 December 2026
 
