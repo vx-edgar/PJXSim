@@ -48,6 +48,7 @@ test.describe('tablet', () => {
     await freshPreset(page); await pick(page);
     const box = page.getByRole('group', { name: 'Rotate', exact: true });
     await expect(box).toHaveCount(0);
+    expect(await page.evaluate(() => (window as any).__pjx.handles._gizmo.gizmo.translate.children.every((m: any) => m.material.isMeshMatcapMaterial))).toBe(true); // Solid handles on a tablet (Edgar)
     await page.evaluate(() => (window as any).__pjx.app.actions.frameSelection()); await page.keyboard.press('r'); await expect(box).toBeVisible();
     const z = box.getByRole('slider', { name: 'Rotate Z' }), was = await prj(page), r = (await z.boundingBox())!;
     const cdp = await page.context().newCDPSession(page), send = (type: string, ...p: number[][]) => cdp.send('Input.dispatchTouchEvent', { type: type as 'touchStart', touchPoints: p.map(([x, y]) => ({ x, y, id: 0 })) });
