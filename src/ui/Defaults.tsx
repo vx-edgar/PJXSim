@@ -189,7 +189,7 @@ const About = () => <>
     <div class="set-row"><span>Version {version.value}</span><UpdateButton class="small" /></div>
     <p class="muted small" role="status">{updateState.value || (isDesktop ? 'Saves your work, installs the new build and restarts.' : 'Looks for a newer version. If there is one, the page reloads with your work kept.')}</p></Row>
   <Row id="licenses" name="Open source licenses"><LicensesPage Card={Card} /></Row>
-  <Row id="reset" name="Reset"><button class="set-row danger" onClick={resetDefaults}>Reset all settings</button><Note>Settings are kept on this computer, not in the project. Your projects and the Claude connector stay as they are.</Note></Row>
+  <Row id="reset" name="Reset"><button class="set-row danger" onClick={resetDefaults}>Reset all settings</button><Note>Settings are kept on this computer, not in the project; shortcuts go with your account when you are signed in. Your projects and the Claude connector stay as they are.</Note></Row>
 </>;
 
 const PAGES: Record<SettingsTab, () => ComponentChildren> = { look: Look, view: View, working: Working, shortcuts: () => <Shortcuts Row={Row} />, sharing: Sharing, about: About };

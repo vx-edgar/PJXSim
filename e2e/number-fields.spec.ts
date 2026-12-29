@@ -27,6 +27,8 @@ async function check(page: Page, f: Locator, where: string, bad: string[]) {
 
 for (const part of ['projectors', 'surfaces', 'structures', 'the rest']) test(`every field in the inspector, ${part}: drag, and right-click for the default`, async ({ page }) => {
   test.setTimeout(240_000);
+  // Only the fields matter here: without a graphics card, drawing the stage after every edit takes minutes.
+  await page.addInitScript(() => { const gl = WebGL2RenderingContext.prototype as any; for (const f of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) gl[f] = () => {}; });
   await page.addInitScript(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults') ?? '{}'); d.units = 'mm'; localStorage.setItem('pjx:defaults', JSON.stringify(d)); });
   await freshPreset(page);
   await page.evaluate(() => {

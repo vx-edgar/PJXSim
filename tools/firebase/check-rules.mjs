@@ -28,4 +28,7 @@ await yes('the owner cancels A', ask(owner, 'PUT', 'access/codes/A/off', true));
 await no('Ana switches it on again', ask(ana, 'DELETE', 'access/codes/A/off')); await no('Ana wipes her name off', ask(ana, 'DELETE', 'access/codes/A/by'));
 await yes('Ana gets another code', take(ana, 'u1', 'ana@gmail.com', 'B')); assert.equal(await ask(ana, 'GET', 'access/people/u1'), 'B');
 await yes('the owner sends live', ask(owner, 'PUT', 'rooms/r', { at: 1 })); await no('Ana sends live', ask(ana, 'PUT', 'rooms/r', { at: 1 })); await yes('a client watches', ask('', 'GET', 'rooms/r'));
+await yes('Ana keeps her shortcuts', ask(ana, 'PUT', 'users/u1/keys', '{"move":["r"]}')); assert.equal(await ask(ana, 'GET', 'users/u1/keys'), '{"move":["r"]}');
+await no('Ben reads them', ask(ben, 'GET', 'users/u1/keys')); await no('Ben changes them', ask(ben, 'PUT', 'users/u1/keys', '{}')); await no('without signing in', ask('', 'GET', 'users/u1/keys'));
+await no('something else than shortcuts', ask(ana, 'PUT', 'users/u1/more', 'x')); await no('too much', ask(ana, 'PUT', 'users/u1/keys', 'x'.repeat(8001))); await no('all people at once', ask(ana, 'GET', 'users'));
 console.log('All rules hold.');

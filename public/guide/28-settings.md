@@ -80,7 +80,9 @@ With a tab in focus, ← and → move to the next one. Settings opens again wher
    - **! Used by another button:** **Use it here** moves the key; the other button has none until you give it one. **Cancel** leaves both.
    - **✕ Kept by the browser, the system or the app:** the row says what the key does there. Press another one.
 
-**Backspace** takes the key away, **Esc** leaves it as it was. **Reset shortcuts** puts every built-in key back. Tooltips and menus always show the key a button has now. The web and the desktop app refuse the same keys, but each keeps its own shortcuts.
+**Backspace** takes the key away, **Esc** leaves it as it was. **Reset shortcuts** puts every built-in key back. Tooltips and menus always show the key a button has now. The web and the desktop app refuse the same keys.
+
+Your shortcuts are saved with the Google account you open PJxSim with, so they are the same on the web, the desktop app and the iPad. The line under the search field says so. Someone else who signs in on this device gets their own. Without internet, or in a copy that opens without signing in, they stay on this device; with internet again, the last change counts.
 
 Esc, W A S D and what you do with the mouse are fixed. Buttons that open a list, such as Lens, Seat and Scale, have no shortcut. Right after you drag a handle, a number is the exact distance, not a shortcut.
 

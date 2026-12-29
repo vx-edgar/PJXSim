@@ -717,6 +717,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click **Measure**, press **⌘ T**: refused, with the reason. The desktop app refuses the same keys.
 - [ ] The tooltip of a button and the File menu show the new key.
 - [ ] Restart the app: your keys are still there. **Reset shortcuts** puts the built-in ones back.
+- [ ] First publish the new database rules (guide, chapter 35). Then change a key on the Mac and open PJxSim on the iPad with the same Google account: the key is there, and Settings › Shortcuts says who it is saved with.
+- [ ] Sign in with another account: that person has the built-in keys, and yours are untouched.
 
 ## Selections in the accent colour (28 December)
 
@@ -732,3 +734,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Right-click a number: its default is back (position and angles 0, scale 100 %, lumens as in the maker's sheet).
 - [ ] On the iPad, tap a number, then the round arrow between the big arrows: the default is back.
 - [ ] **Settings › Working › Units**: pick **m**, close PJxSim and open it again: it is still m.
+
+## The view stops with the mouse (29 December)
+
+- [ ] Drag to slide the view, **Shift + left drag** to orbit, and drag the view cube: each time the view stops the moment your mouse does.

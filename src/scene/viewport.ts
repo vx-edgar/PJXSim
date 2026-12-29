@@ -108,7 +108,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }, { passive: false });
   const orbit = new OrbitControls(persp as THREE.Camera, pad);
   orbit.target = P.target;
-  orbit.enableDamping = true;
+  orbit.enableDamping = false; // the view stops with the mouse (Edgar)
   orbit.screenSpacePanning = true;
   // Edgar: left drag pans, right drag orbits, middle pans, wheel zooms (a right click without a drag opens the action ring)
   orbit.mouseButtons.LEFT = THREE.MOUSE.PAN; orbit.mouseButtons.RIGHT = -1 as THREE.MOUSE; // right drag turns about the cursor (scene/interact.ts)
@@ -138,11 +138,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     return box;
   }
 
-  const dropGlide = () => { const o = orbit as any; o._sphericalDelta.set(0, 0, 0); o._panOffset.set(0, 0, 0); o._scale = 1; }; // damping momentum would carry into the next camera
   // Makes a pane the active one: its cameras, target and view take over.
   function activate(i: number) {
     if (i === activePane.value) return;
-    dropGlide();
     P = panes[i]; ({ persp, ortho, fixed, camera } = P);
     const v = P.view;
     orbit.object = (typeof v === 'object' ? persp : camera) as any; orbit.target = P.target;
@@ -178,7 +176,6 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   const halfTan = () => Math.tan(THREE.MathUtils.degToRad(persp.fov / 2));
   function setView(v: ViewKind) {
     const was = view.value;
-    dropGlide();
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was)) P.beforeSeat = was;
     if (was === 'persp' && v !== 'persp') P.lastPersp = { pos: persp.position.clone(), target: orbit.target.clone() };
     if (typeof v === 'object' && 'seat' in v && !(typeof was === 'object' && 'seat' in was && was.seat === v.seat)) P.seatDir = null;
@@ -297,7 +294,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   // A playing video or a moving pattern draws the whole view again and again: as sharp as a still one only where the graphics card keeps up.
   const player = createPacer();
   let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
-  let lastTick = 0, lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
+  let lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
   effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
@@ -307,12 +304,9 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   pad.addEventListener('pointerdown', () => { held.value = true; }, { capture: true });
   for (const ev of ['pointerup', 'pointercancel', 'blur'] as const) window.addEventListener(ev, () => { held.value = false; }, { capture: true });
   const lastCam = new THREE.Matrix4();
-  // A tenth of a pixel or less is standing still: the last of the glide must not keep the view in its moving look.
+  // A tenth of a pixel or less is standing still: rounding must not keep the view in its moving look.
   const camMoved = () => { const a = lastCam.elements, b = camera.matrixWorld.elements, far = Math.max(1, camera.position.distanceTo(orbit.target)); return b.some((v, i) => Math.abs(v - a[i]) > 1e-4 * (i > 11 ? far : 1)); };
   renderer.setAnimationLoop(() => {
-    const tick = performance.now();
-    orbit.dampingFactor = 1 - 0.95 ** (Math.min(tick - lastTick, 500) / 16.7); // by time, not by frame: on a slow machine the view used to glide on for many seconds after you let go
-    lastTick = tick;
     if (orbit.enabled) orbit.update();
     frameHooks.forEach((f) => f());
     updateFixedCamera();

@@ -8,7 +8,7 @@ const DB = 'https://pjx-test.firebasedatabase.app', OWNER = 'edgar@example.com',
 const line = accessLine({ webId: 'web.test', liveUrl: DB, liveKey: 'LIVE', desktopId: '', desktopSecret: '' });
 type Codes = Record<string, { made?: number; off?: boolean; by?: any }>;
 class FakeAccess {
-  codes: Codes = {}; people: Record<string, string> = {}; down = false;
+  codes: Codes = {}; people: Record<string, string> = {}; users: Record<string, string> = {}; ruled = true; down = false;
   async person(browser: Browser, email: string, locked = true): Promise<BrowserContext> {
     const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, baseURL: 'http://localhost:4173/' }), uid = email.split('@')[0];
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -22,6 +22,8 @@ class FakeAccess {
       if (this.down) return r.abort();
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
       if (u.searchParams.get('auth') !== email) return no();
+      const own = /^\/users\/(\w+)\/keys\.json$/.exec(u.pathname)?.[1];
+      if (own) { if (own !== uid || !this.ruled) return no(); if (q.method() === 'PUT') this.users[uid] = q.postDataJSON(); return say(this.users[uid]); }
       if (q.method() === 'GET') {
         if (top === 'people' && key === uid) return say(this.people[uid]);
         if (top === 'codes' && key) return owner || this.codes[key]?.by?.uid === uid ? say(this.codes[key]) : no();
@@ -99,4 +101,30 @@ test('the owner makes codes, copies them, sees who used one and cancels it', asy
   await p2.goto('/'); await p2.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(p2.getByRole('button', home)).toBeVisible();
   await openSettings(p2, 'Access codes'); await expect(p2.getByText('The lock is on')).toBeVisible();
   await locked.close();
+});
+
+test('shortcuts go with the person: another device has them, another person does not', async ({ browser }) => {
+  const db = new FakeAccess(); db.codes = { 'AAAA-BBBB': { made: 1, by: { uid: 'ana' } }, 'CCCC-DDDD': { made: 1, by: { uid: 'ben' } } }; db.people = { ana: 'AAAA-BBBB', ben: 'CCCC-DDDD' };
+  const enter = async (page: Page) => { await page.goto('/'); await page.getByRole('button', { name: 'Sign in with Google' }).click(); await expect(page.getByRole('button', home)).toBeVisible(); };
+  const keys = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).keys);
+  const tab = async (page: Page) => { await openSettings(page); await page.getByRole('tab', { name: 'Shortcuts', exact: true }).click(); await settingsRow(page, 'Tools'); };
+  const set = async (page: Page, name: string, key: string) => { await page.locator('.key-top', { hasText: name }).click(); await page.keyboard.press(key); await expect(page.locator('.key-say')).toContainText('Free. Saved.'); };
+  const mac = await db.person(browser, 'ana@example.com'), ipad = await db.person(browser, 'ana@example.com'), a = await mac.newPage(), b = await ipad.newPage();
+  // the database has no rule for it yet: the key stays on the device, and goes up once it has
+  db.ruled = false; await enter(a); await tab(a); await expect(a.getByText('Saved on this device.')).toBeVisible();
+  await set(a, 'Measure', '7'); await a.waitForTimeout(1200); expect(db.users).toEqual({});
+  db.ruled = true; await a.reload(); await expect.poll(() => db.users.ana).toBe('{"measure":["7"]}');
+  await enter(b); await expect.poll(() => keys(b)).toEqual({ measure: ['7'] });
+  // changed without internet on one: goes up later and reaches the other
+  await tab(b); await expect(b.getByText('Saved with ana@example.com.')).toBeVisible();
+  db.down = true; await set(b, 'Tape', '8'); await expect(b.getByText('Saved on this device.')).toBeVisible();
+  db.down = false; await b.reload(); await expect.poll(() => db.users.ana).toContain('"tape":["8"]');
+  await a.reload(); await expect.poll(() => keys(a)).toEqual({ measure: ['7'], tape: ['8'] });
+  // Ben on Ana's Mac starts with the built-in keys, and Ana's stay hers
+  await a.evaluate(() => localStorage.removeItem('pjx:access')); await enter(a); // Ana again: nothing changes
+  await a.evaluate(() => localStorage.setItem('pjx:access', JSON.stringify({ refresh: 'ben@example.com', uid: 'ben', email: 'ben@example.com', name: 'BEN', ok: Date.now() })));
+  const ben = await db.person(browser, 'ben@example.com'), c = await ben.newPage(), state = await mac.storageState();
+  await c.addInitScript((s) => { if (!localStorage.getItem('pjx:access')) for (const { name, value } of s) localStorage.setItem(name, value); }, state.origins[0].localStorage);
+  await c.goto('/'); await expect.poll(() => keys(c)).toEqual({}); expect(db.users.ana).toContain('"measure":["7"]');
+  for (const x of [mac, ipad, ben]) await x.close();
 });
