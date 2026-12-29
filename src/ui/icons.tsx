@@ -41,6 +41,7 @@ export const IconSaveAs = I('M7 13.5H2.5v-11h9l2 2V7M5 2.5v3.5h5V2.5M8.5 14l.6-2
 export const IconOpen = I('M2 4h4.5l1 1.5H14V13H2zM2 7.5h12');
 export const IconBook = I('M2.5 3h4.5a1.5 1.5 0 0 1 1 .5 1.5 1.5 0 0 1 1-.5h4.5v10H9a1 1 0 0 0-1 .8 1 1 0 0 0-1-.8H2.5zM8 3.5v10.3');
 export const IconNew = I('M4 1.5h5.5L12.5 4.5V14.5h-8.5zM9 1.5v3.5h3.5M8.25 7.5v4.5M6 9.75h4.5');
+export const IconMap = I('M1.8 6h3.7v4H1.8zM10.5 1.8h3.7v4h-3.7zM10.5 10.2h3.7v4h-3.7zM5.5 8H8M10.5 3.8H8v8.4h2.5');
 export const IconHistory = I('M2.5 8a5.5 5.5 0 1 0 1.6-3.9M2 2.5V5h2.5M8 5v3l2 1.5');
 export const IconWrench = I('M11.8 1.93 9.8 3.93 12.07 6.2 14.07 4.2A3.8 3.8 0 0 1 9.02 9L4.2 13.8A1.42 1.42 0 0 1 2.2 11.8L7 6.98A3.8 3.8 0 0 1 11.8 1.93z');
 export const IconLock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5');

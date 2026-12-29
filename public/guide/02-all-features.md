@@ -154,6 +154,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Display layers](24-layers-and-options.md#display-layers) | Showing only the rigging, freezing the venue, or sending everything you add to one layer |
 | [Design options](24-layers-and-options.md#design-options) | Comparing plan A and plan B in one project, for example four projectors against six |
 | [Zones](24-layers-and-options.md#zones) | Planning the entrance, the main stage and the lounge in one project, each in its own scene |
+| [Project map](24-layers-and-options.md#project-map) | Seeing every zone and option at once, and jumping to any of them or its report |
 
 ## Share
 

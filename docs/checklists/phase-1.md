@@ -747,3 +747,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag a ring: a dial with marks opens, and the filled part grows as you turn.
 - [ ] On the iPad: the same handles are solid and thicker. Drag one with your finger.
 - [ ] On the iPad, choose **From seat** and push the joystick at the bottom left: the view turns that way, faster the further you push, and stops when you let go. A tap elsewhere goes back.
+
+## Project map (29 December)
+
+- [ ] In a project with zones, press **Map** at the top right: every zone and option is there, with what it holds and a small plan, and the coloured line leads to the open one.
+- [ ] Click an option of another zone: that zone and option open. Undo goes back.
+- [ ] Rest the mouse on the page button beside an option: a tooltip shows. Press it: the option opens with the report panel.
+- [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.

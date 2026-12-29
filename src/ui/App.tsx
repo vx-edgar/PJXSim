@@ -125,6 +125,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       {o === 'start' && <StartScreen />}
       {o === 'wizard' && <Lazy key="wizard" name="Presets" load={() => import('./Wizard').then((m) => m.Wizard)} />}
       {o === 'versions' && <Lazy key="versions" name="Earlier versions" load={() => import('./Versions').then((m) => m.Versions)} />}
+      {o === 'map' && <Lazy key="map" name="the project map" load={() => import('./ZoneMap').then((m) => m.ZoneMap)} />}
       {o === 'defaults' && <Lazy key="settings" name="Settings" load={() => import('./Defaults').then((m) => m.DefaultsPage)} />}
       {o === 'warp' && <Lazy key="warp" name="Warp preview" load={() => import('./WarpPreview').then((m) => m.WarpPreview)} />}
       {o === 'ndi' && <Lazy key="ndi" name="NDI source" load={() => import('./NdiPicker').then((m) => m.NdiPicker)} />}

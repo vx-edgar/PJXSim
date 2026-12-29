@@ -61,3 +61,22 @@ Items on a hidden layer give no light and cast no shadow. The **number** selects
 - Projects with zones need PJxSim with zones: an older version says it can't open them. Projects without zones open everywhere as before.
 
 See [a report for every zone](25-reports.md#a-report-for-every-zone).
+
+## Project map
+
+**What it is for:** seeing the whole project at once: its zones, the options in each and what they hold, and going straight to any of them.
+
+**How to use it**
+
+1. Press **Map** at the top right, beside Zones.
+2. Click an option to open it. Its zone opens with it.
+3. Press the page button beside an option to make its report: the option opens with the [report panel](25-reports.md).
+
+![The project map](img/24-map.jpg)
+
+- The coloured line leads to the option that is open now. Click a zone to open it on the option it was left on.
+- The map grows with the project. When it gets taller than the window, scroll in it.
+- The small plan is a sketch from above: surfaces and models in grey, each beam in the colour of its projector. Beams end at the first wall or the floor; heights and shadows are not looked at.
+- The counts include live copies and every projector in a stack. What is hidden or switched off is not counted.
+- A model over 20 MB in a zone you have not opened yet says **Open to see the model** in its plan.
+- **Esc**, the cross, or a click outside closes the map. You can give it a key in **Settings › Shortcuts**.
