@@ -1,10 +1,11 @@
 // What the two halves of the report share: the page strip under the 3D view (ReportStrip.tsx) and the panel on the right (ReportPanel.tsx).
 import { signal } from '@preact/signals';
 import { app, reportOpen } from './app-parts';
-import { defaultReportOptions, openReport, reportHtml, type ReportOptions } from '../report/report';
+import { defaultReportOptions, laidOut, openReport, reportHtml, type ReportOptions } from '../report/report';
 import { presentationHtml } from '../report/presentation';
 import { onlyPage, partsOf, PRES_PAGES, resolveDesign, TECH_PAGES, TECH_PARTS, ticksOf, type TechPage, type TechPart } from '../report/design';
 import { loadDefaultDesign } from '../report/design-store';
+import { toast } from '../core/platform';
 import { emptyPage } from '../report/pages';
 import type { Project, ReportDesign } from '../model/types';
 
@@ -42,6 +43,11 @@ export async function run(everyZone: boolean, page?: string) {
   try { await openReport(optionsOf(p), designOf(p).layout, everyZone, page); } finally { busy.value = false; }
 }
 
+export async function powerPoint() {
+  busy.value = true;
+  try { await (await import('../report/slides')).savePowerPoint(); } catch (e) { toast(`Could not make the PowerPoint: ${(e as Error).message}`); } finally { busy.value = false; }
+}
+
 // ---- the pictures of the pages ----
 // The report itself, made with small pictures and laid out in a frame out of sight; the strip shows its sheets, made small.
 // It leaves the stage alone: it waits while the mouse is on it, and gives up as soon as something changes (follow then starts again).
@@ -62,16 +68,11 @@ async function take() {
     shots.value = { of: key, by };
   } catch (e) { if (e) console.warn('Page pictures:', e); else if (busy.value && mine === turn) follow(false); } // a page without a picture still has its name
 }
-async function sheets(html: string) {
-  const f = document.createElement('iframe'); f.className = 'report-maker'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.srcdoc = html;
-  document.body.append(f);
-  try {
-    for (let i = 0; f.contentDocument?.documentElement.dataset.laidOut !== 'yes'; i++) { if (i > 600) throw new Error('the pages were not laid out'); await new Promise((r) => setTimeout(r, 50)); }
-    const doc = f.contentDocument!, css = [...doc.querySelectorAll('head style')].map((x) => x.outerHTML).join(''), by: Record<string, Shot> = {};
-    for (const x of doc.querySelectorAll<HTMLElement>('[data-page]')) {
-      const id = x.dataset.page!, r = x.getBoundingClientRect();
-      if (by[id]) by[id].count++; else by[id] = { count: 1, w: r.width, h: r.height, html: `<!doctype html>${css}<style>html, body { margin: 0 !important; overflow: hidden; } .sheet, .pg { margin: 0 !important; box-shadow: none !important; }</style>${x.outerHTML}` };
-    }
-    return by;
-  } finally { f.remove(); }
-}
+const sheets = (html: string) => laidOut(html, (doc) => {
+  const css = [...doc.querySelectorAll('head style')].map((x) => x.outerHTML).join(''), by: Record<string, Shot> = {};
+  for (const x of doc.querySelectorAll<HTMLElement>('[data-page]')) {
+    const id = x.dataset.page!, r = x.getBoundingClientRect();
+    if (by[id]) by[id].count++; else by[id] = { count: 1, w: r.width, h: r.height, html: `<!doctype html>${css}<style>html, body { margin: 0 !important; overflow: hidden; } .sheet, .pg { margin: 0 !important; box-shadow: none !important; }</style>${x.outerHTML}` };
+  }
+  return by;
+});

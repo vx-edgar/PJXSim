@@ -731,6 +731,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Lengths are in mm: select a wall, **Width mm** says for example 10000. A project you made before is still the same size.
 - [ ] Press on any number and drag up, then down: it changes, also the sizes of a truss or scaffold, **Snap distance**, and **from** / **to** in the Brightness legend. **⌘ Z** takes the whole drag back.
+- [ ] Drag a number up, down, left and right, as far as you like: the pointer stays put, no screen edge stops it, and the value shows at the top of the 3D view.
+- [ ] While you drag, hold **Shift**: it goes faster. Hold **Ctrl**: slower, also on **Projectors in the stack** and the length of a truss.
 - [ ] Turn the mouse wheel over a number, also over one you are typing in: the panel scrolls and the number stays.
 - [ ] Right-click a number: its default is back (position and angles 0, scale 100 %, lumens as in the maker's sheet).
 - [ ] On the iPad, tap a number, then the round arrow between the big arrows: the default is back.
@@ -758,3 +760,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Closed groups stay closed (29 December)
 
 - [ ] Close a group and an effector in the Scene list, open the **Add** tab, then go back to **Scene**: both are still closed. They are also closed after you restart PJxSim.
+
+## Presentation as PowerPoint (29 December)
+
+- [ ] **File › Report**, Presentation, small arrow beside **Open report**, **Save as PowerPoint**: a `.pptx` file is saved, on the Mac, on the web and on the iPad.
+- [ ] Open it in PowerPoint: no repair message, one slide for each page, and it looks like the PDF. Click a title, a list and a table: you can type in them.
+- [ ] The same with **Classic** and **Light**, and with your logo.
