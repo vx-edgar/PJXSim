@@ -762,7 +762,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const p = store.project.value;
     return (modeOverride ?? p.settings.mode) === 'cameras' ? cameraLenses(p) : litProjectors(p, warp ? undefined : solo.value).filter((x) => !only || only.has(x.id)).map((x) => warp?.show(x) ?? x);
   }
-  const striped = () => shadowsOn.value || !!modeOverride || store.project.value.settings.mode === 'cameras'; // reports and exported pictures always have the stripes, and Cameras is about what is hidden
+  let shotStripes = true;
+  const striped = () => (modeOverride ?? store.project.value.settings.mode) === 'cameras' || (modeOverride ? shotStripes : shadowsOn.value); // reports and exported pictures always have the stripes, share previews never, and Cameras is about what is hidden
   // After a move with light copies: draws one full shadow map that is still out of date; true while more are left. One in each
   // frame, with the last moving picture still up, so letting go of a big model is no halt.
   function nextShadow() {
@@ -849,10 +850,10 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       return o?.userData.pickId;
     },
     onRedraw: (fn: () => void) => { onRedraw = fn; }, // something changed outside a commit (an image loaded): draw again
-    setModeOverride: (m: Project['settings']['mode'] | null, unit?: ShotUnit) => {
+    setModeOverride: (m: Project['settings']['mode'] | null, unit?: ShotUnit, stripes = true) => {
       const now = store.project.value.settings.mode;
       if (((m ?? now) === 'cameras') !== ((modeOverride ?? now) === 'cameras')) redrawShadows(); // the maps hold the other set of lenses
-      modeOverride = m; unitOverride = unit;
+      modeOverride = m; unitOverride = unit; shotStripes = stripes;
     },
     setWarp: (w: WarpLook | null) => {
       warp = w;

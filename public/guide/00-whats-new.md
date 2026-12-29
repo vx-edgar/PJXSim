@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **No shadow stripes in share previews:** places the light can't reach stay plain for your client, whatever the **Shadows** button says. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Image diagonal in inches:** shown on the beam and in the inspector. Type a size and the lens zooms to it. See [Distance and labels](14-projector-settings.md#distance-and-labels).
 - **Values on the beam on / off:** right-click a projector and press the small ***i***. See [The action ring](05-selecting.md#the-action-ring).
 - **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks almost the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).

@@ -790,3 +790,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Imported models in the Scene list (29 December)
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
+
+## No stripes in the share preview (29 December)
+
+- [ ] Put something between a projector and the wall, with **Shadows** on, and make a share preview: the blocked place is plain there, with no stripes, also in the picture you see while it opens.

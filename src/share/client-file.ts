@@ -91,7 +91,7 @@ async function takeEach(options: string[], step: Step): Promise<Taken[]> {
   const { vp } = app, own = app.store.project.value, names = everyOption(own), out: Taken[] = [], only = solo.value;
   await onStage(options.map((id) => inOption(own, id)), async (p) => {
     const view = openingView(p, { ...vp.orbitView(), mode: p.settings.mode });
-    const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view, 1400, 900, 'lux');
+    const lit = { blend: await litNow(p, true), plain: await litNow(p, false) }, poster = out.length ? '' : vp.snapshot(view, 1400, 900, 'lux', undefined, false, false);
     solo.value = null; // like Open report: the figures are for the whole show
     let report: string;
     try { report = await reportHtml(); } finally { solo.value = only; }
