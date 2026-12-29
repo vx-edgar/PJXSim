@@ -1,6 +1,6 @@
 // The whole phase 1 path in one run, as Edgar would click it.
 import { test, expect } from '@playwright/test';
-import { count, viewportCentre, toolBtn, report, addItem, fileItem, reportMore } from './helpers';
+import { count, viewportCentre, toolBtn, report, addItem, fileItem, reportMore, analysis } from './helpers';
 
 test('full journey', async ({ page, context }) => {
   const errors: string[] = [];
@@ -12,8 +12,8 @@ test('full journey', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Create project' }).click();
   expect(await count(page, 'Projectors')).toBe(2);
 
-  for (const mode of ['Overlap', 'Pixels', 'Density', 'Stretch', 'Sharpness', 'Acuity', 'Brightness', 'Coverage']) {
-    await page.getByRole('radio', { name: mode }).click();
+  for (const mode of ['Overlap', 'Pixels', 'Density', 'Stretch', 'Sharpness', 'Acuity', 'Brightness', 'Coverage'] as const) {
+    await (mode === 'Overlap' || mode === 'Pixels' || mode === 'Brightness' || mode === 'Coverage' ? analysis(page, mode) : page.getByRole('radio', { name: mode }).click());
     await page.waitForTimeout(150);
   }
 
@@ -26,7 +26,7 @@ test('full journey', async ({ page, context }) => {
 
   // seat and the Acuity map
   await addItem(page, 'Seat');
-  await page.getByRole('radio', { name: 'Pixels' }).click();
+  await analysis(page, 'Pixels');
   await page.getByRole('radio', { name: 'Acuity' }).click();
   await expect(page.locator('.legend')).toContainText('Acuity from seat');
 
@@ -50,7 +50,7 @@ test('full journey', async ({ page, context }) => {
   }
 
   // saved view preset for the report
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
   await page.getByRole('button', { name: 'Saved views' }).click();
   await page.getByLabel('New view name').fill('Stage left');
   await page.getByRole('button', { name: 'Save current view' }).click();

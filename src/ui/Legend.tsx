@@ -1,6 +1,6 @@
 // Colour key for the current analysis, with editable range and unit.
 import { app } from './app-parts';
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { IconChevron } from './icons';
 import { RAMP_CSS, bandCss } from '../analysis/shader';
 import { histogramSvg } from '../analysis/histogram';
@@ -14,6 +14,7 @@ import { fitRange, sharpSpan, stretchShares } from '../analysis/stats';
 import { GOOD_FIRST_CSS, SHARP, SHARP_CSS } from '../model/focus';
 import type { Settings } from '../model/types';
 
+
 // readOnly: the scale without its controls, for a share preview; its range and its samples (`lit`) come with the file.
 export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: LitSample[] }) {
   const { store } = app;
@@ -23,7 +24,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   useEffect(() => { // Auto range: fit the shown analysis to the lit surfaces
     if (!stats || !ramped || readOnly || (s.mode === 'brightness' && s.brightnessUnit === 'contrast')) return;
     const key = s.mode === 'pixels' ? 'pixels' : 'brightness', f = fitRange(stats.lit.map((x) => ({ v: valueOf(s, key, x), area: x.area })));
-    if (f && autoFit.value[key]?.join() !== f.join()) autoFit.value = { ...autoFit.value, [key]: f };
+    if (f && autoFit.value[key]?.join() !== f.join()) { autoFit.value = { ...autoFit.value, [key]: f }; app.vp?.invalidate(); } // the map takes the new range at once, not at the next move
   }, [stats, s.mode, s.pixelUnit, s.brightnessUnit]);
   useEffect(() => {
     if (!measured || readOnly || held.value) return;
@@ -33,8 +34,18 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   }, [store.project.value, measured, solo.value, held.value]);
   const commit = (label: string, fn: (d: typeof s) => void) => store.commit(label, (d) => fn(d.settings), { merge: `legend:${label}` });
   // Folds to its title; switching to another analysis opens it again (Acuity counts as Pixels). A share preview has no fold.
+  const [scale, setScale] = useState(false); // the range and steps of the Brightness card
   const group = s.mode === 'acuity' ? 'pixels' : s.mode, [open, setOpen] = useState(true);
   useLayoutEffect(() => setOpen(true), [group]);
+  // The Brightness card turns low and wide where its usual shape would cover over a fifth of the 3D view (Edgar).
+  const card = useRef<HTMLDivElement>(null), [low, setLow] = useState(false);
+  useLayoutEffect(() => {
+    const view = card.current?.parentElement; if (!view || readOnly) return;
+    const look = () => { const el = card.current; if (!el || scale) return; // an open Scale row does not change the shape under the finger
+      const was = el.classList.contains('low'); el.classList.remove('low');
+      const part = el.offsetWidth * el.offsetHeight / (view.clientWidth * view.clientHeight); el.classList.toggle('low', was); setLow(part > 0.2); };
+    look(); const ro = new ResizeObserver(look); ro.observe(view); return () => ro.disconnect();
+  }, [group, open, scale, s.steps]);
   const title = { coverage: 'Coverage', overlap: 'Overlap', cameras: 'What the cameras see', acuity: store.project.value.seats.length ? 'Acuity from seat' : 'Acuity from this view',
     pixels: sharp ? 'Sharpness' : flat ? 'Pixel stretch' : s.pixelUnit === 'mm' ? 'Pixel size' : 'Pixel density', brightness: s.brightnessUnit === 'contrast' ? 'Contrast' : 'Brightness' }[s.mode];
   const unit = s.mode === 'pixels' && !flat ? s.pixelUnit : s.mode === 'brightness' && s.brightnessUnit !== 'contrast' ? s.brightnessUnit : '';
@@ -104,39 +115,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const edge = (i: number) => lo + ((hi - lo) * i) / steps;
   const bands = Array.from({ length: steps }, (_, i) => i).reverse();
   const top = Math.max(1, ...(shares ?? [1]));
-  return (
-    <div class="legend scale" role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
-      <div class="scale-head">
-        {name}
-        {!pix && !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
-          {(['lux', 'nits', 'contrast'] as const).map((u) => {
-            const on = s.brightnessUnit === u;
-            return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
-              if (on) return;
-              d.brightnessUnit = u; if (u !== 'contrast') d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500];
-            })}>{u}</button>;
-          })}
-        </div>}
-        {fold}
-      </div>
-      {pix && pixelKinds}
-      {stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={steps ? label : undefined} />}
-      {steps > 0 ? (
-        <ol class="bands" aria-label="Colour steps, highest first">
-          {bands.map((i) => (
-            <li key={i}>
-              <i class="sw" style={{ background: bandCss(i, steps) }} />
-              <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : `${label(edge(i))} – ${label(edge(i + 1))}`}</span>
-              <span class="bar"><span style={{ width: `${shares ? (100 * shares[i]) / top : 0}%`, background: bandCss(i, steps) }} /></span>
-              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
-            </li>
-          ))}
-        </ol>
-      ) : <>
-        <span class="ramp" style={{ background: RAMP_CSS }} />
-        <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
-      </>}
-      {!readOnly && <div class="scale-range">
+  const range = !readOnly && <div class="scale-range">
         {!contrast && <><label>from <input class="field tiny" type="number" step="any" data-steps={grain} data-reset="0" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
         <label>to <input class="field tiny" type="number" step="any" data-steps={grain} data-reset={pix ? (s.pixelUnit === 'mm' ? 6 : 1000) : s.brightnessUnit === 'nits' ? 500 : 1500} aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
@@ -146,9 +125,40 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
         <button class={`btn small${auto ? ' on' : ''}`} aria-pressed={auto} title="Follow the lit surfaces: the range updates as projectors and surfaces change" onClick={() => commit('Auto range', (d) => { d.autoRange = !auto; if (auto) d.ranges[key] = [lo, hi]; })}>Auto</button></>}
         {!pix && <label>steps <select class="field tiny" aria-label="Colour steps" value={steps} onChange={(e) => commit('Colour steps', (d) => { d.steps = +e.currentTarget.value; })}>
           {[0, 4, 5, 6, 8, 10, 12].map((n) => <option key={n} value={n}>{n || 'smooth'}</option>)}</select></label>}
-      </div>}
-      {!pix && !readOnly && <Ambient s={s} commit={commit} />}
-      {pix ? <p class="muted small">Curve: how much of the lit surface has each value. {s.pixelUnit === 'mm' ? 'Smaller' : 'Higher'} is sharper.</p> : shares && <p class="muted small">Bars: share of the lit surface in each step.</p>}
+      </div>;
+  const units = !pix && !readOnly && <div class="seg small" role="radiogroup" aria-label="Unit">
+    {(['lux', 'nits', 'contrast'] as const).map((u) => {
+      const on = s.brightnessUnit === u;
+      return <button key={u} role="radio" aria-checked={on} class={on ? 'on' : ''} onClick={() => commit('Unit', (d) => {
+        if (on) return;
+        d.brightnessUnit = u; if (u !== 'contrast') { d.ranges.brightness = u === 'lux' ? [0, 1500] : [0, 500]; d.autoRange = true; } // a range typed in lux says nothing in nits
+      })}>{u}</button>;
+    })}
+  </div>;
+  return (
+    <div ref={pix ? undefined : card} class={`legend scale${pix ? '' : low ? ' card low' : ' card'}`} role="group" aria-label={pix ? 'Pixel size scale' : 'Brightness scale'}>
+      <div class="scale-head">{name}{fold}</div>
+      {pix ? pixelKinds : units}
+      {(!steps || readOnly) && stats && stats.lit.length > 0 && <Histogram values={stats.lit.map((x) => ({ v: value(x), area: x.area }))} lo={lo} hi={hi} label={steps ? label : undefined} />}
+      {steps > 0 ? (
+        <ol class="bands" aria-label="Colour steps, highest first: share of the lit surface in each">
+          {bands.map((i) => (
+            <li key={i} style={{ '--c': bandCss(i, steps), '--share': `${shares ? (100 * shares[i]) / top : 0}%` }}>
+              <span class="range">{i === steps - 1 ? `≥ ${label(edge(i))}` : i === 0 ? `< ${label(edge(1))}` : <>{label(edge(i))}<span class="to"> – {label(edge(i + 1))}</span></>}</span>
+              <span class="pct">{shares ? `${shares[i].toFixed(0)} %` : ''}</span>
+            </li>
+          ))}
+        </ol>
+      ) : <>
+        <span class="ramp" style={{ background: RAMP_CSS }} />
+        <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
+      </>}
+      {!pix && !readOnly && <>
+        <Ambient s={s} commit={commit} />
+        <button class={`scale-more${scale ? ' open' : ''}`} data-help="legend.scale" aria-expanded={scale} onClick={() => setScale(!scale)}><span class="muted">Scale</span>{label(lo)} to {label(hi)}{auto && !contrast ? ', auto' : ''}<IconChevron size={14} /></button>
+      </>}
+      {(pix || scale) && range}
+      {pix && <p class="muted small">Curve: how much of the lit surface has each value. {s.pixelUnit === 'mm' ? 'Smaller' : 'Higher'} is sharper.</p>}
     </div>
   );
 }
@@ -172,20 +182,15 @@ function Histogram({ values, lo, hi, label }: { values: { v: number; area: numbe
   </div>;
 }
 
-// Ambient light on the surfaces: presets from lighting standards, or a value of your own (lux).
-function Ambient({ s, commit }: { s: { ambient?: number }; commit: (label: string, fn: (d: { ambient?: number }) => void) => void }) {
-  const a = s.ambient ?? 0, preset = AMBIENT_PRESETS.find((x) => x.lux === a);
-  return <div class="ambient" role="group" aria-label="Ambient light" data-help="legend.ambient">
-    <div class="scale-head"><b>Ambient light</b><label class="ambient-lux">
-      <input class="field tiny" type="number" min={0} step={1} data-reset="0" aria-label="Ambient lux" data-help="legend.ambientLux" value={a}
-        onChange={(e) => { const v = Math.max(0, +e.currentTarget.value || 0); commit('Ambient light', (d) => { d.ambient = v; }); }} /> lx</label>
-      {!preset && a > 0 && <span class="muted small">custom</span>}</div>
-    <div class="seg small wrap" role="radiogroup" aria-label="Ambient presets">
-      {AMBIENT_PRESETS.map((x) => <button key={x.id} role="radio" aria-checked={preset?.id === x.id} class={preset?.id === x.id ? 'on' : ''} title={`${x.lux} lx: ${x.example}`}
-        onClick={() => commit('Ambient light', (d) => { d.ambient = x.lux; })}>{x.name}</button>)}
-    </div>
-    {preset && a > 0 && <p class="muted small">{preset.name}, {a} lx: {preset.example}.</p>}
-    {a > 0 && <p class="muted small">Lux and nits are projector light only. Ambient light lowers the contrast: under 3:1 looks washed out, 10:1 or more looks strong.</p>}
+// Ambient light on the surfaces: a preset from lighting standards, or a value of your own (lux).
+function Ambient({ s, commit }: { s: Settings; commit: (label: string, fn: (d: Settings) => void) => void }) {
+  const a = s.ambient ?? 0, preset = AMBIENT_PRESETS.find((x) => x.lux === a), set = (v: number) => commit('Ambient light', (d) => { d.ambient = v; });
+  return <div class="ambient" role="group" aria-label="Ambient light" data-help="legend.ambient"><span class="muted">Ambient</span>
+    <select class="field" aria-label="Ambient presets" value={preset?.id ?? ''} onChange={(e) => { const x = AMBIENT_PRESETS.find((x) => x.id === e.currentTarget.value); if (x) set(x.lux); }}>
+      {!preset && <option value="">Custom</option>}
+      {AMBIENT_PRESETS.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+    </select>
+    <label class="muted"><input class="field tiny" type="number" min={0} step={1} data-reset="0" aria-label="Ambient lux" data-help="legend.ambientLux" value={a} onChange={(e) => set(Math.max(0, +e.currentTarget.value || 0))} /> lx</label>
   </div>;
 }
 

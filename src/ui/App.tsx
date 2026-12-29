@@ -19,6 +19,7 @@ import { DuplicateAsk } from './DuplicateAsk';
 import { Inspector } from './Inspector';
 import { StatsPanel } from './StatsPanel';
 import { InfoPanel } from './InfoPanel';
+import { EmptyStage } from './EmptyStage';
 import { ViewBar } from './ViewBar';
 import { Ruler } from './Ruler';
 import { ViewCube } from './ViewCube';
@@ -106,7 +107,7 @@ export function App({ viewportHost }: { viewportHost: HTMLElement }) {
       <main class="centre">
         {!upright.value && <Splitter side="left" />}<Splitter side="right" />
         <ViewBar />
-        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} /><Ruler /><LensFrame /><Panes /><ViewCube /><SeatStick /><Legend /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
+        <div class={`viewport-wrap${defaults.value.ruler ? ' ruled' : ''}`}><div class="viewport" data-help="viewport" ref={slot} /><Ruler /><LensFrame /><Panes /><ViewCube /><SeatStick /><Legend /><EmptyStage /><ComponentBanner /><SoloBanner /><ClearancePanel /><MediaBar />{importCheck.value && <Lazy key="import-check" name="the size check" load={() => import('./ImportCheck').then((m) => m.ImportCheck)} />}</div><AimPop /><PatternPanel />
         <div class="centre-foot">{reportOpen.value && <Lazy key="strip" name="Report" load={() => import('./ReportStrip').then((m) => m.ReportStrip)} />}<ToolBar /></div>
       </main>
       <aside class={`right${reportOpen.value ? ' for-report' : ''}`}>{/* the report takes the place of the inspector while it is open */}

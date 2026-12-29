@@ -64,6 +64,7 @@ test('the fields outside the inspector too', async ({ page }) => {
   for (const n of ['Snap distance', 'Snap angle in degrees']) await check(page, page.getByLabel(n), 'Snap', bad);
   await page.keyboard.press('Escape');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('mode', (d: any) => { d.settings.mode = 'brightness'; }));
+  await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
   for (const n of ['Range low', 'Range high', 'Ambient lux']) await check(page, page.getByLabel(n), 'Legend', bad);
   await openSettings(page, 'Snapping');
   for (const n of ['Default move snap', 'Default rotate snap in degrees']) await check(page, page.getByLabel(n), 'Settings', bad);

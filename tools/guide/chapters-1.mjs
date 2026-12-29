@@ -48,10 +48,7 @@ export default {
     s = await town();
     const panels = async () => { for (const n of ['Left panel handle', 'Right panel handle']) await s.page.getByRole('button', { name: n, exact: true }).click(); await s.wait(); };
     await panels(); await s.shot('04-panels', { marks: [[s.page.locator('.grab.at-left')], [s.page.locator('.grab.at-right')]] }); await panels();
-    for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Fold ${n}`, exact: true }).click(); await s.wait();
-    await s.shot('04-folded', { clip: ['.actionbar', '.viewbar'] }); await s.page.evaluate(() => localStorage.removeItem('pjx:folded'));
-    for (const n of ['Copies', 'Show', 'Analysis']) await s.page.getByRole('button', { name: `Open ${n}`, exact: true }).click(); await s.wait();
-    await s.shot('04-cube', { clip: '.viewcube', pad: 10 }); await s.shot('04-speed', { clip: ['.viewcube', '.move-speed'], pad: 10 });
+    await s.shot('04-cube', { clip: '.viewcube', pad: 10 }); await s.page.getByRole('button', { name: 'Speed', exact: true }).click(); await s.shot('04-speed', { clip: ['.viewcube', '.move-speed'], pad: 10 }); await s.page.keyboard.press('Escape');
     await goView(s, 'From the square'); await s.run(({ vp }) => { vp.invalidate(); }); await s.view('X-ray').click(); await s.wait(1200); await s.shot('04-wire', { clip: VIEW }); await s.view('X-ray').click();
     await goView(s, 'Projector positions'); await s.run(({ A }) => A.select([]));
     if (await s.view('Beams').getAttribute('aria-pressed') !== 'true') await s.view('Beams').click();

@@ -48,7 +48,7 @@ Every chapter covers one job. Each feature in it says **what it is for**, then *
 | 2 | **Tool strip** | On the left the **File** menu (Open, Save as, Versions, Report, Share preview, Export 3D, Guide), **Home**, **Save** and **Settings** (the wrench). In the middle, what organises and copies items |
 | 3 | **Left panel** | **Scene**: a list of everything in the project. **Layers**: show, hide and lock sets of items. **Add**: models, projectors, surfaces, structures, seats, and the library. At its foot, what clicks select and the active layer |
 | 4 | **View bar** | Camera views on the left, analysis modes on the right |
-| 5 | **3D view** | The stage, with **World / Object** and the view cube at the top right and the legend at the bottom right |
+| 5 | **3D view** | The stage, with the view cube and its bar at the top right and the legend at the bottom right |
 | 6 | **Tool bar** | Move, Rotate, Scale, Anchor point, Select only, Measure and Tape, snapping, Blend, Shadows and Clearance |
 | 7 | **Inspector** | The settings of whatever is selected, with **Surface stats** under it |
 | 8 | **Info** | Explains whatever is under the mouse; click it to open |

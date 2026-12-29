@@ -7,7 +7,7 @@
 **How to use it**
 
 1. Press **Brightness**.
-2. At the bottom of the legend, pick a venue under **Ambient light**, or type your own value in lux. A light meter reading from the site is best.
+2. In the legend, pick a venue under **Ambient**, or type your own value in lux. A light meter reading from the site is best.
 
 ![Ambient light in the Brightness legend](img/19-ambient.jpg)
 

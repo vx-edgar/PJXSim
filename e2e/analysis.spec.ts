@@ -1,10 +1,11 @@
 // The GPU colours must agree with the maths the stats and report use.
 import { test, expect } from '@playwright/test';
-import { freshPreset, viewportCentre } from './helpers';
+import { freshPreset, viewportCentre, analysis } from './helpers';
 
 test('brightness colour matches luxAt within 1 %', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
+  await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('0'); // smooth ramp for this check
   const c = await viewportCentre(page);
   await page.mouse.move(c.x, c.y);
@@ -38,7 +39,7 @@ test('brightness colour matches luxAt within 1 %', async ({ page }) => {
 
 test('ambient light leaves lux alone and weakens the contrast map', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
   const c = await viewportCentre(page), legend = page.locator('.legend');
   // colour at the centre of the view, and the readout there
   const look = async () => {
@@ -54,14 +55,14 @@ test('ambient light leaves lux alone and weakens the contrast map', async ({ pag
     }, [c.x, c.y]);
     return { rgb, lux: text.match(/(\d+) lx/)?.[1], contrast: Number(text.match(/([\d.]+):1/)?.[1] ?? Infinity) };
   };
-  const ambient = (name: string) => legend.getByRole('radio', { name }).click();
+  const ambient = (name: string) => page.getByLabel('Ambient presets').selectOption({ label: name });
   const dark = await look(); await ambient('Retail / mall'); const mall = await look();
   expect(mall.lux).toBe(dark.lux); expect(mall.rgb).toBe(dark.rgb);
   await legend.getByRole('radio', { name: 'contrast' }).click();
   const mallMap = await look(); await ambient('Street at night'); const street = await look();
   expect(street.contrast).toBeGreaterThan(mallMap.contrast);
   expect(street.rgb).not.toBe(mallMap.rgb); // the map gets weaker in the brighter room
-  await expect(legend.getByLabel('Range low')).toHaveCount(0); // fixed scale
+  await legend.getByRole('button', { name: 'Scale' }).click(); await expect(legend.getByLabel('Range low')).toHaveCount(0); // fixed scale
   // Coverage: a white test picture fades towards the bare wall
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.settings.ambient = 0; d.settings.mode = 'coverage'; for (const x of d.projectors) x.pattern = 'white'; }));
   const red = async () => Number((await look()).rgb.split(',')[0]);
@@ -104,17 +105,17 @@ test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', asyn
 test('every legend folds to its title, and switching analysis opens it again', async ({ page }) => {
   await freshPreset(page);
   const legend = page.locator('.legend'), fold = legend.getByRole('button', { name: 'Fold legend' }), unfold = legend.getByRole('button', { name: 'Open legend' });
-  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'Smaller is sharper'], ['Brightness', 'Brightness', 'Ambient light']]) {
-    await page.getByRole('radio', { name: mode, exact: true }).click();
+  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'Smaller is sharper'], ['Brightness', 'Brightness', 'contrast']] as const) {
+    await analysis(page, mode);
     await expect(legend).toContainText(inside); // open, although the one before was left folded
     await fold.click();
     await expect(legend).toContainText(title); await expect(legend).not.toContainText(inside);
     await expect(unfold).toBeFocused();
   }
   await expect(legend).toContainText('estimate');
-  await unfold.click(); await expect(legend).toContainText('Ambient light');
+  await unfold.click(); await expect(legend).toContainText('contrast');
   // the five maps under Pixels keep their own arrow
-  await page.getByRole('radio', { name: 'Pixels', exact: true }).click();
+  await analysis(page, 'Pixels');
   for (const kind of ['Stretch', 'Acuity']) { await legend.getByRole('radio', { name: kind }).click(); await fold.click(); await unfold.click(); await expect(legend.getByRole('radio', { name: kind })).toBeChecked(); }
 });
 
@@ -122,15 +123,17 @@ test('stepped legend: bands with shares, Fit spreads the scene over the steps', 
   await page.goto('/');
   await page.getByRole('button', { name: 'From a preset' }).click();
   await page.getByRole('button', { name: 'Create project' }).click();
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
   const rows = page.locator('.legend .bands li');
   await expect(rows).toHaveCount(8);
+  await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
   await expect(page.locator('.legend .bands .pct').first()).toContainText('%');
   await page.locator('.legend').getByRole('button', { name: 'Fit' }).click();
   const shares = async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length;
   await expect.poll(shares).toBeGreaterThan(1);
   await page.locator('.legend').getByRole('combobox', { name: 'Colour steps' }).selectOption('5');
   await expect(rows).toHaveCount(5);
+  expect((await page.locator('.legend .bands .pct').allInnerTexts()).reduce((a, t) => a + parseFloat(t), 0)).toBeGreaterThan(96); // the rows are the whole lit surface
   await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.steps())).toBe(5); // uniforms update on the next drawn frame
 });
 
@@ -154,8 +157,9 @@ test('legend shares count only the surface the light lands on, not hidden faces 
 
 test('legend range follows the lit surfaces on its own (Auto), until a value is typed', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('radio', { name: 'Brightness' }).click();
-  const auto = page.locator('.legend').getByRole('button', { name: 'Auto' });
+  await analysis(page, 'Brightness');
+  await page.locator('.legend').getByRole('button', { name: 'Scale' }).click();
+  const auto = page.locator('.legend').getByRole('button', { name: 'Auto', exact: true });
   await expect(auto).toHaveAttribute('aria-pressed', 'true');
   const range = async () => [+(await page.getByLabel('Range low').inputValue()), +(await page.getByLabel('Range high').inputValue())];
   await expect.poll(async () => (await range()).join()).not.toBe('0,1500'); // fitted, not the stored default
@@ -163,6 +167,8 @@ test('legend range follows the lit surfaces on its own (Auto), until a value is 
   const [lo, hi] = await range();
   expect(lo).toBeLessThanOrEqual(stats.avg); expect(hi).toBeGreaterThanOrEqual(stats.avg);
   await expect.poll(async () => (await page.locator('.legend .bands .pct').allInnerTexts()).filter((t) => parseFloat(t) > 0).length).toBeGreaterThan(1);
+  // the map is drawn again with the new range by itself, not at the next move of the mouse
+  await expect.poll(() => page.evaluate(() => (window as any).__pjx.app.vp.sync.range().join())).toBe([lo, hi].join());
   // brighter projectors: the range moves with them
   await page.evaluate(() => (window as any).__pjx.app.store.commit('Brighter', (d: any) => d.projectors.forEach((p: any) => { p.lumens *= 3; })));
   await expect.poll(async () => (await range())[1]).toBeGreaterThan(hi * 2);

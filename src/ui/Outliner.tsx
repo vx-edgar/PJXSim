@@ -220,7 +220,7 @@ function SceneList() {
             </li></Fragment>
           ));
         })}
-        {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Nothing here yet. Open the Add tab to import a model or add a surface or projector.'}</li>}
+        {!rows.length && <li class="empty">{filtering || inFolder ? 'Nothing matches.' : 'Nothing here yet.'}</li>}
       </ul>
     </>
   );

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, cubeItem } from './helpers';
 
 test.use({ hasTouch: true });
 
@@ -160,7 +160,7 @@ test.describe('tablet held upright', () => {
     await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Analysis' }).tap(); await page.getByRole('menuitem', { name: 'Overlap' }).tap();
     expect(await page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.mode)).toBe('overlap');
-    await page.getByRole('radio', { name: 'World', exact: true }).tap(); await page.getByRole('radio', { name: 'Object', exact: true }).tap();
+    await (await cubeItem(page, 'World')).tap(); await (await cubeItem(page, 'Object')).tap();
     await page.setViewportSize({ width: 1106, height: 820 }); await expect(side).toHaveCount(0); await expect(page.locator('aside.left')).toBeVisible(); // turned: the usual layout
   });
 });

@@ -9,10 +9,12 @@ import { IconCube, SurfaceGlyph, Beam, IconSeat } from './icons';
 import { IconStructure } from './section-icons';
 import { Library } from './Library';
 
-const KINDS: Record<'Surface' | 'Structure', [SurfaceKind, string][]> = {
+export const KINDS: Record<'Surface' | 'Structure', [SurfaceKind, string][]> = {
   Surface: [['wall', 'Wall'], ['floor', 'Floor'], ['floor', 'Floor plan'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen']],
   Structure: [['truss-line', 'Truss line'], ['truss-corner', 'Corner block'], ['truss-square', 'Square truss'], ['truss-circle', 'Truss circle'], ['truss-tower', 'Truss tower'], ['goal-post', 'Goal post'], ['scaffold-tower', 'Layher tower']],
 };
+
+export const importModel = async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) app.actions.importFiles(fs); };
 
 export function AddPanel() {
   const { actions } = app;
@@ -24,7 +26,7 @@ export function AddPanel() {
   return <section class="panel scroll add-panel" aria-label="Add" inert={looking.value}>
     <h4>New</h4>
     <div class="tiles">
-      <Tile icon={<IconCube />} name="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={async () => { const fs = await pickFiles(IMPORT_ACCEPT, true); if (fs.length) actions.importFiles(fs); }} />
+      <Tile icon={<IconCube />} name="Model" title="Import a 3D model (OBJ, GLB, DAE, FBX, SKP) or a projector table (CSV)" onClick={importModel} />
       <Tile icon={<Beam color="currentColor" />} name="Projector" title="Add a generic projector (or pick a model in the library below)" onClick={() => actions.addProjector()} />
       <Tile icon={<SurfaceGlyph />} name="Surface" title="Choose a surface to add" />
       <Tile icon={<IconStructure />} name="Structure" title="Choose a truss or scaffold to add" />

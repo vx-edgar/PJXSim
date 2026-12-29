@@ -10,7 +10,7 @@ import { transformLive, typeBox } from '../scene/interact';
 import { hover, contextMenu, tool, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
-import { Fold, useRows } from './Fold';
+import { useRows } from './rows';
 import { Menu } from './Menu';
 import { toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
@@ -189,7 +189,7 @@ export function ToolBar() {
           onClick={() => { tool.value = k; measureStart.value = null; refreshHandles(); }}><Icon size={14} /></button>)}
       </div>
       {shut.value[listSide()] && <><SelectFilter /><ActiveLayer /></>}
-      <div class="seg" role="group" aria-label="Snapping">
+      <div class="seg quiet" role="group" aria-label="Snapping">
         <Menu help="snap.menu" align="up" name="Snap" on={snap.on} label={<><IconMagnet size={14} />{snap.on ? `Snap ${+(snap.move * lenFactor()).toFixed(4)} ${lenLabel()}` : 'Snap off'}</>}>
           {() => <>
             <label class="menu-item check"><input type="checkbox" checked={snap.on} onChange={() => setSnap((s) => { s.on = !s.on; })} />Snap{hintOf('snap') && <kbd>{hintOf('snap')}</kbd>}</label>
@@ -198,12 +198,12 @@ export function ToolBar() {
           </>}
         </Menu>
       </div>
-      <Fold name="Light" icon={<IconShadow size={14} />}>
+      <div class="seg quiet" role="group" aria-label="Light">
         <button aria-label="Simulate blend" class={store.project.value.settings.blend ? 'on' : ''} aria-pressed={!!store.project.value.settings.blend} title="Simulate edge blending: overlapping images fade into each other, so the overlap is no brighter"
           onClick={() => store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; })}><IconBlend size={14} /><span class="tname">Blend</span></button>
         <button aria-label="Shadows" class={shadowsOn.value ? 'on' : ''} aria-pressed={shadowsOn.value} onClick={() => { shadowsOn.value = !shadowsOn.value; }}><IconShadow size={14} /><span class="tname">Shadows</span></button>
         <ClearanceButton />
-      </Fold>
+      </div>
       {measuring() && <MeasureOptions />}
       {measuring() && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {!measuring() && <span class="hint idle">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}

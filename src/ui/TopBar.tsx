@@ -1,6 +1,5 @@
 import { useState } from 'preact/hooks';
 import { app, overlay, reportOpen, openSharing } from './app-parts';
-import { Fold } from './Fold';
 import { goHome } from './StartScreen';
 import { openSpread } from './SpreadPicker';
 import { HoldMenu, Menu, MenuItem } from './Menu';
@@ -65,16 +64,16 @@ export function ActionBar() {
         <B icon={<IconWrench />} label="Settings" title="Units, beams and snapping" onClick={() => { overlay.value = 'defaults'; }} />
       </div>
       <div class="mid-tools" inert={looking.value}>
-        <Fold name="Organise" icon={<IconGroup />} title>
+        <div class="seg" role="group" aria-label="Organise"><span class="act-name">Organise</span>
           <B icon={<IconAnchor />} label="Anchor" title="Anchor holding the selection (or a blank one)" onClick={() => actions.addNode('anchor', true)} />
           <B icon={<IconGroup />} label="Group" title="Group the selection" onClick={() => actions.addNode('group')} />
           <B icon={<IconComponent />} label="Component" title="Make the selection a component: copies of it all change together" onClick={() => actions.makeComponent()} />
-        </Fold>
-        <Fold name="Copies" icon={<IconRepeat />} title>
+        </div>
+        <div class="seg" role="group" aria-label="Copies"><span class="act-name">Copies</span>
           <B icon={<IconRepeat />} label="Line" title="Line array of the selection" onClick={() => openSpread('line')} />
           <B icon={<IconCircleArray />} label="Circle" title="Circular array of the selection" onClick={() => openSpread('circle')} />
           <B icon={<IconMirror />} label="Symmetry" title="Symmetry of the selection" onClick={() => { overlay.value = 'symmetry'; }} />
-        </Fold>
+        </div>
       </div>
     </nav>
   );
