@@ -444,7 +444,7 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .legend.scale .scale-unit { font-size: 14px; color: var(--text); font-weight: 600; }
 .legend.scale .scale-head .seg, .legend.scale .scale-head b ~ .legend-fold:last-child { margin-left: auto; } .legend.scale .scale-head .seg ~ .legend-fold:last-child { margin-left: 0; }
 .legend.scale > .seg { align-self: flex-start; } .legend.scale > p { margin: 0; }
-.legend.scale.card { width: 350px; gap: 9px; padding: 10px 14px; } .legend.scale.card > .seg { align-self: stretch; } .legend.card > .seg button { flex: 1; }
+.legend.scale.card { width: 350px; gap: 9px; padding: 10px 14px; } .legend.scale.card > .seg { align-self: stretch; } .legend.card > .seg button { flex: 1; justify-content: center; text-align: center; }
 .legend.card .ambient { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 9px; } .legend.card .ambient select { flex: 1; min-width: 0; } .legend.card .ambient label { white-space: nowrap; }
 /* `low` when the card would cover over a fifth of the 3D view: low and wide, the colours side by side as on a ruler, lowest first */
 .legend.scale.card.low { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; width: 500px; max-width: calc(100% - 24px); }
