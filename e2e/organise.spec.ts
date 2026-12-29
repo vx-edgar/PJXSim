@@ -1238,7 +1238,11 @@ test('Solo beside the projector name: only that one shines, until it is pressed 
   await expect.poll(tags).toBeGreaterThan(3);
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await page.screenshot({ path: 'test-results/info-ring.png' });
-  await ring.getByRole('menuitem', { name: 'Info' }).click();
+  await page.waitForTimeout(800); // the view at rest: from here only the button may draw it again
+  const drawn = () => page.evaluate(() => (window as any).__pjx.app.vp.renderer.info.render.frame);
+  const before = await drawn();
+  await ring.getByRole('menuitem', { name: 'Info' }).evaluate((b: HTMLElement) => b.click()); // no mouse move or press, which would draw it too
+  await expect.poll(drawn, { timeout: 2000 }).toBeGreaterThan(before);
   await expect.poll(tags).toBe(0);
   await page.mouse.click(at.x, at.y, { button: 'right' });
   await ring.getByRole('menuitem', { name: 'More…' }).click();
