@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
 - **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
 - **New Move, Rotate and Scale handles:** fine lines with a mouse, solid shapes on the iPad. The handle you drag lights up and the others fade, a dotted line shows where the item came from, and a dial shows how far you have turned. See [Moving, turning and scaling](06-moving.md).

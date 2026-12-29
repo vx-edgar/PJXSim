@@ -416,6 +416,23 @@ const fullPage = (html: string, why = 'This page has nothing to show in this pro
 function fit() { if (one) document.getElementById('fit').textContent = '@media screen { body { margin: 0 auto; } .sheet, .pg { margin-bottom: 0; zoom: ' + Math.min(document.documentElement.clientWidth / w, innerHeight / h) + '; } }'; }
 fit(); addEventListener('resize', fit); })();</script></body>`);
 
+// The report counts every projector, whatever is soloed on screen, and shows nothing of the blue of what is selected.
+export async function asOnPaper<T>(work: () => Promise<T>): Promise<T> {
+  const was = solo.value, sel = app.store.selection.value;
+  solo.value = null; app.actions.select([]);
+  const free = hold();
+  try { return await work(); } finally { free(); solo.value = was; app.actions.select(sel); }
+}
+// The pages of a report, laid out in a frame out of sight, for as long as `use` needs them.
+export async function laidOut<T>(html: string, use: (doc: Document) => T | Promise<T>): Promise<T> {
+  const f = document.createElement('iframe'); f.className = 'report-maker'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.srcdoc = html;
+  document.body.append(f);
+  try {
+    for (let i = 0; f.contentDocument?.documentElement?.dataset.laidOut !== 'yes'; i++) { if (i > 600) throw new Error('the pages were not laid out'); await new Promise((r) => setTimeout(r, 50)); }
+    return await use(f.contentDocument!);
+  } finally { f.remove(); }
+}
+
 // everyZone: a report for each zone of the project; the views ticked count for the open one, the others show all of theirs.
 // page: just that page, filling the window (the eye in the page strip): one of TECH_PAGES in the Technical layout.
 export async function openReport(opts?: ReportOptions, layout: 'technical' | 'presentation' = 'technical', everyZone = false, page?: string) {
@@ -432,12 +449,7 @@ export async function openReport(opts?: ReportOptions, layout: 'technical' | 'pr
     });
     return zonesPage(own.name, list);
   };
-  const make = async (step: Step) => { // the report counts every projector, whatever is soloed on screen
-    const was = solo.value, sel = app.store.selection.value;
-    solo.value = null; app.actions.select([]); // nor the blue of what is selected
-    const free = hold();
-    try { await step(0); return await (everyZone ? all(step) : one(step)); } finally { free(); solo.value = was; app.actions.select(sel); }
-  };
+  const make = (step: Step) => asOnPaper(async () => { await step(0); return everyZone ? all(step) : one(step); });
   if (isDesktop) { // no pop-up tabs in the desktop app: the report opens in the default browser to print or save as PDF
     const bar = progress('Making the report…', 0);
     try {

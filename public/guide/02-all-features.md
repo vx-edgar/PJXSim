@@ -182,6 +182,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Pass or fail](25-reports.md#pass-or-fail) | Seeing on page 1 if the design does what the client asked for |
 | [Client, document number and revision](25-reports.md#client-document-number-and-revision) | Telling the crew which job and which version they are holding |
 | [Presentation report](25-reports.md#presentation-report) | Showing the plan to a client |
+| [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint) | Changing the Presentation in PowerPoint, or adding its pages to your own deck |
 | [Pages of your own](25-reports.md#pages-of-your-own) | Adding your concept, a comparison or a table to the Presentation |
 | [Your logo](25-reports.md#your-logo) | Your company's name on every report |
 | [Share preview](26-share-preview.md) | Letting a client look around the stage in 3D, with nothing to install |
