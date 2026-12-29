@@ -1,5 +1,5 @@
-// The report, on the right in place of the inspector: rows that open one at a time, the chosen page first. The pages themselves are in the strip under the 3D view
-// (ReportStrip.tsx), and the stage stays in use. Technical: pages of tables on paper. Presentation: 16:9 pages for a client, saved with the project.
+// The report, on the right in place of the inspector: rows that open one at a time, first the settings of the whole report, then the chosen page.
+// The pages themselves are in the strip under the 3D view (ReportStrip.tsx), and the stage stays in use. Technical: pages of tables on paper. Presentation: 16:9 pages for a client, saved with the project.
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { app, reportOpen, setShut, shut, upright } from './app-parts';
@@ -108,6 +108,22 @@ export function ReportPanel() {
       <div class="set-page">
         {zones > 1 && <label class="set-row" data-help="report.zone"><span>Zone</span><select class="field" data-help="report.zone" aria-label="Zone" value={p.activeZoneId} onChange={(e) => app.actions.setZone(e.currentTarget.value)}>
           {p.zones!.map((z) => <option key={z.id} value={z.id}>{z.name}</option>)}</select></label>}
+        <Row id="settings" name="Settings" value={`${dark ? 'Dark' : 'Light'}${pres ? '' : `, ${sheetOf(d).name}`}`}>
+          <div class="set-card"><h5>Look</h5>
+            <Pick name="Style" label="Report style" help="report.style" now={style} of={[['sheet', 'Drawing sheet'], ['classic', 'Classic']] as const} set={(k) => save('Report style', (x) => { x.style = { ...x.style, [x.layout]: k }; })} />
+            <Pick name="Background" label="Report background" help="report.theme" now={dark ? 'dark' : 'light'} of={[['light', 'Light'], ['dark', 'Dark']] as const} set={(k) => save('Report background', (x) => { x.theme = { ...x.theme, [x.layout]: k }; })} />
+          </div>
+          {!pres && <div class="set-card"><h5>Paper</h5>
+            <label class="set-row" data-help="report.paper"><span>Size</span><select class="field wide" data-help="report.paper" aria-label="Paper size" value={d.paper} onChange={(e) => { const v = e.currentTarget.value; save('Report paper', (x) => { x.paper = v; }); }}>
+              {PAPERS.map(([id, name, w, h]) => <option key={id} value={id}>{name} ({w} × {h} mm)</option>)}</select></label>
+            <Pick name="Orientation" label="Orientation" help="report.orientation" now={d.portrait ? 'up' : 'wide'} of={[['wide', 'Landscape'], ['up', 'Portrait']] as const} set={(k) => save('Report orientation', (x) => { x.portrait = k === 'up'; })} />
+          </div>}
+          <div class="set-card"><h5>Logo</h5><div class="report-logo">
+            {logo && <img src={`data:${logo.format};base64,${logo.data}`} alt={logo.fileName} class={d.logo ? '' : 'off'} />}
+            {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
+            <button class="btn small" data-help="report.logoPick" onClick={app.actions.pickLogo}>{logo ? 'Replace logo…' : 'Add a logo…'}</button>
+            <span class="muted small">In both layouts</span></div></div>
+        </Row>
         <Row id="page" name={page.name} value="this page">{thisPage}</Row>
         <Row id="pages" name="Pages" value={`${full.filter((x) => x.on).length} of ${full.length}`}>
           <label class="check"><input type="checkbox" data-help="report.all" checked={full.every((x) => x.on)} onChange={(e) => include(p, pages.map((x) => x.id), e.currentTarget.checked)} /> All pages</label>
@@ -118,20 +134,6 @@ export function ReportPanel() {
             <button class="snap" data-help="report.snapshot" aria-label="Snapshot this view" disabled={looking.value} onClick={() => app.actions.saveView()}><IconPlus /> This view</button></div>
           {pres && <p class="muted small">All of them go on the Views pages. Choose that page to leave one off.</p>}
         </Row>
-        <Row id="look" name="Look" value={`${style === 'classic' ? 'Classic' : 'Drawing sheet'}, ${dark ? 'dark' : 'light'}`}>
-          <Pick name="Style" label="Report style" help="report.style" now={style} of={[['sheet', 'Drawing sheet'], ['classic', 'Classic']] as const} set={(k) => save('Report style', (x) => { x.style = { ...x.style, [x.layout]: k }; })} />
-          <Pick name="Background" label="Report background" help="report.theme" now={dark ? 'dark' : 'light'} of={[['light', 'Light'], ['dark', 'Dark']] as const} set={(k) => save('Report background', (x) => { x.theme = { ...x.theme, [x.layout]: k }; })} />
-        </Row>
-        {!pres && <Row id="paper" name="Paper" value={sheetOf(d).name}>
-          <label class="set-row" data-help="report.paper"><span>Size</span><select class="field wide" data-help="report.paper" aria-label="Paper size" value={d.paper} onChange={(e) => { const v = e.currentTarget.value; save('Report paper', (x) => { x.paper = v; }); }}>
-            {PAPERS.map(([id, name, w, h]) => <option key={id} value={id}>{name} ({w} × {h} mm)</option>)}</select></label>
-          <Pick name="Orientation" label="Orientation" help="report.orientation" now={d.portrait ? 'up' : 'wide'} of={[['wide', 'Landscape'], ['up', 'Portrait']] as const} set={(k) => save('Report orientation', (x) => { x.portrait = k === 'up'; })} />
-        </Row>}
-        <Row id="logo" name="Logo" value={logo ? (d.logo ? 'Shown' : 'Hidden') : 'None'}><div class="report-logo">
-          {logo && <img src={`data:${logo.format};base64,${logo.data}`} alt={logo.fileName} class={d.logo ? '' : 'off'} />}
-          {logo && <label class="check" data-help="report.logo"><input type="checkbox" checked={d.logo} onChange={(e) => save('Report logo', (x) => { x.logo = e.currentTarget.checked; })} /> Show logo</label>}
-          <button class="btn small" data-help="report.logoPick" onClick={app.actions.pickLogo}>{logo ? 'Replace logo…' : 'Add a logo…'}</button>
-          <span class="muted small">In both layouts</span></div></Row>
       </div>
       <footer><span class="muted">{sheets ? `${sheets} page${sheets === 1 ? '' : 's'}` : ''}</span>
         <div class="split-btn"><button class="btn primary" disabled={busy.value} onClick={() => run(false)}>Open report</button>
@@ -151,12 +153,10 @@ for (const [id, name, tip, desc] of [
   ['report.layout.technical', 'Technical', 'Every figure, on paper', 'For the crew and the integrator.'],
   ['report.layout.presentation', 'Presentation', 'Big 16:9 pages for a client', 'Drag its pages into order, change their titles, texts and pictures, and add pages of your own.'],
   ['report.close', 'Close the report', 'Back to the inspector', 'What you set for the report is saved with the project.'],
+  ['report.row.settings', 'Report settings', 'Look, paper and logo of the whole report', 'The style and background of the pages, the paper of the Technical report, and your logo.'],
   ['report.row.page', 'This page', 'What this page shows', 'The fields and choices of the page chosen in the strip under the 3D view.'],
   ['report.row.pages', 'Pages', 'All pages on or off', 'Also lists the pages that have nothing to show in this project, and why.'],
   ['report.row.views', 'Views', 'The views in the report', 'Your saved views as pictures, in the order of the report. Drag one to move it; the pencil renames it. Add what the 3D view shows now with This view.'],
-  ['report.row.look', 'Look', 'Style and background of the pages', undefined],
-  ['report.row.paper', 'Paper', 'Paper size and orientation', undefined],
-  ['report.row.logo', 'Logo', 'Your logo on every page', undefined],
   ['report.part', 'Part of this page', 'Tick to include it', undefined],
   ['report.view', 'View in the report', 'Tick to include this view', undefined],
   ['report.all', 'All pages', 'All pages in the report, or none', 'Tick single pages in the strip under the 3D view.'],
