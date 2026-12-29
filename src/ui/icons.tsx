@@ -3,6 +3,7 @@ import { rem } from '../core/view-prefs';
 const I = (d: string, extra?: any) => (p: { size?: number }) => (
   <svg width={rem(p.size ?? 16)} height={rem(p.size ?? 16)} viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{extra}<path d={d} /></svg>
 );
+export const IconSpeed = I('M3.3 12.5a6 6 0 1 1 9.4 0M8 9l3-3.5M8 9v.01');
 export const IconUndo = I('M5 4 2 7l3 3M2 7h8a4 4 0 0 1 0 8H8');
 export const IconRedo = I('m11 4 3 3-3 3M14 7H6a4 4 0 0 0 0 8h2');
 export const IconMove = I('M8 1v14M1 8h14M8 1 6 3m2-2 2 2M8 15l-2-2m2 2 2-2M1 8l2-2M1 8l2 2m12-2-2-2m2 2-2 2');

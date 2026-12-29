@@ -22,6 +22,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | Feature | What it is for |
 |---|---|
 | [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard) | Getting to the angle you need |
+| [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed) | Big moves across a large site, or fine ones beside a projector |
 | [The view cube](04-moving-around.md#the-view-cube) | Looking straight at one side, and never losing your direction |
 | [The view bar](04-moving-around.md#the-view-bar) | Choosing where you look from, what shows, how it is drawn, and the analysis mode |
 | [Fold the button groups](04-moving-around.md#fold-the-button-groups) | Keeping only the buttons you use on screen |
