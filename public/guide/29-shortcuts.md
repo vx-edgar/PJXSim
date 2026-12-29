@@ -14,18 +14,31 @@ On a Mac, use **⌘** for Ctrl and **⌥** for Alt.
 | T | Measure |
 | ⇧ T | Tape: leave a dotted guide |
 | N | Snap on / off |
+| \ | World / Object |
 
 ## View
 
 | Key | Action |
 |---|---|
 | F | Zoom to the selection |
+| Ctrl/⌘ F | Fit all |
+| ⇧ F | Zoom extents |
+| +, - | Zoom in, out |
 | W A S D | Fly (Shift: faster) |
 | G | Floor grid |
 | B | Beams |
+| X | X-ray |
 | ⇧ V | Save the current view |
 | Alt/⌥ click | Aim the selected projector at a surface |
 | Ctrl + right click | Look at that spot |
+
+## Analysis
+
+| Key | Action |
+|---|---|
+| ⇧ 1, ⇧ 2, ⇧ 3, ⇧ 4 | Coverage, Overlap, Pixels, Brightness |
+| ⇧ 5 | Shadows |
+| ⇧ 6 | Blend |
 
 ## Edit
 
