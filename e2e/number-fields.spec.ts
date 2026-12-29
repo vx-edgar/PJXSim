@@ -3,11 +3,13 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { closeSettings, freshPreset, openSettings } from './helpers';
 
 const select = (page: Page, i: number) => page.evaluate((i) => { const { app } = (window as any).__pjx, p = app.store.project.value; app.actions.select([[...p.projectors, ...p.surfaces, ...p.nodes, ...p.effectors, ...p.seats, ...p.measurements][i].id]); }, i);
+// An edit is drawn, then the next one goes: some take a while on a machine without a graphics card.
+const settled = (page: Page) => page.evaluate(async () => { for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r)); });
 const undoSteps = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.history().past.length as number);
 async function drag(page: Page, f: Locator, dy: number) {
-  await f.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await f.evaluate((e) => e.scrollIntoView({ block: 'center' })); await settled(page); // lines above it come and go with the last edit
   const b = (await f.boundingBox())!, x = b.x + 12, y = b.y + b.height / 2;
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + dy, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(60);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x, y + dy, { steps: 5 }); await page.mouse.up(); await settled(page);
 }
 // Both ways, since some start at their end stop.
 async function check(page: Page, f: Locator, where: string, bad: string[]) {
@@ -18,7 +20,7 @@ async function check(page: Page, f: Locator, where: string, bad: string[]) {
   if ((await undoSteps(page)) > steps + 1) bad.push(`${name}: a drag is ${(await undoSteps(page)) - steps} undo steps`);
   const back = await f.getAttribute('data-reset');
   if (back === null) { bad.push(`${name} has no default`); return; }
-  await f.click({ button: 'right' }); await page.waitForTimeout(60);
+  await f.click({ button: 'right' }); await settled(page);
   const got = await f.inputValue();
   if (back === '' ? got !== '' : Math.abs(+got - +back) > 0.051) bad.push(`${name}: right-click gave ${got}, not ${back}`);
 }
