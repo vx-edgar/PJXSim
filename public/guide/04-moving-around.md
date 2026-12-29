@@ -10,11 +10,24 @@ How to look at the stage from anywhere, and how to change what the view draws.
 |---|---|
 | **Left drag** or **middle drag** | Slide the view |
 | **Right drag** | Turn around the point under the mouse; that spot stays put |
-| **Wheel** | Zoom towards the mouse. On a trackpad, pinch to zoom and swipe with two fingers to slide |
+| **Wheel** | Zoom towards the mouse. The nearer you are to what is under it, the finer the steps; it never stops, so you can go through a wall. On a trackpad, pinch to zoom and swipe with two fingers to slide |
 | **Ctrl + right click** | Turn the camera to look at that spot, without moving it |
 | **W A S D** | Fly forward, left, back and right. Hold **Shift** to go faster |
 | **F**, or double-click a row in the Scene list | Zoom to fit the selection |
 | **Right click** without dragging | Open the [action ring](05-selecting.md#the-action-ring) |
+
+## Orbit and pan speed
+
+**What it is for:** big moves across a large site, or fine ones beside a projector.
+
+**How to use it**
+
+1. Drag the slider beside the view cube **up** to turn and slide further with the same drag, to 4×, or **down** for finer moves, to 0.25×.
+2. Right-click it to go back to **1×**.
+
+![The speed slider beside the view cube](img/04-speed.jpg)
+
+PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own.
 
 ## The view cube
 

@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { held, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { held, moveSpeed, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -103,10 +103,25 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     else if (now > trackpadUntil) return;
     trackpadUntil = now + 250;
     e.preventDefault(); e.stopImmediatePropagation();
-    (orbit as any)._pan(-e.deltaX, -e.deltaY);
+    (orbit as any)._pan(-e.deltaX * moveSpeed.value, -e.deltaY * moveSpeed.value);
     orbit.update();
   }, { passive: false });
+  // A zoom step and a pan are a share of the distance to the orbit target, which each step in shrinks until both stand still.
+  // So before a zoom the target goes, straight ahead, as far as what is under the mouse (else the middle of the view), and never nearer than a share of the scene.
+  const zoomRay = new THREE.Raycaster(); zoomRay.layers.enableAll();
+  const keepReach = (at?: { clientX: number; clientY: number }) => {
+    if (camera !== persp) return;
+    const r = pad.getBoundingClientRect(), box = sceneBox(), size = box.isEmpty() ? 10 : box.getSize(new THREE.Vector3()).length();
+    persp.updateMatrixWorld();
+    zoomRay.setFromCamera(at ? new THREE.Vector2((at.clientX - r.left) / r.width * 2 - 1, 1 - (at.clientY - r.top) / r.height * 2) : new THREE.Vector2(), persp);
+    const hit = zoomRay.intersectObjects(sync.pickables(), true)[0]?.distance;
+    const reach = hit ? Math.max(hit, size / 25) : Math.max(persp.position.distanceTo(orbit.target), size / 10);
+    orbit.target.copy(persp.position).addScaledVector(persp.getWorldDirection(new THREE.Vector3()), reach);
+  };
+  pad.addEventListener('wheel', keepReach, { passive: true });
+  pad.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !e.isPrimary) keepReach(e); }); // a pinch
   const orbit = new OrbitControls(persp as THREE.Camera, pad);
+  orbit.zoomToCursor = true;
   orbit.target = P.target;
   orbit.enableDamping = false; // the view stops with the mouse (Edgar)
   orbit.screenSpacePanning = true;
@@ -115,6 +130,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   orbit.mouseButtons.MIDDLE = THREE.MOUSE.PAN;
   pad.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); }); // no browser auto-scroll on a middle press
   const showGrid = signal(localStorage.getItem('pjx:grid') !== 'off');
+  effect(() => { orbit.rotateSpeed = orbit.panSpeed = moveSpeed.value; });
   effect(() => { grid.visible = showGrid.value; localStorage.setItem('pjx:grid', showGrid.value ? 'on' : 'off'); });
 
   // onlyActive: nothing changed but the active pane's camera, so the other panes keep the picture they have
@@ -513,7 +529,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   }
 
   return {
-    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, invalidate, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
+    scene, renderer, sync, view, setView, leaveSeat: () => setView(P.beforeSeat), turnSeat, showGrid, scaleRef, keepReach, invalidate, currentView, orbitView, applyView, snapshot, warpShot, frame, frameAll, pad, layout, setLayout, activePane, paneViews, setPaneView, paneLooks, setPaneLook, paneRects: rects, screenshot, thumbnail, orbit, eye,
     get camera() { return camera; },
     get shotCamera() { return shotCamera; },
     halfTan,

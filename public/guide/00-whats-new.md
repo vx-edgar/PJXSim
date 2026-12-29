@@ -2,6 +2,8 @@
 
 ## 29 December 2026
 
+- **Orbit and pan speed:** a slider beside the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
+- **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
 - **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
 - **The mouse wheel no longer changes numbers:** it only scrolls the panel.

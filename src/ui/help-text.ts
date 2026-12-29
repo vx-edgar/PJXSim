@@ -111,6 +111,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   '3D': { name: 'Back to 3D', tip: 'Perspective view', desc: 'From ISO it keeps the ISO angle; from a flat view it goes back to where you left the perspective view.' },
   'Zoom in': { tip: 'Zoom in (or scroll the wheel)', key: '@zoomIn', desc: 'Moves the camera closer to the point you look at. The mouse wheel zooms too, towards the mouse.' },
   'Zoom out': { tip: 'Zoom out (or scroll the wheel)', key: '@zoomOut', desc: 'Moves the camera away from the point you look at.' },
+  'view.speed': { name: 'Orbit and pan speed', tip: 'How fast the view turns and slides', desc: 'Up: orbit and pan go further for the same drag, up to 4×. Down: finer moves, to 0.25×. Right-click to go back to 1×. Kept in this browser for every project; zoom and W A S D keep their own speed.' },
   'Fit all': { tip: 'Fit everything visible, same angle', key: '@fitAll', desc: 'Zooms so every visible surface, projector and seat (live copies too) fits in the view, without turning the camera.' },
   'Zoom extents': { tip: 'Fit every surface in the view', key: '@extents', desc: 'Zooms so every surface and model fits in the view.' },
   'Frame selection': { tip: 'Zoom to the selection', key: '@frame', desc: 'Zooms so the selected items fill the view. Select something first.' },

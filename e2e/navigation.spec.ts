@@ -58,18 +58,20 @@ test('trackpad: two-finger scroll pans, pinch zooms', async ({ page }) => {
   await page.keyboard.down('Control');
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 8);
   await page.keyboard.up('Control');
-  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(b) + 0.1);
+  const ahead = async (v: typeof a) => { const n = await cam(page), l = dist(v); return n.pos.reduce((s, p, i) => s + (p - v.pos[i]) * (v.target[i] - v.pos[i]) / l, 0); }; // how far the camera went in since then
+  await expect.poll(() => ahead(b)).toBeLessThan(-0.1);
   const z = await cam(page);
   await page.waitForTimeout(300); // the trackpad swipe is over
   await page.mouse.wheel(0, -100); // a mouse wheel notch still zooms
-  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(z) - 0.1);
+  await expect.poll(() => ahead(z)).toBeGreaterThan(0.1);
   const w = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 4); // a smooth-scrolling mouse: small whole steps, still zoom
-  await expect.poll(async () => dist(await cam(page))).toBeGreaterThan(dist(w) + 0.1);
-  const t = (await cam(page)).target; expect(Math.hypot(t[0] - w.target[0], t[1] - w.target[1], t[2] - w.target[2])).toBeLessThan(0.05);  await page.waitForTimeout(1000);
+  await expect.poll(() => ahead(w)).toBeLessThan(-0.1);
+  const n = await cam(page); expect(Math.hypot(...n.pos.map((p, i) => p - w.pos[i]))).toBeCloseTo(-await ahead(w), 1); // straight back, not sideways
+   await page.waitForTimeout(1000);
   const m = await cam(page);
   for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -4.000244); // a Mac mouse wheel sends fractional steps: still zoom (Edgar)
-  await expect.poll(async () => dist(await cam(page))).toBeLessThan(dist(m) - 0.1);
+  await expect.poll(() => ahead(m)).toBeGreaterThan(0.1);
 });
 
 test('view cube: faces, ISO, back to the last perspective; seat view turns with WASD and saves', async ({ page }) => {
@@ -513,4 +515,48 @@ test('saved views keep the look (grid, beams, proxy, wire, scale, blend); older 
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('x', (d: any) => { delete d.views[0].look; }); });
   await go('View 1');
   expect(await look()).toEqual(busy);
+});
+
+test('the wheel zooms towards the mouse and never stalls: it carries on past the point it used to stop at', async ({ page }) => {
+  await freshPreset(page);
+  const c = await viewportCentre(page), at = { x: c.x + 60, y: c.y - 20 };
+  const notch = async (dy: number) => { const a = (await cam(page)).pos; await page.mouse.wheel(0, dy); await page.waitForTimeout(40); const b = (await cam(page)).pos; return Math.hypot(...b.map((v, i) => v - a[i])); };
+  await page.mouse.move(at.x, at.y);
+  for (let i = 0; i < 90; i++) await notch(-100);
+  expect(await notch(-100)).toBeGreaterThan(0.03);
+  expect(await notch(100)).toBeGreaterThan(0.03);
+  // the + and − buttons too
+  await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.orbit.target.copy(vp.camera.position).add(vp.camera.getWorldDirection(vp.camera.position.clone()).multiplyScalar(0.001)); });
+  const a = (await cam(page)).pos;
+  await page.getByRole('group', { name: 'View cube' }).getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => Math.hypot(...(await cam(page)).pos.map((v, i) => v - a[i]))).toBeGreaterThan(0.1);
+});
+
+test('the speed slider beside the view cube: orbit and pan go further for the same drag, zoom does not, and it is remembered', async ({ page }) => {
+  await freshPreset(page);
+  const slider = page.getByRole('slider', { name: 'Orbit and pan speed' }), c = await viewportCentre(page);
+  const cube = (await page.locator('[data-face]').first().boundingBox())!;
+  const moves = async (speed: number, go: () => Promise<void>) => { // how far the camera goes, always from the same place
+    await slider.fill(String(Math.log2(speed)));
+    await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.frame(); }); await page.waitForTimeout(100);
+    const a = (await cam(page)).pos; await go(); await page.waitForTimeout(100); const b = (await cam(page)).pos;
+    return Math.hypot(...b.map((v, i) => v - a[i]));
+  };
+  const drag = (button: 'left' | 'right', x: number, y: number, key?: string) => async () => {
+    if (key) await page.keyboard.down(key);
+    await page.mouse.move(x, y); await page.mouse.down({ button }); await page.mouse.move(x + 24, y, { steps: 6 }); await page.mouse.up({ button });
+    if (key) await page.keyboard.up(key);
+  };
+  const swipe = async () => { await page.mouse.move(c.x, c.y); for (let i = 0; i < 4; i++) await page.mouse.wheel(12, 0); await page.waitForTimeout(300); };
+  for (const go of [drag('left', c.x - 300, c.y + 250), drag('right', c.x, c.y + 150), drag('left', c.x - 300, c.y + 250, 'Shift'), drag('left', cube.x + cube.width / 2, cube.y + cube.height / 2), swipe]) {
+    const one = await moves(1, go);
+    expect(one).toBeGreaterThan(0.02);
+    expect(await moves(2, go) / one).toBeGreaterThan(1.7); expect(await moves(0.5, go) / one).toBeLessThan(0.6);
+  }
+  const zoom = async () => { await page.mouse.move(c.x, c.y); await page.mouse.wheel(0, -100); };
+  expect(await moves(4, zoom)).toBeCloseTo(await moves(1, zoom), 2);
+
+  await slider.click({ button: 'right' }); await expect(page.locator('.move-speed output')).toHaveText('1×');
+  await slider.fill('1'); await page.reload();
+  await expect(page.locator('.move-speed output')).toHaveText('2×');
 });

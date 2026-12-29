@@ -55,6 +55,13 @@ input[type=number] { font-variant-numeric: tabular-nums; }
   background: rgba(46, 46, 46, .92); border: 1px solid #5a5a5a; color: var(--text); backface-visibility: hidden; cursor: inherit; }
 .cube .face:hover { background: #4a4a4a; }
 .cube .face.on { background: var(--on); color: var(--lamp-ink); }
+.move-speed { position: absolute; top: 0; right: calc(100% + 8px); display: flex; flex-direction: column; align-items: center; gap: 6px; width: 36px; padding: 8px 0 6px; background: rgba(23, 24, 26, .6); border-radius: 9px; color: var(--off); }
+.move-speed:hover, .move-speed:focus-within { background: rgba(23, 24, 26, .92); color: var(--text); }
+.move-speed input { appearance: none; -webkit-appearance: none; writing-mode: vertical-lr; direction: rtl; width: 18px; height: 110px; margin: 0; background: linear-gradient(0deg, #e6e6e6 var(--at), #3a3a3a var(--at)) center / 4px 100% no-repeat; cursor: pointer; }
+.move-speed input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 9px; border: 0; border-radius: 4px; background: #fff; }
+.move-speed input::-moz-range-thumb { width: 14px; height: 9px; border: 0; border-radius: 4px; background: #fff; }
+.move-speed output { font-size: 11px; font-variant-numeric: tabular-nums; }
+.viewcube.low .move-speed { display: none; }
 .cube-modes { display: flex; gap: 4px; padding: 2px; background: rgba(23, 24, 26, .92); border: 1px solid #303236; border-radius: 9px; }
 .cube-modes.axes { border-color: transparent; background: rgba(23, 24, 26, .6); }
 .viewcube:not(:hover, :focus-within) .cube-modes:not(.axes) { opacity: 0; } .cube-modes { transition: opacity .15s; }
@@ -776,6 +783,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .touch .viewcube { display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: center; } .touch .viewcube > :is(.cube-stage, .zoom) { grid-column: 1 / 3; } .touch .viewcube > .cube-modes:not(.axes, .zoom) { grid-area: 1 / 2; } /* both pairs of buttons in one row, so the handles below stay free */
 .touch .cube-stage { width: 104px; height: 104px; } .touch .cube { --h: 34px; width: 68px; height: 68px; }
 .touch .tree .row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; } /* press and hold opens the item's menu, not Safari's */
+.touch .move-speed { width: 44px; } .touch .move-speed input { width: 36px; height: 150px; } .touch .move-speed input::-webkit-slider-thumb { width: 26px; height: 16px; border-radius: 6px; }
 .touch .viewcube.low > .cube-modes:not(.axes, .zoom) { display: none; } .touch .viewcube.low > .axes { grid-column: 1 / 3; justify-self: end; } /* ISO and 3D: the list in the corner has them */ .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; }
 .touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }

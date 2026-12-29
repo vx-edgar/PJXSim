@@ -7,6 +7,7 @@ import type { Store } from '../store/store';
 import type { Viewport } from './viewport';
 import { duplicateAsk, toast, type Actions } from '../actions';
 import type { MeasureAnchor, Measurement, Projector, Surface, Vec3 } from '../model/types';
+import { moveSpeed } from '../core/view-prefs';
 import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
@@ -471,7 +472,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   });
   dom.addEventListener('pointermove', (e) => {
     if (!pivot || !(e.buttons & 2)) return;
-    const cam = vp.camera, P = pivot.p, k = 0.006;
+    const cam = vp.camera, P = pivot.p, k = 0.006 * moveSpeed.value;
     const yaw = -(e.clientX - pivot.x) * k, right = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
     let pitch = (e.clientY - pivot.y) * k; // drag down: the camera rises over the scene, as before
     const fwd = cam.getWorldDirection(new THREE.Vector3()), polar = Math.acos(THREE.MathUtils.clamp(-fwd.y, -1, 1)); // 0 = looking straight down

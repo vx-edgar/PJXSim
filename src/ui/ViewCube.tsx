@@ -6,7 +6,8 @@ import { app } from './app-parts';
 import { resolveScene } from '../model/scene';
 import type { FlatView } from '../scene/viewport';
 import { gizmoSpace } from '../scene/interact';
-import { IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
+import { defaults } from '../store/defaults';
+import { IconSpeed, IconExtents, IconFitAll, IconFrame, IconMinus, IconPlus } from './icons';
 
 const FACES: [FlatView, string, string][] = [
   ['front', 'Front', 'translateZ(var(--h))'],
@@ -27,7 +28,19 @@ export function cubeTransform(cam: THREE.Camera): string {
 
 // every visible surface, projector and seat (live copies too), seen from the current angle
 export const fitAll = () => { const r = resolveScene(app.store.project.value); app.vp.frame([...r.surfaces.filter((s) => s.visible), ...r.projectors, ...r.seats, ...r.cameras].map((x) => x.id), true); };
-export const zoomBy = (k: number) => { app.vp.orbit.dollyIn(k); app.vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
+export const zoomBy = (k: number) => { app.vp.keepReach(); app.vp.orbit.dollyIn(k); app.vp.invalidate(); }; // OrbitControls: a scale under 1 moves in
+
+// Orbit and pan speed: each step up is 1.19 times faster, 1x in the middle. A right-click brings 1x back.
+const setSpeed = (moveSpeed: number) => { defaults.value = { ...defaults.value, moveSpeed }; };
+function SpeedSlider() {
+  const v = defaults.value.moveSpeed, at = Math.log2(v), text = `${+v.toFixed(v < 1 ? 2 : 1)}×`;
+  return <label class="move-speed" onContextMenu={(e) => { e.preventDefault(); setSpeed(1); }}>
+    <IconSpeed size={16} />
+    <input type="range" data-help="view.speed" min={-2} max={2} step={0.25} value={at} style={{ '--at': `${(at + 2) * 25}%` }} aria-label="Orbit and pan speed" aria-valuetext={text}
+      onInput={(e) => setSpeed(2 ** +e.currentTarget.value)} onPointerUp={(e) => e.currentTarget.blur()} />
+    <output>{text}</output>
+  </label>;
+}
 
 export function ViewCube() {
   const { vp } = app;
@@ -50,7 +63,7 @@ export function ViewCube() {
       const cur = vp.view.value;
       if (cur !== 'persp' && cur !== 'iso') vp.setView('persp');
       const o = vp.orbit as any;
-      o._rotateLeft(dx * 0.012); o._rotateUp(dy * 0.012); vp.orbit.update(); vp.invalidate();
+      const k = 0.012 * defaults.value.moveSpeed; o._rotateLeft(dx * k); o._rotateUp(dy * k); vp.orbit.update(); vp.invalidate();
     };
     const up = (u: PointerEvent) => {
       el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up);
@@ -64,6 +77,7 @@ export function ViewCube() {
 
   return (
     <div class={`viewcube${at && at.h < 260 ? ' low' : ''}`} role="group" aria-label="View cube" style={at && { top: `${at.y + 12}px`, right: `calc(100% - ${at.x + at.w - 12}px)` }}>
+      {typeof v !== 'object' && <SpeedSlider />}
       <div class="cube-modes axes" role="radiogroup" aria-label="Handle axes">
         {([['world', 'World'], ['local', 'Object']] as const).map(([k, n]) => <button key={k} role="radio" aria-checked={gizmoSpace.value === k} class={gizmoSpace.value === k ? 'on' : ''}
           title={k === 'world' ? 'Handles follow the world X / Y / Z' : "Handles follow the selected object's own axes"} onClick={() => { gizmoSpace.value = k; }}>{n}</button>)}
