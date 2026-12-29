@@ -159,7 +159,7 @@ The note also goes away when they open another project, and at the latest five m
 
 **What it is for:** working on a site with no connection.
 
-**How to use it:** projects you opened before open from this device; the others say **Needs internet**. Save works as always, and the title bar says **Waiting to upload**. The project goes up by itself once you are online and signed in.
+**How to use it:** projects you opened before open from this device; the others say **Needs internet**. Home says **Offline** when Google does not answer twice in a row, and tries again every 30 seconds. Save works as always, and the title bar says **Waiting to upload**. The project goes up by itself once you are online and signed in.
 
 ## Set it up
 

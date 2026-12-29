@@ -67,10 +67,19 @@ async function work() {
   const c = driveConfig.value;
   if (!c) return;
   if (!drive.entries.value) { const kept: Kept | undefined = await get(LIST()); if (kept) { drive.entries.value = kept.entries.map((e) => ({ ...e, holder: undefined })); drive.listedAt.value = kept.at; } }
+  const wasOff = drive.state.value === 'offline';
   drive.state.value = 'loading';
-  try {
+  const list = async () => {
     if (!me.value?.id) { const u = await api.about(); setMe({ name: u.displayName, email: u.emailAddress, id: u.permissionId, google: u.displayName }); }
-    const all = await api.find(api.inFolder(c.folder)), files = all.filter((f) => /\.pjx(\.json)?$/i.test(f.name));
+    return api.find(api.inFolder(c.folder));
+  };
+  try {
+    // One lost request is not "Offline": ask once more first.
+    const all = await list().catch(async (e) => {
+      if (!(e instanceof Offline) || wasOff || !navigator.onLine) throw e;
+      await new Promise((go) => { setTimeout(go, 3000); });
+      return list();
+    }), files = all.filter((f) => /\.pjx(\.json)?$/i.test(f.name));
     readNames(all);
     const old = new Map(drive.entries.value?.map((e) => [e.id, e.thumb]));
     drive.entries.value = files.map(toEntry).map((e) => ({ ...e, thumb: old.get(e.id) })).sort((a, b) => b.at - a.at);

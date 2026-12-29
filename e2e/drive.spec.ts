@@ -393,6 +393,20 @@ test('offline: saved here, uploaded later; changed in two places: both are kept'
   await ana.context.close();
 });
 
+test('Home says Offline only when Google does not answer twice', async ({ browser }) => {
+  const drive = new FakeDrive(), { page, context } = await person(browser, drive, 'Ana Cruz'), state = page.locator('.drive-state');
+  await signIn(page);
+  await page.evaluate(() => { const w = window as any, el = document.querySelector('.drive-state')!; w.said = []; new MutationObserver(() => w.said.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); });
+  let asked = 0, lost = 1;
+  await page.route('https://www.googleapis.com/drive/v3/files?**', (r) => (new URL(r.request().url()).searchParams.get('q') === `'${FOLDER}' in parents and trashed = false` && asked++ < lost ? r.abort() : r.fallback()));
+  const again = () => page.evaluate(() => { window.dispatchEvent(new Event('online')); });
+  await again(); await expect.poll(() => asked, { timeout: 10_000 }).toBeGreaterThan(1);
+  await expect(state).toContainText('Up to date'); expect((await page.evaluate(() => (window as any).said)).join()).not.toContain('Offline');
+  asked = 0; lost = Infinity;
+  await again(); await expect(state).toContainText('Offline', { timeout: 10_000 }); expect(asked).toBe(2);
+  await context.close();
+});
+
 const MODEL = Buffer.alloc(200_000, 'model'); // its own bytes, at the end of the file
 const addModel = (page: Page) => page.evaluate((text) => (window as any).__pjx.app.store.commit('Model', (d: any) => { d.assets.big = { format: 'glb', fileName: 'big.glb', data: new Blob([text], { type: 'application/octet-stream' }) }; }), MODEL.toString());
 const sending = (page: Page) => expect(note(page)).toContainText('Uploading to Shared folder');
