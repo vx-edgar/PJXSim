@@ -129,7 +129,7 @@ test('going to Home saves the last state and lets go of the project; opening it 
   // back at once, while it is still being released: he edits it again
   await b.locator('.continue').getByRole('button', { name: 'Open' }).click(); await expect(button(b, 'Release edit')).toBeVisible();
   await rename(b, 'In a hurry'); await toolBtn(b, 'Home').click(); await b.locator('.continue').getByRole('button', { name: 'Open' }).click();
-  await expect.poll(() => drive.named('Theatre.pjx')!.data.toString()).toContain('In a hurry'); await expect(button(b, 'Release edit')).toBeVisible(); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeTruthy();
+  await expect.poll(() => drive.named('Theatre.pjx')?.data.toString()).toContain('In a hurry'); await expect(button(b, 'Release edit')).toBeVisible(); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeTruthy();
   // a new project right after Home: the shared one still gets its own last state, and is free
   await rename(b, 'Before the new one'); await toolBtn(b, 'Home').click(); await b.getByRole('button', { name: 'Empty project' }).click(); await expect(b.locator('.home')).toHaveCount(0);
   await expect.poll(() => drive.named('Theatre.pjx')!.data.toString()).toContain('Before the new one'); await expect.poll(() => drive.named('Theatre.pjx')!.properties.pjxOpen).toBeFalsy(); expect((await project(b)).surfaces).toHaveLength(0);
