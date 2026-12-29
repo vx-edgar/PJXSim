@@ -606,25 +606,36 @@ test('live link: the client sees the editor’s cursor and changes as they happe
   } finally { base.stop(); }
 });
 
-test('desktop: closing the window while it uploads says so first; a second close quits', async ({ browser }) => {
-  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page;
+test('desktop: closing the window while it uploads hides it, and PJxSim quits by itself once the upload is done', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, file = () => drive.named('Museum.pjx');
   await ana.context.addInitScript(() => {
-    const w = window as any, back: Record<number, any> = {}; let id = 0; w.quits = 0; w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+    const w = window as any, back: Record<number, any> = {}, on: Record<string, number> = {}; let id = 0; w.quits = 0; w.hid = false; w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
     localStorage.setItem('pjx:drive:token', JSON.stringify({ token: 'T', until: Date.now() + 3e6 }));
+    w.fire = (event: string) => back[on[event]]({ event, id: 1, payload: null }); w.ready = () => 'tauri://close-requested' in on;
     w.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: (f: any) => { back[++id] = f; return id; }, unregisterCallback() {},
       invoke: async (cmd: string, a: any) => {
-        if (cmd === 'plugin:event|listen' && a.event === 'tauri://close-requested') w.close2 = () => back[a.handler]({ event: a.event, id: 1, payload: null });
-        if (cmd === 'plugin:window|destroy') w.quits++;
-        if (cmd === 'take_opened') return []; if (cmd.includes('|get_all_')) return []; if (cmd.includes('is_visible')) return true; return null;
+        if (cmd === 'plugin:event|listen') on[a.event] = a.handler;
+        if (cmd === 'plugin:window|destroy') w.quits++; if (cmd === 'plugin:window|hide') w.hid = true; if (cmd === 'plugin:window|show') w.hid = false;
+        if (cmd === 'take_opened') return []; if (cmd.includes('|get_all_')) return []; if (cmd.includes('is_visible')) return !w.hid; if (cmd.includes('is_fullscreen')) return false; return null;
       } };
   });
-  const press = async () => { await page.evaluate(() => (window as any).close2()); return page.evaluate(() => (window as any).quits); };
-  await page.goto('/'); await page.waitForFunction(() => (window as any).close2 && (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'wizard'; }); await page.getByRole('button', { name: 'Create project' }).click(); await expect(page.locator('.outliner')).toContainText('Screen wall');
-  // the first close at the very moment the title bar says Uploading, before the upload has read its list
-  await page.evaluate(() => { const w = window as any, o = new MutationObserver(() => { if (document.querySelector('.drive-note')?.textContent?.includes('Uploading')) { o.disconnect(); w.close2(); w.early = true; } }); o.observe(document.querySelector('.topbar')!, { subtree: true, childList: true, characterData: true }); });
-  drive.speed = 2000; await save(page); await page.getByLabel('Name', { exact: true }).fill('Museum'); await page.getByRole('button', { name: 'Shared folder' }).click(); await sending(page);
-  await page.waitForFunction(() => (window as any).early); expect(await page.evaluate(() => (window as any).quits)).toBe(0); await expect(page.locator('.toast', { hasText: 'Close again to quit' })).toBeVisible(); expect(await press()).toBe(1);
-  await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); expect(await press()).toBe(2); // nothing under way: it just closes
+  const quits = () => page.evaluate(() => (window as any).quits), hid = () => page.evaluate(() => (window as any).hid), fire = (e: string) => page.evaluate((e) => { void (window as any).fire(e); }, e), show = () => page.evaluate(() => { (window as any).hid = false; });
+  await page.goto('/'); await page.waitForFunction(() => (window as any).ready?.() && (window as any).__pjx); await page.evaluate(() => { (window as any).__pjx.overlay.value = 'wizard'; }); await page.getByRole('button', { name: 'Create project' }).click(); await expect(page.locator('.outliner')).toContainText('Screen wall');
+  // closed at the very moment the title bar says Uploading, before the upload has read its list
+  await page.evaluate(() => { const w = window as any, o = new MutationObserver(() => { if (document.querySelector('.drive-note')?.textContent?.includes('Uploading')) { o.disconnect(); w.fire('tauri://close-requested'); } }); o.observe(document.querySelector('.topbar')!, { subtree: true, childList: true, characterData: true }); });
+  drive.speed = 2000; await save(page); await page.getByLabel('Name', { exact: true }).fill('Museum'); await page.getByRole('button', { name: 'Shared folder' }).click();
+  await expect.poll(hid).toBe(true); expect(await quits()).toBe(0); expect(file()).toBeUndefined();
+  await expect.poll(quits, { timeout: 20_000 }).toBe(1); expect(file()!.data.toString()).toContain('Screen wall'); expect(file()!.properties.pjxOpen).toBeUndefined(); // free for the other person at once
+  // clicked in the Dock meanwhile: it comes back and stays
+  await show(); await rename(page, 'Second'); await save(page); await sending(page); await fire('tauri://close-requested'); await expect.poll(hid).toBe(true);
+  await fire('app:reopen'); await expect.poll(hid).toBe(false); await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); await page.waitForTimeout(700); expect(await quits()).toBe(1);
+  // no internet: it quits, and the save waits on this device
+  await rename(page, 'Third'); await save(page); await sending(page); await fire('tauri://close-requested'); await expect.poll(hid).toBe(true);
+  await ana.context.setOffline(true); await expect.poll(quits).toBe(2);
+  expect(await page.evaluate(() => new Promise<number>((ok) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const g = o.result.transaction('keyval').objectStore('keyval').get('drive:waiting'); g.onsuccess = () => ok(g.result?.length ?? 0); }; }))).toBe(1);
+  // Save, Home, close: the same
+  await ana.context.setOffline(false); await show(); await expect(note(page)).toContainText('Saved to Shared folder', { timeout: 20_000 }); await rename(page, 'Fourth'); await save(page); await sending(page); await page.getByRole('button', { name: 'Home', exact: true }).click(); await fire('tauri://close-requested'); await expect.poll(hid).toBe(true); expect(await quits()).toBe(2);
+  await expect.poll(quits, { timeout: 20_000 }).toBe(3); expect([...drive.files.values()].some((f) => f.data.toString().includes('Fourth'))).toBe(true);
   await ana.context.close();
 });
 

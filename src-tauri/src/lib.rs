@@ -5,7 +5,7 @@ mod ndi;
 use std::path::PathBuf;
 use std::sync::Mutex;
 #[cfg(target_os = "macos")]
-use tauri::Manager;
+use tauri::{menu, Manager};
 use tauri_plugin_fs::FsExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -96,9 +96,26 @@ fn open_report(app: tauri::AppHandle, name: String, html: String) -> Result<(), 
   app.opener().open_path(path.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
 }
 
+// ⌘Q on a Mac ends the app at once, unseen by the page. So Quit closes the main window instead: src/ui/close-window.ts keeps the last
+// edit, ends an upload and lets it close.
+#[cfg(target_os = "macos")]
+fn with_our_quit(app: &tauri::AppHandle) -> tauri::Result<menu::Menu<tauri::Wry>> {
+  let all = menu::Menu::default(app)?;
+  if let Some(first) = all.items()?.first().and_then(|m| m.as_submenu()) {
+    first.remove_at(first.items()?.len() - 1)?; // Quit is the last one
+    first.append(&menu::MenuItem::with_id(app, "quit", "Quit PJxSim", true, Some("Cmd+Q"))?)?;
+  }
+  Ok(all)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-  tauri::Builder::default()
+  let builder = tauri::Builder::default();
+  #[cfg(target_os = "macos")]
+  let builder = builder.menu(with_our_quit).on_menu_event(|app, e| if e.id() == "quit" {
+    match app.get_webview_window("main") { Some(w) => { let _ = w.close(); } None => app.exit(0) }
+  });
+  builder
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_persisted_scope::init()) // after fs: files picked before stay writable after a restart, so Save need not ask again
@@ -110,6 +127,11 @@ pub fn run() {
     .build(tauri::generate_context!())
     .expect("error while starting PJxSim")
     .run(|_app, _event| {
+      #[cfg(target_os = "macos")]
+      if let tauri::RunEvent::Reopen { has_visible_windows: false, .. } = _event { // a click in the Dock while a closed one still uploads
+        use tauri::Emitter;
+        let _ = _app.emit_to("main", "app:reopen", ());
+      }
       #[cfg(target_os = "macos")]
       if let tauri::RunEvent::Opened { urls } = _event {
         use tauri::Emitter;

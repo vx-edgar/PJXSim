@@ -152,7 +152,9 @@ The note also goes away when they open another project, and at the latest five m
 
 - The other person can edit only once the upload is done, so they always start from your last save. **Release edit** and **Home** wait for it.
 - If you open the project again from **Home** while it uploads, it is still yours to edit.
-- If you close PJxSim during an upload, it warns you first. Nothing is lost: the upload starts again the next time you open PJxSim on that device. On an iPad there is no warning, so wait for **Saved to Shared folder** before you close it.
+- In the desktop app you can close PJxSim during an upload: the window goes away, the upload finishes in the background, and then PJxSim quits by itself. Open it again meanwhile to go on working.
+- If the upload can't finish, for example without internet, nothing is lost: it starts again the next time you open PJxSim on that device. The same goes for **Quit** in the Mac's Dock menu and for shutting the computer down, which stop PJxSim at once.
+- A page can't go on once it is closed. On the web and the iPad the bar says **Don’t close this page yet** while it uploads. A browser on a computer also asks before it closes; an iPad can't, so wait for **Saved to Shared folder**.
 - A project with more than about 375 MB of models is too big for the shared folder.
 
 ## Without internet

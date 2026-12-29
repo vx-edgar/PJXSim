@@ -20,12 +20,12 @@ let up = false; // Home is open and nothing was picked yet
 
 // macOS leaves an empty black desktop behind when a full screen window is hidden, so it leaves full screen first and goes back after.
 let full = false;
-async function hideMain() {
+export async function hideMain(still = () => up) {
   const main = (await import('@tauri-apps/api/window')).getCurrentWindow();
   if (await main.isFullscreen()) { full = true; await main.setFullscreen(false); await new Promise((r) => setTimeout(r, 1000)); } // its animation
-  if (up) await main.hide(); // unless a project was picked meanwhile
+  if (still()) await main.hide(); // unless a project was picked meanwhile
 }
-async function showMain() {
+export async function showMain() {
   const main = (await import('@tauri-apps/api/window')).getCurrentWindow();
   await main.show(); await main.setFocus();
   if (full) { full = false; await main.setFullscreen(true); }
@@ -97,6 +97,12 @@ export async function startHomeWindow(): Promise<boolean> {
     });
   });
   return opened;
+}
+
+// PJxSim quits while Home may be up (⌘Q on a Mac): Home goes too, without bringing the main window back.
+export async function closeHome() {
+  up = false;
+  await (await (await import('@tauri-apps/api/webviewWindow')).WebviewWindow.getByLabel(LABEL))?.close();
 }
 
 // Claude (the connector) started working while Home is up: show the main window and close Home, as a pick does.
