@@ -14,6 +14,7 @@ describe('shortcuts', () => {
     expect(press('ة', 'KeyM')).toBe('m'); // Arabic
     expect(press('a', 'KeyQ')).toBe('a'); // AZERTY: the letter counts
     expect(press('+', 'Equal', { ctrlKey: true, shiftKey: true })).toBe('mod+shift+plus');
+    expect(press('+', 'Equal', { shiftKey: true })).toBe('plus'); expect(press('+', 'NumpadAdd')).toBe('plus');
     expect(press('Shift', 'ShiftLeft', { shiftKey: true })).toBeNull();
   });
   it('every built-in key passes its own check and belongs to one button', () => {
@@ -24,13 +25,13 @@ describe('shortcuts', () => {
   });
   it('refuses what the browser, the system or the app keeps', () => {
     for (const k of ['mod+t', 'mod+w', 'mod+shift+n', 'mod+q', 'mod+r', 'f5', 'mod+1', 'mod+plus', 'mod+shift+plus', 'w', 'shift+d', 'enter', 'tab', 'alt+tab', 'arrowup', 'mod+shift+i', 'f12', 'alt+f4', 'audiovolumeup']) expect(checkKey('grid', k, {}), k).toHaveProperty('kept');
-    for (const k of ['1', 'shift+1', '?', 'mod+k', 'alt+m', 'f2', 'mod+shift+l', '.']) expect(checkKey('grid', k, {}), k).toBe('free');
+    for (const k of ['1', 'shift+7', '?', 'mod+k', 'alt+m', 'f2', 'mod+shift+l', '.']) expect(checkKey('grid', k, {}), k).toBe('free');
   });
   it('a taken key moves: the other button is left without it, also after the first gets another', () => {
     expect(checkKey('move', 'r', {})).toEqual({ used: 'rotate' });
     let own: OwnKeys = giveKey({}, 'move', 'r');
     expect([keysOf('move', own), keysOf('rotate', own)]).toEqual([['r'], []]);
-    own = giveKey(own, 'move', 'x'); expect(keysOf('rotate', own)).toEqual([]); expect(checkKey('grid', 'm', own)).toBe('free');
+    own = giveKey(own, 'move', 'j'); expect(keysOf('rotate', own)).toEqual([]); expect(checkKey('grid', 'm', own)).toBe('free');
     own = giveKey(own, 'grid', 'mod+y'); expect(keysOf('redo', own)).toEqual(['mod+shift+z']); // the other of its two keys stays
     expect(keysOf('grid', giveKey(own, 'grid', null))).toEqual([]);
   });

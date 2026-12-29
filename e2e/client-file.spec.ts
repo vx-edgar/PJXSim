@@ -132,6 +132,7 @@ test.describe('the file', () => {
     const seen = await pixels(page, '__viewer', FRONT, SPOTS);
     seen.forEach((c, i) => c.forEach((v, k) => expect(Math.abs(v - show.colours[i][k]), `${JSON.stringify(seen)} ${JSON.stringify(show.colours)}`).toBeLessThanOrEqual(6)));
     expect(seen[0][2]).toBeGreaterThan(60); // light on it, not a dark wall
+    expect(await page.evaluate(() => (window as any).__viewer.vp.sync.material.uniforms.uStripes.value)).toBe(0); // blocked places stay plain, though the project shows the stripes
     const parts = await page.evaluate(() => { const { store, vp } = (window as any).__viewer, p = store.project.value; let model = 0, big = 0;
       vp.sync.objectFor(p.surfaces.find((s: any) => s.kind === 'model').id).traverse((o: any) => { if (o.isMesh) model++; });
       vp.scene.traverse((o: any) => { if (o.isMesh && o.geometry.attributes.position?.count > 5000) big++; });

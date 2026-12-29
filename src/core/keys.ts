@@ -6,10 +6,10 @@ const kinds = (list: [string, string][]) => list.map(([k, n]) => [`add.${k}`, n]
 type Line = readonly [id: string, name: string, ...keys: string[]];
 // A button with a key needs a line here and what it does in ui/run-keys.ts.
 export const KEY_GROUPS: Record<string, readonly Line[]> = {
-  Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object']],
-  View: [['frame', 'Zoom to selection', 'f'], ['fitAll', 'Fit all'], ['extents', 'Zoom extents'], ['zoomIn', 'Zoom in'], ['zoomOut', 'Zoom out'], ['persp', '3D'], ['iso', 'ISO'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side'],
-    ['grid', 'Grid', 'g'], ['beams', 'Beams', 'b'], ['xray', 'X-ray'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
-  Analysis: [['coverage', 'Coverage'], ['overlap', 'Overlap'], ['pixels', 'Pixels'], ['brightness', 'Brightness'], ['cameras', 'Cameras'], ['blend', 'Blend'], ['shadows', 'Shadows'], ['clearance', 'Clearance']],
+  Tools: [['move', 'Move', 'm'], ['rotate', 'Rotate', 'r'], ['scale', 'Scale', 'e'], ['pivot', 'Anchor point', 'p'], ['select', 'Select only', 'v'], ['measure', 'Measure', 't'], ['tape', 'Tape', 'shift+t'], ['snap', 'Snap on / off', 'n'], ['axes', 'World / Object', '\\']],
+  View: [['frame', 'Zoom to selection', 'f'], ['fitAll', 'Fit all', 'mod+f'], ['extents', 'Zoom extents', 'shift+f'], ['zoomIn', 'Zoom in', 'plus'], ['zoomOut', 'Zoom out', '-'], ['persp', '3D'], ['iso', 'ISO'], ['top', 'Top'], ['front', 'Front'], ['side', 'Side'],
+    ['grid', 'Grid', 'g'], ['beams', 'Beams', 'b'], ['xray', 'X-ray', 'x'], ['boxy', 'Boxy'], ['simplify', 'Simplify'], ['saveView', 'Save current view', 'shift+v']],
+  Analysis: [['coverage', 'Coverage', 'shift+1'], ['overlap', 'Overlap', 'shift+2'], ['pixels', 'Pixels', 'shift+3'], ['brightness', 'Brightness', 'shift+4'], ['cameras', 'Cameras'], ['blend', 'Blend', 'shift+6'], ['shadows', 'Shadows', 'shift+5'], ['clearance', 'Clearance']],
   Edit: [['undo', 'Undo', 'mod+z'], ['redo', 'Redo', 'mod+shift+z', 'mod+y'], ['cut', 'Cut', 'mod+x'], ['copy', 'Copy', 'mod+c'], ['paste', 'Paste', 'mod+v'], ['duplicate', 'Duplicate', 'mod+d'], ['enabled', 'Selection on / off', 'h'], ['delete', 'Delete', 'backspace', 'delete']],
   Add: [['add.model', 'Model'], ['add.projector', 'Projector'], ['add.seat', 'Seat'],
     ...kinds([['wall', 'Wall'], ['floor', 'Floor'], ['plan', 'Floor plan'], ['box', 'Box'], ['column', 'Column'], ['curved', 'Curved screen'], ['dome', 'Dome'], ['sphere', 'Sphere'], ['screen', 'Motorized screen'],
@@ -38,8 +38,8 @@ export function keyFrom(e: Press): string | null {
   let k = e.key === ' ' ? 'space' : e.key === '+' ? 'plus' : e.key.toLowerCase();
   // ⌥ turns letters into signs, Shift digits too, and an Arabic keyboard has no Latin letters: then the place of the key counts
   if (code && (/\d/.test(code) || !/^[a-z]$/.test(k))) k = code;
-  const shift = e.shiftKey && (k.length > 1 || /[a-z\d]/.test(k)); // "?" is Shift already
-  return [(e.metaKey || e.ctrlKey) && 'mod', e.altKey && 'alt', shift && 'shift', k].filter(Boolean).join('+');
+  const mod = e.metaKey || e.ctrlKey, shift = e.shiftKey && (k === 'plus' ? mod : k.length > 1 || /[a-z\d]/.test(k)); // "?" and "+" are Shift already
+  return [mod && 'mod', e.altKey && 'alt', shift && 'shift', k].filter(Boolean).join('+');
 }
 
 const MAC: Record<string, string> = { mod: '⌘', alt: '⌥', shift: '⇧', backspace: '⌫', delete: 'Del' }, PC: Record<string, string> = { mod: 'Ctrl', alt: 'Alt', shift: '⇧', backspace: '⌫', delete: 'Del' };

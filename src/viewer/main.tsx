@@ -20,7 +20,7 @@ import { personFiles, useFiles } from '../scene/people';
 import type { PersonId } from '../model/people';
 import { gainOn } from '../analysis/shader';
 import { createOcclusionTester, SURFACE_LAYER } from '../analysis/shadowmaps';
-import { solo, structureWire } from '../core/view-prefs';
+import { shadowsOn, solo, structureWire } from '../core/view-prefs';
 import { addVideo, isPlaying, togglePlay } from '../core/video';
 import { setApp } from '../ui/app-parts';
 import { Legend } from '../ui/Legend';
@@ -56,7 +56,8 @@ async function boot() {
   host.className = 'viewport-host';
   document.body.append(host); // measured once it moves into the page
   const vp = createViewport(host, store, (m) => console.error(m), await createRenderer('webgl'));
-  store.load(projects[0]);
+  const load = (q: typeof projects[0]) => { store.load(q); shadowsOn.value = false; }; // never stripes for a client (Edgar): blocked places stay plain. A load turns them on
+  load(projects[0]);
   setApp({ store, vp } as any); // the scale reads the project from it; nothing here edits
   let p = store.project.value; // the option on stage
   type Unit = typeof p.settings.brightnessUnit;
@@ -94,7 +95,7 @@ async function boot() {
   function put(q: typeof p) { // on stage, with the client's own switches
     const { mode, brightnessUnit, blend, ambient, ranges } = store.project.value.settings;
     hide(); shadows = null;
-    store.load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient, ranges } });
+    load({ ...q, settings: { ...q.settings, mode, brightnessUnit, blend, ambient, ranges } });
     p = store.project.value; ({ lights, marked } = facts());
   }
 

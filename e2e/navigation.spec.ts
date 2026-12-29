@@ -537,7 +537,7 @@ test('the speed slider beside the view cube: orbit and pan go further for the sa
   const slider = page.getByRole('slider', { name: 'Orbit and pan speed' }), c = await viewportCentre(page);
   const cube = (await page.locator('[data-face]').first().boundingBox())!;
   const moves = async (speed: number, go: () => Promise<void>) => { // how far the camera goes, always from the same place
-    await slider.fill(String(Math.log2(speed)));
+    await slider.fill(String(speed));
     await page.evaluate(() => { const vp = (window as any).__pjx.app.vp; vp.frame(); }); await page.waitForTimeout(100);
     const a = (await cam(page)).pos; await go(); await page.waitForTimeout(100); const b = (await cam(page)).pos;
     return Math.hypot(...b.map((v, i) => v - a[i]));
@@ -554,9 +554,14 @@ test('the speed slider beside the view cube: orbit and pan go further for the sa
     expect(await moves(2, go) / one).toBeGreaterThan(1.7); expect(await moves(0.5, go) / one).toBeLessThan(0.6);
   }
   const zoom = async () => { await page.mouse.move(c.x, c.y); await page.mouse.wheel(0, -100); };
-  expect(await moves(4, zoom)).toBeCloseTo(await moves(1, zoom), 2);
+  expect(await moves(2, zoom)).toBeCloseTo(await moves(1, zoom), 2);
 
   await slider.click({ button: 'right' }); await expect(page.locator('.move-speed output')).toHaveText('1×');
-  await slider.fill('1'); await page.reload();
+  await slider.fill('2'); await page.reload();
   await expect(page.locator('.move-speed output')).toHaveText('2×');
+  await expect(slider).toHaveAttribute('min', '0.1'); await expect(slider).toHaveAttribute('max', '2');
+  // a speed saved while the slider still went to 4x
+  await page.addInitScript(() => { const d = JSON.parse(localStorage.getItem('pjx:defaults')!); localStorage.setItem('pjx:defaults', JSON.stringify({ ...d, moveSpeed: 4 })); });
+  await page.reload(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
+  expect(await page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
 });
