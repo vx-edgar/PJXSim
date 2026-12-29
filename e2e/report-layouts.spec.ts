@@ -87,7 +87,7 @@ test('the starred view is the main picture of both layouts', async ({ page, cont
 test('logo on both layouts, and off again', async ({ page, context }) => {
   await freshPreset(page);
   await report(page);
-  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), reportRow(page, 'Logo').then(() => page.getByRole('button', { name: 'Add a logo…' }).click())]);
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), reportRow(page, 'Settings').then(() => page.getByRole('button', { name: 'Add a logo…' }).click())]);
   await chooser.setFiles({ name: 'acme.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100"><rect x="20" y="20" width="260" height="60"/></svg>') });
   await expect(page.getByAltText('acme.svg')).toBeVisible();
   const open = async () => {
@@ -106,7 +106,7 @@ test('logo on both layouts, and off again', async ({ page, context }) => {
   expect(await bg(pres)).toBe('rgb(255, 255, 255)'); // a black see-through logo: white plate on dark pages
   await expect(pres.locator('.pg:not(:has(.cover, .thanks)) > header .logo')).toHaveCount(await pres.locator('.pg:not(:has(.cover, .thanks))').count()); // those two show it large
   await report(page);
-  await reportRow(page, 'Logo'); await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
+  await reportRow(page, 'Settings'); await page.getByRole('checkbox', { name: 'Show logo' }).uncheck();
   await expect((await open()).locator('.logo')).toHaveCount(0);
 });
 
@@ -310,7 +310,7 @@ test('each layout is exported in the style chosen for it', async ({ page, contex
   await freshPreset(page);
   await report(page);
   const open = async () => { const [t] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await t.locator('.sheet, .pg').first().waitFor({ timeout: 60_000 }); return t; };
-  const to = async (name: 'Technical' | 'Presentation') => { await layout(page, name); await reportRow(page, 'Look'); }, style = (name: string) => page.getByRole('radiogroup', { name: 'Report style' }).getByRole('radio', { name });
+  const to = async (name: 'Technical' | 'Presentation') => { await layout(page, name); await reportRow(page, 'Settings'); }, style = (name: string) => page.getByRole('radiogroup', { name: 'Report style' }).getByRole('radio', { name });
   await to('Presentation'); await expect(style('Drawing sheet')).toBeChecked(); await style('Classic').click();
   const classic = await open();
   await expect(classic.locator('.pg').first()).toContainText('Simulation study');

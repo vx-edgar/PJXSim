@@ -46,7 +46,7 @@ test('interface size: menus, panels and views stay where they belong', async ({ 
   // split view: each view's strip of buttons is as high as the room left for it
   await page.evaluate(() => { (window as any).__pjx.app.vp.setLayout('four'); });
   await expect(page.locator('.pane-look')).toHaveCount(4);
-  const low = await page.locator('.pane-look').evaluateAll((l) => Math.max(...l.map((e) => e.getBoundingClientRect().bottom))), wrap = (await page.locator('.viewport-wrap').boundingBox())!;
-  expect(Math.abs(low - wrap.y - wrap.height)).toBeLessThan(3);
+  // polled: the view bar drops buttons (and here a row) in split view, and the strips follow the new height a moment later
+  await expect.poll(() => page.evaluate(() => Math.abs(Math.max(...[...document.querySelectorAll('.pane-look')].map((e) => e.getBoundingClientRect().bottom)) - document.querySelector('.viewport-wrap')!.getBoundingClientRect().bottom))).toBeLessThan(3);
   await page.screenshot({ path: test.info().outputPath('split.png') });
 });

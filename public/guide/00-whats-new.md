@@ -2,6 +2,7 @@
 
 ## 29 December 2026
 
+- **Settings in the report panel:** look, paper and logo are together in one row at the top. See [The report window](25-reports.md#the-report-window).
 - **More built-in shortcuts:** ⇧ 1 to ⇧ 4 for Coverage, Overlap, Pixels and Brightness, ⇧ 5 Shadows, ⇧ 6 Blend, X for X-ray, + and - to zoom, Ctrl/⌘ F to fit all, ⇧ F for the extents and \ for World / Object. Keys you set yourself stay. See [Shortcuts](29-shortcuts.md).
 - **No shadow stripes in share previews:** places the light can't reach stay plain for your client, whatever the **Shadows** button says. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Image diagonal in inches:** shown on the beam and in the inspector. Type a size and the lens zooms to it. See [Distance and labels](14-projector-settings.md#distance-and-labels).
@@ -30,6 +31,7 @@
 - **More room between the buttons on the iPad:** in the three bars around the 3D view, as far as the screen allows. The tool bar under the view now sits in the middle there.
 - **Ruler and crosshair:** the **Ruler** button beside Grid shows rulers along the view, in your unit, and a crosshair as wide as the view in place of the mouse pointer. See [Ruler and crosshair](04-moving-around.md#ruler-and-crosshair).
 - **All your settings go with you:** not only the shortcuts, also the interface size, colours, units, snapping and the rest are saved with your Google account, so every device is the same. See [The same on every device](28-settings.md#the-same-on-every-device).
+- **Share previews start on your starred view**, just as you saved it. With no star they start in 3D from the front. See [Share preview](26-share-preview.md).
 
 ## 28 December 2026
 

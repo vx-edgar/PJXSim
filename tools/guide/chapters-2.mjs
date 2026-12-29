@@ -277,7 +277,7 @@ export default {
   '25-style': async () => {
     const s = await town({ width: 1600, height: 1100 });
     await (await s.file('Report')).click(); await s.wait(); await lay(s, /Presentation/); await pick(s, 'Cover'); await s.page.getByLabel('Client', { exact: true }).fill('City Council');
-    await settled(s); await s.shot('25-presentation', { clip: ['.report-panel', '.report-strip'] }); await row(s, 'Look');
+    await settled(s); await s.shot('25-presentation', { clip: ['.report-panel', '.report-strip'] }); await row(s, 'Settings');
     for (const [style, f] of [['Drawing sheet', 'sheet'], ['Classic', 'classic']]) {
       await s.page.getByRole('radio', { name: style }).click(); await s.wait();
       const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Projection coverage' }).click()]); await t.locator('.pg').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 720 });
@@ -285,7 +285,7 @@ export default {
     }
     // light and dark: a page of each layout on its other background
     for (const [layout, name, f, sel] of [[/Presentation/, 'Light', 'light', '.pg'], [/Technical/, 'Dark', 'dark', '.sheet']]) {
-      await lay(s, layout); await row(s, 'Look'); await s.page.getByRole('radio', { name: 'Drawing sheet' }).click(); await s.page.getByRole('radio', { name, exact: true }).click(); await s.wait();
+      await lay(s, layout); await row(s, 'Settings'); await s.page.getByRole('radio', { name: 'Drawing sheet' }).click(); await s.page.getByRole('radio', { name, exact: true }).click(); await s.wait();
       const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: f === 'light' ? 'Preview Projected illuminance' : 'Preview Summary' }).click()]); await t.locator(sel).first().waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1280, height: 860 });
       await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator(sel).first().screenshot({ path: `${IMG}/25-theme-${f}.jpg`, type: 'jpeg', quality: 80 }); await t.close();
     }
@@ -293,7 +293,7 @@ export default {
   },
   '25-paper': async () => {
     const s = await town({ width: 1600, height: 1100 });
-    await (await s.file('Report')).click(); await row(s, 'Paper'); await s.page.getByRole('radio', { name: 'Portrait' }).click(); await s.wait();
+    await (await s.file('Report')).click(); await row(s, 'Settings'); await s.page.getByRole('radio', { name: 'Portrait' }).click(); await s.wait();
     const [t] = await Promise.all([s.page.context().waitForEvent('page'), s.page.getByRole('button', { name: 'Preview Summary' }).click()]); await t.locator('.sheet').waitFor({ timeout: 120000 }); await t.setViewportSize({ width: 1000, height: 1100 });
     await t.addStyleTag({ content: '.print { display: none !important }' }); await t.waitForTimeout(500); await t.locator('.sheet').screenshot({ path: `${IMG}/25-paper.jpg`, type: 'jpeg', quality: 80 }); await t.close(); await s.page.close();
   },
