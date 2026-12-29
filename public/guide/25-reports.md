@@ -27,7 +27,7 @@ In the claude.ai preview installed as an app, Claude first asks you to allow the
 **How to use it**
 
 1. Press **File › Report**. The pages stand as small pictures in a strip under the 3D view, and the report's panel takes the place of the inspector on the right.
-2. **Click a page** to work on it: its own fields and choices open at the top of the panel. **Tick** it to put it in the report. The **eye** opens it at full size.
+2. **Click a page** to work on it: its own fields and choices open in the panel. **Tick** it to put it in the report. The **eye** opens it at full size.
 3. Go on in the 3D view: orbit, pan, move things, change the analysis. The page pictures follow once you rest.
 4. Open **Views** in the panel and press **This view** to add what the 3D view shows now, ticked for the report.
 5. Press **Open report**. Close the panel with its **×**: the inspector is back.
@@ -38,12 +38,10 @@ The panel opens one row at a time, and a closed row shows what it is set to:
 
 | Row | What is in it |
 |---|---|
+| **Settings** | For the whole report: [style](#style), [background](#light-or-dark), [paper](#paper-size) (Technical only) and [your logo](#your-logo) |
 | The page you chose | What prints on that page: details and targets, texts, or the parts you can switch off |
 | **Pages** | All pages on or off, and the pages with nothing to show in this project |
 | **Views** | Your saved views as pictures: add, move, rename or delete them |
-| **Look** | [Style](#style) and [background](#light-or-dark) |
-| **Paper** | [Paper size and orientation](#paper-size), Technical only |
-| **Logo** | [Your logo](#your-logo) |
 
 - **This view** saves a [saved view](04-moving-around.md#saved-views): it keeps the camera, the analysis and the look, and the report takes the picture fresh and sharp.
 - **Drag** a view's picture to move it: the reports show the views in this order, and so does the **Saved views** list. On a tablet, drag it by the dots.
@@ -88,7 +86,7 @@ The panel opens one row at a time, and a closed row shows what it is set to:
 
 **How to use it**
 
-1. Choose **Technical** at the top of the report panel and open **Paper**.
+1. Choose **Technical** at the top of the report panel and open **Settings**.
 2. Pick the **Size**: A4, A3, A2, Letter, Legal or Tabloid.
 3. Pick **Landscape** or **Portrait**. The preview, the report and the PDF take it.
 
@@ -103,7 +101,7 @@ The panel opens one row at a time, and a closed row shows what it is set to:
 
 **What it is for:** choosing the look of the pages. Each layout keeps its own style, so the Technical report can be a drawing sheet and the Presentation Classic, or the other way round.
 
-**How to use it:** choose the layout, open **Look** in the report panel, pick the **Style**, and press **Open report**.
+**How to use it:** choose the layout, open **Settings** in the report panel, pick the **Style**, and press **Open report**.
 
 - **Drawing sheet**: a thin frame, a [title block](#the-title-block) at the foot and a [colour legend](#colour-legends) under each picture.
 - **Classic**: large titles at the top of the page and no frame.
@@ -118,7 +116,7 @@ The figures, texts and page choices are the same in both. The style is saved wit
 
 **What it is for:** white pages for printing, dark pages for a screen or a dark room.
 
-**How to use it:** choose the layout, open **Look** in the report panel, and pick **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
+**How to use it:** choose the layout, open **Settings** in the report panel, and pick **Light** or **Dark** beside **Background**. Each layout keeps its own choice, in both [styles](#style). The Technical report starts light and the Presentation dark.
 
 ![A light Presentation page](img/25-theme-light.jpg)
 
@@ -375,7 +373,7 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 
 **What it is for:** your company's name on every report.
 
-**How to use it:** open **Logo** in the report panel, press **Add a logo…** and choose a PNG, SVG or JPG. **Replace logo…** picks another; untick **Show logo** to leave it out once.
+**How to use it:** open **Settings** in the report panel, press **Add a logo…** and choose a PNG, SVG or JPG. **Replace logo…** picks another; untick **Show logo** to leave it out once.
 
 - It shows on every Technical page, and on the Presentation's cover, Thank you page and the corner of the others.
 - It is saved in the project file. Test patterns with **Show logo** use the same one.

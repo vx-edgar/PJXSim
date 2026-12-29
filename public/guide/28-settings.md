@@ -1,6 +1,6 @@
 # Settings and the desktop app
 
-Press **Settings** (the wrench in the tool strip), or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
+Press **Settings** (the wrench in the tool strip), or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are yours, not the project's: they apply to every project, and go with you to [every device](#the-same-on-every-device).
 
 There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
 
@@ -16,6 +16,20 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 With a tab in focus, ← and → move to the next one. Settings opens again where you left it, until the app restarts. The **×** closes it; every change counts at once.
 
 ![Settings](img/28-settings.jpg)
+
+## The same on every device
+
+**What it is for:** setting PJxSim up once, and finding it the same on the web, the desktop app and the iPad.
+
+**How to use it:** nothing to switch on. Open PJxSim with the same Google account, and everything on the **Look**, **View**, **Working** and **Shortcuts** tabs is there, with the **Beams**, **Boxy** and **Simplify** buttons, the values on the beam and the orbit and pan speed. The line at the bottom of each of these tabs says **Saved with** and your address.
+
+- A change reaches another device when you open PJxSim there or come back to it. A new **Renderer** counts after a restart.
+- Changed on two devices without internet: both changes stay; for the same setting, the last one to go up counts.
+- Someone else who signs in on your device gets their own settings.
+- **Reset all settings** resets them on all your devices.
+- Without internet, or in a copy that opens without signing in, they stay on the device.
+
+Two things stay on each device: the **Claude connector**, since its key belongs to one computer, and the **Shared folder** setup, which you paste once on each.
 
 ## Interface size
 
@@ -82,7 +96,7 @@ With a tab in focus, ← and → move to the next one. Settings opens again wher
 
 **Backspace** takes the key away, **Esc** leaves it as it was. **Reset shortcuts** puts every built-in key back. Tooltips and menus always show the key a button has now. The web and the desktop app refuse the same keys.
 
-Your shortcuts are saved with the Google account you open PJxSim with, so they are the same on the web, the desktop app and the iPad. The line under the search field says so. Someone else who signs in on this device gets their own. Without internet, or in a copy that opens without signing in, they stay on this device; with internet again, the last change counts.
+Your shortcuts are the same on every device where you sign in. See [The same on every device](#the-same-on-every-device).
 
 Esc, W A S D and what you do with the mouse are fixed. Buttons that open a list, such as Lens, Seat and Scale, have no shortcut. Right after you drag a handle, a number is the exact distance, not a shortcut.
 

@@ -73,7 +73,7 @@ async function boot() {
   render(<App viewportHost={host} />, document.getElementById('app')!);
   effect(() => { if (driveConfig.value) void import('./drive/drive').then((m) => m.start()); }); // Settings → Shared folder
   if (document.querySelector('meta[name=pjx-access]')) void import('./ui/AccessLock').then((m) => m.keepChecking(autosave.flush));
-  if (localStorage.getItem('pjx:access')) void import('./access/my-keys').then((m) => m.startMyKeys()); // signed in: the shortcuts go with the account
+  if (localStorage.getItem('pjx:access')) void import('./access/my-settings').then((m) => m.startMySettings()); // signed in: the settings go with the account
   const every = computed(() => defaults.value.autosave); // on its own: another setting doesn't start the wait again
   effect(() => { if (!every.value) return; const t = setInterval(actions.autosaveFile, every.value * 60_000); return () => clearInterval(t); }); // Settings → Autosave
   if (isDesktop) void import('./ui/close-window').then((m) => m.guardClose()).catch(() => {});

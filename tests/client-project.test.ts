@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clientProject, clientVideos, openingView } from '../src/share/client-project';
+import { clientProject, clientVideos, frontView, openingView } from '../src/share/client-project';
 import { resolveScene, measureOffset } from '../src/model/scene';
 import { createSeat, createSurface, emptyProject } from '../src/model/project';
 import { inOption, stageOf } from '../src/model/options';
@@ -69,9 +69,16 @@ describe('client project', () => {
     expect([a.kind, a.seatId, a.position, a.target]).toEqual(['persp', undefined, [1, 1.2, 6], [1, 1.2, 5]]);
     expect(c.position[2]).toBeCloseTo(4.45); expect(clientProject(p).views[1].kind).toBe('persp');
   });
-  it('opens on the default view, else the current camera', () => {
+  it('opens on the starred view, else the one from the front', () => {
     const p = scene(), now = { ...view('', ''), position: [5, 5, 5] as [number, number, number] };
     expect(openingView({ ...p, defaultViewId: 'v2' }, now)).toMatchObject({ kind: 'top', position: p.views[1].position }); expect(openingView({ ...p, defaultViewId: 'gone' }, now)).toEqual(now); expect(openingView(p, now)).toEqual(now);
+  });
+  it('the view from the front is 3D, keeps the look and has every corner in sight', () => {
+    const now = { ...view('', '', { kind: 'iso', zoom: 3, position: [5, 5, 5] }), look: { beams: false } as never }, half = Math.tan(Math.PI / 8);
+    const corners = [-10, 14].flatMap((x) => [0, 5].flatMap((y) => [-2, 3].map((z): [number, number, number] => [x, y, z]))), f = frontView(now, corners, half);
+    expect(f).toMatchObject({ kind: 'persp', up: [0, 1, 0], zoom: 1, target: [2, 2.5, 0.5], look: { beams: false } }); expect(f.position[0]).toBeCloseTo(2);
+    const back = f.position[2]; for (const c of corners) expect(Math.abs(c[0] - 2) / (back - c[2])).toBeLessThan(half * 1.4);
+    expect(back).toBeGreaterThan(3); expect(back).toBeLessThan(40); expect(frontView(now, [], half)).toBe(now);
   });
   it('a live NDI source stays out: the client is not on this network', () => {
     const p = scene(); p.projectors[1] = { ...p.projectors[1], pattern: 'video', patternOptions: { video: { name: 'SERVER (Out)', ndi: true } } }; p.surfaces[2].video = { name: 'SERVER (Out)', ndi: true };

@@ -8,7 +8,7 @@
 
 **How to use it**
 
-1. Save the views the client should see, and give the first one the **star** (see [Saved views](04-moving-around.md#saved-views)).
+1. Save the views the client should see, and give the first one the **star** (see [Saved views](04-moving-around.md#saved-views)). The preview opens on it, just as you saved it. With no star it opens in 3D from the front.
 2. Press **File › Share preview** and choose what to make.
 3. Press **Preview** to see the page your client will get. Then **Get the link** or **Save the file** sends out exactly that page; nothing leaves your computer before.
 
@@ -93,7 +93,7 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 | **Equipment** | Every projector and lens, with quantities and the total |
 | **Report** | The Technical report, with your logo |
 | **Play / Pause** | Only when the stage has a video |
-| **Reset view** | Back to the view with the star. With no star, the view you had when you saved the file |
+| **Reset view** | Back to the view with the star. With no star, 3D from the front with the whole stage in sight |
 
 ![The nits scale in the share preview](img/26-share-nits.jpg)
 

@@ -667,9 +667,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Press the **eye** on a page: only that page opens in your browser, as large as the window. On the Mac app it opens in your default browser.
 - [ ] Presentation: click **Projection coverage**, change its title, note, picture and points, then preview it. **Reset** puts it back.
 - [ ] On the iPad, wide and upright: open the report, pick a page, add a view.
-- [ ] In **Technical**, open **Paper**, pick another **Size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
-- [ ] **Look**, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
-- [ ] **Look**, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
+- [ ] In **Technical**, open **Settings** at the top of the report panel, pick another **Size** and **Portrait**, then **Open report** and **Print or save as PDF**: the PDF has that paper, and nothing is cut off.
+- [ ] **Settings**, **Style**: pick **Classic** for the Presentation and **Drawing sheet** for the Technical report. Open both: each has its own look, and the project remembers it after saving and opening again.
+- [ ] **Settings**, **Background**: pick **Light** and **Dark** for each layout, in both styles: the pages, the tables and the disclaimers change, the pictures of the stage stay dark.
 - [ ] A large project (20 projectors or more), both reports: no text or table outside a page, no cropped picture, long tables go on on the next page.
 - [ ] Both reports, in **Drawing sheet**: every page has a thin frame and a title block with project, sheet, client, location, document, revision, date and page.
 - [ ] Technical, up to four projectors: the schedule has a column for each, with its own picture through the lens, apart from the next.
@@ -793,6 +793,26 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
 
+## Start of the share preview (29 December)
+
+- [ ] Star a saved view and make a share preview: it opens on that view as you saved it.
+- [ ] Clear the star and turn the stage any way you like: the share preview opens in 3D from the front, with the whole stage in sight, and **Reset view** goes back there.
+
 ## No stripes in the share preview (29 December)
 
 - [ ] Put something between a projector and the wall, with **Shadows** on, and make a share preview: the blocked place is plain there, with no stripes, also in the picture you see while it opens.
+
+## Ruler and crosshair (29 December)
+
+- [ ] Press **Ruler** beside Grid: rulers stand along the top and left of the view and the mouse becomes a crosshair as wide as the view, with its place marked on both rulers.
+- [ ] In 3D, press **Ruler**: the view turns to ISO at the same angle. Press it again: 3D is back.
+- [ ] Change **Settings › Working › Units**: the rulers follow.
+- [ ] In Top, Front and Side the marks read the same X, Y and Z as the hover box.
+- [ ] In 3D, select a wall: 0 is at its middle, and the top left says **Sizes true at** its name.
+- [ ] iPad: touch the view and the crosshair goes there.
+
+## Settings on every device (29 December)
+
+- [ ] Change the accent colour, the units and the interface size on the Mac. Open PJxSim on the iPad with the same Google account: they are the same.
+- [ ] Change one of them on the iPad and go back to PJxSim on the Mac: it follows.
+- [ ] The line at the bottom of **Look**, **View**, **Working** and **Shortcuts** says **Saved with** your address.

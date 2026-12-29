@@ -4,7 +4,6 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { defaults } from '../store/defaults';
 import { checkKey, giveKey, KEY_GROUPS, keyFrom, keyName, keyParts, keysOf, keyText } from '../core/keys';
 import { registerHelp } from './help';
-import { keysWith } from '../access/my-keys';
 
 for (const g of Object.keys(KEY_GROUPS)) registerHelp(`settings.row.keys.${g}`, { tip: `Keys of the buttons under ${g}` });
 registerHelp('keys.change', { name: 'Change a shortcut', tip: 'Click, then press the new key', desc: 'The key is checked first: a free one is kept at once, one that another button has can be moved here, and one that the browser or the system keeps is refused. Backspace takes the key away, Esc leaves it as it was.' });
@@ -55,7 +54,6 @@ export function Shortcuts({ Row }: { Row: ComponentType<{ id: `keys.${string}`; 
     <div class="key-find"><input class="field" type="search" data-help="keys.find" aria-label="Find a shortcut" placeholder="Find a button or press its key" value={find} onInput={(e) => setFind(e.currentTarget.value)}
       onKeyDown={(e) => { const k = keyFrom(e); if (k && /^(mod\+(?![acvxz]$)|f\d)/.test(k)) { e.preventDefault(); e.stopPropagation(); setFind(keyText(k)); } }} />
       <button class="btn small ghost" data-help="keys.reset" disabled={!Object.keys(own).length} onClick={() => { save({}); setNow(null); }}>Reset shortcuts</button></div>
-    <p class="muted small key-with" role="status">{keysWith.value ? `Saved with ${keysWith.value}. The same on every device where you sign in.` : 'Saved on this device.'}</p>
     {hits ? <div class="key-hits">{hits.length ? hits.map(line) : <p class="muted small">No button found.</p>}</div>
       : Object.entries(KEY_GROUPS).map(([g, list]) => <Row key={g} id={`keys.${g}`} name={g} value={`${list.filter(([id]) => keysOf(id).length).length} of ${list.length} have a key`}><div class="key-list">{list.map(line)}</div></Row>)}
   </>;

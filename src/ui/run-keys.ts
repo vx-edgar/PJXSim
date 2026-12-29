@@ -2,7 +2,7 @@
 import { app, overlay, reportOpen } from './app-parts';
 import { holderOf, KEY_GROUPS, keyFrom } from '../core/keys';
 import { gizmoSpace, measuring, oneFloor, tool, typing, type Tool } from '../scene/interact';
-import { defaults, toggleBeams, toggleProxy, toggleSimplify } from '../store/defaults';
+import { defaults, toggleBeams, toggleProxy, toggleRuler, toggleSimplify } from '../store/defaults';
 import { shadowsOn, structureWire, type PaneLook } from '../core/view-prefs';
 import { IMPORT_ACCEPT, OPEN_ACCEPT, pickFiles } from '../actions';
 import { looking } from '../drive/config';
@@ -25,7 +25,7 @@ export const RUN: Record<string, () => unknown> = {
   move: pickTool('move'), rotate: pickTool('rotate'), scale: pickTool('scale'), pivot: pickTool('pivot'), select: pickTool('select'), measure: pickTool('measure'), tape: pickTool('tape'),
   snap: () => app.store.commit('Snap', (d) => { d.settings.snap.on = !d.settings.snap.on; }, { merge: 'snap' }), axes: () => { gizmoSpace.value = gizmoSpace.value === 'world' ? 'local' : 'world'; },
   frame: () => app.actions.frameSelection(), fitAll, extents: () => app.vp.frame(), zoomIn: () => zoomBy(0.8), zoomOut: () => zoomBy(1.25),
-  persp: view('persp'), iso: view('iso'), top: view('top'), front: view('front'), side: view('side'), grid: () => { app.vp.showGrid.value = !app.vp.showGrid.value; },
+  persp: view('persp'), iso: view('iso'), top: view('top'), front: view('front'), side: view('side'), grid: () => { app.vp.showGrid.value = !app.vp.showGrid.value; }, ruler: toggleRuler,
   beams: look('beams', toggleBeams), xray: look('wire', () => { structureWire.value = !structureWire.value; }), boxy: look('proxy', toggleProxy), simplify: toggleSimplify, saveView: () => app.actions.saveView(),
   coverage: mode('coverage'), overlap: mode('overlap'), pixels: mode('pixels'), brightness: mode('brightness'), cameras: mode('cameras'),
   blend: () => app.store.commit('Blend', (d) => { d.settings.blend = !d.settings.blend; }), shadows: () => { shadowsOn.value = !shadowsOn.value; }, clearance: () => { clearanceOn.value = !clearanceOn.value; },
