@@ -819,7 +819,7 @@ input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.fiel
 .touch .move-speed { width: 270px; padding: 10px 18px; } .touch .move-speed input { height: 40px; } .touch .move-speed input::-webkit-slider-thumb { width: 16px; height: 26px; border-radius: 6px; }
 .touch .viewcube.low { gap: 4px; } .touch .viewcube.low .cube-stage { width: 64px; height: 64px; } .touch .viewcube.low .cube { --h: 22px; width: 44px; height: 44px; } /* a low view of a split: the cube and its buttons still fit */
 .touch .viewport-wrap:has(> .pane) > .legend:not(.scale) { right: auto; left: 12px; }
-.touch .home-search { padding: 0 12px; } .touch .home-search input { height: 52px; font-size: 21px; }
+.touch .home-search { padding: 0 12px; } .touch .home-search input { height: 42px; } /* with its border as tall as the Thumbnails / List buttons beside it */
 .touch .recent-acts .btn { opacity: 1; } .touch :is(.side-item.side-item, .home-help .btn) { height: 44px; } .touch .home-side > .home-help { gap: 0; } .touch .home-frame { width: min(var(--hw, 100vw), 100vw - 48px); } .touch .home-edge.se { width: 36px; height: 36px; }
 @container page (max-width: 900px) { .touch .home-search { flex-basis: 221px; }
   .touch .home .list-head, .touch .recent.list .recent-open { grid-template-columns: 60px minmax(0, 1fr) auto 15% 27%; column-gap: 8px; } }
