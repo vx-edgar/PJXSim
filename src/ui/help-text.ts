@@ -91,6 +91,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'New view name': { tip: 'Name for the view you save' },
   'Save current view': { tip: 'Save the camera as a view', key: '@saveView', desc: 'Keeps the camera position, analysis mode and look (Grid, Beams, Boxy, X-ray, Scale, Blend). Shift V does it at once and names the view View 1, View 2 and so on. It appears in the report dialog.' },
   'From seat': { tip: 'Look from a seat or a person', desc: 'Puts the camera at a seat\'s eye height or a person\'s eyes, as the audience sees it.' },
+  'seat.stick': { name: 'Look around', tip: 'Push to look around', desc: 'Turns your head while you hold it, faster the further you push. Let go to stop. Tap the view beside it to go back.' },
   'view.seat.pick': { name: 'From seat', tip: 'Look from this seat' },
   Coverage: { tip: 'Where each projector lands', key: '@coverage', desc: 'Shows where projected light lands, brighter where there is more of it (estimate): the brightest projector is full, the others dimmer by their lux. Dark = shadow. Looks: Settings › Look › Coverage look.' },
   'view.analysis': { name: 'Analysis', tip: 'Choose what the colours show', desc: 'Coverage, Overlap, Pixels, Brightness or Cameras. The button shows the one in use.' },
