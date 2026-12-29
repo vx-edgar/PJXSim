@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 // Headless browsers here have no GPU: WebGL runs on SwiftShader (CPU), so timings are not real-machine numbers.
 const gl = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-features=LocalNetworkAccessChecks']; // the last: e2e/drive.spec.ts plays Firebase on localhost for a page of the public site
 // Every inspector section starts open, so a test can reach any field; e2e/sections.spec.ts checks the accordion a person gets.
+// Lengths are typed in metres in the tests; the app itself starts in mm (e2e/number-fields.spec.ts).
 const kinds = ['projector', 'surface', 'group', 'component', 'effector', 'seat', 'camera', 'measurement', 'multi'];
-const stored = (defaults = {}, more: { name: string; value: string }[] = []) => ({ cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'pjx:defaults', value: JSON.stringify({ ...defaults, sections: Object.fromEntries(kinds.map((k) => [k, { shut: [] }])) }) }, ...more] }] });
+const stored = (defaults = {}, more: { name: string; value: string }[] = []) => ({ cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'pjx:defaults', value: JSON.stringify({ units: 'm', unitsRev: 1, ...defaults, sections: Object.fromEntries(kinds.map((k) => [k, { shut: [] }])) }) }, ...more] }] });
 const slow = process.env.CI ? 3 : 1; // GitHub's machines draw three to four times slower
 export default defineConfig({
   testDir: 'e2e',

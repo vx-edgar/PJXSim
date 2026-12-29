@@ -173,5 +173,5 @@ PJxSim remembers which ones are folded. On an iPad held upright one handle folds
 ## Axes, units and labels
 
 - **Z is up** everywhere: in the fields, the handles, the report and the CSV. X is left / right and Y is front / back. Red is X, green is Y, blue is Z.
-- Lengths are in metres unless you pick mm, cm or inches in [Settings](28-settings.md). Angles are in degrees. Lens shift is in percent of the image width (horizontal) or height (vertical). Pixel size is in millimetres.
+- Lengths are in mm unless you pick cm, m or inches in [Settings](28-settings.md). Angles are in degrees. Lens shift is in percent of the image width (horizontal) or height (vertical). Pixel size is in millimetres.
 - The selected projector shows its image **width** and **height**, **throw ratio** and **throw distance** in the view. Under the **+** it shows its own brightness there (lux, an estimate) and its pixel size.

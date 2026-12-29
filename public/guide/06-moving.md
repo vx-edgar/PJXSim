@@ -68,12 +68,13 @@ The blue highlight goes away while you drag, so you see the item itself, and com
 
 1. Select the item and open **Position** or **Rotation** in the inspector.
 2. Type a value and press **Enter**.
-3. Or press on the number itself and drag: up for more, down for less. Click a field and two small arrows open beside it: press, hold or drag them. The arrow keys, the mouse wheel over the field and dragging its label work too.
-4. Every step is 1. Hold **Shift** for coarse steps of 10, **Ctrl/⌘** for fine steps of 0.1. A few fields outside the inspector, such as the snap angle, have their own step.
+3. Or press on the number itself and drag: up for more, down for less. Click a field and two small arrows open beside it: press, hold or drag them. The arrow keys and dragging its label sideways work too. The mouse wheel only scrolls the panel; it never changes a number.
+4. One step is 10 for lengths in mm and 1 for most other numbers. A few have a step that suits them: 100 for lumens, 0.01 for the throw ratio. Hold **Shift** for steps ten times as big, **Ctrl/⌘** for a tenth. Truss and scaffold sizes go from one catalogue size to the next.
+5. **Right-click** a number to bring its default back: what a new item starts with, for example 0 for a position or an angle, 100 % for a scale and the maker's figure for lumens. The start and end of a measurement, its length and the throw distance have no default.
 
 ![The arrows beside the field being edited](img/06-arrows.jpg)
 
-**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for 1, 0.1 or 10. Dragging sideways on a number changes it without opening the keyboard; hold it for a moment, tap it first or use an Apple Pencil to drag in any direction. The panel stays still while a value changes. A quick swipe up or down still scrolls it.
+**On an iPad** the first tap makes the field bigger, with big arrows beside it. Tap it again to type: only then the keyboard opens. The number between the arrows is the size of a step: tap it for a tenth or ten times as much. The round arrow brings the default back. Dragging sideways on a number changes it without opening the keyboard; hold it for a moment, tap it first or use an Apple Pencil to drag in any direction. The panel stays still while a value changes. A quick swipe up or down still scrolls it.
 
 ![Position, anchor point and duplicate fields](img/06-fields.jpg)
 

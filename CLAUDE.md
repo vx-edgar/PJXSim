@@ -12,7 +12,7 @@ Owner: Edgar. He adds his own features ("sprinkles"), so the code must stay easy
 - Phases: 1 projection core (built), 2 advanced projection, 3 LED walls, 4 sharing (confirm hosting with Edgar first). Design: `docs/superpowers/specs/`.
 - Every lux / nits figure in the UI, report and CSV is labelled an estimate.
 - Axes: the person sees **Z up** (fields, gizmo colours, axis letters, report, CSV), like Mapping Matter. Data, project files, sprinkles and three.js stay **Y up**; convert only at the UI / export edge with `src/core/axes.ts` (`toUp`, `fromUp`, `rotToUp`, `axisFromUp`).
-- Units: metres in scene and files; degrees in the UI, radians in code; lens shift in % of image width (H) / height (V); pixel size in mm.
+- Units: metres in scene and files, shown in the unit chosen in Settings (mm unless changed; `src/core/length.ts`); degrees in the UI, radians in code; lens shift in % of image width (H) / height (V); pixel size in mm.
 - No artificial caps (projector count, model size). Library specs come from manufacturers' public sheets, each with its `source` URL. Panasonic first.
 - Each phase ships a tickable checklist for Edgar (`docs/checklists/`, plus a claude.ai Sheet).
 - Smallest change that works; no new dependency for a few lines.

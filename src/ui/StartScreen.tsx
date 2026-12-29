@@ -127,7 +127,7 @@ export function StartScreen({ send }: { send?: (p: HomePick) => void }) {
   const last = q ? undefined : recent?.[0];
   const rest = last && !asList.value && !filtering(here) ? shown!.slice(1) : shown; // the list is complete
   const starts: [string, ComponentChildren, string, string, () => void][] = [
-    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene in metres', () => go({ kind: 'new' })],
+    ['home.new', <IconPlus size={15} />, 'Empty project', 'A blank scene', () => go({ kind: 'new' })],
     ['home.preset', <IconPreset size={15} />, 'From a preset', 'Wall, dome, room or building with projectors placed', () => go({ kind: 'preset' })],
     ['home.import', <IconCube size={15} />, 'Import a 3D model', 'OBJ, GLB, DAE, FBX or SKP', () => go({ kind: 'import' })],
     ['home.open', <IconOpen size={15} />, 'Open a project file', 'A .pjx saved from PJxSim', () => go({ kind: 'open' })],

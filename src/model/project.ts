@@ -1,5 +1,5 @@
 // Factories for project data. Surface params are metres; angleDeg (curved arc, dome slice) is degrees.
-import type { Layer, Project, Seat, Surface, SurfaceKind } from './types';
+import type { Layer, Project, Seat, Surface, SurfaceKind, Vec3 } from './types';
 import { newId } from '../core/ids';
 import { resolveScene } from './scene';
 import { folded } from './fold';
@@ -35,6 +35,9 @@ export function createSurface(kind: SurfaceKind, fields: Partial<Surface> = {}):
   return { id: newId('srf'), name: `${LABEL[kind]} ${count}`, kind, visible: true, position: [0, 0, 0], rotation: [0, 0, 0],
     ...(kind === 'scaffold-tower' ? { levels: [2] } : {}), ...(kind === 'screen' ? screenFields(screenById(DEFAULT_SCREEN)!) : {}), ...(kind === 'person' ? { person: 'man-standing' as const } : {}), ...fields, params: { ...DEFAULT_PARAMS[kind], ...fields.params } };
 }
+
+// What a new array or symmetry starts with.
+export const EFFECT_START = { count: { line: 4, circle: 6, mirror: 4 }, step: [2, 0, 0] as Vec3, angleDeg: 360 };
 
 export const createLayer = (name: string): Layer => ({ id: newId('lay'), name });
 export const createSeat = (fields: Partial<Seat> = {}): Seat => ({ id: newId('seat'), name: 'Seat', position: [0, 0, 8], eyeHeight: 1.2, ...fields });

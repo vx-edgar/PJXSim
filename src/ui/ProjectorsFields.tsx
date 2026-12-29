@@ -5,7 +5,7 @@ import { app, deg, rad } from './app-parts';
 import { Num, Group } from './fields';
 import { AimLock, CLAMP_TEXT, CUSTOM_LIMITS, ModelPicker, StackFields } from './Inspector';
 import { findModel } from '../library/library';
-import { changeModel, clampToLens } from '../model/projector';
+import { changeModel, clampToLens, startThrow } from '../model/projector';
 import { fromAnchor, originAnchor, toWorld, turnAboutPivot } from '../model/scene';
 import { toUp, fromUp } from '../core/axes';
 import type { Projector, Project, Vec3 } from '../model/types';
@@ -59,24 +59,24 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
     </Group>
     <Group title={title('Lens')}>
       <div class="xyz">
-        <Num label="Throw" {...shared(list, (x) => x.throwRatio)} onCommit={(v) => patch('Zoom', { throwRatio: v })} />
+        <Num label="Throw" step={0.01} digits={3} reset={oneModel && oneLens ? startThrow(first.limits) : undefined} {...shared(list, (x) => x.throwRatio)} onCommit={(v) => patch('Zoom', { throwRatio: v })} />
         <Num label="H shift" unit="%" reset={0} digits={1} {...shared(list, (x) => x.shiftH)} onCommit={(v) => patch('Lens shift', { shiftH: v })} />
         <Num label="V shift" unit="%" reset={0} digits={1} {...shared(list, (x) => x.shiftV)} onCommit={(v) => patch('Lens shift', { shiftV: v })} />
       </div>
     </Group>
     <Group title={title('Light')}>
       <div class="xyz">
-        <Num label="Lumens" step={100} digits={0} {...shared(list, (x) => x.lumens)} onCommit={(v) => patch('Lumens', { lumens: Math.max(1, v) })} />
+        <Num label="Lumens" step={100} digits={0} reset={model?.lumens} {...shared(list, (x) => x.lumens)} onCommit={(v) => patch('Lumens', { lumens: Math.max(1, v) })} />
         <label class="f"><span>{same(list, (x) => x.color) ? 'Colour' : 'Colour (mixed)'}</span><input type="color" aria-label="Colour" class="swatch" value={first.color} onChange={(e) => patch('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
     <Group title={title('Position')}>
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="m" {...shared(list, (x) => shown(project, x)[i])} onCommit={(v) => move(i, v)} />)}</div>
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="m" reset={0} {...shared(list, (x) => shown(project, x)[i])} onCommit={(v) => move(i, v)} />)}</div>
       {list.some((x) => originAnchor(project, x)) && <p class="muted small">Inside an anchor, counted from that anchor.</p>}
     </Group>
     <Group title={title('Aim / Rotation')}>
       <AimLock list={list} />
-      <div class="xyz">{(['pan', 'tilt', 'roll'] as const).map((k) => <Num key={k} label={k[0].toUpperCase() + k.slice(1)} unit="°" digits={1} step={1} {...shared(list, (x) => deg(x[k]))} onCommit={(v) => turn({ [k]: rad(v) })} />)}</div>
+      <div class="xyz">{(['pan', 'tilt', 'roll'] as const).map((k) => <Num key={k} label={k[0].toUpperCase() + k.slice(1)} unit="°" digits={1} reset={0} {...shared(list, (x) => deg(x[k]))} onCommit={(v) => turn({ [k]: rad(v) })} />)}</div>
     </Group>
   </>;
 }

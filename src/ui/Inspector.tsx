@@ -4,7 +4,7 @@ import { caseOffset, throwDistance, tipOffset } from '../model/hardware';
 import { focused, glass, SHARP, sharpRange } from '../model/focus';
 import { measureColor, GUIDE_COLOR } from '../core/view-prefs';
 import { ShiftPad } from './ShiftPad';
-import { fmtLen, fmtLens } from '../core/length';
+import { fmtLen, fmtLens, lenFactor, lenLabel, parseLen } from '../core/length';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import * as THREE from 'three';
@@ -16,7 +16,7 @@ import { SECTIONS, isOpen, kindOf, setAllOpen, type Kind } from './sections';
 import { IconTrash, IconFrame, IconChevron } from './icons';
 import { allModels, findModel, suggestLenses, imageLimits } from '../library/library';
 import type { ProjectorModel } from '../library/types';
-import { basis, changeModel, clampToLens } from '../model/projector';
+import { basis, changeModel, clampToLens, startThrow } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
 import { atLength, formatDistance } from '../scene/measure-math';
@@ -29,6 +29,8 @@ import { ndiNote } from '../core/ndi';
 import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
+import { DEFAULT_PARAMS, EFFECT_START } from '../model/project';
+import { PRESET_DIMS } from '../presets/presets';
 import { DEFAULT_MIRROR, beamOnPlate, beamStart, fitPlate, folded } from '../model/fold';
 import { ancestors, isEffector, originAnchor, fromAnchor, toWorld, contentTargets, isCamera, moveNode, untieEnd, editSpread, descendants, setPivotWorld, turnAboutPivot, findPosed, projectorBodyWorld, componentOf, componentName, copiesOf, copyScale, setCopyScale } from '../model/scene';
 import { CameraFields } from './CameraFields';
@@ -48,10 +50,11 @@ function NodalFields({ p }: { p: Projector }) {
     const x = d.projectors.find((y) => y.id === p.id); if (!x) return;
     setPivotWorld(x, new THREE.Vector3(...offset).applyEuler(new THREE.Euler(x.tilt, x.pan, x.roll, 'YXZ')).add(new THREE.Vector3(...projectorBodyWorld(x))).toArray() as Vec3);
   });
-  return <Vec sub label="Anchor point = lens nodal point (offset from the case)" v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
+  const own = p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0] as Vec3;
+  return <Vec sub label="Anchor point = lens nodal point (offset from the case)" reset={own} v={p.body ? p.body.map((c) => -c) as Vec3 : [0, 0, 0]} onCommit={(v) => move('Anchor point', v)}>
     <div class="actions">
       <button class="btn" title="Drag the anchor point in the view" aria-pressed={tool.value === 'pivot'} onClick={() => { tool.value = tool.value === 'pivot' ? 'move' : 'pivot'; app.refreshHandles(); }}>Drag it <kbd>P</kbd></button>
-      <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', p.hardware ? caseOffset(p.hardware).map((c) => -c) as Vec3 : [0, 0, 0])}>Reset</button>
+      <button class="btn" title="Back to the lens nodal point from the projector data" onClick={() => move('Reset anchor point', own)}>Reset</button>
     </div>
   </Vec>;
 }
@@ -104,7 +107,7 @@ function CopyFields({ x }: { x: SceneNode | Instance }) {
       <RotFields r={x.rotation} onCommit={(r) => move(x.position, r)} />
     </Group>
     <Group title="Scale this copy">
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((l, i) => { const a = UP_AXIS[i]; return <Num key={l} label={`Scale ${l}`} unit="%" digits={1} step={1} min={0.01}
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((l, i) => { const a = UP_AXIS[i]; return <Num key={l} label={`Scale ${l}`} unit="%" digits={1} min={0.01} reset={100}
         value={Math.abs(k[a]) * 100} onCommit={(v) => scaleAxis(a, v)} />; })}</div>
       <div class="actions wrap">
         {(['X', 'Y', 'Z'] as const).map((l, i) => <button key={l} class="btn small" aria-pressed={k[UP_AXIS[i]] < 0} onClick={() => flip(UP_AXIS[i])}>Flip {l}</button>)}
@@ -158,7 +161,7 @@ function RoomFields({ n }: { n: SceneNode }) {
   const inside = descendants(app.store.project.value, n.id);
   const parts = ROOM_PARTS.map((k) => inside.find((x): x is Surface => 'params' in x && x.roomPart === k)).filter((x) => !!x), door = roomDoor(app.store.project.value, n.id);
   return <>
-    <div class="xyz">{ROOM_SIZES.map(([k, label]) => <Num key={k} label={label} unit="m" min={0.1} value={n.room![k]} onCommit={(v) => app.store.commit('Room size', (d) => resizeRoom(d, n.id, { [k]: v }))} />)}</div>
+    <div class="xyz">{ROOM_SIZES.map(([k, label]) => <Num key={k} label={label} unit="m" min={0.1} reset={PRESET_DIMS.room[k]} value={n.room![k]} onCommit={(v) => app.store.commit('Room size', (d) => resizeRoom(d, n.id, { [k]: v }))} />)}</div>
     {parts.length > 0 && <div class="f" role="group" aria-label="Accepts light"><span>Accepts light</span>
       <div class="light-parts">{parts.map((s) => <LightCheck key={s.id} s={s} label={PART_NAME[s.roomPart!]} />)}</div></div>}
     <label class="check"><input type="checkbox" checked={!!door?.visible} onChange={(e) => { const on = e.currentTarget.checked; app.store.commit(on ? 'Door on' : 'Door off', (d) => setRoomDoor(d, n.id, on)); }} /> Door</label>
@@ -191,7 +194,7 @@ function GainFields({ ss }: { ss: Surface[] }) {
         onInput={(e) => { const x = m.group.items[+e.currentTarget.value]; set(x.gain, x.name, 'material'); }} onChange={app.store.endMerge} />
       <span class="stops" aria-hidden="true">{m.group.items.map((x) => <i key={x.name} />)}</span>
       <span class="range-ends muted small"><span>{m.group.items[0].name}</span><span>{m.group.items.at(-1)!.name}</span></span></label>}
-    <Num label="Gain" step={0.05} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
+    <Num label="Gain" step={0.05} digits={3} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
     {m && <p class="muted small">A typical gain (estimate){m.item.note && `: ${m.item.note}`}.{s.rear && ' Front projection only: type a rear gain.'}</p>}
     {f && <p class="muted small">{f.name}: gain {f.gain.toFixed(1)}, viewing angle {f.angle}°. {s.rear && 'Sold for front projection: type a rear gain. '}<a href={f.source} target="_blank" rel="noreferrer">maker's sheet</a></p>}
   </>;
@@ -242,10 +245,10 @@ function EffectorFields({ e }: { e: Effector }) {
       <label class="f"><span>Effect</span><select class="field" value={e.effect} onChange={(ev) => arc('Change effect', (x) => { x.effect = ev.currentTarget.value as Effector['effect']; })}>
         {Object.entries(EFFECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
       <p class="muted small">Repeats {names.join(", ") || "what is in its folder"} and anything you drop into its folder in the scene list. The copies follow every change.</p>
-      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} step={1} min={1} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
-      {e.effect === 'line' && <Vec label="Step between copies (in the array's own axes)" v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />}
+      {e.effect !== 'mirror' && <Num label="Count (with the source)" digits={0} min={1} reset={EFFECT_START.count[e.effect]} value={e.count} onCommit={(v) => arc('Count', (x) => { x.count = Math.max(1, Math.round(v)); })} />}
+      {e.effect === 'line' && <Vec label="Step between copies (in the array's own axes)" reset={EFFECT_START.step} v={e.step} onCommit={(v) => arc('Step', (x) => { x.step = v; })} />}
       {e.effect === 'circle' && <>
-        <Num label="Angle" unit="°" digits={1} step={5} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
+        <Num label="Angle" unit="°" digits={1} reset={EFFECT_START.angleDeg} value={e.angleDeg} onCommit={(v) => arc('Angle', (x) => { x.angleDeg = v; })} />
         <label class="check"><input type="checkbox" checked={full} onChange={(ev) => arc('Angle', (x) => { x.angleDeg = ev.currentTarget.checked ? 360 : 180; })} /> Full circle (copies spread evenly)</label>
       </>}
       {e.effect !== 'mirror' && <div class="f"><span>Spread</span><div class="seg" role="radiogroup" aria-label="Spread">
@@ -358,9 +361,9 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
       {value === 'video' && <VideoPick v={o.video} onPick={(video) => set('Projector video', { video })} />}
       {value && <>
         {grid && <div class="xyz">
-          <Num label="Cells across" digits={0} min={1} {...num('cellsX')} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
-          <Num label="Cells down" digits={0} min={0} {...num('cellsY')} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
-          {value === 'grid' && <Num label="Line width" unit="px" digits={0} min={1} {...num('lineWidth')} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
+          <Num label="Cells across" reset={DEFAULT_PATTERN.cellsX} digits={0} min={1} {...num('cellsX')} onCommit={(v) => set('Pattern cells', { cellsX: Math.max(1, Math.round(v)) }, 'pcx')} />
+          <Num label="Cells down" reset={DEFAULT_PATTERN.cellsY ?? 0} digits={0} min={0} {...num('cellsY')} onCommit={(v) => set('Pattern cells', { cellsY: Math.round(v) > 0 ? Math.round(v) : null }, 'pcy')} />
+          {value === 'grid' && <Num label="Line width" reset={DEFAULT_PATTERN.lineWidth} unit="px" digits={0} min={1} {...num('lineWidth')} onCommit={(v) => set('Pattern line', { lineWidth: Math.max(1, v) }, 'plw')} />}
         </div>}
         {grid && <div class="xyz">
           <label class="f"><span>Lines</span><input type="color" class="swatch" value={o.line} onChange={(e) => set('Pattern colour', { line: e.currentTarget.value })} /></label>
@@ -380,7 +383,7 @@ function PatternPicker({ ids, value }: { ids: string[]; value: string }) {
         <label class="check"><input type="checkbox" {...tick('border')} onChange={(e) => set('Pattern border', { border: e.currentTarget.checked })} /> Border round the image</label>
         {tick('border').checked && <div class="xyz">
           <label class="f"><span>Border colour</span><input type="color" class="swatch" value={o.borderColor} onChange={(e) => set('Pattern border', { borderColor: e.currentTarget.value })} /></label>
-          <Num label="Border width" unit="px" digits={0} min={1} {...num('borderWidth')} onCommit={(v) => set('Pattern border', { borderWidth: Math.max(1, v) }, 'pbw')} />
+          <Num label="Border width" reset={DEFAULT_PATTERN.borderWidth} unit="px" digits={0} min={1} {...num('borderWidth')} onCommit={(v) => set('Pattern border', { borderWidth: Math.max(1, v) }, 'pbw')} />
         </div>}
       </>}
     </Group>
@@ -411,11 +414,12 @@ export function edit<T extends { id: string }>(id: string, label: string, fn: (x
 }
 
 // Coordinates are shown and typed with Z up (see core/axes); the data stays Y up.
-export function Vec({ label, v, onCommit, unit = 'm', id, sub, children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; id?: string; sub?: boolean; children?: ComponentChildren }) {
-  const u = toUp(v), Box = sub ? Sub : Group;
+// reset: what a right-click brings back, the origin unless said otherwise; null = these have no default
+export function Vec({ label, v, onCommit, unit = 'm', id, sub, reset = [0, 0, 0], children }: { label: string; v: Vec3; onCommit: (v: Vec3) => void; unit?: string; reset?: Vec3 | null; id?: string; sub?: boolean; children?: ComponentChildren }) {
+  const u = toUp(v), back = reset && toUp(reset), Box = sub ? Sub : Group;
   return (
     <Box title={label} id={id}>
-      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
+      <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit={unit} value={u[i]} reset={back?.[i]} onCommit={(n) => { const c = [...u] as Vec3; c[i] = n; onCommit(fromUp(c)); }} />)}</div>
       {children}
     </Box>
   );
@@ -430,19 +434,19 @@ export function Position({ x, label = 'Position', onCommit, children }: { x: { p
 }
 export function RotFields({ r, onCommit }: { r: Vec3; onCommit: (r: Vec3) => void }) {
   const u = rotToUp(r);
-  return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} step={1} value={deg(u[i])}
+  return <div class="xyz">{(['X', 'Y', 'Z'] as const).map((a, i) => <Num key={a} label={a} unit="°" digits={1} reset={0} value={deg(u[i])}
     onCommit={(v) => { const c = [...u] as Vec3; c[i] = rad(v); onCommit(rotFromUp(c)); }} />)}</div>;
 }
 
 const inches = (m: number) => `${Math.round(m / 0.0254)} in`;
-const diagText = (m: number) => `${m.toFixed(2)} m (${inches(m)})`;
+const diagText = (m: number) => `${fmtLen(m)} (${inches(m)})`;
 
 // What the lens is focused on: the image centre, or a typed distance. From where to where it is sharp comes from the maker's figures.
 function Focus({ p, depth, set }: { p: Projector; depth: number | null; set: (focus: number | undefined) => void }) {
-  const auto = p.focus == null, at = p.focus ?? (depth === null ? null : depth - tipOffset(p)), r = sharpRange(focused(p, depth)), g = glass(p);
+  const auto = p.focus == null, centre = depth === null ? null : depth - tipOffset(p), at = p.focus ?? centre, r = sharpRange(focused(p, depth)), g = glass(p);
   return <Sub title="Focus">
     <label class="check"><input type="checkbox" checked={auto} disabled={auto && at === null} onChange={() => set(auto ? Math.max(0.01, +at!.toFixed(3)) : undefined)} /> Focus on the image centre</label>
-    {at !== null && <Num label="Focus distance" unit="m" min={0.01} value={at} onCommit={set} />}
+    {at !== null && <Num label="Focus distance" unit="m" min={0.01} value={at} reset={centre ?? undefined} onCommit={(v) => set(centre !== null && Math.abs(v - centre) < 1e-5 ? undefined : v)} />}
     <p class="muted small">{!g ? 'No sharpness for this lens: its focal length, F-number or chip size is not in the library.'
       : r ? <>Sharp ({100 * SHARP} % or better) from <b>{fmtLen(r.near)}</b> {r.far === Infinity ? 'on, with no far end' : <>to <b>{fmtLen(r.far)}</b></>}. Estimate.</> : 'Aim it at a surface, or type a distance.'}</p>
     {g && <p class="muted small">At this zoom: {g.focal.toFixed(1)} mm, F{g.stop.toFixed(2)}.</p>}
@@ -496,7 +500,7 @@ function ProjectorFields({ p }: { p: Projector }) {
       <Slider onDone={app.store.endMerge} label="Shift vertical" value={p.shiftV} min={L.shiftVMin} max={L.shiftVMax} step={0.5} reset={0} format={(v) => `${v.toFixed(0)} %`}
         onInput={(v) => set('Lens shift', { shiftV: v }, `shiftV:${p.id}`)} />
       <div class="xyz">
-        <Num label="Throw" value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />
+        <Num label="Throw" step={0.01} digits={3} reset={startThrow(L)} value={p.throwRatio} onCommit={(v) => set('Zoom', { throwRatio: v })} />
         <Num label="H shift" unit="%" reset={0} value={p.shiftH} digits={1} onCommit={(v) => set('Lens shift', { shiftH: v })} />
         <Num label="V shift" unit="%" reset={0} value={p.shiftV} digits={1} onCommit={(v) => set('Lens shift', { shiftV: v })} />
       </div>
@@ -516,29 +520,29 @@ function ProjectorFields({ p }: { p: Projector }) {
       </dl>
       <Focus p={p} depth={hit ? dot(sub(hit.point, f.position), basis(f).forward) : null} set={(focus) => set('Focus distance', { focus })} />
       {outside && lim && <p class="warn small" role="status">{outside === 'big'
-        ? `Bigger than the largest image the maker gives for this lens (${inches(lim[1])}, ${lim[1].toFixed(2)} m diagonal): it may not focus sharply and will look dim. Move closer or zoom in.`
-        : `Smaller than the smallest image the maker gives for this lens (${inches(lim[0])}, ${lim[0].toFixed(2)} m diagonal): it may not focus. Move further away or zoom out.`}</p>}
+        ? `Bigger than the largest image the maker gives for this lens (${inches(lim[1])}, ${fmtLen(lim[1])} diagonal): it may not focus sharply and will look dim. Move closer or zoom in.`
+        : `Smaller than the smallest image the maker gives for this lens (${inches(lim[0])}, ${fmtLen(lim[0])} diagonal): it may not focus. Move further away or zoom out.`}</p>}
     </Group>
     <Position x={p} onCommit={(v) => set('Move', { position: v })}><NodalFields p={p} /></Position>
     <Group title="Aim / Rotation">
       <AimLock list={[p]} />
       <div class="xyz">
-        <Num label="Pan" unit="°" digits={1} step={1} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
-        <Num label="Tilt" unit="°" digits={1} step={1} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
-        <Num label="Roll" unit="°" digits={1} step={1} value={deg(p.roll)} onCommit={(v) => turn({ roll: rad(v) })} />
+        <Num label="Pan" unit="°" digits={1} reset={0} value={deg(p.pan)} onCommit={(v) => turn({ pan: rad(v) })} />
+        <Num label="Tilt" unit="°" digits={1} reset={0} value={deg(p.tilt)} onCommit={(v) => turn({ tilt: rad(v) })} />
+        <Num label="Roll" unit="°" digits={1} reset={0} value={deg(p.roll)} onCommit={(v) => turn({ roll: rad(v) })} />
       </div>
       <p class="muted small">Tip: hold Alt (⌥) and click a surface to aim the selected projector there.</p>
       <Sub title="Image centre">
       <p class="muted small">{hit ? <>The <b>+</b> on the surface: {fmtLens(toUp(hit.point), ', ')}</> : 'Not aimed at a surface.'}</p>
       {p.aimLock && <>
-        <Vec sub label="Locked to" v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
+        <Vec sub label="Locked to" reset={null} v={p.aimLock} onCommit={(v) => edit<Projector>(p.id, 'Move aim lock', (x) => { x.aimLock = v; })} />
         <p class="muted small">{ancestors(app.store.project.value, p).some(isEffector) ? 'Move the projector: it keeps aiming here. The array takes this point along, and each copy has its own.' : 'Move the projector anywhere: it keeps aiming here.'}</p>
       </>}
       </Sub>
     </Group>
     <Group title="Light">
       <div class="xyz">
-        <Num label="Lumens" step={100} digits={0} value={p.lumens} onCommit={(v) => set('Lumens', { lumens: Math.max(1, v) })} />
+        <Num label="Lumens" step={100} digits={0} reset={model?.lumens} value={p.lumens} onCommit={(v) => set('Lumens', { lumens: Math.max(1, v) })} />
         <label class="f"><span>Colour</span><input type="color" class="swatch" value={p.color} onChange={(e) => set('Colour', { color: e.currentTarget.value })} /></label>
       </div>
     </Group>
@@ -564,8 +568,8 @@ export function StackFields({ ids, image }: { ids: string[]; image?: { width: nu
   const pct = (v: number) => `${(+v.toFixed(0) || 0)} %`; // || 0: no "-0"
   return <Sub title="Stack">
     <div class="xyz two">
-      <Num label="Projectors in the stack" digits={0} step={1} min={1} {...shared(list, (x) => x.stack?.units ?? 1)} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
-      {s && <Num label="Gap between cases" unit="m" step={0.01} min={0} {...shared(list, stackGap)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
+      <Num label="Projectors in the stack" digits={0} reset={1} min={1} {...shared(list, (x) => x.stack?.units ?? 1)} onCommit={(v) => set('Stack', { units: Math.max(1, Math.round(v)) })} />
+      {s && <Num label="Gap between cases" unit="m" min={0} reset={stackGap({ ...p, stack: { ...s, gap: undefined } })} {...shared(list, stackGap)} onCommit={(v) => { if (least !== null && v < least - 1e-6) toast(`Set to ${fmtLen(least)}: the clearance the maker asks for here`); set('Stack gap', { gap: Math.max(0, v) }); }} />}
     </div>
     {s && <div class="f"><span>Others go</span><div class="seg" role="radiogroup" aria-label="Others go">
       {STACK_SIDES.map((k) => <button key={k} role="radio" aria-checked={oneSide && s.side === k} class={oneSide && s.side === k ? 'on' : ''} onClick={() => set('Stack side', { side: k })}>{k[0].toUpperCase() + k.slice(1)}</button>)}
@@ -591,14 +595,14 @@ function MirrorFields({ list }: { list: Projector[] }) {
     <label class="check"><input type="checkbox" checked={all} indeterminate={some && !all} onChange={(e) => set('Fold mirror', { on: e.currentTarget.checked })} /> Mirror in front of the lens</label>
     {all && <>
       <div class="xyz">
-        <Num label="Distance" unit="m" digits={2} step={0.05} min={0.01} {...of((m) => m.distance)} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
-        <Num label="Mirror tilt" unit="°" digits={1} step={1} {...of((m) => deg(m.tilt))} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
-        <Num label="Mirror turn" unit="°" digits={1} step={1} {...of((m) => deg(m.turn))} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
+        <Num label="Distance" unit="m" digits={2} min={0.01} reset={DEFAULT_MIRROR.distance} {...of((m) => m.distance)} onCommit={(v) => set('Mirror distance', { distance: Math.max(0.01, v) })} />
+        <Num label="Mirror tilt" unit="°" digits={1} reset={deg(DEFAULT_MIRROR.tilt)} {...of((m) => deg(m.tilt))} onCommit={(v) => set('Mirror tilt', { tilt: rad(v) })} />
+        <Num label="Mirror turn" unit="°" digits={1} reset={deg(DEFAULT_MIRROR.turn)} {...of((m) => deg(m.turn))} onCommit={(v) => set('Mirror turn', { turn: rad(v) })} />
       </div>
       <div class="xyz">
-        <Num label="Plate width" unit="mm" digits={0} step={10} min={10} {...of((m) => m.width * 1000)} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
-        <Num label="Plate height" unit="mm" digits={0} step={10} min={10} {...of((m) => m.height * 1000)} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
-        <Num label="Reflectivity" unit="%" digits={0} step={1} min={1} {...of((m) => m.reflect * 100)} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
+        <Num label="Plate width" unit="mm" digits={0} reset={DEFAULT_MIRROR.width * 1000} min={10} {...of((m) => m.width * 1000)} onCommit={(v) => set('Plate width', { width: Math.max(0.01, v / 1000) })} />
+        <Num label="Plate height" unit="mm" digits={0} reset={DEFAULT_MIRROR.height * 1000} min={10} {...of((m) => m.height * 1000)} onCommit={(v) => set('Plate height', { height: Math.max(0.01, v / 1000) })} />
+        <Num label="Reflectivity" unit="%" digits={0} reset={DEFAULT_MIRROR.reflect * 100} min={1} {...of((m) => m.reflect * 100)} onCommit={(v) => set('Reflectivity', { reflect: Math.min(1, Math.max(0.01, v / 100)) })} />
       </div>
       {past > 0 && <p class="warn small">{list.length > 1 && `On ${past} of ${list.length}: `}The beam runs past the plate (red). Fit the plate to the beam, move it closer, or tilt it less.</p>}
       <div class="actions"><button class="btn" onClick={() => every('Fit plate to beam', fitPlate)}>Fit plate to beam</button></div>
@@ -639,12 +643,12 @@ function DoorFields({ s, walls }: { s: Surface; walls: Surface[] }) {
   const place = (label: string, id: string, x = 0, y = 0) => app.store.commit(label, (d) => { const w = d.surfaces.find((q) => q.id === id), me = d.surfaces.find((q) => q.id === s.id); if (w && me) putInWall(me, w, x, y); });
   const at = wall && alongWall(s, wall);
   return <>
-    <div class="xyz"><Num label="Door width" unit="m" min={0.2} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
-      <Num label="Door height" unit="m" min={0.2} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
-      <Num label="Open by" unit="°" digits={0} step={5} min={0} max={180} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
+    <div class="xyz"><Num label="Door width" unit="m" min={0.2} reset={DEFAULT_PARAMS.door.width} value={p.width} onCommit={(v) => set('Door width', 'width', v)} />
+      <Num label="Door height" unit="m" min={0.2} reset={DEFAULT_PARAMS.door.height} value={p.height} onCommit={(v) => set('Door height', 'height', v)} />
+      <Num label="Open by" unit="°" digits={0} min={0} max={180} reset={DEFAULT_PARAMS.door.angleDeg} value={p.angleDeg} onCommit={(v) => set('Open the door', 'angleDeg', v)} /></div>
     <label class="f"><span>In wall</span><select class="field" value={wall?.id ?? ''} onChange={(e) => place('Door in wall', e.currentTarget.value)}>
       {!wall && <option value="">Free-standing</option>}{walls.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select></label>
-    {wall && at && <Num label="From the wall's middle" unit="m" value={at[0]} onCommit={(v) => place('Move door', wall.id, v, at[1])} />}
+    {wall && at && <Num label="From the wall's middle" unit="m" reset={0} value={at[0]} onCommit={(v) => place('Move door', wall.id, v, at[1])} />}
     <label class="check"><input type="checkbox" checked={!!p.hinge} onChange={(e) => set('Hinge side', 'hinge', e.currentTarget.checked ? 1 : 0)} /> Hinge on the other side</label>
     <label class="check"><input type="checkbox" checked={!!p.swing} onChange={(e) => set('Opening side', 'swing', e.currentTarget.checked ? 1 : 0)} /> Opens the other way</label>
     {!wall && <p class="muted small">Not in a wall. Pick one, or drag the door onto it, and it cuts its opening there.</p>}
@@ -691,12 +695,12 @@ function GeometryFields({ s }: { s: Surface }) {
   });
   return <Group title="Geometry">
     {s.model
-      ? <div class="xyz">{(['W', 'D', 'H'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={n} unit="m" min={0.001} disabled={!base}
+      ? <div class="xyz">{(['W', 'D', 'H'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={n} unit="m" min={0.001} disabled={!base} reset={base?.[a]}
           value={base ? base[a] * k[a] : 0} onCommit={(v) => base && setScale(a, v / base[a])} />; })}</div>
       : <div class="xyz wrap-params">{Object.entries(s.kind === 'dome' ? { ...s.params, angleDeg: s.params.angleDeg ?? 360 } : s.params).map(([key, v]) => (key === 'angleDeg'
-          ? <Num key={key} label={s.kind === 'dome' ? 'Slice' : 'Arc'} unit="°" digits={1} step={5} value={v} min={1} max={360} onCommit={(n) => resizeParam(key, n)} />
-          : <Num key={key} label={PARAM_LABEL[key] ?? key} unit="m" value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
-    <div class="xyz">{(['X', 'Y', 'Z'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={`Scale ${n}`} unit="%" digits={1} step={1} min={0.01}
+          ? <Num key={key} label={s.kind === 'dome' ? 'Slice' : 'Arc'} unit="°" digits={1} reset={DEFAULT_PARAMS[s.kind][key]} value={v} min={1} max={360} onCommit={(n) => resizeParam(key, n)} />
+          : <Num key={key} label={PARAM_LABEL[key] ?? key} unit="m" reset={DEFAULT_PARAMS[s.kind][key]} value={v} min={0.01} onCommit={(n) => resizeParam(key, n)} />))}</div>}
+    <div class="xyz">{(['X', 'Y', 'Z'] as const).map((n, i) => { const a = UP_AXIS[i]; return <Num key={n} label={`Scale ${n}`} unit="%" digits={1} min={0.01} reset={100}
       value={k[a] * 100} onCommit={(v) => setScale(a, v / 100)} />; })}</div>
     <label class="check"><input type="checkbox" checked={linked} onChange={(e) => set(e.currentTarget.checked ? 'Keep proportions' : 'Unlink proportions', (x) => { x.unlinked = !e.currentTarget.checked || undefined; })} /> Keep proportions</label>
   </Group>;
@@ -719,26 +723,44 @@ const moveSurface = (id: string, position?: Vec3, rotation?: Vec3) => app.store.
   const x = findPosed(d, id)!; moveNode(d, id, rotation ? turnAboutPivot(structuredClone(x), (y) => { (y as Surface).rotation = rotation; }) : position!, rotation);
 });
 const cm2 = (v: number) => Math.round(v * 100) / 100;
-function StdText({ label, value, onText }: { label: string; value: string; onText: (t: string) => void }) {
+function StdText({ label, value, onText }: { label: ComponentChildren; value: string; onText: (t: string) => void }) {
   const ref = useRef<HTMLInputElement>(null), latest = useRef(value);
   latest.current = value;
   useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = value; });
   // after the edit, show what was kept (the store may have snapped it, or kept the old value)
   const change = (el: HTMLInputElement) => { onText(el.value); requestAnimationFrame(() => { if (document.activeElement !== el) el.value = latest.current; }); };
   return <label class="f"><span>{label}</span>
-    <input class="field" ref={ref} defaultValue={value} aria-label={label} onChange={(e) => change(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label>;
+    <input class="field" ref={ref} defaultValue={value} onChange={(e) => change(e.currentTarget)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }} /></label>;
 }
-function StdSelect({ label, value, options, onPick }: { label: string; value: number; options: number[]; onPick: (v: number) => void }) {
-  return <label class="f"><span>{label}</span><select class="field" value={String(value)} onChange={(e) => onPick(Number(e.currentTarget.value))}>
-    {options.map((o) => <option key={o} value={String(o)}>{o}</option>)}</select></label>;
+// A length that only takes catalogue sizes: a typed one goes to the nearest (snap), a drag or the arrow keys go from size to size (Shift: ten at a time).
+function StdLen({ label, value, snap, reset, onSet }: { label: string; value: number; snap: (m: number) => number; reset: number; onSet: (m: number) => void }) {
+  const show = (m: number) => String(+(m * lenFactor()).toFixed(3)), ref = useRef<HTMLInputElement>(null), now = useRef(value), key = useRef(`std:${Math.random()}`).current;
+  now.current = value;
+  useLayoutEffect(() => { const el = ref.current; if (el && document.activeElement !== el) el.value = show(value); });
+  const next = (dir: number) => { for (let i = 1; i <= 400; i++) { const n = snap(Math.max(0, now.current + dir * i * 0.01)); if ((n - now.current) * dir > 1e-6) return n; } return now.current; };
+  const change = (el: HTMLInputElement) => {
+    if (el.value !== show(now.current)) { const v = parseLen(el.value); if (v === null || v < 0 || (!v && snap(0))) toast(`${label}: type a length above 0`); else onSet(v); }
+    requestAnimationFrame(() => { if (document.activeElement !== el) el.value = show(now.current); });
+  };
+  return <label class="f"><span>{label} <i>{lenLabel()}</i></span>
+    <input class="field" ref={ref} data-number data-reset={show(reset)} inputMode="decimal" defaultValue={show(value)} onChange={(e) => change(e.currentTarget)} onKeyUp={() => app.store.endMerge()} onKeyDown={(e) => {
+      if (e.key === 'Enter') e.currentTarget.blur();
+      if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+      e.preventDefault();
+      const was = now.current; for (let i = e.shiftKey ? 10 : 1; i; i--) now.current = next(e.key === 'ArrowUp' ? 1 : -1);
+      if (now.current !== was) { e.currentTarget.value = show(now.current); app.store.withMerge(key, () => onSet(now.current)); }
+    }} /></label>;
+}
+function StdSelect({ label, value, options, onPick, size }: { label: string; value: number; options: number[]; onPick: (v: number) => void; size?: boolean }) { // size: these are lengths
+  return <label class="f"><span>{label}{size && <i> {lenLabel()}</i>}</span><select class="field" value={String(value)} onChange={(e) => onPick(Number(e.currentTarget.value))}>
+    {options.map((o) => <option key={o} value={String(o)}>{size ? +(o * lenFactor()).toFixed(2) : o}</option>)}</select></label>;
 }
 
-// Truss and Layher structures: every field takes only catalogue sizes (src/model/structures.ts). Sizes in metres.
+// Truss and Layher structures: every field takes only catalogue sizes (src/model/structures.ts).
 function StructureFields({ s }: { s: Surface }) {
   const p = s.params, set = (label: string, fn: (x: Surface) => void) => edit<Surface>(s.id, label, fn);
-  const length = (key: string, label: string) => <StdText label={label} value={String(p[key])} onText={(t) => {
-    const v = parseFloat(t.replace(',', '.'));
-    if (!Number.isFinite(v)) return toast(`${label}: type a length in metres`);
+  const start = DEFAULT_PARAMS[s.kind];
+  const length = (key: string, label: string) => <StdLen label={label} value={p[key]} snap={snapLength} reset={start[key]} onSet={(v) => {
     const n = snapLength(v), note = snapNote(v, n, trussPieces(n));
     if (note) toast(`${label}: ${note}`);
     set(label, (x) => { x.params[key] = n; });
@@ -748,16 +770,14 @@ function StructureFields({ s }: { s: Surface }) {
       const round = e.currentTarget.value === '1';
       set('Base plate', (x) => { x.params.plate = round ? 1 : 0; x.params.plateSize = snapToList(x.params.plateSize, round ? PLATES.round : PLATES.square); });
     }}><option value="0">Square</option><option value="1">Round</option></select></label>
-    <StdSelect label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
+    <StdSelect size label="Plate size" value={p.plateSize} options={p.plate === 1 ? PLATES.round : PLATES.square} onPick={(v) => set('Plate size', (x) => { x.params.plateSize = v; })} />
   </>;
   const hang = (s.kind === 'truss-line' || s.kind === 'truss-circle' || s.kind === 'truss-corner' || s.kind === 'truss-square') &&
-    <Num label="Hang height" unit="m" value={s.position[1]} min={0} onCommit={(v) => moveSurface(s.id, [s.position[0], Math.max(0, v), s.position[2]])} />;
+    <Num label="Hang height" unit="m" reset={5} value={s.position[1]} min={0} onCommit={(v) => moveSurface(s.id, [s.position[0], Math.max(0, v), s.position[2]])} />;
   return <Group title="Structure">
     {s.kind === 'truss-line' && <>{length('length', 'Length')}{hang}</>}
     {s.kind === 'truss-corner' && <>
-      <div class="xyz wrap-params">{CORNER_ARMS.map((k) => { const label = k[0].toUpperCase() + k.slice(1); return <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
-        const v = parseFloat(t.replace(',', '.'));
-        if (!Number.isFinite(v)) return toast(`${label}: type a length in metres, 0 for none`);
+      <div class="xyz wrap-params">{CORNER_ARMS.map((k) => { const label = k[0].toUpperCase() + k.slice(1); return <StdLen key={k} label={label} value={p[k]} snap={snapArm} reset={start[k]} onSet={(v) => {
         const n = snapArm(v), note = snapNote(v, n, n ? trussPieces(n) : undefined);
         if (note) toast(`${label}: ${note}`);
         set(`${label} arm`, (x) => { x.params[k] = n; });
@@ -765,19 +785,17 @@ function StructureFields({ s }: { s: Surface }) {
       <p class="muted small">Truss length out of each side of the block; 0 = none.</p>
       {hang}</>}
     {s.kind === 'truss-square' && <>
-      <div class="xyz">{([['width', 'Width'], ['depth', 'Depth']] as const).map(([k, label]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
-        const v = parseFloat(t.replace(',', '.'));
-        if (!(v > 0)) return toast(`${label}: type a size in metres`);
+      <div class="xyz">{([['width', 'Width'], ['depth', 'Depth']] as const).map(([k, label]) => <StdLen key={k} label={label} value={p[k]} snap={snapOuter} reset={start[k]} onSet={(v) => {
         const n = snapOuter(v), note = snapNote(v, n, trussPieces(n - 2 * TRUSS.size));
         if (note) toast(`${label}: ${note} + 2 corner blocks`);
         set(label, (x) => { x.params[k] = n; });
       }} />)}</div>
-      <p class="muted small">Outside size, corner blocks included ({TRUSS.size} m each): 2 blocks + a stocked truss run per side.</p>
+      <p class="muted small">Outside size, corner blocks included ({fmtLen(TRUSS.size)} each): 2 blocks + a stocked truss run per side.</p>
       {hang}</>}
     {s.kind === 'truss-circle' && <>
-      <StdText label="Diameter" value={String(p.diameter)} onText={(t) => {
-        const d = snapDiameter(t, p.diameter);
-        if (String(d) !== t.trim()) toast(`Diameter: stocked sizes are ${DIAMETERS.join(', ')} m. Set to ${d} m.`);
+      <StdLen label="Diameter" value={p.diameter} snap={(v) => snapDiameter(String(v), p.diameter)} reset={start.diameter} onSet={(v) => {
+        const d = snapDiameter(String(v), p.diameter);
+        if (Math.abs(d - v) > 1e-6) toast(`Diameter: stocked sizes are ${DIAMETERS.join(', ')} m. Set to ${d} m.`);
         set('Diameter', (x) => { x.params.diameter = d; x.params.parts = circleParts(d, x.params.parts); });
       }} />
       {CIRCLES[p.diameter]?.length > 1
@@ -790,37 +808,31 @@ function StructureFields({ s }: { s: Surface }) {
       <p class="muted small">Upright truss under each 2-way corner block; top {fmtLen(PLATE_THICK + p.height + TRUSS.size)} above the floor.</p></>}
     {s.kind === 'scaffold-tower' && <>
       <div class="xyz">
-        {([['width', 'W', 'Tower width'], ['depth', 'D', 'Tower depth']] as const).map(([k, label, undo]) => <StdText key={k} label={label} value={String(p[k])} onText={(t) => {
-          const v = parseFloat(t.replace(',', '.'));
-          if (!(v > 0)) return toast(`${label}: type a size in metres`);
+        {([['width', 'W', 'Tower width'], ['depth', 'D', 'Tower depth']] as const).map(([k, label, undo]) => <StdLen key={k} label={label} value={p[k]} snap={(v) => snapToList(v, LAYHER.bays)} reset={start[k]} onSet={(v) => {
           const n = snapToList(v, LAYHER.bays), note = snapNote(v, n); if (note) toast(`${label}: ${note} (Layher bays ${LAYHER.bays.join(', ')} m)`);
           set(undo, (x) => { x.params[k] = n; });
         }} />)}
-        <StdText label="H" value={String(p.height)} onText={(t) => {
-          const v = parseFloat(t.replace(',', '.'));
-          if (!(v > 0)) return toast('H: type a height in metres');
+        <StdLen label="H" value={p.height} snap={snapHeight} reset={start.height} onSet={(v) => {
           const h = snapHeight(v), note = snapNote(v, h); if (note) toast(`H: ${note} (0.5 m steps)`);
           const kept = parseLevels((s.levels ?? []).join(' '), h);
           if (kept.dropped.length) toast(`Platform levels: ${kept.dropped.join(', ')} left out, no room for the guardrail under ${h} m.`);
           set('Tower height', (x) => { x.params.height = h; x.levels = kept.levels; });
         }} />
       </div>
-      <StdText label="Wall width" value={String(cm2(wallBays(p) * p.width))} onText={(t) => {
-        const v = parseFloat(t.replace(',', '.'));
-        if (!(v > 0)) return toast('Wall width: type a width in metres');
-        const n = snapBays(v, p.width), note = snapNote(v, n * p.width); if (note) toast(`Wall width: ${note} (${n} × ${p.width} m bays)`);
+      <StdLen label="Wall width" value={cm2(wallBays(p) * p.width)} snap={(v) => cm2(snapBays(v, p.width) * p.width)} reset={p.width} onSet={(v) => {
+        const n = snapBays(v, p.width), note = snapNote(v, cm2(n * p.width)); if (note) toast(`Wall width: ${note} (${n} × ${p.width} m bays)`);
         set('Wall width', (x) => { x.params.bays = n; });
       }} />
-      <StdText label="Platform levels" value={(s.levels ?? []).join(', ')} onText={(t) => {
-        const r = parseLevels(t, p.height);
-        if (r.unreadable) return toast('Platform levels: type heights in metres, e.g. 2, 4');
+      <StdText label={<>Platform levels <i>{lenLabel()}</i></>} value={(s.levels ?? []).map((v) => +(v * lenFactor()).toFixed(2)).join(', ')} onText={(t) => {
+        const r = parseLevels(t.replace(/\d*\.?\d+/g, (n) => String(+n / lenFactor())), p.height);
+        if (r.unreadable) return toast(`Platform levels: type heights in ${lenLabel()}, e.g. ${[2, 4].map((v) => +(v * lenFactor()).toFixed(1)).join(', ')}`);
         if (r.dropped.length) toast(`Platform levels: ${r.dropped.join(', ')} left out. Levels sit on 0.5 m steps, from 0.5 m to ${p.height - LAYHER.guard} m (1 m guardrail above).`);
         set('Platform levels', (x) => { x.levels = r.levels; });
       }} />
-      <StdSelect label="Deck width" value={p.deck} options={LAYHER.decks} onPick={(v) => set('Deck width', (x) => { x.params.deck = v; })} />
-      <p class="muted small">W is one bay; Wall width repeats bays side by side ({wallBays(p)} now). H and platform levels count from the top of the base jacks ({LAYHER.jack} m above the floor).</p>
+      <StdSelect size label="Deck width" value={p.deck} options={LAYHER.decks} onPick={(v) => set('Deck width', (x) => { x.params.deck = v; })} />
+      <p class="muted small">W is one bay; Wall width repeats bays side by side ({wallBays(p)} now). H and platform levels count from the top of the base jacks ({fmtLen(LAYHER.jack)} above the floor).</p>
     </>}
-    <p class="muted small">Sizes in metres, catalogue standards only.</p>
+    <p class="muted small">Catalogue standards only.</p>
     <div class="f"><span>Pieces</span></div>
     <ul class="pieces muted small">{pieceList(s).map((x) => <li key={x.name}>{x.count} × {x.name}</li>)}</ul>
     <p class="muted small">Catalogue sizes for planning. No load check: the rigger signs the structure off.</p>
@@ -931,7 +943,7 @@ function SeatFields({ s }: { s: Seat }) {
   return <>
     <Group title="Seat">
       <label class="f"><span>Name</span><input class="field" value={s.name} onChange={(e) => edit<Seat>(s.id, 'Rename', (x) => { x.name = e.currentTarget.value; })} /></label>
-      <Num label="Eye height" unit="m" value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
+      <Num label="Eye height" unit="m" reset={1.2} value={s.eyeHeight} onCommit={(v) => edit<Seat>(s.id, 'Eye height', (x) => { x.eyeHeight = Math.max(0, v); })} />
       <label class="check"><input type="checkbox" checked={p.settings.acuitySeatId === s.id} onChange={() => app.store.commit('Acuity seat', (d) => { d.settings.acuitySeatId = s.id; })} /> Use this seat for the Acuity map</label>
     </Group>
     <Position x={s} onCommit={(v) => edit<Seat>(s.id, 'Move', (x) => { x.position = v; })} />
@@ -951,8 +963,8 @@ function GuideFields({ m }: { m: Measurement }) {
         <input type="color" aria-label="Guide colour" value={m.color ?? GUIDE_COLOR} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Guide colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
       <p class="muted small">Left by the Tape (Shift + T). Hide or delete all guides at once with the Guides folder in the Scene list.</p></Group>
-    {!line && <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />}
-    {!line && <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />}
+    {!line && <Vec label="Start" reset={null} v={m.a} onCommit={(v) => set('Move start', (x) => { x.a = v; })} />}
+    {!line && <Vec label="End" reset={null} v={m.b} onCommit={(v) => set('Move end', (x) => { x.b = v; })} />}
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }
@@ -963,13 +975,13 @@ function MeasureFields({ m }: { m: Measurement }) {
     <Group title="Measurement"><p class="big-number">{formatDistance(m.a, m.b)}</p>
       <label class="f"><span>Text shown (empty = the distance)</span><input class="field" value={m.label ?? ''} placeholder={formatDistance(m.a, m.b)} onChange={(e) => set('Measurement text', (x) => { x.label = e.currentTarget.value || undefined; })} /></label>
       <label class="f"><span>Note (second line)</span><input class="field" value={m.note ?? ''} onChange={(e) => set('Measurement note', (x) => { x.note = e.currentTarget.value || undefined; })} /></label>
-      <Num label="Text size" unit="m" value={m.fontSize ?? 0.12} min={0.02} digits={2} onCommit={(v) => set('Text size', (x) => { x.fontSize = v; })} />
+      <Num label="Text size" unit="m" reset={0.12} value={m.fontSize ?? 0.12} min={0.02} digits={2} onCommit={(v) => set('Text size', (x) => { x.fontSize = v; })} />
       <div class="f inline"><span>Colour</span>
         <input type="color" aria-label="Dimension colour" value={m.color ?? measureColor.value} onInput={(e) => { const c = e.currentTarget.value; app.store.withMerge(`mcol:${m.id}`, () => set('Dimension colour', (x) => { x.color = c; })); }} onChange={() => app.store.endMerge()} />
         {m.color && <button class="btn ghost small" onClick={() => set('Default colour', (x) => { delete x.color; })}>Use default</button>}</div>
       <p class="muted small">Measure tool: click two points. Move the whole measurement with the handles: it still follows the points it measures.</p></Group>
-    <Vec label="Start" v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
-    <Vec label="End" v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
+    <Vec label="Start" reset={null} v={m.a} onCommit={(v) => set('Move start', (x, d) => { x.a = v; untieEnd(d, x, 'aAt'); })} />
+    <Vec label="End" reset={null} v={m.b} onCommit={(v) => set('Move end', (x, d) => { x.b = v; untieEnd(d, x, 'bAt'); })} />
     <Placement ids={[m.id]} parentId={m.parentId} layers={false} />
   </>;
 }
@@ -979,7 +991,7 @@ function ProjectSettings() {
   const s = store.project.value.settings;
   return (
     <Group title="Project">
-      <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05}
+      <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05} digits={3} reset={1}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
       <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Each surface's gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.</p>
       <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles; Delete removes it. Fly with W A S D.</p>

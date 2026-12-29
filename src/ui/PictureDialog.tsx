@@ -132,7 +132,7 @@ function PictureDialog({ first, was, close, use, room }: { first: Pic | null; wa
           <div class="actions"><button class="btn" data-help="picture.file" onClick={() => pickFiles('image/*,.pdf').then(([f]) => take(f))}>Choose a file…</button>
             <button class="btn" data-help="picture.paste" onClick={paste}>Paste picture</button></div>
           {pic && pdf && pdf.doc.numPages > 1 && <button class="btn" data-help="picture.pages" onClick={() => { latest.current++; setBusy(false); setPic(null); }}>Other page…</button>}
-          {pic?.paper && !room && <label class="f" data-help="picture.scale"><span>Drawing scale 1 :</span><input class="field" type="number" min="0" step="any" placeholder="100" value={ratio || ''} onInput={(ev) => setRatio(ev.currentTarget.valueAsNumber || 0)} /></label>}
+          {pic?.paper && !room && <label class="f" data-help="picture.scale"><span>Drawing scale 1 :</span><input class="field" type="number" min="0" step="any" data-reset="100" placeholder="100" value={ratio || ''} onInput={(ev) => setRatio(ev.currentTarget.valueAsNumber || 0)} /></label>}
           {width && <p class="muted small">{fmtLen(width)} wide on the floor</p>}
           {pic && <><p class="muted small">Drag the frame or its corners to crop.</p>
           <div class="actions"><button class="btn" data-help="picture.left" onClick={() => setE(quarterTurn(e, false))}>Rotate left</button>

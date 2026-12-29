@@ -9,8 +9,8 @@ import { hardwareGeometry, shadedMaterial } from '../scene/projector-mesh';
 const mm = (m: number | undefined) => (m == null ? '' : +(m * 1000).toFixed(1));
 const toM = (s: string) => (+s || 0) / 1000;
 
-function MM({ label, value, onChange }: { label: string; value: number | undefined; onChange: (m: number) => void }) {
-  return <label class="f narrow"><span>{label}</span><input class="field" type="number" step="1" value={mm(value)} onChange={(e) => onChange(toM(e.currentTarget.value))} /></label>;
+function MM({ label, value, reset = 0, onChange }: { label: string; value: number | undefined; reset?: number; onChange: (m: number) => void }) {
+  return <label class="f narrow"><span>{label}</span><input class="field" type="number" step="1" data-reset={mm(reset)} value={mm(value)} onChange={(e) => onChange(toM(e.currentTarget.value))} /></label>;
 }
 function Cuts({ label, names, cuts = [], onChange }: { label: string; names: string[]; cuts?: number[]; onChange: (c: number[]) => void }) {
   return <div class="hw-cuts"><span class="muted small">{label}</span>
@@ -23,12 +23,12 @@ export function BodyFields({ body: b, onChange }: { body: BodyShape; onChange: (
   const set = (patch: Partial<BodyShape>) => onChange({ ...b, ...patch });
   return <div class="hw-edit">
     <div class="row-fields">
-      <MM label="Width mm" value={b.width} onChange={(v) => set({ width: v })} />
-      <MM label="Height mm" value={b.height} onChange={(v) => set({ height: v })} />
-      <MM label="Depth mm" value={b.depth} onChange={(v) => set({ depth: v })} />
-      <MM label="Feet mm" value={b.feet} onChange={(v) => set({ feet: v })} />
-      <MM label="Lens axis sideways mm" value={b.mountX} onChange={(v) => set({ mountX: v })} />
-      <MM label="Lens axis height mm" value={b.mountY} onChange={(v) => set({ mountY: v })} />
+      <MM label="Width mm" value={b.width} reset={blankBody().width} onChange={(v) => set({ width: v })} />
+      <MM label="Height mm" value={b.height} reset={blankBody().height} onChange={(v) => set({ height: v })} />
+      <MM label="Depth mm" value={b.depth} reset={blankBody().depth} onChange={(v) => set({ depth: v })} />
+      <MM label="Feet mm" value={b.feet} reset={blankBody().feet} onChange={(v) => set({ feet: v })} />
+      <MM label="Lens axis sideways mm" value={b.mountX} reset={blankBody().mountX} onChange={(v) => set({ mountX: v })} />
+      <MM label="Lens axis height mm" value={b.mountY} reset={blankBody().mountY} onChange={(v) => set({ mountY: v })} />
     </div>
     <p class="muted small">Case without feet or lens. Lens axis: from the case centre line (+ = right, seen from behind) and up from the case bottom.</p>
     <Cuts label="Front view corners" names={['Top left', 'Top right', 'Bottom right', 'Bottom left']} cuts={b.frontCuts} onChange={(c) => set({ frontCuts: c })} />
@@ -65,11 +65,11 @@ export function LensShapeFields({ shape, fit, builtIn, onChange }: { shape?: Len
           fit: { ...f, turnYaw: k === 'periscope' ? 90 : k === 'mirror' ? 180 : 0, turnPitch: k === 'mirror' ? 30 : 0 } });
       }}><option value="">Straight</option><option value="periscope">Periscope (turned)</option><option value="mirror">Mirror (reverse)</option></select></label>
       {head && <>
-        <MM label="Head W mm" value={head.size[0]} onChange={(v) => setS({ head: { ...head, size: [v, head.size[1], head.size[2]] } })} />
-        <MM label="Head H mm" value={head.size[1]} onChange={(v) => setS({ head: { ...head, size: [head.size[0], v, head.size[2]] } })} />
-        <MM label="Head D mm" value={head.size[2]} onChange={(v) => setS({ head: { ...head, size: [head.size[0], head.size[1], v] } })} />
-        <label class="f narrow"><span>Beam turn °</span><input class="field" type="number" step="1" value={f.turnYaw ?? 0} onChange={(e) => setF({ turnYaw: +e.currentTarget.value || 0 })} /></label>
-        <label class="f narrow"><span>Beam up °</span><input class="field" type="number" step="1" value={f.turnPitch ?? 0} onChange={(e) => setF({ turnPitch: +e.currentTarget.value || 0 })} /></label>
+        <MM label="Head W mm" value={head.size[0]} reset={0.2} onChange={(v) => setS({ head: { ...head, size: [v, head.size[1], head.size[2]] } })} />
+        <MM label="Head H mm" value={head.size[1]} reset={0.2} onChange={(v) => setS({ head: { ...head, size: [head.size[0], v, head.size[2]] } })} />
+        <MM label="Head D mm" value={head.size[2]} reset={0.2} onChange={(v) => setS({ head: { ...head, size: [head.size[0], head.size[1], v] } })} />
+        <label class="f narrow"><span>Beam turn °</span><input class="field" type="number" step="1" data-reset={head.kind === 'periscope' ? 90 : 180} value={f.turnYaw ?? 0} onChange={(e) => setF({ turnYaw: +e.currentTarget.value || 0 })} /></label>
+        <label class="f narrow"><span>Beam up °</span><input class="field" type="number" step="1" data-reset={head.kind === 'mirror' ? 30 : 0} value={f.turnPitch ?? 0} onChange={(e) => setF({ turnPitch: +e.currentTarget.value || 0 })} /></label>
       </>}
       <label class="check"><input type="checkbox" checked={!!builtIn} onChange={(e) => onChange({ shape: s, fit: f, builtIn: e.currentTarget.checked })} /> Built into the body</label>
     </div>

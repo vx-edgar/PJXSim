@@ -1,6 +1,7 @@
 // Settings: five tabs on top, below them the open tab's rows. A row shows its name and what it is set to, and opens under itself, one at a time. Loaded when first opened, so the tabs' help is registered here, not in help-text.ts.
 import type { ComponentChildren } from 'preact';
 import { app, overlay, settingsRow, settingsTab, type SettingsTab } from './app-parts';
+import { emptyProject } from '../model/project';
 import { ACCENT, defaults, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
 import { IconChevron, IconClose, IconEye, IconGrip, IconRuler } from './icons';
@@ -147,13 +148,14 @@ function InspectorLayout() {
   </>;
 }
 
+const START = emptyProject().settings.snap;
 function Snapping() {
   const { snap } = defaults.value, setSnap = (patch: Partial<typeof snap>) => set({ snap: { ...snap, ...patch } });
   return <>
       <Switch label="Snap on" on={snap.on} set={(on) => setSnap({ on })} />
-      <label class="f set-row"><span>Move step <i>{lenLabel()}</i></span><input class="field" type="number" step="any" min="0" aria-label="Default move snap" value={+(snap.move * lenFactor()).toFixed(4)}
+      <label class="f set-row"><span>Move step <i>{lenLabel()}</i></span><input class="field" type="number" step="any" data-steps={defaults.value.units === 'mm' ? 10 : 1} data-reset={+(START.move * lenFactor()).toFixed(4)} min="0" aria-label="Default move snap" value={+(snap.move * lenFactor()).toFixed(4)}
         onChange={(e) => setSnap({ move: Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1) })} /></label>
-      <label class="f set-row"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" min="0.1" aria-label="Default rotate snap in degrees" value={snap.rotateDeg}
+      <label class="f set-row"><span>Rotate step <i>°</i></span><input class="field" type="number" step="1" data-reset={START.rotateDeg} min="0.1" aria-label="Default rotate snap in degrees" value={snap.rotateDeg}
         onChange={(e) => setSnap({ rotateDeg: Math.max(0.1, +e.currentTarget.value || 15) })} /></label>
     <button class="set-row" onClick={() => app.store.commit('Snap from defaults', (p) => { p.settings.snap = { ...defaults.value.snap }; })}>Use in this project</button>
     <Note>The steps a new project starts with. Use in this project gives the open one the same.</Note>

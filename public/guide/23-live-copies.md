@@ -10,7 +10,7 @@
 
 1. Select one or more items and press **Line** in the tool strip.
 2. Choose how the copies spread (see below).
-3. Type the **Count**, with the original included, and the **Step between copies** in metres.
+3. Type the **Count**, with the original included, and the **Step between copies**.
 
 ![A line of four projectors](img/23-line.jpg)
 

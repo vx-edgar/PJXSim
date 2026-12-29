@@ -1,5 +1,12 @@
 # What's new
 
+## 29 December 2026
+
+- **Drag any number:** press on a number and drag up or down, now also for truss and scaffold sizes and the fields in menus and windows. Lengths in mm go in steps of 10, lumens in steps of 100. See [Exact values in the inspector](06-moving.md#exact-values-in-the-inspector).
+- **Right-click a number for its default:** on the iPad, tap the round arrow between the big arrows.
+- **The mouse wheel no longer changes numbers:** it only scrolls the panel.
+- **Lengths in mm:** PJxSim now starts in millimetres. Choose cm, m or inch in **Settings › Working › Units**. Your projects stay the same size. See [Units and view](28-settings.md#units-and-view).
+
 ## 28 December 2026
 
 - **A cleaner window:** fewer buttons, in groups that fold with the small arrow at their end. PJxSim remembers which ones are folded. See [Fold the button groups](04-moving-around.md#fold-the-button-groups).
