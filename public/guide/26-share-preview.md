@@ -34,7 +34,7 @@ Before you send it:
 
 ## Smaller videos
 
-**What it is for:** a share that opens fast. A 30-second Full HD video of 23 MB travels as about 8 MB, with no difference you would notice; big masters shrink much more.
+**What it is for:** a share that opens fast. A 30-second Full HD video of 23 MB travels as about 12 MB and looks the same; big masters shrink far more, 88 MB to about 4 MB in one test.
 
 **How to use it:** nothing to press. While the share is made, the progress bar says **Making the videos smaller…**. That takes about as long as the video plays, less on a fast computer, and only once per video until you close PJxSim.
 

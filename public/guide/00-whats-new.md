@@ -2,7 +2,7 @@
 
 ## 29 December 2026
 
-- **Smaller videos in share previews:** links and files carry a copy of each video made for the web, with no difference you would notice. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
+- **Smaller videos in share previews:** links and files carry a copy of each video made for the web that looks the same. Your own video stays as it is. See [Smaller videos](26-share-preview.md#smaller-videos).
 - **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
 - **Orbit and pan speed:** a slider under the view cube, from 0.25× to 4×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
