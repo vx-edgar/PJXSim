@@ -14,7 +14,7 @@ import { newId } from '../core/ids';
 import { projectTitle } from '../model/options';
 import { copyPage, emptyPage, PAGE_PARTS } from '../report/pages';
 import { PageEditor, StandardEditor } from './PageEditor';
-import { busy, choose, designOf, include, pageNow, pagesOf, row, run, save, shots, skip, startReport, ticks } from './report-state';
+import { busy, choose, designOf, include, pageNow, pagesOf, powerPoint, row, run, save, shots, skip, startReport, ticks } from './report-state';
 import { moveBeside, sortProps } from './sections';
 import { ViewName } from './ViewBar';
 import { IconChevron, IconClose, IconGrip, IconPencil, IconPlus } from './icons';
@@ -136,6 +136,7 @@ export function ReportPanel() {
       <footer><span class="muted">{sheets ? `${sheets} page${sheets === 1 ? '' : 's'}` : ''}</span>
         <div class="split-btn"><button class="btn primary" disabled={busy.value} onClick={() => run(false)}>Open report</button>
           <Menu label="" name="More of the report" help="report.more" align="up">{(close) => { const go = (fn: () => void) => () => { close(); fn(); }; return <>
+            {pres && <MenuItem help="report.pptx" disabled={busy.value} onClick={go(() => void powerPoint())}>Save as PowerPoint</MenuItem>}
             {zones > 1 && <MenuItem help="report.zones" disabled={busy.value} onClick={go(() => run(true))}>Open all {zones} zone reports</MenuItem>}
             <MenuItem help="report.csv" onClick={go(() => csv('projectors', equipmentCsv(p, p.activeLayerId, (x) => projectorFacts(x, app.vp.probe, p.settings.efficiency))))}>Projectors as CSV</MenuItem>
             <MenuItem help="report.csvStructures" onClick={go(() => csv('structures', structuresCsv(p, p.activeLayerId)))}>Structures as CSV</MenuItem>
@@ -162,7 +163,8 @@ for (const [id, name, tip, desc] of [
   ['report.zone', 'Zone', 'Choose the zone to work on', 'Its scene comes on the stage, and the report shows its views, pages, texts and paper. The same as picking it under Zone at the top of the app.'],
   ['report.snapshot', 'Snapshot this view', 'Add what the 3D view shows now to the report', 'Saves the camera, the analysis and the look as a saved view, ticked for the report. The report takes the picture fresh and sharp when you open it. Rename it with the pencil on its picture.'],
   ['view.move', 'Move this view', 'Drag to move this view', 'The report and the Saved views list follow this order. With a view\'s picture focused, Alt + ← / → does the same. On a tablet, drag it by these dots.'],
-  ['report.more', 'More of the report', 'CSV files and more', undefined],
+  ['report.more', 'More of the report', 'PowerPoint, CSV files and more', undefined],
+  ['report.pptx', 'Save as PowerPoint', 'The ticked pages as slides you can edit', 'Texts, lists and tables stay editable in PowerPoint, Keynote and Google Slides; views of the stage are pictures. In a project with zones it saves the open zone.'],
   ['report.default', 'Save as my default', 'New projects start with these pages and the house text', 'Study type, your own pages without this job\'s pictures, prepared by, objectives, scope, requirements and disclaimer.'],
   ['report.style', 'Style', 'The look of the pages', 'Drawing sheet: a frame with a title block at the foot, and a colour legend under each picture. Classic: large titles at the top of the page and no frame. The pages, texts and figures are the same. Each layout keeps its own style, saved with the project.'],
   ['report.theme', 'Background', 'Light or dark pages', 'Light: white pages, the best for printing. Dark: dark pages, the best on a screen. Each layout keeps its own choice, and both styles have both. The pictures of the stage stay the same.'],

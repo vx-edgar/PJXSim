@@ -755,3 +755,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Drag a ring: a dial with marks opens, and the filled part grows as you turn.
 - [ ] On the iPad: the same handles are solid and thicker. Drag one with your finger.
 - [ ] On the iPad, choose **From seat** and push the joystick at the bottom left: the view turns that way, faster the further you push, and stops when you let go. A tap elsewhere goes back.
+
+## Presentation as PowerPoint (29 December)
+
+- [ ] **File › Report**, Presentation, small arrow beside **Open report**, **Save as PowerPoint**: a `.pptx` file is saved, on the Mac, on the web and on the iPad.
+- [ ] Open it in PowerPoint: no repair message, one slide for each page, and it looks like the PDF. Click a title, a list and a table: you can type in them.
+- [ ] The same with **Classic** and **Light**, and with your logo.
