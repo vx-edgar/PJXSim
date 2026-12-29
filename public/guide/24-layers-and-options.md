@@ -76,7 +76,7 @@ See [a report for every zone](25-reports.md#a-report-for-every-zone).
 
 - Each zone has its own row. The coloured line and frame show what is open now. Click a zone's name to open it on the option it was left on.
 - The map grows with the project. When it gets taller than the window, scroll in it.
-- The small plan is a sketch from above: surfaces and models in grey, each beam in the colour of its projector. Beams end at the first wall or the floor; heights and shadows are not looked at.
+- The small plan is a sketch from above: surfaces and models in grey, a dot for each projector and its beam as light, brighter where beams overlap. All options of a zone are drawn at the same scale, so you can compare them. Beams end at the first wall or the floor; heights and shadows are not looked at.
 - The counts include live copies and every projector in a stack. What is hidden or switched off is not counted.
 - A model over 20 MB in a zone you have not opened yet says **Open to see the model** in its plan.
 - **Esc**, the cross, or a click outside closes the map. You can give it a key in **Settings › Shortcuts**.
