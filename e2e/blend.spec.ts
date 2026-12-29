@@ -1,10 +1,10 @@
 // Blend: overlapping images fade into each other, so the overlap is no brighter than a single image.
 import { test, expect } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { freshPreset, analysis } from './helpers';
 
 test('Blend on removes the hotspot where two images overlap', async ({ page }) => {
   await freshPreset(page);
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
   // the screen-space point in the middle of the overlap: between the two lenses' image centres, on the wall
   const at = await page.evaluate(() => {
     const a = (window as any).__pjx.app, vp = a.vp, THREE = vp.camera.constructor.prototype; void THREE;

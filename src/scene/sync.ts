@@ -126,7 +126,8 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   scene.onBeforeRender = (r, _s, camera) => {
-    for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? !lights.has(b.userData.tintOf) || !!b.userData.light === lightOn : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    const tinted = store.project.value.settings.mode === 'coverage'; // no blue over the colours of a map: they would no longer match its legend
+    for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? tinted && (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
     if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
@@ -843,6 +844,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,
     steps: () => nodeAnalysis ? nodeAnalysis.u.steps.value : (material as THREE.ShaderMaterial).uniforms.uSteps.value, // what the shader draws with (tests)
+    range: (): number[] => (nodeAnalysis ? nodeAnalysis.u.range.value : (material as THREE.ShaderMaterial).uniforms.uRange.value).toArray(),
     showTint(on: boolean) { selectTint.visible = surfaceTint.visible = on; onRedraw?.(); },
     pickables: () => [...surfaceRoots(), ...[...gizmos.values(), ...cams.values()].map((g) => g.userData.body), ...seats.values(), ...[...measures.values()].map((e) => e.g)],
     idFor(o: THREE.Object3D | null): string | undefined {

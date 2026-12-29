@@ -1,6 +1,6 @@
 // VIOSO calibration cameras: from the Library into the scene, aimed, looked through, and what they see.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, openLib } from './helpers';
+import { freshPreset, openLib, analysis } from './helpers';
 
 const noHelp = (page: Page) => page.evaluate(() => { const { controlName, helpFor } = (window as any).__pjx;
   return [...document.querySelectorAll('[data-help],button,select,input,label.f,label.check')].filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => { const n = controlName(e); return `${n.group} › ${n.name}`; }); });
@@ -38,7 +38,7 @@ test('add, aim, look through and check what a calibration camera sees', async ({
   await expect(ins.locator('.cam-sees tbody tr').first()).toBeVisible({ timeout: 15000 });
   expect(await noHelp(page)).toEqual([]);
 
-  await page.getByRole('radio', { name: 'Cameras' }).click();
+  await analysis(page, 'Cameras');
   const z = await page.evaluate(() => (window as any).__pjx.app.store.project.value.surfaces[0].position[2]);
   expect(grey(await colourAt(page, [-3.5, 3.5, z]))).toBe(false); // inside its picture
   expect(grey(await colourAt(page, [-4.8, 2, z]))).toBe(true); // past its left edge (4.33 m)
@@ -47,7 +47,7 @@ test('add, aim, look through and check what a calibration camera sees', async ({
   // a box in the way hides part of the wall from it
   await page.evaluate((w) => { const { app } = (window as any).__pjx; app.store.commit('Box', (d: any) => { d.surfaces.push({ ...structuredClone(d.surfaces[0]), id: 'block', name: 'Block', kind: 'box', params: { width: 1, height: 1, depth: 0.2 }, position: [-1, 2, w + 4] }); }); }, z);
   await expect.poll(all, { timeout: 15000 }).toBeLessThan(before - 1);
-  await page.getByRole('radio', { name: 'Coverage' }).click();
+  await analysis(page, 'Coverage');
   expect(grey(await colourAt(page, [-4.8, 2, z]))).toBe(false); // back to the projectors' light
 
   await ins.getByRole('button', { name: 'Look through camera' }).click();

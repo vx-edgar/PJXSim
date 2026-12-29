@@ -113,7 +113,7 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
 export function StatsPanel() {
   const { store } = app;
   const p = store.project.value, sel = store.selection.value;
-  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>>>(null), [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<Awaited<ReturnType<typeof computeStats>> | undefined>(undefined), [busy, setBusy] = useState(false);
   useEffect(() => {
     if (held.value) return;
     let live = true; // a later edit wins over a slow earlier answer
@@ -122,7 +122,7 @@ export function StatsPanel() {
   }, [p, sel, solo.value, held.value]);
   const nits = p.settings.brightnessUnit === 'nits';
   const A = p.settings.ambient ?? 0;
-  if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">Add a surface to see how much of it is lit.</p></section>;
+  if (!res) return <section class="panel stats" aria-label="Surface stats"><h3>Surface stats</h3><p class="empty">{p.surfaces.length && (busy || res === undefined) ? 'Working out the numbers…' : 'Add a surface to see how much of it is lit.'}</p></section>;
   const { stats: s, scope } = res, sharp = sharpSpan(s.lit), b = nits ? s.nits : s.lux; // projector light only, as the map shows it
   const c = (v: number) => `${contrastRatio(v, A).toFixed(1)}:1`;
   return (

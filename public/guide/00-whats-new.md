@@ -2,6 +2,13 @@
 
 ## 29 December 2026
 
+- **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).
+- **Ambient light as a list**, in the Brightness legend. See [Ambient light](19-ambient-and-blend.md#ambient-light).
+- **True colours on a selected surface:** in Overlap, Pixels, Brightness and Cameras a selected surface shows only its outline, so its colours match the legend.
+- **One short bar under the view cube:** press **3D** for ISO and for World / Object handles, two buttons fit the stage, and the gauge opens the orbit speed. A **zoom slider** stands where the speed slider was. See [The view cube](04-moving-around.md#the-view-cube).
+- **Calmer bars:** the accent colour marks only the current tab, view, map and tool. What is just on, such as Grid or Shadows, is grey. The fold arrows are gone, and on a smaller screen the maps are one list.
+- **An empty project shows where to start**, on the stage. With nothing selected, the inspector shows the project's totals. See [Your first project](01-getting-started.md).
+- **Beam labels stay readable** at the edge of the view, and the shift sliders fill from 0.
 - **Settings in the report panel:** look, paper and logo are together in one row at the top. See [The report window](25-reports.md#the-report-window).
 - **More built-in shortcuts:** ⇧ 1 to ⇧ 4 for Coverage, Overlap, Pixels and Brightness, ⇧ 5 Shadows, ⇧ 6 Blend, X for X-ray, + and - to zoom, Ctrl/⌘ F to fit all, ⇧ F for the extents and \ for World / Object. Keys you set yourself stay. See [Shortcuts](29-shortcuts.md).
 - **No shadow stripes in share previews:** places the light can't reach stay plain for your client, whatever the **Shadows** button says. See [Shadows](19-ambient-and-blend.md#shadows).
@@ -14,7 +21,7 @@
 - **Closed groups stay closed:** the Scene list remembers which groups, anchors and effectors you closed, also after another tab or a restart. See [The Scene list](05-selecting.md#the-scene-list).
 - **No light where it can't land:** Coverage never colours a place that something blocks, also with **Shadows** off. The button now only adds the stripes there, and they are clearer. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Presentation as PowerPoint:** save the Presentation report as slides with texts and tables you can edit, under the small arrow of **Open report**. See [Presentation as PowerPoint](25-reports.md#presentation-as-powerpoint).
-- **Orbit and pan speed:** a slider under the view cube, from 0.1× to 2×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
+- **Orbit and pan speed:** a slider in the bar under the view cube, from 0.1× to 2×. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Zoom no longer slows to a stop:** the wheel goes to what is under the mouse and carries on past it. See [Mouse and keyboard](04-moving-around.md#mouse-and-keyboard).
 - **Look around from a seat on the iPad:** push the **joystick** at the bottom left of the view, further to turn faster. See [From a seat](04-moving-around.md#from-a-seat).
 - **No more blank stage in Open to look:** your view turns to what the editor has when their change leaves it empty, and a message says when a new model waits for their Save. See [Looking only](34-shared-folder.md#looking-only).
@@ -37,7 +44,7 @@
 
 ## 28 December 2026
 
-- **A cleaner window:** fewer buttons, in groups that fold with the small arrow at their end. PJxSim remembers which ones are folded. See [Fold the button groups](04-moving-around.md#fold-the-button-groups).
+- **A cleaner window:** fewer buttons, in groups by what they do.
 - **File menu:** Open, Versions, Report, Share preview, Export 3D and Guide are under **File**. **Home**, **Save** and **Settings** (the wrench) stay beside it. See [The screen](01-getting-started.md#the-screen).
 - **Add tab:** everything you add is in one place, a tab of the left panel: Model, Projector, Surface, Structure and Seat, with the library under them. See [The Add tab](13-adding-projectors.md#the-add-tab).
 - **World / Object above the view cube:** pick whether the handles follow the scene or the object. See [Moving, turning and scaling](06-moving.md).

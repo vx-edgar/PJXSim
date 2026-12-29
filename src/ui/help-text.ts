@@ -38,8 +38,6 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
 
   // ---------- top bar
   'file.menu': { name: 'File', tip: 'Open, save, versions, report, share, export and the guide', desc: 'Everything about the project file, what you give to others, and the user guide.' },
-  'bar.fold': { name: 'Fold', tip: 'Fold this group into one button', desc: 'Leaves more room in the bar. Click the button to open the group again. It stays as you left it.' },
-  'bar.open': { name: 'Open', tip: 'Open this group of buttons', desc: 'Shows its buttons in the bar again. The ‹ at the end folds them.' },
   'File › Home': { name: 'Home', tip: 'Home: new or recent project', key: '@home', desc: 'Saves your last state, closes the project and opens the Home page with your recent projects and ways to start a new one.' },
   'File › Open': { tip: 'Open a .pjx project file', key: '@open', desc: 'Opens a project saved with Save. It replaces what is on screen; the current project stays in recent projects.' },
   'File › Save': { tip: 'Save the project file', key: '@save', desc: 'Writes a .pjx file with everything in it, models included. The desktop app asks where the first time, then saves to the same file without asking. In a browser each Save is a new download. The icon turns until the save is done. Rest the mouse on it, or press and hold it on a tablet, for Save as and Save a copy.' },
@@ -116,12 +114,12 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Top view': { tip: 'Look from above' }, 'Bottom view': { tip: 'Look from below' },
   ISO: { name: 'Isometric', tip: 'Isometric view, no perspective', key: '@iso', desc: 'A 3D view with parallel lines, handy for drawings. From 3D it keeps the same angle and size; 3D then carries on from the ISO angle.' },
   '3D': { name: 'Back to 3D', tip: 'Perspective view', desc: 'From ISO it keeps the ISO angle; from a flat view it goes back to where you left the perspective view.' },
-  'Zoom in': { tip: 'Zoom in (or scroll the wheel)', key: '@zoomIn', desc: 'Moves the camera closer to the point you look at. The mouse wheel zooms too, towards the mouse.' },
-  'Zoom out': { tip: 'Zoom out (or scroll the wheel)', key: '@zoomOut', desc: 'Moves the camera away from the point you look at.' },
-  'view.speed': { name: 'Orbit and pan speed', tip: 'How fast the view turns and slides', desc: 'Up: orbit and pan go further for the same drag, up to 2×. Down: finer moves, to 0.1×. Right-click to go back to 1×. Kept in this browser for every project; zoom and W A S D keep their own speed.' },
+  'view.cube': { name: 'View and handles', tip: '3D or ISO, and World or Object handles', desc: '3D is the perspective view, ISO the same angle without perspective. World: the handles follow the world X / Y / Z. Object: they follow the selected item\'s own directions.' },
+  'view.zoom': { name: 'Zoom', tip: 'Up is closer, down is further away', desc: 'Moves the camera closer or further away, straight ahead. The wheel and a pinch zoom too, towards the pointer or the fingers.' },
+  'view.speedMenu': { name: 'Speed', tip: 'Orbit and pan speed', desc: 'Opens a slider for how fast the view turns and slides.' },
+  'view.speed': { name: 'Orbit and pan speed', tip: 'How fast the view turns and slides', desc: 'Right: orbit and pan go further for the same drag, up to 2×. Left: finer moves, to 0.1×. Right-click to go back to 1×. Kept in this browser for every project; zoom and W A S D keep their own speed.' },
   'Fit all': { tip: 'Fit everything visible, same angle', key: '@fitAll', desc: 'Zooms so every visible surface, projector and seat (live copies too) fits in the view, without turning the camera.' },
   'Zoom extents': { tip: 'Fit every surface in the view', key: '@extents', desc: 'Zooms so every surface and model fits in the view.' },
-  'Frame selection': { tip: 'Zoom to the selection', key: '@frame', desc: 'Zooms so the selected items fill the view. Select something first.' },
 
   // ---------- tool bar (bottom of the view)
   Move: { tip: 'Move with handles', key: '@move', desc: 'Drag the arrows to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },
@@ -136,7 +134,6 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Select only': { tip: 'Click to select, no handles', key: '@select', desc: 'Clicks select without showing move handles, so nothing moves by accident.' },
   Measure: { tip: 'Measure a distance', key: '@measure', desc: 'Click two points. Snaps to projector lenses and bodies first, then corners, edges and image edges. The measurement stays in the scene and in the report.' },
   Tape: { tip: 'Pull a tape and leave a dotted guide', key: '@tape', desc: 'Click a start, then click the end or type the length and press Enter. From an edge it leaves an endless dotted line beside that edge; from a point, a dotted line to where the tape ends. Measure and Tape snap to guides.' },
-  'Handle axes': { tip: 'World or object handles' },
   World: { tip: 'Handles follow world X / Y / Z', key: '@axes' }, Object: { tip: 'Handles follow the object\'s own axes', key: '@axes' },
   'snap.menu': { name: 'Snap', tip: 'Snap on or off, its distance and angle', key: '@snap', desc: 'Moves step by the snap distance and turns by the snap angle, scales by 5 %. The button shows the distance, or that snap is off.' },
   Snap: { tip: 'Snap moves and turns', key: '@snap', desc: 'Moves step by the snap distance and turns by the snap angle, scales by 5 %.' },
@@ -245,7 +242,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'To centre': { tip: 'Anchor point to the middle of the item' },
 
   // ---------- inspector: nothing selected
-  'Project › Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Each surface\'s gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.' },
+  'Optical efficiency': { name: 'Optical efficiency', tip: 'Share of lumens that reach the surface', desc: 'Brightness estimates use lumens × efficiency spread over the lit area. 0.85 is a typical planning value. Each surface\'s gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.' },
 
   // ---------- inspector: projector
   'Projector › Model': { tip: 'Projector model from the library', desc: 'Sets lumens, resolution and the available lenses. If the old zoom or shift doesn\'t fit the new lens, it moves to the nearest limit.' },
@@ -279,6 +276,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'inspector.section': { name: 'Move this section', tip: 'Drag to move this section', desc: 'Drag a section by its title to put it higher or lower. With the title focused, Alt + ↑ / ↓ does the same. The order is kept for every project; Settings › Working › Inspector sections shows it too, with which sections start open and a reset.' },
   'inspector.foldAll': { name: 'Collapse all sections', tip: 'Fold all sections shut, or open them all', desc: 'Click a section title to open it; the one that was open folds shut. This button folds them all, so only the titles show. When none is open, it opens them all together.' },
   'legend.fold': { name: 'Fold or open the legend', tip: 'Fold the legend to its title, or open it again', desc: 'Folds the legend to a small title, so it does not cover the 3D view. Press the title to open it. Switching to another analysis always opens the legend.' },
+  'legend.scale': { name: 'Scale', tip: 'Range and number of colours', desc: 'Opens the values the colours run from and to, and the number of colour steps. Auto follows the lit surfaces.' },
   'legend.histogram': { name: 'Histogram', tip: 'Share of the lit area per value', desc: 'A smooth curve of how much of the lit surface sits at each value, low on the left and high on the right, over the legend range. Peaks show the values most of the surface gets; dips and long tails show uneven areas. Values outside the range pile up at the ends. Brightness is an estimate.' },
   'legend.ambient': { name: 'Ambient light', tip: 'Light already on the surfaces', desc: 'The light that falls on the surfaces anyway (room lights, street lights, daylight). It is not added to lux or nits, which are projector light only. It lowers the contrast: (projector + ambient) ÷ ambient, shown in the readout, the stats and the contrast map, and washes out test patterns and surface content in Coverage. A light meter on site reads both together: take a reading with the projectors off and subtract it to compare. Presets are typical planning values: Blackout 0 lx, Outdoor night 1 lx, Show with the house dark 5 lx, Street at night 15 lx (EN 13201 pedestrian class P1), Theatre with house lights 150 lx, Office 500 lx, Auditorium 500 lx, Retail / mall 750 lx (EN 12464-1). Measure the real site if you can.' },
   'legend.ambientLux': { name: 'Ambient lux', tip: 'Your own ambient light level, in lux', desc: 'Type the ambient light on the surfaces in lux, for example a light meter reading from the site. 0 = a dark room.' },

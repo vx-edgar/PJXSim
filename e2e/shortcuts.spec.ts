@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { closeSettings, freshPreset, openSettings, settingsRow } from './helpers';
+import { closeSettings, freshPreset, openSettings, settingsRow, cubeItem } from './helpers';
 
 const row = (page: Page, name: string) => page.locator('.key-row').filter({ has: page.getByRole('button', { name: new RegExp(`^${name}: `) }) });
 const change = async (page: Page, name: string, key: string) => { await row(page, name).locator('.key-top').click(); await page.keyboard.press(key); };
@@ -66,7 +66,7 @@ test('the built-in keys of the analysis, the view and World / Object work', asyn
   for (const [k, m] of [['Shift+Digit2', 'overlap'], ['Shift+Digit3', 'pixels'], ['Shift+Digit4', 'brightness'], ['Shift+Digit1', 'coverage']]) { await press(k); expect(await mode(page)).toBe(m); }
   const blend = () => page.evaluate(() => (window as any).__pjx.app.store.project.value.settings.blend), was = await blend(); await press('Shift+Digit6'); expect(await blend()).toBe(!was);
   for (const [k, name] of [['Shift+Digit5', 'Shadows'], ['x', 'X-ray']]) { const before = await on(name).getAttribute('aria-pressed'); await press(k); await expect(on(name)).not.toHaveAttribute('aria-pressed', before!); }
-  const world = page.getByRole('radio', { name: 'World', exact: true }), at = await world.isChecked(); await press('Backslash'); await expect(world).toBeChecked({ checked: !at });
+  const world = async () => { const at = await (await cubeItem(page, 'World')).getAttribute('aria-checked'); await page.keyboard.press('Escape'); return at; }, at = await world(); await press('Backslash'); expect(await world()).not.toBe(at);
   const start = await far(); await press('Shift+Equal'); await expect.poll(far).toBeLessThan(start); // + as typed on the main keys
   await press('NumpadAdd'); const near = await far(); await press('Minus'); await expect.poll(far).toBeGreaterThan(near);
   for (const k of ['Control+f', 'Shift+F']) { const now = await far(); await press(k); await expect.poll(far).not.toBeCloseTo(now, 2); }

@@ -29,6 +29,7 @@ import { pickVideo, videoMissing } from '../core/video';
 import { ndiNote } from '../core/ndi';
 import { isDesktop } from '../core/platform';
 import type { VideoRef, PatternOptions, Project, Projector, Surface, Seat, Measurement, Units, Vec3, SceneNode, Effector, Instance, FoldMirror, ProjectorStack } from '../model/types';
+import { resolveScene } from '../model/scene';
 import { DEFAULT_STACK, STACK_SIDES, minGap, stackGap, totalLumens, unitShifts } from '../model/stack';
 import { DEFAULT_PARAMS, EFFECT_START } from '../model/project';
 import { PRESET_DIMS } from '../presets/presets';
@@ -999,14 +1000,15 @@ function MeasureFields({ m }: { m: Measurement }) {
 
 function ProjectSettings() {
   const { store } = app;
-  const s = store.project.value.settings;
+  const p = store.project.value, all = resolveScene(p), people = all.surfaces.filter((x) => x.kind === 'person').length;
+  const totals: [string, string][] = [['Projectors', `${all.projectors.length}`], ['Total light', `${all.projectors.reduce((a, x) => a + x.lumens, 0).toLocaleString('en-US')} lm`],
+    ['Surfaces and models', `${all.surfaces.filter((x) => x.kind !== 'person' && !isStructure(x.kind)).length}`], ['People', `${people}`]];
   return (
-    <Group title="Project">
-      <Num label="Optical efficiency" value={s.efficiency} min={0.1} max={1} step={0.05} digits={3} reset={1}
+    <div class="totals-block">
+      <dl class="totals">{totals.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v}</dd></div>)}</dl>
+      <Num label="Optical efficiency" value={p.settings.efficiency} min={0.1} max={1} step={0.05} digits={3} reset={1}
         onCommit={(v) => store.commit('Efficiency', (d) => { d.settings.efficiency = Math.min(1, Math.max(0.1, v)); })} />
-      <p class="muted small">Brightness figures are planning estimates: lumens × efficiency spread over the lit area, adjusted for angle. Each surface's gain counts in the nits, not in the lux; ambient light is set in the Brightness legend.</p>
-      <p class="muted small">Select something in the view or the scene list to edit it. Move it with the handles; Delete removes it. Fly with W A S D.</p>
-    </Group>
+    </div>
   );
 }
 
@@ -1055,7 +1057,7 @@ export function Inspector() {
   const item = ids.length === 1 ? all.find((x) => x.id === ids[0]) : null, kind = ids.length > 1 ? 'multi' : item ? kindOf(item) : null;
   return (
     <section class="panel inspector" aria-label="Inspector">
-      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : 'Nothing selected'}{kind && <FoldAll kind={kind} />}</h3>
+      <h3>{ids.length > 1 ? `${ids.length} selected` : item ? ('name' in item ? item.name : 'guide' in item && item.guide ? 'Guide' : 'Measurement') : store.project.value.name}{kind && <FoldAll kind={kind} />}</h3>
       <SectionKind.Provider value={kind}><div class="scroll"><fieldset class="only" disabled={looking.value}>
         {!ids.length && <ProjectSettings />}
         {item && 'pan' in item && <ProjectorFields key={item.id} p={item as Projector} />}

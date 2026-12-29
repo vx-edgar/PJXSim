@@ -208,7 +208,7 @@ function beamTags(g: THREE.Group, p: Projector, c: number[][], selected: boolean
   const [tw, th, tr, , , td] = text.split('|');
   // the same size on screen however big the image is or however far you zoom, on the iPad 75% of it (Edgar), in regular weight
   const px = document.documentElement.classList.contains('touch') ? 9.75 : 13;
-  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, px, (t.material.map!.image as HTMLCanvasElement).height))); g.userData.tags.push(t); };
+  const at = (t: THREE.Sprite, p: THREE.Vector3) => { t.position.copy(p); g.add(onHelperLayer(screenSized(t, px, (t.material.map!.image as HTMLCanvasElement).height, true))); g.userData.tags.push(t); };
   at(label(tw, '', 1, undefined, false), V(2).add(V(3)).multiplyScalar(0.5));
   at(label(th, '', 1, undefined, false), V(3).add(V(0)).multiplyScalar(0.5));
   at(label(tr, '', 1, undefined, false), V(3));
@@ -292,11 +292,19 @@ function perPixel(renderer: any, camera: THREE.Camera, at: THREE.Vector3) {
 }
 
 // Rescale a label (made with size 1) before each draw so its letters stay `px` pixels tall on screen.
-function screenSized(sprite: THREE.Sprite, px: number, tall = 64) {
+// inView: a label of a point near the edge of the view moves in, so it can be read whole; once the point is a label's width outside, the label slides out after it.
+export function screenSized(sprite: THREE.Sprite, px: number, tall = 64, inView = false) {
   const aspect = sprite.scale.x / sprite.scale.y, at = new THREE.Vector3();
+  if (inView) sprite.frustumCulled = false; // its point may be just outside
   sprite.onBeforeRender = (renderer: any, _s, camera) => {
     const h = px * (tall / 34) * perPixel(renderer, camera, at.setFromMatrixPosition(sprite.matrixWorld)); // the label's canvas is `tall` px for 34 px letters
     sprite.scale.set(h * aspect, h, 1);
+    if (inView) {
+      const P = camera.projectionMatrix.elements, w = P[11] ? -at.z : 1; // perPixel left `at` in the camera's space
+      at.setFromMatrixPosition(sprite.matrixWorld).project(camera);
+      const c = (n: number, half: number) => 0.5 - THREE.MathUtils.clamp(THREE.MathUtils.clamp(n, half - 1, 1 - half) - n, -3 * half, 3 * half) / (2 * half);
+      sprite.center.set(c(at.x, (h * aspect * P[0]) / 2 / w), c(at.y, (h * P[5]) / 2 / w));
+    }
     sprite.updateMatrixWorld();
   };
   return sprite;

@@ -29,13 +29,16 @@ test.describe('laptop layout (1366 × 700)', () => {
     expect(v.width * v.height).toBeGreaterThanOrEqual(0.4 * 1366 * 700);
   });
 
-  test('view controls and analysis modes: one row when they fit, else one row each', async ({ page }) => {
+  test('view controls and analysis modes: always one row, the modes as a list when they do not fit', async ({ page }) => {
     await freshPreset(page);
     const bar = page.locator('.viewbar');
-    await expect(bar.getByRole('radiogroup', { name: 'Analysis' })).toBeVisible();
-    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(80);
+    const list = bar.getByRole('button', { name: 'Analysis' }), modes = bar.getByRole('radiogroup', { name: 'Analysis' });
+    await expect(list).toBeVisible(); await expect(modes).toBeHidden();
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(44);
+    await list.click(); await page.getByRole('menuitem', { name: 'Overlap' }).click(); await expect(list).toHaveText('Overlap');
     await page.setViewportSize({ width: 1600, height: 900 });
     await expect.poll(async () => (await bar.boundingBox())!.height).toBeLessThanOrEqual(44);
+    await expect(list).toBeHidden(); await expect(modes).toBeVisible();
   });
 
   test('wide screen (1920): bigger bars, tool strip still fits', async ({ page }) => {
@@ -64,7 +67,7 @@ test.describe('laptop layout (1366 × 700)', () => {
 
   test('a tooltip never covers its own button', async ({ page }) => {
     await freshPreset(page);
-    for (const name of ['Anchor', 'Coverage', 'Move']) {
+    for (const name of ['Anchor', 'Analysis', 'Move']) {
       const b = page.getByRole('button', { name, exact: true }).or(page.getByRole('radio', { name, exact: true })).first();
       await b.hover();
       const tip = page.locator('.tip');

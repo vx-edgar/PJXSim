@@ -50,7 +50,6 @@ export const IconLock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 5 0v2.5');
 export const IconUnlock = I('M4 7.5h8v6.5H4zM5.5 7.5V5a2.5 2.5 0 0 1 4.9-.7');
 export const IconExtents = I('M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4');
 export const IconMinus = I('M3 8h10');
-export const IconFold = I('M10 4 6 8l4 4');
 export const IconMenu = I('M2.5 4h11M2.5 8h11M2.5 12h11');
 export const IconTree = I('M2.5 4h7M5.5 8h8M5.5 12h8M2.5 4v8');
 export const IconLayers = I('M8 2.5 14 5.5 8 8.5 2 5.5Z M2 8.5l6 3 6-3 M2 11.5l6 3 6-3');

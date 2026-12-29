@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern, addItem, openLib, closeSettings } from './helpers';
+import { freshPreset, count, viewportCentre, toolBtn, openSettings, pickPattern, addItem, openLib, closeSettings, analysis } from './helpers';
 
 const P = (page: Page) => page.evaluate(() => { const { app } = (window as any).__pjx; return JSON.parse(JSON.stringify(app.store.project.value)); });
 const lit = (page: Page) => page.evaluate(() => (window as any).__pjx.app.actions.activeProjectors().map((x: any) => x.name));
@@ -843,12 +843,12 @@ test('surface content (video, image) shows only under a Surface content projecto
 
   // a projector playing a video through its lens
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('No content', (d: any) => { delete d.surfaces[0].image; }); app.store.selection.value = [app.store.project.value.projectors[0].id]; });
-  await page.getByRole('radio', { name: 'Brightness' }).click();
+  await analysis(page, 'Brightness');
   // choosing Video asks for the file at once and switches to Coverage, where patterns show
   const chooser2 = page.waitForEvent('filechooser');
   await pickPattern(page, 'Video');
   await (await chooser2).setFiles('e2e/fixtures/red.webm');
-  await expect(page.getByRole('radio', { name: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.viewbar .modes button', { hasText: 'Coverage' })).toHaveAttribute('aria-checked', 'true');
   await expect.poll(async () => { const [r, g, b] = await centre(); return r > 120 && g < 80 && b < 80; }).toBe(true);
 });
 
