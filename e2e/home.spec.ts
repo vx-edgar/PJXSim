@@ -1,6 +1,6 @@
 // Home: a side menu, and beside it the Continue card and the projects. Only the projects scroll.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset, toolBtn } from './helpers';
+import { closeSettings, freshPreset, toolBtn } from './helpers';
 
 const seed = async (page: Page, n: number) => {
   await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
@@ -95,4 +95,17 @@ test('Home says how many options a project has, also for one saved before that w
   await page.evaluate(() => new Promise<void>((ok) => { const o = indexedDB.open('keyval-store'); o.onsuccess = () => { const s = o.result.transaction('keyval', 'readwrite').objectStore('keyval'), g = s.get('recent');
     g.onsuccess = () => { for (const r of g.result) delete r.options; s.put(g.result, 'recent').onsuccess = () => ok(); }; }; }));
   await page.reload(); await expect(page.locator('.continue')).toContainText('3 options');
+});
+test('Settings on Home: opens over Home, and closing it (also after the guide) comes back to Home', async ({ page }) => {
+  await seed(page, 3); const home = page.getByRole('dialog', { name: 'Home' }), settings = page.getByRole('dialog', { name: 'Settings' });
+  const open = () => home.getByRole('button', { name: 'Settings' }).click();
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/home.png` });
+  await open(); await expect(settings).toBeVisible(); await expect(home).toHaveCount(0);
+  if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}/settings.png` });
+  await settings.getByRole('tab', { name: 'Working' }).click(); await settings.getByRole('button', { name: /^Snapping/ }).click();
+  await expect(settings.getByLabel('Default move snap')).toBeVisible(); await expect(settings.getByText('Use in this project')).toHaveCount(0); // no project is open yet
+  await page.keyboard.press('F1'); await page.getByRole('button', { name: 'Back to PJxSim' }).or(page.getByRole('button', { name: /close/i })).first().click(); await expect(settings).toBeVisible();
+  await closeSettings(page); await expect(home).toBeVisible();
+  await home.getByRole('button', { name: 'Empty project' }).click(); await toolBtn(page, 'Settings').click(); await expect(settings).toBeVisible();
+  await closeSettings(page); await expect(home).toHaveCount(0); // from a project: back to the project
 });

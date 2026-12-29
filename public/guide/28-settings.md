@@ -1,6 +1,6 @@
 # Settings and the desktop app
 
-Press **Settings** (the wrench in the tool strip). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
+Press **Settings** (the wrench in the tool strip), or **Settings** in the side menu of [Home](03-home-and-projects.md#home). Settings are kept in this browser or the desktop app, not in the project, so they apply to every project.
 
 There are six tabs. Each row shows its name and what it is set to; press it to open it in place, one at a time.
 

@@ -497,6 +497,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Desktop app on the Mac: do the same with the main window in full screen (the green button). No empty black screen stays behind, and it goes back to full screen.
 - [ ] Drag Home bigger and smaller, on the desktop and in the browser: the projects and buttons rearrange to fit. Close and open it: the size is kept.
 - [ ] In the browser nothing of the stage shows behind Home.
+- [ ] Press **Settings** in Home's side menu, change the accent colour and close Settings: Home is back, in the new colour. In the desktop app too.
 - [ ] Each project says how many options it has, also in the shared folder (there, after it was saved once).
 
 ## Zones (26 December)
@@ -621,10 +622,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Shadows on / off (27 December)
 
-- [ ] Put something between a projector and the wall, then press **Shadows** beside **Blend**: the shadow goes, the whole image shows, and the legend says **Shadows off**. Press it again: the shadow is back.
+- [ ] Put something between a projector and the wall: clear stripes where the light is blocked. Press **Shadows** beside **Blend**: the stripes go and the place stays plain, with no coverage on it. Press it again: the stripes are back.
 - [ ] With shadows off, open another project, or close the app and open it again: shadows are on.
-- [ ] With shadows off, make a report: its pictures and figures still have the shadows.
-- [ ] In your biggest project, with shadows off: dragging feels lighter and Activity Monitor shows less memory.
+- [ ] With shadows off, make a report: its pictures and figures still have the stripes.
 
 ## Saving to the shared folder (27 December)
 
@@ -757,6 +757,16 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] On the iPad: the same handles are solid and thicker. Drag one with your finger.
 - [ ] On the iPad, choose **From seat** and push the joystick at the bottom left: the view turns that way, faster the further you push, and stops when you let go. A tap elsewhere goes back.
 
+## Project map (29 December)
+
+- [ ] In a project with zones, press **Map** at the top right: every zone and option is there, with what it holds and a small plan, and the coloured line and frame show the open one.
+- [ ] Click an option of another zone: that zone and option open. Undo goes back.
+- [ ] Rest the mouse on the page button of an option: a tooltip shows. Press it: the option opens with the report panel.
+- [ ] Add options and zones: the map grows, and scrolls once it is taller than the window. Try it on the iPad too.
+## Closed groups stay closed (29 December)
+
+- [ ] Close a group and an effector in the Scene list, open the **Add** tab, then go back to **Scene**: both are still closed. They are also closed after you restart PJxSim.
+
 ## Presentation as PowerPoint (29 December)
 
 - [ ] **File › Report**, Presentation, small arrow beside **Open report**, **Save as PowerPoint**: a `.pptx` file is saved, on the Mac, on the web and on the iPad.
@@ -770,3 +780,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Share the same project again: the video is not made smaller a second time.
 - [ ] The same from the desktop app on the Mac and on Windows, once with a ProRes video.
 - [ ] The video in your project is untouched: same file, same size.
+
+## Imported models in the Scene list (29 December)
+
+- [ ] Import a model: it stands under **Imported models** in the Scene list, not under Anchors and groups. A group you make of other items is still under Anchors and groups.
