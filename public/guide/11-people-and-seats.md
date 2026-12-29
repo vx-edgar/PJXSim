@@ -29,7 +29,7 @@ See where the audience can stand, and what they see from there.
 **How to use it**
 
 1. Select a person and press **View from this person**.
-2. **W A S D** look around. Click anywhere to go back.
+2. **W A S D** look around; on the iPad, push the [joystick at the bottom left](04-moving-around.md#from-a-seat). Click or tap anywhere else to go back.
 
 ![The view from a person in the crowd](img/11-eyes.jpg)
 
