@@ -7,13 +7,16 @@ import { newId } from '../core/ids';
 
 export const PALETTE = ['#ff6b4a', '#3fb6ff', '#7ee06a', '#ffcc33', '#c77dff', '#ff5fa2', '#4de3d0', '#ffa04d'];
 let counter = 0;
+const START_THROW = 1.5;
+// The zoom a new projector gets with this lens: as near 1.5 as it goes.
+export const startThrow = (l: Pick<LensLimits, 'throwMin' | 'throwMax'>) => Math.min(l.throwMax, Math.max(l.throwMin, START_THROW));
 
 export function createProjector(fields: Partial<Projector> = {}): Projector {
   const n = counter++;
   return {
     id: newId('prj'), name: `Projector ${n + 1}`, color: PALETTE[n % PALETTE.length],
     position: [0, 2, 6], pan: 0, tilt: 0, roll: 0,
-    throwRatio: 1.5, shiftH: 0, shiftV: 0, lumens: 10000, resX: 1920, resY: 1200,
+    throwRatio: START_THROW, shiftH: 0, shiftV: 0, lumens: 10000, resX: 1920, resY: 1200,
     brand: 'Generic', model: 'Custom projector', lensName: 'Zoom lens',
     limits: { throwMin: 0.3, throwMax: 10, shiftHMin: -100, shiftHMax: 100, shiftVMin: -100, shiftVMax: 100 },
     ref: { modelId: null, lensId: null },

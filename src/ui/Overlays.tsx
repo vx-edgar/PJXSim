@@ -1,6 +1,6 @@
 import { viewers } from '../model/people';
 import { ClearanceButton } from './Clearance';
-import { fmtLen, fmtLens, lenFactor, lenLabel, lenDigits, parseLen } from '../core/length';
+import { fmtLen, fmtLens, lengthUnit, lenFactor, lenLabel, lenDigits, parseLen } from '../core/length';
 import { DuplicateButtons } from './Inspector';
 import { useEffect } from 'preact/hooks';
 // Things that float over the 3D view: hover readout, right-click menu, toasts, tool bar.
@@ -14,6 +14,7 @@ import { Fold, useRows } from './Fold';
 import { Menu } from './Menu';
 import { toast, toasts } from '../actions';
 import { componentName, findPosed, resolveScene } from '../model/scene';
+import { defaults } from '../store/defaults';
 import { soloed } from '../model/project';
 import { shadowsOn, solo } from '../core/view-prefs';
 import { toUp, axisFromUp } from '../core/axes';
@@ -189,8 +190,8 @@ export function ToolBar() {
         <Menu help="snap.menu" align="up" name="Snap" on={snap.on} label={<><IconMagnet size={14} />{snap.on ? `Snap ${+(snap.move * lenFactor()).toFixed(4)} ${lenLabel()}` : 'Snap off'}</>}>
           {() => <>
             <label class="menu-item check"><input type="checkbox" checked={snap.on} onChange={() => setSnap((s) => { s.on = !s.on; })} />Snap{hintOf('snap') && <kbd>{hintOf('snap')}</kbd>}</label>
-            <label class="menu-item"><span>Distance {lenLabel()}</span><input class="field tiny" type="number" step="any" min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /></label>
-            <label class="menu-item"><span>Angle °</span><input class="field tiny" type="number" step="5" min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /></label>
+            <label class="menu-item"><span>Distance {lenLabel()}</span><input class="field tiny" type="number" step="any" data-steps={lengthUnit.value === 'mm' ? 10 : 1} data-reset={+(defaults.value.snap.move * lenFactor()).toFixed(4)} min="0" aria-label="Snap distance" value={+(snap.move * lenFactor()).toFixed(4)} onChange={(e) => setSnap((s) => { s.move = Math.max(0.001, +e.currentTarget.value / lenFactor() || 0.1); })} /></label>
+            <label class="menu-item"><span>Angle °</span><input class="field tiny" type="number" step="5" data-reset={defaults.value.snap.rotateDeg} min="1" aria-label="Snap angle in degrees" value={snap.rotateDeg} onChange={(e) => setSnap((s) => { s.rotateDeg = Math.max(1, +e.currentTarget.value || 15); })} /></label>
           </>}
         </Menu>
       </div>
@@ -224,7 +225,7 @@ export function TypeBox() {
   const go = (el: HTMLInputElement) => {
     const v = tape ? parseLen(el.value) ?? NaN : parseFloat(el.value.replace(',', '.'));
     if (!Number.isFinite(v)) {
-      if (tape && el.value.trim()) return toast('Type a length such as 2.5, 250cm or 8in.'); typeBox.value = null; return; }
+      if (tape && el.value.trim()) return toast('Type a length such as 2500, 250cm or 8in.'); typeBox.value = null; return; }
     b.apply(b.kind === 'move' ? v / lenFactor() : v);
     app.refreshHandles();
   };

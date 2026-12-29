@@ -10,7 +10,7 @@ export default {
     s = await blank();
     await s.page.getByRole('button', { name: 'From a preset' }).click(); await s.wait();
     const d = s.page.locator('.dialog');
-    await s.shot('01-preset', { clip: DIALOG, pad: 14, marks: [[d.locator('.kinds'), 1], [d.getByLabel('Width (m)'), 2], [d.getByLabel('Place projectors for me'), 3], [d.getByLabel('Lens'), 4, 'r'], [d.getByLabel('How many'), 5], [d.getByRole('button', { name: 'Create project' }), 6, 't']] });
+    await s.shot('01-preset', { clip: DIALOG, pad: 14, marks: [[d.locator('.kinds'), 1], [d.getByLabel('Width (mm)'), 2], [d.getByLabel('Place projectors for me'), 3], [d.getByLabel('Lens'), 4, 'r'], [d.getByLabel('How many'), 5], [d.getByRole('button', { name: 'Create project' }), 6, 't']] });
     await s.page.getByRole('button', { name: 'Create project' }).click(); await s.wait(1200);
     await s.select('PJ 1');
     await s.shot('01-selected', { marks: [[s.row('PJ 1'), 1, 'c'], [s.insp(), 2]] });
@@ -85,7 +85,7 @@ export default {
     let h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 8, h[1] + 1, { steps: 4 }); await s.wait();
     await s.shot('06-scale', { clip: VIEW, mouse: null }); await s.page.mouse.up(); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
     await s.page.keyboard.press('m'); await s.wait();
-    h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 60, h[1] + 10, { steps: 8 }); await s.page.mouse.up(); await s.page.keyboard.type('1.5'); await s.page.mouse.move(800, 200); await s.wait();
+    h = await s.handle('X', await p(), [1, 0, 0]); await s.page.mouse.down(); await s.page.mouse.move(h[0] + 60, h[1] + 10, { steps: 8 }); await s.page.mouse.up(); await s.page.keyboard.type('1500'); await s.page.mouse.move(800, 200); await s.wait();
     await s.shot('06-type', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Control+z');
     await s.select('Screen wall'); await s.sections('Position', 'Duplicate'); await s.shot('06-fields', { clip: [s.section('Position'), s.section('Duplicate')], pad: 6 });
     await s.section('Position').locator('input[type=number]').first().click(); await s.wait(); await s.shot('06-arrows', { clip: ['.stepper', s.section('Position')], pad: 6, mouse: null });
@@ -105,7 +105,7 @@ export default {
     await s.run(({ A, P }) => A.select([P().measurements.at(-1).id])); await s.wait(); await s.sections('Measurement', 'Start', 'End'); await s.shot('07-measure-fields', { clip: [s.section('Measurement'), s.section('End')], pad: 6 });
     s = await flat(undefined, { place: false }); await s.cam([4, -12, 4], [0, 0, 2]);
     await s.page.keyboard.press('Shift+T'); await s.wait(500); await click([-4.98, 0, 1.5]);
-    const q = await s.at([-3, 0, 2.2]); await s.page.mouse.move(q[0], q[1], { steps: 5 }); await s.wait(300); await s.page.keyboard.type('2.5'); await s.wait();
+    const q = await s.at([-3, 0, 2.2]); await s.page.mouse.move(q[0], q[1], { steps: 5 }); await s.wait(300); await s.page.keyboard.type('2500'); await s.wait();
     await s.shot('07-tape', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Enter'); await s.wait();
     await click([5, 0, 0]); await click([7, -1.5, 0]); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v'); await s.wait();
     await s.shot('07-guides', { clip: ['aside.left', VIEW] });

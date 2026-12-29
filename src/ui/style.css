@@ -198,7 +198,7 @@ select.field { padding-right: 4px; }
 .inspector .actions.wrap.dup { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .inspector .actions > .btn { justify-content: center; min-width: 0; white-space: normal; height: auto; min-height: 28px; padding: 4px 8px; line-height: 1.2; text-align: center; }
 .inspector .actions > .check { margin: 0; }
-input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { display: none; } /* gone altogether: Chrome turns the wheel through them */
 input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .warn { color: var(--warn); background: rgba(255, 173, 66, .09); border-left: 2px solid var(--warn); padding: 6px 8px; margin: 6px 0; border-radius: 0 var(--r-s) var(--r-s) 0; }
 .big-number { font-size: 22px; font-weight: 600; margin: 4px 0; font-variant-numeric: tabular-nums; }
@@ -735,7 +735,7 @@ details.license + details.license { border-top: 1px solid var(--line); } .licens
 .turn-sliders label { display: flex; align-items: center; gap: 10px; height: 44px; } .turn-sliders b { width: 14px; color: var(--axis); font-size: 16px; } .turn-sliders input { flex: 1; min-width: 0; accent-color: var(--axis); } .turn-sliders .turned { width: 44px; text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; } .turn-sliders output { width: 60px; text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; } .turn-sliders .on output { color: var(--axis); font-weight: 700; }
 
 /* arrows beside the number field being edited, and dragging in the field (Stepper.tsx) */
-input.field[type=number] { touch-action: pan-y; } input.field[type=number]:not(:focus, :disabled) { cursor: ns-resize; } input.field.sliding { border-color: var(--lamp); }
+input.field:is([type=number], [data-number]) { touch-action: pan-y; } input.field:is([type=number], [data-number]):not(:focus, :disabled) { cursor: ns-resize; } input.field.sliding { border-color: var(--lamp); }
 .stepper { position: fixed; z-index: 65; display: flex; flex-direction: column; overflow: hidden; background: var(--raise); border: 1px solid var(--line); border-radius: var(--r-s); box-shadow: 0 4px 14px rgba(0, 0, 0, .5); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .stepper button { width: 26px; height: 18px; padding: 0; display: grid; place-items: center; color: var(--text); background: none; border: 0; cursor: ns-resize; touch-action: none; } .stepper svg { width: 14px; height: 14px; } .stepper button:hover { background: var(--line); } .stepper button:active { background: var(--lamp); color: var(--lamp-ink); }
 

@@ -12,7 +12,7 @@ import { everyStage, inOption, switchOption } from './model/options';
 import { switchZone } from './model/zones';
 import type { ProjectorModel } from './library/types';
 import { lastView, solo } from './core/view-prefs';
-import { createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
+import { EFFECT_START, createSurface, createSeat, activeProjectors, litProjectors, nextViewName } from './model/project';
 import { createProjector, aimAt, applyModel, PALETTE } from './model/projector';
 import { createCamera, aimCamera } from './model/camera';
 import type { CameraKit, CameraLens } from './library/data/cameras';
@@ -337,7 +337,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
       const label = { line: 'Line array', circle: 'Circular array', mirror: 'Symmetry' }[effect];
       const e: Effector = { id: newId('eff'), name: `${label} ${p.effectors.length + 1}`, effect, sourceIds: src.map((x) => x.id), visible: true,
         position: effect === 'line' ? c : [0, 0, 0], // a ring turns about the origin and symmetry mirrors across it, until moved
-        count: effect === 'circle' ? 6 : 4, step: [2, 0, 0], angleDeg: 360, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
+        count: EFFECT_START.count[effect], step: [...EFFECT_START.step] as Vec3, angleDeg: EFFECT_START.angleDeg, axis, ...(effect === 'line' ? { rotation: [0, 0, 0] as Vec3 } : {}) };
       const parents = new Set(src.map((x) => x.parentId));
       e.parentId = parents.size === 1 ? [...parents][0] : undefined; // the effector is a folder holding its sources
       commit(`Add ${label.toLowerCase()}`, (d) => { d.effectors.push(e); for (const x of [...d.surfaces, ...d.projectors, ...d.seats, ...d.cameras, ...d.nodes, ...d.effectors]) if (e.sourceIds.includes(x.id)) x.parentId = e.id;

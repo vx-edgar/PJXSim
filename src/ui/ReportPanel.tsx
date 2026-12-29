@@ -91,7 +91,7 @@ export function ReportPanel() {
   : here === 'summary' ? <>{fields(DETAILS)}
     <h5>Pass or fail, blank = not checked</h5>
     <div class="report-two">{TARGETS.map(([k, label, unit]) => (
-      <label key={k} class="f" data-help={label}><span>{label.replace(/^Average (.)/, (_, c) => c.toUpperCase())} · {unit}</span><input class="field" type="number" min="0" step="any" aria-label={label} value={d.targets[k] ?? ''}
+      <label key={k} class="f" data-help={label}><span>{label.replace(/^Average (.)/, (_, c) => c.toUpperCase())} · {unit}</span><input class="field" type="number" min="0" step="any" data-reset="" aria-label={label} value={d.targets[k] ?? ''}
         onInput={(e) => { const v = e.currentTarget.valueAsNumber; save('Report targets', (x) => { if (v >= 0) x.targets[k] = v; else delete x.targets[k]; }, k); }} /></label>))}</div>
     {d.targets.contrast != null && !p.settings.ambient && <p class="muted small">Contrast is checked once an ambient light is set in the Brightness legend.</p>}</>
   : here === 'approval' ? fields(TECH_TEXT.filter((k) => !DETAILS.includes(k)))

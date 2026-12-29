@@ -96,6 +96,7 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
   const [lo, hi] = rangeFor(s, key);
   // typing a value takes over from Auto, starting from the range on show
   const setRange = (i: 0 | 1, v: number) => commit('Legend range', (d) => { const r = [lo, hi] as [number, number]; r[i] = v; d.ranges[key] = r; d.autoRange = false; });
+  const grain = 10 ** (Math.floor(Math.log10(Math.max(1e-3, Math.abs(hi - lo)))) - 1); // a drag step: 0.1 on 0 to 6 mm, 100 on 0 to 1500 lux
   const steps = pix ? 0 : s.steps ?? 8; // the pixel maps are smooth
   const label = (v: number) => contrast ? `${+v.toFixed(1)}:1` : (Math.abs(hi - lo) >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(2)).toString());
   // per band: value range and share of the lit area (from the same samples as the stats panel)
@@ -137,8 +138,8 @@ export function Legend({ readOnly = false, lit }: { readOnly?: boolean; lit?: Li
         <div class="ticks" aria-hidden="true">{[0, 0.25, 0.5, 0.75, 1].map((t, i) => <span key={i}>{label(lo + (hi - lo) * t)}</span>)}</div>
       </>}
       {!readOnly && <div class="scale-range">
-        {!contrast && <><label>from <input class="field tiny" type="number" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
-        <label>to <input class="field tiny" type="number" aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
+        {!contrast && <><label>from <input class="field tiny" type="number" step="any" data-steps={grain} data-reset="0" aria-label="Range low" value={lo} onChange={(e) => setRange(0, +e.currentTarget.value)} /></label>
+        <label>to <input class="field tiny" type="number" step="any" data-steps={grain} data-reset={pix ? (s.pixelUnit === 'mm' ? 6 : 1000) : s.brightnessUnit === 'nits' ? 500 : 1500} aria-label="Range high" value={hi} onChange={(e) => setRange(1, +e.currentTarget.value)} /></label>
         {stats && stats.lit.length > 0 && <button class="btn small" title="Set from and to the lowest and highest values on the lit surfaces" onClick={() => {
           const vs = stats.lit.map(value), a = vs.reduce((m, x) => Math.min(m, x), Infinity), b = vs.reduce((m, x) => Math.max(m, x), 0), r = (v: number) => +v.toPrecision(3);
           commit('Fit range', (d) => { d.ranges[key] = [r(a), r(b > a ? b : a + 1)]; d.autoRange = false; });
@@ -177,7 +178,7 @@ function Ambient({ s, commit }: { s: { ambient?: number }; commit: (label: strin
   const a = s.ambient ?? 0, preset = AMBIENT_PRESETS.find((x) => x.lux === a);
   return <div class="ambient" role="group" aria-label="Ambient light" data-help="legend.ambient">
     <div class="scale-head"><b>Ambient light</b><label class="ambient-lux">
-      <input class="field tiny" type="number" min={0} step={1} aria-label="Ambient lux" data-help="legend.ambientLux" value={a}
+      <input class="field tiny" type="number" min={0} step={1} data-reset="0" aria-label="Ambient lux" data-help="legend.ambientLux" value={a}
         onChange={(e) => { const v = Math.max(0, +e.currentTarget.value || 0); commit('Ambient light', (d) => { d.ambient = v; }); }} /> lx</label>
       {!preset && a > 0 && <span class="muted small">custom</span>}</div>
     <div class="seg small wrap" role="radiogroup" aria-label="Ambient presets">

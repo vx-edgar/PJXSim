@@ -39,7 +39,8 @@ export function helpFor(c: Element): HelpShown | null {
   const all = helpEntries.value;
   const e = (id && all[id]) || (group && all[`${group} › ${name}`]) || all[name];
   const title = clean((c as HTMLElement).dataset?.tip);
-  const scrub = c.querySelector('.scrub') ? 'Drag the label sideways to change the value: Shift steps by 10, Ctrl or Cmd by 0.1.' : '';
+  const n = c.closest('label')?.control?.matches('input[type=number], [data-number]') ? c.closest('label')!.control as HTMLInputElement : null;
+  const scrub = !n ? '' : `Drag the number up or down to change it: Shift for bigger steps, Ctrl or ⌘ for smaller ones.${n.dataset.reset == null || /ight-click/.test(e?.desc ?? '') ? '' : ' Right-click: back to the default.'}`;
   if (!e) return name ? { name, tip: title || name, desc: scrub || undefined } : null;
   return { name: e.name ?? name, tip: e.tip, desc: [e.desc, scrub].filter(Boolean).join(' ') || undefined, key: keyNow(e.key), known: true };
 }

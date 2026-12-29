@@ -5,6 +5,7 @@ import { PRESET_DIMS, buildPreset, presetAnchor, type PresetKind } from '../pres
 import { placeProjectors } from '../presets/placement';
 import { allModels, findModel } from '../library/library';
 import { newProject } from '../store/defaults';
+import { lenFactor, lenLabel } from '../core/length';
 
 const KINDS: { kind: PresetKind; name: string; note: string }[] = [
   { kind: 'flat', name: 'Flat wall', note: 'A facade or a screen' },
@@ -13,7 +14,7 @@ const KINDS: { kind: PresetKind; name: string; note: string }[] = [
   { kind: 'room', name: 'Room', note: 'Four walls and a floor' },
   { kind: 'building', name: 'Building', note: 'A block seen from outside' },
 ];
-const LABEL: Record<string, string> = { width: 'Width (m)', height: 'Height (m)', depth: 'Depth (m)', radius: 'Radius (m)', angleDeg: 'Arc (°)' };
+const LABEL: Record<string, string> = { width: 'Width', height: 'Height', depth: 'Depth', radius: 'Radius', angleDeg: 'Arc' };
 
 export function Wizard() {
   const { store, vp } = app;
@@ -57,10 +58,10 @@ export function Wizard() {
           ))}
         </div>
         <div class="row-fields">
-          {Object.keys(PRESET_DIMS[kind]).map((key) => (
-            <label key={key} class="f"><span>{LABEL[key] ?? key}</span>
-              <input class="field" type="number" step="0.1" min="0.1" value={dims[key]} onChange={(e) => setDims({ ...dims, [key]: Math.max(0.1, +e.currentTarget.value || 0.1) })} /></label>
-          ))}
+          {Object.keys(PRESET_DIMS[kind]).map((key) => { const k = key === 'angleDeg' ? 1 : lenFactor(), show = (v: number) => +(v * k).toFixed(3); return (
+            <label key={key} class="f"><span>{LABEL[key] ?? key} ({key === 'angleDeg' ? '°' : lenLabel()})</span>
+              <input class="field" data-help={`wizard.${key}`} type="number" step="any" data-steps={key === 'angleDeg' ? 1 : Math.round(k / 10) || 0.1} data-reset={show(PRESET_DIMS[kind][key])} min={show(0.1)} value={show(dims[key])} onChange={(e) => setDims({ ...dims, [key]: Math.max(0.1, +e.currentTarget.value / k || 0.1) })} /></label>
+          ); })}
         </div>
         <label class="check"><input type="checkbox" checked={withPj} onChange={(e) => setWithPj(e.currentTarget.checked)} /> Place projectors for me</label>
         {withPj && <>
@@ -75,8 +76,8 @@ export function Wizard() {
               </select></label>
           </div>
           <div class="row-fields">
-            <label class="f"><span>How many</span><input class="field" type="number" min="1" max="64" value={count} onChange={(e) => setCount(Math.max(1, Math.min(64, +e.currentTarget.value || 1)))} /></label>
-            <label class="f"><span>Blend overlap (%)</span><input class="field" type="number" min="0" max="50" value={overlap} onChange={(e) => setOverlap(Math.max(0, Math.min(50, +e.currentTarget.value || 0)))} /></label>
+            <label class="f"><span>How many</span><input class="field" type="number" min="1" max="64" data-reset={kind === 'room' ? 4 : 2} value={count} onChange={(e) => setCount(Math.max(1, Math.min(64, +e.currentTarget.value || 1)))} /></label>
+            <label class="f"><span>Blend overlap (%)</span><input class="field" type="number" min="0" max="50" data-reset="15" value={overlap} onChange={(e) => setOverlap(Math.max(0, Math.min(50, +e.currentTarget.value || 0)))} /></label>
             {ringOk && <label class="f"><span>Arrangement</span>
               <select class="field" value={arr} onChange={(e) => setArrangement(e.currentTarget.value as 'row' | 'ring')}><option value="row">In a row</option><option value="ring">In a ring</option></select></label>}
           </div>

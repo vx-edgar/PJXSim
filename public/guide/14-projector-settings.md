@@ -81,7 +81,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 ![A portable projector throwing a picture bigger than its maker allows](img/14-size-limit.jpg)
 
-- **Diagonal** is the image size across its corners, in metres and inches, beside the maker's range for this lens, for example 30–300 in.
+- **Diagonal** is the image size across its corners, also in inches, beside the maker's range for this lens, for example 30–300 in.
 - When the image is bigger than the maker's largest, the figure turns orange and a note says so: the picture may not focus sharply and looks dim. Move the projector closer or zoom in.
 - An image smaller than the maker's smallest gets a note too, because the lens may not focus that close.
 - The report marks the same projectors in its image size column.

@@ -731,7 +731,7 @@ test('action ring: right-click shows round actions by the cursor; Lock stops cli
   await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).__pjx.app.vp.view.value))).toContain(sid);
 });
 
-test('projector: type the throw distance, it slides along its centre line; the wheel steps a focused field', async ({ page }) => {
+test('projector: type the throw distance, it slides along its centre line', async ({ page }) => {
   await freshPreset(page);
   await row(page, 'PJ 1').locator('.row-main').click();
   const dist = page.locator('.inspector label.f').filter({ hasText: 'Throw distance' }).locator('input');
@@ -741,11 +741,6 @@ test('projector: type the throw distance, it slides along its centre line; the w
     return +(Math.hypot(h.point[0] - p.position[0], h.point[2] - p.position[2]) / Math.cos(p.tilt) - (p.hardware?.fit?.nodal ?? 0)).toFixed(3); });
   await expect.poll(d).toBe(7);
   await page.screenshot({ path: 'test-results/distance-tag.png' });
-  const x = page.locator('.inspector .group-block').filter({ has: page.locator('h4', { hasText: /^Position$/ }) }).locator('input').first();
-  const x0 = +(await x.inputValue());
-  await x.focus(); await x.hover();
-  await page.mouse.wheel(0, -100);
-  await expect.poll(async () => +(await x.inputValue())).toBeCloseTo(x0 + 1, 3);
 });
 
 test('projector anchor Reset goes back to the lens nodal point from the model data, not the case origin', async ({ page }) => {
@@ -1007,30 +1002,6 @@ test('measure snaps to projectors: lens centre first, then body corners and edge
   const m = (await P(page)).measurements[0];
   expect(Math.hypot(...m.a.map((v: number, i: number) => v - pj.position[i]))).toBeLessThan(0.3); // starts on the lens (nodal point, lens middle or front)
   expect(Math.hypot(...m.b.map((v: number, i: number) => v - corner[i]))).toBeLessThan(1e-4); // ends exactly on the body corner
-});
-
-test('the wheel over a number field changes only the value; a wheel that starts on the panel only scrolls it', async ({ page }) => {
-  await freshPreset(page);
-  await row(page, 'PJ 1').locator('.row-main').click();
-  const pane = page.locator('.inspector');
-  const top = () => pane.evaluate((el) => { let e: Element | null = el; while (e && e.scrollHeight <= e.clientHeight) e = e.parentElement; return e?.scrollTop ?? 0; });
-  const lm = page.getByRole('spinbutton', { name: 'Lumens' });
-  await lm.scrollIntoViewIfNeeded();
-  const v0 = +(await lm.inputValue()), t0 = await top();
-  const b = (await lm.boundingBox())!;
-  await page.mouse.move(b.x + 20, b.y + b.height / 2); // not clicked: hovering is enough
-  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -100);
-  await expect.poll(async () => +(await lm.inputValue())).toBe(v0 + 4);
-  expect(await top()).toBe(t0); // the panel stayed put
-  await page.waitForTimeout(500);
-  // a scroll that starts on the panel's text keeps scrolling the panel when a field comes under the mouse
-  await page.evaluate(() => { // one quick gesture: on a heading first, then over the Lumens field
-    const wheel = (el: Element) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: 60, bubbles: true, cancelable: true }));
-    wheel(document.querySelector('.inspector h4')!);
-    for (const el of document.querySelectorAll('.inspector input[type=number]')) if ((el as HTMLInputElement).labels?.[0]?.textContent?.startsWith('Lumens')) wheel(el);
-  });
-  await page.waitForTimeout(200);
-  expect(+(await lm.inputValue())).toBe(v0 + 4);
 });
 
 test('test pattern panel: shuts on a choice and stays shut, UV maps, radar in its own colour, true colours in the view', async ({ page }) => {

@@ -134,7 +134,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Look at any position field. Expect Z to be height (Z up, like Mapping Matter); the vertical handle is blue, the depth handle green. Older project files open unchanged.
 - Click a group or an imported model. Expect a highlight box round all of it.
 - Make a change, refresh the page, press ⌘Z. Expect the change undone (undo survives a refresh).
-- Arrow Up/Down in a number field. Expect steps of 1; Shift 10, Ctrl / Cmd 0.1.
+- Arrow Up/Down in a number field. Expect steps of 1 (10 for lengths in mm, 100 for lumens); Shift ten times that, Ctrl / Cmd a tenth.
 - Add a surface, projector, seat or anchor. Expect it at 0, 0, 0. Inspector → Duplicate 1 m along ±X / ±Y / ±Z.
 - Bottom bar → World / Object. Expect the handles to follow world axes or the object's own.
 - Measure tool (T) → choose Snap to (corners, object edges, image edges) and the second point direction (Free, X, Y, Z). Expect a coloured dot telling which snap is active; measurements land in a "Measurements" folder with a gizmo, note, text size and text override.
@@ -168,7 +168,7 @@ Tick each line once it behaves as described. Brightness numbers are planning est
 - Give a projector a test pattern, then switch analysis. Expect the pattern only in Coverage; Overlap, Pixels and Brightness look as they did without it.
 
 ## Round 7 (Edgar's list)
-- Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Metres by default.
+- Tool strip → Settings (was Defaults) → Units: mm, cm, m, inch. Expect every length field and readout (sizes, positions, throw distance, image size, measurements, beam labels, snap step) in that unit; saved files keep metres. Millimetres by default (metres until 1.7.0).
 - Settings → View → Projector beams off. Expect no beam lines, except on the projector you select.
 - Hover the "+" where a projector's image centre lands. Expect it to grow and turn white. Drag it over a surface to re-aim; click it for a pop-out with the aim point (X, Y, Z) and Locked / Unlocked beside it.
 - Scene panel → Layers tab: Add layer, rename it, pick its colour. Scene tab: click the dot on a row to put it (or the whole selection) on a layer; the inspector's Placement has Layer too. Hide a layer: its elements vanish and give no light. Lock it: they can't be clicked in the view. The count selects what is on the layer. Options stay in the top right (the inspector calls them Option).
@@ -725,6 +725,15 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Select a projector: its row in the Scene list, its **On** tick box and its chosen pattern are in the accent colour, not white or grey.
 - [ ] Split the view: the active view has an accent coloured frame. Switches in Settings that are on are in the accent colour too.
 - [ ] Right-click a projector and press **SOLO**: the button is still white.
+
+## Number fields and mm (29 December)
+
+- [ ] Lengths are in mm: select a wall, **Width mm** says for example 10000. A project you made before is still the same size.
+- [ ] Press on any number and drag up, then down: it changes, also the sizes of a truss or scaffold, **Snap distance**, and **from** / **to** in the Brightness legend. **⌘ Z** takes the whole drag back.
+- [ ] Turn the mouse wheel over a number, also over one you are typing in: the panel scrolls and the number stays.
+- [ ] Right-click a number: its default is back (position and angles 0, scale 100 %, lumens as in the maker's sheet).
+- [ ] On the iPad, tap a number, then the round arrow between the big arrows: the default is back.
+- [ ] **Settings › Working › Units**: pick **m**, close PJxSim and open it again: it is still m.
 
 ## The view stops with the mouse (29 December)
 

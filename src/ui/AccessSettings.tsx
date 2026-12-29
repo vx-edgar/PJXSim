@@ -31,7 +31,7 @@ export function AccessSettings({ Card }: { Card: (p: { title?: string; note?: Co
         : <button class="set-row" data-help="access.line" onClick={() => copy(accessLine(accessIds()!), 'Access line copied. Paste it in GitHub as the secret PJX_ACCESS')}>Copy the access line</button>}
     </Card>
     <Card title="Make codes" note="Give one code to each person. It belongs to the first Google account that uses it.">
-      <label class="f set-row" data-help="access.count"><span>How many</span><input class="field" data-help="access.count" type="number" min="1" max="500" value={n} onInput={(e) => setN(Math.max(1, Math.min(500, Math.round(+e.currentTarget.value) || 1)))} /></label>
+      <label class="f set-row" data-help="access.count"><span>How many</span><input class="field" data-help="access.count" type="number" min="1" max="500" data-reset="30" value={n} onInput={(e) => setN(Math.max(1, Math.min(500, Math.round(+e.currentTarget.value) || 1)))} /></label>
       <button class="set-row" data-help="access.make" disabled={busy} onClick={go(() => makeCodes(n))}>{n === 1 ? 'Make 1 code' : `Make ${n} codes`}</button>
       {free.length > 0 && <button class="set-row" data-help="access.copyfree" onClick={() => copy(free.map((c) => c.code).join('\n'), `${free.length} free codes copied`)}>Copy the {free.length} free codes</button>}
     </Card>
