@@ -22,7 +22,7 @@ test('the lens figures come from the zoom, the F-number and the chip’s own pix
   expect([g.focal, g.stop]).toEqual([wide, 2.5]);
   expect(g.reach).toBeCloseTo((wide / 1000) ** 2 / (2.5 * 10.77e-6), 1);
   expect(glassOf(p, m, { info: {} })).toBeNull();
-  expect(glassOf(p, { }, l)).toBeNull();
+  expect(glassOf(p, { resX: 3840, resY: 2400 }, l)).toBeNull();
 });
 
 test('focus: on the image centre, or on a typed distance; sharp from here to there', () => {

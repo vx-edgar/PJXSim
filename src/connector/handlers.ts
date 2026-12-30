@@ -8,6 +8,7 @@ import { toast, importCheck } from '../actions';
 import { toUp, fromUp, rotToUp, rotFromUp } from '../core/axes';
 import { findModel, searchModels } from '../library/library';
 import { changeModel, clampToLens } from '../model/projector';
+import { setOutput } from '../model/output';
 import { aimCentreAt } from '../model/frustum';
 import { fromBase64, projectText, readProject } from '../model/file';
 import { newProject } from '../store/defaults';
@@ -73,8 +74,10 @@ function editProjector(id: string, a: Args, label: string, amend = false) {
     if (a.shift_h != null) x.shiftH = num(a.shift_h, 'shift_h');
     if (a.shift_v != null) x.shiftV = num(a.shift_v, 'shift_v');
     if (a.lumens != null) x.lumens = num(a.lumens, 'lumens');
-    if (a.res_x != null) x.resX = Math.round(num(a.res_x, 'res_x'));
-    if (a.res_y != null) x.resY = Math.round(num(a.res_y, 'res_y'));
+    if (a.res_x != null || a.res_y != null) {
+      const res = { resX: a.res_x != null ? Math.round(num(a.res_x, 'res_x')) : x.resX, resY: a.res_y != null ? Math.round(num(a.res_y, 'res_y')) : x.resY }, own = findModel(x.ref.modelId);
+      Object.assign(x, own ? setOutput(x, own, res) : res);
+    }
     if (a.on != null) x.visible = !!a.on;
     if (x.ref.lensId !== 'custom') { const c = clampToLens(x); clamped = c.clamped; Object.assign(x, c.projector, { id: x.id }); }
     if (a.aim_at != null) { const t = fromUp(vec(a.aim_at, 'aim_at')); if (x.aimLock) x.aimLock = t; else Object.assign(x, aimCentreAt(x, t)); }

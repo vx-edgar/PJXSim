@@ -42,6 +42,9 @@ LINEUP = [('Large venue · 3-chip DLP', [('PT-RQ50K', ['RQ50K']), ('PT-RQ45K Ser
                               ('PT-LMZ460 Series', ['LMZ', 'LMW', 'LMX']), ('PT-LB426 Series', ['LB', 'LW'])]),
           ('Short throw · LCD', [('PT-VMZ7ST Series', ['VMZ7ST', 'VMZ6ST']), ('PT-TMZ400 Series', ['TMZ', 'TMW', 'TMX']), ('PT-TW381R Series', ['TW', 'TX'])]),
           ('Ultra short throw · LCD', [('PT-CMZ50', ['CMZ50'])])]
+def outputs(x, y):  # every 3840-wide Panasonic shifts a 1920-wide chip about: its sheet gives both, as [QUAD PIXEL DRIVE] ON and OFF (PT-FRQ60 / FRQ50: only ON and the chip)
+    if x != 3840: return {}
+    return {'outputs': [{'name': 'Quad Pixel Drive on', 'resX': x, 'resY': y}, {'name': 'Quad Pixel Drive off', 'resX': x // 2, 'resY': y // 2}], 'native': [x // 2, y // 2]}
 def lineup(model):
     m = model.replace('PT-', '')
     for group, rows in LINEUP:
@@ -256,7 +259,7 @@ for b in BODIES:
     first = next((l for l in plain if l['throwMin'] < l['throwMax'] and l['throwMin'] <= 2 <= l['throwMax']), plain[0])
     lenses.remove(first); lenses.insert(0, first)
     sname, sgroup = lineup(b['model'])
-    models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'series': sname, 'group': sgroup, 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'],
+    models.append({'id': slug('Panasonic-' + b['model']), 'brand': 'Panasonic', 'model': b['model'], 'series': sname, 'group': sgroup, 'lumens': b['lumens'], 'resX': b['resX'], 'resY': b['resY'], **outputs(b['resX'], b['resY']),
                    'lenses': lenses, 'source': sheet_url(b['specFileId']), **({'chip': c} if (c := OPTICS['chips'].get(b['model'])) else {}), 'body': body, **({'clearance': c} if (c := clearance(b)) else {}),
                    'info': {'weightKg': b.get('weightKg'), 'size': size_txt, 'note': b.get('chip'), 'geometry': geometry, **({'geometrySource': geo_src} if geo_src else {}), 'unverified': (b.get('unverified') or [])[:3]}})
 

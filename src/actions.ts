@@ -529,7 +529,7 @@ export function createActions(store: Store, vp: Viewport, saveNow: () => Promise
           const old = d.projectors.find((x) => x.id === byName.get(t.name));
           const limits = (L: Projector['limits']) => ({ ...L, throwMin: Math.min(L.throwMin, t.throwRatio), throwMax: Math.max(L.throwMax, t.throwRatio),
             shiftHMin: Math.min(L.shiftHMin, t.shiftH), shiftHMax: Math.max(L.shiftHMax, t.shiftH), shiftVMin: Math.min(L.shiftVMin, t.shiftV), shiftVMax: Math.max(L.shiftVMax, t.shiftV) });
-          if (old) { Object.assign(old, t, { limits: limits(old.limits) }); ids.push(old.id); continue; }
+          if (old) { Object.assign(old, t, { limits: limits(old.limits) }); delete old.chip; ids.push(old.id); continue; }
           const n = d.projectors.length;
           const prj = createProjector({ color: PALETTE[n % PALETTE.length], parentId: group.id, ...t });
           prj.limits = limits(prj.limits);

@@ -4,6 +4,8 @@ import { insideShift } from '../model/shift';
 import type { LensSpec, ProjectorModel } from './types';
 import { glassOf, useGlass } from '../model/focus';
 import { useImageLimits } from '../model/frustum';
+import { chipPart, limitsFor } from '../model/output';
+import type { Projector } from '../model/types';
 import other from './data/other.json';
 
 let BUILT_IN = other as ProjectorModel[];
@@ -29,7 +31,12 @@ export const brands = () => [...new Set(allModels().map((m) => m.brand))];
 export const findModel = (id: string | null) => allModels().find((m) => m.id === id);
 useGlass((p) => { const m = findModel(p.ref.modelId); return glassOf(p, m, m?.lenses.find((l) => l.id === p.ref.lensId)); });
 // The maker's smallest and largest image (diagonal, m) for a projector's model and lens; none for a custom lens.
-export const imageLimits = (ref: { modelId: string | null; lensId: string | null }) => findModel(ref.modelId)?.lenses.find((l) => l.id === ref.lensId)?.imageDiag;
+export function imageLimits(p: Pick<Projector, 'ref' | 'resX' | 'resY'>): [number, number] | undefined {
+  const m = findModel(p.ref.modelId), d = m?.lenses.find((l) => l.id === p.ref.lensId)?.imageDiag;
+  if (!m || !d) return undefined;
+  const { w, h } = chipPart(p, m), k = Math.hypot(w * m.resX, h * m.resY) / Math.hypot(m.resX, m.resY); // the sheet's sizes are for the whole chip
+  return [d[0] * k, d[1] * k];
+}
 useImageLimits(imageLimits);
 
 export async function loadCustomModels() {
@@ -54,11 +61,13 @@ export async function importCustomModels(json: string): Promise<number> {
 }
 
 // Library lenses that can do this throw ratio and shift: the same projector first, then the same brand, then others.
-export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; ref: { modelId: string | null } }, models = allModels(), max = 6) {
-  const fits = (l: LensSpec) => p.throwRatio >= l.throwMin - 1e-9 && p.throwRatio <= l.throwMax + 1e-9
-    && insideShift(l, p.shiftH, p.shiftV);
+export function suggestLenses(p: { throwRatio: number; shiftH: number; shiftV: number; brand: string; resX?: number; resY?: number; ref: { modelId: string | null } }, models = allModels(), max = 6) {
+  const fits = (m: ProjectorModel, lens: LensSpec) => {
+    const l = p.resX && p.resY && m.id === p.ref.modelId ? limitsFor(lens, chipPart({ resX: p.resX, resY: p.resY }, m)) : lens;
+    return p.throwRatio >= l.throwMin - 1e-9 && p.throwRatio <= l.throwMax + 1e-9 && insideShift(l, p.shiftH, p.shiftV);
+  };
   const rank = (m: ProjectorModel) => (m.id === p.ref.modelId ? 0 : m.brand === p.brand ? 1 : 2);
-  return models.flatMap((m) => m.lenses.filter(fits).map((lens) => ({ model: m, lens })))
+  return models.flatMap((m) => m.lenses.filter((l) => fits(m, l)).map((lens) => ({ model: m, lens })))
     .sort((a, b) => rank(a.model) - rank(b.model) || (a.lens.throwMax - a.lens.throwMin) - (b.lens.throwMax - b.lens.throwMin))
     .slice(0, max);
 }

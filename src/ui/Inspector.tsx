@@ -19,6 +19,7 @@ import type { ProjectorModel } from '../library/types';
 import { basis, changeModel, clampToLens, startThrow } from '../model/projector';
 import { dot, sub } from '../core/vec';
 import { rayDirection, imageSizeAt, imageOutside } from '../model/frustum';
+import { outputName, outputOf, outputsOf, sameShape, setOutput, shapeName, shapesOf, type Output } from '../model/output';
 import { atLength, formatDistance } from '../scene/measure-math';
 import { patternOptions, COLOURED, DEFAULT_PATTERN, SURFACE_PATTERN_COLOUR } from '../analysis/patterns';
 import { PatternButton } from './PatternPanel';
@@ -466,6 +467,21 @@ function Focus({ p, depth, set }: { p: Projector; depth: number | null; set: (fo
   </Sub>;
 }
 
+// Output resolution (pixel shifting on or off) and image shape, for one or several projectors of one model.
+export function OutputFields({ list, model, set }: { list: Projector[]; model: ProjectorModel; set: (label: string, r: { resX: number; resY: number } | null, o?: Output) => void }) {
+  const first = list[0], one = list.every((x) => x.resX === first.resX && x.resY === first.resY), outs = outputsOf(model), out = one ? outputOf(first, model) : undefined;
+  return <>
+    <label class="f"><span>Resolution</span>
+      <select class="field" disabled={outs.length < 2 && !!out} value={out ? outs.indexOf(out) : 'x'} onChange={(e) => set('Output resolution', null, outs[+e.currentTarget.value])}>
+        {!out && <option value="x" disabled>{one ? `${first.resX} × ${first.resY}` : 'Mixed'}</option>}
+        {outs.map((o, i) => <option key={i} value={i}>{outputName(o)}</option>)}</select></label>
+    {out && <label class="f"><span>Aspect ratio</span>
+      <select class="field" value={shapesOf(out).findIndex((s) => s.resX === first.resX && s.resY === first.resY)} onChange={(e) => set('Aspect ratio', shapesOf(out)[+e.currentTarget.value])}>
+        {shapesOf(out).map((s, i) => <option key={i} value={i}>{shapeName(s)} ({s.resX} × {s.resY})</option>)}</select></label>}
+    {out && first.chip && <p class="muted small">Uses {Math.round(first.chip * 100)} % of the chip, so {Math.round(first.lumens * first.chip).toLocaleString()} of its {first.lumens.toLocaleString()} lm reach the image. Estimate.</p>}
+  </>;
+}
+
 function ProjectorFields({ p }: { p: Projector }) {
   const { vp } = app;
   const [warn, setWarn] = useState<string | null>(null);
@@ -483,7 +499,7 @@ function ProjectorFields({ p }: { p: Projector }) {
   const depth = hit ? dot(sub(hit.point, f.position), basis(f).forward) : null; // along the lens axis: with lens shift the ray to the + is longer
   const img = depth !== null ? imageSizeAt(f, depth) : null;
   const L = p.limits, custom = p.ref.lensId === 'custom';
-  const lim = custom ? undefined : imageLimits(p.ref), outside = img ? imageOutside(img, lim) : null;
+  const lim = custom ? undefined : imageLimits(p), outside = img ? imageOutside(img, lim) : null;
   return <>
     <Group title="Projector">
       <label class="f"><span>Name</span><input class="field" value={p.name} onChange={(e) => set('Rename', { name: e.currentTarget.value })} /></label>
@@ -502,6 +518,7 @@ function ProjectorFields({ p }: { p: Projector }) {
         }}>{model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
           {!model && !custom && <option value="">{p.lensName}</option>}
           <option value="custom">Custom lens (no limits)</option></select></label>
+      {model && <OutputFields list={[p]} model={model} set={(label, r, o) => edit<Projector>(p.id, label, (x) => Object.assign(x, setOutput(p, model, r ?? sameShape(p, o!)), { id: x.id }))} />}
       {warn && <p class="warn" role="status">{warn}</p>}
       <StackFields ids={[p.id]} image={img} />
       <Placement sub ids={[p.id]} parentId={p.parentId} />
