@@ -330,6 +330,24 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 Projectors that stand together and aim the same way are counted as one stack ("PJ 1 ×2").
 
+## Projection on glass
+
+**What it is for:** telling the client and the crew what to expect when you project on a window, before anyone is surprised on site.
+
+**How to use it:** set a surface to [glass](08-surfaces.md#glass). Both reports then have **Projection on glass**, with one page for each type you use: **Clear**, **Frosted** or **Perforated sticker**. Untick it in the strip to leave it out. Without glass on the stage there is no such page.
+
+![The page in the Technical report](img/25-tech-glass.jpg)
+
+![The same page in the Presentation](img/25-pres-glass.jpg)
+
+- **Pictures** of your own glass, taken from the side the image is seen from. The Technical report adds the same view in brightness, in nits: lux is as high on glass as on a wall, nits show what is left to see.
+- **Downsides** and **What helps** for that type, with the gain and transparency you set. The Presentation keeps to the main ones.
+- A **red line** when it is set up the wrong way, such as frosted glass projected on from the front.
+- **Light just past it** is what goes on through the glass, so what lands on people and things close behind it.
+- Glass with your own figures goes with the type that lets about as much light through.
+
+The figures are planning estimates. The bright spot of the lens, the double image and blur are described but not drawn.
+
 ## Presentation as PowerPoint
 
 **What it is for:** changing the Presentation in PowerPoint, or adding its pages to a deck you already have.

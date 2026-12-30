@@ -21,6 +21,7 @@
 - **Faster reports with many surfaces:** a model in hundreds of parts no longer holds the report at 85%. The light is worked out once for all of them instead of once for each part, and the progress bar moves with every surface. See [Reports](25-reports.md).
 - **Thinner Move, Rotate and Scale handles** with a mouse: flat lines like a technical drawing, a diamond to grab on each line and ring, and degree marks on the outer ring. The iPad keeps its solid ones. See [Moving, turning and scaling](06-moving.md).
 - **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building, and no longer pull down the averages in either report. See [Facades with several faces](25-reports.md#facades-with-several-faces).
+- **Projection on glass in both reports:** with glass on the stage, the reports explain what to expect of the type you use, its downsides and what helps, with pictures from your own scene. See [Projection on glass](25-reports.md#projection-on-glass).
 
 ## 29 December 2026
 
