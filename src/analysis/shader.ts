@@ -10,6 +10,7 @@ import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
 import { DIMMEST, UNLIT, type Shine } from '../model/photometry';
 import { SHARP_HEX } from '../model/focus';
+import { FROSTED } from '../library/data/materials';
 
 // Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
 export const MODE_INDEX: Record<AnalysisMode, number> = { coverage: 0, overlap: 1, pixels: 2, brightness: 3, acuity: 4, cameras: 0 };
@@ -66,6 +67,12 @@ uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
 uniform vec3 uShine;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast. y > 0, from a seat only: x + y / (1 + (angle off the mirror direction × z)²), as seenGain in photometry.ts
 uniform float uThrough;      // see-through glass (asPane): the share of what is behind it that shows; 0 on every other surface
+#ifdef PANE // frosted glass: what stands behind it, drawn first on its own (scene/frost.ts)
+uniform float uFrost;        // how far it spreads the light sideways per metre: the tangent of its half-gain angle; 0 = clear
+uniform sampler2D uBack, uBackDepth;
+uniform mat4 uBackView, uBackInv; // world to picture; picture to view
+uniform float uBackScale;    // picture points per metre, one metre away
+#endif
 uniform float uBrightest;    // Coverage: light of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
@@ -169,6 +176,29 @@ vec3 paintLook(vec3 n, int count, bool over, float edge, float frame, vec2 uv, f
   return mix(mix(c, uLookC[4], mark) * relief, uLookC[4], 0.8 * frame);
 }
 
+#ifdef PANE
+float backDepth(vec2 at) { vec4 v = uBackInv * vec4(at * 2.0 - 1.0, textureLod(uBackDepth, at, 0.0).r * 2.0 - 1.0, 1.0); return -v.z / v.w; }
+// Each point of the glass gathers light from a cone: what touches it stays clear, what is further back melts away. Two of the sixteen stand for the light that goes (nearly) straight on.
+vec3 behind() {
+  vec3 fwd = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]), eye = isOrthographic ? fwd : normalize(vWorld - cameraPosition);
+  vec3 side = normalize(cross(eye, abs(eye.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0))), up = cross(side, eye);
+  float here = -(viewMatrix * vec4(vWorld, 1.0)).z, turn = 6.2831853 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  vec3 sum = vec3(0.0);
+  for (int k = 0; k < 16; k++) {
+    float u = (float(k) + 0.5) / 16.0, r = k < 2 ? min(uFrost, 0.02) : uFrost * sqrt(u / (1.0 - 0.85 * u)), b = float(k) * 2.3999632 + turn;
+    vec3 ray = eye + r * (cos(b) * side + sin(b) * up);
+    float t = 0.04, ahead = dot(ray, fwd); vec4 q; vec2 at;
+    for (int j = 0; j < 9; j++) { // steps that grow, until something is there
+      q = uBackView * vec4(vWorld + ray * t, 1.0); at = q.xy / q.w * 0.5 + 0.5;
+      if (backDepth(at) <= here + ahead * t) break;
+      t *= 2.1;
+    }
+    sum += textureLod(uBack, at, log2(max(1.0, 0.7 * (k < 2 ? r : uFrost) * t * uBackScale / q.w))).rgb;
+  }
+  return sum / 16.0 * (${FROSTED.rear} + uThrough);
+}
+#endif
+
 #ifdef GLOBE
 vec2 globeUv, globeDx, globeDy;
 int globeRead = -1; vec3 globeRgb = vec3(0.0); // read once for all the projectors that show the same one
@@ -219,6 +249,9 @@ void main() {
   float ink = 1.0;
   if (uHasSkin == 2) { vec4 plan = texture(uSkin, vUv); plan.rgb = mix(vec3(1.0), plan.rgb, plan.a); base = plan.rgb * shade * ${PAPER.toFixed(2)}; ink = mix(${INK.toFixed(2)}, 1.0, dot(plan.rgb, vec3(0.2126, 0.7152, 0.0722))); }
   base *= 1.0 - uThrough;
+#ifdef PANE
+  if (uFrost > 0.0) base *= 0.35; // little comes back from it: what you see is mostly the light from behind
+#endif
   vec3 wall = base; // under the room's light
   if (uBrightest > 0.0 && uHasSkin == 0) base *= mix(${UNLIT}, 1.0, uAmbient / (uAmbient + uBrightest));
 
@@ -360,15 +393,25 @@ void main() {
     col = base * 0.5;
   }
   if (uMode == 0 && count > 0) col *= dimmed(sent);
+  float glare = 0.0;
+#ifdef PANE
+  if (uFrost > 0.0 && uMode == 0 && uBrightest > 0.0) glare = 1.0 - exp(-0.08 * max(0.0, sent / uBrightest - 1.0)); // the hot spot: brighter than the picture can show, so it runs to white
+#endif
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   if (uMode == 0 && patterns > 0) col = mix(col, wall, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
   if (count > 0 || (shadowed && uMode == 0)) col *= ink; // the plan's lines show through the light
-  if (count > 0) col = mix(base, col, cover);
+  if (count > 0) col = mix(base, mix(col, vec3(1.0), glare), cover);
+#ifdef PANE
+  if (uFrost > 0.0 && !(count > 0 && uMode > 0)) col += behind();
+#endif
   if (uHasSkin == 1) col = mix(base, col, 0.4); // light tints a person, who stays recognisable
   fragColor = vec4(col * uDim, uOpacity);
   fragColor = linearToOutputTexel(fragColor);
   if (uThrough > 0.0) { // the light on glass adds to what is seen through it; a map covers it, so its colours match the legend
     fragColor.a = count > 0 && uMode > 0 ? 1.0 : 1.0 - uThrough;
+#ifdef PANE
+    if (uFrost > 0.0) fragColor.a = 1.0; // it has what is behind it already
+#endif
     fragColor *= uOpacity;
   }
 }`;
@@ -401,10 +444,17 @@ export function throughOn(o: THREE.Object3D | null): number {
   for (; o; o = o.parent) if (o.userData.through) return o.userData.through;
   return 0;
 }
-// uShine for a mesh and the camera that draws it: a seat's or a person's eyes (userData.eyesOf) see the shine, every other view the gain from straight in front.
+// How far frosted glass spreads the light (uFrost), kept there too.
+export function frostOn(o: THREE.Object3D | null): number {
+  for (; o; o = o.parent) if (o.userData.frost !== undefined) return o.userData.frost;
+  return 0;
+}
+// Shared by every pane: the picture of what is behind the frosted ones (scene/frost.ts fills them in).
+export const backUniforms = { uBack: { value: null as THREE.Texture | null }, uBackDepth: { value: null as THREE.Texture | null }, uBackView: { value: new THREE.Matrix4() }, uBackInv: { value: new THREE.Matrix4() }, uBackScale: { value: 1 } };
+// uShine for a mesh and the camera that draws it: a seat's or a person's eyes (userData.eyesOf) see the shine, every other view the gain from straight in front. Coverage shows the hot spot of frosted glass from anywhere: it is a picture, not a figure.
 const seenBy = new THREE.Vector3();
-export function gainFor(o: THREE.Object3D, camera: THREE.Camera): THREE.Vector3 {
-  if (camera.userData.eyesOf) for (let x: THREE.Object3D | null = o; x; x = x.parent) {
+export function gainFor(o: THREE.Object3D, camera: THREE.Camera, coverage = false): THREE.Vector3 {
+  if (camera.userData.eyesOf || (coverage && frostOn(o) && !(camera as THREE.OrthographicCamera).isOrthographicCamera)) for (let x: THREE.Object3D | null = o; x; x = x.parent) {
     const s = x.userData.shine as Shine | null | undefined;
     if (s) return seenBy.set(s.rest, s.extra, 1 / s.half);
   }
@@ -414,16 +464,16 @@ export function gainFor(o: THREE.Object3D, camera: THREE.Camera): THREE.Vector3 
 export function useGain(this: THREE.Object3D, _r: unknown, _s: unknown, camera: THREE.Camera, _g: unknown, material: THREE.Material) {
   const m = material as THREE.ShaderMaterial, u = m.uniforms?.uShine, one = m.uniforms?.uGain; // uGain: lit-samples.ts, which measures the surface, not a view of it
   if (one) { one.value = gainOn(this); m.uniformsNeedUpdate = true; }
-  if (m.userData.pane) { m.uniforms.uThrough.value = throughOn(this); m.uniformsNeedUpdate = true; }
+  if (m.userData.pane) { m.uniforms.uThrough.value = throughOn(this); if (m.uniforms.uFrost) { const f = m.uniforms.uFrost.value = frostOn(this); m.depthWrite = f > 0; } m.uniformsNeedUpdate = true; }
   if (!u) return;
-  const g = gainFor(this, camera);
+  const g = gainFor(this, camera, m.uniforms.uMode?.value === 0);
   if (!g.equals(u.value)) { u.value.copy(g); m.uniformsNeedUpdate = true; }
 }
 
 // Any of these materials on a see-through surface (glass). The picture is added over what is behind: see the end of the shader.
 export const seeThrough = <T extends THREE.Material>(m: T) => Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
-export const asPane = (base: THREE.ShaderMaterial) => { const m = seeThrough(new THREE.ShaderMaterial({ defines: { ...base.defines }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
-  uniforms: { ...base.uniforms, uThrough: { value: 0 } } })); m.userData.pane = true; return m; };
+export const asPane = (base: THREE.ShaderMaterial) => { const m = seeThrough(new THREE.ShaderMaterial({ defines: { ...base.defines, PANE: 1 }, glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader: base.vertexShader, fragmentShader: base.fragmentShader,
+  uniforms: { ...base.uniforms, uThrough: { value: 0 }, uFrost: { value: 0 }, ...backUniforms } })); m.userData.pane = true; return m; };
 
 // The same material for a surface with its own content, for rear projection, or both: every other uniform is shared by reference, so it updates with the base.
 export function withContent(base: THREE.ShaderMaterial, content: THREE.Texture | null, rear = false) {

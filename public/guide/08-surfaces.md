@@ -168,7 +168,7 @@ They are for clean, dry surfaces. We found no published figure for tarpaulin and
 
 These start with an angle: silver cinema screen 24°, matt aluminium 25°, galvanised steel 20°, glossy metal 6°, and fabrics whose maker gives a gain above 1 with a viewing angle. The three metals are our own estimate. A metal's **Gain** is its average over all directions, so its hot spot is brighter than that number.
 
-Only the view from a seat or a person counts the angle, and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
+Only the view from a seat or a person counts the angle ([frosted glass](#glass) shows its hot spot in every 3D view of Coverage), and the seat pictures in the report. The other views, the shares in the legend, the tables, the CSV and share previews keep the gain from straight in front. The **contrast** does not count it.
 
 ## Glass
 
@@ -178,7 +178,7 @@ Only the view from a seat or a person counts the angle, and the seat pictures in
 
 1. Select the surface, or several, or [just some parts of a model](09-models.md#work-with-a-model-s-parts).
 2. Under **Material** press **Glass** (1), then **Clear**, **Frosted** or **Perforated sticker** (2). Gain and transparency are set for you.
-3. To use the figures of a maker's sheet, type your own **Gain** and **Transparency (%)** (3).
+3. To use the figures of a maker's sheet, type your own **Gain** and **Transparency (%)** (3), and for frosted glass the **Half-gain angle**.
 
 ![The same picture on a white wall, clear glass, frosted glass and a perforated sticker, with people behind](img/08-glass.jpg)
 
@@ -190,12 +190,24 @@ Only the view from a seat or a person counts the angle, and the seat pictures in
 
 You see through the glass in the 3D view, and what stands behind it gets the light that is left. The figures, the Brightness map and the report count that too.
 
+### How frosted glass spreads the light
+
+![Frosted glass with people behind it, and with a rear projection on it](img/08-frosted.jpg)
+
+- **What is behind it blurs**, more the further back it stands: a person at the glass is easy to see, one a few steps back is only a shadow.
+- **A rear projection gets a hot spot:** brightest where you look in line with the lens, dimmer beside it. It moves as you walk past. **Coverage** shows it from anywhere, **Brightness › Nits** only **From seat**; the figures keep the average.
+- **Half-gain angle** sets how wide it spreads. Frosted glass starts at 8°: at 8° beside the lens it is half as bright. Films made for rear projection are 38 to 60°, so type the angle of your film. A wide angle gives a weak hot spot and more blur, 0 spreads the light evenly.
+
+- **The image itself stays sharp** on the frosted face, when the lens is focused on it. Bright parts get a soft halo that hides fine detail; the app does not draw the halo.
+
+No glass maker publishes this angle. The 8° was [measured on ground glass](https://ceur-ws.org/Vol-3271/Paper13_CVCS2022.pdf) by PTB, the German standards laboratory; the rear screens are from [Barco](https://assets.barco.com/m/2839bcbe4658072/original/Whitepaper-Barco-rear-projection-screens-pdf.pdf) and [Stewart](https://www.stewartfilmscreen.com/Files/files/Support%20Material/Material%20Data%20Sheets/CrystalView%2070.pdf). So the blur and the hot spot are an estimate: test a sample.
+
 These are planning estimates. Good to know on site:
 
-- Glass mirrors about 8 % of the light, so the lens can show up as a bright spot. PJxSim does not draw this. Place the projector so the mirrored beam misses the audience.
+- Clear glass mirrors about 8 % of the light, so the lens can show up as a bright spot. PJxSim does not draw this. Place the projector so the mirrored beam misses the audience.
 - The usual perforated sticker is white in front and black behind: project on the white side only. From inside there is no image.
 - Keep the room behind the glass dark. Its light comes through the holes and washes the image out.
-- Of several panes one behind the other, only the first counts. Things seen through frosted glass are dimmed, not blurred.
+- Of several panes one behind the other, only the first counts. Frosted glass does not show other frosted glass behind it, and the light it scatters into the room is not drawn.
 - Sources: [clear glass](https://www.specifiedby.com/pilkington/pilkington-optifloat-clear), [frosted glass](https://www.walkerglass.com/wp-content/uploads/2025/04/2-products-specifications-walker-publ-vem-038a-2503.pdf), [perforated film, 50 % open](https://multimedia.3m.com/mws/media/1024741O/product-8170-p50.pdf). We found no published gain for any of the three: the gains are worked out from these figures.
 
 ## Slice a dome

@@ -22,7 +22,8 @@
 - **Surfaces is a page of its own in the Technical report:** it is off until you tick it, and then PJxSim says how much time it adds. See [Surfaces page](25-reports.md#surfaces-page).
 - **Thinner Move, Rotate and Scale handles** with a mouse: flat lines like a technical drawing, a diamond to grab on each line and ring, and degree marks on the outer ring. The iPad keeps its solid ones. See [Moving, turning and scaling](06-moving.md).
 - **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building, and no longer pull down the averages in either report. See [Facades with several faces](25-reports.md#facades-with-several-faces).
-- **Projection on glass in both reports:** with glass on the stage, the reports explain what to expect of the type you use, its downsides and what helps, with pictures from your own scene. See [Projection on glass](25-reports.md#projection-on-glass).
+- **Projection on glass in both reports:** with glass on the stage, the reports explain what to expect of the type you use, its downsides and what helps, all on one page: the app finds the glass and takes the pictures itself, each from the angle that shows the point. See [Projection on glass](25-reports.md#projection-on-glass).
+- **Frosted glass spreads the light:** people and things behind it blur, more the further back they stand, and a rear projection gets a hot spot that follows the viewer. The reports show how wide the glass spreads the light. See [How frosted glass spreads the light](08-surfaces.md#how-frosted-glass-spreads-the-light).
 
 ## 29 December 2026
 

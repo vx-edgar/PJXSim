@@ -199,7 +199,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && main && sharpSpan(main.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
   const glass = await import('./glass'), glassKinds = glassTypes(p).length;
-  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + (opts.glass ? glassKinds : 0) + 5; // the pictures, a step for each surface, and five for the other figures
+  const steps = (opts.views ? views.length : 0) + maps.length + lensOf.length + (opts.surfaces ? Math.min(shown.length, small < 1 ? 40 : Infinity) : 0) + (opts.glass && glassKinds ? 3 : 0) + 5; // the pictures, a step for each surface, and five for the other figures
   let done = 0;
   const next = () => step(++done / steps);
   await next();
@@ -289,11 +289,11 @@ ${all ? `<table><tr><th></th><th class="n">min</th><th class="n">avg</th><th cla
     says('light', sharp ? 'Sharpness' : list[0].mode === 'pixels' ? (list.length > 1 ? 'Pixel size and stretch' : 'Pixels') : list[0].con ? 'Contrast' : 'Brightness', sharp ? 'lens' : list[0].mode === 'pixels' ? 'pixels' : list[0].con ? 'contrast' : 'light');
   }
 
-  // 4 a page for each type of glass, with the same picture in two maps
+  // 4 glass: one page, whatever there is of it
   if (opts.glass && glassKinds) {
-    const w = design.portrait ? room.w : room.w - (classic ? 94 : 76), h = (design.portrait ? room.h * 0.55 : room.h + (classic ? 0 : 8)) / 2, a = w / h, { glassPages, glassParts, glassNote } = glass, q = s.autoRange === false ? p : inNits(p); // in nits: lux is the same on glass as on a wall
+    const q = s.autoRange === false ? p : inNits(p); // in nits: lux is the same on glass as on a wall
     fitAutoRanges(q, all);
-    for (const g of await glassPages(p, a, next)) pages.push(`<section class="page photo split"><div class="left">${(['coverage', 'brightness'] as const).map((mode) => `<img src="${shoot({ ...g.view, mode }, 1400, Math.round(1400 / a), q.settings.brightnessUnit).img}" alt="${esc(g.name)}">`).join('')}</div><div class="side">${glassParts(g, 'h2').map(blk).join('')}${blk(`${legendRow(q, 'coverage')}${legendRow(q, 'brightness')}${glassNote(true)}`)}</div></section>`);
+    pages.push(`<section class="page"><h2>${GLASS}</h2>${await glass.glassPage(q, room.w, room.h, true, (v, mode, w, h) => shoot({ ...v, mode }, w, h, q.settings.brightnessUnit).img, next)}</section>`);
     fitAutoRanges(p, all);
   }
   says('glass', GLASS, 'light');

@@ -25,7 +25,7 @@ export function createProjectorGizmo(p: Projector) {
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 20).rotateX(Math.PI / 2).translate(0, 0, -0.19), new THREE.MeshBasicMaterial({ color: 0x111111 }));
   body.add(box, lens);
   body.userData.pickId = p.id;
-  const solid = new THREE.Mesh(box.geometry, new THREE.MeshBasicMaterial()); // the case as other lenses see it: it casts shadows
+  const solid = new THREE.Mesh(box.geometry, new THREE.MeshBasicMaterial({ color: 0x33363b })); // the case as other lenses see it: it casts shadows, and shows dimly behind frosted glass (frost.ts)
   body.add(solid); bodies.set(p.id, solid);
   const lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: p.color, transparent: true, opacity: 0.85 }));
   lines.geometry.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(32 * 3), 3)); // 16 with a fold mirror
