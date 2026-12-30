@@ -198,7 +198,7 @@ test('every Panasonic lens has a real shape: no plain tubes left, and every mesh
 test('Epson: every lens fits its case and has its shape, cases are closed, mirror lenses throw back above the axis', () => {
   const { meshes } = JSON.parse(readFileSync('public/library/epson-meshes.json', 'utf8'));
   const models = allModels().filter((m) => m.brand === 'Epson');
-  expect(models.length).toBe(39);
+  expect(models.length).toBe(42);
   const points = (k: string) => { const b = Buffer.from(meshes[k].p, 'base64'); return Float32Array.from(new Int16Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), (v) => v * meshes[k].q * 1000); };
   const cases = Object.keys(meshes).filter((x) => !x.includes('-lens-')), wide = Object.fromEntries(cases.map((k) => [k, points(k).reduce((a, v, i) => (i % 3 ? a : Math.max(a, v)), 0)]));
   for (const m of models) {
@@ -209,7 +209,8 @@ test('Epson: every lens fits its case and has its shape, cases are closed, mirro
       expect(l.fit!.protrusion, at).toBe(l.info!.l1);
       expect(l.imageDiag![0], at).toBeLessThan(l.imageDiag![1]);
       if (!l.builtIn) expect(meshes[l.shape!.mesh!], at).toBeTruthy();
-      if (/^ELPLX/.test(l.name)) { expect(l.fit!.turnYaw, at).toBe(180); expect(l.shiftVMin, at).toBeGreaterThanOrEqual(45); }
+      if (l.name === 'ELPLX04H') expect(l.fit!.turnPitch, at).toBe(90); // throws straight up
+      else if (/^ELPLX/.test(l.name)) { expect(l.fit!.turnYaw, at).toBe(180); expect(l.shiftVMin, at).toBeGreaterThanOrEqual(45); }
     }
   }
   for (const k of cases) {

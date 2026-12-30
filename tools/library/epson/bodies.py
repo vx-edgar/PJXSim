@@ -102,6 +102,90 @@ def l30():
     c.grille('bottom',-290,12,290,26,3,2,bar=2.5,d=4,r=1)
     return c.body,216.5,(B,H)
 
+def l20():
+    """EB-L20000U and EB-L12000Q share this case"""
+    B,H,LY=75,355,195
+    c=Case(rect(-310,B,310,H,5,3),[(0,100),(18,77),(22,B),(708,B),(720,100),(720,345),(706,H),(22,H),(0,345)],[(-310,22),(-295,0),(295,0),(310,22),(310,706),(295,720),(-295,720),(-310,706)],(620,720))
+    J=M.JoinType.Miter;V=views.l20()
+    for z in(22.6,705.4): c.groove(box(-400,0,z,400,400,z+1))
+    # the bay at the lower left stands out of the front
+    q=lambda x0,x1,y0,y1,z:along_z(cs(rect(x0,y0,x1,y1,4,3)),z,z+.01)
+    c.add(Manifold.batch_hull([q(-309,-152,78,196,18),q(-305,-153,85,194,0),q(-294,-160,101,187,-47.7)]));c.sub(along_z(cs(rect(-262,135,-187,161,5)),-60,-46.5))
+    # lens panel, its lid on top, the mount
+    c.body=c.body-((along_z((lambda p:p-p.offset(-.9,J))(cs(rect(-130,86,130,400,18,8))),-5,30))-c.inset(.9))
+    lid(c,[(-130,-5),(-130,236),(-124,250),(-110,256),(110,256),(124,250),(130,236),(130,-5)],340,360);c.groove(box(-129.5,340,83.6,129.5,360,84.6))
+    c.cut('front',rect(-104,97,104,303,40,8),6);c.sub(along_z(cs(circle(0,LY,57,56)),-5,46));c.add(along_z(cs(circle(0,LY,70,56))-cs(circle(0,LY,57,56)),2,10))
+    for x in(-115,115):
+        for y in(109,261): c.add(along_z(cs(circle(x,y,6.5,20)),-4,2))
+    # front vents: left one eleven slats, right one eighteen, with blank plates
+    c.cut('front',rect(-288,211,-142,338,8),1.5);c.grille('front',-285,214,-145,336,11,1,bar=3.4,r=1.5,d=9);c.add(along_z(cs(rect(-196,213,-193.5,337)),0,60)^(c.inset(2.5)-c.inset(10)))
+    c.cut('front',rect(140,103,288,317,8),1.5);c.grille('front',143,107,285,314,18,4,bar=4.4,rib=2.4,r=1.2,d=9)
+    w=lambda a:along_z(cs(a),0,60)^(c.inset(1.2)-c.inset(11));c.add(w(rect(181,198,252,220)));c.add(w(rect(225,107,285,138)));c.cut('front',rect(230,110,280,135,1),2)
+    for x in(-270,270): c.add(w(circle(x,290,14.5,28)));c.cut('front',circle(x,290,9.5,24),3)
+    for x,y in((-214,234),(141,210)): c.add(w(circle(x,y,8.5,20)));c.add(along_z(cs(circle(x,y,6.5,20)),-8,3))
+    for i in range(7): c.sub(box(159.6+16*i,340,-5,164.8+16*i,360,14))
+    screws(c,'front',[(-268,91),(215,91),(-295,313),(-295,205),(295,313),(295,113)],4.4)
+    # connector side (left in the front view)
+    c.engrave('left',V['left'],only=[(78,173,346,330),(363,160,502,315),(178,100,365,160)],step=1.3,most=5,amin=10)
+    c.grille('left',553,118,670,327,21,3,bar=2.1,rib=2.4,r=2,d=8)
+    for f in('left','right'): c.cut(f,rect(438,96,473,116,6),14);screws(c,f,[(z,y) for z,y in((53,325),(53,125),(693,325),(693,112),(174,90),(532,90))],4.4)
+    # back: slanted slats
+    r=rect(-123,103,285,326,4);c.cut('back',hatch(r,1,12.4,8.2)-(hatch(r,-1,62,3.4)+cs(circle(16,220,11,24))+cs(circle(16,257,7,20))+cs(circle(16,167,7,20))),9)
+    c.cut('back',rect(-276,260,-155,326,1),.8);c.body=c.body-(along_z((lambda p:p-p.offset(-.9,J))(cs(rect(-295,100,295,346,5))),690,730)-c.inset(.9))
+    screws(c,'back',[(-139,337),(16,337),(171,337),(-280,92),(-170,93),(16,93),(178,93),(280,92),(-295,313),(295,313)],5)
+    # top
+    c.cut('top',rect(-20,337,20,377,1),.8);c.cut('top',rect(-23,652,23,662,2),1)
+    for x in(-295,295):
+        for z in(53,693): c.add(plan(cs(circle(x,z,7,24)),H-2,358.5))
+    screws(c,'top',[(s*296,z) for s in(-1,1) for z in(88,217,367,517,657)]+[(-260,692),(-140,692),(16,692),(172,692),(262,692),(-270,38),(-150,38),(150,38),(272,38)],4.6)
+    # underside: middle plate with the lower intake, two rails with grips, feet
+    t=lambda x0,x1,z0,z1,d=20:Manifold.batch_hull([plan(cs(rect(x0,z0,x1,z1,4)),B,B+4),plan(cs(rect(x0,z0,x1,z1,4)).offset(-3,J),55,55.1)])
+    mid=along_z(cs([(-215,79),(-215,B),(-195,55),(195,55),(215,B),(215,79)]),28,632)+along_z(cs([(-215,79),(-215,B),(-195,55),(195,55),(215,B),(215,79)]),656,692)
+    for s in(-1,1): mid=mid-plan(multi([rect(s*71-62.5+10.5*i,571,s*71-62.5+10.5*i+8.6,622,2) for i in range(12)]),40,64)
+    c.add(mid)
+    for s in(-1,1):
+        for z0,z1 in((86,432),(480,634)): c.add(t(min(s*256,s*304),max(s*256,s*304),z0,z1))
+        for z in(42,678):
+            C=lambda r,a,b,n=40:plan(cs(circle(s*260,z,r,n)),a,b);c.add(Manifold.batch_hull([C(25.5,74,78),C(22.5,54,54.1)])+C(25,14,54.5)+C(22,12,15)+C(25,3,13)+C(20,0,4))
+    for x,z in((-111,293),(110,293),(-169,256),(178,246),(178,424),(145,545),(-135,545),(-111,45),(145,45)): c.add(plan(cs(circle(x,z,14,24))-cs(circle(x,z,3,12)),53.5,60))
+    return c.body,LY,(B,H)
+
+def xq():
+    """EB-XQ2030B"""
+    v=views.D['xq']();LY=151;J=M.JoinType.Miter
+    c=Case(clean(v['front'].outline(),-310,28,310,251),clean(v['left'].outline(),0,28,530,251),clean(v['top'].outline(),-310,0,310,530),(620,530))
+    slats=lambda r,sl,cr=62,p=12.2,w=8.2,no=(1e4,1e4,1e4+1,1e4+1):hatch(r,sl,p,w)-hatch(r,-sl,cr,3)-cs(rect(*no))
+    rim=lambda f,p:c.cut(f,(lambda q:q-q.offset(-.9,J))(cs(p)),.9)
+    # seams
+    c.groove(box(-400,46,-5,400,46.9,600));c.groove(box(-400,233,-5,400,233.9,600));c.groove(box(-400,47,47.6,-200,260,48.4));c.groove(box(200,47,47.6,400,260,48.4));c.groove(box(200,20,484.6,400,233,485.4))
+    # lens bay, open at the top, with its flared frame and Epson's quarter-turn holder
+    t=lambda x,y,z,r:along_z(cs(rect(-x,y,x,300,r,8)),z,z+.01)
+    c.sub(Manifold.batch_hull([t(106,47,-6,40),t(104,49,0,40),t(91,62,15,32)]));bay(c,81,76,300,14,LY,62)
+    c.sub(box(-81,226,50,81,300,80));c.add(box(-66,48,2,66,64,20))
+    # front
+    rim('front',rect(-306,62,-124,215,1));rim('front',rect(-143,196,-124,215));c.cut('front',rect(-243,134,-162,168,5),1)
+    c.cut('front',slats(rect(-268,67,-129,115,2),1),7);c.cut('front',slats(rect(123,67,291,215,2),1,no=(120,194,143,220)),7);rim('front',rect(123,196,143,215))
+    for i in range(5): c.sub(box(126.5+16*i,234,-5,130+16*i,260,16))
+    # sides
+    c.cut('left',slats(rect(399,87,504,192,2),-1),7);c.cut('left',rect(39,127,48,148),2);rim('left',rect(1,62,48,215))
+    c.cut('right',slats(rect(48.8,67,480,215,2),1),7);c.cut('right',hatch(rect(15,67,42,215,1),.6,12.2,6),5)
+    for f,zs in(('left',(93,242,405)),('right',(117,266,413))): screws(c,f,[(z,39) for z in zs],4.6)
+    # back: keypad, mains, connector plate, exhausts
+    c.engrave('back',v['back'],only=[(-252,121,-183,225),(-252,53,-183,119),(-172,133,40,240),(-79,49,-44,62)],skip=[(-142,144,-106,180),(-60,184,40,196),(-170,184,-60,196)],step=1.4,most=5,amin=14)
+    c.cut('back',rect(-105,63,16,129,1),.8);c.cut('back',slats(rect(170,66,245,221,1),-1,cr=1e3,p=9,w=5.5),8);c.cut('back',hatch(rect(121,56,137,204,1),.62,9,5.4),6);c.cut('back',rect(250,138,285,164),1.2);c.cut('back',rect(253,140,268,162),5)
+    screws(c,'back',[(-268,221),(-268,57),(-153,53),(-90,53),(-95,231),(30,231),(147,231),(139,38)],4.6);c.groove(box(-256.8,46,500,-256,240,600));c.groove(box(151.4,22,500,152.2,240,600))
+    # top: two vents, dimples for the feet of a second projector, lens lid
+    for s in(-1,1):
+        r=rect(min(s*106,s*185),126,max(s*106,s*185),412,3);k=cs([(s*100,120),(s*156,120),(s*186,156),(s*186,384),(s*156,414),(s*100,414)][::s]);c.cut('top',slats(r,-s*1.1,p=9,w=5.4)^k,6)
+        for x,z in((s*280,55),(s*250,461)): c.cut('top',circle(x,z,21.5,40),1.4);c.cut('top',circle(x,z,5,20),3)
+    lid(c,[(-80,84),(-73,121),(73,121),(80,84)],238,260);c.cut('top',rect(-23,460,23,470,3),1);c.cut('top',rect(-13,386,13,412,1),.8);c.cut('top',rect(-223,508,-185,540,1),1)
+    # underside
+    for r in(rect(-277,98,-130,434,3),rect(147,180,268,437,3),rect(192,85,268,180,3)): rim('bottom',r)
+    c.add(Manifold.batch_hull([plan(cs(rect(110,487,304,526)),28,31),plan(cs(rect(135,489,298,524)),22,22.1)])^plan(c.t,0,60))
+    for x,z in((-178,55),(178,55),(-165,459),(165,459)): c.add(plan(cs(circle(x,z,17.5,32))-cs(circle(x,z,4,16)),20.5,31))
+    for x,z in((-280,55),(280,55),(-250,461),(250,461)): c.add(foot(x,z,20,3.5,31,36,15));c.add(plan(cs(circle(x,z,14,24)),0,4))
+    return max(c.body.decompose(),key=lambda q:q.volume()),LY,(46,251)
+
 class Hull(Case):
     """a convex case given by its corner points"""
     def __init__(s,pts,size): s.pts=np.array(pts,float);s.W,s.D=size;s.lo,s.hi=s.pts.min(0),s.pts.max(0);s.shape=s.body=s.inset(0)
@@ -180,5 +264,5 @@ if __name__=='__main__':
     import sys;from look import js;from b_pu20 import lens as ml
     for n in sys.argv[1:]:
         r=l890(n[5:]) if n[:5]=='l890-' else globals()[n]();m=r[0].simplify(.05);print(n,[round(q,1) for q in m.bounding_box()],m.num_tri(),m.status(),[round(q.volume()/1000,1) for q in m.decompose()][:8])
-        L=r[3] if len(r)>3 else ml().translate((0,r[1]-90.78,{'l15':43,'ql3':43.7,'l30':60}[n]))
+        L=r[3] if len(r)>3 else ml().translate((0,r[1]-90.78,{'l15':43,'ql3':43.7,'l30':60,'l20':-49.7,'xq':4.4}[n]))
         js([m,L],f'm_{n}.json',[0x8f939b,0x55585f])

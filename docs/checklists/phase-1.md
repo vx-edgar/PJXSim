@@ -960,9 +960,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Epson projectors (30 December)
 
-- [ ] **Add › Projectors**, brand **Epson**. Expect 39 models in series, from EB-PU2220 to EB-L890, each with its lenses and their throw ratios.
+- [ ] **Add › Projectors**, brand **Epson**. Expect 42 models in series, from EB-PU2220 to EB-L890, each with its lenses and their throw ratios.
 - [ ] Add an EB-PU2220B. Expect the real case with the ELPLM15 standing 26 mm out, and no logos.
 - [ ] Change its lens to ELPLX02. Expect the mirror head over the case and the beam going back over the projector, with the image starting level with the lens.
+- [ ] Add an **EB-XQ2030B** and change its lens to ELPLX04H. Expect the lens standing up over the front and the beam leaving straight up from the case.
 - [ ] Search `QL7000`. Expect 3840×2160 and the ELPLX02S.
 
 ## Christie projectors (30 December)

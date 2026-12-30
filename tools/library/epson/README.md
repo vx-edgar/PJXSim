@@ -15,6 +15,8 @@ Our own 3D shapes, modelled from the drawings in Epson's public specification sh
    | l15, l15x | EB-L1505U | 8, 9 |
    | l17, l17x | EB-L1755U | 8, 9 |
    | l30, l30x | EB-L30000U | 6, 9 |
+   | l20, l20b | EB-L12000Q | 8, 9 |
+   | xq15 | EB-XQ2030B (from Edgar; Epson's download centre) | 15 |
    | ql3 | EH-QL3000 | 13 |
    | l890 | EB-L890E | 7 |
 

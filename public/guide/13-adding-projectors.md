@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 26: the G62, G100, I600, I65 and QDX series. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 26: the G62, G100, I600, I65 and QDX series. Then Epson: 42 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 579 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
 
 **How to use it**
 
