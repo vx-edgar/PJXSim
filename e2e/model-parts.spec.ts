@@ -1,6 +1,6 @@
 // Model parts in the selection dropdown: clicks pick single parts of a model, several at once, and glass goes on just those.
 import { test, expect, type Page } from '@playwright/test';
-import { freshPreset } from './helpers';
+import { fileItem, freshPreset } from './helpers';
 
 // A facade of n x n panels of 0.9 m: up to 200 parts are items of their own, more are one item.
 async function facade(page: Page, n: number) {
@@ -42,4 +42,21 @@ for (const [n, what] of [[4, 'a model with its parts in the list'], [15, 'a mode
   // a drag turns the view and picks nothing
   await page.mouse.move(again.x, again.y); await page.mouse.down(); await page.mouse.move(again.x + 60, again.y, { steps: 4 }); await page.mouse.up();
   expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(2);
+});
+
+test('taps add parts on a tablet, and a share preview keeps the glass and loses nothing of the model', async ({ browser }, info) => {
+  test.setTimeout(120_000);
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true })).newPage(), n = 15, c = 4 / n;
+  await facade(page, n); await page.getByRole('button', { name: 'Confirm size' }).click(); await page.getByLabel('What clicks select').selectOption('part');
+  for (const i of [6, 8]) { const q = await at(page, -2 + (i + 0.45) * c, 7.45 * c); await page.touchscreen.tap(q.x, q.y); await page.waitForTimeout(300); }
+  const surfaces = (d: any) => d.surfaces.length;
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(2);
+  expect(surfaces(await page.evaluate(() => (window as any).__pjx.app.store.project.value))).toBe(3); // the rest of the model, and the two taken out
+  await page.evaluate(() => { const { app } = (window as any).__pjx, ids = app.store.selection.value; app.store.commit('glass', (d: any) => { for (const s of d.surfaces) if (ids.includes(s.id)) { s.through = 0.44; s.gain = 0.43; } }); });
+  await (await fileItem(page, 'Share preview')).click();
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 60_000 }), page.getByRole('button', { name: 'Save the file' }).click()]), file = info.outputPath('show.html'); await d.saveAs(file);
+  const client = await (await browser.newContext({ offline: true })).newPage(); await client.goto(`file://${file}`); await client.waitForFunction(() => (window as any).__viewer, null, { timeout: 40_000 }); await client.waitForTimeout(500);
+  const seen = await client.evaluate((c) => { const { store, vp } = (window as any).__viewer; const hit = (i: number) => vp.probe([-2 + (i + 0.45) * c, 7.45 * c, 5], [0, 0, -1])?.point[2];
+    return { glass: store.project.value.surfaces.filter((s: any) => s.through).length, hits: [5, 6, 7, 8, 9].map(hit) }; }, c);
+  expect(seen.glass).toBe(2); for (const z of seen.hits) expect(z).toBeCloseTo(0, 2);
 });
