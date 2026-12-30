@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { held, moveSpeed, showBeams, measureColor, coverageLook, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { held, moveSpeed, showBeams, measureColor, coverageLook, backdrop, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -56,12 +56,17 @@ export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRende
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void, renderer: AnyRenderer) {
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#1a1a1a');
+  const background = scene.background = new THREE.Color();
 
-  const grid = new THREE.GridHelper(60, 60, 0x3c3c3c, 0x272727);
+  const grid = new THREE.GridHelper(60, 60);
   grid.position.y = -0.004;
   grid.layers.set(HELPER_LAYER);
   scene.add(grid);
+  effect(() => {
+    const l = Math.round(255 * backdrop.value / 100), grey = (v: number) => new THREE.Color(`rgb(${v}, ${v}, ${v})`), way = l < 128 ? 1 : -1; // lines lighter than a dark background, darker than a light one
+    background.copy(grey(l));
+    grid.geometry.dispose(); grid.geometry = new THREE.GridHelper(60, 60, grey(l + way * 34), grey(l + way * 13)).geometry;
+  });
 
   // Each pane has its own cameras and view. One pane is active: everything below, the mouse and the bars work on it.
   function createPane() {
@@ -328,7 +333,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
   let lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void mapRamp.value; void paneLooks.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void mapRamp.value; void backdrop.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });

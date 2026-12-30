@@ -6,7 +6,7 @@ There are six tabs. Each row shows its name and what it is set to; press it to o
 
 | Tab | What is in it |
 |---|---|
-| **Look** | Interface size, window style, accent colour, dimension colour, coverage look, map colours |
+| **Look** | Interface size, window style, accent colour, dimension colour, scene background, coverage look, map colours |
 | **View** | Projector beams, fast view, plain bodies while moving, renderer |
 | **Working** | Units, snapping, autosave, inspector sections |
 | **Shortcuts** | The key of every button |
@@ -80,6 +80,12 @@ The web version, on a computer or a tablet, is always Classic and does not have 
 **What it is for:** the colours that Coverage paints the light in.
 
 **How to use it:** open **Look › Coverage look** and pick one of the strips. Each shows lit, overlap and shadow. See [Change the look](18-analysis.md#change-the-look).
+
+## Scene background
+
+**What it is for:** seeing dark projectors and models better, or a view as dark as the venue.
+
+**How to use it:** open **Look › Scene background** and drag from **Dark** to **Bright**. The floor grid follows. **Use default** goes back to 10 %. Pictures in reports and share previews have the same background. It adds no light: lux and nits stay the same.
 
 ## Map colours
 

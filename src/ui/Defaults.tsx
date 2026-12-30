@@ -2,7 +2,7 @@
 import type { ComponentChildren } from 'preact';
 import { app, overlay, settingsRow, settingsTab, type SettingsTab } from './app-parts';
 import { emptyProject } from '../model/project';
-import { ACCENT, defaults, resetDefaults } from '../store/defaults';
+import { ACCENT, defaults, factory, resetDefaults } from '../store/defaults';
 import { registerHelp } from './help';
 import { IconChevron, IconClose, IconEye, IconGrip, IconRuler } from './icons';
 import { IconAbout, IconKeys, IconLook, IconShare } from './section-icons';
@@ -49,7 +49,7 @@ const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook],
   ['shortcuts', 'Shortcuts', 'The key of every button', IconKeys],
   ['sharing', 'Sharing', 'Shared folder, access codes and Claude', IconShare], ['about', 'About', 'Version, licenses and reset', IconAbout]] as const;
 for (const [id, name, tip] of TABS) registerHelp(`settings.tab.${id}`, { name, tip });
-const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', ramp: 'The colours of Brightness and Pixels', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
+const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', stage: 'How dark or bright the 3D view is behind the scene', coverage: 'How Coverage paints the light', ramp: 'The colours of Brightness and Pixels', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
   inspector: 'Order of the inspector sections', drive: 'Projects on Google Drive, on every device', access: 'Who may use PJxSim', claude: 'Let Claude operate PJxSim', version: 'Look for a newer version', licenses: 'The open source parts PJxSim is made with', reset: 'Back to the built-in settings' };
 for (const [id, tip] of Object.entries(ROW_TIPS)) registerHelp(`settings.row.${id}`, { tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
@@ -99,6 +99,10 @@ function Look() {
       </div></Row>
     <Row id="dimension" name="Dimension colour">
       <label class="f set-row" data-help="Default dimension colour"><span>Colour of new dimensions</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label></Row>
+    <Row id="stage" name="Scene background" value={`${d.backdrop} %`}>
+      <label class="set-row stage"><span>Dark</span><input type="range" data-help="settings.stage" min={0} max={100} step={1} value={d.backdrop} aria-label="Scene background" aria-valuetext={`${d.backdrop} %`} onInput={(e) => set({ backdrop: +e.currentTarget.value })} /><span>Bright</span></label>
+      <div class="set-row"><span>{d.backdrop} %</span><button class="btn" data-help="settings.stageReset" disabled={d.backdrop === factory().backdrop} onClick={() => set({ backdrop: factory().backdrop })}>Use default</button></div>
+      <Note>Used in the 3D view, and in the pictures of reports and share previews.</Note></Row>
     <Row id="coverage" name="Coverage look" value={nameOf(LOOK_NAMES, d.look)}>
       <div class="looks" role="radiogroup" aria-label="Coverage look" data-help="settings.look">
         {LOOK_NAMES.map(([k, n]) => { const on = d.look === k, c = lookCss(k) ?? { light: 'linear-gradient(90deg, #ff6b4a 50%, #3fb6ff 50%)', over: 'repeating-linear-gradient(45deg, #d4d4d4 0 3px, #808080 3px 6px)', shadow: 'repeating-linear-gradient(45deg, #b3141b 0 3px, #2a2a2a 3px 6px)' };

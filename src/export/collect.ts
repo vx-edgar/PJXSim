@@ -66,7 +66,7 @@ export function collectMeshes(sync: Sync, project: Project, opts: { beams: boole
       const b = bake(c);
       if (b) out.push({ name: `${x.name} ${what}${i ? ` ${i + 1}` : ''}`, ...at, color, ...b });
     });
-    parts(box, 'body', rgb(x.color)); parts(lens, 'lens', [0.23, 0.23, 0.23]);
+    parts(box, 'body', rgb(x.bodyColor ?? x.color)); parts(lens, 'lens', [0.23, 0.23, 0.23]);
     if (opts.beams) {
       // the beam lines hold lens, corner i, corner i, corner i+1 for each side: lens + the 4 corners make the pyramid
       lines.updateWorldMatrix(true, false);

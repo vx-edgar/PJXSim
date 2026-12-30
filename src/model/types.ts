@@ -58,7 +58,8 @@ export interface Plate { c: Vec3; n: Vec3; u: Vec3; v: Vec3; }
 // which is always the least (stackGap).
 export interface ProjectorStack { units: number; side: 'top' | 'bottom' | 'left' | 'right'; gap?: number; }
 export interface Projector {
-  id: string; name: string; color: string;
+  id: string; name: string; color: string; // color tells projectors apart (lists, +, patterns, reports)
+  bodyColor?: string; // the case; none = color (projects saved before it)
   visible?: boolean; parentId?: string; viewLayerId?: string; locked?: boolean; order?: number; pattern?: TestPattern; // visible false = disabled (no light, not analysed)
   pivot?: Vec3; // anchor point: local offset from the origin that the handles move and turn about
   body?: Vec3; // the case's local offset from position, which is the lens nodal point (the beam starts there)
