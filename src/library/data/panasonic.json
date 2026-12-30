@@ -3182,6 +3182,52 @@
     "id": "et-d75le10"
    },
    {
+    "name": "ET-D3LES250",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "shiftCutH": 20.0,
+    "shiftCutV": 43.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.126,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.126,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
+   },
+   {
     "name": "ET-D75LE20",
     "throwMin": 1.67,
     "throwMax": 2.41,
@@ -4846,6 +4892,52 @@
     "id": "et-d75le10"
    },
    {
+    "name": "ET-D3LES250",
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "shiftVMin": -55,
+    "shiftVMax": 55,
+    "shiftHMin": -20,
+    "shiftHMax": 20,
+    "shiftCutH": 20.0,
+    "shiftCutV": 43.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.126,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.126,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
+   },
+   {
     "name": "ET-D75LE20",
     "throwMin": 1.67,
     "throwMax": 2.41,
@@ -6500,6 +6592,52 @@
      "mesh": "pana-lens-d3les20"
     },
     "id": "et-d3les20"
+   },
+   {
+    "name": "ET-D3LES250",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "shiftCutH": 24.0,
+    "shiftCutV": 52.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.127,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.127,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
    },
    {
     "name": "ET-D75LE20",
@@ -8161,6 +8299,52 @@
     "id": "et-d3les20"
    },
    {
+    "name": "ET-D3LES250",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "shiftCutH": 24.0,
+    "shiftCutV": 52.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.127,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.127,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
+   },
+   {
     "name": "ET-D75LE20",
     "throwMin": 2.0,
     "throwMax": 2.9,
@@ -9818,6 +10002,52 @@
      "mesh": "pana-lens-d3les20"
     },
     "id": "et-d3les20"
+   },
+   {
+    "name": "ET-D3LES250",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "shiftCutH": 24.0,
+    "shiftCutV": 52.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.127,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.127,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
    },
    {
     "name": "ET-D75LE20",
@@ -11479,6 +11709,52 @@
     "id": "et-d3les20"
    },
    {
+    "name": "ET-D3LES250",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "shiftCutH": 24.0,
+    "shiftCutV": 52.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.127,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.127,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
+   },
+   {
     "name": "ET-D75LE20",
     "throwMin": 2.0,
     "throwMax": 2.9,
@@ -13136,6 +13412,52 @@
      "mesh": "pana-lens-d3les20"
     },
     "id": "et-d3les20"
+   },
+   {
+    "name": "ET-D3LES250",
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "shiftVMin": -66,
+    "shiftVMax": 66,
+    "shiftHMin": -24,
+    "shiftHMax": 24,
+    "shiftCutH": 24.0,
+    "shiftCutV": 52.0,
+    "imageDiag": [
+     1.778,
+     25.4
+    ],
+    "info": {
+     "kind": "zoom",
+     "focal": "35.0–50.9 mm",
+     "fNumber": "2.5",
+     "weightKg": 5.2,
+     "size": "177 × 154 × 270 mm (W × H × D)",
+     "l1": 0.127,
+     "nodal": [
+      0.0941,
+      0.1187
+     ],
+     "notes": [
+      "Figures from the ET-D3LES250 lens sheet (181375).",
+      "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
+     ],
+     "unverified": [
+      "Zoom/focus drive type (powered or manual) is not stated in this spec file.",
+      "Shift figure values are printed without axis labels in text; the max V (e.g. 0.59V) and the smaller V value (e.g. 0.15V) are listed as printed; their geometric meaning (likely V limit at full H shift) is not labelled. Body assignment of values follows figure layout.",
+      "L1 table prints 'PT-RQ32K/RZ31K/RZ30K' (RZ30K presumably RS30K; figure Group C says PT-RQ32K/RZ31K/RS30K)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/181375"
+    },
+    "fit": {
+     "protrusion": 0.127,
+     "nodal": 0.1064
+    },
+    "shape": {
+     "barrel": [],
+     "mesh": "pana-lens-d3les250"
+    },
+    "id": "et-d3les250"
    },
    {
     "name": "ET-D75LE20",
@@ -15107,7 +15429,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -15132,32 +15454,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -15615,7 +16192,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -15640,32 +16217,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -16123,7 +16955,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -16148,32 +16980,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -16631,7 +17718,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -16656,32 +17743,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -17139,7 +18481,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -17164,32 +18506,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -17647,7 +19244,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -17672,32 +19269,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -18155,7 +20007,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -18180,32 +20032,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -18663,7 +20770,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -18688,32 +20795,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -19171,7 +21533,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -19196,32 +21558,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -19679,7 +22296,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -19704,32 +22321,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -20187,7 +23059,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -20212,32 +23084,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -20695,7 +23822,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -20720,32 +23847,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -21203,7 +24585,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -21228,32 +24610,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -21711,7 +25348,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -21736,32 +25373,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -22219,7 +26111,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -22244,32 +26136,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -22727,7 +26874,7 @@
     "id": "et-c1s600"
    },
    {
-    "name": "ET-C1U090",
+    "name": "ET-C1U090 · beam up",
     "throwMin": 0.308,
     "throwMax": 0.308,
     "shiftVMin": -50,
@@ -22752,32 +26899,287 @@
       0.0348
      ],
      "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
       "Fixed-focal-length lens",
       "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
       "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
-      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure",
-      "No 3D file for this lens on this projector: protrusion from the sheet's L1, drawn as a plain barrel of the sheet's lens size."
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
      ],
      "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
       "Focus drive type not stated.",
-      "Lens width (339 mm) exceeds its depth (256 mm) and it has a 90/180° rotation mechanism, suggesting a bent (folded) optical path; the file itself does not call it a periscope/bent lens.",
       "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
      ],
      "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
     },
     "fit": {
      "protrusion": 0.162,
-     "nodal": 0.0348
+     "nodal": 0.0348,
+     "turnPitch": 90,
+     "exit": [
+      -0.0,
+      0.301,
+      -0.366
+     ]
     },
     "shape": {
      "barrel": [
       [
-       0.125,
-       0.162
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
       ]
      ]
     },
-    "id": "et-c1u090"
+    "id": "et-c1u090-beam-up"
+   },
+   {
+    "name": "ET-C1U090 · beam down",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnPitch": -90,
+     "exit": [
+      -0.0,
+      -0.271,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-down"
+   },
+   {
+    "name": "ET-C1U090 · beam left",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": 90,
+     "exit": [
+      -0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-left"
+   },
+   {
+    "name": "ET-C1U090 · beam right",
+    "throwMin": 0.308,
+    "throwMax": 0.308,
+    "shiftVMin": -50,
+    "shiftVMax": 50,
+    "shiftHMin": -23,
+    "shiftHMax": 23,
+    "fixed": true,
+    "imageDiag": [
+     2.54,
+     25.4
+    ],
+    "info": {
+     "kind": "fixed",
+     "focal": "5.4 mm",
+     "fNumber": "2.1",
+     "zoom": "none",
+     "weightKg": 5.1,
+     "size": "339 × 139 × 256 mm (W × H × D)",
+     "l1": 0.162,
+     "nodal": [
+      0.0348,
+      0.0348
+     ],
+     "notes": [
+      "Bent lens: it leaves the factory with the beam to the left and turns by 90 or 180 degrees.",
+      "Fixed-focal-length lens",
+      "The ET-C1U090 is equipped with a lens rotation mechanism that allows the lens to be used rotated 90 or 180 degrees from its standard state.",
+      "Be sure to ask a projector installation specialist or your dealer to perform any change to lens orientation.",
+      "Lens shift area: Octagon: all four corners of the shift range are chamfered (diagonal cuts); cut size not dimensioned in the figure"
+     ],
+     "unverified": [
+      "No 3D file for this lens: drawn from the sheet's dimensions.",
+      "Focus drive type not stated.",
+      "Attached-figure values 37 and 97 match L3 (0.037 m) and L2 (0.097 m)."
+     ],
+     "source": "https://pim-api.connect.panasonic.com/mediaStream/188205"
+    },
+    "fit": {
+     "protrusion": 0.162,
+     "nodal": 0.0348,
+     "turnYaw": -90,
+     "exit": [
+      0.286,
+      0.015,
+      -0.366
+     ]
+    },
+    "shape": {
+     "barrel": [
+      [
+       0.1,
+       0.15
+      ]
+     ],
+     "arm": [
+      [
+       0.13,
+       0.033
+      ],
+      [
+       0.1,
+       0.045
+      ],
+      [
+       0.109,
+       0.156
+      ],
+      [
+       0.106,
+       0.105
+      ]
+     ]
+    },
+    "id": "et-c1u090-beam-right"
    },
    {
     "name": "ET-C1U200",
@@ -25511,8 +29913,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -25534,10 +29936,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -25993,8 +30396,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -26016,10 +30419,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -26475,8 +30879,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -26498,10 +30902,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -26957,8 +31362,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -26980,10 +31385,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -27439,8 +31845,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -27462,10 +31868,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -27921,8 +32328,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -27944,10 +32351,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -28403,8 +32811,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -28426,10 +32834,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,
@@ -28885,8 +33294,8 @@
     "name": "ET-DLE035",
     "throwMin": 0.38,
     "throwMax": 0.38,
-    "shiftVMin": 0,
-    "shiftVMax": 0,
+    "shiftVMin": 88,
+    "shiftVMax": 88,
     "shiftHMin": 0,
     "shiftHMax": 0,
     "fixed": true,
@@ -28908,10 +33317,11 @@
       "Possible setting-up height (16:10): A1 (mm) = Projection screen size (inches) x 5.0-72.1; A2 (mm) = A1 + 200",
       "No 3D file for this lens on this projector: protrusion from the sheet's L1, shape from the same lens on another Panasonic body."
      ],
-     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/",
      "unverified": [
+      "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same.",
       "Protrusion on this projector not published: taken from the same lens on another Panasonic body."
-     ]
+     ],
+     "source": "https://docs.connect.panasonic.com/projector/optional_lens_guide/"
     },
     "fit": {
      "protrusion": 0.214,

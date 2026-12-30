@@ -8484,7 +8484,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -8496,7 +8499,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -8915,7 +8921,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -8927,7 +8936,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -9346,7 +9358,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -9358,7 +9373,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -9777,7 +9795,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -9789,7 +9810,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -10208,7 +10232,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -10220,7 +10247,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -10639,7 +10669,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -10651,7 +10684,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -11070,7 +11106,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -11082,7 +11121,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [
@@ -11501,7 +11543,10 @@
      ]
     },
     "formulaFrom": "mirror reflection surface (L1 = projection distance from screen to mirror reflective surface)",
-    "shiftV": null,
+    "shiftV": [
+     88,
+     88
+    ],
     "shiftH": null,
     "shiftCut": null,
     "exitPupil": null,
@@ -11513,7 +11558,10 @@
      "Only the vertical keystone correction angle can be corrected in the direction in which the projector body moves away from the screen."
     ],
     "l3Formula": "L3 = L1 - 0.166",
-    "l4Formula": "L4 = L1 - 0.704"
+    "l4Formula": "L4 = L1 - 0.704",
+    "unverified": [
+     "Vertical position (+88 %) not printed in this projector's sheet: from the PT-RZ7L sheet for the same lens; this sheet's setting-up height (A1) gives about the same."
+    ]
    }
   ],
   "notes": [

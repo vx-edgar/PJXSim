@@ -34,6 +34,7 @@ export interface LensShape {
   barrel: [number, number][]; // [diameter, length] steps from the front of the lens backwards
   block?: [number, number, number]; // square rear block: width, height, length
   head?: { kind: 'periscope' | 'mirror'; size: [number, number, number] }; // bent heads: width, height, depth at the lens front
+  arm?: [number, number][]; // bent lens without CAD: [diameter, length] steps from where the beam leaves (fit.exit) back past the bend; the barrel then starts at the bend
   mesh?: string; // library mesh from the maker's 3D CAD, origin on the lens axis at the lens front, lens towards -Z
   meshRoll?: number; // degrees about the lens axis (a periscope head turned to another side)
 }

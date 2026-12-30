@@ -205,3 +205,17 @@ test('Panasonic lenses carry the maker\'s image size range (diagonal, m)', () =>
   expect(lens('PT-RQ35K2', 'ET-D75LE95')).toEqual([3.048, 15.24]); // 120-600 in with this lens
   expect(lens('PT-REQ15', 'ET-C1U200')).toEqual([2.54, 12.7]); // 100-500 in: the sheet's distance table stops there
 });
+
+test('Panasonic lenses whose beam leaves the case another way: bent ET-C1U090, ET-DLE035 above the projector; ET-D3LES250 on every body that takes it', () => {
+  const of = (model: string) => allModels().find((m) => m.model === model)!.lenses;
+  for (const m of allModels().filter((x) => /^PT-RE[QZ]/.test(x.model))) {
+    const u = m.lenses.filter((l) => l.name.startsWith('ET-C1U090'));
+    expect(u.map((l) => l.name.split(' · ')[1]), m.model).toEqual(['beam up', 'beam down', 'beam left', 'beam right']);
+    const left = u[2];
+    expect(left.fit!.turnYaw).toBe(90);
+    expect(left.fit!.exit![0]).toBeCloseTo(-m.body!.width / 2 - 0.037, 2); // L3: 37 mm past the side of the case
+    expect(-left.fit!.exit![2] - m.body!.depth / 2).toBeCloseTo(0.097, 3); // L2
+  }
+  for (const m of ['PT-RZ990', 'PT-RZ890L', 'PT-RZ690', 'PT-RZ7L']) expect(of(m).find((l) => l.name === 'ET-DLE035'), m).toMatchObject({ shiftVMin: 88, shiftVMax: 88 });
+  for (const m of ['RQ45K', 'RZ44K', 'RQ35K2', 'RZ34K2', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K', 'HTQ20']) expect(of(`PT-${m}`).some((l) => l.name === 'ET-D3LES250'), m).toBe(true);
+});
