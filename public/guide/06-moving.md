@@ -116,6 +116,12 @@ The item itself doesn't move. **To centre** puts the point in the middle; **Rese
 - Hold **Alt (⌥)** as you start dragging a handle: a copy stays behind and you carry on with the original.
 - The **Duplicate 1 m along** buttons in the inspector copy along an axis. Press Ctrl/⌘ D again and again to continue the row.
 - **Ctrl/⌘ C**, **X** and **V** copy, cut and paste.
+- On an iPad, press and hold a row in the Scene list and press **Copy** or **Cut**. A **Paste** button appears at the top of the list.
+- **Paste** is also there when you right-click, or press and hold, the empty part of the Scene list or of the 3D view.
+
+**To another option or zone:** copy, open the other option or zone, and paste. The items land on the same spot as the originals. If that option has the same item there already, they land half a metre beside it. A component comes with its parts.
+
+![Copied on an iPad: Paste at the top of the list](img/06-paste.jpg)
 
 When the projector sits in an anchor, group, structure or array, a window asks where its copy goes. **Keep inside** makes it part of the same one; **Place in the scene** leaves it on its own.
 

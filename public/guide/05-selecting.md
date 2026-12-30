@@ -56,7 +56,7 @@ With several projectors selected, one change goes to all of them: see [Several p
 2. Type in **Filter by name** (1). The button beside it opens two lists to show only one type (2) or one folder; press it again to close them and see everything.
 3. Drag a row onto a group, anchor, array or truss to put it inside.
 
-**The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off, lock, unlock or delete it. If several items are selected it acts on all of them.
+**The item's menu:** right-click a row, or press and hold it on an iPad, to frame, copy, cut, duplicate, group, switch off, lock, unlock or delete it. If several items are selected it acts on all of them. On the empty part of the list the menu has **Paste**. See [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste).
 
 ![The Scene list](img/05-scene-list.jpg)
 

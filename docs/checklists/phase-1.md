@@ -885,6 +885,13 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Make a share preview with Brightness: it opens in the same colours.
 - [ ] Pick **Rainbow**: everything is back as before.
 
+## Copy and paste between zones and options (30 December)
+
+- [ ] iPad: press and hold a row in the Scene list, **Copy**. A **Paste** button shows at the top of the list.
+- [ ] Open another zone, press **Paste**: the item is there, on the same spot. The same in another option.
+- [ ] Computer: **⌘C** / **Ctrl+C**, open another zone or option, **⌘V** / **Ctrl+V**. Also by a right-click on the empty part of the list.
+- [ ] Copy a component to a new empty zone: it comes with its parts.
+
 ## One name for one shared project (30 December)
 
 - [ ] Open a shared project, **Save as** with a new name, then press **Undo**: the last edit goes, the new name stays.
