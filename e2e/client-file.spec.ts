@@ -369,6 +369,26 @@ test('a big video travels as a small copy; the one in the project stays', async 
   await context.close();
 });
 
+test('equipment: structures by kind and size, their pieces folded below', async ({ page, browser }, info) => {
+  test.setTimeout(400_000);
+  await freshPreset(page);
+  await page.evaluate(() => { const { actions, store } = (window as any).__pjx.app;
+    for (let i = 0; i < 6; i++) actions.addSurface('scaffold-tower'); for (const k of ['truss-line', 'truss-line', 'truss-line', 'goal-post']) actions.addSurface(k);
+    store.commit('Place', (d: any) => { d.surfaces.filter((s: any) => s.kind === 'scaffold-tower').forEach((s: any, i: number) => { s.position = [-10 + i * 4, 0, 6]; s.params.height = i < 5 ? 7.5 : 4; }); });
+  });
+  const file = info.outputPath('rig.pjxV.html'); await saveFile(page, file);
+  const { page: client, bad, context } = await open(browser, file); await ready(client);
+  await btn(client, 'Equipment').click();
+  const eq = client.locator('.v-eq'), parts = eq.locator('details');
+  for (const r of ['Layher tower 2.07 × 2.07 × 7.5 m 5', 'Layher tower 2.07 × 2.07 × 4.0 m 1', 'Truss line 6.0 m 3', 'Goal post 8.58 × 0.29 × 4.29 m 1']) await expect(eq.getByRole('row', { name: r, exact: true })).toBeVisible();
+  await expect(parts.getByText('Base jack')).toBeHidden(); await client.screenshot({ path: 'test-results/structures/equipment-folded.png' });
+  await parts.locator('summary').click(); await expect(parts.getByRole('row', { name: 'Base jack 24', exact: true })).toBeVisible();
+  await client.screenshot({ path: 'test-results/structures/equipment-open.png' });
+  await btn(client, 'Equipment').click(); await btn(client, 'Equipment').click(); await expect(parts.getByText('Base jack')).toBeVisible(); // as it was left
+  expect(bad).toEqual([]);
+  await context.close();
+});
+
 test('a video this machine does not have: no file, and its name', async ({ page }) => {
   await buildShow(page);
   await page.evaluate(() => (window as any).__pjx.app.store.commit('v', (d: any) => { d.surfaces.find((s: any) => s.video).video = { name: 'lost.mp4' }; }));

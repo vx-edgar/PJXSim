@@ -26,7 +26,7 @@ export const DEFAULT_PARAMS: Record<SurfaceKind, Record<string, number>> = {
   'scaffold-tower': { width: 2.07, depth: 2.07, height: 3, deck: 0.61 },
 };
 
-const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model', door: 'Door', screen: 'Motorized screen', person: 'Person',
+export const LABEL: Record<SurfaceKind, string> = { wall: 'Wall', floor: 'Floor', box: 'Box', column: 'Column', curved: 'Curved screen', dome: 'Dome', sphere: 'Sphere', model: 'Model', door: 'Door', screen: 'Motorized screen', person: 'Person',
   'truss-line': 'Truss line', 'truss-corner': 'Corner block', 'truss-square': 'Square truss', 'truss-circle': 'Truss circle', 'truss-tower': 'Truss tower', 'goal-post': 'Goal post', 'scaffold-tower': 'Layher tower' };
 let count = 0;
 

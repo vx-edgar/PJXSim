@@ -152,8 +152,8 @@ async function boot() {
   const more = (): [string, [string, number][]][] => [
     ['Calibration cameras', count(p.cameras, (c) => `${c.model}, ${c.lens}`)],
     ['Motorized screens', count(p.surfaces.filter((s) => s.kind === 'screen'), (s) => { const z = screenById(s.screen); return z ? `${z.id.replace(/ \d+x\d+$/, '')}, ${z.label}` : s.name; })],
-    ['Structures', structureReport(p.surfaces).totals.map((x) => [x.name, x.count])],
   ];
+  const built = structureReport(p.surfaces), partsOpen = signal(false); // stays open while the panel is closed and opened
   const logo = p.logoAssetId ? p.assets[p.logoAssetId] : undefined;
   const B = ({ on, go, children }: { on: boolean; go: () => void; children: ComponentChildren }) => <button class={on ? 'v-b on' : 'v-b'} aria-pressed={on} onClick={go}>{children}</button>;
 
@@ -177,13 +177,16 @@ async function boot() {
     return <div class="v-tip" role="status" style={{ left: `${Math.min(t.x + 16, innerWidth - 300)}px`, top: `${Math.min(t.y + 16, innerHeight - 70)}px` }}>
       {!t.value ? <b>No projection here</b> : c !== null ? <><b>{c < Infinity ? `${ratio(c)}:1` : 'Full contrast'}</b><span>{c < Infinity ? `${contrastWord(c)} · estimate, ${Math.round(t.value.lux)} lux in ${ambient()} lux ambient` : 'dark room, no ambient light'}</span></> : showing('brightness', 'nits') ? <><b>{Math.round(nitsFromLux(t.value.lux, t.value.gain))} nits</b><span>estimate · {Math.round(t.value.lux)} lux, gain {t.value.gain}</span></> : lux ? <><b>{Math.round(t.value.lux)} lux</b><span>{contrast(t.value.lux)}</span></> : <><b>{t.value.pitch.toFixed(1)} mm</b><span>pixel pitch · {Math.round(1000 / t.value.pitch)} px/m</span></>}</div>;
   }
+  const List = ({ name, rows }: { name: string; rows: [string, number][] }) => <table><thead><tr><th>{name}</th><th class="n">Qty</th></tr></thead><tbody>{rows.map(([k, n]) => <tr key={k}><td>{k}</td><td class="n">{n}</td></tr>)}</tbody></table>;
   function Equipment() {
     return <aside class="v-eq" aria-label="Equipment"><h2>Equipment</h2>
       {p.projectors.length > 0 && <table><thead><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr></thead>
         <tbody>{modelTotals(p.projectors).map(({ x, n, lumens }) => <tr key={x.id}><td>{x.brand} {x.model}</td><td>{x.lensName}</td><td class="n">{n}</td><td class="n">{lumens.toLocaleString('en')}</td></tr>)}
           <tr class="total"><td colSpan={2}>Total</td><td class="n">{countUnits(p.projectors)}</td><td class="n">{p.projectors.reduce((a, x) => a + totalLumens(x), 0).toLocaleString('en')}</td></tr></tbody></table>}
-      {more().filter(([, rows]) => rows.length).map(([name, rows]) => <table key={name}><thead><tr><th>{name}</th><th class="n">Qty</th></tr></thead><tbody>{rows.map(([k, n]) => <tr key={k}><td>{k}</td><td class="n">{n}</td></tr>)}</tbody></table>)}
-      {!p.projectors.length && more().every(([, r]) => !r.length) && <p>No equipment in this show</p>}</aside>;
+      {more().filter(([, rows]) => rows.length).map(([name, rows]) => <List key={name} name={name} rows={rows} />)}
+      {built.rows.length > 0 && <><List name="Structures (W × D × H)" rows={built.summary.map((x) => [x.name, x.count])} />
+        <details open={partsOpen.value} onToggle={(e) => { partsOpen.value = e.currentTarget.open; }}><summary>All pieces</summary><List name="Piece" rows={built.totals.map((x) => [x.name, x.count])} /></details></>}
+      {!p.projectors.length && !built.rows.length && more().every(([, r]) => !r.length) && <p>No equipment in this show</p>}</aside>;
   }
   function Report() {
     return <div class="v-report" role="dialog" aria-label="Technical report"><div><b>Technical report</b><button class="v-b" ref={(e) => e?.focus()} onClick={() => { report.value = false; }}>Close</button></div>
