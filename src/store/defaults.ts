@@ -9,7 +9,7 @@ import { ROOT_PX } from '../core/root-px';
 import type { LookId } from '../analysis/looks';
 
 export interface Defaults { snap: Settings['snap']; units: LengthUnit; unitsRev: number; beams: boolean; ruler: boolean; beamInfo: boolean; proxy: boolean; quickBodies: boolean; simplify: boolean; moveSpeed: number; measureColor: string; accent: string; uiSize: UiSize; windowStyle: 'classic' | 'modern'; look: LookId; fastView: boolean; renderer: 'webgl' | 'webgpu'; autosave: number; keys: OwnKeys;
-  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); windowStyle: modern = the Mac or Windows 11 look on a computer (ui/Modern.tsx); sections: inspector layout per kind of item (ui/sections.ts)
+  sections: Record<string, { order?: string[]; shut?: string[] }>; } // autosave: minutes between saves to the project's file, 0 = off; keys: shortcuts the person changed (core/keys.ts); windowStyle: modern = the Mac or Windows 11 look, in the desktop app only (ui/Modern.tsx); sections: inspector layout per kind of item (ui/sections.ts)
 const KEY = 'pjx:defaults';
 export const SPEEDS = [0.1, 2] as const; // slowest and fastest orbit and pan (Edgar)
 export const ACCENT = '#ff4040'; // as --accent in ui/style.css

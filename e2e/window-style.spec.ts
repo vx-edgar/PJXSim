@@ -6,12 +6,19 @@ const missing = (page: Page) => page.evaluate(() => {
   return [...document.querySelectorAll('[data-help],button,select,input,textarea,label.f,label.check,[role=menuitem],[role=tab],[role=radio]')]
     .filter((e) => e.getClientRects().length && !helpFor(e)?.known).map((e) => controlName(e).id ?? controlName(e).name);
 });
+// The desktop app, its Rust side played here: the choice is there only.
+const desktop = (page: Page) => page.addInitScript(() => {
+  const w = window as any; let id = 0; w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
+  w.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => ++id, unregisterCallback() {},
+    invoke: async (cmd: string) => (cmd === 'take_opened' || cmd.includes('|get_all_') ? [] : cmd.includes('is_visible') ? true : null) };
+});
 const settings = (page: Page) => page.evaluate(() => (window as any).__pjx.app.store.project.value.settings);
 const menu = (page: Page, name: string) => page.getByRole('navigation', { name: 'Menus' }).getByRole('button', { name, exact: true });
 
 for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const) test(`Modern on ${look}: chosen in Settings, everything works from its menus, and Classic comes back`, async ({ page }) => {
   await page.addInitScript((p) => Object.defineProperty(navigator, 'platform', { get: () => p }), platform);
-  await freshPreset(page);
+  await desktop(page); await page.goto('/'); await page.waitForFunction(() => (window as any).__pjx);
+  await page.evaluate(() => { (window as any).__pjx.overlay.value = 'wizard'; }); await page.getByRole('button', { name: 'Create project' }).click(); // Home is a window of its own there
   await expect(page.locator('.modern')).toHaveCount(0); // Classic unless chosen
   await openSettings(page, 'Window style');
   await page.getByRole('radio', { name: 'Modern' }).click();
@@ -61,7 +68,7 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   await tools.getByRole('button', { name: 'Right panel' }).click(); await expect(page.locator('aside.right')).toBeVisible();
   if (look === 'mac') expect((await page.locator('.viewport canvas').boundingBox())!.width).toBe(1700); // under the panels
 
-  await page.reload(); await page.getByRole('button', { name: 'Open', exact: true }).first().click();
+  await page.reload();
   await expect(page.locator(`.app.modern.${look}`)).toBeVisible(); // kept
   await menu(page, look === 'mac' ? 'PJxSim' : 'File').click(); await page.getByRole('menuitem', { name: 'Settings' }).click();
   await settingsRow(page, 'Window style'); await page.getByRole('radio', { name: 'Classic' }).click();
@@ -69,12 +76,14 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   await expect(page.getByRole('navigation', { name: 'Tools' })).toBeVisible();
 });
 
-test('a tablet has no Window style, and stays Classic with an account that chose Modern', async ({ browser }) => {
-  const page = await (await browser.newContext({ hasTouch: true, isMobile: true, viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
+for (const [where, more] of [['a computer', {}], ['a tablet', { hasTouch: true, isMobile: true }]] as const) test(`the web on ${where} is always Classic, also with an account that chose Modern on the desktop`, async ({ browser }) => {
+  const page = await (await browser.newContext({ ...more, viewport: { width: 1180, height: 820 }, storageState: undefined })).newPage();
   await page.addInitScript(() => localStorage.setItem('pjx:defaults', JSON.stringify({ windowStyle: 'modern' })));
   await freshPreset(page);
   await page.evaluate(() => { (window as any).__pjx.overlay.value = 'defaults'; });
   await expect(page.getByRole('button', { name: 'Interface size', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Window style', exact: true })).toHaveCount(0);
   await expect(page.locator('.modern')).toHaveCount(0);
+  await page.getByRole('radio', { name: 'Airy' }).click();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('pjx:defaults')!).windowStyle)).toBe('modern'); // the desktop keeps its own
 });

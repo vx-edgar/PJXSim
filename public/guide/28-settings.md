@@ -41,11 +41,11 @@ Two things stay on each device: the **Claude connector**, since its key belongs 
 
 ## Window style
 
-**What it is for:** working in a window arranged like the other apps of your computer.
+**What it is for:** working in a window arranged like the other apps of your computer. In the desktop app only.
 
 **How to use it:** open **Look › Window style** and pick **Classic** (how PJxSim comes) or **Modern**. The window changes at once, and back again just as easily. Your projects, Home, reports and share previews are the same in both.
 
-Modern has the look of the computer you are on, in the desktop app and in the browser:
+Modern has the look of the computer you are on:
 
 - **On a Mac:** a row of menus, one tool bar, and panels that float over a stage as wide as the window.
 - **On Windows:** menus beside the project's name, a command bar under them, and **Home**, **Scene**, **Layers**, **Guide** and **Settings** on the left.
@@ -67,7 +67,7 @@ Everything from Classic is there, in these places:
 
 A closed section of the inspector shows what it is set to, such as the throw ratio or the position. The buttons for the left and right panel hide them. With a menu open, the arrow keys go through it.
 
-Tablets always use Classic.
+The web version, on a computer or a tablet, is always Classic and does not have this setting.
 
 ## Units and view
 
