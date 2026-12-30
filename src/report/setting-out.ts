@@ -21,7 +21,7 @@ import type { Projector, SavedView, Surface, Vec3 } from '../model/types';
 export type Design = ReturnType<typeof resolveDesign>;
 export type Shoot = (v: Omit<SavedView, 'id'>, w: number, h: number) => { img: string };
 
-export function checksHtml(d: Design, prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, surfaces: Surface[], figures: Figures | null) {
+export function checksHtml(d: Design, prj: Projector[], facts: Map<string, ReturnType<typeof projectorFacts>>, surfaces: Surface[], figures: (Figures & { mean?: { all: boolean } }) | null) {
   const rows: Check[] = figures ? targetChecks(d.targets, figures) : [];
   const known = prj.filter((x) => x.ref.lensId !== 'custom'), good = known.filter((x) => {
     const f = facts.get(x.id)!;
@@ -35,8 +35,9 @@ export function checksHtml(d: Design, prj: Projector[], facts: Map<string, Retur
   })));
   if (people.length) rows.push({ key: 'people', item: 'People clear of the beams', target: 'all', design: `${people.length - lit.length} of ${people.length}`, pass: !lit.length });
   const fails = Object.fromEntries(rows.filter((r) => !r.pass).map((r) => [r.key, true]));
-  return { fails, rows: rows.length, html: !rows.length ? '' : `<h2>Checks: ${rows.filter((r) => r.pass).length} of ${rows.length} pass</h2><table class="checks"><tr><th>Item</th><th class="n">Target</th><th class="n">Design</th><th>Result</th></tr>
-${rows.map((r) => `<tr><td>${r.item}</td><td class="n">${r.target}</td><td class="n">${r.design}</td><td><span class="verdict ${r.pass ? 'ok' : 'no'}">${r.pass ? 'PASS' : 'FAIL'}</span></td></tr>`).join('')}</table>${lit.length ? `<p class="note">In a beam: ${lit.slice(0, 6).map((x) => esc(x.name)).join(', ')}${lit.length > 6 ? ` and ${lit.length - 6} more` : ''}.</p>` : ''}` };
+  const two = !!figures?.mean && rows.some((r) => r.weakPass != null), cell = (v: string, ok = true) => `<td class="n${ok ? '' : ' fail'}">${v}</td>`;
+  return { fails, rows: rows.length, html: !rows.length ? '' : `<h2>Checks: ${rows.filter((r) => r.pass).length} of ${rows.length} pass</h2><table class="checks"><tr><th>Item</th><th class="n">Target</th>${two ? '<th class="n">Average</th><th class="n">Weakest face</th>' : '<th class="n">Design</th>'}<th>Result</th></tr>
+${rows.map((r) => `<tr><td>${r.item}</td><td class="n">${r.target}</td>${!two ? `<td class="n">${r.design}</td>` : r.weakPass == null ? `<td class="mid" colspan="2">${r.design}</td>` : `${cell(r.avg?.text ?? '–', r.avg?.pass)}${cell(r.design, r.weakPass)}`}<td><span class="verdict ${r.pass ? 'ok' : 'no'}">${r.pass ? 'PASS' : 'FAIL'}</span></td></tr>`).join('')}</table>${two ? `<p class="note">Average: all faces together. Weakest face: the one farthest from the target, with its letter. Both must pass.${figures!.mean!.all ? '' : ' Curved and small parts are not judged.'}</p>` : ''}${lit.length ? `<p class="note">In a beam: ${lit.slice(0, 6).map((x) => esc(x.name)).join(', ')}${lit.length > 6 ? ` and ${lit.length - 6} more` : ''}.</p>` : ''}` };
 }
 
 export const W = 1500; // of a drawing half a page wide; one on a third of it is drawn smaller, so its figures print as large
@@ -134,7 +135,7 @@ export const tags = (faces: Face[], xy: (p: Vec3) => Pt, above = false) => faces
   return `<g class="tag"><rect x="${x - 20}" y="${y - 20}" width="${22 + 18 * f.key.length}" height="40" rx="8"/><text x="${x - 9 + 9 * f.key.length}" y="${y + 10}" text-anchor="middle">${f.key}</text></g>`;
 }).join('');
 
-export const SETTING_OUT_CSS = `.fail { color: var(--bad); } .verdict { display: inline-block; min-width: 10mm; padding: .3mm 1.6mm 0; line-height: 3.1mm; vertical-align: middle; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
+export const SETTING_OUT_CSS = `.fail { color: var(--bad); } td.mid { text-align: center; } .verdict { display: inline-block; min-width: 10mm; padding: .3mm 1.6mm 0; line-height: 3.1mm; vertical-align: middle; border-radius: 3mm; background: #1f7a33; color: #fff; font-size: 7pt; font-weight: 600; text-align: center; } .verdict.no { background: #c62828; } table.checks td:first-child { white-space: normal; }
 .drawings { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; } .drawing > div { position: relative; } .drawing img { height: auto; } .drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tall { display: flex; flex-direction: column; } .tall > * { flex: none; } .tall > .grid { flex: 1; margin-bottom: 2mm; } .grid.drawings-grid { gap: 3mm 5mm; } .grid > .drawing > div { flex: 1; min-height: 0; background: ${DARK}; } .grid > .drawing img { width: 100%; height: 100%; object-fit: contain; }
 .drawing text { font: 600 27px system-ui, sans-serif; fill: #fff; stroke: #1a1a1a; stroke-width: 6px; paint-order: stroke; } .drawing path { stroke-width: 2.5; } .drawing .dim, .drawing .ground { stroke: #fff; fill: none; } .drawing .ground { stroke-dasharray: 14 8; opacity: .6; } .drawing .fold { fill: none; }
