@@ -95,7 +95,7 @@ async function buildShow(page: Page) {
 // without the shared folder, a file is the only choice
 const makeFile = async (page: Page) => { await (await fileItem(page, 'Share preview')).click(); await page.getByRole('button', { name: 'Save the file' }).click(); };
 async function saveFile(page: Page, to: string) {
-  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 300_000 }), makeFile(page)]);
+  const [d] = await Promise.all([page.waitForEvent('download', { timeout: 180_000 }), makeFile(page)]);
   await d.saveAs(to);
   return d.suggestedFilename();
 }
@@ -113,7 +113,7 @@ const drag = async (page: Page, dx: number) => { await page.mouse.move(700, 600)
 test.describe('the file', () => {
   let show: Show;
   test.beforeAll(async ({ browser }, info) => { // made once per worker, through the button
-    test.setTimeout(400_000); // a file takes 9 seconds here, two to three minutes on GitHub
+    test.setTimeout(400_000); // a file takes 9 seconds here, half a minute on GitHub; minutes again means the stage draws while the figures are read (vp.rest)
     const page = await browser.newPage({ baseURL: 'http://localhost:4173/', viewport: { width: 1440, height: 900 } });
     await buildShow(page);
     const colours = await pixels(page, '__pjx', FRONT, SPOTS), file = info.outputPath('show.pjxV.html');

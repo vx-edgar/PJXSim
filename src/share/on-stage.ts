@@ -15,7 +15,7 @@ export async function onStage(list: Project[], work: (p: Project) => Promise<voi
   const away = list.some((p) => p !== own), view = vp.view.value, cam = vp.currentView();
   let p = own, zone = own.activeZoneId;
   const camera = () => { if (cam) vp.applyView(cam); else vp.setView(view); };
-  const free = away ? hold() : null;
+  const free = away ? hold() : null, wake = vp.rest();
   try {
     for (const next of list) {
       if (away) { p = next; store.peek(p); vp.sync.resync(); }
@@ -24,6 +24,7 @@ export async function onStage(list: Project[], work: (p: Project) => Promise<voi
       await work(p);
     }
   } finally {
+    wake();
     if (away) {
       if (store.project.value === p) store.peek(own); else store.commit('Switch layer', (d) => switchOption(d, own.activeLayerId), { amend: true }); // changed meanwhile (Claude connector): keep that
       vp.sync.resync(); free!();
