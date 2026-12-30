@@ -14,7 +14,7 @@
 - **Blue outline in the analysis maps:** a selected surface or model part has a blue line round it in Overlap, Pixels, Brightness and Cameras, and the map's colours stay true. In Coverage it is tinted blue as before. See [Selecting](05-selecting.md).
 - **The speed slider stays under the view cube** on a computer, also in a lower window and with a legend open. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
 - **Share previews are made faster on slower computers:** a video on the stage stands still until the file is ready.
-- **Window style:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
+- **Window style in the desktop app:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
 
 ## 29 December 2026
 

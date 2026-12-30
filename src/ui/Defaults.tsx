@@ -89,9 +89,9 @@ function Look() {
     <Row id="size" name="Interface size" value={nameOf(sizes, d.uiSize)}>
       <Choose label="Interface size" list={sizes} on={d.uiSize} set={(uiSize) => set({ uiSize })} help="settings.size." />
       <Note>How big the text, buttons and panels are. Airy or Comfy for a 4K screen.</Note></Row>
-    {!document.documentElement.classList.contains('touch') && <Row id="window" name="Window style" value={nameOf(STYLES, d.windowStyle)}>
+    {isDesktop && !document.documentElement.classList.contains('touch') && <Row id="window" name="Window style" value={nameOf(STYLES, d.windowStyle)}>
       <Choose label="Window style" list={STYLES} on={d.windowStyle} set={(windowStyle) => set({ windowStyle })} help="settings.window." />
-      <Note>Modern follows {mac ? 'the Mac: menus, one tool bar and floating panels' : 'Windows 11: menus in the title bar, a command bar and a rail'}. Classic is the layout PJxSim came with. Tablets always use Classic.</Note></Row>}
+      <Note>Modern follows {mac ? 'the Mac: menus, one tool bar and floating panels' : 'Windows 11: menus in the title bar, a command bar and a rail'}. Classic is the layout PJxSim came with. The web version always uses Classic.</Note></Row>}
     <Row id="accent" name="Accent colour" value={accent ?? 'Your own'}>
       <div class="accents" role="radiogroup" aria-label="Accent colour">
         {ACCENTS.map(([n, c]) => <button key={n} role="radio" aria-label={n} aria-checked={d.accent === c} class={d.accent === c ? 'on' : ''} data-help={`settings.accent.${n}`} style={{ background: c }} onClick={() => set({ accent: c })} />)}

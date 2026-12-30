@@ -372,7 +372,9 @@ export default {
     await s.page.close(); await (await town({ width: 1194, height: 790, touch: true })).shot('28-ipad');
     const u = await town({ width: 820, height: 1180, touch: true }); await u.select('PJ 1'); await u.shot('28-upright');
     for (const [name, platform] of [['mac', 'MacIntel'], ['windows', 'Win32']]) {
-      const w = await town({ width: 1600, height: 900, init: `Object.defineProperty(navigator, 'platform', { get: () => '${platform}' }); localStorage.setItem('pjx:defaults', '{"windowStyle":"modern"}')` });
+      const w = await blank({ width: 1600, height: 900, init: `Object.defineProperty(navigator, 'platform', { get: () => '${platform}' }); localStorage.setItem('pjx:defaults', '{"windowStyle":"modern"}');
+        window.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} }; window.__TAURI_INTERNALS__ = { metadata: { currentWindow: { label: 'main' }, currentWebview: { label: 'main', windowLabel: 'main' } }, transformCallback: () => 1, unregisterCallback() {}, invoke: async (c) => (c === 'take_opened' || c.includes('|get_all_') ? [] : c.includes('is_visible') ? true : null) };` }); // the desktop app only, where Home is a window of its own
+      await w.run(({ A, pjx }, t) => { pjx.overlay.value = null; return A.openProjectFile(new File([t], 'town-hall.pjx')); }, readFileSync(here('town-hall.pjx'), 'utf8')); await w.wait(2500); await goView(w, 'From the square');
       await w.select('PJ 1'); await w.wait(1500); await w.shot(`28-window-${name}`); await w.page.close();
     }
   },
