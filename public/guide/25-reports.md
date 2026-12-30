@@ -303,7 +303,7 @@ It shows the power, current, heat, noise and weight of each model with the total
 
 **What it is for:** the last page, to agree on the design and sign it.
 
-**How to use it:** choose the **Approval** page and fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
+**How to use it:** tick **Approval** in the strip, as it is off in every new report. Choose the page and fill in **What changed** and **Not in this document**. The page also lists what the design assumes, what to check on site, the revisions and the signatures. **To close before approval** on page 1 lists what is still open, such as a failed check or a lens out of range.
 
 ![Assumptions, site checks and approval](img/25-tech-approval.jpg)
 

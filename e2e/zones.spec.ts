@@ -1,7 +1,7 @@
 // Zones: projects inside the project, each with its own scene and its own report (src/model/zones.ts).
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { count, freshPreset, report, fileItem, panel, layout, reportRow, reportMore } from './helpers';
+import { count, freshPreset, report, fileItem, panel, layout, reportRow, reportMore, strip } from './helpers';
 
 const menu = (page: Page) => page.locator('.topbar').getByRole('button', { name: /^Zone/ });
 const pick = async (page: Page, name: string | RegExp) => { await menu(page).click(); await page.getByRole('menuitem', { name }).click(); };
@@ -48,7 +48,7 @@ test('one report for each zone, with its own projectors and views', async ({ pag
   await twoZones(page);
   const before = await page.evaluate(() => JSON.stringify((window as any).__pjx.app.store.project.value)), at = await camera(page);
   for (const kind of ['Technical', 'Presentation'] as const) {
-    await report(page); await layout(page, kind);
+    await report(page); await layout(page, kind); if (kind === 'Technical') await strip(page).getByRole('checkbox', { name: 'Approval', exact: true }).check();
     const [tab] = await Promise.all([context.waitForEvent('page'), reportMore(page, 'Open all 2 zone reports').then((x) => x.click())]);
     await expect(tab.getByRole('navigation', { name: 'Zones' }).getByRole('button')).toHaveText(['Zone 1', 'Lounge'], { timeout: 60_000 });
     const one = tab.frameLocator('iframe[title="Zone 1"]'), two = tab.frameLocator('iframe[title="Lounge"]');

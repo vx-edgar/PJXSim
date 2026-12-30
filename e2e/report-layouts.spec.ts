@@ -209,7 +209,7 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
     d.surfaces.push({ ...JSON.parse(JSON.stringify(w)), id: 'right', name: 'Right wing', position: [half / 2, 0, 2] });
   }));
   await report(page);
-  for (const [k, v] of [['Average brightness, at least', '1'], ['Light loss to allow', '20'], ['Evenness of 9 points, at least', '10'], ['Average pixel size, at most', '0.1'], ['What changed', 'Right wing moved']]) { if (k === 'What changed') await pickPage(page, 'Approval'); const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
+  for (const [k, v] of [['Average brightness, at least', '1'], ['Light loss to allow', '20'], ['Evenness of 9 points, at least', '10'], ['Average pixel size, at most', '0.1'], ['What changed', 'Right wing moved']]) { if (k === 'What changed') { const tick = strip(page).getByRole('checkbox', { name: 'Approval', exact: true }); await expect(tick).not.toBeChecked(); await tick.check(); await pickPage(page, 'Approval'); } const f = page.getByLabel(k, { exact: true }); await f.fill(v); await f.press('Tab'); }
   const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
   const sheet = (title: string) => tab.locator('.sheet', { has: tab.getByRole('heading', { name: title, exact: true }) }).first();
   const faces = sheet('Faces');
@@ -370,7 +370,7 @@ test('a project with a lot in it keeps everything inside the pages, light and da
   }));
   for (const [layout, style, theme, bg] of [['technical', 'sheet', 'dark', 'rgb(32, 32, 34)'], ['presentation', 'classic', 'light', 'rgb(255, 255, 255)']]) {
     await page.evaluate(([l, s, t]) => (window as any).__pjx.app.store.commit('Look', (d: any) => { d.report = { ...d.report, layout: l, style: { [l]: s }, theme: { [l]: t } }; }), [layout, style, theme]);
-    await report(page);
+    await report(page); if (layout === 'technical') await strip(page).getByRole('checkbox', { name: 'Approval', exact: true }).check();
     const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
     await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes', { timeout: 60_000 });
     const pages = tab.locator('.sheet, .pg');

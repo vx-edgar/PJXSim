@@ -126,7 +126,7 @@ test('structures report: a Structures page with totals and per structure', async
   await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).toBeChecked();
   await expect(await reportMore(page, 'Structures as CSV')).toBeVisible(); expect(await missingHelp(page)).toEqual([]); await page.keyboard.press('Escape');
   const every = page.getByRole('checkbox', { name: 'All pages' }); await reportRow(page, 'Pages');
-  await every.uncheck();
+  await expect(every).not.toBeChecked(); await every.check(); await every.uncheck(); // Approval has to be ticked, so not every page is in a new report
   await expect(strip(page).getByRole('checkbox', { name: 'Structures' })).not.toBeChecked();
   await page.screenshot({ path: 'test-results/structures/pages-none.jpg', quality: 85 });
   await every.check();
