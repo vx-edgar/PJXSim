@@ -361,7 +361,7 @@ test('a project with a lot in it keeps everything inside the pages, light and da
 
 test('technical report: Surfaces is a page of its own, off until it is ticked, with a word about the time', async ({ page, context }) => {
   await freshPreset(page);
-  await page.evaluate(() => (window as any).__pjx.app.store.commit('parts', (d: any) => { for (let i = 0; i < 45; i++) d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), id: `part${i}`, name: `Part ${i}`, position: [i % 9, 0, -1 - i / 10] }); }));
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('parts', (d: any) => { for (let i = 0; i < 45; i++) d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), scale: [0.1, 0.1, 0.1], id: `part${i}`, name: `Part ${i}`, position: [i % 9, 0, -1 - i / 10] }); }));
   await report(page);
   const tick = strip(page).getByRole('checkbox', { name: 'Surfaces', exact: true }), time = /adds (a few seconds|about .*) to making the report: it works out each of the 46 surfaces/;
   await expect(tick).not.toBeChecked(); await expect(strip(page).getByRole('checkbox', { name: 'Faces', exact: true })).toBeChecked();
