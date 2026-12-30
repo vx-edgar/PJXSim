@@ -36,6 +36,7 @@ import { cameraLens, cameraLenses } from '../model/camera';
 import { createPeople } from './people';
 import { atShiftEdge } from '../model/shift';
 import { isBig, quickRays } from './parts';
+import { BLUE, outlineOver } from './select-outline';
 import { joinParts, keepParts } from './join-parts';
 
 // Ray casts against big models go through a bounding-volume tree: milliseconds instead of a pass over every triangle.
@@ -127,8 +128,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
   scene.onBeforeRender = (r, _s, camera) => {
-    const tinted = store.project.value.settings.mode === 'coverage'; // no blue over the colours of a map: they would no longer match its legend
-    for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? tinted && (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
+    for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
     if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
   };
@@ -701,7 +701,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     if (!fromSync) syncProjectors(store.project.value); // outlines and highlighted gizmos follow the selection
     for (const o of selectionBoxes.children) if (o instanceof THREE.Box3Helper) o.dispose(); // the tints are kept
     selectionBoxes.clear();
-    const p = store.project.value;
+    const p = store.project.value, map = p.settings.mode !== 'coverage'; // no blue over the colours of a map: they would no longer match its legend
     for (const [id, e] of measures) { const s = e.g.getObjectByName('measure-shaft'); if (s) s.visible = store.selection.value.includes(id); }
     const open = store.open.value; // the component being edited in place: a blue box round it, like SketchUp's dashed one
     if (open) {
@@ -718,34 +718,33 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       const box = new THREE.Box3();
       objs.forEach((o) => box.expandByObject(o));
       if (box.isEmpty()) continue;
-      const h = new THREE.Box3Helper(box.expandByScalar(0.03), 0xf0f0f0);
+      const h = new THREE.Box3Helper(box.expandByScalar(0.03), map && own.some((o) => surfaces.has(o)) ? BLUE : 0xf0f0f0);
       h.layers.set(HELPER_LAYER); h.userData.of = id;
       selectionBoxes.add(h);
-      // a selected surface or model part is also tinted, so one part of a big model stands out (shares its geometry, no copy)
-      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
+      // a selected surface or model part is also tinted (in a map: outlined), so one part of a big model stands out (shares its geometry, no copy)
+      for (const [k, e] of surfaces) if (own.some((o) => k === o || k.startsWith(`${o}~`))) for (const t of tintsOf(e.root, map)) { t.matrix.copy(e.root.matrixWorld); selectionBoxes.add(t); }
     }
   }
   // Kept from edit to edit: a model of many parts has as many of them.
-  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>();
-  function tintsOf(root: THREE.Object3D) {
-    const l = lights.get(root);
-    let all = tints.get(root);
+  const tints = new WeakMap<THREE.Object3D, THREE.Object3D[]>(), rings: typeof tints = new WeakMap();
+  function tintsOf(root: THREE.Object3D, map: boolean) {
+    const l = lights.get(root), kept = map ? rings : tints;
+    let all = kept.get(root);
     if (all && all.length > 1 === !!l) return all;
-    const full = new THREE.Group(), inv = root.matrixWorld.clone().invert(), over = (m: THREE.Mesh) => {
+    const full = new THREE.Group(), inv = root.matrixWorld.clone().invert(), over = (m: THREE.Mesh, at = new THREE.Matrix4()) => {
+      if (map) { const g = new THREE.Group(); if (!nodeAnalysis) g.add(...outlineOver(m, at, HELPER_LAYER)); return g; }
       const t = new THREE.Mesh(m.geometry, m.material instanceof THREE.ShaderMaterial ? surfaceTint : selectTint);
-      t.matrixAutoUpdate = false; t.layers.set(HELPER_LAYER);
+      t.matrixAutoUpdate = false; t.matrix.copy(at); t.layers.set(HELPER_LAYER);
       return t;
     };
     root.traverse((m) => {
-      if (!(m instanceof THREE.Mesh) || m.userData.person) return; // a person shows by the box alone
+      if (!(m instanceof THREE.Mesh) || m.userData.person || (map && m.material === structMat)) return; // a person shows by the box alone; in a map so do trusses (all lines), and everything in the beta renderer
       m.updateWorldMatrix(true, false);
-      const t = over(m);
-      t.matrix.multiplyMatrices(inv, m.matrixWorld);
-      full.add(t);
+      full.add(over(m, new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld)));
     });
     all = [full, ...(l ? [over(l.mesh)] : [])];
     all.forEach((t, i) => { t.matrixAutoUpdate = false; t.userData = { tintOf: root, light: i > 0 }; });
-    tints.set(root, all);
+    kept.set(root, all);
     return all;
   }
 

@@ -50,7 +50,7 @@ export async function createRenderer(kind: 'webgl' | 'webgpu'): Promise<AnyRende
     await r.init();
     return r;
   }
-  return new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); // ask for the fast GPU on two-GPU machines
+  return new THREE.WebGLRenderer({ antialias: true, stencil: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' }); // ask for the fast GPU on two-GPU machines
 }
 
 export function createViewport(el: HTMLElement, store: Store, onError: (msg: string) => void, renderer: AnyRenderer) {

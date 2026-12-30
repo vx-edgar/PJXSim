@@ -10,6 +10,7 @@
 - **Select several on the iPad:** press the new button beside **All**, then tap a structure, its projectors and anything else, in the view or the Scene list. See [Select several on an iPad](05-selecting.md#select-several-on-an-ipad).
 - **Move several items at once:** the Move handles now also appear when more than one item is selected. See [Move](06-moving.md#move).
 - **Double-click to go inside a group or model:** then click single items or parts, as in SketchUp. **Esc** or a click outside goes back out. See [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group).
+- **Blue outline in the analysis maps:** a selected surface or model part has a blue line round it in Overlap, Pixels, Brightness and Cameras, and the map's colours stay true. In Coverage it is tinted blue as before. See [Selecting](05-selecting.md).
 
 ## 29 December 2026
 

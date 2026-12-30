@@ -2,14 +2,19 @@
 import { expect, test, type Page } from '@playwright/test';
 import { analysis, count, freshPreset } from './helpers';
 
-const tinted = (page: Page) => page.evaluate(() => new Promise<number>((done) => { const { app } = (window as any).__pjx; app.vp.invalidate();
-  requestAnimationFrame(() => requestAnimationFrame(() => { let n = 0; app.vp.scene.traverse((o: any) => { if (o.userData.tintOf && o.visible) n++; }); done(n); })); }));
+const shown = (page: Page) => page.evaluate(() => new Promise<{ tint: number; line: number }>((done) => { const { app } = (window as any).__pjx; app.vp.invalidate();
+  requestAnimationFrame(() => requestAnimationFrame(() => { const n = { tint: 0, line: 0 }; app.vp.scene.traverse((o: any) => { if (o.userData.tintOf && o.visible) { let ring = false; o.traverse((c: any) => { ring ||= c.isInstancedMesh; }); n[ring ? 'line' : 'tint']++; } }); done(n); })); }));
 
-test('a selected surface is tinted in Coverage only: a map keeps the colours of its legend', async ({ page }) => {
+test('a selected surface is tinted in Coverage; a map keeps the colours of its legend and has a blue outline round it', async ({ page }) => {
   await freshPreset(page);
   await page.locator('.outliner').getByText('Screen wall', { exact: true }).click();
-  await expect.poll(() => tinted(page)).toBeGreaterThan(0);
-  for (const m of ['Brightness', 'Pixels', 'Overlap'] as const) { await analysis(page, m); await expect.poll(() => tinted(page), m).toBe(0); }
+  await expect.poll(() => shown(page)).toEqual({ tint: 1, line: 0 });
+  for (const m of ['Brightness', 'Pixels', 'Overlap'] as const) { await analysis(page, m); await expect.poll(() => shown(page), m).toEqual({ tint: 0, line: 1 }); }
+  // the middle of the wall is the same with and without the selection, and only the selection has the line's blue
+  const look = () => page.evaluate(() => { const { app } = (window as any).__pjx, c = app.vp.renderer.domElement as HTMLCanvasElement; app.vp.render?.();
+    const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const g = d.getContext('2d')!; g.drawImage(c, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let blue = 0;
+    for (let i = 0; i < p.length; i += 4) if (Math.abs(p[i] - 0x3f) + Math.abs(p[i + 1] - 0xb7) + Math.abs(p[i + 2] - 0xff) < 12) blue++; return blue; });
+  const on = await look(); await page.evaluate(() => (window as any).__pjx.app.actions.select([])); await expect.poll(async () => on - await look()).toBeGreaterThan(500);
 });
 
 test('an empty project offers the first step on the stage and shows its totals', async ({ page }) => {

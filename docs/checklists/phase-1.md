@@ -861,6 +861,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Go inside a group (30 December)
 
+- [ ] Open Brightness and click a surface: a blue line goes round it and its colours do not change.
 - [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
 - [ ] Press **Esc** twice, or click outside the model: the model is one again.
 - [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
