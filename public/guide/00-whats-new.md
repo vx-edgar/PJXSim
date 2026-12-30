@@ -38,7 +38,8 @@
 - **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
-- **Grey projectors:** a new projector has a grey body, and no longer starts in red. Change it with **Body colour**; projectors in saved projects keep theirs. See [Light](14-projector-settings.md#light).
+- **Grey projectors:** a new projector has a dark grey body, and no longer starts in red. Change it with **Body colour**; projectors in saved projects keep theirs. See [Light](14-projector-settings.md#light).
+- **Scene background:** make the 3D view darker or brighter under **Settings › Look**. See [Scene background](28-settings.md#scene-background).
 
 ## 29 December 2026
 

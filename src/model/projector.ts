@@ -6,7 +6,7 @@ import { sub, dot, normalize } from '../core/vec';
 import { newId } from '../core/ids';
 
 export const PALETTE = ['#9aa7ff', '#3fb6ff', '#7ee06a', '#ffcc33', '#c77dff', '#ff5fa2', '#4de3d0', '#ffa04d'];
-export const BODY_COLOUR = '#9a9a9a'; // the case of a new projector (Edgar)
+export const BODY_COLOUR = '#5a5d61'; // the case of a new projector: the dark grey of a Panasonic (Edgar)
 let counter = 0;
 const START_THROW = 1.5;
 // The zoom a new projector gets with this lens: as near 1.5 as it goes.
