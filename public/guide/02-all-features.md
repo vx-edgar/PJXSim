@@ -93,7 +93,6 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 |---|---|
 | [The Add tab](13-adding-projectors.md#the-add-tab) | Everything you can put in the scene, in one place |
 | [The projector library](13-adding-projectors.md#the-projector-library) | Real projectors and lenses, with the zoom, shift and size from the maker's own sheets |
-| [Specs and limits](13-adding-projectors.md#specs-and-limits) | Checking what a lens can do before you choose it |
 | [True size and shape](13-adding-projectors.md#true-size-and-shape) | Knowing if the projector fits, and which shadows it casts |
 | [Projectors from a table](13-adding-projectors.md#projectors-from-a-table) | Bringing in a layout made in another planning tool |
 | [Model and lens](14-projector-settings.md#model-and-lens) | Choosing the hardware |
@@ -234,6 +233,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Window style](28-settings.md#window-style) | The desktop app arranged like a Mac or a Windows 11 app |
 | [Units and view](28-settings.md#units-and-view) | Working in the unit of your drawings, and the accent colour of the app |
 | [Coverage look](28-settings.md#coverage-look) | The colours that Coverage paints the light in |
+| [Scene background](28-settings.md#scene-background) | A darker or brighter 3D view |
 | [Map colours](28-settings.md#map-colours) | The colours of Brightness, Pixel size and Pixel density |
 | [Graphics](28-settings.md#graphics) | A smoother view on a slow computer |
 | [Order of the inspector](28-settings.md#order-of-the-inspector) | The order of the inspector's sections, for each kind of item |
