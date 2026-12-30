@@ -1,12 +1,12 @@
-// Edits of a picture (crop, turn, brightness, contrast, grey): the sums, without any drawing. The drawing is in ui/PictureDialog.tsx.
+// Edits of a picture (crop, turn, brightness, contrast, grey, invert): the sums, without any drawing. The drawing is in ui/PictureDialog.tsx.
 import type { Surface } from './types';
 
 // Every file in project.assets a surface needs.
 export const assetsOf = (s: Surface) => [s.model?.assetId, s.image, s.plan, s.planFrom?.asset];
 
 export type Crop = [x: number, y: number, w: number, h: number]; // shares (0 to 1) of the turned picture, from its top left
-export interface PictureEdit { turn: 0 | 90 | 180 | 270; straighten: number; crop: Crop; brightness: number; contrast: number; grey: boolean; } // clockwise degrees; percent, 100 = as it is
-export const NO_EDIT: PictureEdit = { turn: 0, straighten: 0, crop: [0, 0, 1, 1], brightness: 100, contrast: 100, grey: false };
+export interface PictureEdit { turn: 0 | 90 | 180 | 270; straighten: number; crop: Crop; brightness: number; contrast: number; grey: boolean; invert?: boolean; } // clockwise degrees; percent, 100 = as it is
+export const NO_EDIT: PictureEdit = { turn: 0, straighten: 0, crop: [0, 0, 1, 1], brightness: 100, contrast: 100, grey: false, invert: false };
 export const isEdited = (e: PictureEdit) => JSON.stringify({ ...NO_EDIT, ...e }) !== JSON.stringify(NO_EDIT);
 
 // The picture's size once turned: the box round it.
@@ -35,10 +35,10 @@ export function dragCrop([x, y, w, h]: Crop, grip: string, dx: number, dy: numbe
   return [x, y, r - x, b - y];
 }
 
-// Grey, then brightness, then contrast round the middle, on RGBA bytes.
+// Grey, then inverted, then brightness, then contrast round the middle, on RGBA bytes.
 export function tone(px: Uint8ClampedArray, e: PictureEdit) {
-  if (e.brightness === 100 && e.contrast === 100 && !e.grey) return;
-  const at = Uint8ClampedArray.from({ length: 256 }, (_, v) => (v * e.brightness / 100 - 127.5) * e.contrast / 100 + 127.5);
+  if (e.brightness === 100 && e.contrast === 100 && !e.grey && !e.invert) return;
+  const at = Uint8ClampedArray.from({ length: 256 }, (_, v) => ((e.invert ? 255 - v : v) * e.brightness / 100 - 127.5) * e.contrast / 100 + 127.5);
   for (let i = 0; i < px.length; i += 4) {
     if (e.grey) px[i] = px[i + 1] = px[i + 2] = 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
     px[i] = at[px[i]]; px[i + 1] = at[px[i + 1]]; px[i + 2] = at[px[i + 2]];

@@ -78,7 +78,7 @@ const GRIPS = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
 function PictureDialog({ first, was, close, use, room }: { first: Pic | null; was: PictureEdit; close: () => void; use: (pic: Pic, e: PictureEdit, width?: number) => void; room: boolean }) {
   const [pic, setPic] = useState(first), [pdf, setPdf] = useState<Pdf | null>(null), [ratio, setRatio] = useState(0), [busy, setBusy] = useState(false), latest = useRef(0);
   const [e, setE] = useState(was), canvas = useRef<HTMLCanvasElement>(null), set = (x: Partial<PictureEdit>) => setE((y) => ({ ...y, ...x }));
-  useEffect(() => { if (pic) draw(canvas.current!, pic.im, e, 1000, [0, 0, 1, 1]); }, [pic, e.turn, e.straighten, e.brightness, e.contrast, e.grey]);
+  useEffect(() => { if (pic) draw(canvas.current!, pic.im, e, 1000, [0, 0, 1, 1]); }, [pic, e.turn, e.straighten, e.brightness, e.contrast, e.grey, e.invert]);
   const show = (x: Pic | null) => { if (x) { setPic(x); setE(NO_EDIT); } };
   // One file or page at a time: the last one asked for wins, and a slow page can't replace it.
   const wait = async (job: (current: () => boolean) => Promise<void>, what: string) => {
@@ -140,7 +140,8 @@ function PictureDialog({ first, was, close, use, room }: { first: Pic | null; wa
           <Sub title="Adjust"><Slider label="Straighten" value={e.straighten} min={-45} max={45} step={0.5} reset={0} format={(v) => `${signed(v)}°`} onInput={(v) => set({ straighten: v })} />
           <Slider label="Brightness" value={e.brightness - 100} min={-100} max={100} step={1} reset={0} format={signed} onInput={(v) => set({ brightness: v + 100 })} />
           <Slider label="Contrast" value={e.contrast - 100} min={-100} max={200} step={1} reset={0} format={signed} onInput={(v) => set({ contrast: v + 100 })} />
-          <label class="check"><input type="checkbox" checked={e.grey} onChange={(ev) => set({ grey: ev.currentTarget.checked })} /> Grayscale</label></Sub></>}
+          <label class="check"><input type="checkbox" checked={e.grey} onChange={(ev) => set({ grey: ev.currentTarget.checked })} /> Grayscale</label>
+          <label class="check"><input type="checkbox" checked={!!e.invert} onChange={(ev) => set({ invert: ev.currentTarget.checked })} /> Invert</label></Sub></>}
         </div>
       </div>
       <div class="dialog-foot"><button class="btn ghost" data-help="picture.reset" disabled={!isEdited(e)} onClick={() => setE(NO_EDIT)}>Reset all</button><span class="spacer" />
@@ -173,8 +174,9 @@ for (const [id, name, tip, desc] of [
   ['picture.crop', 'Crop', 'Drag to keep only this part', 'Drag a corner or a side to crop, or the middle to move the frame. With the keyboard: the arrow keys move it, Shift + arrows resize it.'],
   ['picture.left', 'Rotate left', 'A quarter turn to the left', undefined], ['picture.right', 'Rotate right', 'A quarter turn to the right', undefined],
   ['Adjust › Brightness', 'Brightness', 'Lighter or darker', undefined], ['Adjust › Contrast', 'Contrast', 'More makes faint lines of a scan stand out', undefined],
-  ['Adjust › Straighten', 'Straighten', 'Turn a crooked scan', 'Up to 45 degrees either way. The empty corners become white paper; crop them off.'],
+  ['Adjust › Straighten', 'Straighten', 'Turn a crooked scan', 'Up to 45 degrees either way. The empty corners become paper; crop them off.'],
   ['Adjust › Grayscale', 'Grayscale', 'Take the colours out', undefined],
+  ['Adjust › Invert', 'Invert', 'Swap dark and light', 'Turns a drawing with white lines on black into black lines on white, or the other way round. Colours turn into their opposites; tick Grayscale too to lose them.'],
   ['picture.reset', 'Reset all', 'Back to the picture as it came', undefined],
   ['picture.use', 'Use picture', 'Put it on the floor', 'The floor takes the proportions of the picture. The picture as it came stays in the project, so you can change every edit later.'],
 ] as const) registerHelp(id, { name, tip, desc });

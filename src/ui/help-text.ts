@@ -321,7 +321,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Geometry › Width': { name: 'Width', tip: 'Width' }, 'Geometry › Height': { name: 'Height', tip: 'Height' },
   'Geometry › Depth': { name: 'Depth', tip: 'Depth' }, 'Geometry › Radius': { name: 'Radius', tip: 'Radius' },
   'Choose a plan…': { tip: 'Put a floor plan on this floor', desc: 'Opens the picture window: choose a PNG or JPG or paste a picture you copied, then crop, rotate and adjust it. You always see the drawing, and projector light falls on top. The floor takes the picture\'s proportions; then type its real width under Geometry.' },
-  'Edit picture…': { tip: 'Crop, rotate, adjust or replace the floor plan', desc: 'Crop, rotate, straighten, brightness, contrast and grayscale. The floor follows the new proportions and the drawing keeps its scale. The picture as it came stays in the project, so every edit can be taken back.' },
+  'Edit picture…': { tip: 'Crop, rotate, adjust or replace the floor plan', desc: 'Crop, rotate, straighten, brightness, contrast, grayscale and invert. The floor follows the new proportions and the drawing keeps its scale. The picture as it came stays in the project, so every edit can be taken back.' },
   'Remove plan': { tip: 'Take the floor plan off this floor' },
   'Show picture': { tip: 'Show or hide the floor plan', desc: 'Hidden, the floor is plain grey again and the picture stays in the project. A share preview leaves a hidden one out.' },
   'surface.front': { name: 'Front projection', tip: 'Image on the side of the projector', desc: 'The projector and the audience are on the same side: the image shows on the side the light lands on. The other side stays plain.' },

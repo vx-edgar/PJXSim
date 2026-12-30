@@ -1,5 +1,9 @@
 # What's new
 
+## 30 December 2026
+
+- **Invert a floor plan:** a drawing with white lines on black becomes black on white, or the other way round. See [Edit the picture](08-surfaces.md#edit-the-picture).
+
 ## 29 December 2026
 
 - **A smaller Brightness legend:** one row per colour, filled to its share of the lit surface, with the percentage. **Scale** opens the range and the number of colours. See [The legend](18-analysis.md#the-legend).
