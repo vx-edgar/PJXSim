@@ -21,6 +21,7 @@
 | **Lens shift** | Sliding the image without turning the projector, in percent of the image width (H) or height (V). |
 | **Lux** | Light falling on a surface (illuminance). |
 | **NDI** | A way to send live video over a normal network. NDI® is a registered trademark of Vizrt NDI AB. |
+| **Half-gain angle** | How far to the side of its brightest direction a shiny surface is half as bright. |
 | **Nits** | Light coming off a surface (luminance): lux × gain ÷ π. |
 | **Nodal point** | Where the beam starts, behind the lens front. |
 | **Optical efficiency** | The share of a projector's lumens that reaches the surface in the estimate. |

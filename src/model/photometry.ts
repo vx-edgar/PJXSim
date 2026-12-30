@@ -40,8 +40,18 @@ export const DIMMEST = 0.08; // light level (of 1) kept by the weakest projector
 export const UNLIT = 0.15; // Coverage draws the bare wall this dark, so weak light still looks like light; ambient light lifts it
 
 // Luminance towards a viewer straight in front. Gain: what the surface sends back, against a matte white reference (1). It never changes the lux.
-// shortcut: one gain for every viewing angle, right for matte surfaces; a high-gain fabric is dimmer from the side, so take its half-gain angle in when viewers' seats should count.
+// From a seat a shiny surface counts its angle instead: seenGain below.
 export const nitsFromLux = (lux: number, gain = 1) => (lux * gain) / Math.PI;
+
+// A silver or metallic surface sends most light where a mirror would, so its gain depends on where the lens and the viewer are.
+// gain = rest + extra / (1 + (angle off the mirror direction / half)²): at `half` radians the extra is halved, as makers print it.
+export interface Shine { rest: number; extra: number; half: number }
+// rear: a rear-projection screen; on its far side the brightest direction is straight on through it.
+export function seenGain(s: Shine, lens: Vec3, point: Vec3, normal: Vec3, eye: Vec3, rear = false): number {
+  const d = sub(point, lens), v = sub(eye, point), out = rear && dot(d, normal) * dot(v, normal) > 0 ? d : sub(d, scale(normal, 2 * dot(d, normal)));
+  const off = Math.acos(Math.min(1, Math.max(-1, dot(out, v) / (length(out) * length(v))))) / s.half;
+  return s.rest + s.extra / (1 + off * off);
+}
 
 // Typical ambient light on a projection surface, lux: planning values, not site measurements. Indoor values are the
 // maintained illuminances of EN 12464-1 (via engineeringtoolbox.com/light-level-rooms-d_708.html); street: EN 13201

@@ -3,7 +3,8 @@ import { useEffect, useState } from 'preact/hooks';
 import * as THREE from 'three';
 import { app, fmt } from './app-parts';
 import { sampleSurface, sharpSpan, surfaceStats, surfaceStatsSliced, type Sample, type SurfaceStats } from '../analysis/stats';
-import { contrastRatio, nitsFromLux } from '../model/photometry';
+import { blendWeight, contrastRatio, luxAt, nitsFromLux, seenGain, towards } from '../model/photometry';
+import { shineOf } from '../library/data/shine';
 import { resolveScene } from '../model/scene';
 import { rayDirection } from '../model/frustum';
 import { beamStart } from '../model/fold';
@@ -56,8 +57,18 @@ export function computeStats(ids?: string[]) {
 // For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen. through: as an X-ray picture shows them.
 export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, through?: boolean) => ReturnType<typeof averageInView>> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, app.actions.litProjectors(), roots, s.efficiency, 128, !!s.blend, undefined, true);
-  return (camera, through) => averageInView(camera, lit, app.vp.probe, new Set(resolveScene(app.store.project.value).surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through);
+  const list = app.actions.litProjectors(), lit = await litSamples(app.vp.renderer, app.vp.scene, list, roots, s.efficiency, 128, !!s.blend, undefined, true);
+  const surfaces = resolveScene(app.store.project.value).surfaces, shines = new Map(surfaces.map((x) => [x.id, { shine: shineOf(x), rear: x.rear }]));
+  return (camera, through) => averageInView(camera, lit, app.vp.probe, new Set(surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through, camera.userData.eyesOf && ((id, x) => { // a seat's picture shows the shine: its figure too
+    const { shine, rear } = shines.get(id ?? '') ?? {};
+    if (!shine) return null;
+    let light = 0, seen = 0;
+    for (const i of x.by!) {
+      const p = list[i], l = luxAt(p, x.point!, rear ? towards(p, x.point!, x.normal!) : x.normal!, s.efficiency) * (s.blend ? blendWeight(p, x.point!) : 1);
+      light += l; seen += l * seenGain(shine, p.position, x.point!, x.normal!, camera.position.toArray() as Vec3, rear);
+    }
+    return light ? nitsFromLux(x.lux, seen / light) : null;
+  }));
 }
 
 // Is a shadowed point shut off from a projector's light altogether (inside a building), not just behind something in the beam?

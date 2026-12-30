@@ -829,3 +829,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 ## Duplicate in the shared folder (30 December)
 
 - [ ] Home, Shared folder: point at a project and press the copy button. Expect a “… copy” first in the list with the same picture; edit and save the copy, and the original stays as it was.
+
+## Silver and metallic surfaces from a seat (30 December)
+
+- [ ] Give a wall with two blended projectors the material **Silver cinema screen**, add a seat at the left and one at the right, and press **From seat**: the image on your side is the brighter one, and it changes over with the other seat.
+- [ ] The same wall in **Matte white screen** looks the same from both seats.
+- [ ] In a seat view point at the wall: the hover box says **Gain from this seat**.
+- [ ] Type a **Half-gain angle**: smaller makes the hot spot narrower, 0 makes the surface matte.
+- [ ] 3D, Top, Front and the lens views look as before.

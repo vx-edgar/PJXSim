@@ -11,7 +11,7 @@ import { hintOf } from '../core/keys';
 import { openGuide } from './guide-open';
 import type { ComponentChildren } from 'preact';
 import { pickFiles, OPEN_ACCEPT } from '../actions';
-import { FORMATS_3D } from '../export/formats';
+import { FORMATS_3D } from '../export/list';
 import { signal } from '@preact/signals';
 import { UpdateButton } from './update';
 import { driveNote, looking, liveNote, livePaused, setLivePaused } from '../drive/config';

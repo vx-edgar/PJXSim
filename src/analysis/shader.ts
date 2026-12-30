@@ -8,7 +8,7 @@ import { globeClock, globeIndex } from './globe-patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
-import { DIMMEST, UNLIT } from '../model/photometry';
+import { DIMMEST, UNLIT, type Shine } from '../model/photometry';
 import { SHARP_HEX } from '../model/focus';
 
 // Cameras is Coverage with the cameras as the lenses (scene/sync.ts passes them instead of the projectors).
@@ -65,7 +65,7 @@ uniform int uBrightUnit;     // 0 lux, 1 nits, 2 contrast
 uniform vec2 uRange;
 uniform float uEfficiency;
 uniform float uAmbient;      // lux already on the surfaces (Settings.ambient), only for the contrast and the washed-out picture
-uniform float uGain;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast
+uniform vec3 uShine;         // of the surface being drawn (useGain): scales nits and how bright Coverage looks, never lux or contrast. y > 0, from a seat only: x + y / (1 + (angle off the mirror direction × z)²), as seenGain in photometry.ts
 uniform float uBrightest;    // Coverage: light of the brightest projector (photometry.ts brightestLux), the others are dimmer; 0 = all the same
 uniform sampler2D uData;
 uniform sampler2DArray uShadow;
@@ -119,7 +119,7 @@ float sharpOf(float blur) {
   return max(0.0, 1.0 - q / 2.0 * (1.0 - q / 6.0 * (1.0 - q / 12.0 * (1.0 - q / 20.0 * (1.0 - q / 30.0 * (1.0 - q / 42.0))))));
 }
 
-float dimmed(float lux) { return uBrightest > 0.0 ? clamp(lux * uGain / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it
+float dimmed(float sent) { return uBrightest > 0.0 ? clamp(sent / uBrightest, ${DIMMEST}, 1.0) : 1.0; } // in linear light, as the eye would get it; sent = lux × gain
 
 // Long side ÷ short side of a pixel on the surface (model/photometry.ts, pixelShapeAt), from how fast its two coordinates change.
 float pixelStretch(vec3 a, vec3 b, vec3 n) {
@@ -229,7 +229,7 @@ void main() {
   float px1 = max(length(dFdx(vWorld)), length(dFdy(vWorld)));
   bool shadowed = false;
   vec3 colorSum = vec3(0.0);
-  float lux = 0.0;
+  float lux = 0.0, sent = 0.0, sentW = 0.0; // sent: lux × gain, each projector with its own when a shiny surface is seen from a seat
   float pix = 1e9, stretch = 1.0, sharp = 0.0, sharpBy = 0.0; bool known = true; // sharp: of every image here, each by its share of the light
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
@@ -295,12 +295,18 @@ void main() {
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = a.w * uEfficiency / area * cosT / cosA;
-    lux += l; luxW += w * l;
+    float g = uShine.x;
+    if (uShine.y > 0.0) {
+      vec3 to = d / dist, back = uRear == 1 && !lensSide ? to : reflect(to, n);
+      float off = acos(clamp(dot(back, normalize(cameraPosition - vWorld)), -1.0, 1.0)) * uShine.z;
+      g += uShine.y / (1.0 + off * off);
+    }
+    lux += l; luxW += w * l; sent += l * g; sentW += w * l * g;
     if (uMode == 2 && uPixelUnit == 3) {
       float by = uBlend == 1 ? w * l : l;
       if (f.w > 0.0) { sharp += by * sharpOf(f.w * abs(t.w - 1.0 / z)); sharpBy += by; } else known = false;
     }
-    pv *= dimmed(l); patternSum += pv; patternW += w * pv;
+    pv *= dimmed(l * g); patternSum += pv; patternW += w * pv;
     float own = 1000.0 * sqrt(area / r.w * cosA / cosT);
     if (own < pix) { // the finest image counts
       pix = own;
@@ -315,7 +321,7 @@ void main() {
   }
   if (uXray > 0 && count == 0 && (uHasSkin == 0 || (uHasSkin == 2 && uXray == 1))) discard; // people stay, and a floor plan under the light
   bool blended = uBlend == 1 && wSum > 0.0;
-  if (blended) { lux = luxW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
+  if (blended) { lux = luxW / wSum; sent = sentW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
   vec3 col = base;
   float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
   if (uMode == 0 && uLook >= 0) {
@@ -341,14 +347,14 @@ void main() {
   } else if (count > 0 && uMode == 2 && uPixelUnit == 3) {
     col = known ? sharpColour(sharp / max(sharpBy, 1e-9)) * (0.75 + 0.25 * shade) : vec3(0.3 + 0.2 * stripe) * shade; // grey stripes: the maker's lens figures are not in the library
   } else if (count > 0) {
-    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? lux * uGain / 3.14159265 : lux;
+    float v = uMode == 2 ? (uPixelUnit == 1 ? 1000.0 / pix : pix) : uBrightUnit == 2 ? 1.0 + lux / max(uAmbient, 1e-3) : uBrightUnit == 1 ? sent / 3.14159265 : lux;
     float t = clamp((v - uRange.x) / max(uRange.y - uRange.x, 1e-6), 0.0, 1.0);
     if (uSteps > 1) t = clamp((t * float(uSteps) - 0.5) / float(uSteps - 1), 0.0, 1.0); // smooth, passing each band's colour at its middle
     col = ramp(t) * (0.75 + 0.25 * shade);
   } else if (shadowed) {
     col = base * 0.5;
   }
-  if (uMode == 0 && count > 0) col *= dimmed(lux);
+  if (uMode == 0 && count > 0) col *= dimmed(sent);
   if (uMode == 0 && patterns > 0) col = min(patternSum, vec3(1.0)) * (0.85 + 0.15 * shade); // Coverage only; overlapping patterns add up, like light
   if (uMode == 0 && patterns > 0) col = mix(col, wall, uAmbient / max(uAmbient + lux, 1e-6)); // a bright room washes the picture out, towards the bare surface
   if (count > 0 || (shadowed && uMode == 0)) col *= ink; // the plan's lines show through the light
@@ -364,7 +370,7 @@ export function createAnalysisMaterial(shadow: THREE.Texture) {
     glslVersion: THREE.GLSL3, side: THREE.DoubleSide, vertexShader, fragmentShader,
     uniforms: {
       uCount: { value: 0 }, uMode: { value: 0 }, uPixelUnit: { value: 0 }, uBrightUnit: { value: 0 },
-      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uGain: { value: 1 }, uBrightest: { value: 0 },
+      uRange: { value: new THREE.Vector2(0, 1) }, uEfficiency: { value: 1 }, uAmbient: { value: 0 }, uShine: { value: new THREE.Vector3(1, 0, 0) }, uBrightest: { value: 0 },
       uData: { value: data }, uShadow: { value: shadow }, uPatterns: { value: null },
       uEye: { value: new THREE.Vector3() }, uHasEye: { value: 0 }, uDim: { value: 1 }, uSteps: { value: 8 }, uBlend: { value: 0 },
       uLook: { value: 0 }, uLookC: { value: lookUniforms('aurora').colours }, uLookK: { value: new THREE.Vector3() },
@@ -379,10 +385,22 @@ export function gainOn(o: THREE.Object3D | null): number {
   for (; o; o = o.parent) if (o.userData.gain) return o.userData.gain;
   return 1;
 }
-// A mesh's onBeforeRender on WebGL (the node shader reads gainOn itself).
-export function useGain(this: THREE.Object3D, _r: unknown, _s: unknown, _c: unknown, _g: unknown, material: THREE.Material) {
-  const m = material as THREE.ShaderMaterial, u = m.uniforms?.uGain, g = u && gainOn(this);
-  if (u && u.value !== g) { u.value = g; m.uniformsNeedUpdate = true; }
+// uShine for a mesh and the camera that draws it: a seat's or a person's eyes (userData.eyesOf) see the shine, every other view the gain from straight in front.
+const seenBy = new THREE.Vector3();
+export function gainFor(o: THREE.Object3D, camera: THREE.Camera): THREE.Vector3 {
+  if (camera.userData.eyesOf) for (let x: THREE.Object3D | null = o; x; x = x.parent) {
+    const s = x.userData.shine as Shine | null | undefined;
+    if (s) return seenBy.set(s.rest, s.extra, 1 / s.half);
+  }
+  return seenBy.set(gainOn(o), 0, 0);
+}
+// A mesh's onBeforeRender on WebGL (the node shader reads gainFor itself).
+export function useGain(this: THREE.Object3D, _r: unknown, _s: unknown, camera: THREE.Camera, _g: unknown, material: THREE.Material) {
+  const m = material as THREE.ShaderMaterial, u = m.uniforms?.uShine, one = m.uniforms?.uGain; // uGain: lit-samples.ts, which measures the surface, not a view of it
+  if (one) { one.value = gainOn(this); m.uniformsNeedUpdate = true; }
+  if (!u) return;
+  const g = gainFor(this, camera);
+  if (!g.equals(u.value)) { u.value.copy(g); m.uniformsNeedUpdate = true; }
 }
 
 // The same material for a surface with its own content, for rear projection, or both: every other uniform is shared by reference, so it updates with the base.

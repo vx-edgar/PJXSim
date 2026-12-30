@@ -253,9 +253,8 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
       const from = eyesOf(p, v.seat);
       if (!from) return gone();
       cam.userData.eyesOf = v.seat; // a person doesn't see their own figure (people.ts)
-      const r = rectOf(i);
       cam.layers.enable(HELPER_LAYER);
-      cam.fov = 60; cam.aspect = r.w / r.h;
+      cam.fov = 60; cam.aspect = aspect;
       cam.position.fromArray(from.eye);
       cam.up.set(0, 1, 0);
       if (!q.seatDir && from.dir) q.seatDir = new THREE.Vector3(...from.dir);
@@ -474,7 +473,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
     renderer.setSize(w, h, false);
     persp.aspect = w / h; persp.updateProjectionMatrix();
     const a = w / h; ortho.left = -10 * a; ortho.right = 10 * a; ortho.updateProjectionMatrix();
-    if ('lens' in s) updateFixedCamera(activePane.value, w / h); // the lens view keeps the projector's own aspect: pass w / h to match
+    updateFixedCamera(activePane.value, w / h); // a lens or a seat: placed now, not by the next frame, in the picture's shape
     sync.beforeRender(eye()); sync.paint({ ...lookOf(activePane.value), ...(inside && { wire: true }) });
     if (inside) sync.setInside(2);
     renderer.render(scene, camera);

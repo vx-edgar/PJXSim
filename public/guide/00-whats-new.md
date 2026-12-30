@@ -3,6 +3,7 @@
 ## 30 December 2026
 
 - **Duplicate in the shared folder:** projects under **Shared folder** on Home have the copy button too, as thumbnails and in the list. See [Duplicate a shared project](34-shared-folder.md#duplicate-a-shared-project).
+- **Silver and metallic surfaces from a seat:** **From seat** now shows how bright each projector looks from there, so you see hot spots and a blend that no longer matches. New **Half-gain angle** under Gain. See [Shiny surfaces from a seat](08-surfaces.md#shiny-surfaces-from-a-seat).
 
 ## 29 December 2026
 
