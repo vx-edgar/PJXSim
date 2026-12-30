@@ -23,6 +23,7 @@
 - **Thinner Move, Rotate and Scale handles** with a mouse: flat lines like a technical drawing, a diamond to grab on each line and ring, and degree marks on the outer ring. The iPad keeps its solid ones. See [Moving, turning and scaling](06-moving.md).
 - **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building, and no longer pull down the averages in either report. See [Facades with several faces](25-reports.md#facades-with-several-faces).
 - **Projection on glass in both reports:** with glass on the stage, the reports explain what to expect of the type you use, its downsides and what helps, with pictures from your own scene. See [Projection on glass](25-reports.md#projection-on-glass).
+- **The drawing comes again on continued report pages:** when the [points to measure](25-reports.md#nine-points-to-measure) need a second page, that page shows the building with its marks too.
 - **Structures summed up in the equipment list:** a share preview and the Technical report say how many of each truss and scaffold there are, with their size, such as 5 towers of 2.07 × 2.07 × 7.5 m. In the share preview the single pieces are folded under **All pieces**. See [Pull list](12-truss-and-scaffold.md#pull-list).
 
 ## 29 December 2026
