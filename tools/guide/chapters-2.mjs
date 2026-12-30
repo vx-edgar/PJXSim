@@ -195,6 +195,9 @@ export default {
     s = await flat(); await s.select('PJ 1'); await s.sections('Projector'); await s.insp().getByLabel('Model', { exact: true }).click(); await s.page.keyboard.press('Control+a'); await s.page.keyboard.type('MZ88'); await s.wait(); await s.shot('13-find', { clip: { x: 1290, y: 78, width: 310, height: 330 } });
     s = await empty({ width: 1600, height: 860 }); await s.run(sideBySide, ['insight-laser-8k-gen-ii', 'titan-laser-47000-wuxga', 'titan-luma-37000-wuxga', 'm-vision-27000-wu', 'e-vision-15000i-4k-plus', 'e-vision-7520-wu', 'e-vision-7010-wu', 'e-vision-5000-ust'].map((id) => 'digital-projection-' + id));
     await s.run(({ vp }) => vp.sync.whenDrawn()); await s.cam([6.05, 4.3, 2.1], [3.8, 0, 0.1]); await s.wait(1500); await s.shot('13-digital-projection', { clip: VIEW });
+    s = await empty({ width: 1600, height: 860 }); await s.run(sideBySide, ['qdx-4k45', 'udx-u45lc', 'udm-4k30', 'i90-4k26', 'i65-4k16', 'g100-w25', 'f80-4k12', 'f400-4k', 'f70-4k8', 'fl40-4k-mkii'].map((id) => 'barco-' + id));
+    await s.run(({ commit }) => commit((d) => { const back = d.projectors[5].position[0] - d.projectors[0].position[0]; d.projectors.forEach((p, i) => { p.bodyColor = '#8d949e'; if (i > 4) { p.position[0] -= back - 0.15; p.position[2] += 1.7; } }); }));
+    await s.run(({ vp }) => vp.sync.whenDrawn()); await s.cam([3.5, 2.6, 2.1], [2.15, -0.75, 0]); await s.wait(1500); await s.shot('13-barco', { clip: VIEW });
   },
   '14': async () => {
     let s = await flat({ width: 1600, height: 900 }); await s.select('PJ 1'); const p = (n) => s.section(n);

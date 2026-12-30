@@ -92,7 +92,7 @@ export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0
   const I = []; for (let t = 0; t < I0.length; t += 3) { const a = weld(I0[t]), b = weld(I0[t + 1]), c = weld(I0[t + 2]); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
   const pt = (i) => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
   // What can be seen: fill an h mm grid with the faces, flood the air from outside; a face is seen when stepping out
-  // along its normal from it (centre or near a corner) reaches that air before any closed-in air.
+  // along its normal from it (centre, near a corner or the middle of an edge) reaches that air before any closed-in air.
   let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], P[i + k]); mx[k] = Math.max(mx[k], P[i + k]); }
   mn = mn.map((v) => v - 4 * h);
@@ -111,7 +111,7 @@ export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0
   for (let t = 0; t < I.length; t += 3) {
     const [a, b, c] = [pt(I[t]), pt(I[t + 1]), pt(I[t + 2])], u = [0, 1, 2].map((k) => b[k] - a[k]), v = [0, 1, 2].map((k) => c[k] - a[k]);
     const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n); if (!l) continue;
-    const out = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]].some(([wa, wb, wc]) => {
+    const out = [[1 / 3, 1 / 3, 1 / 3], [0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.49, 0.49, 0.02], [0.49, 0.02, 0.49], [0.02, 0.49, 0.49]].some(([wa, wb, wc]) => {
       const p = [0, 1, 2].map((k) => a[k] * wa + b[k] * wb + c[k] * wc);
       for (let s = h / 2; s <= 4 * h; s += h / 2) { const x = g[cell(p.map((x, k) => x + (n[k] / l) * s))]; if (x === 2) return true; if (x === 0) return false; }
       return false;
@@ -189,11 +189,12 @@ export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
         }
       }
       if (open * 10 > ring.length || ring.length < 8) continue; // at the outline, not in a panel (a hair-thin seam that runs out to it does not count)
-      const xs = comp.map((p) => p % W), ys = comp.map((p) => Math.floor(p / W));
-      if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * px > maxSlot) continue;
+      const span = (f) => { let lo = 1e9, hi = -1e9; for (const p of comp) { const v = f(p); if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; }; // a loop: a big patch is too long for Math.max(...)
+      const [x0, x1] = span((p) => p % W), [y0, y1] = span((p) => Math.floor(p / W));
+      if (Math.min(x1 - x0, y1 - y0) * px > maxSlot) continue;
       ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
       // a ring that is not one flat panel: a socket or a lever window with walls; still closed, at the foot of its walls
-      const back = Math.max(...comp.map((p) => Z[p])); if (back > top + 5) continue; // more than a face that peeks out of its slot
+      const back = span((p) => Z[p])[1]; if (back > top + 5) continue; // more than a face that peeks out of its slot
       const inC = new Set(comp), lid = sgn * Math.max(back + 0.6, Math.min(top, d - 0.3)); // 0.6: clear of it after packing to 0.25 mm steps // in front of what shows through
       for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
         if (!inC.has(p)) continue; const x0 = p % W, y0 = (p - x0) / W; let x1 = x0, y1 = y0;
@@ -249,6 +250,20 @@ function behindSlats(m, c, [W, H, D], [inset, deep]) {
   return { P: Float32Array.from(P), I: Uint32Array.from(I) };
 }
 
+// single file: the parts (STEP solids) that sit within r of the lens axis and reach ahead of the case front: that is the
+// lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay). { keep, cut }
+export function aheadOf(m, ax, ay, r, front) {
+  const near = new Map(), lens = new Set();
+  for (let t = 0; t < m.I.length; t++) {
+    const i = m.I[t] * 3, g = m.G[Math.floor(t / 3)], inside = Math.hypot(m.P[i] - ax, m.P[i + 1] - ay) < r;
+    near.set(g, (near.get(g) ?? true) && inside);
+    if (inside && m.P[i + 2] < front - 1) lens.add(g);
+  }
+  const out = [], away = [];
+  for (let t = 0; t < m.I.length; t += 3) (lens.has(m.G[t / 3]) && near.get(m.G[t / 3]) ? away : out).push(m.I[t], m.I[t + 1], m.I[t + 2]);
+  return { keep: { P: m.P, I: Uint32Array.from(out), G: m.G }, cut: { P: m.P, I: Uint32Array.from(away) } };
+}
+
 // Body from: a body-only file; or two body+lens files (what they share is the body); or one body+lens file and the
 // case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
 export function body(src, [W, H, D], opt = {}) {
@@ -263,19 +278,7 @@ export function body(src, [W, H, D], opt = {}) {
   if (opt.bottom != null) c[1] = b.mn[1] + opt.bottom + H / 2; // sizes that include the feet: case bottom = feet up
   if (opt.at) c = axes(opt.turn).map((a) => a[0] * opt.at[0] + a[1] * opt.at[1] + a[2] * opt.at[2]); // the case centre in the CAD's own axes, when no pair of flat faces shows it (a bowed front)
   if (opt.measure) return { c };
-  // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case front: that is the
-  // lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
-  const cutAhead = (m) => {
-    const f = c[2] - D / 2, [ax, ay, r] = opt.cutAhead, near = new Map(), lens = new Set();
-    for (let t = 0; t < m.I.length; t++) {
-      const i = m.I[t] * 3, g = m.G[Math.floor(t / 3)], inside = Math.hypot(m.P[i] - c[0] - ax, m.P[i + 1] - c[1] - ay) < r;
-      near.set(g, (near.get(g) ?? true) && inside);
-      if (inside && m.P[i + 2] < f - 1) lens.add(g);
-    }
-    const out = [], away = [];
-    for (let t = 0; t < m.I.length; t += 3) (lens.has(m.G[t / 3]) && near.get(m.G[t / 3]) ? away : out).push(m.I[t], m.I[t + 1], m.I[t + 2]);
-    return { keep: { P: m.P, I: Uint32Array.from(out), G: m.G }, cut: { P: m.P, I: Uint32Array.from(away) } };
-  };
+  const cutAhead = (m) => aheadOf(m, c[0] + opt.cutAhead[0], c[1] + opt.cutAhead[1], opt.cutAhead[2], c[2] - D / 2);
   let keep = m, cut = null;
   if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
   // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
@@ -295,6 +298,8 @@ export function body(src, [W, H, D], opt = {}) {
 
 // The lens in a body+lens file (or, with `from: body.full`, the lens part of a single file). Measures the tip, the
 // front element ring and which way a bent head points; `axis` (x, y in the body frame) is the body's lens mount.
+// Each face both ways round, so a part whose faces look inwards in the CAD (a mirrored half) is not taken for hidden
+const bothWays = (I) => { const n = I.length, out = new Uint32Array(2 * n); out.set(I); for (let i = 0; i < n; i++) out[n + i] = I[i - (i % 3) + 2 - (i % 3)]; return out; };
 export function lens(file, bodyInfo, D, opt = {}) {
   const raw = opt.from ?? read(file);
   const own = opt.from ? raw : split(raw, bodyInfo.verts, false);
@@ -307,7 +312,8 @@ export function lens(file, bodyInfo, D, opt = {}) {
   }
   // a lens set back in the bay (negative L1, e.g. ET-ELW21): nothing ahead of the case, take its parts round the axis
   if (!out.length && !opt.all) return lens(file, bodyInfo, D, { ...opt, from: own, all: true, radius: opt.radius ?? 150 });
-  const vis = keepLens({ P: s.P, I: Uint32Array.from(out) }, opt.axis ?? null, front);
+  // whole: the parts are picked by hand already (a housing of a few big flat faces looks like stray bits)
+  const vis = opt.whole ? { P: s.P, I: bothWays(out) } : keepLens({ P: s.P, I: Uint32Array.from(out) }, opt.axis ?? null, front);
   let tip = 1e9; for (const v of vis.I) tip = Math.min(tip, s.P[v * 3 + 2]);
   const fr = [1e9, 1e9, -1e9, -1e9];
   for (const v of vis.I) { const i = v * 3; if (s.P[i + 2] < tip + 4) { fr[0] = Math.min(fr[0], s.P[i]); fr[1] = Math.min(fr[1], s.P[i + 1]); fr[2] = Math.max(fr[2], s.P[i]); fr[3] = Math.max(fr[3], s.P[i + 1]); } }
