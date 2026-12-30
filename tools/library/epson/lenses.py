@@ -25,6 +25,9 @@ STRAIGHT={'elplm15':M15,'elplm08':M08,
  'elplw08':lambda:straight(138.5,178,44,52,6,taper=30,rings=[(88,104),(110,120)]),
  'elplw06':lambda:straight(129.8,150,26,47,5,taper=24,rings=[(66,82)]),
  'elplm10':lambda:straight(104.6,156,24,45,4,r1=50,rings=[(38,56),(66,78)]),
+ 'elplu06':lambda:U06(),
+ 'elplu07':lambda:straight(153,152,30,64,10,taper=30,rings=[(74,90)]),
+ 'elpll11':lambda:straight(131,206,34,55,4,r1=50,taper=26,rings=[(76,92),(104,118)]),
  'elpll08':lambda:straight(104,160,26,47,4,r1=50,rings=[(40,60),(72,84)])}
 def hooded(protrusion,D,front,cup,bulge,rings=()):  # EB-L30000U: the lens inside the hood of the drawing, 170 mm wide as drawn on page 5
     return straight(D,protrusion+72,front,cup,bulge,r1=80,taper=6,rings=rings)+bodies.l30_hood().translate((0,-216.5,protrusion))
@@ -34,6 +37,23 @@ def frame(x0,x1,y0,y1,r,za,zb,shrink):
     a=cs(rect(x0,y0,x1,y1,r,8));t=lambda c,z:along_z(c,z,z+.01);return Manifold.batch_hull([t(a,za),t(a.offset(-shrink,M.JoinType.Miter),zb)])
 def dome(z0,z1,r,x,y,cut): # bulging glass, cut off below `cut`
     return lathe([(z0-2,r)]+[(z0+(z1-z0)*(1-(q/r)**2)**.6,q) for q in(r*.99,r*.92,r*.8,r*.62,r*.42,r*.2)],x,y,56)^box(-300,cut,-100,300,900,900)
+def hooded_ust(): # drawn: EB-XQ2030B sheet pages 17 and 18; glass at z 0, the hood reaches 7 mm further
+    b=lambda x,y,z0,z1,r:along_z(cs(rect(-x,-y,x,y,r)),z0,z1)
+    hood=turned([(60,76),(60,81),(37,82),(37,87),(32,107),(11,140),(-7,140),(-7,132),(-1,125),(5,117),(5,82),(20,74),(24,70.5)])
+    hood=hood-turned([(23,71),(6,71),(5,80),(-9,80)])
+    b=hood+turned([(66,50),(41,50),(41,70.5),(24,70.5),(24,60)]+[(24*(1-(1-(q/60)**2)**.62),q) for q in(59,55,48,38,26,12)])+b(54,56,58,196,9)+b(61,50,192,206,3)
+    for s in(-1,1):
+        b=b-b_side(s,44,150,-27,27)+along_z(cs(circle(s*49,72,5.5,18)),42,68)+along_z(cs(circle(s*49,-72,5.5,18)),42,68)
+        for z in(95,118):
+            for x in(-30,30): b=b+plan(cs(circle(x,z,4.8,16)),min(s*55,s*57.4),max(s*55,s*57.4))
+    return b
+def b_side(s,x,z0,y0,y1): return box(min(s*52,s*60),y0,z0,max(s*52,s*60),y1,190) # the hollow in each cheek
+def U06(): return hooded_ust()+turned([(300,47),(286,47),(286,50),(212,50),(212,57),(200,57)])
+def X04(): # the same head standing up: feet at y 0, mount axis y 151, glass at y 397.6, z 19.8
+    head=(hooded_ust()^box(-200,-200,-20,200,200,204)).transform(T([[1,0,0,0],[0,0,-1,397.6],[0,1,0,19.8]]))
+    d=cs([(-37,196),(-37,145)]+[(-37*np.cos(a),145-34*np.sin(a)) for a in np.linspace(0,np.pi,16)[1:-1]]+[(37,145),(37,196)])
+    elbow=along_z(d,-8,46)^side(cs([(-8,196),(-8,176),(26,111),(60,111),(60,196)]),-60,60)
+    return head+elbow+along_z(cs(circle(0,151,40,48)),20,70)+along_z(cs(circle(0,151,50,56)),52,120)
 def X01(): # drawn: EB-PU1008B sheet with the ELPLX01S; axis of the mount y = 90.8, picture leaves at y 259, z 104
     out=[(-63.6,115),(-63,110),(-60,99),(-53,89),(-13,41),(-3,33),(5,29.5),(17,28.4),(40,28.4),(40,178),(32.5,178),(35.7,226),(38,233),(42,237),(47,239),(47,330),(40,329.6),(24,328),(14,325),(3,317),(-51,263),(-58,254),(-62,244),(-63.6,233)]
     wf=cs([(-54.5,47),(-35,29),(39,29),(54.5,47),(51,120),(51,200),(53,250),(55,303),(29,331),(-23,331),(-55,303),(-53,250),(-51,200),(-51,120)])

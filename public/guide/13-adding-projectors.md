@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 61, its whole current lineup from the G50 to the QDX, and 729 pairs. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 61, its whole current lineup from the G50 to the QDX, and 729 pairs. Then Epson: 42 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 579 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs. **Digital Projection** has 23 projectors, from the E-Vision 5000 UST to the TITAN Laser 47000 and the INSIGHT 8K.
 
 **How to use it**
 
@@ -54,6 +54,8 @@ Panasonic, Digital Projection and most Barco bodies and lenses are drawn from th
 ![Epson projectors, modelled from the drawings in Epson's sheets](img/13-epson.jpg)
 
 - **Digital Projection:** 120-510, 120-511 and 123-417 are bent, with the beam to the left seen from behind. 117-341 is a mirror lens. The maker publishes no shape for the 124- lenses, so a similar lens stands in, at the printed distance.
+
+![Barco projectors side by side, each at its true size](img/13-barco.jpg)
 
 ![Digital Projection projectors side by side, each at its true size](img/13-digital-projection.jpg)
 
