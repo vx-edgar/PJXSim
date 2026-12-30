@@ -12,6 +12,7 @@
 - **Double-click to go inside a group or model:** then click single items or parts, as in SketchUp. **Esc** or a click outside goes back out. See [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group).
 - **Blue outline in the analysis maps:** a selected surface or model part has a blue line round it in Overlap, Pixels, Brightness and Cameras, and the map's colours stay true. In Coverage it is tinted blue as before. See [Selecting](05-selecting.md).
 - **The speed slider stays under the view cube** on a computer, also in a lower window and with a legend open. See [Orbit and pan speed](04-moving-around.md#orbit-and-pan-speed).
+- **Share previews are made faster on slower computers:** a video on the stage stands still until the file is ready.
 
 ## 29 December 2026
 
