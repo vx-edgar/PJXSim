@@ -925,3 +925,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Click it: the date and hour of each view.
 - [ ] Reload the page at once: still once. **Preview** in PJxSim: not counted.
 - [ ] Stop and start the link: the count goes on.
+
+## Locked measuring picks up references (30 December)
+
+- [ ] Press **T**, choose **Z**, click the foot of a wall, then move to the top corner of another object: the line stays upright and stops level with that corner, with a dotted line between the two.
+- [ ] Do the same with **Tape**, and with a floor, a roof or a wall face instead of a corner.

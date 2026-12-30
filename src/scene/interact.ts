@@ -65,6 +65,7 @@ const savedSnap = (() => { try { return JSON.parse(localStorage.getItem('pjx:mea
 export const measureSnap = signal<MeasureSnap>({ vertex: true, edge: true, bounds: true, axis: 'free', ...savedSnap });
 effect(() => localStorage.setItem('pjx:measureSnap', JSON.stringify(measureSnap.value)));
 export const measureSnapKind = signal<'lens' | 'body' | 'centre' | 'box' | 'vertex' | 'edge' | 'bounds' | 'axis' | 'guide' | 'free' | 'surface' | null>(null);
+export const measureLevel = signal<typeof measureSnapKind.value>(null); // held on an axis: what the end is level with
 export const measureLive = signal<number | null>(null); // distance from the first point to the cursor
 
 export const oneFloor = (store: Store) => { const ids = store.selection.value; return ids.length === 1 ? store.project.value.surfaces.find((s) => s.id === ids[0] && s.kind === 'floor') : undefined; };
@@ -539,8 +540,8 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const marker = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3)),
     new THREE.PointsMaterial({ size: 11, sizeAttenuation: false, depthTest: false, color: 0xffffff }));
   const band = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineDashedMaterial({ color: 0xffd166, dashSize: 0.1, gapSize: 0.06, depthTest: false }));
-  for (const o of [marker, band]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; vp.scene.add(o); }
-  const SNAP_COLOUR = { lens: 0xff4040, body: 0xff4040, centre: 0xff4040, box: 0x4fd1ff, vertex: 0x4fd1ff, edge: 0x7dff8a, bounds: 0xff9f43, axis: 0xffd166, guide: 0xffffff, free: 0xffffff, surface: 0xffffff };
+  const level = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.05, gapSize: 0.05, depthTest: false })); // from the reference to the end it is level with
+  for (const o of [marker, band, level]) { o.layers.set(HELPER_LAYER); o.renderOrder = 20; o.visible = false; o.frustumCulled = false; vp.scene.add(o); }
 
   const screenOf = (w: Vec3): [number, number] => {
     const r = dom.getBoundingClientRect(), s = new THREE.Vector3(...w).project(vp.camera);
@@ -608,7 +609,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     const q = nearestSegment(segs, cursor, 10);
     return q && { ...q, kind: 'edge', o: mesh, normal: h.normal };
   }
-  type Snapped = { p: Vec3; kind: keyof typeof SNAP_COLOUR; o?: THREE.Object3D; prj?: Projector; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2 }; // o / prj: what it is on; dir: along the edge or guide it is on
+  type Snapped = { p: Vec3; kind: NonNullable<typeof measureSnapKind.value>; o?: THREE.Object3D; prj?: Projector; dir?: Vec3; normal?: Vec3; axis?: 0 | 1 | 2; ref?: { p: Vec3; kind: Snapped['kind'] } }; // o / prj: what it is on; dir: along the edge or guide it is on; ref: what a point held on an axis is level with
   // The anchor point's squares: the corner, edge, middle, lens or guide the point is dragged onto, as Measure finds them.
   // Not a plain face (the drag would stick to every wall behind it), nor the projector's own lens point, which is what moves.
   function objectSnap(at: Vec3): Vec3 | null {
@@ -626,10 +627,13 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function measurePoint(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, a = measureStart.value, on = snapPoint(e);
     if (!a || o.axis === 'free') return on;
-    // hold the second point on a line through the first: level with the corner, edge, lens… under the cursor, else where the cursor is
+    // hold the second point on a line through the first: level with the corner, edge, lens… under the cursor, or with a face that
+    // looks along the line (as in SketchUp; not with the cursor on the line itself, over whatever is behind it), else where the cursor is
     const axis = ({ x: 0, y: 1, z: 2 } as const)[o.axis], r = ray(e).ray;
-    if (on && on.kind !== 'surface') return { p: a.map((v, i) => (i === axis ? on.p[i] : v)) as Vec3, kind: 'axis', axis, o: on.o, prj: on.prj };
-    return { p: closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, axis), kind: 'axis', axis };
+    const free = closestOnAxis(r.origin.toArray() as Vec3, r.direction.toArray() as Vec3, a, axis), s = screenOf(free);
+    const face = () => Math.abs(on!.normal?.[axis] ?? 0) > 0.7 && Math.abs(on!.p[axis] - a[axis]) > 1e-3 && Math.hypot(s[0] - e.clientX, s[1] - e.clientY) > 12;
+    if (on && (on.kind !== 'surface' || face())) return { p: a.map((v, i) => (i === axis ? on.p[i] : v)) as Vec3, kind: 'axis', axis, o: on.o, prj: on.prj, ref: { p: on.p, kind: on.kind } };
+    return { p: free, kind: 'axis', axis };
   }
   function snapPoint(e: { clientX: number; clientY: number }): Snapped | null {
     const o = measureSnap.value, cursor: [number, number] = [e.clientX, e.clientY];
@@ -697,7 +701,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     delete preview.userData.pickId;
     vp.scene.add(preview);
   }
-  const dropPull = () => { measureStart.value = null; measureLive.value = null; band.visible = false; showPull(null); vp.invalidate(); };
+  const dropPull = () => { measureStart.value = null; measureLive.value = measureLevel.value = null; band.visible = marker.visible = level.visible = false; showPull(null); vp.invalidate(); };
   // The box to type a length in: open as soon as the tape starts, and again after it ends to correct it.
   function tapeBox(e: { clientX: number; clientY: number }) {
     const done = (b: Vec3 | null) => { if (b) finishTape(b); else toast('Move the mouse to show the direction, then type the length.'); };
@@ -725,16 +729,20 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   function showMeasureCursor(e: { clientX: number; clientY: number } | null) {
     const tape = tool.value === 'tape', m = e && measuring() ? (tape ? tapePoint(e) : measurePoint(e)) : null;
     measureSnapKind.value = m?.kind ?? null;
-    marker.visible = false;
-    const snapped = !!m && m.kind !== 'surface' && m.kind !== 'free', on = !!e && measuring();
-    crossSnap.value = on && snapped ? screenOf(m.p) : null;
-    showCross(on ? (snapped ? screenOf(m.p) : [e.clientX, e.clientY]) : null, snapped);
+    measureLevel.value = m?.ref?.kind ?? null;
+    // held on an axis (the X / Y / Z buttons) the crosshair stays with the mouse and jumps to references; a dot marks the end on the line
+    const held = m?.kind === 'axis' && measureSnap.value.axis !== 'free';
+    const seen = held ? m.ref : m, snapped = !!seen && seen.kind !== 'surface' && seen.kind !== 'free', on = !!e && measuring();
+    crossSnap.value = on && snapped ? screenOf(seen.p) : null;
+    showCross(on ? (snapped ? screenOf(seen.p) : [e.clientX, e.clientY]) : null, snapped);
     dom.style.cursor = measuring() ? 'none' : '';
-    if (m) { marker.geometry.getAttribute('position').setXYZ(0, ...m.p); marker.geometry.getAttribute('position').needsUpdate = true; (marker.material as THREE.PointsMaterial).color.setHex(SNAP_COLOUR[m.kind]); }
     const a = measureStart.value;
     showPull(m);
     const b = tape ? a && pullTo : m?.p;
     band.visible = !!(m && a && b) && (!tape || !!pull?.dir); // the tape's own dotted line runs from the start when there is no edge
+    marker.visible = !!(held && b); level.visible = !!(m?.ref && b);
+    if (marker.visible) { marker.geometry.setFromPoints([new THREE.Vector3(...b!)]); (marker.material as THREE.PointsMaterial).color.set(Object.values(AXIS_COLOUR)[m!.axis!]); }
+    if (level.visible) { level.geometry.setFromPoints([new THREE.Vector3(...m!.ref!.p), new THREE.Vector3(...b!)]); level.computeLineDistances(); }
     if (a && b) { band.geometry.setFromPoints([new THREE.Vector3(...a), new THREE.Vector3(...b)]); band.computeLineDistances(); }
     measureLive.value = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) : null;
     if (e && tape && a) tapeBox(e);

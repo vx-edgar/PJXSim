@@ -145,7 +145,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Snap angle in degrees': { name: 'Snap angle', tip: 'Turn step when snapping, in degrees' },
   Corners: { tip: 'Measure snaps to corners and bounding boxes', desc: 'Snaps to mesh corners and to the corners, edge middles and side middles of each model\'s and surface\'s bounding box.' }, 'Object edges': { tip: 'Measure snaps to edges' }, 'Image edges': { tip: 'Measure snaps to projected image edges' },
   Free: { tip: 'Second point anywhere' },
-  'Second point direction': { tip: 'Lock the measure to an axis' },
+  'Second point direction': { tip: 'Lock the measure to an axis', desc: 'The line stays straight along X, Y or Z. The mouse can leave it: touch a corner, edge, lens or face anywhere and the end stops level with it.' },
 
   // ---------- scene list and layers
   Scene: { tip: 'Everything in the project', desc: 'Surfaces, projectors, seats, measurements, groups and arrays. Click to select, Shift or Ctrl/⌘ to add, double-click to frame.' },

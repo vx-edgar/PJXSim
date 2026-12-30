@@ -14,7 +14,10 @@
 
 - It snaps to projectors first (the lens centre, then the corners and sides of the case), then to the **+** of each image, and to the corners, edges and middles of every surface and model.
 - The tool bar shows switches for **Corners**, **Object edges** and **Image edges**, and lets you lock the second point to **X**, **Y** or **Z**.
+- Locked to an axis, the mouse can still leave the line. Move it to a corner, an edge, a lens or a face anywhere: the line stays straight and its end stops level with what you touch. A dotted line joins the two, and the line under the view names the reference.
 - Each end remembers its point. Move, turn or resize the object and the dimension follows. An end in empty space or on a guide stays where it is.
+
+![The height of a wall, locked to Z, taken from the corner of a box beside it](img/07-level.jpg)
 
 ### Change a dimension
 
@@ -36,7 +39,7 @@ Select it. In the inspector you can type the **Start** and **End** points (this 
 
 - Start on an **edge** and you get an endless dotted line beside that edge.
 - Start on a **corner** or any other point and you get a dotted line to a small **+** where the tape ends.
-- Close to X, Y or Z the tape goes straight along it and takes that colour. The **Free / X / Y / Z** buttons hold it there.
+- Close to X, Y or Z the tape goes straight along it and takes that colour. The **Free / X / Y / Z** buttons hold it there, and then the mouse can leave the line to pick up a reference, as with [Measure](#measure).
 - After a click, type a length to correct the guide you just made. **Esc** drops a tape you started.
 
 ![A guide line and a guide point, in the Guides folder](img/07-guides.jpg)

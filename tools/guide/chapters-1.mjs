@@ -110,6 +110,11 @@ export default {
     await s.page.keyboard.press('Escape'); await s.page.keyboard.press('v');
     await s.run(({ A, P }) => A.select([P().measurements.at(-1).id])); await s.wait(); await s.sections('Measurement', 'Start', 'End'); await s.shot('07-measure-fields', { clip: [s.section('Measurement'), s.section('End')], pad: 6 });
     s = await flat(undefined, { place: false }); await s.cam([4, -12, 4], [0, 0, 2]);
+    await s.run(({ commit }) => commit((d) => { d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), id: 'box', name: 'Box', kind: 'box', params: { width: 2, height: 2, depth: 2 }, position: [1, 0, 3], rotation: [0, 0, 0] }); }));
+    await s.page.keyboard.press('t'); await s.wait(500); await s.page.getByRole('radiogroup', { name: 'Second point direction' }).getByRole('radio', { name: 'Z', exact: true }).click(); await s.wait();
+    await click([-5, 0, 0]); const c = await s.at([0, -4, 2]); await s.page.mouse.move(c[0], c[1], { steps: 5 }); await s.wait();
+    await s.shot('07-level', { clip: '.centre', mouse: null });
+    s = await flat(undefined, { place: false }); await s.cam([4, -12, 4], [0, 0, 2]);
     await s.page.keyboard.press('Shift+T'); await s.wait(500); await click([-4.98, 0, 1.5]);
     const q = await s.at([-3, 0, 2.2]); await s.page.mouse.move(q[0], q[1], { steps: 5 }); await s.wait(300); await s.page.keyboard.type('2500'); await s.wait();
     await s.shot('07-tape', { clip: VIEW, mouse: null }); await s.page.keyboard.press('Enter'); await s.wait();

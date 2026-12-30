@@ -30,6 +30,7 @@
 - **Shadows are off by default:** a new or opened project starts without the stripes. Press **Shadows** when you want them. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Stop and start a share link:** **Stop sharing** closes a link but keeps it in the list, with its name, options and PIN. **Start sharing** opens the same link again. See [Everything you shared](26-share-preview.md#everything-you-shared).
 - **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
+- **Measure straight and pick up a reference:** with Measure or Tape locked to **X**, **Y** or **Z**, move the mouse off the line to any corner, edge, lens or face. The line stays straight and stops level with it. See [Measure](07-measuring.md#measure).
 
 ## 29 December 2026
 
