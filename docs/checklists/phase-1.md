@@ -911,3 +911,9 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] A project without glass: no such page.
 - [ ] Stand people behind frosted glass at different distances: the further back, the more they blur.
 - [ ] Project on frosted glass from behind and walk past it (orbit): the image is brightest in line with the lens. Type 60 in **Half-gain angle**: the hot spot is much weaker.
+
+## Structures in the equipment list (30 December)
+
+- [ ] Save a share preview of a project with towers and trusses, open it, press **Equipment**: one line for each type and size, with how many.
+- [ ] Click **All pieces**: jacks, standards, ledgers and truss lengths open below. Click again: they fold.
+- [ ] Technical report, **Structures** page: the same summary on top, then the pieces.

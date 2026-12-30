@@ -209,7 +209,7 @@ Each page has its picture in the strip. Pages made of several parts let you swit
 - **Room left in each lens**: see [Lens room](#lens-room).
 - **Power, heat, noise, weight and signal**: see [Power and weight](#power-and-weight).
 - **Through each lens**: the view from every projector, on a page of their own when there are more than four.
-- **Structures**: the truss and scaffold pull list.
+- **Structures**: how many of each truss and scaffold by size, then the pull list.
 - **Calibration cameras**: the cameras and what they see.
 
 ## Surfaces page
