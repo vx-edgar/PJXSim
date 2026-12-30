@@ -56,6 +56,35 @@
       ]
      ],
      "tris": 4126
+    },
+    "g-036": {
+     "mesh": "barco-lens-g-036",
+     "protrusion": 297,
+     "ring": {
+      "c": [
+       0,
+       -7
+      ],
+      "d": 76
+     },
+     "extent": [
+      [
+       -125,
+       -60,
+       0
+      ],
+      [
+       125,
+       112,
+       397
+      ]
+     ],
+     "tris": 5604,
+     "exit": [
+      0,
+      30,
+      20
+     ]
     }
    }
   },
@@ -91,9 +120,105 @@
     "y": 128.4
    },
    "lenses": {
+    "gc-065": {
+     "mesh": "barco-lens-gc-065",
+     "protrusion": 82,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 59
+     },
+     "extent": [
+      [
+       -83,
+       -83,
+       0
+      ],
+      [
+       83,
+       83,
+       224
+      ]
+     ],
+     "tris": 16185
+    },
+    "gc-084": {
+     "mesh": "barco-lens-gc-084",
+     "protrusion": 53,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 180
+     },
+     "extent": [
+      [
+       -90,
+       -90,
+       0
+      ],
+      [
+       90,
+       90,
+       238
+      ]
+     ],
+     "tris": 6978
+    },
+    "gc-102": {
+     "mesh": "barco-lens-gc-102",
+     "protrusion": 6,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 120
+     },
+     "extent": [
+      [
+       -60,
+       -60,
+       0
+      ],
+      [
+       60,
+       60,
+       187
+      ]
+     ],
+     "tris": 8967
+    },
+    "gc-120": {
+     "mesh": "barco-lens-gc-120",
+     "protrusion": 56,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 122
+     },
+     "extent": [
+      [
+       -61,
+       -61,
+       0
+      ],
+      [
+       61,
+       61,
+       236
+      ]
+     ],
+     "tris": 13281
+    },
     "gc-150": {
      "mesh": "barco-lens-gc-150",
-     "protrusion": 43,
+     "protrusion": 42,
      "ring": {
       "c": [
        0,
@@ -103,17 +228,166 @@
      },
      "extent": [
       [
-       -48,
-       -48,
+       -53,
+       -55,
        0
       ],
       [
+       53,
        49,
-       49,
-       128
+       221
       ]
      ],
-     "tris": 4407
+     "tris": 12124
+    },
+    "gc-200": {
+     "mesh": "barco-lens-gc-200",
+     "protrusion": 76,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 108
+     },
+     "extent": [
+      [
+       -54,
+       -55,
+       0
+      ],
+      [
+       54,
+       54,
+       253
+      ]
+     ],
+     "tris": 10995
+    },
+    "gc-400": {
+     "mesh": "barco-lens-gc-400",
+     "protrusion": 101,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 97
+     },
+     "extent": [
+      [
+       -53,
+       -55,
+       0
+      ],
+      [
+       53,
+       49,
+       261
+      ]
+     ],
+     "tris": 16709
+    },
+    "gc-720": {
+     "mesh": "barco-lens-gc-720",
+     "protrusion": 173,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 138
+     },
+     "extent": [
+      [
+       -74,
+       -74,
+       0
+      ],
+      [
+       74,
+       74,
+       332
+      ]
+     ],
+     "tris": 16271
+    },
+    "gcpp-075": {
+     "mesh": "barco-lens-gcpp-075",
+     "protrusion": 70,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 167
+     },
+     "extent": [
+      [
+       -83,
+       -83,
+       0
+      ],
+      [
+       83,
+       83,
+       251
+      ]
+     ],
+     "tris": 14324
+    },
+    "gcpp-108": {
+     "mesh": "barco-lens-gcpp-108",
+     "protrusion": 55,
+     "ring": {
+      "c": [
+       0,
+       3
+      ],
+      "d": 138
+     },
+     "extent": [
+      [
+       -69,
+       -69,
+       0
+      ],
+      [
+       69,
+       69,
+       234
+      ]
+     ],
+     "tris": 12154
+    },
+    "fldx-038": {
+     "mesh": "barco-lens-fldx-038",
+     "protrusion": 273,
+     "ring": {
+      "c": [
+       -140,
+       3
+      ],
+      "d": 26
+     },
+     "extent": [
+      [
+       -170,
+       -69,
+       0
+      ],
+      [
+       61,
+       69,
+       442
+      ]
+     ],
+     "tris": 2083,
+     "exit": [
+      -168,
+      0,
+      69
+     ]
     }
    }
   },
@@ -405,6 +679,558 @@
      "tris": 8258
     }
    }
+  },
+  "i65": {
+   "tde": 14488,
+   "size": [
+    504,
+    198,
+    522
+   ],
+   "found": [
+    499,
+    198,
+    519
+   ],
+   "bbox": [
+    [
+     -255,
+     -121,
+     -264
+    ],
+    [
+     261,
+     99,
+     261
+    ]
+   ],
+   "feet": 22,
+   "mesh": "barco-i65",
+   "tris": 21734,
+   "mount": {
+    "x": -2.6,
+    "y": 109.9
+   },
+   "lenses": {}
+  },
+  "g50": {
+   "tde": 13763,
+   "size": [
+    486,
+    181,
+    376
+   ],
+   "found": [
+    480,
+    180,
+    375
+   ],
+   "bbox": [
+    [
+     -243,
+     -105,
+     -188
+    ],
+    [
+     243,
+     98,
+     188
+    ]
+   ],
+   "feet": 15,
+   "mesh": "barco-g50",
+   "tris": 24526,
+   "mount": {
+    "x": 0,
+    "y": 80
+   },
+   "lenses": {
+    "g-095": {
+     "mesh": "barco-lens-g-095",
+     "protrusion": 4,
+     "ring": {
+      "c": [
+       0,
+       -11
+      ],
+      "d": 86
+     },
+     "extent": [
+      [
+       -43,
+       -48,
+       0
+      ],
+      [
+       50,
+       43,
+       153
+      ]
+     ],
+     "tris": 6755
+    },
+    "g-122": {
+     "mesh": "barco-lens-g-122",
+     "protrusion": 24,
+     "ring": {
+      "c": [
+       0,
+       -10
+      ],
+      "d": 89
+     },
+     "extent": [
+      [
+       -44,
+       -44,
+       0
+      ],
+      [
+       44,
+       44,
+       163
+      ]
+     ],
+     "tris": 4506
+    },
+    "g-290": {
+     "mesh": "barco-lens-g-290",
+     "protrusion": 52,
+     "ring": {
+      "c": [
+       0,
+       -10
+      ],
+      "d": 86
+     },
+     "extent": [
+      [
+       -43,
+       -43,
+       0
+      ],
+      [
+       43,
+       43,
+       191
+      ]
+     ],
+     "tris": 8426
+    },
+    "g-075": {
+     "mesh": "barco-lens-g-075",
+     "protrusion": 12,
+     "ring": {
+      "c": [
+       0,
+       -10
+      ],
+      "d": 104
+     },
+     "extent": [
+      [
+       -52,
+       -52,
+       0
+      ],
+      [
+       52,
+       52,
+       160
+      ]
+     ],
+     "tris": 9187
+    },
+    "g-065": {
+     "mesh": "barco-lens-g-065",
+     "protrusion": 52,
+     "ring": {
+      "c": [
+       0,
+       -11
+      ],
+      "d": 60
+     },
+     "extent": [
+      [
+       -73,
+       -73,
+       0
+      ],
+      [
+       73,
+       73,
+       70
+      ]
+     ],
+     "tris": 8658
+    },
+    "g-152": {
+     "mesh": "barco-lens-g-152",
+     "protrusion": 24,
+     "ring": {
+      "c": [
+       0,
+       -10
+      ],
+      "d": 86
+     },
+     "extent": [
+      [
+       -43,
+       -48,
+       0
+      ],
+      [
+       50,
+       43,
+       170
+      ]
+     ],
+     "tris": 9756
+    },
+    "g-037": {
+     "mesh": "barco-lens-g-037",
+     "protrusion": 276,
+     "ring": {
+      "c": [
+       -128,
+       -5
+      ],
+      "d": 24
+     },
+     "extent": [
+      [
+       -155,
+       -66,
+       0
+      ],
+      [
+       54,
+       69,
+       418
+      ]
+     ],
+     "tris": 7000,
+     "exit": [
+      -153,
+      6,
+      64
+     ]
+    }
+   }
+  },
+  "i90": {
+   "tde": 14529,
+   "size": [
+    531,
+    215,
+    596
+   ],
+   "found": [
+    531,
+    215,
+    596
+   ],
+   "bbox": [
+    [
+     -266,
+     -133,
+     -298
+    ],
+    [
+     266,
+     112,
+     298
+    ]
+   ],
+   "feet": 25,
+   "mesh": "barco-i90",
+   "tris": 47791,
+   "mount": {
+    "x": -0.5,
+    "y": 107
+   },
+   "lenses": {}
+  },
+  "udx": {
+   "tde": 13652,
+   "size": [
+    660,
+    350,
+    830
+   ],
+   "found": [
+    660,
+    344,
+    833
+   ],
+   "bbox": [
+    [
+     -342,
+     -208,
+     -428
+    ],
+    [
+     342,
+     177,
+     428
+    ]
+   ],
+   "feet": 33,
+   "mesh": "barco-udx",
+   "tris": 6720,
+   "mount": {
+    "x": -125,
+    "y": 192
+   },
+   "lenses": {}
+  },
+  "f70": {
+   "tde": 8892,
+   "size": [
+    475,
+    271.15,
+    587.16
+   ],
+   "bbox": [
+    [
+     -238,
+     -149,
+     -294
+    ],
+    [
+     252,
+     136,
+     292
+    ]
+   ],
+   "feet": 15,
+   "mesh": "barco-f70",
+   "tris": 17152,
+   "mount": {
+    "x": -25.8,
+    "y": 159
+   },
+   "lenses": {}
+  },
+  "f80": {
+   "tde": 9520,
+   "size": [
+    480,
+    226.6,
+    679.7
+   ],
+   "bbox": [
+    [
+     -241,
+     -125,
+     -340
+    ],
+    [
+     240,
+     113,
+     340
+    ]
+   ],
+   "feet": 12,
+   "mesh": "barco-f80",
+   "tris": 19538,
+   "mount": {
+    "x": -104.9,
+    "y": 134
+   },
+   "lenses": {}
+  },
+  "f400": {
+   "tde": null,
+   "size": [
+    472,
+    293,
+    562
+   ],
+   "bbox": [
+    [
+     -236,
+     -146,
+     -281
+    ],
+    [
+     236,
+     146,
+     281
+    ]
+   ],
+   "feet": 0,
+   "mesh": "barco-f400",
+   "tris": 19234,
+   "mount": {
+    "x": -38,
+    "y": 152.5
+   },
+   "lenses": {}
+  },
+  "fl40": {
+   "tde": null,
+   "size": [
+    450,
+    229,
+    457
+   ],
+   "bbox": [
+    [
+     -225,
+     -130,
+     -228
+    ],
+    [
+     225,
+     114,
+     228
+    ]
+   ],
+   "feet": 15,
+   "mesh": "barco-fl40",
+   "tris": 13556,
+   "mount": {
+    "x": 12,
+    "y": 120.5
+   },
+   "lenses": {}
+  },
+  "udm": {
+   "tde": null,
+   "size": [
+    540,
+    339,
+    725
+   ],
+   "bbox": [
+    [
+     -271,
+     -170,
+     -364
+    ],
+    [
+     271,
+     170,
+     364
+    ]
+   ],
+   "feet": 0,
+   "mesh": "barco-udm",
+   "tris": 12306,
+   "mount": {
+    "x": -112,
+    "y": 189.5
+   },
+   "lenses": {}
+  }
+ },
+ "drawn": {
+  "fld-160": {
+   "mesh": "barco-lens-fld-160",
+   "protrusion": 77.9
+  },
+  "fld-079": {
+   "mesh": "barco-lens-fld-079",
+   "protrusion": 91.4
+  },
+  "fld-116": {
+   "mesh": "barco-lens-fld-116",
+   "protrusion": 106
+  },
+  "fld-124": {
+   "mesh": "barco-lens-fld-124",
+   "protrusion": 110.4
+  },
+  "fld-237": {
+   "mesh": "barco-lens-fld-237",
+   "protrusion": 105.9
+  },
+  "fld-380": {
+   "mesh": "barco-lens-fld-380",
+   "protrusion": 103.2
+  },
+  "fldp-170": {
+   "mesh": "barco-lens-fldp-170",
+   "protrusion": 90.5
+  },
+  "fldp-080": {
+   "mesh": "barco-lens-fldp-080",
+   "protrusion": 139.9
+  },
+  "fldp-120": {
+   "mesh": "barco-lens-fldp-120",
+   "protrusion": 141.4
+  },
+  "fldp-250": {
+   "mesh": "barco-lens-fldp-250",
+   "protrusion": 150.4
+  },
+  "fldp-zoom": {
+   "mesh": "barco-lens-fldp-zoom",
+   "protrusion": 144.4
+  },
+  "fldp-065": {
+   "mesh": "barco-lens-fldp-065",
+   "protrusion": 160.1
+  },
+  "gld-135m": {
+   "mesh": "barco-lens-gld-135m",
+   "protrusion": 48.9
+  },
+  "gld-080": {
+   "mesh": "barco-lens-gld-080",
+   "protrusion": 137.9
+  },
+  "gld-100": {
+   "mesh": "barco-lens-gld-100",
+   "protrusion": 122.4
+  },
+  "gld-135": {
+   "mesh": "barco-lens-gld-135",
+   "protrusion": 81.6
+  },
+  "gld-200": {
+   "mesh": "barco-lens-gld-200",
+   "protrusion": 81.5
+  },
+  "tld-065": {
+   "mesh": "barco-lens-tld-065",
+   "protrusion": 345
+  },
+  "tld-125": {
+   "mesh": "barco-lens-tld-125",
+   "protrusion": 228
+  },
+  "tld-150": {
+   "mesh": "barco-lens-tld-150",
+   "protrusion": 196
+  },
+  "tld-200": {
+   "mesh": "barco-lens-tld-200",
+   "protrusion": 160
+  },
+  "tld-280": {
+   "mesh": "barco-lens-tld-280",
+   "protrusion": 146
+  },
+  "tld-450": {
+   "mesh": "barco-lens-tld-450",
+   "protrusion": 130
+  },
+  "tld-750": {
+   "mesh": "barco-lens-tld-750",
+   "protrusion": 191
+  },
+  "tld-073": {
+   "mesh": "barco-lens-tld-073",
+   "protrusion": 206
+  },
+  "tld-120": {
+   "mesh": "barco-lens-tld-120",
+   "protrusion": 176.7
   }
  }
 }
