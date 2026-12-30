@@ -61,6 +61,12 @@ export const copy = (id: string, body: object) => call(`${API}/files/${id}/copy?
 export const makeFolder = async (name: string, parent: string): Promise<string> => (await call(`${API}/files?fields=id&supportsAllDrives=true`, json('POST', { name, parents: [parent], mimeType: 'application/vnd.google-apps.folder' })).then((r) => r.json())).id;
 export const about = async (): Promise<{ displayName: string; emailAddress: string; permissionId: string }> => (await call(`${API}/about?fields=user(displayName,emailAddress,permissionId)`).then((r) => r.json())).user;
 export const letAnyoneRead = (id: string) => call(`${API}/files/${id}/permissions?supportsAllDrives=true`, json('POST', { role: 'reader', type: 'anyone' }));
+// Nobody without an account in the folder can read the file any more. False: they still can, because the folder it is in is open to anyone.
+export async function closeToAll(id: string): Promise<boolean> {
+  const open = async (): Promise<{ id: string }[]> => (await call(`${API}/files/${id}/permissions?${new URLSearchParams({ fields: 'permissions(id,type)', supportsAllDrives: 'true' })}`).then((r) => r.json())).permissions.filter((x: { type: string }) => x.type === 'anyone');
+  for (const x of await open()) await call(`${API}/files/${id}/permissions/${x.id}?supportsAllDrives=true`, { method: 'DELETE' }).catch(() => {}); // what counts is what is left
+  return !(await open()).length;
+}
 export const remove = (id: string) => call(`${API}/files/${id}?supportsAllDrives=true`, { method: 'DELETE' });
 
 // Writes a file's content, new (id undefined) or over the old one; Drive keeps the old one as an earlier version.

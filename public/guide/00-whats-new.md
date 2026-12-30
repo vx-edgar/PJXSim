@@ -26,6 +26,7 @@
 - **The drawing comes again on continued report pages:** when the [points to measure](25-reports.md#nine-points-to-measure) need a second page, that page shows the building with its marks too.
 - **Structures summed up in the equipment list:** a share preview and the Technical report say how many of each truss and scaffold there are, with their size, such as 5 towers of 2.07 × 2.07 × 7.5 m. In the share preview the single pieces are folded under **All pieces**. See [Pull list](12-truss-and-scaffold.md#pull-list).
 - **Shadows are off by default:** a new or opened project starts without the stripes. Press **Shadows** when you want them. See [Shadows](19-ambient-and-blend.md#shadows).
+- **Stop and start a share link:** **Stop sharing** closes a link but keeps it in the list, with its name, options and PIN. **Start sharing** opens the same link again. See [Everything you shared](26-share-preview.md#everything-you-shared).
 
 ## 29 December 2026
 

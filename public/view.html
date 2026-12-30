@@ -22,7 +22,7 @@
       window.onhashchange = function () { location.reload(); };
       if (!m) { says.textContent = 'This link is not complete. Ask for it again.'; bar.remove(); return; }
       try {
-        var r = await fetch('https://www.googleapis.com/drive/v3/files/' + m[1] + '?alt=media&supportsAllDrives=true&key=' + m[2]);
+        var r = await fetch('https://www.googleapis.com/drive/v3/files/' + m[1] + '?alt=media&supportsAllDrives=true&key=' + m[2], { cache: 'no-store' }); // a stopped link must not open from a kept copy
         if (r.status === 404 || r.status === 403) { says.textContent = 'This preview is not shared any more, or the link is wrong. Ask for a new one.'; bar.remove(); return; }
         if (!r.ok) throw new Error(r.status);
         var total = 0, got = [], reader = r.body.getReader(), size = +r.headers.get('Content-Length');

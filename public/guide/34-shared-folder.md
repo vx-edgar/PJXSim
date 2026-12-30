@@ -222,6 +222,27 @@ Google's permission covers your whole Drive, because it has no smaller one that 
         ".read": true,
         ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')"
       }
+    },
+    "views": {
+      "$share": {
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')",
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'you@gmail.com' || auth.token.email === 'partner@gmail.com')",
+        "on": { ".validate": "newData.val() === true" },
+        "last": {
+          ".write": "data.parent().child('on').val() === true && newData.exists() && (!data.exists() || data.child('at').val() < now - 2000)",
+          ".validate": "newData.hasChildren(['at', 'id'])",
+          "at": { ".validate": "newData.val() === now" },
+          "id": { ".validate": "newData.isString() && newData.val().length <= 40" },
+          "$other": { ".validate": false }
+        },
+        "times": {
+          "$id": {
+            ".write": "!data.exists() && newData.exists() && newData.parent().parent().child('last/id').val() === $id && newData.parent().parent().child('last/at').val() === now",
+            ".validate": "newData.val() === now"
+          }
+        },
+        "$other": { ".validate": false }
+      }
     }
   }
 }

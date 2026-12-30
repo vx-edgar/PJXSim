@@ -5,7 +5,7 @@ import { createServer, type Server, type ServerResponse } from 'node:http';
 
 export const FOLDER = 'folder-of-projects', SITE = 'https://vx-edgar.github.io/PJXSim/';
 export const CONFIG = { folder: FOLDER, webId: 'web.test', desktopId: 'desktop.test', desktopSecret: 's', apiKey: 'KEY', liveUrl: '', liveKey: 'LIVE' };
-interface File { id: string; name: string; parents: string[]; properties: Record<string, string>; modifiedTime: string; headRevisionId: string; mimeType?: string; data: Buffer; anyone?: boolean; by: string; owner: string; trashed?: boolean }
+interface File { id: string; name: string; parents: string[]; properties: Record<string, string>; modifiedTime: string; headRevisionId: string; mimeType?: string; data: Buffer; anyone?: boolean; /** the folder is open, so the file is too */ always?: boolean; by: string; owner: string; trashed?: boolean }
 
 const account = (who: string) => `id-${who.toLowerCase().replace(/\W/g, '-')}`;
 
@@ -16,11 +16,11 @@ export class FakeDrive {
     const old = id ? this.files.get(id)! : undefined, props = { ...old?.properties, ...info.properties };
     for (const k in props) if (props[k] === null) delete props[k]; else if (Buffer.byteLength(k + props[k]) > 124) throw new Error(`property ${k} is too long`);
     const f: File = { id: old?.id ?? `file-${++this.n}-abcdefgh`, name: info.name ?? old!.name, parents: info.parents ?? old!.parents, mimeType: info.mimeType ?? old?.mimeType, properties: props,
-      modifiedTime: info.modifiedTime ?? new Date().toISOString(), headRevisionId: data ? `rev-${++this.n}` : old?.headRevisionId ?? 'none', data: data ?? old?.data ?? Buffer.alloc(0), anyone: old?.anyone, by: data ? by : old?.by ?? by, owner: old?.owner ?? by, trashed: info.trashed ?? old?.trashed };
+      modifiedTime: info.modifiedTime ?? new Date().toISOString(), headRevisionId: data ? `rev-${++this.n}` : old?.headRevisionId ?? 'none', data: data ?? old?.data ?? Buffer.alloc(0), anyone: old?.anyone, always: old?.always, by: data ? by : old?.by ?? by, owner: old?.owner ?? by, trashed: info.trashed ?? old?.trashed };
     this.files.set(f.id, f);
     return f;
   }
-  private shown = ({ data, anyone: _, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by, permissionId: account(by) }, owners: [{ displayName: owner, permissionId: account(owner) }] });
+  private shown = ({ data, anyone: _, always: __, by, owner, ...f }: File, who: string) => ({ ...f, ownedByMe: owner === who, size: `${data.length}`, lastModifyingUser: { displayName: by, permissionId: account(by) }, owners: [{ displayName: owner, permissionId: account(owner) }] });
   private search(q: string) {
     const parent = /'([^']+)' in parents/.exec(q)?.[1], name = /name = '((?:\\.|[^'])*)'/.exec(q)?.[1]?.replace(/\\(.)/g, '$1');
     return [...this.files.values()].filter((f) => !f.trashed && (!parent || f.parents.includes(parent)) && (!name || f.name === name));
@@ -45,10 +45,12 @@ export class FakeDrive {
       if (u.pathname === '/up') { if (this.speed) await new Promise((r) => setTimeout(r, (q.postDataBuffer()?.length ?? 0) / this.speed * 1000)); if (q.frame().page().isClosed()) return; const p = this.pending.get(u.searchParams.get('to')!)!; return json(r, this.shown(this.put(p.id, p.info, q.postDataBuffer() ?? Buffer.alloc(0), p.by), who)); }
       if (id && !f) return no(404);
       if (this.shut.has(who) && (id || u.searchParams.has('q') || method === 'POST')) return no(404);
-      if (u.searchParams.get('key')) return f?.anyone && u.searchParams.get('key') === CONFIG.apiKey ? r.fulfill({ body: f.data, headers: cors }) : no(404);
+      if (u.searchParams.get('key')) return (f?.anyone || f?.always) && u.searchParams.get('key') === CONFIG.apiKey ? r.fulfill({ body: f.data, headers: cors }) : no(404);
       if (q.headers().authorization !== 'Bearer T') return no(401);
       if (u.pathname.startsWith('/upload/')) { const to = `u${++this.n}`; this.pending.set(to, { id, info: q.postDataJSON(), by: who }); return json(r, {}, { Location: `https://www.googleapis.com/up?to=${to}` }); }
       if (u.pathname.endsWith('/about')) return json(r, { user: { displayName: who, emailAddress: email, permissionId: account(who) } });
+      if (method === 'DELETE' && u.pathname.endsWith('/permissions/anyoneWithLink')) { if (f!.always) return no(403); f!.anyone = false; return r.fulfill({ status: 204, headers: cors }); }
+      if (method === 'GET' && u.pathname.endsWith('/permissions')) return json(r, { permissions: [{ id: account(f!.owner), type: 'user' }, ...(f!.anyone || f!.always ? [{ id: 'anyoneWithLink', type: 'anyone' }] : [])] });
       if (u.pathname.endsWith('/permissions')) { f!.anyone = true; return json(r, {}); }
       if (method === 'DELETE') { this.files.delete(id!); return r.fulfill({ status: 204, headers: cors }); }
       if (method === 'PATCH') { const to = u.searchParams.get('addParents'), from = u.searchParams.get('removeParents'); return json(r, this.shown(this.put(id, { ...q.postDataJSON(), ...(to ? { parents: [...f!.parents.filter((x) => x !== from), to] } : {}) }, null, who), who)); }
