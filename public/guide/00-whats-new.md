@@ -17,7 +17,7 @@
 - **Window style in the desktop app:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
 - **Much faster reports in the browser:** the report opens in a tab of its own, and browsers slow down the tab behind it. PJxSim no longer waits for that. See [Reports](25-reports.md).
 - **Faster reports with many surfaces:** a model in hundreds of parts no longer holds the report at 85%. The light is worked out once for all of them instead of once for each part, and the progress bar moves with every surface. See [Reports](25-reports.md).
-- **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building. See [Facades with several faces](25-reports.md#facades-with-several-faces).
+- **Clearer checks in the Technical report:** page 1 shows the **Average** of the building's faces next to the **Weakest face**. Ledges, window sides and other **Curved and small parts** no longer fail the brightness and pixel targets of a building, and no longer pull down the averages in either report. See [Facades with several faces](25-reports.md#facades-with-several-faces).
 
 ## 29 December 2026
 

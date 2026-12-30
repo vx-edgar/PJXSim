@@ -3,6 +3,7 @@
 import { blurOf, sharpOf } from '../model/focus';
 import type { Projector, Vec3 } from '../model/types';
 import type { LitSample } from '../analysis/lit-samples';
+import type { SurfaceStats } from '../analysis/stats';
 import { basis } from '../model/projector';
 import { frustumAtUnit, projectPoint } from '../model/frustum';
 import { luxAt, nitsFromLux, optics, pixelSizeAt } from '../model/photometry';
@@ -27,11 +28,11 @@ export const judged = <T extends Pick<Face, 'flat' | 'round' | 'light'>>(faces: 
   const loose = (f: T) => !f.flat && !f.round, all = faces.reduce((a, f) => a + f.light, 0);
   return faces.reduce((a, f) => a + (loose(f) ? f.light : 0), 0) > all / 2 ? faces : faces.filter((f) => !loose(f));
 };
-// Those faces taken together, each point counted by its area; lit, blend and shadow (in %) come from the faces that have such figures.
-export interface Together { lit: number; blend: number; shadow: number; lux: number; nits: number; pixel: number }
-export function together(rows: { f: Pick<Face, 'hits'>; share?: { coveredPct: number; blendPct: number; shadowPct: number } | null }[]): Together {
+// Those faces taken together, each point counted by its area, in the shape of the figures of a surface; lit, blend and shadow come from the faces that have such figures.
+export function together(rows: { f: Pick<Face, 'hits'>; share?: Pick<SurfaceStats, 'coveredPct' | 'blendPct' | 'shadowPct'> | null }[]): SurfaceStats {
   const hits = rows.flatMap((r) => r.f.hits), known = rows.flatMap((r) => (r.share?.coveredPct ? [{ s: r.share, area: sum(r.f.hits, (h) => h.area) / (r.share.coveredPct / 100) }] : [])); // area: of the whole face, from its lit part
-  return { lit: mean(known, (x) => x.s.coveredPct), blend: mean(known, (x) => x.s.blendPct), shadow: mean(known, (x) => x.s.shadowPct), lux: mean(hits, (h) => h.lux), nits: mean(hits, (h) => nitsFromLux(h.lux, h.gain)), pixel: mean(hits, (h) => h.pix) };
+  const span = (of: (h: Hit) => number) => { const l = hits.map(of); return { min: min(l), avg: mean(hits, of), max: max(l) }; }, pct = (k: 'coveredPct' | 'blendPct' | 'shadowPct') => mean(known, (x) => x.s[k]);
+  return { coveredPct: pct('coveredPct'), blendPct: pct('blendPct'), shadowPct: pct('shadowPct'), lux: span((h) => h.lux), nits: span((h) => nitsFromLux(h.lux, h.gain)), pixelMm: span((h) => h.pix), stretch: span((h) => h.stretch ?? 1), lit: hits };
 }
 export interface View { n: Vec3; u: Vec3; v: Vec3; faces: Face[] } // faces that look the same way
 

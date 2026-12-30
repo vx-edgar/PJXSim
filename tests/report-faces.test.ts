@@ -107,7 +107,7 @@ test('with an average of the faces both figures are judged, side by side', () =>
 test('faces together: each counts by its size', () => {
   const [a, b] = scene(wall(-3, 0, 0, 6, 100), wall(0, 9, 2, 6, 200)).faces, share = (coveredPct: number) => ({ coveredPct, blendPct: 0, shadowPct: 100 - coveredPct });
   const t = together([{ f: a, share: share(50) }, { f: b, share: share(100) }]);
-  expect(t.lux).toBeCloseTo(175); expect(t.lit).toBeCloseTo(80); expect(t.shadow).toBeCloseTo(20); // 18 m² lit of 36, and 54 of 54
+  expect(t.lux.avg).toBeCloseTo(175); expect([t.lux.min, t.lux.max]).toEqual([100, 200]); expect(t.coveredPct).toBeCloseTo(80); expect(t.shadowPct).toBeCloseTo(20); // 18 m² lit of 36, and 54 of 54
 });
 
 test('curved and small parts are not judged, unless most of the light lands on them', () => {
