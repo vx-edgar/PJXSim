@@ -56,7 +56,7 @@ async function boot() {
   host.className = 'viewport-host';
   document.body.append(host); // measured once it moves into the page
   const vp = createViewport(host, store, (m) => console.error(m), await createRenderer('webgl'));
-  const load = (q: typeof projects[0]) => { store.load(q); shadowsOn.value = false; }; // never stripes for a client (Edgar): blocked places stay plain. A load turns them on
+  const load = (q: typeof projects[0]) => { store.load(q); shadowsOn.value = false; }; // never stripes for a client (Edgar): blocked places stay plain
   load(projects[0]);
   setApp({ store, vp } as any); // the scale reads the project from it; nothing here edits
   let p = store.project.value; // the option on stage
