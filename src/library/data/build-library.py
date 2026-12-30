@@ -88,13 +88,6 @@ for name,lm,rx,ry,src,tmax,v in [('PT-FRQ60',6000,3840,2160,'frq60',2.93,(-48,71
     P.append(model('Panasonic',name,lm,rx,ry,[lens('Built-in 2.0x zoom',1.46,tmax,v,(-27,34))],f'https://docs.connect.panasonic.com/projector/products/{src}/spec/'))
 # ---------- other brands ----------
 O=[]
-EPU='https://files.support.epson.com/pdf/specs/specifications_ebpu2220series_en_r103.pdf'
-EPQ='https://download3.ebz.epson.net/dsc/f/03/00/15/88/32/3fe37a314a2f5816b0569acfb2d9262dc5eddfab/Specifications_EBPQ2220B_EBPQ2216BW_EBPQ2213B_EN_Rev02.pdf'
-PU=[('ELPLX02',.35,.35,None),('ELPLU03',.48,.57,24),('ELPLU03S',.48,.57,24),('ELPLU04',.64,.77,60),('ELPLW05',.77,1.07,24),('ELPLW08',.86,1.21,60),('ELPLW06',1.19,1.62,60),('ELPLM08',1.06,1.69,24),('ELPLM09',1.57,2.56,60),('ELPLM15',1.57,2.56,60),('ELPLM10',2.42,3.71,60),('ELPLM11',3.54,5.41,60),('ELPLL08',5.27,7.41,60)]
-PQ=[('ELPLX02',.37,.37,None),('ELPLU03',.51,.62,18),('ELPLU03S',.51,.62,18),('ELPLU04',.68,.83,58),('ELPLW05',.82,1.15,18),('ELPLW08',.93,1.30,58),('ELPLW06',1.27,1.74,58),('ELPLM08',1.14,1.82,18),('ELPLM09',1.69,2.75,58),('ELPLM15',1.69,2.75,58),('ELPLM10',2.61,3.99,58),('ELPLM11',3.80,5.81,58),('ELPLL08',5.66,7.96,58)]
-def ep(lst,hmax): return [lens(n,a,b,((-v,v) if v else (0,0)),((-hmax,hmax) if v else (0,0))) for n,a,b,v in lst]
-for name,lm in [('EB-PU2220B',20000),('EB-PU2216B',16000),('EB-PU2213B',13000)]: O.append(model('Epson',name,lm,1920,1200,ep(PU,18),EPU))
-for name,lm in [('EB-PQ2220B',20000),('EB-PQ2216B',16000),('EB-PQ2213B',13000)]: O.append(model('Epson',name,lm,1920,1080,ep(PQ,16),EPQ))
 BX=[(0.37,0.37),(0.65,0.85),(0.8,1.16),(1.25,1.6),(1.5,2.0),(2.0,2.8),(2.8,4.5),(4.5,7.5),(7.5,11.5)]
 O.append(model('Barco','UDX-4K40 FLEX',36500,2560,1600,[lens(f'TLD+ {a}' if a==b else f'TLD+ {a}-{b}',a,b,(-100,130),(-40,40)) for a,b in BX],'https://assets.barco.com/m/668cf02f3a6c9d9b/original/UDX-4K40-FLEX-en-Spec-sheet.pdf'))
 O.append(model('Sony','VPL-GTZ380',10000,4096,2160,[lens('VPLL-Z8014',1.49,2.91,(-80,80),(-33,33)),lens('VPLL-Z8008',.85,1.09,(-50,50),(-19,19))],'https://pro.sony/en_GB/pdf/vpl-gtz380-home'))
