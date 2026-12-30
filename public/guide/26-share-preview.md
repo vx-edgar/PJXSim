@@ -132,6 +132,7 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 | **Views** | Your saved views, each with its own look |
 | **Lux**, **Nits**, **Contrast**, **Pixel density** | The colour scales. Point at a surface to read its value. Lux is the light that lands on it; nits is what it sends back, with its [gain](08-surfaces.md#gain) |
 | **Edge blending**, **Beams**, **X-ray** | On or off |
+| **Projector border**, **Projector ID** | The line round each projector's image, and its name on it. They start as you set them under [Test pattern](15-test-patterns.md#pattern-options); where no projector has one, the button puts it on all of them. Only there when a projector shows an image, a video, a pattern or surface content |
 | **Ambient light** | A slider from a blackout to a shopping mall. The picture washes out as it would there |
 | **Equipment** | Every projector and lens, with quantities and the total. Truss and scaffolding by type and size, such as 5 towers of 2.07 × 2.07 × 7.5 m; click **All pieces** for the parts |
 | **Report** | The Technical report, with your logo |

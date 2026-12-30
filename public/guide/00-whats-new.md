@@ -37,6 +37,7 @@
 - **Approval page off by default:** a new Technical report has no page to sign. Tick **Approval** in the strip when you want it. See [Assumptions and approval](25-reports.md#assumptions-and-approval).
 - **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
+- **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 
 ## 29 December 2026
 
