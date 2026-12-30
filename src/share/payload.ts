@@ -13,7 +13,7 @@ export interface ClientData {
   nits: [number, number]; // the scale's range in nits; the one in lux is in the settings
   count?: { url: string; id: string }; // where the page says it was opened
   live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
-  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; ramp: RampId; date: string;
+  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; backdrop: number; ramp: RampId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 
