@@ -69,3 +69,40 @@ test('tape from a point: a dotted line to where it ends, the length can be corre
   await expect(page.getByRole('radio', { name: 'Move' })).toHaveAttribute('aria-checked', 'true');
   expect(await guides(page)).toHaveLength(0);
 });
+
+// A wall 3 m high with a low box in front of it: the second point held on one axis, the cursor free to touch the box.
+for (const t of ['Measure', 'Tape'] as const) test(`${t} held on an axis: the cursor leaves the line and the end stops level with what it touches`, async ({ page }) => {
+  const b = await wall(page), z = b.max[2], from = [b.min[0], b.min[1], z];
+  await page.evaluate(([x, z]) => { const { app } = (window as any).__pjx;
+    app.store.commit('t', (d: any) => d.surfaces.push({ ...JSON.parse(JSON.stringify(d.surfaces[0])), id: 'box', name: 'Box', kind: 'box', params: { width: 4, height: 1, depth: 4 }, position: [x + 5, 0.5, z + 4] })); app.vp.frameAll(); }, [b.min[0], z]);
+  await page.waitForTimeout(600);
+  const box = await page.evaluate(() => { const { app, THREE } = (window as any).__pjx, q = new THREE.Box3().setFromObject(app.vp.sync.objectFor('box')); return { min: q.min.toArray(), max: q.max.toArray() }; });
+  const hint = page.locator('.toolbar .hint'), hold = (k: string) => page.getByRole('radiogroup', { name: 'Second point direction' }).getByRole('radio', { name: k, exact: true }).click();
+  const all = () => page.evaluate(() => JSON.parse(JSON.stringify((window as any).__pjx.app.store.project.value.measurements)));
+  await page.getByRole('radio', { name: t }).click();
+  await hold('Z'); await page.waitForTimeout(400);
+  await click(page, from);
+  // a corner off the line: the crosshair is on the corner, the end on the line
+  const corner = [box.min[0], box.max[1], box.max[2]], s = await move(page, corner);
+  await expect(hint).toContainText('Straight line · level with: Corner');
+  const c = (await page.locator('.measure-cross').boundingBox())!;
+  expect(Math.hypot(c.x + c.width / 2 - s.x, c.y + c.height / 2 - s.y)).toBeLessThan(30);
+  await page.mouse.click(s.x, s.y);
+  await expect.poll(async () => (await all()).length).toBe(1);
+  let m = (await all())[0];
+  [from[0], box.max[1], from[2]].forEach((v, i) => expect(m.b[i]).toBeCloseTo(v, 3));
+  // the middle of its top is a face that looks along Z: level with it too
+  if (t === 'Tape') await page.keyboard.press('Escape');
+  await click(page, from);
+  await move(page, [box.min[0] + 1.2, box.max[1], box.max[2] - 1.3]);
+  await expect(hint).toContainText('level with: Surface');
+  await click(page, [box.min[0] + 1.2, box.max[1], box.max[2] - 1.3]);
+  await expect.poll(async () => (await all()).length).toBe(2);
+  m = (await all())[1];
+  [from[0], box.max[1], from[2]].forEach((v, i) => expect(m.b[i]).toBeCloseTo(v, 3));
+  // nothing to be level with: the end follows the mouse along the line, as before
+  if (t === 'Tape') await page.keyboard.press('Escape');
+  await click(page, from);
+  await move(page, [from[0] - 0.8, from[1] + 0.8, from[2]]);
+  await expect(hint).toContainText(/^(0\.[5-9]|1\.[0-2])\d m · Straight line · click/);
+});
