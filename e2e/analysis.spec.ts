@@ -332,3 +332,18 @@ test('the sharpness map, the readout, the legend and the focus field follow the 
   expect(none.text).toContain('no lens figures'); expect(Math.abs(none.r - none.g)).toBeLessThan(12);
   await expect(legend).toContainText('no lens figures from the maker');
 });
+
+test('behind the tab of a report the figures wait for no timer, and stay the same', async ({ page }) => {
+  await freshPreset(page);
+  const [seen, hidden, waits, node] = await page.evaluate(async () => {
+    const { app, computeStats } = (window as any).__pjx, r = app.vp.renderer, ids = app.store.project.value.surfaces.map((s: any) => s.id), read = r.readRenderTargetPixelsAsync; let waits = 0;
+    const figures = async () => { const { lit, ...s } = (await computeStats(ids)).stats; return { ...s, points: lit.length }; };
+    const seen = await figures();
+    app.store.commit('same again', (d: any) => { d.name += ' 2'; }); // else the first answer is given again
+    r.readRenderTargetPixelsAsync = (...a: any[]) => { waits++; return read.apply(r, a); };
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    return [seen, await figures(), waits, !!r.isWebGPURenderer] as const;
+  });
+  expect(seen.points).toBeGreaterThan(0); expect(hidden).toEqual(seen);
+  if (!node) expect(waits).toBe(0); // the async read waits on a timer, and a hidden tab's run once a second
+});
