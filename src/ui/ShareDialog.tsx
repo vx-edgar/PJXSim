@@ -10,6 +10,7 @@ import type { Project, Share, Version } from '../model/types';
 import type { ClientPage } from '../share/client-file';
 import { PIN_MIN } from '../share/lock';
 import { listSnapshots, nameOf, type Snapshot } from '../store/snapshots';
+import { IconCopy } from './icons';
 import { nextName, sharesOf, showing, versionsOf } from '../share/versions';
 import { registerHelp } from './help';
 
@@ -35,7 +36,7 @@ export function ShareDialog() {
   const close = () => { overlay.value = null; }, code = pin.trim(), short = !!code && code.length < PIN_MIN, options = all.filter((l) => ticked.includes(l.id));
   // amend: not an undo step
   const keep = (fn: (list: Share[]) => Share[]) => store.commit('Share preview', (d) => { d.shares = fn(d.shares ?? []); }, { amend: true });
-  const copy = (s: Share) => navigator.clipboard.writeText(link!.linkOf(s.fileId!)).then(() => toast('Link copied', 2000), () => toast('Select the link and copy it'));
+  const copy = (s: Share) => navigator.clipboard.writeText(link!.linkOf(s.fileId!)).then(() => toast('Link copied', 2000), () => { setMade(s.id); toast('Select the link and copy it'); });
   const token = async () => { const a = await import('../drive/auth'); try { await a.token(); } catch (e) { if (!(e instanceof a.NeedSignIn)) throw e; await a.signIn(); } };
   const run = async (work: () => Promise<void>, not = 'make the share preview') => { setBusy(true); try { await work(); } catch (e) { toast(`Could not ${not}: ${(e as Error).message ?? e}`, 8000); } setBusy(false); };
   const make = async () => {
@@ -81,10 +82,11 @@ export function ShareDialog() {
     edit(() => ({ shows: version })); setChange(null); setOld(null); toast(`The link “${s.name}” now shows “${version.name}”`);
   }, `change “${s.name}”`);
   const said = (list: Version['options']) => list.map((o) => all.find((l) => l.id === o.id)?.name ?? o.name).join(', ');
+  const pickRow = (help: string, id: string, title: string, note: string, go: () => void, now = false) => <button key={id} role="radio" data-help={help} aria-checked={change!.to === id} aria-label={title} disabled={busy || now} onClick={go}><b>{title}</b>{now && <i class="tag">Shown now</i>}<span>{note}</span></button>;
   const picker = all.length > 1 && <fieldset class="share-options"><legend>{p.zones ? 'Zones and options your client sees' : 'Options your client sees'}</legend>
     {all.map((l) => <label key={l.id}><input type="checkbox" data-help="share.option" aria-label={l.name} checked={ticked.includes(l.id)} onChange={(e) => setTicked(e.currentTarget.checked ? [...ticked, l.id] : ticked.filter((x) => x !== l.id))} />{l.name}</label>)}</fieldset>;
   const done = shares.find((s) => s.id === made);
-  const address = (s: Share) => <div class="share-link"><input class="field" readOnly aria-label={`Link of ${s.name}`} data-help="share.link" value={link?.linkOf(s.fileId!) ?? ''} onFocus={(e) => e.currentTarget.select()} /><button class={s === done ? 'btn primary' : 'btn'} data-help="share.copy" onClick={() => copy(s)}>Copy link</button></div>;
+  const address = (s: Share) => <div class="share-link"><input class="field" readOnly aria-label={`Link of ${s.name}`} data-help="share.link" value={link?.linkOf(s.fileId!) ?? ''} onFocus={(e) => e.currentTarget.select()} /><button class="btn primary" data-help="share.copy" onClick={() => copy(s)}>Copy link</button></div>;
   const send = busy ? 'Working…' : kind === 'file' ? 'Save the file' : 'Get the link';
   if (seen) return <div class="overlay share-look" role="dialog" aria-modal="true" aria-label="What your client will see" onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) setSeen(null); }}>
     <header><b>This is what your client will see</b><span class="muted small">{code ? `after typing the PIN ${code}` : 'as soon as they open it'}</span><span class="spacer" />
@@ -93,17 +95,19 @@ export function ShareDialog() {
   </div>;
   return <div class="overlay" role="dialog" aria-modal="true" aria-label="Share preview" onClick={(e) => e.target === e.currentTarget && !busy && close()}
     onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape' && !busy) close(); }}>
-    <div class="dialog share" tabIndex={-1} ref={(e) => { if (e && !e.contains(document.activeElement)) e.focus(); }}>
+    <div class={other || done ? 'dialog share' : 'dialog share both'} tabIndex={-1} ref={(e) => { if (e && !e.contains(document.activeElement)) e.focus(); }}>
       <h2>{other ? `Change what “${other.name}” shows` : done ? 'The link is ready' : 'Share preview'}</h2>
       {other ? <>
         <p class="muted">The link{other.pin && ' and the PIN'} stay the same. {other.stopped ? 'Your client sees the new version once you start sharing again.' : `A page your client has open changes within seconds${other.pin ? ', and asks for the PIN again' : ''}.`}</p>
-        <div class="asks versions-of" role="radiogroup" aria-label="Version">
-          <button role="radio" data-help="share.now" aria-checked={!change!.to} aria-label="The stage as it is now" class="btn" disabled={busy} onClick={() => pick('')}><strong>The stage as it is now</strong><span>Makes a new version.</span></button>
-          {snaps.map((s) => <button key={s.id} role="radio" data-help="share.snap" aria-checked={change!.to === s.id} aria-label={nameOf(s)} class="btn" disabled={busy} onClick={() => void choose(s)}><strong>{nameOf(s)}</strong><span>{day(s.at)} · Snapshot</span></button>)}
-          {versionsOf(p).map(({ version: v }) => { const now = v.id === showing(other).id; return <button key={v.id} role="radio" data-help="share.version" aria-checked={change!.to === v.id} aria-label={v.name} class="btn" disabled={busy || now} onClick={() => pick(v.id)}><strong>{v.name}</strong><span>{day(v.at)} · Shared before · {said(v.options)}{now && ' · shown now'}</span></button>; })}
+        <div class="versions-of" role="radiogroup" aria-label="Version">
+          {pickRow('share.now', '', 'The stage as it is now', 'Makes a new version', () => pick(''))}
+          {snaps.length > 0 && <h3>Snapshots</h3>}
+          {snaps.map((s) => pickRow('share.snap', s.id, nameOf(s), day(s.at), () => void choose(s)))}
+          <h3>Shared before</h3>
+          {versionsOf(p).map(({ version: v }) => pickRow('share.version', v.id, v.name, `${said(v.options)} · ${day(v.at)}`, () => pick(v.id), v.id === showing(other).id))}
         </div>
         {(!change!.to || old) && picker}
-        {!change!.to && <label class="f version-name" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the version" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>}
+        {!change!.to && <label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the version" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>}
         {(!change!.to || old) && !options.length && <p class="small warn" role="status">Tick at least one option.</p>}
         <div class="dialog-foot"><button class="btn" data-help="share.back" disabled={busy} onClick={() => { pick(''); setChange(null); }}>Back</button>
           <button class="btn primary" data-help="share.swap" disabled={busy || ((!change!.to || !!old) && !options.length)} onClick={() => void swap(other, change!.to)}>{busy ? 'Working…' : 'Change the link'}</button></div>
@@ -114,27 +118,36 @@ export function ShareDialog() {
         <div class="dialog-foot"><button class="btn" data-help="share.done" onClick={close}>Done</button></div>
       </> : <>
         <p class="muted">Your client looks around the stage in 3D. They can’t change anything.</p>
-        <div class="asks ways" role="radiogroup" aria-label="How to share">
-          {WAYS.map(([k, n, note]) => <button key={k} role="radio" data-help={`share.${k}`} aria-checked={kind === k} aria-label={n} class={kind === k ? 'btn first' : 'btn'} disabled={k !== 'file' && !linkable} onClick={() => { setKind(k); if (k === 'live' && old) show(null); }}><strong>{n}</strong><span>{note}</span></button>)}
+        <div class="share-two">
+          <section class="share-new"><h3>New share</h3>
+            <div class="seg ways" role="radiogroup" aria-label="How to share">
+              {WAYS.map(([k, n]) => <button key={k} role="radio" data-help={`share.${k}`} aria-checked={kind === k} aria-label={n} class={kind === k ? 'on' : ''} disabled={k !== 'file' && !linkable} onClick={() => { setKind(k); if (k === 'live' && old) show(null); }}>{n}</button>)}
+            </div>
+            <p class="muted small">{WAYS.find(([k]) => k === kind)![2]}</p>
+            {!linkable && <p class="muted small">Links need the shared folder on Google Drive. <button class="btn ghost small" data-help="share.setup" onClick={() => openSharing('drive')}>Set it up</button></p>}
+            {snaps.length > 0 && kind !== 'live' && <label class="f" data-help="share.from"><span>Your client sees</span><select class="field" data-help="share.from" aria-label="Your client sees" disabled={busy} value={old?.of.id ?? ''} onChange={(e) => { const s = snaps.find((x) => x.id === e.currentTarget.value); if (s) void open(s, show); else show(null); }}>
+              <option value="">The stage as it is now</option>{snaps.map((s) => <option key={s.id} value={s.id}>{nameOf(s)} · {day(s.at)}</option>)}</select></label>}
+            {picker}
+            <label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the share" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
+            <label class="f" data-help="share.pin"><span>PIN code, optional</span><input class="field" data-help="share.pin" autocomplete="off" aria-label="PIN code" placeholder={`At least ${PIN_MIN} characters`} value={pin} onInput={(e) => setPin(e.currentTarget.value)} /></label>
+            <p class={short || !options.length ? 'small warn' : 'muted small'} role="status">{!options.length ? 'Tick at least one option.' : short ? `The PIN needs at least ${PIN_MIN} characters.` : 'You can look the PIN up here later. A longer one is harder to guess.'}</p>
+            <div class="share-do"><button class="btn" data-help="share.preview" disabled={busy || short || !options.length} onClick={preview}>Preview</button>
+              <button class="btn primary" data-help="share.go" disabled={busy || short || !options.length} onClick={go}>{send}</button></div>
+          </section>
+          <section class="shared"><h3>Shared so far{shares.length > 0 && <span class="muted"> {shares.length}</span>}</h3>
+            {!shares.length ? <p class="share-none muted">Nothing yet. What you share is listed here, so you can copy a link again, change what it shows, or stop it.</p>
+              : <ul>{[...shares].reverse().map((s) => { const v = showing(s); return <li key={s.id} class={s.stopped ? 'stopped' : undefined}>
+                <header><b>{s.name}</b><i class={`tag ${s.kind}`}>{KIND[s.kind]}</i>
+                  {s.fileId && <label class="check"><span>{s.stopped ? 'Stopped' : 'Sharing'}</span><input type="checkbox" role="switch" data-help={s.stopped ? 'share.start' : 'share.stop'} aria-label={`Share ${s.name}`} checked={!s.stopped} disabled={busy || !linkable} onClick={(e) => { e.preventDefault(); void (s.stopped ? start(s) : stop(s)); }} /></label>}</header>
+                <p class="muted small">{s.shows ? <>Shows <span class="shows">{v.name}</span> · </> : ''}{said(v.options)} · {day(s.at)}{s.stopped && ` · stopped ${day(s.stopped)}`}</p>
+                <footer>{s.fileId && !s.stopped && linkable && <button class="btn small" data-help="share.copy" onClick={() => copy(s)}><IconCopy size={13} />Copy link</button>}
+                  {s.kind === 'snapshot' && s.fileId && <button class="btn small" data-help="share.change" disabled={busy || !linkable} onClick={() => begin(s)}>Change version</button>}
+                  {!s.fileId && <button class="btn small" data-help="share.remove" disabled={busy} onClick={() => drop(s)}>Remove from list</button>}
+                  {s.pin && <span class="small muted">PIN <span class="pin">{s.pin}</span></span>}</footer>
+              </li>; })}</ul>}
+          </section>
         </div>
-        {!linkable && <p class="muted small">Links need the shared folder on Google Drive. <button class="btn ghost small" data-help="share.setup" onClick={() => openSharing('drive')}>Set it up</button></p>}
-        {snaps.length > 0 && kind !== 'live' && <label class="f version-name" data-help="share.from"><span>Your client sees</span><select class="field" data-help="share.from" aria-label="Your client sees" disabled={busy} value={old?.of.id ?? ''} onChange={(e) => { const s = snaps.find((x) => x.id === e.currentTarget.value); if (s) void open(s, show); else show(null); }}>
-          <option value="">The stage as it is now</option>{snaps.map((s) => <option key={s.id} value={s.id}>{nameOf(s)} · {day(s.at)}</option>)}</select></label>}
-        {picker}
-        <div class="share-pin"><label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the share" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
-          <label class="f" data-help="share.pin"><span>PIN code, optional</span><input class="field" data-help="share.pin" autocomplete="off" aria-label="PIN code" value={pin} onInput={(e) => setPin(e.currentTarget.value)} /></label></div>
-        <p class={short || !options.length ? 'small warn' : 'muted small'} role="status">{!options.length ? 'Tick at least one option.' : short ? `The PIN needs at least ${PIN_MIN} characters.` : 'The PIN stays with the project, so you can always look it up here. A longer one is harder to guess.'}</p>
-        <div class="dialog-foot"><button class="btn" disabled={busy} onClick={close}>Cancel</button>
-          <button class="btn" data-help="share.preview" disabled={busy || short || !options.length} onClick={preview}>Preview</button>
-          <button class="btn primary" data-help="share.go" disabled={busy || short || !options.length} onClick={go}>{send}</button></div>
-        {shares.length > 0 && <section class="shared"><h3>Shared so far</h3><ul>{[...shares].reverse().map((s) => <li key={s.id} class={s.stopped ? 'stopped' : undefined}>
-          <div><b>{s.name}</b><i class={`tag ${s.kind}`}>{KIND[s.kind]}</i><span class="muted small">{day(s.at)} · {s.shows ? `now shows ${s.shows.name} (${said(s.shows.options)})` : said(s.options)}</span>
-            {s.pin && <span class="pin">PIN {s.pin}</span>}{s.stopped && <span class="small warn">Stopped {day(s.stopped)}</span>}
-            <span class="share-acts">{s.kind === 'snapshot' && s.fileId && <button class="btn ghost small" data-help="share.change" disabled={busy || !linkable} onClick={() => begin(s)}>Change version</button>}
-            {!s.fileId ? <button class="btn ghost small" data-help="share.remove" disabled={busy} onClick={() => drop(s)}>Remove from list</button>
-              : s.stopped ? <button class="btn small" data-help="share.start" disabled={busy || !linkable} onClick={() => void start(s)}>Start sharing</button>
-              : <button class="btn ghost small" data-help="share.stop" disabled={busy} onClick={() => void stop(s)}>Stop sharing</button>}</span></div>
-          {s.fileId && !s.stopped && linkable && address(s)}</li>)}</ul></section>}
+        <div class="dialog-foot"><button class="btn" data-help="share.done" disabled={busy} onClick={close}>Close</button></div>
       </>}
     </div>
   </div>;
@@ -149,14 +162,14 @@ for (const [id, name, tip, desc] of [
   ['share.pin', 'PIN code', 'Your client types it to open the share', 'At least 4 characters, digits or letters. The page is locked with it. A short PIN can be guessed by someone determined who has the link, so use a longer one for anything secret.'],
   ['share.preview', 'Preview', 'See what your client will see', 'Makes the client’s page and opens it here. Nothing leaves your computer until you press the button beside it.'], ['share.back', 'Back', 'Change something first', undefined],
   ['share.go', 'Make it', 'Make the share preview', 'Takes a few seconds, longer with several options, and with videos: they are made smaller for the web first. The stage shows each ticked option while its pictures are taken.'],
-  ['share.link', 'Link', 'Click to select the link', undefined], ['share.copy', 'Copy link', 'Copy it to paste in a message', undefined], ['share.done', 'Done', 'Close', undefined],
-  ['share.stop', 'Stop sharing', 'Close this link', 'Nobody can open the link any more, and a page a client has open closes. It stays in this list with its name, options and PIN, and Start sharing opens the same link again.'],
+  ['share.link', 'Link', 'Click to select the link', undefined], ['share.copy', 'Copy link', 'Copy it to paste in a message', undefined], ['share.done', 'Close', 'Close this window', undefined],
+  ['share.stop', 'Sharing', 'Switch off to stop sharing', 'Nobody can open the link any more, and a page a client has open closes. It stays in this list with its name, options and PIN, and switching it on again opens the same link.'],
   ['share.change', 'Change version', 'Show another version behind this link', 'Pick an earlier version, or the stage as it is now. The link and the PIN stay the same, and a page your client has open changes within seconds.'],
   ['share.now', 'The stage as it is now', 'Make a new version for this link', undefined], ['share.version', 'Version', 'Show this version behind the link', 'A version you shared before, exactly as it was then.'],
   ['share.from', 'Your client sees', 'The stage as it is now, or a snapshot', 'Share a snapshot you added under File › Versions instead of the stage as it is now.'],
   ['share.snap', 'Snapshot', 'Show this snapshot behind the link', 'One you added under File › Versions, or that PJxSim kept when someone released the project.'],
   ['share.swap', 'Change the link', 'Put the chosen version behind the link', 'What the link showed until now is kept as a version, so you can go back to it.'],
-  ['share.start', 'Start sharing', 'Open the same link again', 'The link your client already has works again, with the same PIN. A snapshot shows the stage as it was; a live link shows the project as it is now.'],
+  ['share.start', 'Stopped', 'Switch on to share again with the same link', 'The link your client already has works again, with the same PIN. A snapshot shows the stage as it was; a live link shows the project as it is now.'],
   ['share.remove', 'Remove from list', 'Take this line away', 'Files you sent yourself can’t be taken back: this only removes the line here.'],
   ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],
 ] as const) registerHelp(id, { name, tip, desc });

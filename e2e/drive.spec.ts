@@ -519,7 +519,7 @@ test('every control of the shared folder has help', async ({ browser }) => {
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await missing()).toEqual([]);
   await signIn(page); await saveShared(page, 'Opera'); expect(await missing()).toEqual([]); expect(drive.named('Opera.pjx')!.properties.pjxOptions).toBe('1');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.layers.push({ id: 'B', name: 'Option B' }); d.shares = [{ id: 's', project: d.id, name: 'V1', kind: 'live', options: [{ id: 'B', name: 'B' }], at: 1, pin: '1234', fileId: 'f' }, { id: 't', project: d.id, name: 'V2', kind: 'snapshot', options: [], at: 1, fileId: 'g', stopped: 2 }, { id: 'u', project: d.id, name: 'V3', kind: 'file', options: [], at: 1 }]; }));
-  await (await fileItem(page, 'Share preview')).click(); await expect(page.getByLabel('Link of V1')).not.toHaveValue(''); expect(await missing()).toEqual([]);
+  await (await fileItem(page, 'Share preview')).click(); await expect(page.getByRole('switch', { name: 'Share V1' })).toBeChecked(); expect(await missing()).toEqual([]);
   await page.keyboard.press('Escape'); await openSettings(page, 'Shared folder'); await expect(page.getByText('ana.cruz@example.com')).toBeVisible(); expect(await missing()).toEqual([]);
   await ana.context.close();
 });
@@ -604,21 +604,21 @@ test('share links: a snapshot stays, a live link follows, the client sees only t
   // the owner looks up the PIN and stops the snapshot
   await (await fileItem(page, 'Share preview')).click();
   const row = page.locator('.shared li', { hasText: 'First idea' }); await expect(row).toContainText('PIN 4821'); await expect(row).toContainText('Option B');
-  await row.getByRole('button', { name: 'Stop sharing' }).click(); await expect(row).toContainText('Stopped'); await expect(row).toContainText('PIN 4821'); await expect(row.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
+  await row.getByRole('switch').click(); await expect(row).toContainText('Stopped'); await expect(row).toContainText('PIN 4821'); await expect(row.getByRole('button', { name: 'Copy link' })).toHaveCount(0);
   await c.goto('about:blank'); await c.goto(frozen); await expect(c.getByText('not shared any more')).toBeVisible();
   // it starts again: the same link and PIN
-  await row.getByRole('button', { name: 'Start sharing' }).click(); await expect(page.getByLabel('Link of First idea')).toHaveValue(frozen); expect(at(frozen).headRevisionId).toBe(was[0]);
+  await row.getByRole('switch').click(); await expect(row.getByRole('switch')).toBeChecked(); expect(at(frozen).headRevisionId).toBe(was[0]);
   await c.goto('about:blank'); await c.goto(frozen); await f.getByLabel('PIN').fill('4821'); await f.getByRole('button', { name: 'Open' }).click(); await expect(f.getByRole('heading', { name: 'Festival' })).toBeVisible({ timeout: 30_000 });
   // a stopped live link stays closed through a Save, and shows the latest when it starts again
   const liveRow = page.locator('.shared li', { hasText: 'For the client' }), rev = at(live).headRevisionId;
-  await liveRow.getByRole('button', { name: 'Stop sharing' }).click(); await expect(liveRow).toContainText('Stopped'); await page.keyboard.press('Escape');
+  await liveRow.getByRole('switch').click(); await expect(liveRow).toContainText('Stopped'); await page.keyboard.press('Escape');
   await rename(page, 'Newest wall'); await save(page); await expect(page.locator('.toast', { hasText: 'Saved Festival' })).toBeVisible(); expect(at(live)).toMatchObject({ headRevisionId: rev, anyone: false });
   expect((await project(page)).shares.map((s: any) => !!s.stopped)).toEqual([false, true]);
-  await (await fileItem(page, 'Share preview')).click(); await liveRow.getByRole('button', { name: 'Start sharing' }).click(); await expect(page.getByLabel('Link of For the client')).toHaveValue(live, { timeout: 90_000 });
+  await (await fileItem(page, 'Share preview')).click(); await liveRow.getByRole('switch').click(); await expect(liveRow.getByRole('switch')).toBeChecked({ timeout: 90_000 });
   await c.goto('about:blank'); await c.goto(live); await expect(f.getByRole('button', { name: 'Reset view' })).toBeVisible({ timeout: 40_000 }); expect((await names()).text).toContain('Newest wall');
   // the shared folder itself open to anyone: the page has to go, the line stays
-  at(frozen).always = true; await row.getByRole('button', { name: 'Stop sharing' }).click(); await expect(page.locator('.toast', { hasText: 'can’t start again' })).toBeVisible(); expect(at(frozen)).toBeUndefined(); await expect(row).toContainText('Stopped');
-  await row.getByRole('button', { name: 'Start sharing' }).click(); await expect(page.locator('.toast', { hasText: 'Make a new link' })).toBeVisible(); await expect(row).toContainText('Stopped');
+  at(frozen).always = true; await row.getByRole('switch').click(); await expect(page.locator('.toast', { hasText: 'can’t start again' })).toBeVisible(); expect(at(frozen)).toBeUndefined(); await expect(row).toContainText('Stopped');
+  await row.getByRole('switch').click(); await expect(page.locator('.toast', { hasText: 'Make a new link' })).toBeVisible(); await expect(row).toContainText('Stopped');
   await guest.close(); await ana.context.close();
 });
 
@@ -641,11 +641,11 @@ test('a snapshot link shows another version: the same link and PIN, an open page
   const row = page.locator('.shared li', { hasText: 'Venue' }), to = async (version: string) => {
     if (!await row.count()) await (await fileItem(page, 'Share preview')).click();
     await row.getByRole('button', { name: 'Change version' }).click(); await page.getByRole('radio', { name: version }).click(); await expect(page.getByRole('radio', { name: version })).toBeChecked({ timeout: 20_000 });
-    await page.getByRole('button', { name: 'Change the link' }).click(); await expect(row).toContainText('now shows', { timeout: 60_000 }); await expect(page.getByLabel('Link of Venue')).toHaveValue(link);
+    await page.getByRole('button', { name: 'Change the link' }).click(); await expect(row).toContainText('Shows', { timeout: 60_000 }); expect((await project(page)).shares[0].fileId).toBe(/#([\w-]+)\./.exec(link)![1]);
   };
   // the stage as it is now: the open page changes by itself
   await to('The stage as it is now'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('Second wall');
-  await to('Venue'); await expect(row).toContainText('now shows Venue'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('First wall');
+  await to('Venue'); await expect(row).toContainText('Shows Venue'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('First wall');
   await to('Client meeting'); await expect(f.getByLabel('PIN')).toBeVisible({ timeout: 25_000 }); await enter('Snap wall');
   // a new share straight from a snapshot
   await page.getByLabel('Your client sees').selectOption({ index: 1 }); await expect(page.getByLabel('Your client sees')).not.toHaveValue(''); await page.getByRole('button', { name: 'Preview', exact: true }).click();

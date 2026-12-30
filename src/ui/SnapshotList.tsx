@@ -6,7 +6,7 @@ import { newId } from '../core/ids';
 import { driveNote } from '../drive/config';
 import type { Project } from '../model/types';
 import { addSnapshotOption } from '../model/snapshot-option';
-import { addSnapshot, listSnapshots, nameOf, type Snapshot } from '../store/snapshots';
+import { addSnapshot, listSnapshots, nameOf, when, type Snapshot } from '../store/snapshots';
 
 export function SnapshotList({ shared }: { shared: boolean }) {
   const { store } = app, [found, setFound] = useState<{ list: Snapshot[]; trouble: string } | null>(null), [name, setName] = useState(''), [busy, setBusy] = useState(false);
@@ -40,7 +40,7 @@ export function SnapshotList({ shared }: { shared: boolean }) {
     <form class="snap-add" onSubmit={(e) => { e.preventDefault(); if (!busy) void make(); }}><input class="field" data-help="snapshot.name" aria-label="Name of the snapshot" placeholder="Name, such as Client meeting" maxLength={38} value={name} onInput={(e) => setName(e.currentTarget.value)} />
       <button class="btn primary" data-help="snapshot.add" disabled={busy}>Add snapshot</button></form>
     {!found ? <p class="muted">Loading…</p> : <>{found.trouble && <p class="muted">Could not get those in the shared folder: {found.trouble}</p>}
-      {found.list.length > 0 && <ul class="versions">{found.list.map((s) => <li key={s.id}><span>{s.name ? <b>{s.name}</b> : 'Kept at release'}</span><span class="muted">{new Date(s.at).toLocaleString()}{s.by && ` · ${s.by}`}</span>
+      {found.list.length > 0 && <ul class="versions">{found.list.map((s) => <li key={s.id}><span>{s.name ? <b>{s.name}</b> : 'Kept at release'}</span><span class="muted">{when(s.at)}{s.by && ` · ${s.by}`}</span>
         <span class="snap-do"><button class="btn" data-help="snapshot.option" disabled={busy || driveNote.value?.tone === 'look'} onClick={() => void add(s)}>Add as option</button>
           <button class="btn" data-help="snapshot.open" disabled={busy} onClick={() => void open(s)}>Open</button></span></li>)}</ul>}</>}
   </section>;
