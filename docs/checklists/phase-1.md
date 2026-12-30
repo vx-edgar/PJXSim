@@ -888,3 +888,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open **File › Report**, Technical: **Surfaces** is a page of its own in the strip, not ticked. **Open report**: no table of surfaces.
 - [ ] Tick **Surfaces**: a message says how much time it adds. **Open report**: the table is there.
 - [ ] With the Ajman project: the report without Surfaces opens quickly; with it, the bar keeps moving and the message was about right.
+
+## One name for one shared project (30 December)
+
+- [ ] Open a shared project, **Save as** with a new name, then press **Undo**: the last edit goes, the new name stays.
+- [ ] Type the name of another shared project in the title bar and save: yours gets a number.

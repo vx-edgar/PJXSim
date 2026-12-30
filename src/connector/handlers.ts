@@ -208,7 +208,7 @@ export const HANDLERS: Record<string, (a: Args) => unknown> = {
     toast('Claude: New project', 2000);
     return { name: p.name };
   },
-  rename_project(a) { commit('Rename project', (d) => { d.name = String(a.name); }); return { name: project().name }; },
+  rename_project(a) { commit('Rename project', (d) => { d.name = String(a.name); }, true); return { name: project().name }; },
   async open_project(a) {
     const p = await readProject(new Blob([a.base64 ? fromBase64(a.base64) : a.text]));
     app.store.load(p); app.actions.file.wrote(p); // its path is the connector's, so the app's Save asks where

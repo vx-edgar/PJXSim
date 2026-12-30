@@ -23,6 +23,7 @@ export interface Store {
   selection: Signal<string[]>;
   open: Signal<string | null>; // the group or component being edited in place (a component's copies all change), like double-clicking into one in SketchUp
   commit(label: string, recipe: (draft: Project) => void, opts?: { merge?: string; amend?: boolean }): void; // amend: fold into the last step (follow-up the app makes itself)
+  rename(name: string): void; // the project itself: no undo step, so Undo never brings back a name that another file may have by now
   undo(): void; redo(): void;
   endMerge(): void; // a drag or slide ended: the next commit is its own undo step
   withMerge(key: string, fn: () => void): void; // commits inside fn without their own merge key fold into one step under key
@@ -54,7 +55,11 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
     for (const fn of listeners) fn(p, label);
   };
 
-  const kept = (p: Project): Project => (p.shares === project.value.shares || JSON.stringify(p.shares) === JSON.stringify(project.value.shares) ? p : { ...p, shares: project.value.shares }); // a client still has the link after an Undo here
+  // What Undo leaves alone: the name, and the shares (a client still has the link after an Undo here).
+  const kept = (p: Project): Project => {
+    const { name, shares } = project.value;
+    return p.name === name && (p.shares === shares || JSON.stringify(p.shares) === JSON.stringify(shares)) ? p : { ...p, name, shares };
+  };
 
   const guarded = () => { if (!store.guard?.on()) return false; store.guard.refused(); return true; };
 
@@ -84,6 +89,7 @@ export function createStore(initial: Project, normalise: (draft: Project) => voi
       future.value = [];
       set(draft, label);
     },
+    rename(name) { store.commit('Rename project', (d) => { d.name = name; }, { amend: true }); },
     undo() {
       if (guarded()) return;
       const prev = past.value.at(-1);

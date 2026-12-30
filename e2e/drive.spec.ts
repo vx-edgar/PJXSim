@@ -322,6 +322,21 @@ test('rename from Home: the file, the copy here and the one the other person has
   await ana.context.close(); await ben.context.close();
 });
 
+test('two projects never end up with one name: Undo leaves the name alone, and a name in use gets a number', async ({ browser }) => {
+  const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, title = page.getByLabel('Project name'), files = () => [...drive.files.values()].filter((f) => f.name.endsWith('.pjx') && f.parents.includes(FOLDER)).map((f) => f.name).sort();
+  await signIn(page); await saveShared(page, 'Ajman'); await rename(page, 'Track wall'); const first = drive.named('Ajman.pjx')!;
+  await page.keyboard.press('Control+Shift+s'); await page.getByLabel('Name', { exact: true }).fill('Track'); await page.getByRole('button', { name: 'Shared folder' }).last().click();
+  await expect.poll(files).toEqual(['Ajman.pjx', 'Track.pjx']); await expect(note(page)).toContainText('Saved to Shared folder'); const { id } = drive.named('Track.pjx')!;
+  // Undo takes back the last edit, not the name given in Save as
+  await page.evaluate(() => (window as any).__pjx.app.store.undo()); await expect(title).toHaveValue('Track'); expect(await wall(page)).not.toBe('Track wall');
+  await save(page); await expect.poll(() => drive.files.get(id)!.data.toString()).not.toContain('Track wall'); expect(files()).toEqual(['Ajman.pjx', 'Track.pjx']);
+  // the first one's name, typed in the title bar: the file and the project get a number, and the first one is left alone
+  await title.fill('ajman'); await title.press('Enter'); await save(page);
+  await expect.poll(files).toEqual(['Ajman.pjx', 'ajman 2.pjx']); await expect(title).toHaveValue('ajman 2'); expect(drive.files.get(id)!.name).toBe('ajman 2.pjx'); expect(drive.named('Ajman.pjx')!.headRevisionId).toBe(first.headRevisionId);
+  await expect(page.locator('.unsaved-dot.on')).toHaveCount(0); await rename(page, 'Again'); await save(page); await expect.poll(() => drive.files.get(id)!.data.toString()).toContain('Again'); expect(files()).toEqual(['Ajman.pjx', 'ajman 2.pjx']);
+  await ana.context.close();
+});
+
 test('Home as thumbnails or a list, with author, date and hour; the choice is remembered', async ({ browser }) => {
   const drive = new FakeDrive(), ana = await person(browser, drive, 'Ana Cruz'), page = ana.page, at = new Date(2026, 11, 24, 18, 27).getTime();
   drive.put(undefined, { name: 'Opera.pjx', parents: [FOLDER], properties: { pjxAt: at.toString(36), pjxBy: 'Ana Cruz', pjxOptions: '3' } }, Buffer.from('{}'), 'Ben Lee'); // Ben's project, last saved by Ana

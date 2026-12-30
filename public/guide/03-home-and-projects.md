@@ -147,7 +147,7 @@ Inside a project, click the name at the top left of the title bar, type, and pre
 
 **What it is for:** taking back a mistake. Every change is one step; a whole drag or slider move counts as one.
 
-**How to use it:** press **Ctrl/⌘ Z** to undo and **Ctrl/⌘ ⇧ Z** (or Ctrl Y) to redo, or use the arrows in the title bar.
+**How to use it:** press **Ctrl/⌘ Z** to undo and **Ctrl/⌘ ⇧ Z** (or Ctrl Y) to redo, or use the arrows in the title bar. The project's name is not a step: Undo never changes it.
 
 ## Versions
 
@@ -160,4 +160,4 @@ Inside a project, click the name at the top left of the title bar, type, and pre
 
 ![Earlier versions](img/03-versions.jpg)
 
-The state you leave is kept as a version first, and restoring can be undone, so nothing is lost.
+The state you leave is kept as a version first, and restoring can be undone, so nothing is lost. The project keeps the name it has now.
