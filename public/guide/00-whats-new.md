@@ -39,6 +39,7 @@
 - **Choose the dimensions in a share:** in **Share preview**, untick the measurements your client should not see. See [Choose the dimensions](26-share-preview.md#choose-the-dimensions).
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Epson projectors, true to size:** 39 models and 533 projector and lens pairs, with bodies and lenses modelled from the drawings in Epson's sheets, without logos. Zoom, lens shift, image size, free space and how far each lens sticks out come from the same sheets. The ultra-short ELPLX01, ELPLX02 and ELPLX03 now throw back over the projector, as the real ones do. In a saved project, pick the lens again to get the new figures. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 29 December 2026
 
