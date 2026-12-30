@@ -67,15 +67,18 @@ export const project = (page: Page) => page.evaluate(() => (window as any).__pjx
 
 // Firebase's Realtime Database, as much as PJxSim uses: write a room, stream it.
 export class FakeDatabase {
-  rooms: Record<string, any> = {}; writes = 0; private heard = new Map<string, Set<ServerResponse>>(); private server!: Server; url = '';
+  rooms: Record<string, any> = {}; /** by share: switched on, and when it was opened */ views: Record<string, { on?: boolean; times?: Record<string, number> }> = {}; /** the rules from before views were counted */ old = false; writes = 0; private heard = new Map<string, Set<ServerResponse>>(); private server!: Server; url = '';
   async start() {
     this.server = createServer((q, r) => {
       const u = new URL(q.url!, 'http://x'), room = u.pathname.replace(/^\/rooms\/|\.json$/g, '');
       r.setHeader('Access-Control-Allow-Origin', '*'); r.setHeader('Access-Control-Allow-Methods', '*'); r.setHeader('Access-Control-Allow-Headers', '*'); r.setHeader('Access-Control-Allow-Private-Network', 'true');
       if (q.method === 'OPTIONS') { r.writeHead(204).end(); return; }
       const say = (to: Iterable<ServerResponse>, kind: string, data: unknown) => { for (const x of to) x.write(`event: ${kind}\ndata: ${JSON.stringify({ path: '/', data })}\n\n`); };
+      const view = /^\/views\/([\w-]+)(\/on)?\.json$/.exec(u.pathname);
+      if (view && q.method === 'GET') { if (this.old || u.searchParams.get('auth') !== 'ID') r.writeHead(401).end('{}'); else r.end(JSON.stringify(this.views[view[1]] ?? null)); return; }
       if (q.method === 'GET') { r.writeHead(200, { 'Content-Type': 'text/event-stream' }); say([r], 'put', this.rooms[room] ?? null); const all = this.heard.get(room) ?? new Set(); this.heard.set(room, all.add(r)); q.on('close', () => all.delete(r)); return; }
       let text = ''; q.on('data', (d) => { text += d; }); q.on('end', () => {
+        if (view) { this.viewed(view[1], view[2], q.method!, text, r); return; }
         if (u.searchParams.get('auth') !== 'ID') { r.writeHead(401).end('{}'); return; }
         const body = text ? JSON.parse(text) : null, to = this.heard.get(room) ?? []; this.writes++;
         if (q.method === 'PUT') { this.rooms[room] = body; say(to, 'put', body); }
@@ -85,6 +88,12 @@ export class FakeDatabase {
       });
     });
     await new Promise<void>((done) => this.server.listen(0, '127.0.0.1', done)); this.url = `http://localhost:${(this.server.address() as any).port}`;
+  }
+  private viewed(id: string, on: string | undefined, method: string, text: string, r: ServerResponse) {
+    const v = this.views[id];
+    if (this.old || (method === 'PATCH' && !v?.on)) { r.writeHead(401).end('{}'); return; }
+    if (on) this.views[id] = { ...v, on: true }; else { const key = JSON.parse(text).last.id; v.times = { ...v.times, [key]: Date.now() }; }
+    r.writeHead(on ? 200 : 204).end(on ? 'true' : undefined);
   }
   stop() { this.server.closeAllConnections(); this.server.close(); }
 }

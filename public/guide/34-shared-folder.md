@@ -210,7 +210,7 @@ Google's permission covers your whole Drive, because it has no smaller one that 
 1. Open [console.firebase.google.com](https://console.firebase.google.com), choose to create a project, then **Add Firebase to Google Cloud project**, and pick `PJxSim`. Say no to Analytics. Stay on the **Spark** plan.
 2. Under **Authentication**, press **Get started**, then **Google** in the list of sign-in methods, and switch it on.
 3. Under **Realtime Database**, press **Create database** and choose **locked mode**. Copy its address, which ends in `firebasedatabase.app` or `firebaseio.com`.
-4. Open its **Rules** tab, replace everything with the text below, put in your two addresses, and press **Publish**. Only you two can then send; clients can only watch. If you use [access codes](35-access-codes.md#switch-the-lock-on), take the longer text from there.
+4. Open its **Rules** tab, replace everything with the text below, put in your two addresses, and press **Publish**. Only you two can then send; clients can only watch, and add the time they [opened a share](26-share-preview.md#count-the-views). If you use [access codes](35-access-codes.md#switch-the-lock-on), take the longer text from there.
 5. In the project settings, copy the **Web API key**.
 6. In PJxSim, open **Settings**, **Sharing**, **Shared folder**, **Change the folder or IDs**. Fill in **Live database** and **Live web key**, and press **Use this folder**. Copy the new setup code to the other devices.
 
@@ -247,5 +247,7 @@ Google's permission covers your whole Drive, because it has no smaller one that 
   }
 }
 ```
+
+If you did this before 30 December 2026, publish the text again (the longer one if you use access codes): the part under `views` is new, and nothing is counted without it.
 
 Links you made before this step don't have the live cursor until your next Save.

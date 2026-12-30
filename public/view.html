@@ -19,6 +19,7 @@
     // The file runs in a closed frame (no allow-same-origin), so a stranger's file can't touch what PJxSim keeps for this site.
     (async function () {
       var says = document.querySelector('span'), bar = document.querySelector('progress'), m = /^#([\w-]+)\.([\w-]+)$/.exec(location.hash);
+      function viewed() { try { sessionStorage.setItem('pjx-viewed:' + m[1], Date.now()); } catch (e) {} }
       window.onhashchange = function () { location.reload(); };
       if (!m) { says.textContent = 'This link is not complete. Ask for it again.'; bar.remove(); return; }
       try {
@@ -36,8 +37,13 @@
         var f = document.createElement('iframe');
         f.title = 'Share preview'; f.allow = 'fullscreen; autoplay';
         f.setAttribute('sandbox', 'allow-scripts allow-popups allow-modals allow-downloads allow-forms');
+        try { if (Date.now() - sessionStorage.getItem('pjx-viewed:' + m[1]) < 600000) f.name = 'pjx-counted'; } catch (e) {} // opened again within ten minutes: one view
         f.srcdoc = await new Blob(got).text();
-        window.onmessage = function (e) { if (e.source === f.contentWindow && e.data === 'pjx-reload') location.reload(); };
+        window.onmessage = function (e) {
+          if (e.source !== f.contentWindow) return;
+          if (e.data === 'pjx-viewed') viewed();
+          if (e.data === 'pjx-reload') { viewed(); location.reload(); } // the same visit
+        };
         document.body.replaceChildren(f);
       } catch (e) { says.textContent = 'Could not open the preview. Check the internet and reload the page.'; bar.remove(); }
     })();

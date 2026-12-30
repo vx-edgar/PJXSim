@@ -27,6 +27,7 @@
 - **Structures summed up in the equipment list:** a share preview and the Technical report say how many of each truss and scaffold there are, with their size, such as 5 towers of 2.07 × 2.07 × 7.5 m. In the share preview the single pieces are folded under **All pieces**. See [Pull list](12-truss-and-scaffold.md#pull-list).
 - **Shadows are off by default:** a new or opened project starts without the stripes. Press **Shadows** when you want them. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Stop and start a share link:** **Stop sharing** closes a link but keeps it in the list, with its name, options and PIN. **Start sharing** opens the same link again. See [Everything you shared](26-share-preview.md#everything-you-shared).
+- **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
 
 ## 29 December 2026
 

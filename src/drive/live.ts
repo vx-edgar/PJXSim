@@ -18,7 +18,7 @@ const STEP = 50, ALIVE = 20_000, AGAIN = 15_000; // ms: between two messages, be
 
 // ---- the database ----
 let held: { id: string; until: number } | null = null;
-async function pass(): Promise<string> {
+export async function pass(): Promise<string> {
   if (held && held.until > Date.now()) return held.id;
   const j = await firebaseSignIn(driveConfig.value!.liveKey, await token());
   held = { id: j.idToken, until: Date.now() + (+j.expiresIn - 120) * 1000 };

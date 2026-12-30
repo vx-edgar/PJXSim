@@ -82,6 +82,19 @@ A page a client already has open stays on their screen until they close it, and 
 
 ![Shared so far](img/26-shared.jpg)
 
+## Count the views
+
+**What it is for:** knowing if your client opened the share, how many times, and when.
+
+**How to use it:** open **File › Share preview**. Under each share it says **Viewed 3 times** with the last time. Click it for the date and hour of each view, in your own time zone. The count goes on when you stop and start a link.
+
+![Each view with its date and hour](img/26-views.jpg)
+
+- A view counts once the page opens, after the PIN if it has one. Opening it again in the same tab within ten minutes counts as one, and your own **Preview** does not count. Your own visits to the link do.
+- Only the time is kept. It does not say who looked.
+- This needs the [live cursor](34-shared-folder.md#the-live-cursor) set up, with the rules from 30 December 2026 or later. Until then the list says so.
+- Not counted: snapshots and files made before this version, a live link until your next Save, and a file opened without internet.
+
 ## What the client can do
 
 Drag to look around, right-drag to slide, scroll to zoom. The buttons:

@@ -6,12 +6,13 @@ import { clientPage, shareFileName, type ClientPage } from '../share/client-file
 import { driveConfig } from './config';
 import * as api from './api';
 import { NeedSignIn } from './auth';
+import { countId, countOn } from './views';
 
 const WEB = 'https://vx-edgar.github.io/PJXSim/', FOLDER = 'Client links';
 export const linkOf = (fileId: string) => `${WEB}view.html#${fileId}.${driveConfig.value!.apiKey}`;
 export const sharesOf = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.project === p.id); // a copy of a project carries the list but doesn't own the links
 
-export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined });
+export const what = (s: Share, stamp = Date.now()) => ({ pin: s.pin, options: s.options.map((o) => o.id), live: s.room && driveConfig.value?.liveUrl ? { url: driveConfig.value.liveUrl, room: s.room, stamp } : undefined, count: driveConfig.value?.liveUrl && countId(s) ? { url: driveConfig.value.liveUrl, id: countId(s)! } : undefined });
 async function send(id: string | undefined, info: object, html: Blob) {
   const bar = progress('Uploading the share preview…', 0);
   try { return await api.upload(id, info, html, bar.step); } finally { bar.close(); }
@@ -21,6 +22,7 @@ export async function makeLink(s: Share, made: ClientPage): Promise<string> {
   const of = driveConfig.value!.folder, folder = (await api.find(`${api.inFolder(of)} and ${api.named(FOLDER)}`))[0]?.id ?? await api.makeFolder(FOLDER, of);
   const f = await send(undefined, { name: shareFileName(`${app.store.project.value.name} - ${s.name}`), parents: [folder], properties: { pjxShare: s.id } }, made.html);
   try { await api.letAnyoneRead(f.id); } catch (e) { await api.remove(f.id).catch(() => {}); throw e; } // a link nobody can open is no link
+  await countOn(s);
   return f.id;
 }
 // Only a file we made for this very share: a project file from someone else can't point us at another file of yours.
@@ -28,7 +30,7 @@ const ours = async (s: Share) => { if ((await api.meta(s.fileId!)).properties?.p
 export async function renewLink(s: Share): Promise<boolean> {
   await ours(s);
   const stamp = Date.now(), made = await clientPage(what(s, stamp));
-  if (made) { await send(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
+  if (made) { await countOn(s); await send(s.fileId, {}, made.html); if (driveConfig.value!.liveUrl) (await import('./live')).pageRenewed(s, stamp); }
   return !!made;
 }
 // The file stays, closed, so the same link can start again. False: it can't, the file is gone.
