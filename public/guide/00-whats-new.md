@@ -33,6 +33,7 @@
 - **Add snapshot:** keep the project as it is now under your own name, in **File › Versions**. Open it later, add it as an option, or share it. See [Snapshots](03-home-and-projects.md#snapshots).
 - **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
 - **Approval page off by default:** a new Technical report has no page to sign. Tick **Approval** in the strip when you want it. See [Assumptions and approval](25-reports.md#assumptions-and-approval).
+- **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
 
 ## 29 December 2026
 
