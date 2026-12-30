@@ -230,6 +230,26 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).map((x) => `${x.querySelector('h2')?.textContent} ${x.scrollHeight - x.clientHeight}`))).toEqual([]);
 });
 
+test('points to measure that go on on a next page have the drawing with the marks again', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('steps', (d: any) => { // twelve strips, each its own face
+    const w = d.surfaces[0], wide = w.params.width / 12;
+    d.surfaces = Array.from({ length: 12 }, (_, i) => ({ ...JSON.parse(JSON.stringify(w)), id: `s${i}`, name: `Strip ${i + 1}`, params: { ...w.params, width: wide }, position: [(i - 5.5) * wide, 0, i * 0.6] }));
+  }));
+  for (const portrait of [false, true]) {
+    await page.evaluate((o) => (window as any).__pjx.app.store.commit('Paper', (d: any) => { d.report = { ...d.report, portrait: o }; }), portrait);
+    await report(page);
+    const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+    await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes', { timeout: 60_000 });
+    const pages = tab.locator('.sheet', { has: tab.locator('.nine') }), count = await pages.count();
+    expect(count).toBeGreaterThan(1);
+    for (let i = 0; i < count; i++) { await expect(pages.nth(i).locator('.drawing img')).toBeVisible(); await expect(pages.nth(i).locator('.drawing .spot')).not.toHaveCount(0); }
+    expect(await tab.locator('.nine').count()).toBeGreaterThan(6);
+    expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).length)).toBe(0);
+    await tab.close();
+  }
+});
+
 test('a dome next to a wall counts in the average and as a face of its own', async ({ page, context }) => {
   await freshPreset(page);
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('dome'); app.actions.addProjector(); app.store.commit('beside', (d: any) => { // the wall stays, the dome stands 15 m to the right with a projector of its own

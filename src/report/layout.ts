@@ -42,7 +42,7 @@ export function layOut() {
   const room = (area: El) => { const r = area.getBoundingClientRect(), c = getComputedStyle(area), z = r.width / area.offsetWidth || 1, p = (k: string) => parseFloat(c.getPropertyValue(k)) * z || 0; return { l: r.left + p('padding-left'), t: r.top + p('padding-top'), r: r.right - p('padding-right'), b: r.bottom - p('padding-bottom') }; };
   type Room = ReturnType<typeof room>;
   const boxOf = (e: Element) => { const r = e.getBoundingClientRect(); return r.width || r.height ? r : null; };
-  const isPicture = (e: El) => e.matches('.pic, .left:not(:has(.blk)), .cr') || (!!e.querySelector('img, svg') && !e.querySelector('table, li, p, dt'));
+  const isPicture = (e: El) => e.matches('.pic, .left:not(:has(.blk)), .cr') || (!!e.querySelector('img, svg') && !e.querySelector('table, li, p:not(.note), dt')); // with its caption; it comes again on every page that goes on
   // how far the contents of a part reach outside: 0 when all of it is in
   const outside = (part: El, lim: Room) => {
     const own = part.getBoundingClientRect(), right = Math.min(lim.r, own.right); let most = 0;
@@ -82,7 +82,7 @@ export function layOut() {
       if (!at || !keepsAny(part, at)) { if (at) return void 0; for (const e of [...other.children]) if (!e.matches('.head')) e.remove(); if (other !== next && !other.children.length && other.matches('.left')) other.remove(); return; }
       for (let n: Element = of(at); n !== other; n = n.parentElement!) {
         const h = n.previousElementSibling;
-        for (let p = h; p;) { const q = p.previousElementSibling; if (p === h && n !== of(at) && HEADS.includes(p.tagName)) { if (!/\(continued\)$/.test(p.textContent!)) p.append(' (continued)'); } else if (!headRow(p) && !p.matches('.head')) p.remove(); p = q; }
+        for (let p = h; p;) { const q = p.previousElementSibling; if (p === h && n !== of(at) && HEADS.includes(p.tagName)) { if (!/\(continued\)$/.test(p.textContent!)) p.append(' (continued)'); } else if (!headRow(p) && !p.matches('.head, .drawings.one')) p.remove(); p = q; }
       }
       for (let n: Element = at; n !== part;) { const up: Element = n.parentElement!; while (n.nextElementSibling) n.nextElementSibling.remove(); if (n === at) n.remove(); n = up; }
     });

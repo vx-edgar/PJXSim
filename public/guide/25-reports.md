@@ -128,7 +128,7 @@ The pictures of the stage keep their dark background in both. To print dark page
 
 **What it is for:** a report that reads well with two projectors or with fifty.
 
-**How to use it:** nothing to do. Pictures stand on a grid that fills the page and are never cropped. A list or table that is too long goes on on the next page, and nothing prints outside its page.
+**How to use it:** nothing to do. Pictures stand on a grid that fills the page and are never cropped. A list or table that is too long goes on on the next page, with the picture its marks point to, and nothing prints outside its page.
 
 ## The title block
 
