@@ -35,7 +35,7 @@ export const AppNotes = () => <>
 export const UnsavedDot = () => <span class={`unsaved-dot${app.actions.file.unsaved.value ? ' on' : ''}`} data-help="project.unsaved" role="status" aria-label={app.actions.file.unsaved.value ? 'Unsaved changes' : 'Saved'} />;
 export const ProjectName = () => { const { store } = app, p = store.project.value;
   return <input class="project-name" aria-label="Project name" value={p.name} disabled={looking.value}
-    onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.commit('Rename project', (d) => { d.name = v; }); }} />; };
+    onChange={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== p.name) store.rename(v); }} />; };
 
 export function TopBar() {
   const { store } = app;

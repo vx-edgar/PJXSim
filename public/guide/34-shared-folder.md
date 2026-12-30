@@ -52,7 +52,7 @@ Everyone who uses the folder sees it: on **Home**, when you have a project open,
 
 **What it is for:** giving a project a better name for everyone.
 
-**How to use it:** on **Home**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**.
+**How to use it:** on **Home**, in **Shared folder**, point at a project and press the pencil at its top right (on an iPad it is always there). Type the name and press **Enter**. You can also type it in the title bar and save. When another project in the folder has that name, yours gets a number.
 
 ![A project being renamed on Home](img/03-rename.jpg)
 

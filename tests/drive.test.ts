@@ -36,9 +36,9 @@ describe('shares', () => {
   });
   it('stay through Undo and Redo', () => {
     const s = createStore(emptyProject());
-    s.commit('Rename', (d) => { d.name = 'A'; }); s.commit('Share preview', (d) => { d.shares = [share]; }, { amend: true });
-    s.undo(); expect(s.project.value.name).not.toBe('A'); expect(s.project.value.shares).toEqual([share]);
-    s.redo(); expect(s.project.value.name).toBe('A'); expect(s.project.value.shares).toEqual([share]);
+    s.commit('Edit', (d) => { d.sprinkles.a = 'A'; }); s.commit('Share preview', (d) => { d.shares = [share]; }, { amend: true });
+    s.undo(); expect(s.project.value.sprinkles.a).toBeUndefined(); expect(s.project.value.shares).toEqual([share]);
+    s.redo(); expect(s.project.value.sprinkles.a).toBe('A'); expect(s.project.value.shares).toEqual([share]);
   });
 });
 

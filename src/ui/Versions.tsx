@@ -25,7 +25,7 @@ export function Versions() {
                 <button class="btn" data-help="versions.restore" disabled={i === 0} onClick={async () => {
                   try {
                     const old = await restore(store.project.value.id, v.at);
-                    store.commit('Restore earlier version', (d) => { Object.assign(d, old, { id: d.id }); });
+                    store.commit('Restore earlier version', (d) => { Object.assign(d, old, { id: d.id, name: d.name }); });
                     toast('Earlier version restored'); close();
                   } catch (e) { toast((e as Error).message); }
                 }}>{i === 0 ? 'Current' : 'Restore'}</button></li>
