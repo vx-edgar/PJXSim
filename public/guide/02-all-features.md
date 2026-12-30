@@ -16,6 +16,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Rename a project](03-home-and-projects.md#rename-a-project) | The name shows in Recent, on the report and in the names of saved files |
 | [Undo and redo](03-home-and-projects.md#undo-and-redo) | Taking back a mistake |
 | [Versions](03-home-and-projects.md#versions) | Going further back than undo, for example to this morning |
+| [Snapshots](03-home-and-projects.md#snapshots) | Keeping the project as it is now, under your own name |
 
 ## The 3D view
 
@@ -202,6 +203,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
 | [Count the views](26-share-preview.md#count-the-views) | Knowing if your client opened the share, how many times, and when |
 | [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping or starting a link |
+| [Change what a link shows](26-share-preview.md#change-what-a-link-shows) | Another version behind the same link and PIN |
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
 | [Your author name](34-shared-folder.md#your-author-name) | Your own name on projects instead of your Google account's |
 | [Rename a shared project](34-shared-folder.md#rename-a-shared-project) | A better name for everyone, from Home |

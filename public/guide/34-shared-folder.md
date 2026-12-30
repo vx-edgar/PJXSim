@@ -140,9 +140,9 @@ A request lapses about five minutes after you close PJxSim.
 
 **What it is for:** going back to where someone left off, before the next person's changes.
 
-**How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request. Open the project, press **File › Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
+**How to use it:** PJxSim keeps a snapshot by itself each time someone releases the project or approves a request, and you can [add your own](03-home-and-projects.md#snapshots). Open the project, press **File › Versions**, and press **Open** on the snapshot you want. It opens as a project of its own, so the shared one stays as it is.
 
-**Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) named after the person and the time. You can then switch between the two layouts. Undo takes it back.
+**Add as option** puts the snapshot in the project you are editing, as a new [design option](24-layers-and-options.md#design-options) with the snapshot's name, or the person and the time. You can then switch between the two layouts. Undo takes it back.
 
 - The option holds everything the snapshot had: surfaces, models, projectors, anchors and arrays, switched-off items too. Your other options stay as they are.
 

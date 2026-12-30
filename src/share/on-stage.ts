@@ -1,13 +1,17 @@
 // Pictures and figures need what they show on stage: each option or zone is put there for a moment, then the person's own comes back.
 import { app } from '../ui/app-parts';
 import { switchOption } from '../model/options';
+import { solo } from '../core/view-prefs';
 import type { Project } from '../model/types';
 
 // The app takes no input until the returned function is called: an edit would land in the wrong place, or change a report half way.
+let holds = 0; // one may start inside another
+export const held = () => holds > 0;
 export function hold() {
+  holds++;
   const page = document.getElementById('app'), stop = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
   page?.setAttribute('inert', ''); window.addEventListener('keydown', stop, true);
-  return () => { page?.removeAttribute('inert'); window.removeEventListener('keydown', stop, true); };
+  return () => { if (!--holds) page?.removeAttribute('inert'); window.removeEventListener('keydown', stop, true); };
 }
 // Meanwhile the app takes no input. A zone other than the open one is looked at as a whole.
 export async function onStage(list: Project[], work: (p: Project) => Promise<void>) {
@@ -30,5 +34,19 @@ export async function onStage(list: Project[], work: (p: Project) => Promise<voi
       vp.sync.resync(); free!();
       if (zone !== own.activeZoneId) camera();
     }
+  }
+}
+// A snapshot of the project on stage for a moment, for its share preview. It goes by the project's own id, so nothing takes it for another project,
+// and what saves or sends the project by itself waits (held), so it never lands in the project's place.
+export async function borrow<T>(old: Project, work: () => Promise<T>): Promise<T> {
+  const { store, vp } = app, own = store.project.value, cam = vp.currentView(), view = vp.view.value, only = solo.value, free = hold(), guard = store.guard;
+  store.guard = { on: () => true, refused: () => {} };
+  try {
+    solo.value = null; store.peek({ ...old, id: own.id }); vp.sync.resync();
+    return await work();
+  } finally {
+    store.guard = guard; store.peek(own); vp.sync.resync(); solo.value = only;
+    if (cam) vp.applyView(cam); else vp.setView(view);
+    free();
   }
 }

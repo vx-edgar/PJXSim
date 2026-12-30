@@ -1,16 +1,26 @@
 // A share preview with a PIN: the whole page is encrypted, first picture included, inside a small page that asks for the PIN.
 // The PIN is all that protects it, so a short one can be guessed by a computer that has the file; each guess is made slow.
+import { fromBase64 } from '../model/file';
 import { base64 } from './payload';
 
 export const PIN_MIN = 4;
 const TURNS = 600_000, SLICE = 48 << 20; // a multiple of 3, so the slices' texts join up; one text can't be endless
 
-async function encrypt(data: Blob, pin: string): Promise<Blob> {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+async function keyOf(pin: string, salt: BufferSource): Promise<CryptoKey> {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: TURNS }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: TURNS }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function encrypt(data: Blob, pin: string): Promise<Blob> {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), key = await keyOf(pin, salt);
   const plain = await new Response(data.stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
   return new Blob([salt, iv, await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, plain)]);
+}
+
+// The page inside a locked one, for the owner, who knows the PIN.
+export async function unlockPage(locked: Blob, pin: string): Promise<Blob> {
+  const parts = [...(await locked.text()).matchAll(/ data-box>([^<]*)</g)].map((m) => fromBase64(m[1])), box = await new Blob(parts).arrayBuffer();
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.slice(16, 28) }, await keyOf(pin, box.slice(0, 16)), box.slice(28));
+  return new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))).blob();
 }
 
 // Runs in the client's browser, on its own: no imports, and no backslashes or template marks inside.
