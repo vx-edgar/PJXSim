@@ -359,7 +359,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Share preview, Preview: you see the client's page before anything is sent.
 - [ ] Snapshot link with a PIN: opens on a phone or another computer after the PIN. Change the project and Save: the snapshot stays the same.
 - [ ] Tick two options: the client switches between them. An option you did not tick is not there.
-- [ ] Shared so far shows the PIN again. Switch a link off: it no longer opens, and its line stays with the date. Switch it on: the same link and PIN open again.
+- [ ] Shared so far shows the PIN again. Switch a link off: it no longer opens, and its line stays with the date. Switch it on: the same link and PIN open again. The bin asks first, then takes the share away for good.
 - [ ] File › Versions, Add snapshot with a name. Share preview, Change version on a snapshot link, pick it: the same link shows it, and an open page changes within seconds. Change it back the same way.
 - [ ] Live link, with the live cursor set up: the client sees your cursor with your name, and a projector moves on their screen while you drag it. Press Live to pause: nothing moves there any more.
 

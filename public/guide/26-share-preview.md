@@ -74,11 +74,13 @@ Forgot it? It is under **Shared so far**.
 
 ## Everything you shared
 
-**What it is for:** finding a link or a PIN again, and stopping or starting a link.
+**What it is for:** finding a link or a PIN again, and stopping, starting or deleting a link.
 
 **How to use it:** open **File › Share preview** again. **Shared so far**, on the right, lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again. The switch at the end of a line says **Sharing**; switch it off to close the link: nobody can open it any more, but its line stays, with the date you stopped it. Switch it on again to open the same link, with the same PIN, so your client can use the one they already have. A snapshot shows the stage as it was; a live link shows the project as it is now.
 
-A page a client has open closes too, within seconds. A file you sent can't be taken back. The pages of stopped links wait in **Client links** in your shared folder; if you delete one there, it can't start again. The list is kept in the project, so save the project after you share, stop or start.
+A page a client has open closes too, within seconds. A file you sent can't be taken back. The pages of stopped links wait in **Client links** in your shared folder.
+
+To take a share off the list, press the bin at the end of its line and then **Delete**. That is for good: the link never works again, and the versions kept with it and its views go too. For a file, only the line goes. The list is kept in the project, so save the project after you share, stop or start.
 
 ![Shared so far](img/26-shared.jpg)
 

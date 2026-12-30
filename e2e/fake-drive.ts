@@ -75,6 +75,7 @@ export class FakeDatabase {
       r.setHeader('Access-Control-Allow-Origin', '*'); r.setHeader('Access-Control-Allow-Methods', '*'); r.setHeader('Access-Control-Allow-Headers', '*'); r.setHeader('Access-Control-Allow-Private-Network', 'true');
       if (q.method === 'OPTIONS') { r.writeHead(204).end(); return; }
       const say = (to: Iterable<ServerResponse>, kind: string, data: unknown) => { for (const x of to) x.write(`event: ${kind}\ndata: ${JSON.stringify({ path: '/', data })}\n\n`); };
+      if (q.method === 'DELETE' && u.pathname.startsWith('/views/') && u.searchParams.get('auth') === 'ID') { delete this.views[u.pathname.slice(7, -5)]; r.end('null'); return; }
       const view = /^\/views\/([\w-]+)(\/on)?\.json$/.exec(u.pathname);
       if (view && q.method === 'GET') { if (this.old || u.searchParams.get('auth') !== 'ID') r.writeHead(401).end('{}'); else r.end(JSON.stringify(this.views[view[1]] ?? null)); return; }
       if (q.method === 'GET') { r.writeHead(200, { 'Content-Type': 'text/event-stream' }); say([r], 'put', this.rooms[room] ?? null); const all = this.heard.get(room) ?? new Set(); this.heard.set(room, all.add(r)); q.on('close', () => all.delete(r)); return; }
