@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { rangeFor, coverageLook, mapRamp } from '../core/view-prefs';
 import { lookUniforms, rampBar, rampHex, STRIPE } from './looks';
 import { globeClock, globeIndex } from './globe-patterns';
+import { patternOptions } from './patterns';
 import type { AnalysisMode, Project, Projector, Vec3 } from '../model/types';
 import { basis } from '../model/projector';
 import { frustumAtUnit } from '../model/frustum';
@@ -270,7 +271,7 @@ void main() {
   int patterns = 0;
   vec3 patternSum = vec3(0.0);
   float cover = 0.0;
-  float wSum = 0.0, luxW = 0.0, wLit = 0.0; vec3 colorW = vec3(0.0), patternW = vec3(0.0); // blend: each image fades out towards its edges, weights shared where images overlap
+  float wSum = 0.0, luxW = 0.0, wLit = 0.0; vec3 colorW = vec3(0.0), patternW = vec3(0.0); vec4 rims = vec4(0.0); bool outRim = false; // rims: the borders round the images (a = how many), which the blend leaves alone. blend: each image fades out towards its edges, weights shared where images overlap
 
   for (int i = 0; i < uCount; i++) {
     // fetch per-projector data only as far as this pixel gets: most pixels miss most projectors
@@ -329,7 +330,8 @@ void main() {
       pv = mix(own.rgb, ov.rgb, ov.a);
     }
     else if (t.x > 0.5) { patterns++; pv = texture(uPatterns, vec3(at, t.z)).rgb; }
-    if (i == uOut) { outC = pv; outW = w; }
+    bool onBorder = min(min(uv.x, 1.0 - uv.x) * u.w, min(uv.y, 1.0 - uv.y) * r.w / u.w) < t.y;
+    if (i == uOut) { outC = pv; outW = w; outRim = onBorder; }
     float area = z * z * (fr.y - fr.x) * (fr.w - fr.z);
     float cosA = z / dist;
     float l = passed * a.w * uEfficiency / area * cosT / cosA;
@@ -345,6 +347,7 @@ void main() {
       if (f.w > 0.0) { sharp += by * sharpOf(f.w * abs(t.w - 1.0 / z)); sharpBy += by; } else known = false;
     }
     pv *= dimmed(l * g); patternSum += pv; patternW += w * pv;
+    if (onBorder) rims += vec4(pv, 1.0);
     float own = 1000.0 * sqrt(area / r.w * cosA / cosT);
     if (own < pix) { // the finest image counts
       pix = own;
@@ -354,12 +357,12 @@ void main() {
 
   if (uStripes == 0) shadowed = false;
   if (uOut >= 0) { // black where its light meets nothing
-    fragColor = linearToOutputTexel(vec4(uHasSkin == 1 ? vec3(0.0) : outC * (uBlend == 1 && wSum > 0.0 ? outW / wSum : 1.0), 1.0));
+    fragColor = linearToOutputTexel(vec4(uHasSkin == 1 ? vec3(0.0) : outC * (uBlend == 1 && wSum > 0.0 && !outRim ? outW / wSum : 1.0), 1.0));
     return;
   }
   if (uXray > 0 && count == 0 && (uHasSkin == 0 || (uHasSkin == 2 && uXray == 1))) discard; // people stay, and a floor plan under the light
   bool blended = uBlend == 1 && wSum > 0.0;
-  if (blended) { lux = luxW / wSum; sent = sentW / wSum; patternSum = patternW / wSum; } // images cross-fade: no double-bright overlap
+  if (blended) { lux = luxW / wSum; sent = sentW / wSum; patternSum = rims.a > 0.0 ? rims.rgb / rims.a : patternW / wSum; } // images cross-fade: no double-bright overlap
   vec3 col = base;
   float stripe = step(0.5, fract((vWorld.x + vWorld.y + vWorld.z) * 6.0));
   if (uMode == 0 && uLook >= 0) {
@@ -538,14 +541,14 @@ export function updateAnalysisUniforms(mat: THREE.ShaderMaterial, project: Proje
   tex.needsUpdate = true;
 }
 
-// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up + pixels across, forward + the lens's reach (0 = not known), frustum, colour, pattern + 1 ÷ its focus,
+// One row of 10 RGBA texels per projector: position + lumens, right + pixel count, up + pixels across, forward + the lens's reach (0 = not known), frustum, colour, pattern + its border in pixels + layer + 1 ÷ its focus,
 // then a fold mirror's plate: centre + on flag, half-width vector, half-height vector.
 export function writeProjectorRows(a: Float32Array, projectors: Projector[], layers?: Map<string, number>) {
   projectors.forEach((p, i) => {
     const b = basis(p), f = frustumAtUnit(p), o = i * ROW * 4;
     tmp.set(p.color);
     a.set([...p.position, p.lumens, ...b.right, p.resX * p.resY, ...b.up, p.resX, ...b.forward, p.lens?.reach ?? 0, f.left, f.right, f.bottom, f.top, tmp.r, tmp.g, tmp.b, 1,
-      globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, 1, layers?.get(p.id) ?? 0, p.lens ? 1 / p.lens.at : 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
+      globeIndex(p.pattern) >= 0 ? 3 + globeIndex(p.pattern) : p.pattern === 'surface' ? 2 : layers?.has(p.id) ? 1 : 0, p.pattern && patternOptions(p).border ? patternOptions(p).borderWidth : 0, layers?.get(p.id) ?? 0, p.lens ? 1 / p.lens.at : 0, // 3 and up: a dome and globe pattern; 2: the lit surface's own content, with the layer's overlays on top
       ...(p.fold ? [...p.fold.c, 1, ...p.fold.u, 0, ...p.fold.v, 0] : new Array(12).fill(0))], o);
   });
 }

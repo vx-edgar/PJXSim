@@ -30,6 +30,7 @@
 - **Shadows are off by default:** a new or opened project starts without the stripes. Press **Shadows** when you want them. See [Shadows](19-ambient-and-blend.md#shadows).
 - **Stop and start a share link:** **Stop sharing** closes a link but keeps it in the list, with its name, options and PIN. **Start sharing** opens the same link again. See [Everything you shared](26-share-preview.md#everything-you-shared).
 - **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
+- **Borders stay visible over the blend:** with **Border round the image** on, the border no longer fades where images overlap. See [Pattern options](15-test-patterns.md#pattern-options).
 
 ## 29 December 2026
 
