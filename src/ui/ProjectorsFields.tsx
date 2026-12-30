@@ -70,8 +70,8 @@ export function ProjectorsFields({ list }: { list: Projector[] }) {
     <Group title={title('Light')}>
       <div class="xyz">
         <Num label="Lumens" step={100} digits={0} reset={model?.lumens} {...shared(list, (x) => x.lumens)} onCommit={(v) => patch('Lumens', { lumens: Math.max(1, v) })} />
-        <label class="f"><span>{same(list, (x) => x.color) ? 'Colour' : 'Colour (mixed)'}</span><input type="color" aria-label="Colour" class="swatch" value={first.color} onChange={(e) => patch('Colour', { color: e.currentTarget.value })} /></label>
-        <label class="f"><span>{same(list, (x) => x.bodyColor ?? x.color) ? 'Body colour' : 'Body colour (mixed)'}</span><input type="color" aria-label="Body colour" class="swatch" value={first.bodyColor ?? first.color} onChange={(e) => patch('Body colour', { bodyColor: e.currentTarget.value })} /></label>
+        <label class="f"><span>{same(list, (x) => x.color) ? 'Colour' : 'Colours'}</span><input type="color" aria-label="Colour" class="swatch" value={first.color} onChange={(e) => patch('Colour', { color: e.currentTarget.value })} /></label>
+        <label class="f"><span>{same(list, (x) => x.bodyColor ?? x.color) ? 'Body colour' : 'Body colours'}</span><input type="color" aria-label="Body colour" class="swatch" value={first.bodyColor ?? first.color} onChange={(e) => patch('Body colour', { bodyColor: e.currentTarget.value })} /></label>
       </div>
     </Group>
     <Group title={title('Position')}>
