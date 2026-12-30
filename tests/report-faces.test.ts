@@ -1,5 +1,5 @@
 import { test, expect } from 'vitest';
-import { blends, depthOfLight, evenness, findFaces, judged, levelShift, ninePoints, projectorsOn, together, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
+import { behindFront, blends, depthOfLight, evenness, findFaces, judged, levelShift, ninePoints, projectorsOn, together, views, zoomRoom, type Hit, type Tri } from '../src/report/faces';
 import { targetChecks } from '../src/report/checks';
 import { createProjector } from '../src/model/projector';
 import power from '../src/library/data/power.json';
@@ -56,6 +56,24 @@ test('nine points, top left first, and how even they are; none where no light la
   expect(spots.map((s) => s.lux && Math.round(s.lux))).toEqual([null, null, null, 50, 100, 100, 50, 100, 100]);
   expect(spots[0].point.map((x) => +x.toFixed(2))).toEqual([-2, 5, 0]);
   expect(evenness(spots)).toBeCloseTo(50);
+});
+
+test('a dim wall hidden far behind the front is left out, one that is only set back or gets most of the light is not', () => {
+  const hidden = (rear: number, lux: number, ...x: Parameters<typeof wall>) => { const back = wall(...x); back.hits = back.hits.map((h) => ({ ...h, lux })); return behindFront(scene(wall(-6, 6, 0), back).faces).map((f) => Math.round(f.off)).includes(rear); };
+  expect(hidden(-14, 40, -5, 5, -14)).toBe(true);
+  expect(hidden(-2, 40, -5, 5, -2)).toBe(false); // near: a recess
+  expect(hidden(-14, 40, 7, 17, -14)).toBe(false); // beside the front, in full view
+  expect(hidden(-14, 400, -5, 5, -14)).toBe(false); // behind a gauze
+});
+
+test('nine points of a wall partly behind another part go to where its light lands, in their own ninth', () => {
+  const w = wall(-9, 9, 0); w.hits = w.hits.filter((h) => Math.abs(h.point[0]) > 7.5 && h.point[1] < 5.5); // only its two ends are free
+  const spots = ninePoints(findFaces(w.hits, w.tris).faces[0]);
+  expect(spots.map((s) => s.lux != null)).toEqual([true, false, true, true, false, true, true, false, true]);
+  for (const s of spots.filter((x) => x.lux != null)) expect(Math.abs(s.point[0])).toBeGreaterThan(8); // the middle of the free strip, not its edge
+  expect(evenness(spots)).toBeCloseTo(100);
+  const crumb = wall(-9, 9, 0); crumb.hits = crumb.hits.filter((h) => h.point[0] < -3 || (h.point[0] > 8.8 && h.point[1] > 5.5)).map((h) => (h.point[0] > 0 ? { ...h, lux: 5 } : h)); // a dim corner far off
+  expect(ninePoints(findFaces(crumb.hits, crumb.tris).faces[0])[2].lux).toBeNull();
 });
 
 test('blend: how wide two images overlap, and one inside the other', () => {

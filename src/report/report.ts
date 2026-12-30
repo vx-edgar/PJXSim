@@ -189,7 +189,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const b = (x: { lux: Span; nits: Span }, k: keyof Span) => (nits ? x.nits : x.lux)[k].toFixed(0);
   const { CONSULTANT_CSS, DOME_CSS, ...pro } = await import('./consultant'), seen = await pro.study(prj, shown, facts, room);
   const walls = all && seen.mean, main = walls ?? all; // several faces: the figures are those of its faces, as in the checks; the colours stay as in the 3D view
-  const uncounted = walls && !walls.all ? '<p class="note">Small parts (ledges, window sides, small domes) are not counted.</p>' : '';
+  const uncounted = walls && !walls.all ? '<p class="note">Small parts (ledges, window sides, small domes) and walls hidden far behind the front are not counted.</p>' : '';
   fitAutoRanges(p, all);
 
   // snapshots

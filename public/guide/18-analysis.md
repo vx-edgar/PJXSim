@@ -25,7 +25,7 @@ The modes colour the surfaces to show what the projectors do. Pick one on the ri
 **How to use it**
 
 1. Press **Coverage**. Lit areas take the coverage look, with a thin line around each image.
-2. Look for the **brighter** areas, where two images overlap, and the **striped** ones, where something blocks the light ([Shadows](19-ambient-and-blend.md#shadows)). The key at the bottom right shows the colours.
+2. Look for the **brighter** areas, where two images overlap, and for places left plain inside an image, where something blocks the light. Press [Shadows](19-ambient-and-blend.md#shadows) to mark those with stripes. The key at the bottom right shows the colours.
 
 ![Coverage](img/18-coverage.jpg)
 

@@ -12,12 +12,13 @@ const look = (page: Page, how: 'view' | 'report') => page.evaluate(async (how) =
 }, how);
 const differ = (a: number[], b: number[]) => a.filter((v, i) => i % 4 === 1 && Math.abs(v - b[i]) > 20).length; // by green
 
-for (const renderer of ['webgl', 'webgpu']) test(`Shadows only adds the stripes: blocked light shows neither way, reports keep them, on again in the next project (${renderer})`, async ({ page }, info) => {
+for (const renderer of ['webgl', 'webgpu']) test(`Shadows only adds the stripes: blocked light shows neither way, reports keep them, off again in the next project (${renderer})`, async ({ page }, info) => {
   test.skip(info.project.name === 'webgpu' && renderer === 'webgl');
   await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ units: 'm', unitsRev: 1, renderer: r })); }, renderer);
   await freshPreset(page);
   const button = page.getByRole('button', { name: 'Shadows', exact: true }), key = page.locator('.legend').getByText('shadow', { exact: true });
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAttribute('aria-pressed', 'false'); await expect(key).toHaveCount(0); // off until asked for
+  await button.click();
   await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('One', (d: any) => { d.projectors = [d.projectors[0]]; d.surfaces = [d.surfaces[0]]; }); });
   const open = await look(page, 'view');
   await page.evaluate(() => { // a wide board close in front of the lens: most of its image is blocked
@@ -38,7 +39,6 @@ for (const renderer of ['webgl', 'webgpu']) test(`Shadows only adds the stripes:
   await expect(key).toBeVisible();
   expect(differ(await look(page, 'view'), on)).toBeLessThan(10);
 
-  await button.click();
   await page.evaluate(() => { const { store } = (window as any).__pjx.app; store.load({ ...store.project.value, id: 'next' }); });
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
 });
