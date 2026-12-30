@@ -889,3 +889,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open another zone, press **Paste**: the item is there, on the same spot. The same in another option.
 - [ ] Computer: **⌘C** / **Ctrl+C**, open another zone or option, **⌘V** / **Ctrl+V**. Also by a right-click on the empty part of the list.
 - [ ] Copy a component to a new empty zone: it comes with its parts.
+
+## One name for one shared project (30 December)
+
+- [ ] Open a shared project, **Save as** with a new name, then press **Undo**: the last edit goes, the new name stays.
+- [ ] Type the name of another shared project in the title bar and save: yours gets a number.

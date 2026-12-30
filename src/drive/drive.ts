@@ -285,10 +285,10 @@ export async function save(p: Project, as: boolean, auto = false): Promise<'here
     if (looking) { p = app.store.project.value; looking = null; status(); app.store.look(p); } // a copy of our own from here on, as it is on screen
     if (a.id === 'here') return 'here';
     const name = a.field.trim() || p.name;
-    if (name !== p.name) { app.store.commit('Rename project', (d) => { d.name = name; }); p = app.store.project.value; }
+    if (name !== p.name) { app.store.rename(name); p = app.store.project.value; }
     try {
       const free = await soon(freeName(name));
-      if (free !== name) { app.store.commit('Rename project', (d) => { d.name = free; }); p = app.store.project.value; }
+      if (free !== name) { app.store.rename(free); p = app.store.project.value; }
       await queue(p, { to: free });
       return 'done';
     } catch (e) { if (!cut(e)) throw e; await queue(p, { to: name }); later(e); return 'wait'; }
@@ -361,7 +361,9 @@ async function goUp(w: Waiting) {
     if (!w.clash) { await editWaiting((l) => l.map((x) => (x.at === w.at ? { ...x, clash: true } : x))); toast(`“${w.name}” was changed in two places. ${app.store.project.value.id === w.project ? 'Press Save' : 'Open it from the shared folder'} to choose`, 9000); }
     return;
   }
-  const name = !f ? await freeName(w.name) : w.was && stem(fileName(w.was)) === stem(f.name) ? w.name : stem(f.name); // renamed there since: that name stays
+  // Renamed there since: that name stays. Renamed here: ours, with a number when another file has it.
+  const ours = !f || (!!w.was && stem(fileName(w.was)) === stem(f.name) && stem(fileName(w.name)) !== stem(f.name));
+  const name = ours ? await freeName(w.name, f?.id) : stem(f!.name);
   const done = sent(w, there ? f! : await put(w, name));
   await done.kept.catch(() => {});
   status();

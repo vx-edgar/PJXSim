@@ -67,7 +67,7 @@ export async function runRename({ kind, id: which, name }: HomeRename) {
   if (!id) return;
   if (store.project.value.id === id) {
     const on = store.guard?.on() && file.entry(id)?.drive?.id; // released, or only looked at: its file takes the name
-    if (shared) file.follow(name); else if (on) file.follow(await (await import('../drive/list')).renameFile(on, name)); else store.commit('Rename project', (d) => { d.name = name; });
+    if (shared) file.follow(name); else if (on) file.follow(await (await import('../drive/list')).renameFile(on, name)); else store.rename(name);
     if (!await app.flushAutosave()) throw new Error('the change could not be kept in this browser');
   } else if (!shared) { await renameRecent(id, name); file.touched(id); }
   else if ((await listRecent()).some((r) => r.id === id)) { await renameRecent(id, name); file.link(id, { ...file.entry(id)!.drive!, name }); }

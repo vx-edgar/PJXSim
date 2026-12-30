@@ -46,9 +46,10 @@ test('desktop: Save asks where once, then writes to that file, also after a rest
   await expect(light(page)).toBeHidden();
   expect((await dialogs(page)).length).toBe(1);
 
-  await rename(page, 'Third'); await expect(light(page)).toBeVisible();
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('Rename surface', (d: any) => { d.surfaces[0].name = 'Back wall'; })); await expect(light(page)).toBeVisible();
   await page.evaluate(() => (window as any).__pjx.app.store.undo()); await expect(light(page)).toBeHidden(); // back to what the file has
   await page.evaluate(() => (window as any).__pjx.app.store.redo()); await expect(light(page)).toBeVisible();
+  await rename(page, 'Third');
   await page.evaluate(() => (window as any).__pjx.app.flushAutosave());
 
   await page.reload(); // the app restarts and opens the last project behind Home
