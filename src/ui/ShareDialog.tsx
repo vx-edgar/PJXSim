@@ -5,14 +5,16 @@ import { app, overlay, openSharing } from './app-parts';
 import { progress, toast } from '../actions';
 import { newId } from '../core/ids';
 import { driveConfig } from '../drive/config';
-import { everyOption } from '../model/options';
+import { everyOption, inOption } from '../model/options';
 import type { Project, Share, Version } from '../model/types';
 import type { ClientPage } from '../share/client-file';
+import { lineKey, linesOf } from '../share/client-project';
 import { PIN_MIN } from '../share/lock';
 import { listSnapshots, nameOf, type Snapshot } from '../store/snapshots';
 import { IconCopy, IconTrash } from './icons';
 import { nextName, sharesOf, showing, versionsOf } from '../share/versions';
 import { registerHelp } from './help';
+import { nameOf as lineName } from './Outliner';
 
 const KIND = { snapshot: 'Snapshot', live: 'Live', file: 'File' };
 const WAYS: [Share['kind'], string, string][] = [
@@ -35,6 +37,7 @@ export function ShareDialog() {
   const [seen, setSeen] = useState<{ s: Share; page: ClientPage; html: string } | null>(null); // the client's page, looked at before it goes out
   const [ticked, setTicked] = useState([p.activeLayerId]), [busy, setBusy] = useState(false), [made, setMade] = useState('');
   const [snaps, setSnaps] = useState<Snapshot[]>([]), [old, setOld] = useState<{ of: Snapshot; p: Project } | null>(null), all = everyOption(old?.p ?? p); // old: the snapshot chosen for a link
+  const [hidden, setHidden] = useState<string[]>([]); // the unticked dimensions, by lineKey
   const [views, setViews] = useState<Record<string, number[]> | string>('');
   useEffect(() => { if (linkable && shares.length) void import('../drive/views').then((m) => m.readViews(shares)).then(setViews, (e) => setViews(`The views can’t be shown: ${(e as Error).message}`)); }, [shares.length]);
   const findSnaps = () => { void listSnapshots(p).then((x) => setSnaps(x.list), () => {}); };
@@ -43,13 +46,15 @@ export function ShareDialog() {
   const [link, setLink] = useState<{ linkOf: (id: string) => string } | null>(null);
   useState(() => { if (linkable) void import('../drive/link').then((m) => setLink({ linkOf: m.linkOf })); });
   const close = () => { overlay.value = null; }, code = pin.trim(), short = !!code && code.length < PIN_MIN, options = all.filter((l) => ticked.includes(l.id));
+  const lines = options.map((o) => { const q = inOption(old?.p ?? p, o.id); return { ...o, q, list: linesOf(q).map((m) => ({ m, key: lineKey(o.id, m.id) })) }; }).filter((o) => o.list.length), keys = lines.flatMap((o) => o.list.map((x) => x.key));
+  const off = keys.filter((k) => hidden.includes(k)), leftOut = off.length ? { hidden: off } : {};
   // amend: not an undo step
   const keep = (fn: (list: Share[]) => Share[]) => store.commit('Share preview', (d) => { d.shares = fn(d.shares ?? []); }, { amend: true });
   const copy = (s: Share) => navigator.clipboard.writeText(link!.linkOf(s.fileId!)).then(() => toast('Link copied', 2000), () => { setMade(s.id); toast('Select the link and copy it'); });
   const token = async () => { const a = await import('../drive/auth'); try { await a.token(); } catch (e) { if (!(e instanceof a.NeedSignIn)) throw e; await a.signIn(); } };
   const run = async (work: () => Promise<void>, not = 'make the share preview') => { setBusy(true); try { await work(); } catch (e) { toast(`Could not ${not}: ${(e as Error).message ?? e}`, 8000); } setBusy(false); };
   const make = async () => {
-    const s: Share = { id: newId('shr'), project: p.id, name: name.trim() || `Version ${shares.length + 1}`, kind, options: options.map(({ id, name }) => ({ id, name })), at: Date.now(), ...(code ? { pin: code } : {}), ...(kind === 'live' ? { room: crypto.randomUUID() } : { views: crypto.randomUUID() }) };
+    const s: Share = { id: newId('shr'), project: p.id, name: name.trim() || `Version ${shares.length + 1}`, kind, options: options.map(({ id, name }) => ({ id, name })), ...leftOut, at: Date.now(), ...(code ? { pin: code } : {}), ...(kind === 'live' ? { room: crypto.randomUUID() } : { views: crypto.randomUUID() }) };
     const [{ clientPage }, { what }] = await Promise.all([import('../share/client-file'), import('../drive/link')]);
     const page = await (old ? (await import('../share/on-stage')).borrow(old.p, () => clientPage(what(s))) : clientPage(what(s)));
     return page && { s, page };
@@ -86,19 +91,25 @@ export function ShareDialog() {
   const open = (s: Snapshot, then: (x: { of: Snapshot; p: Project }) => void) => run(async () => { const bar = progress('Opening the snapshot…'); try { then({ of: s, p: await s.read(bar.step) }); } finally { bar.close(); } }, `open “${nameOf(s)}”`);
   const choose = (s: Snapshot) => open(s, (x) => pick(s.id, x));
   const show = (x: { of: Snapshot; p: Project } | null) => { setOld(x); setTicked([(x?.p ?? p).activeLayerId]); }; // for a new share
-  const begin = (s: Share) => { setName(nextName(p)); setTicked([p.activeLayerId]); setOld(null); setChange({ id: s.id, to: '' }); findSnaps(); };
+  const begin = (s: Share) => { setName(nextName(p)); setTicked([p.activeLayerId]); setOld(null); setHidden(showing(s).hidden ?? []); setChange({ id: s.id, to: '' }); findSnaps(); };
   const swap = (s: Share, to: string) => run(async () => {
     await token();
     const from = versionsOf(p).find((x) => x.version.id === to), shown = options.map(({ id, name }) => ({ id, name }));
-    const version: Version = from?.version ?? (old ? { id: `${old.of.id}:${shown.map((o) => o.id).join()}`, name: nameOf(old.of), at: old.of.at, options: shown } : { id: newId('shr'), name: name.trim() || nextName(p), at: Date.now(), options: shown });
+    const version: Version = from?.version ?? (old ? { id: [old.of.id, shown.map((o) => o.id).join(), ...off].join(':'), name: nameOf(old.of), at: old.of.at, options: shown, ...leftOut } : { id: newId('shr'), name: name.trim() || nextName(p), at: Date.now(), options: shown, ...leftOut });
     const edit = (fn: (x: Share) => Partial<Share>) => keep((list) => list.map((x) => (x.id === s.id ? { ...x, ...fn(x) } : x)));
     if (!await (await import('../drive/link')).changeLink(s, version, from ?? old?.p, (page) => edit((x) => ({ kept: [...x.kept ?? [], page] })))) return;
-    edit(() => ({ shows: version })); setChange(null); setOld(null); toast(`The link “${s.name}” now shows “${version.name}”`);
+    edit(() => ({ shows: version })); setChange(null); setOld(null); setHidden([]); toast(`The link “${s.name}” now shows “${version.name}”`);
   }, `change “${s.name}”`);
   const said = (list: Version['options']) => list.map((o) => all.find((l) => l.id === o.id)?.name ?? o.name).join(', ');
   const pickRow = (help: string, id: string, title: string, note: string, go: () => void, now = false) => <button key={id} role="radio" data-help={help} aria-checked={change!.to === id} aria-label={title} disabled={busy || now} onClick={go}><b>{title}</b>{now && <i class="tag">Shown now</i>}<span>{note}</span></button>;
   const picker = all.length > 1 && <fieldset class="share-options"><legend>{p.zones ? 'Zones and options your client sees' : 'Options your client sees'}</legend>
     {all.map((l) => <label key={l.id}><input type="checkbox" data-help="share.option" aria-label={l.name} checked={ticked.includes(l.id)} onChange={(e) => setTicked(e.currentTarget.checked ? [...ticked, l.id] : ticked.filter((x) => x !== l.id))} />{l.name}</label>)}</fieldset>;
+  const flip = (which: string[], on: boolean) => setHidden(on ? hidden.filter((k) => !which.includes(k)) : [...hidden, ...which]);
+  const onItem = (q: Project, id?: string) => [...q.surfaces, ...q.projectors].find((x) => x.id === id)?.name;
+  const dims = keys.length > 0 && <fieldset class="share-options share-dims"><legend>Dimensions your client sees</legend>
+    {keys.length > 1 && <label><input type="checkbox" data-help="share.dims" aria-label="All dimensions" ref={(e) => { if (e) e.indeterminate = off.length > 0 && off.length < keys.length; }} checked={!off.length} onChange={(e) => flip(keys, e.currentTarget.checked)} />All<span class="muted small">{keys.length - off.length} of {keys.length}</span></label>}
+    <div>{lines.map((o) => <section key={o.id} role="group" aria-label={`Dimensions in ${o.name}`}>{options.length > 1 && <h4>{o.name}</h4>}
+      {o.list.map(({ m, key }) => { const name = lineName(m), at = onItem(o.q, m.aAt?.id ?? m.bAt?.id); return <label key={key}><input type="checkbox" data-help="share.dim" aria-label={name} checked={!hidden.includes(key)} onChange={(e) => flip([key], e.currentTarget.checked)} /><span>{name}</span>{at && <span class="muted small">{at}</span>}</label>; })}</section>)}</div></fieldset>;
   const done = shares.find((s) => s.id === made);
   const address = (s: Share) => <div class="share-link"><input class="field" readOnly aria-label={`Link of ${s.name}`} data-help="share.link" value={link?.linkOf(s.fileId!) ?? ''} onFocus={(e) => e.currentTarget.select()} /><button class="btn primary" data-help="share.copy" onClick={() => copy(s)}>Copy link</button></div>;
   const send = busy ? 'Working…' : kind === 'file' ? 'Save the file' : 'Get the link';
@@ -120,10 +131,10 @@ export function ShareDialog() {
           <h3>Shared before</h3>
           {versionsOf(p).map(({ version: v }) => pickRow('share.version', v.id, v.name, `${said(v.options)} · ${day(v.at)}`, () => pick(v.id), v.id === showing(other).id))}
         </div>
-        {(!change!.to || old) && picker}
+        {(!change!.to || old) && <>{picker}{dims}</>}
         {!change!.to && <label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the version" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>}
         {(!change!.to || old) && !options.length && <p class="small warn" role="status">Tick at least one option.</p>}
-        <div class="dialog-foot"><button class="btn" data-help="share.back" disabled={busy} onClick={() => { pick(''); setChange(null); }}>Back</button>
+        <div class="dialog-foot"><button class="btn" data-help="share.back" disabled={busy} onClick={() => { pick(''); setChange(null); setHidden([]); }}>Back</button>
           <button class="btn primary" data-help="share.swap" disabled={busy || ((!change!.to || !!old) && !options.length)} onClick={() => void swap(other, change!.to)}>{busy ? 'Working…' : 'Change the link'}</button></div>
       </> : done ? <>
         <p class="muted">Whoever has it can view {p.name}{done.pin && <> with the PIN <b class="pin">{done.pin}</b></>}. {done.kind === 'live' ? (driveConfig.value?.liveUrl ? 'They see your cursor and your changes as you work.' : 'It updates every time you save.') : 'It stays as the stage is now.'}</p>
@@ -142,6 +153,7 @@ export function ShareDialog() {
             {snaps.length > 0 && kind !== 'live' && <label class="f" data-help="share.from"><span>Your client sees</span><select class="field" data-help="share.from" aria-label="Your client sees" disabled={busy} value={old?.of.id ?? ''} onChange={(e) => { const s = snaps.find((x) => x.id === e.currentTarget.value); if (s) void open(s, show); else show(null); }}>
               <option value="">The stage as it is now</option>{snaps.map((s) => <option key={s.id} value={s.id}>{nameOf(s)} · {day(s.at)}</option>)}</select></label>}
             {picker}
+            {dims}
             <label class="f" data-help="share.name"><span>Name, for you</span><input class="field" data-help="share.name" aria-label="Name of the share" value={name} onInput={(e) => setName(e.currentTarget.value)} /></label>
             <label class="f" data-help="share.pin"><span>PIN code, optional</span><input class="field" data-help="share.pin" autocomplete="off" aria-label="PIN code" placeholder={`At least ${PIN_MIN} characters`} value={pin} onInput={(e) => setPin(e.currentTarget.value)} /></label>
             <p class={short || !options.length ? 'small warn' : 'muted small'} role="status">{!options.length ? 'Tick at least one option.' : short ? `The PIN needs at least ${PIN_MIN} characters.` : 'You can look the PIN up here later. A longer one is harder to guess.'}</p>
@@ -154,7 +166,7 @@ export function ShareDialog() {
               : <ul>{[...shares].reverse().map((s) => { const v = showing(s); return <li key={s.id} class={s.stopped ? 'stopped' : undefined}>
                 <header><b>{s.name}</b><i class={`tag ${s.kind}`}>{KIND[s.kind]}</i>
                   {s.fileId && <label class="check"><span>{s.stopped ? 'Stopped' : 'Sharing'}</span><input type="checkbox" role="switch" data-help={s.stopped ? 'share.start' : 'share.stop'} aria-label={`Share ${s.name}`} checked={!s.stopped} disabled={busy || !linkable} onClick={(e) => { e.preventDefault(); void (s.stopped ? start(s) : stop(s)); }} /></label>}</header>
-                <p class="muted small">{s.shows ? <>Shows <span class="shows">{v.name}</span> · </> : ''}{said(v.options)} · {day(s.at)}{s.stopped && ` · stopped ${day(s.stopped)}`}</p>
+                <p class="muted small">{s.shows ? <>Shows <span class="shows">{v.name}</span> · </> : ''}{said(v.options)}{v.hidden?.length ? ` · without ${v.hidden.length} dimension${v.hidden.length > 1 ? 's' : ''}` : ''} · {day(s.at)}{s.stopped && ` · stopped ${day(s.stopped)}`}</p>
                 {typeof views === 'object' && <Views times={views[s.id]} />}
                 {asking === s.id ? <footer key="ask" role="group" aria-label={`Delete ${s.name}?`}><span class="small ask">{s.fileId ? `Delete for good? The link will never work again${s.kept?.length ? ', and the versions kept with it go too' : ''}.` : 'Delete this line? The file you sent keeps working.'}</span>
                   <button class="btn small" data-help="share.keep" disabled={busy} ref={focus} onClick={() => setAsking('')}>Cancel</button><button class="btn small danger" data-help="share.delete" disabled={busy} onClick={() => void drop(s)}>{busy ? 'Working…' : 'Delete'}</button></footer>
@@ -176,6 +188,8 @@ for (const [id, name, tip, desc] of [
   ['share.live', 'Live link', 'A link that follows your saves', 'Shows your client the project as you last saved it, always behind the same link. With the live cursor set up, they also see your cursor with your name and every change while you work. Live in the title bar pauses that.'],
   ['share.file', 'Save a file', 'One file to send yourself', 'Saves one .pjxV.html file that opens in a computer browser, also without internet.'],
   ['share.option', 'Option', 'Show this option to your client', 'Only ticked options are in the share. With more than one, your client switches between them from the same spot, on one colour scale; another zone opens on its own view.'],
+  ['share.dims', 'All dimensions', 'Tick or untick them all', undefined],
+  ['share.dim', 'Dimension', 'Show this dimension to your client', 'Unticked ones are left out of the share: the stage, the opening picture and the report. They stay in your project. A live link keeps your ticks at every Save, and shows dimensions you add later.'],
   ['share.name', 'Name of the share', 'Only you see it', 'Helps you tell your shares apart in the list below.'],
   ['share.pin', 'PIN code', 'Your client types it to open the share', 'At least 4 characters, digits or letters. The page is locked with it. A short PIN can be guessed by someone determined who has the link, so use a longer one for anything secret.'],
   ['share.preview', 'Preview', 'See what your client will see', 'Makes the client’s page and opens it here. Nothing leaves your computer until you press the button beside it.'], ['share.back', 'Back', 'Change something first', undefined],

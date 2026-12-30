@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { clientProject, clientVideos, frontView, openingView } from '../src/share/client-project';
+import { clientProject, clientVideos, frontView, leaveOut, lineKey, openingView } from '../src/share/client-project';
 import { resolveScene, measureOffset } from '../src/model/scene';
 import { createSeat, createSurface, emptyProject } from '../src/model/project';
 import { inOption, stageOf } from '../src/model/options';
@@ -95,6 +95,16 @@ describe('client project', () => {
   it('a dimension moved off its surface stays where it is drawn', () => {
     const p = scene(); p.measurements.push({ id: 'q', a: [0, 0, 0], b: [1, 0, 0], aAt: { id: 'b', f: [0, 0, 0] }, offset: [0, 0, 1] });
     const c = clientProject(p); expect(measureOffset(c, c.measurements[0])).toEqual(measureOffset(p, p.measurements[0])); expect(c.measurements[0].aAt).toBeUndefined();
+  });
+  it('leaves an unticked dimension out of its own option only, and keeps the rest', () => {
+    const line = (id: string) => ({ id, a: [0, 0, 0] as [number, number, number], b: [1, 0, 0] as [number, number, number] }), p = scene(), A = p.activeLayerId;
+    p.measurements.push(line('q'), line('r')); p.layers.push({ id: 'B', name: 'B', stage: stageOf({ measurements: [line('q'), line('r')] }) }); // a duplicated option has the same ids
+    const ids = (x: Project, o: string) => clientProject(inOption(x, o)).measurements.map((m) => m.id), before = JSON.stringify(p);
+    const one = leaveOut(p, [lineKey('B', 'q')]); expect([ids(one, A), ids(one, 'B')]).toEqual([['q', 'r'], ['r']]);
+    const there = leaveOut(inOption(p, 'B'), [lineKey(A, 'r'), lineKey('B', 'q')]); expect([ids(there, A), ids(there, 'B')]).toEqual([['q'], ['r']]); // whichever option is on stage
+    const zoned = { ...p, activeZoneId: 'z1', zones: [{ id: 'z1', name: 'One' }, { id: 'z2', name: 'Two', data: { ...scene(), layers: [{ id: 'C', name: 'C' }], activeLayerId: 'C', measurements: [line('q')] } }] } as Project;
+    expect(ids(leaveOut(zoned, [lineKey('C', 'q')]), 'C')).toEqual([]);
+    expect(JSON.stringify(p)).toBe(before); expect(leaveOut(p, [])).toBe(p);
   });
   it('does not change the project it is given', () => { const p = scene(), before = JSON.stringify(p); clientProject(p); expect(JSON.stringify(p)).toBe(before); });
 });

@@ -4,7 +4,7 @@ import { effect } from '@preact/signals';
 import * as THREE from 'three';
 import { app } from '../ui/app-parts';
 import { SURFACE_LAYER } from '../analysis/shadowmaps';
-import { clientOptions } from '../share/client-project';
+import { clientOptions, leaveOut } from '../share/client-project';
 import { changes, toItems, type Cursor, type Items } from '../share/live';
 import { held as staged } from '../share/on-stage';
 import { everyOption, inOption } from '../model/options';
@@ -58,7 +58,7 @@ async function tick() {
   const rooms: { room: string; share?: Share }[] = [...(on ? links(p).map((share) => ({ room: share.room!, share })) : []), ...(team ? [{ room: team }] : [])], keep = new Set(rooms.map((x) => x.room));
   for (const room of [...open.keys()]) if (!keep.has(room)) { open.delete(room); await send('DELETE', room).catch(() => {}); }
   for (const { room, share } of rooms) {
-    const was = open.get(room), options = share?.options.filter((o) => everyOption(p).some((l) => l.id === o.id)) ?? [], items = share ? toItems(clientOptions(options.map((o) => inOption(p, o.id))).projects) : was?.p === p ? was.items : toPieces(p);
+    const was = open.get(room), options = share?.options.filter((o) => everyOption(p).some((l) => l.id === o.id)) ?? [], items = share ? toItems(clientOptions(options.map((o) => inOption(leaveOut(p, share.hidden), o.id))).projects) : was?.p === p ? was.items : toPieces(p);
     const option = (share ? options : everyOption(p)).findIndex((o) => o.id === p.activeLayerId), cursor: Cursor | null = pointer && option >= 0 ? { option, at: under(pointer) } : null;
     const now = Date.now(), by = me.value?.name || 'Editor', text = JSON.stringify(cursor), page = pages.get(room);
     if (!was) await send('PUT', room, { by, at: now, cursor, items, ...(page ? { page } : {}) });

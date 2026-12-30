@@ -2,7 +2,7 @@
 import type { Project, Share, Version } from '../model/types';
 
 export const sharesOf = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.project === p.id); // a copy of a project carries the list but doesn't own the links
-export const showing = (s: Share): Version => s.shows ?? { id: s.id, name: s.name, at: s.at, options: s.options };
+export const showing = (s: Share): Version => s.shows ?? { id: s.id, name: s.name, at: s.at, options: s.options, hidden: s.hidden };
 export interface Page { version: Version; of: Share; fileId: string } // of: whose PIN locks it
 export const pagesOf = (p: Project): Page[] => sharesOf(p).filter((s) => s.kind === 'snapshot' && s.fileId).flatMap((s) => [{ version: showing(s), of: s, fileId: s.fileId! }, ...(s.kept ?? []).map(({ fileId, ...version }) => ({ version, of: s, fileId }))]);
 // Each version once, newest first.
