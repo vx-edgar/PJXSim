@@ -565,3 +565,13 @@ test('the speed slider beside the view cube: orbit and pan go further for the sa
   await page.reload(); await expect(page.locator('.move-speed output')).toHaveText('2×'); await expect(slider).toHaveValue('2');
   expect(await page.evaluate(() => (window as any).__pjx.app.vp.orbit.panSpeed)).toBe(2);
 });
+
+test('the speed slider stays under the cube at the right edge, clear of the legend, in a high and a low window', async ({ page }) => {
+  await freshPreset(page); const box = async (q: string) => (await page.locator(q).boundingBox())!;
+  for (const mode of ['Coverage', 'Pixels', 'Brightness'] as const) {
+    await analysis(page, mode);
+    for (const [width, height] of [[1600, 1300], [1600, 950], [1366, 768], [1440, 600]]) { await page.setViewportSize({ width, height });
+      await expect.poll(async () => { const c = await box('.viewcube'), s = await box('.move-speed'), l = await box('.legend'), w = await box('.viewport-wrap');
+        return { under: s.y >= c.y + c.height, edge: Math.round(w.x + w.width - s.x - s.width), inside: s.y + s.height <= w.y + w.height, clear: l.x + l.width <= s.x || l.y >= s.y + s.height }; }, `${mode} ${width} × ${height}`).toEqual({ under: true, edge: 12, inside: true, clear: true }); }
+  }
+});

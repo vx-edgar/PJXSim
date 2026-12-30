@@ -61,9 +61,11 @@ input[type=number] { font-variant-numeric: tabular-nums; }
 .move-speed input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 9px; border: 0; border-radius: 4px; background: #fff; }
 .move-speed input::-moz-range-thumb { width: 14px; height: 9px; border: 0; border-radius: 4px; background: #fff; }
 .move-speed output { font-size: 11px; font-variant-numeric: tabular-nums; }
-/* beside the cube: a low view, or a long legend open that would cover it */
-:is(.viewcube.short, .viewport-wrap:has(> .legend.scale:not(.folded)) > .viewcube.mid) .move-speed { top: 0; right: calc(100% + 8px); }
-:is(.viewcube.short, .viewport-wrap:has(> .legend.scale:not(.folded)) > .viewcube.mid) .move-speed input { height: 110px; }
+/* always under the cube, at the right edge: in a lower view it gets shorter and the legend keeps to its left; beside the cube only in a small pane */
+.viewcube.lower .move-speed input { height: min(180px, var(--h) - 284px); }
+.viewport-wrap:has(> .viewcube.lower > .move-speed) > .legend, .viewport-wrap:has(> .viewcube.mid > .move-speed) > .legend.scale { right: 56px; max-width: calc(100% - 68px); }
+.viewcube.short .move-speed { top: 0; right: calc(100% + 8px); }
+.viewcube.short .move-speed input { height: 110px; }
 .viewcube.low .move-speed { display: none; }
 .cube-modes { display: flex; gap: 4px; padding: 2px; background: rgba(23, 24, 26, .92); border: 1px solid #303236; border-radius: 9px; }
 .cube-modes.axes { border-color: transparent; background: rgba(23, 24, 26, .6); }
