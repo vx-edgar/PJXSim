@@ -950,3 +950,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Open the lens list of a PT-RQ35K2 or PT-RQ25K: **ET-D3LES250** is there.
 - [ ] Add a PT-REQ15 with **ET-C1T700**, a PT-MZ20KL with **ET-EMT850** and a PT-RQ7L with **ET-DLE020G**: each lens looks like the real one, not like a tube.
 - [ ] Add a PT-VW360, a PT-LB426 and a PT-TW381R: the lens sits where the front of the real projector has it, and the TW381R has its hood.
+
+## Epson projectors (30 December)
+
+- [ ] **Add › Projectors**, brand **Epson**. Expect 39 models in series, from EB-PU2220 to EB-L890, each with its lenses and their throw ratios.
+- [ ] Add an EB-PU2220B. Expect the real case with the ELPLM15 standing 26 mm out, and no logos.
+- [ ] Change its lens to ELPLX02. Expect the mirror head over the case and the beam going back over the projector, with the image starting level with the lens.
+- [ ] Search `QL7000`. Expect 3840×2160 and the ELPLX02S.
