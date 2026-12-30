@@ -12,7 +12,7 @@ import { toSample } from './sync';
 import { snapValue, dragPlaneNormal } from './snap';
 import { nearestVertex, nearestOnSegments, nearestSegment, closestOnAxis, closestOnLine, boxSnapPoints, tapeEnd, atLength } from './measure-math';
 import { createGuideGizmo } from './gizmos';
-import { AXIS_COLOUR, dressHandles, RINGS_BOTTOM } from './handle-look';
+import { AXIS_COLOUR } from './axis-colour';
 import { rayDirection, frustumAtUnit } from '../model/frustum';
 import { basis, clampToLens } from '../model/projector';
 import { HELPER_LAYER, SURFACE_LAYER } from '../analysis/shadowmaps';
@@ -122,9 +122,10 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
   const proxy = new THREE.Object3D();
   vp.scene.add(proxy);
   const handles = new TransformControls(vp.camera, dom);
-  dressHandles(handles, document.documentElement.classList.contains('touch'));
-  const helper = handles.getHelper();
-  helper.traverse((o) => o.layers.set(HELPER_LAYER));
+  const helper = handles.getHelper(), onHelperLayer = () => helper.traverse((o) => o.layers.set(HELPER_LAYER));
+  onHelperLayer();
+  // our look loads on its own, to keep the first download small; three.js's own handles work until then
+  void import('./handle-look').then((m) => { m.dressHandles(handles, document.documentElement.classList.contains('touch')); onHelperLayer(); vp.invalidate(); }, () => {});
   handles.getRaycaster().layers.enable(HELPER_LAYER); // its picker now lives on the helper layer: without this the handles never feel the mouse
   vp.scene.add(helper);
   handles.addEventListener('change', vp.invalidate); // a handle lights up under the mouse
@@ -311,7 +312,7 @@ export function createInteraction(store: Store, vp: Viewport, actions: Actions) 
     let at: typeof ringsAt.value = null;
     if (handles.object && handles.mode === 'rotate') {
       const b = dom.getBoundingClientRect(), [x, y] = screenOf(proxy.position.toArray() as Vec3);
-      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * RINGS_BOTTOM))), deg: angles() };
+      at = { x: Math.round(Math.min(b.right, Math.max(b.left, x))), y: Math.round(Math.min(b.bottom, Math.max(b.top, y + b.height * 0.187 /* just under the outer ring: three.js keeps the handles the same size on screen */))), deg: angles() };
     }
     if (JSON.stringify(at) !== JSON.stringify(ringsAt.value)) ringsAt.value = at;
   });

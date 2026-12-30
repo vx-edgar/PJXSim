@@ -124,7 +124,7 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Zoom extents': { tip: 'Fit every surface in the view', key: '@extents', desc: 'Zooms so every surface and model fits in the view.' },
 
   // ---------- tool bar (bottom of the view)
-  Move: { tip: 'Move with handles', key: '@move', desc: 'Drag the arrows to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },
+  Move: { tip: 'Move with handles', key: '@move', desc: 'Drag a line or its tip to move along an axis, the squares to move in a plane. Type a number while dragging for an exact move.' },
   Rotate: { tip: 'Rotate with handles', key: '@rotate', desc: 'Drag a ring to turn around that axis. Snap steps by the snap angle when snap is on.' },
   Scale: { tip: 'Scale a surface with handles', key: '@scale', desc: 'Drag the red, green or blue handle to change that direction only. Hold Shift to keep the proportions, or drag the middle handle. Snap steps by 5 %.' },
   'Anchor point': { tip: 'Move the anchor point', key: '@pivot', desc: 'Moves the point an item turns around, without moving the item. The squares snap to corners, edges, projectors and guides. After a drag, type the exact distance and press Enter. For projectors it is the lens nodal point.' },
