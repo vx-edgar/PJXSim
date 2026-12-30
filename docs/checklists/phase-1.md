@@ -359,7 +359,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Share preview, Preview: you see the client's page before anything is sent.
 - [ ] Snapshot link with a PIN: opens on a phone or another computer after the PIN. Change the project and Save: the snapshot stays the same.
 - [ ] Tick two options: the client switches between them. An option you did not tick is not there.
-- [ ] Shared so far shows the PIN again. Stop sharing: the link no longer opens.
+- [ ] Shared so far shows the PIN again. Stop sharing: the link no longer opens, and its line stays with the date. Start sharing: the same link and PIN open again.
 - [ ] Live link, with the live cursor set up: the client sees your cursor with your name, and a projector moves on their screen while you drag it. Press Live to pause: nothing moves there any more.
 
 ## Access codes (24 December)
@@ -917,3 +917,11 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Save a share preview of a project with towers and trusses, open it, press **Equipment**: one line for each type and size, with how many.
 - [ ] Click **All pieces**: jacks, standards, ledgers and truss lengths open below. Click again: they fold.
 - [ ] Technical report, **Structures** page: the same summary on top, then the pieces.
+
+## Views of each share (30 December)
+
+- [ ] Publish the new database rules once (guide: Shared folder, The live cursor).
+- [ ] Make a snapshot link and open it in another browser: **File › Share preview** says **Viewed once**, with the time.
+- [ ] Click it: the date and hour of each view.
+- [ ] Reload the page at once: still once. **Preview** in PJxSim: not counted.
+- [ ] Stop and start the link: the count goes on.

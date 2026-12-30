@@ -28,6 +28,8 @@
 - **Frosted glass spreads the light:** people and things behind it blur, more the further back they stand, and a rear projection gets a hot spot that follows the viewer. The reports show how wide the glass spreads the light. See [How frosted glass spreads the light](08-surfaces.md#how-frosted-glass-spreads-the-light).
 - **Points to measure where the light lands:** a wall partly behind another one no longer has an empty table, and it counts in the evenness check. Walls hidden more than 3 m behind the front no longer decide the checks. See [Nine points to measure](25-reports.md#nine-points-to-measure).
 - **Shadows are off by default:** a new or opened project starts without the stripes. Press **Shadows** when you want them. See [Shadows](19-ambient-and-blend.md#shadows).
+- **Stop and start a share link:** **Stop sharing** closes a link but keeps it in the list, with its name, options and PIN. **Start sharing** opens the same link again. See [Everything you shared](26-share-preview.md#everything-you-shared).
+- **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
 
 ## 29 December 2026
 

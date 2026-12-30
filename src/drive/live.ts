@@ -18,7 +18,7 @@ const STEP = 50, ALIVE = 20_000, AGAIN = 15_000; // ms: between two messages, be
 
 // ---- the database ----
 let held: { id: string; until: number } | null = null;
-async function pass(): Promise<string> {
+export async function pass(): Promise<string> {
   if (held && held.until > Date.now()) return held.id;
   const j = await firebaseSignIn(driveConfig.value!.liveKey, await token());
   held = { id: j.idToken, until: Date.now() + (+j.expiresIn - 120) * 1000 };
@@ -48,7 +48,7 @@ function under([x, y]: [number, number]): Vec3 {
 // ---- rooms ----
 interface Open { p: Project; items: Items; cursor: string; by: string; told: number }
 const open = new Map<string, Open>(), pages = new Map<string, number>(); // pages: made since, not told yet
-const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && s.project === p.id && s.options.some((o) => everyOption(p).some((l) => l.id === o.id)));
+const links = (p: Project): Share[] => (p.shares ?? []).filter((s) => s.kind === 'live' && s.room && s.fileId && !s.stopped && s.project === p.id && s.options.some((o) => everyOption(p).some((l) => l.id === o.id)));
 export function pageRenewed(s: Share, stamp: number) { if (s.room) { pages.set(s.room, stamp); wake(); } }
 
 async function tick() {

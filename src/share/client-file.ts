@@ -86,7 +86,7 @@ async function shrink(urls: string[], room: number): Promise<string[]> {
 }
 
 export interface ClientPage { html: Blob; open: Blob; pin: boolean; videos: boolean } // html: what the client gets; open: the same without the lock, for the owner's own look
-export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live'] } // options: the design options the client can pick from, first one first; none = the one on stage
+export interface ShareWhat { pin?: string; options?: string[]; live?: ClientData['live']; count?: ClientData['count'] } // options: the design options the client can pick from, first one first; none = the one on stage
 interface Taken { name: string; zone?: string; view: OpeningView; project: Project; lit: { blend: LitSample[]; plain: LitSample[] }; report: string; poster: string }
 
 // What the view from the front has to show: the corners of the box round the surfaces, and of one round each projector on show.
@@ -110,7 +110,7 @@ async function takeEach(options: string[], step: Step): Promise<Taken[]> {
   return out;
 }
 
-async function makePage({ pin = '', options = [], live }: ShareWhat, step: Step): Promise<ClientPage | null> {
+async function makePage({ pin = '', options = [], live, count }: ShareWhat, step: Step): Promise<ClientPage | null> {
   const { store, vp } = app, p = store.project.value;
   let ids = options.filter((id) => everyOption(p).some((l) => l.id === id));
   if (options.length && !ids.length) throw new Error('its options are no longer in the project');
@@ -134,7 +134,7 @@ async function makePage({ pin = '', options = [], live }: ShareWhat, step: Step)
   await Promise.all([...new Set(surfaces.flatMap((s) => (s.person ? personFiles(s.person) : [])))].map(async (path) => {
     files[path] = `data:${path.endsWith('.glb') ? 'model/gltf-binary' : 'image/jpeg'};base64,${await base64(await (await asset(path)).blob())}`;
   }));
-  const show: ClientData = { shows, nits, live, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+  const show: ClientData = { shows, nits, live, count, assets: {}, view, look, pictures: [], solo: only, units: lengthUnit.value, measureColor: measureColor.value, coverageLook: coverageLook.value, ramp: mapRamp.value, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     meshes: packedMeshes(new Set(bodies)), files };
   // What is left of the limit goes to the pictures (half of it at most) and then to the imported models.
   const models = new Set(surfaces.map((s) => s.model?.assetId)), images = Object.entries(all).filter(([id]) => !models.has(id)), reported = [...at.keys()];

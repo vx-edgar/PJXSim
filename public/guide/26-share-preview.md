@@ -74,11 +74,26 @@ Forgot it? It is in the list below.
 
 ## Everything you shared
 
-**What it is for:** finding a link or a PIN again, and stopping a link.
+**What it is for:** finding a link or a PIN again, and stopping or starting a link.
 
-**How to use it:** open **File › Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** deletes the page, so the link stops working. A file you sent can't be taken back. The list is kept in the project, so save the project after you share.
+**How to use it:** open **File › Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** closes the link: nobody can open it any more, but its line stays with the date you stopped it. **Start sharing** opens the same link again, with the same PIN, so your client can use the one they already have. A snapshot shows the stage as it was; a live link shows the project as it is now.
+
+A page a client already has open stays on their screen until they close it, and a file you sent can't be taken back. The pages of stopped links wait in **Client links** in your shared folder; if you delete one there, it can't start again. The list is kept in the project, so save the project after you share, stop or start.
 
 ![Shared so far](img/26-shared.jpg)
+
+## Count the views
+
+**What it is for:** knowing if your client opened the share, how many times, and when.
+
+**How to use it:** open **File › Share preview**. Under each share it says **Viewed 3 times** with the last time. Click it for the date and hour of each view, in your own time zone. The count goes on when you stop and start a link.
+
+![Each view with its date and hour](img/26-views.jpg)
+
+- A view counts once the page opens, after the PIN if it has one. Opening it again in the same tab within ten minutes counts as one, and your own **Preview** does not count. Your own visits to the link do.
+- Only the time is kept. It does not say who looked.
+- This needs the [live cursor](34-shared-folder.md#the-live-cursor) set up, with the rules from 30 December 2026 or later. Until then the list says so.
+- Not counted: snapshots and files made before this version, a live link until your next Save, and a file opened without internet.
 
 ## What the client can do
 
