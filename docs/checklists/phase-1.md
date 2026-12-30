@@ -957,5 +957,5 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Give the 4K1000-KS the **0.34–0.37:1** lens: the lens stands up and the beam leaves above the case.
 - [ ] Give the DWU2400-JS the **0.46:1** lens: the beam leaves on the left side, seen from behind.
 - [ ] Give the DWU1100-GS the **0.36:1** mirror lens: the beam goes back over the case.
-- [ ] Add a Griffyn 4K50-RGB, an M 4K25-RGB, an Eclipse G3 and a Sapphire: the shape is right, and **Specs and limits** says what is not verified.
+- [ ] Add a Griffyn 4K50-RGB, an M 4K25-RGB, an Eclipse G3 and a Sapphire: the shape is right.
 - [ ] Look for a logo on any of them: there is none.

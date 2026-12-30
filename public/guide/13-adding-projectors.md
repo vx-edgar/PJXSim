@@ -51,8 +51,8 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 - **Type** and **Optics**: zoom or fixed, focal length and F number.
 - **Image size**: the smallest and largest image the maker gives for this lens on this projector (diagonal). See [Image size limit](14-projector-settings.md#image-size-limit).
 - **Shift here**: the lens shift this projector allows with this lens, in % of the image.
-- **Sticks out**: how far the lens front stands out of the case, measured from the maker's 3D file or drawing, beside the sheet's own figure.
-- **Beam starts**: where the light cone starts, behind the lens front. Makers don't publish this point, so it is worked out from the throw formula on the lens sheet.
+- **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file, beside the sheet's own figure (L1).
+- **Beam starts**: where the light cone starts, behind the lens front. Panasonic doesn't publish this point, so it is worked out from the throw formula on the lens sheet.
 - **Size**, weight, notes and a link to the spec sheet.
 
 Anything the sheets don't state, or state unclearly, is listed in orange under **Not verified**. Check those on the sheet before you rely on them.
@@ -73,6 +73,16 @@ Panasonic bodies and lenses are drawn from the maker's own 3D files, made lighte
 
 ![A periscope lens set to beam up: to throw level, the body stands on its front](img/13-periscope.jpg)
 
+**Christie projectors:**
+
+![Christie projectors and lenses at their true size](img/13-christie.jpg)
+
+- **Eclipse G3, Griffyn, Sapphire and M:** Christie shows the dimensioned drawings of these only to its partners. Their size is as published; the place of the lens and how far each lens stands out are read off product photos, about 10 to 15 mm either way. The Eclipse uses the Griffyn's throw figures.
+- **Bent lenses** (0.38:1 and 0.46:1 on HS and Jazz, 0.37:1 on GS and M, 0.38:1 on Griffyn, Sapphire and Eclipse) send the beam to the left of the projector, seen from behind. The 0.34:1 lens of Korus and Jazz lifts it 223 mm.
+- **Mirror lens** 0.36:1 of the GS throws the beam back over the body, so the projector faces away from the screen. The **Captiva** has its mirror inside: the side with the connectors faces the screen. Christie doesn't print how high its image sits, so check that on site.
+- **Lens shift:** Christie prints it as a share of half the image. PJxSim shows it as a share of the whole image, so 100 % on Christie's sheet is 50 % here.
+- **Lumens** are Christie's ISO lumens; the Eclipse G3 has only an ANSI figure.
+
 ## Projectors from a table
 
 **What it is for:** bringing in a layout made in another planning tool.
@@ -80,13 +90,3 @@ Panasonic bodies and lenses are drawn from the maker's own 3D files, made lighte
 **How to use it:** press **Add › Model** and pick the .csv or .txt, or drop it on the window. It reads the projector table that Mapping Matter exports.
 
 Each row becomes a projector: lens position (Lens_X/Y/Z, Z up, in the table's Unit_Dim), aim at its Target point (or Pitch / Yaw when there is no target), Roll, throw ratio, lens shift H/V, native resolution and total lumens. New projectors go into a group named after the file; a projector whose name is already in the project is updated instead. The projectors come in as custom projectors: pick a model and lens from the library afterwards if you want its limits.
-
-**Christie projectors:**
-
-![Christie projectors and lenses at their true size](img/13-christie.jpg)
-
-- **Eclipse G3, Griffyn, Sapphire and M:** Christie shows the dimensioned drawings of these only to its partners. Their size is as published; the place of the lens and how far each lens stands out are read off product photos, about 10 to 15 mm either way. The Eclipse uses the Griffyn's throw figures. All of this is under **Not verified**.
-- **Bent lenses** (0.38:1 and 0.46:1 on HS and Jazz, 0.37:1 on GS and M, 0.38:1 on Griffyn, Sapphire and Eclipse) send the beam to the left of the projector, seen from behind. The 0.34:1 lens of Korus and Jazz lifts it 223 mm.
-- **Mirror lens** 0.36:1 of the GS throws the beam back over the body, so the projector faces away from the screen. The **Captiva** has its mirror inside: the side with the connectors faces the screen. Christie doesn't print how high its image sits, so check that on site.
-- **Lens shift:** Christie prints it as a share of half the image. PJxSim shows it as a share of the whole image, so 100 % on Christie's sheet is 50 % here.
-- **Lumens** are Christie's ISO lumens. The ANSI figure is under **Lenses** beside the size and weight. The Eclipse G3 has only an ANSI figure.
