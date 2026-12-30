@@ -39,7 +39,7 @@ export const TECH_PAGES = [
 export type TechPage = (typeof TECH_PAGES)[number][0];
 export type TechPart = (typeof TECH_PAGES)[number][2][number][0];
 export const TECH_PARTS: TechPart[] = TECH_PAGES.flatMap(([, , parts]) => parts.map(([k]) => k));
-export const TECH_START = TECH_PARTS.filter((k) => k !== 'surfaces'); // ticked in a new report: the table of every surface takes long on a model in hundreds of parts
+export const TECH_START = TECH_PARTS.filter((k) => k !== 'surfaces' && k !== 'approval'); // ticked in a new report: the table of every surface takes long on a model in hundreds of parts, and not every report is signed
 export const partsOf = (page: TechPage): TechPart[] => TECH_PAGES.find((x) => x[0] === page)![2].map(([k]) => k);
 export const ticksOf = (on: TechPart[]) => Object.fromEntries(TECH_PARTS.map((k) => [k, on.includes(k)])) as Record<TechPart, boolean>;
 // The ticks that make just this page: its own as they are, or all of its parts when it is not in the report.

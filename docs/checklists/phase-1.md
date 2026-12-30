@@ -533,7 +533,7 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] **Checks** on page 1 has **Average** and **Weakest face** next to each other; the averages match the figures at the top.
 - [ ] **Room left in each lens**: a zoom outside its range is red.
 - [ ] **Loads**: compare the power and weight of one projector with the maker's sheet.
-- [ ] The last page has your assumptions, revision and room to sign.
+- [ ] **Approval** is off in a new report. Tick it: the last page has your assumptions, revision and room to sign.
 
 ## Technical report: domes inside and outside (26 December)
 

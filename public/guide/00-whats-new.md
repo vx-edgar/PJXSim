@@ -32,6 +32,7 @@
 - **Change what a share link shows:** press **Change version** on a snapshot link and pick another version. The link and the PIN stay the same, and a page your client has open changes within seconds. See [Change what a link shows](26-share-preview.md#change-what-a-link-shows).
 - **Add snapshot:** keep the project as it is now under your own name, in **File › Versions**. Open it later, add it as an option, or share it. See [Snapshots](03-home-and-projects.md#snapshots).
 - **Count the views of a share:** the list of shares says how many times each one was opened, with the date and hour of each. The database needs its new rules once. See [Count the views](26-share-preview.md#count-the-views).
+- **Approval page off by default:** a new Technical report has no page to sign. Tick **Approval** in the strip when you want it. See [Assumptions and approval](25-reports.md#assumptions-and-approval).
 
 ## 29 December 2026
 
