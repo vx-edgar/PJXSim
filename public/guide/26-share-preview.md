@@ -70,17 +70,33 @@ Before you send it:
 
 **How to use it:** type at least 4 characters under **PIN code** before you make the share. The client types it once each time they open it. The whole page is locked with it, its picture and name included. A short PIN can still be guessed by someone determined, so use a longer one for a secret show.
 
-Forgot it? It is in the list below.
+Forgot it? It is under **Shared so far**.
 
 ## Everything you shared
 
 **What it is for:** finding a link or a PIN again, and stopping or starting a link.
 
-**How to use it:** open **File › Share preview** again. **Shared so far** lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again; **Stop sharing** closes the link: nobody can open it any more, but its line stays with the date you stopped it. **Start sharing** opens the same link again, with the same PIN, so your client can use the one they already have. A snapshot shows the stage as it was; a live link shows the project as it is now.
+**How to use it:** open **File › Share preview** again. **Shared so far**, on the right, lists every share of this project with its kind, options, date and PIN. **Copy link** gives you the link again. The switch at the end of a line says **Sharing**; switch it off to close the link: nobody can open it any more, but its line stays, with the date you stopped it. Switch it on again to open the same link, with the same PIN, so your client can use the one they already have. A snapshot shows the stage as it was; a live link shows the project as it is now.
 
-A page a client already has open stays on their screen until they close it, and a file you sent can't be taken back. The pages of stopped links wait in **Client links** in your shared folder; if you delete one there, it can't start again. The list is kept in the project, so save the project after you share, stop or start.
+A page a client has open closes too, within seconds. A file you sent can't be taken back. The pages of stopped links wait in **Client links** in your shared folder; if you delete one there, it can't start again. The list is kept in the project, so save the project after you share, stop or start.
 
 ![Shared so far](img/26-shared.jpg)
+
+## Change what a link shows
+
+**What it is for:** sending one link and deciding later which version is behind it.
+
+**How to use it**
+
+1. Under **Shared so far**, press **Change version** on a snapshot link.
+2. Pick **The stage as it is now**, one of your [snapshots](03-home-and-projects.md#snapshots), or a version you shared before.
+3. Press **Change the link**.
+
+![Change version](img/26-change-version.jpg)
+
+The link and the PIN stay the same, also while your client has it open: their page changes within seconds, and asks for the PIN again if there is one. What the link showed before is kept as a version, so you can go back to it. A live link always follows the project.
+
+To make a new link from a snapshot, choose it under **Your client sees** before you press **Get the link**.
 
 ## Count the views
 

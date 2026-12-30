@@ -155,9 +155,24 @@ Inside a project, click the name at the top left of the title bar, type, and pre
 
 **How to use it**
 
-1. Press **File › Versions**. It lists the last 20 automatic saves, with the time and the last change.
+1. Press **File › Versions**. **Automatic saves** lists the last 20, with the time and the last change.
 2. Press **Restore** on the one you want.
 
 ![Earlier versions](img/03-versions.jpg)
 
 The state you leave is kept as a version first, and restoring can be undone, so nothing is lost. The project keeps the name it has now.
+
+## Snapshots
+
+**What it is for:** keeping the project as it is at an important moment, under your own name, such as before a client meeting.
+
+**How to use it**
+
+1. Press **File › Versions**.
+2. Type a name and press **Add snapshot**. It keeps the project as it is on screen, saved or not.
+
+![Add snapshot](img/03-snapshots.jpg)
+
+Snapshots stay until the project is deleted. **Open** opens one as a project of its own. **Add as option** puts it in this project as a [design option](24-layers-and-options.md#design-options). A [share link](26-share-preview.md#change-what-a-link-shows) can show any of them.
+
+A project in the shared folder keeps its snapshots there, for everyone who uses it. The snapshots of any other project stay on this device.
