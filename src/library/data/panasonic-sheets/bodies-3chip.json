@@ -314,6 +314,40 @@
     "notes": []
    },
    {
+    "lens": "ET-D3LES250",
+    "l1": 0.126,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.439,
+      -0.0941
+     ],
+     "tele": [
+      2.0789,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -55,
+     55
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered): full vertical ±0.55V only at horizontal 0; at full horizontal ±0.2H the vertical range is limited to ±0.12V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
+   },
+   {
     "lens": "ET-D75LE20",
     "l1": 0.121,
     "l2": null,
@@ -1146,6 +1180,40 @@
     "shiftCut": "Octagon (chamfered corners) (figure viewed rendered): full vertical ±0.55V only at horizontal 0; at full horizontal ±0.2H the vertical range is limited to ±0.12V; corners drawn as straight diagonals between these points.",
     "exitPupil": null,
     "notes": []
+   },
+   {
+    "lens": "ET-D3LES250",
+    "l1": 0.126,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 1.67,
+    "throwMax": 2.41,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.439,
+      -0.0941
+     ],
+     "tele": [
+      2.0789,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -55,
+     55
+    ],
+    "shiftH": [
+     -20,
+     20
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered): full vertical ±0.55V only at horizontal 0; at full horizontal ±0.2H the vertical range is limited to ±0.12V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
    },
    {
     "lens": "ET-D75LE20",
@@ -3135,6 +3203,40 @@
     "notes": []
    },
    {
+    "lens": "ET-D3LES250",
+    "l1": 0.127,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.7204,
+      -0.0941
+     ],
+     "tele": [
+      2.4955,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -66,
+     66
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
+   },
+   {
     "lens": "ET-D75LE20",
     "l1": 0.122,
     "l2": null,
@@ -3948,6 +4050,40 @@
     "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
     "exitPupil": null,
     "notes": []
+   },
+   {
+    "lens": "ET-D3LES250",
+    "l1": 0.127,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.7204,
+      -0.0941
+     ],
+     "tele": [
+      2.4955,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -66,
+     66
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
    },
    {
     "lens": "ET-D75LE20",
@@ -4766,6 +4902,40 @@
     "notes": []
    },
    {
+    "lens": "ET-D3LES250",
+    "l1": 0.127,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.7204,
+      -0.0941
+     ],
+     "tele": [
+      2.4955,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -66,
+     66
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
+   },
+   {
     "lens": "ET-D75LE20",
     "l1": 0.122,
     "l2": null,
@@ -5582,6 +5752,40 @@
     "notes": []
    },
    {
+    "lens": "ET-D3LES250",
+    "l1": 0.127,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.7204,
+      -0.0941
+     ],
+     "tele": [
+      2.4955,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -66,
+     66
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
+   },
+   {
     "lens": "ET-D75LE20",
     "l1": 0.122,
     "l2": null,
@@ -6396,6 +6600,40 @@
     "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
     "exitPupil": null,
     "notes": []
+   },
+   {
+    "lens": "ET-D3LES250",
+    "l1": 0.127,
+    "l2": null,
+    "l3": null,
+    "l1Note": null,
+    "throwMin": 2.0,
+    "throwMax": 2.9,
+    "formula": {
+     "aspect": "16:10",
+     "wide": [
+      1.7204,
+      -0.0941
+     ],
+     "tele": [
+      2.4955,
+      -0.1187
+     ]
+    },
+    "formulaFrom": "screen to tip (edge) of lens: diagram shows L (LW/LT) from screen to lens front; L1 = distance from front of projector to edge of lens",
+    "shiftV": [
+     -66,
+     66
+    ],
+    "shiftH": [
+     -24,
+     24
+    ],
+    "shiftCut": "Octagon (chamfered corners) (figure viewed rendered on PT-RQ25K sheet): full vertical ±0.66V only at horizontal 0; at full horizontal ±0.24H the vertical range is limited to ±0.14V; corners drawn as straight diagonals between these points.",
+    "exitPupil": null,
+    "notes": [
+     "Figures from the ET-D3LES250 lens sheet (181375)."
+    ]
    },
    {
     "lens": "ET-D75LE20",

@@ -100,7 +100,7 @@ function Look() {
     <Row id="dimension" name="Dimension colour">
       <label class="f set-row" data-help="Default dimension colour"><span>Colour of new dimensions</span><input type="color" aria-label="Default dimension colour" value={d.measureColor} onInput={(e) => set({ measureColor: e.currentTarget.value })} /></label></Row>
     <Row id="stage" name="Scene background" value={`${d.backdrop} %`}>
-      <label class="set-row stage" data-help="settings.stage"><span>Dark</span><input type="range" min={0} max={100} step={1} value={d.backdrop} aria-label="Scene background" aria-valuetext={`${d.backdrop} %`} onInput={(e) => set({ backdrop: +e.currentTarget.value })} /><span>Bright</span></label>
+      <label class="set-row stage"><span>Dark</span><input type="range" data-help="settings.stage" min={0} max={100} step={1} value={d.backdrop} aria-label="Scene background" aria-valuetext={`${d.backdrop} %`} onInput={(e) => set({ backdrop: +e.currentTarget.value })} /><span>Bright</span></label>
       <div class="set-row"><span>{d.backdrop} %</span><button class="btn" data-help="settings.stageReset" disabled={d.backdrop === factory().backdrop} onClick={() => set({ backdrop: factory().backdrop })}>Use default</button></div>
       <Note>Used in the 3D view, and in the pictures of reports and share previews.</Note></Row>
     <Row id="coverage" name="Coverage look" value={nameOf(LOOK_NAMES, d.look)}>

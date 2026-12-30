@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
 import { test, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { loadLibrary, allModels, searchModels, saveCustomModel, loadCustomModels, exportCustomModels, importCustomModels } from '../src/library/library';
+import { holePatches } from './holes';
 import { parseSpecCsv } from '../src/library/csv';
 import { createProjector, applyModel, clampToLens } from '../src/model/projector';
 import type { ProjectorModel } from '../src/library/types';
@@ -117,42 +119,6 @@ test('Panasonic library: each lens sits where the sheet says (3D protrusion with
   expect(compared).toBeGreaterThan(400);
 });
 
-// Each shape seen from its six sides on a 1 mm grid: where the nearest face is seen from behind, you look through a hole
-// into the inside. Returns the largest such patch (mm²) per side, not counting seams between panels.
-function holePatches(P: Float32Array, I: Uint16Array | Uint32Array) {
-  const out: number[] = [];
-  for (const ax of [0, 1, 2]) for (const sgn of [1, -1]) {
-    const u = (ax + 1) % 3, w = (ax + 2) % 3, lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
-    for (let i = 0; i < P.length; i += 3) { lo[0] = Math.min(lo[0], P[i + u]); lo[1] = Math.min(lo[1], P[i + w]); hi[0] = Math.max(hi[0], P[i + u]); hi[1] = Math.max(hi[1], P[i + w]); }
-    const W = Math.ceil(hi[0] - lo[0]) + 1, H = Math.ceil(hi[1] - lo[1]) + 1, Z = new Float32Array(W * H).fill(-Infinity), B = new Uint8Array(W * H);
-    for (let t = 0; t < I.length; t += 3) {
-      const v = [I[t] * 3, I[t + 1] * 3, I[t + 2] * 3], X = v.map((i) => P[i + u] - lo[0]), Y = v.map((i) => P[i + w] - lo[1]);
-      const area = (X[1] - X[0]) * (Y[2] - Y[0]) - (X[2] - X[0]) * (Y[1] - Y[0]); if (Math.abs(area) < 1e-9) continue;
-      const kind = area * sgn < 0 ? 1 : 2;
-      for (let y = Math.max(0, Math.ceil(Math.min(...Y))); y <= Math.min(H - 1, Math.floor(Math.max(...Y))); y++)
-        for (let x = Math.max(0, Math.ceil(Math.min(...X))); x <= Math.min(W - 1, Math.floor(Math.max(...X))); x++) {
-          const l0 = ((X[1] - x) * (Y[2] - y) - (X[2] - x) * (Y[1] - y)) / area, l1 = ((X[2] - x) * (Y[0] - y) - (X[0] - x) * (Y[2] - y)) / area;
-          if (l0 < 0 || l1 < 0 || l0 + l1 > 1) continue;
-          const z = sgn * (l0 * P[v[0] + ax] + l1 * P[v[1] + ax] + (1 - l0 - l1) * P[v[2] + ax]), o = y * W + x;
-          if (z > Z[o] + (kind === B[o] ? 0 : kind === 2 ? -0.3 : 0.3)) { Z[o] = z; B[o] = kind; }
-        }
-    }
-    const E = B.map((k, o) => +(k === 1 && [1, 2, -1, -2, W, 2 * W, -W, -2 * W].every((d) => B[o + d] === 1))); // seams up to 3 mm wide drop out
-    let big = 0;
-    for (let s = 0; s < B.length; s++) {
-      if (B[s] !== 1) continue;
-      const list = [s]; let wide = 0, open = false; B[s] = 3;
-      for (let k = 0; k < list.length; k++) {
-        const o = list[k], x = o % W; wide += E[o];
-        for (const e of [x < W - 1 ? o + 1 : -1, x > 0 ? o - 1 : -1, o + W, o - W]) { if (e < 0 || e >= B.length || B[e] === 0) open = true; else if (B[e] === 1) { B[e] = 3; list.push(e); } }
-      }
-      if (!open) big = Math.max(big, wide); // a patch that reaches the outline is a gap between parts (a cable hook), not a hole in a panel
-    }
-    out.push(big);
-  }
-  return out;
-}
-
 test('Panasonic bodies have no holes you can see into (not counting the lens opening, which the lens fills)', async () => {
   const fs = await import('fs');
   const meshes: Record<string, { p: string; i: string; i32?: boolean; q: number }> = JSON.parse(fs.readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
@@ -204,4 +170,27 @@ test('Panasonic lenses carry the maker\'s image size range (diagonal, m)', () =>
   expect(lens('PT-VMZ82', 'Built-in')).toEqual([0.762, 7.62]); // 30-300 in
   expect(lens('PT-RQ35K2', 'ET-D75LE95')).toEqual([3.048, 15.24]); // 120-600 in with this lens
   expect(lens('PT-REQ15', 'ET-C1U200')).toEqual([2.54, 12.7]); // 100-500 in: the sheet's distance table stops there
+});
+
+test('Panasonic lenses whose beam leaves the case another way: bent ET-C1U090, ET-DLE035 above the projector; ET-D3LES250 on every body that takes it', () => {
+  const of = (model: string) => allModels().find((m) => m.model === model)!.lenses;
+  for (const m of allModels().filter((x) => /^PT-RE[QZ]/.test(x.model))) {
+    const u = m.lenses.filter((l) => l.name.startsWith('ET-C1U090'));
+    expect(u.map((l) => l.name.split(' · ')[1]), m.model).toEqual(['beam up', 'beam down', 'beam left', 'beam right']);
+    const left = u[2];
+    expect(left.fit!.turnYaw).toBe(90);
+    expect(left.fit!.exit![0]).toBeCloseTo(-m.body!.width / 2 - 0.037, 2); // L3: 37 mm past the side of the case
+    expect(-left.fit!.exit![2] - m.body!.depth / 2).toBeCloseTo(0.097, 3); // L2
+  }
+  for (const m of ['PT-RZ990', 'PT-RZ890L', 'PT-RZ690', 'PT-RZ7L']) expect(of(m).find((l) => l.name === 'ET-DLE035'), m).toMatchObject({ shiftVMin: 88, shiftVMax: 88 });
+  for (const m of ['RQ45K', 'RZ44K', 'RQ35K2', 'RZ34K2', 'RQ25K', 'RZ24K', 'RQ18K', 'RZ17K', 'RZ14K', 'HTQ20']) expect(of(`PT-${m}`).some((l) => l.name === 'ET-D3LES250'), m).toBe(true);
+});
+
+test('every Panasonic lens has a real shape: no plain tubes left, and every mesh it names exists', () => {
+  const meshes = JSON.parse(readFileSync('public/library/panasonic-meshes.json', 'utf8')).meshes;
+  for (const m of allModels().filter((x) => x.brand === 'Panasonic')) for (const l of m.lenses) {
+    if (!m.body?.mesh || !l.builtIn) expect(l.shape?.mesh, `${m.model} ${l.name}`).toBeTruthy(); // a built-in lens can be part of the body's own mesh
+    if (l.shape?.mesh) expect(meshes[l.shape.mesh], `${m.model} ${l.name}`).toBeTruthy();
+    expect(l.shape?.barrel ?? [], `${m.model} ${l.name}`).toEqual([]);
+  }
 });

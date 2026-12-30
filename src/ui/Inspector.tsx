@@ -501,6 +501,7 @@ function ProjectorFields({ p }: { p: Projector }) {
           edit<Projector>(p.id, 'Change lens', (x) => Object.assign(x, projector, { id: x.id }));
         }}>{model?.lenses.map((l) => <option key={l.id} value={l.id}>{l.name} ({l.throwMin === l.throwMax ? l.throwMin : `${l.throwMin}–${l.throwMax}`}:1)</option>)}
           {!model && !custom && <option value="">{p.lensName}</option>}
+          {model && !custom && p.ref.lensId && !model.lenses.some((l) => l.id === p.ref.lensId) && <option value={p.ref.lensId}>{p.lensName} (old, pick it again)</option>}
           <option value="custom">Custom lens (no limits)</option></select></label>
       {warn && <p class="warn" role="status">{warn}</p>}
       <StackFields ids={[p.id]} image={img} />

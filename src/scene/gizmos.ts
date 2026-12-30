@@ -13,6 +13,7 @@ import { closestOnLine, formatDistance } from './measure-math';
 import { showBeams, beamInfo, measureColor, GUIDE_COLOR, proxyBodies, structureWire, splitView, type PaneLook } from '../core/view-prefs';
 import { fmtDiag, fmtLen } from '../core/length';
 import { luxAt, pixelSizeAt } from '../model/photometry';
+import { meshesIn } from '../library/meshes';
 import { hardwareGeometry, shadedMaterial } from './projector-mesh';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -111,7 +112,7 @@ function setStack(g: THREE.Group, p: Projector) {
 // The real body and lens when the projector has them (library hardware), else the plain stand-in box.
 function setHardware(g: THREE.Group, p: Projector) {
   const proxy = proxyBodies.value && !splitView.value && !!p.hardware; // split view swaps the shapes view by view (paintGizmo)
-  const key = p.hardware ? (proxy ? 'proxy' : '') + JSON.stringify(p.hardware) : '';
+  const key = p.hardware ? (proxy ? 'proxy' : '') + meshesIn.peek() + JSON.stringify(p.hardware) : '';
   if (g.userData.hwKey === key) return;
   g.userData.hwKey = key;
   const { box, lens, solid, edges, plain } = g.userData;

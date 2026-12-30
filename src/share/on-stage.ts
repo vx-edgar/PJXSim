@@ -23,7 +23,7 @@ export async function onStage(list: Project[], work: (p: Project) => Promise<voi
   try {
     for (const next of list) {
       if (away) { p = next; store.peek(p); vp.sync.resync(); }
-      await vp.sync.whenLoaded();
+      await vp.sync.whenDrawn();
       if (p.activeZoneId !== zone) { zone = p.activeZoneId; if (zone === own.activeZoneId) camera(); else { vp.setView('persp'); vp.frame(); } }
       await work(p);
     }
