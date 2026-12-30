@@ -32,30 +32,13 @@
 2. Type part of a name in **Search projectors** (1), for example `RQ35K2`, or pick a brand.
 3. The projectors are listed under their series, such as **PT-RQ25K Series**, in the order of the maker's lineup. Each series starts folded: click its name to open or fold it. A search opens the series that match.
 4. Click a model (2) to add it with its standard zoom lens.
-5. Or open **Lenses** and click a lens (3) to add it with that one. The numbers are its throw range on that projector.
+5. Or open **Lenses** and click a lens (3) to add it with that one. The list shows each lens's name and its throw ratio on that projector.
 
 ![The projector library](img/13-library.jpg)
 
 Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 ![Finding a model in the inspector](img/13-find.jpg)
-
-## Specs and limits
-
-**What it is for:** checking what a lens can do before you choose it.
-
-**How to use it:** open **Specs and limits** under a lens (4 in the picture above).
-
-![Specs and limits of a lens](img/13-specs.jpg)
-
-- **Type** and **Optics**: zoom or fixed, focal length and F number.
-- **Image size**: the smallest and largest image the maker gives for this lens on this projector (diagonal). See [Image size limit](14-projector-settings.md#image-size-limit).
-- **Shift here**: the lens shift this projector allows with this lens, in % of the image.
-- **Sticks out**: how far the lens front stands out of the case, measured from Panasonic's 3D file, beside the sheet's own figure (L1).
-- **Beam starts**: where the light cone starts, behind the lens front. Panasonic doesn't publish this point, so it is worked out from the throw formula on the lens sheet.
-- **Size**, weight, notes and a link to the spec sheet.
-
-Anything the sheets don't state, or state unclearly, is listed in orange under **Not verified**. Check those on the sheet before you rely on them.
 
 ## True size and shape
 
@@ -69,7 +52,7 @@ Panasonic bodies and lenses are drawn from Panasonic's own 3D files, made lighte
 - **Mirror lenses** (ET-D75LE95, ET-C1U200, ET-DLE035, ELPLX01, ELPLX02, ELPLX03) throw the beam back over the body, so the projector faces away from the screen.
 ![Epson projectors, modelled from the drawings in Epson's sheets](img/13-epson.jpg)
 
-- A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing, and the library says so.
+- A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 

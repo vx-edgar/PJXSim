@@ -147,11 +147,7 @@ function modelRow(m: ProjectorModel) {
             </button>
             <details class="lenses">
               <summary>Lenses</summary>
-              {m.info && <BodyFacts m={m} />}
-              {m.lenses.map((l) => <div key={l.id} class="lens-row">
-                <button class="lens" data-help="library.lens" onClick={() => add(l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>
-                {l.info && <LensFacts l={l} />}
-              </div>)}
+              {m.lenses.map((l) => <button key={l.id} class="lens" data-help="library.lens" onClick={() => add(l.id)}>{l.name} <span class="muted">{throwText(l)}:1</span></button>)}
               {m.custom && <div class="lib-tools">
                 <button class="btn small" data-help="library.edit" onClick={() => { editing.value = structuredClone(m); overlay.value = 'model-editor'; }}>Edit</button>
                 <button class="btn small danger" data-help="library.delete" onClick={async () => { await deleteCustomModel(m.id); bump(); }}>Delete</button>
@@ -161,40 +157,7 @@ function modelRow(m: ProjectorModel) {
   );
 }
 
-const mmText = (m?: number) => (m == null ? '' : `${Math.round(m * 1000)} mm`);
-const pct = (a: number, b: number) => (a === b ? `${a} %` : `${a > 0 ? '+' : ''}${a} … ${b > 0 ? '+' : ''}${b} %`);
 const Src = ({ href, text = 'source' }: { href?: string; text?: string }) => (href ? <a href={href} target="_blank" rel="noreferrer">{text}</a> : null);
-
-// The case as the maker's sheet gives it, and where its 3D shape came from.
-function BodyFacts({ m }: { m: ProjectorModel }) {
-  const i = m.info!;
-  return <p class="lens-facts small muted">{[i.size, i.weightKg && `${i.weightKg} kg`, i.note].filter(Boolean).join(' · ')}{i.geometry && <><br />{i.geometry}</>} <Src href={i.geometrySource} text="3D file" /> <Src href={m.source} text="spec sheet" /></p>;
-}
-
-// A lens on this body: what it can do, how far it sticks out and where its beam starts; facts not published are marked.
-function LensFacts({ l }: { l: LensSpec }) {
-  const i = l.info!, f = l.fit;
-  const at = (n: number) => (n < 0 ? `${mmText(-n)} in front of` : `${mmText(n)} behind`) + ' the lens front';
-  const nodal = i.nodal && (i.nodal[0] === i.nodal[1] ? at(i.nodal[0]) : `${at(i.nodal[0])} (wide) … ${at(i.nodal[1])} (tele)`);
-  return (
-    <details class="lens-facts" data-help="library.lensFacts">
-      <summary>Specs and limits</summary>
-      <dl>
-        {i.kind && <><dt>Type</dt><dd>{i.kind}</dd></>}
-        {(i.focal || i.fNumber) && <><dt>Optics</dt><dd>{[i.focal && `f ${i.focal}`, i.fNumber && `F ${i.fNumber}`].filter(Boolean).join(' · ')}</dd></>}
-        {(i.zoom || i.focus) && <><dt>Zoom / focus</dt><dd>{i.zoom ?? '–'} / {i.focus ?? '–'}</dd></>}
-        {l.imageDiag && <><dt>Image size</dt><dd>{l.imageDiag.map((d) => Math.round(d / 0.0254)).join('–')} in diagonal ({l.imageDiag.map((d) => d.toFixed(2)).join('–')} m), maker's range</dd></>}
-        <dt>Shift here</dt><dd>{l.shiftVMin === 0 && l.shiftVMax === 0 && l.shiftHMin === 0 && l.shiftHMax === 0 ? 'none' : `V ${pct(l.shiftVMin, l.shiftVMax)} · H ${pct(l.shiftHMin, l.shiftHMax)}`}</dd>
-        {f && <><dt>Sticks out</dt><dd>{mmText(f.protrusion)} from the case front{i.l1 != null && ` (sheet: ${mmText(i.l1)})`}</dd></>}
-        {nodal && <><dt>Beam starts</dt><dd>{nodal} (from the maker's throw formula)</dd></>}
-        {(i.size || i.weightKg) && <><dt>Size</dt><dd>{[i.size, i.weightKg && `${i.weightKg} kg`].filter(Boolean).join(' · ')}</dd></>}
-      </dl>
-      {i.notes?.map((n) => <p key={n} class="small">{n}</p>)}
-      {!!i.unverified?.length && <p class="small warn">Not verified: {i.unverified.join(' ')}</p>}
-      <p class="small"><Src href={i.source} text="spec sheet" /></p>
-    </details>
-  );
-}
 
 export const blankLens = (): LensSpec => ({ id: newId('lens'), name: 'Standard lens', throwMin: 1.5, throwMax: 2.5, shiftHMin: -10, shiftHMax: 10, shiftVMin: -30, shiftVMax: 30 });
 const blankModel = (): ProjectorModel => ({ id: newId('my'), brand: 'My brand', model: 'New projector', lumens: 10000, resX: 1920, resY: 1200, lenses: [blankLens()], source: 'Entered by hand', custom: true });
