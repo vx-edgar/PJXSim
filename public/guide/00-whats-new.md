@@ -40,6 +40,7 @@
 - **Projector border and Projector ID in the share preview:** your client turns them on and off. They start as in your project. See [What the client can do](26-share-preview.md#what-the-client-can-do).
 - **Resolution and aspect ratio of a projector:** pick 4K with Quad Pixel Drive on or the projector's native resolution, and a 16:10, 16:9 or 4:3 image. See [Resolution and aspect ratio](14-projector-settings.md#resolution-and-aspect-ratio).
 - **Panasonic lenses put right:** **ET-C1U090** is bent and turns the beam, **ET-DLE035** projects above the RZ990 family, **ET-D3LES250** is in the lists, and every lens now has its real shape. Projects keep the lens they were saved with. See [True size and shape](13-adding-projectors.md#true-size-and-shape).
+- **Shorter lens list in the library:** under **Lenses** each lens shows only its name and throw ratio. See [The projector library](13-adding-projectors.md#the-projector-library).
 
 ## 29 December 2026
 
