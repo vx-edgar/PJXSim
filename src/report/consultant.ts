@@ -3,6 +3,7 @@
 import type { Tri, Face, Hit, Spot } from './faces';
 import { blends, cornersOf, depthOfLight, evenness, findFaces, judged, levelShift, mean, ninePoints, place, projectorsOn, together, views, zoomRoom } from './faces';
 import { ballsOf, content, darkParts, domePages, domePoints, sideStudy } from './dome';
+import { sideOf } from './ball';
 import { frameFrom, lines, textOf } from './design';
 import { esc } from './report';
 import { gridHtml, gridPages, type Page } from './layout';
@@ -59,7 +60,7 @@ export async function study(prj: Projector[], shown: Surface[], facts: Facts, pa
   const rows = faces.map((f) => {
     const by = on.filter((x) => x.face === f), round = f.round && sideStudy(f, light, by, s.efficiency, !!s.blend);
     if (round) return { f, name: `${name.get(f.surface!)}, ${round.side === 'in' ? 'inside' : 'outside'}`, share: round.s, lux: round.s.lux.avg, pix: round.s.pixelMm.avg, spots: round.spots as Spot[], by, round };
-    const near = f.flat ? samples.filter((x) => Math.abs(x.normal[0] * f.n[0] + x.normal[1] * f.n[1] + x.normal[2] * f.n[2]) > 0.985 && inside(f, x.point)) : [];
+    const near = f.flat ? samples.filter((x) => isOn(f, x)) : [];
     return { f, name: (f.surface && name.get(f.surface)) || (f.flat ? '' : shown.length === 1 ? shown[0].name : 'Curved and small parts'), share: near.length ? shares(near) : null,
       lux: mean(f.hits, (h) => h.lux), pix: mean(f.hits, (h) => h.pix), spots: f.flat ? ninePoints(f) : [], by, round: undefined };
   });
@@ -68,11 +69,14 @@ export async function study(prj: Projector[], shown: Surface[], facts: Facts, pa
   const count = new Set(judged(faces));
   const weakest = (of: (r: (typeof rows)[number]) => number | null | undefined, sign = 1) => rows.flatMap((r) => { const v = of(r); return v == null || !count.has(r.f) ? [] : [{ value: v, face: faces.length > 1 ? r.f.key : '' }]; }).reduce<{ value: number; face: string } | null>((a, b) => (a && a.value * sign <= b.value * sign ? a : b), null);
   const worst = { even: weakest((r) => evenness(r.spots)), ...(faces.length > 1 && { lit: weakest((r) => r.share?.coveredPct), lux: weakest((r) => r.lux), pixel: weakest((r) => r.pix, -1) }) };
-  // a dome's two sides, or a mostly curved stage, have no average of walls
-  const walls = rows.filter((r) => count.has(r.f)), wallsMean = faces.length > 1 && walls.every((r) => r.f.flat) && walls.some((r) => r.share?.coveredPct) ? { ...together(walls), keys: walls.map((r) => r.f.key), all: walls.length === rows.length } : undefined;
-  return { prj, faces, stray, rows, on, overlaps, lens, worst, mean: wallsMean, ambient: s.ambient ?? 0, shown, page };
+  // the faces together, walls, domes and globes; a dome lit on both sides has no average of the two, and on a mostly curved stage the whole of it counts
+  const judgedRows = rows.filter((r) => count.has(r.f)), twoSided = rows.some((r) => r.round && rows.some((q) => q !== r && q.round?.ball.id === r.round!.ball.id));
+  const together_ = faces.length > 1 && !twoSided && judgedRows.every((r) => r.f.flat || r.f.round) && judgedRows.some((r) => r.share?.coveredPct)
+    ? { ...together(judgedRows), keys: judgedRows.map((r) => r.f.key), all: judgedRows.length === rows.length, round: judgedRows.some((r) => r.round), counts: (h: { point: Vec3; normal: Vec3 }) => judgedRows.some(({ f }) => isOn(f, h)) } : undefined;
+  return { prj, faces, stray, rows, on, overlaps, lens, worst, mean: together_, ambient: s.ambient ?? 0, shown, page };
 }
 export type Study = Awaited<ReturnType<typeof study>>;
+const isOn = (f: Face, h: { point: Vec3; normal: Vec3 }) => (f.round ? sideOf(f.round.ball, h) === f.round.side : Math.abs(h.normal[0] * f.n[0] + h.normal[1] * f.n[1] + h.normal[2] * f.n[2]) > 0.985 && inside(f, h.point));
 const inside = (f: Face, p: Vec3) => { const on = (a: Vec3) => a[0] * p[0] + a[1] * p[1] + a[2] * p[2], u = on(f.u), v = on(f.v), out = on(f.n) - f.off; return out <= 0.41 && out >= -0.41 - (f.deep ?? 0) && u >= f.box[0] && u <= f.box[1] && v >= f.box[2] && v <= f.box[3]; };
 
 // lens null: its weight is not published

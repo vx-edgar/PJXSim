@@ -64,14 +64,14 @@ export async function presentationHtml(only?: string, step: Step = async () => {
   const f = (x: Projector) => facts.get(x.id)!;
   const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
-  // a building with several faces: the figures of its walls, as in the Technical report; ledges, window sides and other small parts would pull them down
+  // a building with several faces: the figures of its faces, as in the Technical report; ledges, window sides and other small parts would pull them down
   const walls = all && (await (await import('./consultant')).study(prj, shown, facts, { w: 0, h: 0, up: false })).mean, fig = walls ?? all;
-  const shine = nits ? fig?.nits : fig?.lux, faces = walls ? 'main faces' : 'target surfaces', uncounted = walls && !walls.all ? ' Curved and small parts (domes, ledges, window sides) are not counted.' : '';
+  const shine = nits ? fig?.nits : fig?.lux, faces = walls ? 'main faces' : 'target surfaces', uncounted = walls && !walls.all ? ' Small parts (ledges, window sides, small domes) are not counted.' : '';
   fitAutoRanges(p, all);
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), four = pageViews(); // four: the pages' own pictures
-  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s, small); // light: small print per picture
+  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s, small, walls?.counts); // light: small print per picture
   const shot = (v: View, mode = v.mode, w = W, h = H, unit: ShotUnit = mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
     const k = JSON.stringify([v, mode, w, h, unit]);
     if (!cache.has(k)) { const x = shoot({ ...v, mode }, w, h, unit); cache.set(k, x.img); light.set(x.img, x.light); }

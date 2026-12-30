@@ -163,12 +163,13 @@ export const viewLight = (light: { lux: number; nits: number } | null, s: Settin
 export const CONTRAST_NOTE = 'Contrast = (projector + ambient) ÷ ambient. Under 3:1 looks washed out, 3 to 5 weak, 5 to 10 readable, 10:1 or more strong. An estimate: the projector’s own black level is not included.';
 
 // Takes the report's pictures, each with its small print. Light that a view hides (the inside of a dome seen from outside) is shown as an X-ray.
-export async function photographer(ids: string[], s: Settings, sharp = 1) {
+export async function photographer(ids: string[], s: Settings, sharp = 1, counts?: Parameters<Awaited<ReturnType<typeof lightMeter>>>[2]) { // counts: the faces the averages are of; a picture without any says what its figure is of
   const meter = await lightMeter(ids), vp = app.vp;
+  const small = (seen: ReturnType<typeof meter>, through: boolean) => { const main = counts && meter(vp.shotCamera, through, counts); return viewLight(main || seen, s) + (counts && seen && !main ? ' · curved and small parts only' : ''); };
   return (v: Omit<SavedView, 'id'>, w: number, h: number, unit: ShotUnit = v.mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
     const size = [w, h].map((x) => Math.round(x * sharp)) as [number, number], img = vp.snapshot(v, ...size, unit), seen = meter(vp.shotCamera), all = meter(vp.shotCamera, true);
-    if (!all || (seen?.area ?? 0) > 0.05 * all.area) return { img, light: viewLight(seen, s) };
-    return { img: vp.snapshot(v, ...size, unit, undefined, true), light: `X-ray, the light is inside · ${viewLight(all, s)}` };
+    if (!all || (seen?.area ?? 0) > 0.05 * all.area) return { img, light: small(seen, false) };
+    return { img: vp.snapshot(v, ...size, unit, undefined, true), light: `X-ray, the light is inside · ${small(all, true)}` };
   };
 }
 
@@ -184,13 +185,13 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const all = (await computeStats(shown.map((x) => x.id)))?.stats;
   const b = (x: { lux: Span; nits: Span }, k: keyof Span) => (nits ? x.nits : x.lux)[k].toFixed(0);
   const { CONSULTANT_CSS, DOME_CSS, ...pro } = await import('./consultant'), seen = await pro.study(prj, shown, facts, room);
-  const walls = all && seen.mean, main = walls ?? all; // several faces: the figures are those of the walls, as in the checks; the colours stay as in the 3D view
-  const uncounted = walls && !walls.all ? '<p class="note">Curved and small parts (domes, ledges, window sides) are not counted.</p>' : '';
+  const walls = all && seen.mean, main = walls ?? all; // several faces: the figures are those of its faces, as in the checks; the colours stay as in the 3D view
+  const uncounted = walls && !walls.all ? '<p class="note">Small parts (ledges, window sides, small domes) are not counted.</p>' : '';
   fitAutoRanges(p, all);
 
   // snapshots
   const views: Omit<SavedView, 'id'>[] = opts.viewIds === 'standard' ? standardViews() : p.views.filter((v) => (opts.viewIds as string[]).includes(v.id));
-  const shoot = await photographer(shown.map((x) => x.id), s, small * Math.min(2, Math.max(1, paper.zoom))); // sharper on larger paper
+  const shoot = await photographer(shown.map((x) => x.id), s, small * Math.min(2, Math.max(1, paper.zoom)), walls?.counts); // sharper on larger paper
   const some = views.length ? views : standardViews(), base = some.find((v) => v.kind === 'persp') ?? some[0]; // no view ticked: the maps and page 1 still need one
   const maps = [...(opts.brightness ? [['brightness', p]] : []), ...(opts.contrast && amb ? [['brightness', inContrast(p)]] : []), ...(opts.sizes ? [['pixels', p], ['pixels', inMap(p, 'stretch')]] : []), ...(opts.sharp && main && sharpSpan(main.lit) ? [['pixels', inMap(p, 'sharp')]] : [])] as ['brightness' | 'pixels', Project][];
   const photo: { mode: 'brightness' | 'pixels'; q: Project; con: boolean; own: number; unit: ShotUnit; img: string }[] = [], lensShots: { x: Projector; img: string }[] = [], lensOf = opts.lensViews ? prj : [];
@@ -213,7 +214,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
   const used = modelTotals(prj);
   const pages: string[] = [], { checksHtml, settingOutPages, SETTING_OUT_CSS } = await import('./setting-out'), { disclaimer, DISCLAIMER_CSS } = await import('./disclaimer');
   const about: { page: string; name: string; sim?: Simulated }[] = [], says = (page: TechPage, name: string, sim?: Simulated) => { while (about.length < pages.length) about.push({ page, name, sim }); }; // the pages just added: the page of the report window they are, their name in the title block, and what they say above it
-  const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst, mean: seen.mean && { lit: seen.mean.coveredPct, lux: seen.mean.lux.avg, pixel: seen.mean.pixelMm.avg, all: seen.mean.all } } : null);
+  const checks = checksHtml(design, prj, facts, resolveScene(p).surfaces, all ? { lit: all.coveredPct, lux: all.lux.avg, contrast: amb ? contrastRatio(all.lux.avg, amb) : null, pixel: all.pixelMm.avg, ambient: amb, worst: seen.worst, mean: main && seen.faces.length > 1 && !pro.sidesTable(seen) ? { lit: main.coveredPct, lux: main.lux.avg, pixel: main.pixelMm.avg, all: !walls || walls.all } : undefined } : null);
   const logo = await logoHtml(p, design.logo, dark);
 
   const sides = pro.sidesTable(seen); // a dome lit inside and outside has no single average
@@ -231,7 +232,7 @@ export async function reportHtml(opts: ReportOptions = defaultReportOptions(app.
     const picture = hero ? `<img src="${hero.img}" alt="${esc(hero.name)}">` : '', kpis = `<div class="kpis"><div><b>${countUnits(prj)}</b>projectors</div><div><b>${totalLm.toLocaleString()}</b>lumens in total</div>
 ${top ? `<div><b>${top.coveredPct.toFixed(0)}%</b>lit</div><div><b>${top.blendPct.toFixed(0)}%</b>in blend</div><div><b>${top.shadowPct.toFixed(0)}%</b>in shadow</div>
 <div><b>${b(top, 'avg')} ${nits ? 'nits' : 'lux'}</b>average, estimate</div>${amb ? `<div><b>${ratio(top.lux.avg, amb)}</b>contrast in ${amb} lx, estimate</div>` : ''}<div><b>${top.pixelMm.avg.toFixed(1)} mm</b>average pixel</div>` : ''}</div>${sides}
-${top ? `<p class="note">${walls ? `Averages of faces ${walls.keys.length > 2 ? `${walls.keys[0]} to ${walls.keys[walls.keys.length - 1]}` : walls.keys.join(', ')}.${walls.all ? '' : ` With curved and small parts too: ${all!.coveredPct.toFixed(0)}% lit, ${b(all!, 'avg')} ${nits ? 'nits' : 'lux'} (estimate), ${all!.pixelMm.avg.toFixed(1)} mm.`}` : 'Of the area the projectors can face, without backs and insides.'}</p>` : ''}`, usedHtml = `<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
+${top ? `<p class="note">${walls ? `Averages of faces ${walls.keys.length > 2 ? `${walls.keys[0]} to ${walls.keys[walls.keys.length - 1]}` : walls.keys.join(', ')}.${walls.round ? ' A dome counts all the way round.' : ''}${walls.all ? '' : ` With curved and small parts too: ${all!.coveredPct.toFixed(0)}% lit, ${b(all!, 'avg')} ${nits ? 'nits' : 'lux'} (estimate), ${all!.pixelMm.avg.toFixed(1)} mm.`}` : 'Of the area the projectors can face, without backs and insides.'}</p>` : ''}`, usedHtml = `<h2>Projectors used</h2><table class="used"><tr><th>Projector</th><th>Lens</th><th class="n">Qty</th><th class="n">Total lumens</th></tr>
 ${used.slice(0, most).map(({ x, n: c, lumens }) => `<tr><td>${esc(`${x.brand} ${x.model}`)}</td><td>${esc(x.lensName)}</td><td class="n b">${c}</td><td class="n">${lumens.toLocaleString()}</td></tr>`).join('')}
 ${used.length > most ? `<tr><td colspan="4">and ${used.length - most} more kinds, on the Projectors and lenses page</td></tr>` : ''}<tr class="total"><td colspan="2">Total</td><td class="n">${countUnits(prj)}</td><td class="n">${totalLm.toLocaleString()}</td></tr></table>`;
     pages.push(`<section class="page summary split"><div class="left"><div class="hero">${picture}</div>${roomy ? (drawn ? `<div class="strip">${drawn.pics.slice(0, 2).join('')}</div>` : '') : blk(close)}</div><div class="side">
