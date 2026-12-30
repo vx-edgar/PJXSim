@@ -124,3 +124,32 @@ for (const renderer of ['webgl', 'webgpu']) test(`glass sets gain and transparen
   await box.getByRole('radio', { name: 'Facades' }).click(); expect((await pane()).through).toBeUndefined();
   expect(errors.filter((e) => /shader|WebGL|GL_|TSL/i.test(e))).toEqual([]);
 });
+
+for (const renderer of ['webgl', 'webgpu']) test(`frosted glass blurs what is behind it and shows a hot spot (${renderer})`, async ({ browser }, info) => {
+  test.skip(info.project.name !== 'chromium', 'picks its own renderer');
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); }); page.on('pageerror', (e) => errors.push(`shader ${e.message}`));
+  await page.addInitScript((r) => { localStorage.setItem('pjx:forceWebGL', '1'); localStorage.setItem('pjx:defaults', JSON.stringify({ renderer: r })); }, renderer);
+  await freshPreset(page);
+  // a wall behind the glass that ends at x = 0, seen against the dark; then a projector behind the glass, aimed at the viewer
+  const set = (gap: number, rear = false, halfGain?: number) => page.evaluate(([gap, rear, halfGain]) => { const a = (window as any).__pjx.app; a.store.commit('frosted', (d: any) => {
+    const w = d.surfaces.find((x: any) => x.kind === 'wall'), p = d.projectors[0]; delete p.aimLock;
+    d.surfaces = [{ ...w, id: 'pane', params: { ...w.params, width: 6, height: 4 }, position: [0, 0, 0], fabric: 'Frosted glass', gain: rear ? 0.75 : 0.08, through: 0.09, rear, halfGain }, { ...w, id: 'back', fabric: undefined, rear: undefined, through: undefined, halfGain: undefined, gain: 1, params: { ...w.params, width: rear ? 0.1 : 4, height: 4 }, position: [-2, 0, rear ? -20 : -gap] }];
+    d.projectors = [Object.assign(p, { position: [0, 1.5, rear ? -5 : 50], pan: Math.PI, tilt: 0, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1, pattern: 'white' })]; d.settings.ambient = 0;
+  }); a.actions.select([]); }, [gap, rear, halfGain] as const);
+  const row = (mode = 'coverage', unit?: string) => page.evaluate(async ([mode, unit]) => {
+    const { app } = (window as any).__pjx, img = new Image();
+    img.src = app.vp.snapshot({ kind: 'persp', name: 'x', position: [0, 1.5, 4], target: [0, 1.5, 0], up: [0, 1, 0], zoom: 1, mode }, 400, 300, unit); await img.decode();
+    const c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d')!; g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 130, 400, 1).data; return Array.from({ length: 400 }, (_, i) => d[4 * i + 1]);
+  }, [mode, unit] as const);
+  // the hardest step from one pixel to the next where the wall ends
+  const step = (r: number[]) => { expect(r[110]).toBeGreaterThan(r[290] + 15); return Math.max(...r.slice(150, 250).map((v, i) => v - r[151 + i])); };
+  await set(0.05); await page.waitForTimeout(500); const near = step(await row());
+  await set(1); await page.waitForTimeout(500); const far = step(await row());
+  expect(near).toBeGreaterThan(2 * far);
+  await set(0, true); await page.waitForTimeout(500);
+  const spot = await row(), nits = await row('brightness', 'nits'); expect(spot[200]).toBeGreaterThan(spot[100] + 40); expect(Math.abs(nits[190] - nits[110])).toBeLessThan(25); // the map keeps the average
+  await set(0, true, 60); await page.waitForTimeout(500); const wide = await row(); expect(wide[200] - wide[100]).toBeLessThan((spot[200] - spot[100]) / 2);
+  expect(errors.filter((e) => /shader|WebGL|GL_|TSL/i.test(e))).toEqual([]);
+});

@@ -2,19 +2,20 @@
 // Same maths, data layout and colours as the GLSL one in shader.ts: keep the two (and model/photometry.ts) in step.
 import * as THREE from 'three/webgpu';
 import {
-  Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
+  Fn, Loop, If, Continue, Break, cameraViewMatrix, screenCoordinate, sin, cos, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
   int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, seeThrough, writeProjectorRows } from './shader';
+import { rampStops, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, frostOn, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms, STRIPE } from './looks';
 import { GLOBE_PATTERNS, globeClock } from './globe-patterns';
 import { DIMMEST, UNLIT } from '../model/photometry';
+import { FROSTED } from '../library/data/materials';
 
 const blankArray = () => { const t = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); t.needsUpdate = true; return t; };
 
-export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
+export function createNodeAnalysisMaterial(shadow: THREE.Texture, webgpu: boolean) {
   const data = new THREE.DataTexture(new Float32Array(ROW * 4 * 4), ROW, 4, THREE.RGBAFormat, THREE.FloatType);
   data.needsUpdate = true;
   const u = {
@@ -23,8 +24,30 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), stripes: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0), hasPanes: uniform(0, 'int'),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
-  const gain = uniform(new THREE.Vector3(1, 0, 0)).onObjectUpdate(({ object, camera }: any, self: any) => self.value.copy(gainFor(object, camera))); // of the surface being drawn (uShine in shader.ts)
+  const gain = uniform(new THREE.Vector3(1, 0, 0)).onObjectUpdate(({ object, camera }: any, self: any) => self.value.copy(gainFor(object, camera, u.mode.value === 0))); // of the surface being drawn (uShine in shader.ts)
   const see = uniform(0).onObjectUpdate(({ object }: any) => throughOn(object)); // uThrough in shader.ts
+  // frosted glass (behind() in shader.ts), filled in by scene/frost.ts
+  const frost = uniform(0).onObjectUpdate(({ object }: any) => frostOn(object));
+  const back = { uBack: texture(new THREE.Texture()), uBackDepth: texture(new THREE.DepthTexture(1, 1)), uBackView: uniform(new THREE.Matrix4()), uBackInv: uniform(new THREE.Matrix4()), uBackScale: uniform(1) }, flat = uniform(0, 'int').onRenderUpdate(({ camera }: any) => Number(!!camera.isOrthographicCamera)) as any;
+  const behind = Fn(() => {
+    const top = (at: any) => vec2(at.x, at.y.oneMinus()), view: any = cameraViewMatrix; // three.js reads a drawn texture from its top row
+    const depthAt = (at: any) => { const d = back.uBackDepth.sample(top(at)).level(float(0)).r, v = back.uBackInv.mul(vec4(at.mul(2).sub(1), webgpu ? d : d.mul(2).sub(1), 1)).toVar(); return v.z.div(v.w).negate(); };
+    const fwd = vec3(view[0].z, view[1].z, view[2].z).negate().toVar(), eye = select(flat.equal(1), fwd, normalize(positionWorld.sub(cameraPosition))).toVar();
+    const side = normalize(cross(eye, select(abs(eye.y).greaterThan(0.9), vec3(1, 0, 0), vec3(0, 1, 0)))).toVar(), up = cross(side, eye).toVar();
+    const here = view.mul(vec4(positionWorld, 1)).z.negate().toVar(), turn = fract(fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(6.2831853).toVar();
+    const sum = vec3(0).toVar();
+    Loop({ start: int(0), end: int(16), type: 'int', condition: '<' }, ({ i: k }: any) => {
+      const part = float(k).add(0.5).div(16).toVar(), straight = k.lessThan(2), r = select(straight, min(frost, 0.02), frost.mul(sqrt(part.div(part.mul(0.85).oneMinus())))).toVar(), b = float(k).mul(2.3999632).add(turn).toVar();
+      const ray = eye.add(side.mul(cos(b)).add(up.mul(sin(b))).mul(r)).toVar(), t = float(0.04).toVar(), ahead = dot(ray, fwd).toVar(), q: any = vec4(0).toVar(), at: any = vec2(0).toVar();
+      Loop({ start: int(0), end: int(9), type: 'int', condition: '<' }, () => {
+        q.assign(back.uBackView.mul(vec4(positionWorld.add(ray.mul(t)), 1))); at.assign(q.xy.div(q.w).mul(0.5).add(0.5));
+        If(depthAt(at).lessThanEqual(here.add(ahead.mul(t))), () => { Break(); });
+        t.mulAssign(2.1);
+      });
+      sum.addAssign(back.uBack.sample(top(at)).level(log2(max(1, select(straight, r, frost).mul(0.7).mul(t).mul(back.uBackScale).div(q.w)))).rgb);
+    });
+    return sum.div(16).mul(see.add(FROSTED.rear!));
+  });
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
   const dataTex = texture(data), shadowTex = texture(shadow), paneTex = texture(blankArray()), patternTex = texture(blankArray());
   const globeTex = GLOBE_PATTERNS.slice(0, 3).map(() => { const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true; return texture(t); });
@@ -96,7 +119,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     if (skin) { const s = skin.sample(meshUv()).toVar(); If(s.a.lessThan(0.35), () => { Discard(); }); base.assign(s.rgb.mul(shade.add(0.3))); }
     const ink = float(1).toVar();
     if (plan) { const s = plan.sample(meshUv()), c = mix(vec3(1), s.rgb, s.a).toVar(); base.assign(c.mul(shade).mul(PAPER)); ink.assign(mix(INK, 1, dot(c, vec3(0.2126, 0.7152, 0.0722)))); }
-    if (pane) base.mulAssign(see.oneMinus());
+    if (pane) base.mulAssign(see.oneMinus().mul(select(frost.greaterThan(0), float(0.35), float(1))));
     const wall = base.toVar(); // under the room's light (as shader.ts)
     if (!skin && !plan) If(u.brightest.greaterThan(0), () => { base.mulAssign(mix(UNLIT, 1, u.ambient.div(u.ambient.add(u.brightest)))); });
     // light and shadow only on the side of a face that you see and the lens sees, from the true geometry (as shader.ts)
@@ -227,13 +250,15 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
     If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
+    const glare = pane ? select(frost.greaterThan(0).and(u.mode.equal(0)).and(u.brightest.greaterThan(0)), exp(max(0, sent.div(max(u.brightest, 1e-6)).sub(1)).mul(-0.08)).oneMinus(), float(0)).toVar() : null; // the hot spot (as shader.ts)
     If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(mix(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85)), wall, u.ambient.div(max(u.ambient.add(lux), 1e-6)))); }); // a bright room washes the picture out (as shader.ts)
     if (plan) If(count.greaterThan(0).or(shadowed.equal(1).and(u.mode.equal(0))), () => { col.mulAssign(ink); }); // its lines show through the light (as shader.ts)
-    If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });
+    If(count.greaterThan(0), () => { col.assign(mix(base, glare ? mix(col, vec3(1), glare) : col, cover)); });
+    if (pane) If(frost.greaterThan(0).and(count.equal(0).or(u.mode.equal(0))), () => { col.addAssign(behind()); });
     if (skin) col.assign(mix(base, col, 0.4)); // light tints a person (as shader.ts)
     // X-ray: what takes no light is left out (alphaTest, on only then); people stay, and a floor plan under the light
     const seen = vec4(col.mul(u.dim), skin ? 1 : select((plan ? u.xray.equal(1) : u.xray.greaterThan(0)).and(count.equal(0)), float(0), float(1))).toVar();
-    if (pane) seen.a.mulAssign(select(count.greaterThan(0).and(u.mode.greaterThan(0)), float(1), see.oneMinus())); // glass (as shader.ts)
+    if (pane) seen.a.mulAssign(select(count.greaterThan(0).and(u.mode.greaterThan(0)).or(frost.greaterThan(0)), float(1), see.oneMinus())); // glass (as shader.ts)
     return select(u.out.greaterThanEqual(0), vec4(skin ? vec3(0) : outC.mul(select(blended, outW.div(max(wSum, 1e-6)), float(1))), 1), seen);
   });
 
@@ -246,7 +271,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
   const withPlan = (content: THREE.Texture | null, plan: THREE.Texture, lit: boolean) => make(content && texture(content), null, null, false, texture(plan), lit);
   const withGlobe = (content: THREE.Texture | null, axes: Vec3, own: number) => make(content && texture(content), null, { axes, own });
   const asPane = (base: THREE.Material) => { const [a, b = null, c = null, d = false, e = null, f = true] = base.userData.made as Make; return seeThrough(make(a, b, c, d, e, f, true)); }; // as shader.ts
-  return { material, u, globeTex, withGlobe, withPlan, asPane, dataTex, shadowTex, paneTex, patternTex, withContent, withSkin, lookC, rampC };
+  return { material, u, back, globeTex, withGlobe, withPlan, asPane, dataTex, shadowTex, paneTex, patternTex, withContent, withSkin, lookC, rampC };
 }
 export type NodeAnalysis = ReturnType<typeof createNodeAnalysisMaterial>;
 

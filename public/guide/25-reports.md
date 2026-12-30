@@ -346,21 +346,26 @@ Projectors that stand together and aim the same way are counted as one stack ("P
 
 ## Projection on glass
 
-**What it is for:** telling the client and the crew what to expect when you project on a window, before anyone is surprised on site.
+**What it is for:** setting the client's expectations of a projection on a window, like a disclaimer, before anyone is surprised on site.
 
-**How to use it:** set a surface to [glass](08-surfaces.md#glass). Both reports then have **Projection on glass**, with one page for each type you use: **Clear**, **Frosted** or **Perforated sticker**. Untick it in the strip to leave it out. Without glass on the stage there is no such page.
+**How to use it:** set a surface to [glass](08-surfaces.md#glass). The app finds it by itself, so you save no views for it. Both reports then have **one page** for all of it, **Projection on glass**, whichever types you use: **Clear**, **Frosted** or **Perforated sticker**. Untick it in the strip to leave it out. Without glass on the stage the page does not appear.
 
 ![The page in the Technical report](img/25-tech-glass.jpg)
 
 ![The same page in the Presentation](img/25-pres-glass.jpg)
 
-- **Pictures** of your own glass, taken from the side the image is seen from. The Technical report adds the same view in brightness, in nits: lux is as high on glass as on a wall, nits show what is left to see.
-- **Downsides** and **What helps** for that type, with the gain and transparency you set. The Presentation keeps to the main ones.
+- **Up to four pictures** of your own glass. Each type comes first, then other panes. The app picks the angle that shows the point, with a line that says what you see:
+  - **The image on the glass**, from where the audience stands.
+  - **Where the rest lands**, from the side: clear glass and perforated sticker, in the colours of the brightness map.
+  - **In line with the lens** and **to the side**: how much dimmer a rear projection on frosted glass gets as people walk past.
+- **Downsides** and **What helps** for that type, with the gain and transparency you set. With several types on the page, or in the Presentation, only the main ones are there.
+- **Sharpness** of the image on that glass: what softens it, how large the pixels are on it, and how sharp the lens is there (an estimate).
+- **How it spreads the light**, when frosted glass is the only type: a curve of how bright the image is from the side. The Technical report adds the brightness in line with the lens. See [How frosted glass spreads the light](08-surfaces.md#how-frosted-glass-spreads-the-light).
 - A **red line** when it is set up the wrong way, such as frosted glass projected on from the front.
 - **Light just past it** is what goes on through the glass, so what lands on people and things close behind it.
 - Glass with your own figures goes with the type that lets about as much light through.
 
-The figures are planning estimates. The bright spot of the lens, the double image and blur are described but not drawn.
+The figures are planning estimates. The mirrored beam, the double image and the light scattered into the room are not drawn.
 
 ## Presentation as PowerPoint
 

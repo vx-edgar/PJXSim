@@ -58,6 +58,12 @@ async function glassShot() {
   });
   await s.select('Perforated sticker'); await s.sections('Surface'); await s.cam([-0.8, -10.6, 2.6], [0, 0, 1.3]); await s.page.keyboard.press('q'); await s.wait(1200); const i = s.insp();
   await s.shot('08-glass', { clip: ['.centre', RIGHT], marks: [[i.getByRole('radio', { name: 'Glass', exact: true }), 1, 't'], [i.getByRole('radiogroup', { name: 'Glass', exact: true }), 2], [i.getByLabel('Transparency (%)'), 3]] });
+  await s.run(({ commit }) => commit((d) => { // two panes of frosted glass: people behind the left one, a rear projection on the right one
+    const of = (id) => d.surfaces.find((x) => x.id === id), g = of('g2'), at = (x, z) => [x, 0, z]; Object.assign(of('bk'), { gain: 0.6, position: at(0, -5) });
+    d.surfaces = [{ ...g, id: 'l', position: at(-2.6, 0), params: { ...g.params, width: 5 }, image: undefined }, { ...g, id: 'r', position: at(2.8, 0), params: { ...g.params, width: 5 }, gain: 0.75, rear: true }, of('bk'), of('fl'), ...[['man', -4.3, -0.3], ['woman', -2.9, -1.2], ['child', -1.4, -2.6]].map(([k, x, z]) => ({ ...of(k), position: at(x, z) }))];
+    Object.assign(d.projectors[0], { position: [2.8, 1.5, -4.6], pan: Math.PI, throwRatio: 1, resX: 1920, lumens: 9000 });
+  }));
+  await s.select(); await s.cam([1.6, -8.4, 1.7], [0.1, 0, 1.4]); await s.page.keyboard.press('q'); await s.wait(1500); await s.shot('08-frosted', { clip: '.centre' });
 }
 // A shop front whose windows are parts of the model.
 async function shopFront(s) {
