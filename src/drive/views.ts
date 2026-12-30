@@ -12,6 +12,7 @@ async function ask(path: string, method = 'GET', body?: unknown) {
 }
 // A share works without its count, so trouble here stops nothing; the list tries again.
 export async function countOn(s: Share) { const id = countId(s); if (id && driveConfig.value?.liveUrl) await ask(`${id}/on`, 'PUT', true).catch(() => {}); }
+export async function forgetViews(s: Share) { const id = countId(s); if (id && driveConfig.value?.liveUrl) await ask(id, 'DELETE').catch(() => {}); }
 // By share id, the latest first; a share made before views were counted is left out.
 export async function readViews(shares: Share[]): Promise<Record<string, number[]> | string> {
   if (!driveConfig.value?.liveUrl) return 'To count the views, set up the live cursor (User guide, The live cursor).';

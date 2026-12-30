@@ -202,7 +202,7 @@ Everything PJxSim can do, on one page. Click a name to go to where it is explain
 | [Live link](26-share-preview.md#live-link) | Walking a client through your work, with your cursor and changes on their screen |
 | [PIN code](26-share-preview.md#pin-code) | A link that got forwarded is no use without the PIN |
 | [Count the views](26-share-preview.md#count-the-views) | Knowing if your client opened the share, how many times, and when |
-| [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping or starting a link |
+| [Everything you shared](26-share-preview.md#everything-you-shared) | Finding a link or a PIN again, and stopping, starting or deleting a link |
 | [Change what a link shows](26-share-preview.md#change-what-a-link-shows) | Another version behind the same link and PIN |
 | [Projects in the shared folder](34-shared-folder.md#projects-in-the-shared-folder) | The same projects on a Mac, on Windows and on an iPad |
 | [Your author name](34-shared-folder.md#your-author-name) | Your own name on projects instead of your Google account's |

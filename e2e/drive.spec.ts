@@ -519,7 +519,7 @@ test('every control of the shared folder has help', async ({ browser }) => {
   await page.goto('/'); await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible(); expect(await missing()).toEqual([]);
   await signIn(page); await saveShared(page, 'Opera'); expect(await missing()).toEqual([]); expect(drive.named('Opera.pjx')!.properties.pjxOptions).toBe('1');
   await page.evaluate(() => (window as any).__pjx.app.store.commit('x', (d: any) => { d.layers.push({ id: 'B', name: 'Option B' }); d.shares = [{ id: 's', project: d.id, name: 'V1', kind: 'live', options: [{ id: 'B', name: 'B' }], at: 1, pin: '1234', fileId: 'f' }, { id: 't', project: d.id, name: 'V2', kind: 'snapshot', options: [], at: 1, fileId: 'g', stopped: 2 }, { id: 'u', project: d.id, name: 'V3', kind: 'file', options: [], at: 1 }]; }));
-  await (await fileItem(page, 'Share preview')).click(); await expect(page.getByRole('switch', { name: 'Share V1' })).toBeChecked(); expect(await missing()).toEqual([]);
+  await (await fileItem(page, 'Share preview')).click(); await expect(page.getByRole('switch', { name: 'Share V1' })).toBeChecked(); expect(await missing()).toEqual([]); await page.getByRole('button', { name: 'Delete V1' }).click(); expect(await missing()).toEqual([]);
   await page.keyboard.press('Escape'); await openSettings(page, 'Shared folder'); await expect(page.getByText('ana.cruz@example.com')).toBeVisible(); expect(await missing()).toEqual([]);
   await ana.context.close();
 });
@@ -687,6 +687,12 @@ test('views: each opening counts with its time, after the PIN; the owner’s Pre
     await (await fileItem(page, 'Share preview')).click(); await expect(row.locator('summary')).toContainText('Viewed 2 times · last'); await row.locator('summary').click(); await expect(row.locator('ol li')).toHaveCount(2);
     if (process.env.SHOTS) { const v = Object.values(base.views)[0], n = Date.now(); v.times = Object.fromEntries([0.4, 5.2, 26, 27.5].map((h, i) => [i, n - h * 3_600_000])); await page.keyboard.press('Escape'); await (await fileItem(page, 'Share preview')).click(); await row.locator('summary').click(); await row.locator('ol').scrollIntoViewIfNeeded(); await page.locator('.dialog.share').screenshot({ path: process.env.SHOTS }); }
     await row.getByRole('switch').click(); await expect(row).toContainText('Stopped'); await expect(row.locator('summary')).toContainText('Viewed');
+    // Delete asks first, then takes the page, the version kept with it and the views away
+    const pages = () => [...drive.files.values()].filter((f) => f.properties.pjxShare).length; expect(pages()).toBe(2);
+    await row.getByRole('button', { name: 'Delete Client' }).click(); await expect(row.getByRole('button', { name: 'Cancel' })).toBeFocused(); if (process.env.SHOTS) await page.locator('.dialog.share').screenshot({ path: process.env.SHOTS.replace('.png', '-delete.png') });
+    await row.getByRole('button', { name: 'Cancel' }).click(); expect(pages()).toBe(2); await row.getByRole('button', { name: 'Delete Client' }).click(); await row.getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(row).toHaveCount(0); expect(pages()).toBe(0); expect(base.views).toEqual({});
+    const before = page.locator('.shared li', { hasText: 'Before' }); await before.getByRole('button', { name: 'Delete Before' }).click(); await before.getByRole('button', { name: 'Delete', exact: true }).click(); await expect(before).toHaveCount(0); expect((await project(page)).shares).toEqual([]);
     await ana.context.close();
   } finally { base.stop(); }
 });

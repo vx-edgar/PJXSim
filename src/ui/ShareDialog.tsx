@@ -10,7 +10,7 @@ import type { Project, Share, Version } from '../model/types';
 import type { ClientPage } from '../share/client-file';
 import { PIN_MIN } from '../share/lock';
 import { listSnapshots, nameOf, type Snapshot } from '../store/snapshots';
-import { IconCopy } from './icons';
+import { IconCopy, IconTrash } from './icons';
 import { nextName, sharesOf, showing, versionsOf } from '../share/versions';
 import { registerHelp } from './help';
 
@@ -26,6 +26,8 @@ function Views({ times }: { times?: number[] }) {
   if (!times?.length) return <p class="views muted small">{times ? 'Not viewed yet' : 'Views are not counted: shared before PJxSim could'}</p>;
   return <details class="views small"><summary data-help="share.views">Viewed {times.length === 1 ? 'once' : `${times.length} times`}<span class="muted"> · last {day(times[0])}</span></summary><ol reversed>{times.map((t) => <li key={t}>{day(t)}</li>)}</ol></details>;
 }
+
+const focus = (e: HTMLElement | null) => e?.focus(); // one function, so it runs once
 
 export function ShareDialog() {
   const { store } = app, p = store.project.value, linkable = !!driveConfig.value?.apiKey, shares = sharesOf(p);
@@ -63,7 +65,12 @@ export function ShareDialog() {
     keep((list) => [...list, s]); setSeen(null);
     if (kind === 'file') close(); else setMade(s.id);
   });
-  const drop = (s: Share) => keep((list) => list.filter((x) => x.id !== s.id));
+  const [asking, setAsking] = useState(''); // the share about to be deleted
+  const drop = (s: Share) => run(async () => {
+    if (s.fileId) { await token(); await (await import('../drive/link')).deleteLink(s); }
+    else void import('../drive/views').then((m) => m.forgetViews(s));
+    setAsking(''); keep((list) => list.filter((x) => x.id !== s.id)); toast(`“${s.name}” is deleted`);
+  }, `delete “${s.name}”`);
   const mark = (s: Share, stopped?: number) => keep((list) => list.map((x) => (x.id === s.id ? { ...x, stopped } : x)));
   const stop = (s: Share) => run(async () => {
     await token();
@@ -149,10 +156,12 @@ export function ShareDialog() {
                   {s.fileId && <label class="check"><span>{s.stopped ? 'Stopped' : 'Sharing'}</span><input type="checkbox" role="switch" data-help={s.stopped ? 'share.start' : 'share.stop'} aria-label={`Share ${s.name}`} checked={!s.stopped} disabled={busy || !linkable} onClick={(e) => { e.preventDefault(); void (s.stopped ? start(s) : stop(s)); }} /></label>}</header>
                 <p class="muted small">{s.shows ? <>Shows <span class="shows">{v.name}</span> · </> : ''}{said(v.options)} · {day(s.at)}{s.stopped && ` · stopped ${day(s.stopped)}`}</p>
                 {typeof views === 'object' && <Views times={views[s.id]} />}
-                <footer>{s.fileId && !s.stopped && linkable && <button class="btn small" data-help="share.copy" onClick={() => copy(s)}><IconCopy size={13} />Copy link</button>}
+                {asking === s.id ? <footer key="ask" role="group" aria-label={`Delete ${s.name}?`}><span class="small ask">{s.fileId ? `Delete for good? The link will never work again${s.kept?.length ? ', and the versions kept with it go too' : ''}.` : 'Delete this line? The file you sent keeps working.'}</span>
+                  <button class="btn small" data-help="share.keep" disabled={busy} ref={focus} onClick={() => setAsking('')}>Cancel</button><button class="btn small danger" data-help="share.delete" disabled={busy} onClick={() => void drop(s)}>{busy ? 'Working…' : 'Delete'}</button></footer>
+                : <footer key="acts">{s.fileId && !s.stopped && linkable && <button class="btn small" data-help="share.copy" onClick={() => copy(s)}><IconCopy size={13} />Copy link</button>}
                   {s.kind === 'snapshot' && s.fileId && <button class="btn small" data-help="share.change" disabled={busy || !linkable} onClick={() => begin(s)}>Change version</button>}
-                  {!s.fileId && <button class="btn small" data-help="share.remove" disabled={busy} onClick={() => drop(s)}>Remove from list</button>}
-                  {s.pin && <span class="small muted">PIN <span class="pin">{s.pin}</span></span>}</footer>
+                  <span class="spacer" />{s.pin && <span class="small muted">PIN <span class="pin">{s.pin}</span></span>}
+                  <button class="btn icon small ghost" data-help="share.delete" aria-label={`Delete ${s.name}`} disabled={busy || (!!s.fileId && !linkable)} onClick={() => setAsking(s.id)}><IconTrash size={16} /></button></footer>}
               </li>; })}</ul>}
           </section>
         </div>
@@ -180,6 +189,7 @@ for (const [id, name, tip, desc] of [
   ['share.swap', 'Change the link', 'Put the chosen version behind the link', 'What the link showed until now is kept as a version, so you can go back to it.'],
   ['share.start', 'Stopped', 'Switch on to share again with the same link', 'The link your client already has works again, with the same PIN. A snapshot shows the stage as it was; a live link shows the project as it is now.'],
   ['share.views', 'Views', 'When it was opened', 'How many times the page was opened, after the PIN if it has one. Click for the date and hour of each. Opening it again in the same tab within ten minutes counts once, and Preview doesn’t count. Only the time is kept, nothing about who looked.'],
-  ['share.remove', 'Remove from list', 'Take this line away', 'Files you sent yourself can’t be taken back: this only removes the line here.'],
+  ['share.delete', 'Delete', 'Delete this share for good', 'Asks first. The link stops working and can’t start again; its page, the versions kept with it and its views go too. To close a link for a while, switch Sharing off instead. A file you sent yourself keeps working: only its line goes.'],
+  ['share.keep', 'Cancel', 'Keep this share', undefined],
   ['share.setup', 'Set it up', 'Open Settings → Sharing → Shared folder', undefined],
 ] as const) registerHelp(id, { name, tip, desc });

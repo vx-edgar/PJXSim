@@ -9,8 +9,8 @@ import { countFor } from '../share/payload';
 import { pagesOf, sharesOf, showing, type Page } from '../share/versions';
 import { driveConfig } from './config';
 import * as api from './api';
-import { NeedSignIn } from './auth';
-import { countId, countOn } from './views';
+import { NeedSignIn, Offline } from './auth';
+import { countId, countOn, forgetViews } from './views';
 
 const WEB = 'https://vx-edgar.github.io/PJXSim/', FOLDER = 'Client links';
 export const linkOf = (fileId: string) => `${WEB}view.html#${fileId}.${driveConfig.value!.apiKey}`;
@@ -68,6 +68,15 @@ export async function stopLink(s: Share): Promise<boolean> {
     await api.remove(s.fileId!);
   } catch (e) { if (!(e instanceof api.Gone)) throw e; }
   return false;
+}
+// For good: its page, the versions kept for it, and its views.
+export async function deleteLink(s: Share) {
+  for (const fileId of [s.fileId!, ...(s.kept ?? []).map((x) => x.fileId)]) try {
+    await ours({ id: s.id, fileId });
+    const closed = await api.closeToAll(fileId);
+    await api.remove(fileId).catch((e) => { if (!closed || e instanceof Offline || e instanceof NeedSignIn) throw e; }); // only its owner may delete a file; closed, nobody can open it either
+  } catch (e) { if (!(e instanceof api.Gone)) throw e; }
+  await forgetViews(s);
 }
 // The same link and PIN again. A live link's page is made new first, so nobody sees the old stage.
 export async function startLink(s: Share) {
