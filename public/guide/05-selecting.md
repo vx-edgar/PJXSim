@@ -4,7 +4,7 @@ Pick what you want to work on, in the view or in the list.
 
 ## Select in the view
 
-**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue.
+**What it is for:** telling the app which item you want to change. Its settings then fill the inspector, and it is tinted blue. In the analysis maps it has a blue outline instead, so the colours of the map stay true.
 
 **How to use it**
 

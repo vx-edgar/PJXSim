@@ -27,7 +27,7 @@ How to look at the stage from anywhere, and how to change what the view draws.
 
 ![The speed slider under the view cube](img/04-speed.jpg)
 
-PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low view, or with a long legend open, the slider stands beside the cube.
+PJxSim keeps the speed for all your projects. The wheel and **W A S D** have their own. In a low window the slider gets shorter and the legend keeps to its left; only in a very small view does the slider stand beside the cube.
 
 On an iPad or tablet, press the **gauge** at the foot of the rail under the cube and slide up or down: a big slider pops out beside it.
 
