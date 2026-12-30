@@ -905,10 +905,12 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Projection on glass in the reports (30 December)
 
-- [ ] Set a window to **Material › Glass** and open the Technical report: **Projection on glass** shows it in two pictures, with its figures, downsides and what helps.
-- [ ] Use clear glass, frosted glass and the sticker in one project: a page for each. In the Presentation too.
+- [ ] Set a window to **Material › Glass** and open the Technical report: **Projection on glass** is there by itself, without saving a view: pictures from angles the app picks, figures, sharpness, downsides and what helps.
+- [ ] Use clear glass, frosted glass and the sticker in one project: all of it on one page, no picture squeezed. In the Presentation too.
 - [ ] Frosted glass set to **Front**: the page says so in red. Set it to **Rear** with the projector behind: the red line goes.
 - [ ] A project without glass: no such page.
+- [ ] Stand people behind frosted glass at different distances: the further back, the more they blur.
+- [ ] Project on frosted glass from behind and walk past it (orbit): the image is brightest in line with the lens. Type 60 in **Half-gain angle**: the hot spot is much weaker.
 
 ## Structures in the equipment list (30 December)
 

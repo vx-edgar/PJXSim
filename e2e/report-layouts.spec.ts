@@ -408,7 +408,7 @@ test('technical report: Surfaces is a page of its own, off until it is ticked, w
   tab = await open(); await expect(tab.locator('table.surfaces tr:has(td:nth-child(5))')).toHaveCount(46);
 });
 
-test('projection on glass: a page for each type in use, with pictures of it, in both layouts; none without glass', async ({ page, context }) => {
+test('projection on glass: one page for all of it, with several pictures, in both layouts; none without glass', async ({ page, context }) => {
   await freshPreset(page);
   const open = async () => { const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]); await expect(tab.locator('html[data-laid-out=yes]')).toHaveCount(1, { timeout: 60_000 }); return tab; };
   await report(page);
@@ -418,10 +418,12 @@ test('projection on glass: a page for each type in use, with pictures of it, in 
     d.surfaces = [pane('Door', -1, { fabric: 'Clear glass', gain: 0.05, through: 0.87 }), pane('Window', 1, { fabric: 'Frosted glass', gain: 0.08, through: 0.09 }), { ...w, position: [0, 0, w.position[2] - 3] }];
   }));
   const tech = await open(), sheets = tech.locator('.sheet[data-page=glass]');
-  await expect(sheets).toHaveCount(2); await expect(sheets.first()).toContainText('Projection on glass: clear glass'); await expect(sheets.nth(1)).toContainText('It is set to front projection here');
-  await expect(sheets.first()).toContainText('Downsides'); await expect(sheets.first().getByRole('row', { name: /^Light on it, estimate/ })).toContainText(/[1-9]\d* lux/);
-  const src = await sheets.first().locator('.left img').evaluateAll((l) => l.map((x) => (x as HTMLImageElement).src)); expect(src).toHaveLength(2); expect(src[0]).not.toBe(src[1]);
+  await expect(sheets).toHaveCount(1); await expect(sheets).toContainText('Clear glass: Door'); await expect(sheets).toContainText('It is set to front projection here'); await expect(sheets).toContainText('Clear glass: where the rest lands'); await expect(sheets).toContainText('Sharpness'); await expect(sheets).toContainText(/Pixels on it: \d/);
+  await expect(sheets.first()).toContainText('Downsides'); await expect(sheets.first().getByRole('row', { name: /^Light on it, estimate/ }).first()).toContainText(/[1-9][\d,]*\s?lux/);
+  const src = await sheets.first().locator('.shots img').evaluateAll((l) => l.map((x) => (x as HTMLImageElement).src)); expect(new Set(src).size).toBe(4);
   await layout(page, 'Presentation');
   const pres = await open(), pages = pres.locator('.pg[data-page=glass]');
-  await expect(pages).toHaveCount(2); await expect(pages.nth(1)).toContainText('Frosted glass'); await expect(pages.nth(1).locator('.pic img')).toHaveCount(1);
+  await expect(pages).toHaveCount(1); await expect(pages).toContainText('Frosted glass'); await expect(pages.locator('.shots img')).toHaveCount(4);
+  await page.evaluate(() => (window as any).__pjx.app.store.commit('No glass', (d: any) => { for (const x of d.surfaces) delete x.through; }));
+  await expect((await open()).locator('.pg[data-page=glass]')).toHaveCount(0);
 });

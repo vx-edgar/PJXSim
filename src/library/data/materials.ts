@@ -8,6 +8,8 @@
 //   Frosted (acid-etched): 82 to 88 % goes through and about 90 % of that is spread out, 7 to 8 % comes back
 //   (walkerglass.com, PUBL-VEM-038A, Velour and Opaque): 9 % goes straight on, 0.75 is spread to the far side, 0.08 to the front.
 //   Perforated: white in front, black behind, half of it holes (3M 8170-P50): 0.5 x white vinyl's 0.85, and 0.5 x the glass's 0.87.
+//   How wide frosted glass spreads the light is not on any glass maker's sheet: half is what PTB measured on ground glass (220 grit: half as bright 8° to the side,
+//   16° from side to side, ceur-ws.org/Vol-3271/Paper13_CVCS2022.pdf). Made for projection it is 38 to 60° (Barco and Stewart rear screens).
 // No published figure, our judgement: tarpaulin, glossy metal, white vinyl's 0.85, the ghost image left on clear glass, and what shows through a black back.
 // half: degrees off the mirror direction where the shine is halved (none = matte). hot: metals, whose gain above is an average over all
 // directions: what is left away from the hot spot, and what the hot spot adds. Our own estimate, kept so that no more light comes back than the metal reflects.
@@ -22,12 +24,16 @@ export const MATERIALS: MaterialGroup[] = [
   group('Metal', ['Glossy metal', 0.15, 'it mirrors the light, with a hot spot', 6, { rest: 0.15, extra: 8 }], ['Galvanised steel', 0.35, 'brighter where it mirrors the projector', 20, { rest: 0.2, extra: 0.6 }], ['Matt aluminium', 0.7, 'brighter where it mirrors the projector', 25, { rest: 0.35, extra: 1.1 }]),
   { name: 'Glass', items: [
     { name: 'Clear glass', gain: 0.05, rear: 0.05, through: 0.87, note: 'only a ghost of the image shows, most light goes through' },
-    { name: 'Frosted glass', gain: 0.08, rear: 0.75, through: 0.09, note: 'faint from the front, bright as a rear projection' },
+    { name: 'Frosted glass', gain: 0.08, rear: 0.75, through: 0.09, half: 8, note: 'faint from the front, bright as a rear projection' },
     { name: 'Perforated sticker', gain: 0.43, rear: 0.02, through: 0.44, note: 'half white film, half holes; its back is black, so project on the white side' },
   ] },
 ];
 export const nearestMaterial = (g: MaterialGroup, gain: number) => g.items.reduce((a, b) => (Math.abs(b.gain - gain) < Math.abs(a.gain - gain) ? b : a));
 export const gainFor = (m: Material, rear?: boolean) => (rear && m.rear) || m.gain;
+// The type of glass a see-through surface is: the one chosen; with typed figures, the type that lets about as much through.
+export const GLASS_TYPES = MATERIALS.find((g) => g.name === 'Glass')!.items, FROSTED = GLASS_TYPES[1];
+export const glassType = (s: { fabric?: string; through?: number }) => GLASS_TYPES.find((t) => t.name === s.fabric) ?? GLASS_TYPES.reduce((a, b) => (Math.abs(b.through! - (s.through ?? 0)) < Math.abs(a.through! - (s.through ?? 0)) ? b : a));
+export const isFrosted = (s: { fabric?: string; through?: number }) => !!s.through && glassType(s) === FROSTED;
 export function materialOf(name?: string) {
   for (const g of MATERIALS) { const item = g.items.find((x) => x.name === name); if (item) return { ...item, item, group: g }; }
 }

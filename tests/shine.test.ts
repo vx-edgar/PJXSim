@@ -26,6 +26,13 @@ describe('gain of a shiny surface from a seat', () => {
     expect(shineOf({ gain: 1.8, halfGain: 30 })).toEqual({ rest: 0, extra: 1.8, half: 30 * rad });
     expect(shineOf({ gain: 2.4, fabric: 'Silver cinema screen', halfGain: 0 })).toBeNull();
   });
+  it('frosted glass: the narrower it spreads, the brighter in line with the lens, never more light than its gain', () => {
+    const lit = (halfGain?: number) => shineOf({ gain: 0.75, through: 0.09, fabric: 'Frosted glass', halfGain })!;
+    expect(halfOf({ gain: 0.75, through: 0.09, fabric: 'Frosted glass' })).toBe(8); expect(halfOf({ gain: 0.05, through: 0.87, fabric: 'Clear glass' })).toBe(0);
+    expect(shineOf({ gain: 0.6, through: 0.12 })!.half).toBeCloseTo(8 * rad, 6); // typed figures: still frosted
+    expect(lit().extra).toBeGreaterThan(5); expect(lit(38).extra).toBeLessThan(2); expect(lit(60).extra).toBeLessThan(lit(38).extra); expect(lit(0)).toBeNull();
+    for (const h of [3, 8, 38, 60]) { let sum = 0; for (let i = 0.5; i < 2000; i++) { const t = i / 2000 * Math.PI / 2; sum += Math.sin(2 * t) * lit(h).extra / (1 + (t / lit(h).half) ** 2) * Math.PI / 4000; } expect(sum).toBeCloseTo(0.75, 1); }
+  });
   it('no material sends back more light than it gets, and a dull metal as much as its average gain', () => {
     const total = (s: Shine) => { let sum = 0; for (let i = 0.5; i < 900; i++) { const t = i / 900 * Math.PI / 2; sum += 2 * Math.sin(t) * Math.cos(t) * (s.rest + s.extra / (1 + (t / s.half) ** 2)) * Math.PI / 1800; } return sum; };
     for (const m of MATERIALS.flatMap((g) => g.items)) { const s = shineOf({ gain: m.gain, fabric: m.name }); if (s) expect(total(s), m.name).toBeLessThan(0.8); }

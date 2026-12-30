@@ -20,14 +20,16 @@ import { unitScale, upAxisRotation } from '../importers/helper';
 import { createProjectorGizmo, updateProjectorGizmo, paintGizmo, createSeatGizmo, updateSeatGizmo, createCameraGizmo, updateCameraGizmo, createMeasureGizmo } from './gizmos';
 import { createShadowMaps, MOVING_SIZE, placeCamera, SURFACE_LAYER, HELPER_LAYER, LIGHT_LAYER, PANE_LAYER, panes } from '../analysis/shadowmaps';
 import { createGlobeTextures, globeAxes, globeIndex, isGlobe } from '../analysis/globe-patterns';
-import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin } from '../analysis/shader';
+import { asPane, createAnalysisMaterial, gainOn, tintOver, updateAnalysisUniforms, useGain, withContent, withGlobe, withPlan, withSkin, backUniforms } from '../analysis/shader';
 import { isNodeRenderer, kit, type AnyRenderer } from '../analysis/gpu';
 import { createPatternTextures, drawSurfacePattern, MOVING } from '../analysis/patterns';
 import { rayDirection, cornersAt, atSizeLimit, imageSizeAt, makerLimits } from '../model/frustum';
 import { basis } from '../model/projector';
 import { brightestLux } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
-import { shineOf } from '../library/data/shine';
+import { halfOf, shineOf } from '../library/data/shine';
+import { isFrosted } from '../library/data/materials';
+import { createFrost } from './frost';
 import { add, dot, scale, sub } from '../core/vec';
 import { folded } from '../model/fold';
 import { playerFor, videoKey } from '../core/video';
@@ -50,7 +52,7 @@ const XRAY = 0.4; // how solid surfaces look in X-ray
 export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRenderer, onModelError: (msg: string) => void) {
   const shadows = createShadowMaps(renderer), lightShadows = createShadowMaps(renderer, MOVING_SIZE); // the second: with the light copies in place of the big models
   // the same analysis on either renderer: GLSL for the classic WebGL one, TSL for WebGPU (see Settings → Graphics)
-  const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture) : null;
+  const nodeAnalysis = isNodeRenderer(renderer) ? kit.node!.createNodeAnalysisMaterial(shadows.texture, renderer.coordinateSystem === THREE.WebGPUCoordinateSystem) : null;
   const material: THREE.Material = nodeAnalysis?.material ?? createAnalysisMaterial(shadows.texture);
   const patterns = createPatternTextures(() => { onRedraw?.(); });
   const globes = createGlobeTextures();
@@ -127,7 +129,9 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
 
   const people = createPeople((t) => nodeAnalysis ? nodeAnalysis.withSkin(t) : withSkin(material as THREE.ShaderMaterial, t), () => onRedraw?.());
   // each drawing picks the detail of every person for its own camera; the shadow and figure maps (overrideMaterial) take the light one
+  const frost = createFrost(renderer, nodeAnalysis?.back ?? backUniforms);
   scene.onBeforeRender = (r, _s, camera) => {
+    if (!scene.overrideMaterial) frost(scene, camera);
     for (const b of selectionBoxes.children) b.visible = 'tintOf' in b.userData ? (!lights.has(b.userData.tintOf) || !!b.userData.light === lightOn) : !b.userData.of || b.userData.of !== camera.userData.eyesOf; // no box round your own eyes
     if (plainNext) showPlain(!scene.overrideMaterial);
     people.show(scene.overrideMaterial ? null : camera, camera.userData.height ?? r.getSize(new THREE.Vector2()).y);
@@ -393,7 +397,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     const k = s.scale ?? [1, 1, 1], fl = s.flip ?? [1, 1, 1];
     e.root.scale.set(k[0] * fl[0], k[1] * fl[1], k[2] * fl[2]);
     e.root.visible = s.visible;
-    e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s);
+    e.root.userData.gain = gainOf(s); e.root.userData.shine = shineOf(s); e.root.userData.frost = seeThrough(s) && isFrosted(s) ? Math.tan(Math.min(60, halfOf(s) || 60) * Math.PI / 180) : 0;
     e.root.userData.through = seeThrough(s); e.root.userData.rear = s.rear;
   }
 
@@ -465,7 +469,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     lightOn = on && simplify.value && lights.size > 0;
     for (const [root, { inner, mesh }] of lights) {
       inner.visible = !lightOn; mesh.visible = lightOn && root.visible;
-      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain; mesh.userData.shine = root.userData.shine; mesh.userData.through = root.userData.through;
+      mesh.matrix.copy(root.matrixWorld); mesh.matrixWorld.copy(root.matrixWorld); mesh.userData.gain = root.userData.gain; mesh.userData.shine = root.userData.shine; mesh.userData.through = root.userData.through; mesh.userData.frost = root.userData.frost;
     }
     plainNext = on && simplify.value; if (!on) showPlain(false);
   }
