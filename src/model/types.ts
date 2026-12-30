@@ -98,6 +98,7 @@ export interface Surface {
   noLight?: boolean; // takes no projected light: drawn plain dark, left out of the numbers; still blocks light
   gain?: number; // how much light it sends back, against a matte white reference (none = the screen fabric's own, else 1): scales nits and how bright it looks, never lux
   through?: number; // see-through (glass): the share of light that goes on to what is behind it, 0 to 1 (none = 0, it stops the light)
+  halfGain?: number; // degrees off the brightest direction where the gain is halved, as on a silver screen (none = the material's or fabric's own; 0 = the same all round): only a seat view counts it (library/data/shine.ts)
   fabric?: string; // where the gain was taken from: a motorized screen's fabric (library/data/screens.ts) or a usual material (materials.ts); none = a typed gain
   rear?: boolean; // wall or motorized screen for rear projection: the image shows on the side away from the projector
   roomPart?: RoomPart; // which wall of a ready-made room this is (its anchor holds the sizes, model/room.ts)

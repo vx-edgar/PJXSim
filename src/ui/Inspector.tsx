@@ -43,6 +43,7 @@ import { pickFiles, pickImage, toast } from '../actions';
 import { ROOM_PARTS, PART_NAME, resizeRoom, roomDoor, setRoomDoor, hostWall, putInWall, alongWall } from '../model/room';
 import { PEOPLE, POSES, WHO, type PersonId } from '../model/people';
 import { gainFor, MATERIALS, materialOf, nearestMaterial, type Material } from '../library/data/materials';
+import { halfOf } from '../library/data/shine';
 import { SCREENS, fabricOf, gainOf, screenById, screenFields } from '../library/data/screens';
 import { takesLight, CORNER_ARMS, snapArm, snapOuter, wallBays, snapBays, isStructure, trussPieces, snapLength, snapDiameter, circleParts, snapToList, snapHeight, parseLevels, pieceList, snapNote, CIRCLES, DIAMETERS, PLATES, LAYHER, TRUSS, PLATE_THICK } from '../model/structures';
 
@@ -185,8 +186,11 @@ function GainFields({ ss }: { ss: Surface[] }) {
   const s = ss[0], ids = new Set(ss.map((x) => x.id)), fabrics = ss.length === 1 ? screenById(s.screen)?.fabrics : undefined, f = fabrics && fabricOf(s);
   const m = !fabrics && ss.every((x) => x.fabric === s.fabric) ? materialOf(s.fabric) : undefined; // a screen from the catalogue has its maker's fabrics instead
   const each = (label: string, fn: (x: Surface) => void, merge?: string) => app.store.commit(label, (d) => { for (const x of d.surfaces) if (ids.has(x.id)) fn(x); }, { merge });
-  const set = (gain: number, fabric?: string, merge?: string) => each('Gain', (x) => { x.gain = gain; if (fabric) x.fabric = fabric; else delete x.fabric; }, merge);
-  const pick = (z: Material, merge?: string) => each('Material', (x) => { x.gain = gainFor(z, x.rear); x.fabric = z.name; if (z.through) x.through = z.through; else delete x.through; }, merge);
+  const set = (gain: number, fabric?: string, merge?: string) => each('Gain', (x) => {
+    const half = halfOf(x), metal = materialOf(x.fabric)?.hot;
+    x.gain = gain; if (fabric) { x.fabric = fabric; delete x.halfGain; } else { delete x.fabric; if (half && !metal) x.halfGain = half; else delete x.halfGain; } // a typed gain keeps the angle, but a metal's belongs to its hot spot
+  }, merge);
+  const pick = (z: Material, merge?: string) => each('Material', (x) => { x.gain = gainFor(z, x.rear); x.fabric = z.name; delete x.halfGain; if (z.through) x.through = z.through; else delete x.through; }, merge);
   return <>
     {fabrics && <label class="f"><span>Fabric</span><select class="field" value={f?.name ?? ''} onChange={(e) => { const z = fabrics.find((x) => x.name === e.currentTarget.value); if (z) set(z.gain, z.name); }}>
       {!f && <option value="">Own gain</option>}{fabrics.map((x) => <option key={x.name} value={x.name}>{x.name} · gain {x.gain.toFixed(1)}</option>)}</select></label>}
@@ -203,6 +207,7 @@ function GainFields({ ss }: { ss: Surface[] }) {
     <Num label="Gain" step={0.05} digits={3} min={0.01} reset={fabrics?.[0].gain ?? 1} {...shared(ss, gainOf)} onCommit={(v) => set(v)} />
     {ss.some((x) => x.through) && <Num label="Transparency (%)" step={5} digits={0} min={0} max={95} reset={m?.item.through ? m.item.through * 100 : 0} {...shared(ss, (x) => (x.through ?? 0) * 100)}
       onCommit={(v) => each('Transparency', (x) => { if (v > 0) x.through = v / 100; else delete x.through; delete x.fabric; })} />}
+    <Num label="Half-gain angle" unit="°" digits={1} min={0} max={90} reset={halfOf({ ...s, halfGain: undefined })} {...shared(ss, halfOf)} onCommit={(v) => app.store.commit('Half-gain angle', (d) => { for (const x of d.surfaces) if (ids.has(x.id)) x.halfGain = v; })} />
     {m && <p class="muted small">A typical gain (estimate){m.item.note && `: ${m.item.note}`}.{s.rear && !m.rear && ' Front projection only: type a rear gain.'}</p>}
     {f && <p class="muted small">{f.name}: gain {f.gain.toFixed(1)}, viewing angle {f.angle}°. {s.rear && 'Sold for front projection: type a rear gain. '}<a href={f.source} target="_blank" rel="noreferrer">maker's sheet</a></p>}
   </>;

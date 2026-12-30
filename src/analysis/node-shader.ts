@@ -3,9 +3,9 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, Loop, If, Continue, Discard, uniform, texture, textureLoad, positionWorld, normalWorldGeometry, faceDirection, cameraPosition, cross, dFdx, dFdy,
-  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, round, normalGeometry, varying, uv as meshUv,
+  int, float, vec2, vec3, vec4, ivec2, select, mix, clamp, smoothstep, exp, exp2, log2, ceil, length, dot, normalize, abs, step, fract, pow, min, max, sqrt, atan, asin, acos, round, normalGeometry, varying, uv as meshUv,
 } from 'three/tsl';
-import { RAMP_STOPS, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainOn, throughOn, seeThrough, writeProjectorRows } from './shader';
+import { RAMP_STOPS, SHARP_STOPS, PIXEL_UNIT, MODE_INDEX, ROW, REAR_BACK, PAPER, INK, gainFor, throughOn, seeThrough, writeProjectorRows } from './shader';
 import type { Project, Projector, Vec3 } from '../model/types';
 import { rangeFor, coverageLook } from '../core/view-prefs';
 import { lookUniforms, STRIPE } from './looks';
@@ -23,7 +23,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     dim: uniform(1), steps: uniform(8, 'int'), blend: uniform(0, 'int'), rearOn: uniform(1, 'int'), stripes: uniform(1, 'int'), xray: uniform(0, 'int'), out: uniform(-1, 'int'), grid: uniform(0), hasPanes: uniform(0, 'int'),
     time: uniform(0), look: uniform(0, 'int'), lookK: uniform(new THREE.Vector3()),
   };
-  const gain = uniform(1).onObjectUpdate(({ object }: any) => gainOn(object)); // of the surface being drawn (uGain in shader.ts)
+  const gain = uniform(new THREE.Vector3(1, 0, 0)).onObjectUpdate(({ object, camera }: any, self: any) => self.value.copy(gainFor(object, camera))); // of the surface being drawn (uShine in shader.ts)
   const see = uniform(0).onObjectUpdate(({ object }: any) => throughOn(object)); // uThrough in shader.ts
   const lookC = lookUniforms('aurora').colours.map((c) => uniform(c));
   const dataTex = texture(data), shadowTex = texture(shadow), paneTex = texture(blankArray()), patternTex = texture(blankArray());
@@ -37,7 +37,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     return pow(c, vec3(2.2)); // stops are sRGB; the shader works in linear light
   };
 
-  const dimmed = (lux: any) => select(u.brightest.greaterThan(0), clamp(lux.mul(gain).div(max(u.brightest, 1e-6)), select(see.greaterThan(0), 0, DIMMEST), 1), float(1)); // as shader.ts
+  const dimmed = (sent: any) => select(u.brightest.greaterThan(0), clamp(sent.div(max(u.brightest, 1e-6)), select(see.greaterThan(0), 0, DIMMEST), 1), float(1)); // as shader.ts
 
   // Coverage in the chosen look (as shader.ts: rule and paintLook)
   const rule = (x: any, period: any, width: any, px1: any) => smoothstep(width, px1.mul(1.3).add(width), abs(fract(x.div(period).sub(0.5)).sub(0.5)).mul(period)).oneMinus().mul(clamp(float(period).div(px1.mul(4)), 0, 1));
@@ -104,7 +104,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     const viewSide = dot(faceN, cameraPosition.sub(positionWorld)).toVar();
     const outC = vec3(0).toVar(), outW = float(1).toVar(); // warp preview (uOut in shader.ts)
     const count = int(0).toVar(), shadowed = int(0).toVar(), patterns = int(0).toVar();
-    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), sharp = float(0).toVar(), sharpBy = float(0).toVar(), known = int(1).toVar(), cover = float(0).toVar();
+    const colorSum = vec3(0).toVar(), patternSum = vec3(0).toVar(), lux = float(0).toVar(), sent = float(0).toVar(), sentW = float(0).toVar(), pix = float(1e9).toVar(), stretch = float(1).toVar(), sharp = float(0).toVar(), sharpBy = float(0).toVar(), known = int(1).toVar(), cover = float(0).toVar();
     const wSum = float(0).toVar(), luxW = float(0).toVar(), wLit = float(0).toVar(), colorW = vec3(0).toVar(), patternW = vec3(0).toVar(); // blend weights (as shader.ts)
     const edge = float(1e9).toVar(), frame = float(0).toVar(), frameW = float(0).toVar(), uvW = vec2(0).toVar(), px1 = max(length(dFdx(positionWorld)), length(dFdy(positionWorld))).toVar(); // for the coverage look
 
@@ -166,7 +166,13 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       const area = z.mul(z).mul(fr.y.sub(fr.x)).mul(fr.w.sub(fr.z));
       const cosA = z.div(dist);
       const l = passed.mul(a.w).mul(u.efficiency).div(area).mul(cosT).div(cosA).toVar();
-      lux.addAssign(l); luxW.addAssign(w.mul(l));
+      const g = gain.x.toVar();
+      If(gain.y.greaterThan(0), () => { // shine, from a seat (as shader.ts)
+        const to = d.div(dist).toVar(), mirrored = to.sub(n.mul(dot(to, n).mul(2)));
+        const off = acos(clamp(dot(rear ? select(rear.and(far), to, mirrored) : mirrored, normalize(cameraPosition.sub(positionWorld))), -1, 1)).mul(gain.z).toVar();
+        g.addAssign(gain.y.div(off.mul(off).add(1)));
+      });
+      lux.addAssign(l); luxW.addAssign(w.mul(l)); sent.addAssign(l.mul(g)); sentW.addAssign(w.mul(l).mul(g));
       If(u.mode.equal(2).and(u.pixelUnit.equal(3)), () => { // sharpness of every image here, each by its share of the light (as shader.ts)
         If(f.w.greaterThan(0), () => {
           const by = select(u.blend.equal(1), w.mul(l), l).toVar(), blur = f.w.mul(abs(t.w.sub(float(1).div(z)))).toVar(), q = blur.mul(blur).mul(0.61685).toVar();
@@ -174,7 +180,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
           sharp.addAssign(by.mul(select(blur.greaterThanEqual(2.44), float(0), max(left, 0)))); sharpBy.addAssign(by);
         }).Else(() => { known.assign(0); });
       });
-      pv.mulAssign(dimmed(l)); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
+      pv.mulAssign(dimmed(l.mul(g))); patternSum.addAssign(pv); patternW.addAssign(pv.mul(w));
       const own = sqrt(area.div(r.w).mul(cosA).div(cosT)).mul(1000).toVar();
       If(own.lessThan(pix), () => {
         pix.assign(own);
@@ -187,7 +193,7 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
       });
     });
     const blended = u.blend.equal(1).and(wSum.greaterThan(0));
-    If(blended, () => { lux.assign(luxW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
+    If(blended, () => { lux.assign(luxW.div(wSum)); sent.assign(sentW.div(wSum)); patternSum.assign(patternW.div(wSum)); }); // images cross-fade (as shader.ts)
 
     If(u.stripes.equal(0), () => { shadowed.assign(0); });
     const col = base.toVar();
@@ -215,12 +221,12 @@ export function createNodeAnalysisMaterial(shadow: THREE.Texture) {
     }).ElseIf(count.greaterThan(0).and(u.mode.equal(2)).and(u.pixelUnit.equal(3)), () => {
       col.assign(select(known.equal(1), ramp(sharp.div(max(sharpBy, 1e-9)), K).mul(shade.mul(0.25).add(0.75)), vec3(stripe.mul(0.2).add(0.3)).mul(shade)));
     }).ElseIf(count.greaterThan(0), () => {
-      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), lux.mul(gain).div(3.14159265), lux)));
+      const v = select(u.mode.equal(2), select(u.pixelUnit.equal(1), float(1000).div(pix), pix), select(u.brightUnit.equal(2), lux.div(max(u.ambient, 1e-3)).add(1), select(u.brightUnit.equal(1), sent.div(3.14159265), lux)));
       const t = clamp(v.sub(u.range.x).div(max(u.range.y.sub(u.range.x), 1e-6)), 0, 1).toVar();
       If(u.steps.greaterThan(1), () => { t.assign(clamp(t.mul(float(u.steps)).sub(0.5).div(float(u.steps.sub(1))), 0, 1)); });
       col.assign(ramp(t).mul(shade.mul(0.25).add(0.75)));
     }).ElseIf(shadowed.equal(1), () => { col.assign(base.mul(0.5)); });
-    If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(lux)); });
+    If(u.mode.equal(0).and(count.greaterThan(0)), () => { col.mulAssign(dimmed(sent)); });
     If(u.mode.equal(0).and(patterns.greaterThan(0)), () => { col.assign(mix(min(patternSum, vec3(1)).mul(shade.mul(0.15).add(0.85)), wall, u.ambient.div(max(u.ambient.add(lux), 1e-6)))); }); // a bright room washes the picture out (as shader.ts)
     if (plan) If(count.greaterThan(0).or(shadowed.equal(1).and(u.mode.equal(0))), () => { col.mulAssign(ink); }); // its lines show through the light (as shader.ts)
     If(count.greaterThan(0), () => { col.assign(mix(base, col, cover)); });

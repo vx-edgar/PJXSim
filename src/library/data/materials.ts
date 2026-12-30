@@ -9,15 +9,17 @@
 //   (walkerglass.com, PUBL-VEM-038A, Velour and Opaque): 9 % goes straight on, 0.75 is spread to the far side, 0.08 to the front.
 //   Perforated: white in front, black behind, half of it holes (3M 8170-P50): 0.5 x white vinyl's 0.85, and 0.5 x the glass's 0.87.
 // No published figure, our judgement: tarpaulin, glossy metal, white vinyl's 0.85, the ghost image left on clear glass, and what shows through a black back.
-export interface Material { name: string; gain: number; note?: string; rear?: number; through?: number; }
+// half: degrees off the mirror direction where the shine is halved (none = matte). hot: metals, whose gain above is an average over all
+// directions: what is left away from the hot spot, and what the hot spot adds. Our own estimate, kept so that no more light comes back than the metal reflects.
+export interface Material { name: string; gain: number; note?: string; rear?: number; through?: number; half?: number; hot?: { rest: number; extra: number }; }
 export interface MaterialGroup { name: string; items: Material[]; } // darkest first
-const group = (name: string, ...items: [name: string, gain: number, note?: string][]): MaterialGroup => ({ name, items: items.map(([n, gain, note]) => ({ name: n, gain, note })) });
+const group = (name: string, ...items: [name: string, gain: number, note?: string, half?: number, hot?: Material['hot']][]): MaterialGroup => ({ name, items: items.map(([n, gain, note, half, hot]) => ({ name: n, gain, note, half, hot })) });
 export const MATERIALS: MaterialGroup[] = [
-  group('Screens', ['Black velvet', 0.02], ['Light curtain', 0.4], ['White gauze', 0.5, 'part of the light goes through'], ['Grey screen', 0.6], ['White tarpaulin', 0.8], ['Matte white screen', 1], ['Silver cinema screen', 2.4, 'half as bright 24° to the side']),
+  group('Screens', ['Black velvet', 0.02], ['Light curtain', 0.4], ['White gauze', 0.5, 'part of the light goes through'], ['Grey screen', 0.6], ['White tarpaulin', 0.8], ['Matte white screen', 1], ['Silver cinema screen', 2.4, 'half as bright 24° to the side', 24]),
   group('Walls', ['Dark grey wall', 0.2], ['Beige matt wall', 0.5], ['Light grey wall', 0.55], ['Light wallpaper', 0.55], ['Ivory matt wall', 0.65], ['White matt wall', 0.8]),
   group('Facades', ['Red brick, old', 0.1], ['Concrete', 0.3], ['Red brick, new', 0.3], ['Sandstone', 0.35], ['Limestone', 0.5], ['Light render', 0.5], ['White marble', 0.55, 'a hot spot if polished'], ['White facade', 0.75]),
   group('Floors', ['Asphalt', 0.1], ['Dark carpet', 0.1], ['Grass', 0.25], ['Mid carpet', 0.25], ['Light wood', 0.35], ['Light carpet', 0.45], ['White tiles', 0.75]),
-  group('Metal', ['Glossy metal', 0.15, 'it mirrors the light, with a hot spot'], ['Galvanised steel', 0.35], ['Matt aluminium', 0.7]),
+  group('Metal', ['Glossy metal', 0.15, 'it mirrors the light, with a hot spot', 6, { rest: 0.15, extra: 8 }], ['Galvanised steel', 0.35, 'brighter where it mirrors the projector', 20, { rest: 0.2, extra: 0.6 }], ['Matt aluminium', 0.7, 'brighter where it mirrors the projector', 25, { rest: 0.35, extra: 1.1 }]),
   { name: 'Glass', items: [
     { name: 'Clear glass', gain: 0.05, rear: 0.05, through: 0.87, note: 'only a ghost of the image shows, most light goes through' },
     { name: 'Frosted glass', gain: 0.08, rear: 0.75, through: 0.09, note: 'faint from the front, bright as a rear projection' },

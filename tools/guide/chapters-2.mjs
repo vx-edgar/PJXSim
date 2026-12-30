@@ -118,6 +118,12 @@ export default {
     await s.select(at.surfaces[0]); await s.sections('Surface'); await s.cam([5.2, -5, 3.6], [0.4, 1.4, 1.6]); await s.shot('08-rear', { clip: ['.centre', RIGHT], marks: [[s.insp().getByRole('radio', { name: 'Rear' })]] });
     await s.insp().getByRole('radio', { name: 'Front' }).click(); await s.cam([3.6, 5, 2.6], [0.4, 0, 1.7]); await s.shot('08-gain', { clip: ['.centre', RIGHT], marks: [[s.insp().getByLabel('Fabric'), 1], [s.insp().getByLabel('Gain', { exact: true }), 2, 't']] });
     await s.run(({ A }) => A.addSurface('wall')); await s.insp().getByRole('radio', { name: 'Facades' }).click(); await s.insp().getByRole('slider', { name: 'Material' }).fill('1'); await s.shot('08-material', { clip: RIGHT, marks: [[s.insp().getByRole('radiogroup', { name: 'Material group' }), 1], [s.insp().getByRole('slider', { name: 'Material' }), 2]] });
+    s = await flat({ width: 1600, height: 760 }); await s.run(({ commit }) => commit((d) => { // two blended projectors on a silver wall, from a seat on each side
+      const w = d.surfaces[0], p = d.projectors[0]; delete p.aimLock; d.surfaces = [{ ...w, position: [0, 0, 0], rotation: [0, 0, 0], params: { ...w.params, width: 12, height: 4 }, gain: 2.4, fabric: 'Silver cinema screen' }];
+      d.projectors = [-2.7, 2.7].map((x, i) => ({ ...structuredClone(p), id: `shine${i}`, name: `Projector ${i + 1}`, position: [x, 4.6, 9], pan: 0, tilt: -0.28, roll: 0, shiftH: 0, shiftV: 0, throwRatio: 1.3 }));
+      d.seats = [-5, 5].map((x, i) => ({ id: `shine-seat${i}`, name: i ? 'Right seat' : 'Left seat', position: [x, 0, 12], eyeHeight: 1.2 }));
+      Object.assign(d.settings, { mode: 'brightness', brightnessUnit: 'nits', blend: true, autoRange: false, ambient: 0 }); d.settings.ranges.brightness = [0, 1200];
+    })); await s.select(); await s.run(({ vp }) => { vp.setLayout('two'); vp.setPaneView(0, { seat: 'shine-seat0' }); vp.setPaneView(3, { seat: 'shine-seat1' }); }); await s.wait(1200); await s.shot('08-shine', { clip: '.centre' });
     await glassShot();
   },
   '09': async () => {
