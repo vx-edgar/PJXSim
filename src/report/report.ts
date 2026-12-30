@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { emptyPage } from './pages';
 import { takesLight, structureReport } from '../model/structures';
 import { app } from '../ui/app-parts';
-import { computeStats, lightMeter } from '../ui/StatsPanel';
+import { computeStats, eachSurface, lightMeter } from '../ui/StatsPanel';
 import { reportSections, createAppApi } from '../sprinkles/host';
 import { contrastRatio, contrastWord, STRETCH_MAX, STRETCH_OK } from '../model/photometry';
 import { gainOf } from '../library/data/screens';
@@ -259,7 +259,8 @@ ${roomy ? blk(close) : ''}${blk(extra)}</div></section>`);
   const surfaces: Block[] = [];
   if (opts.surfaces && shown.length) {
     const rows: { name: string; gain: number; r: SurfaceStats | undefined }[] = [];
-    for (const x of shown) { for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: `${x.name}${x.rear ? ' (rear projection)' : ''}${x.through ? ` (${Math.round(100 * x.through)}% see-through)` : ''}`, gain: gainOf(x), r: (await computeStats([x.id]))?.stats }); await next(); }
+    const table = await eachSurface(shown.map((x) => x.id), next);
+    for (const x of shown) for (const y of pro.sidesOf(seen, x.id) ?? [null]) rows.push(y ? { ...y, gain: gainOf(x) } : { name: `${x.name}${x.rear ? ' (rear projection)' : ''}${x.through ? ` (${Math.round(100 * x.through)}% see-through)` : ''}`, gain: gainOf(x), r: table.get(x.id) });
     surfaces.push({ title: 'Surfaces', cls: 'surfaces', head: `<tr><th>Surface</th><th class="n">Gain</th><th class="n">Lit</th><th class="n">Blend</th><th class="n">Shadow</th><th class="n">Min ${nits ? 'nits' : 'lux'}</th><th class="n">Avg</th><th class="n">Max</th>${amb ? '<th class="n">Min contrast</th><th class="n">Avg</th>' : ''}<th class="n">Min pixel mm</th><th class="n">Avg</th><th class="n">Max</th><th class="n">Avg stretch</th></tr>`,
       rows: rows.map(({ name, gain, r }) => r ? `<tr><td>${esc(name)}</td><td class="n">${gain}</td><td class="n">${r.coveredPct.toFixed(0)}%</td><td class="n">${r.blendPct.toFixed(0)}%</td><td class="n">${r.shadowPct.toFixed(0)}%</td><td class="n">${b(r, 'min')}</td><td class="n">${b(r, 'avg')}</td><td class="n">${b(r, 'max')}</td>${amb ? `<td class="n">${ratio(r.lux.min, amb)}</td><td class="n">${ratio(r.lux.avg, amb)}</td>` : ''}<td class="n">${r.pixelMm.min.toFixed(1)}</td><td class="n">${r.pixelMm.avg.toFixed(1)}</td><td class="n">${r.pixelMm.max.toFixed(1)}</td><td class="n">${r.stretch.avg.toFixed(1)}</td></tr>` : '') });
   }

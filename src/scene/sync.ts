@@ -567,6 +567,25 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
     return hit ? toSample(hit, raycaster.ray.direction) : null;
   };
   // A ray of a projector's light: a folded one (model/fold.ts) starts where it leaves the mirror; distance still counts from the lens.
+  // Is there anything between two points (up to `gap` short of the second)? The same answer as probe gives, for the thousands of questions of a report:
+  // it stops at the first thing it meets, passes by what is not on the way, and starts with what was in the way last time.
+  const between = () => {
+    const things: { o: THREE.Object3D; box: THREE.Box3 | null }[] = [], hits: THREE.Intersection[] = [], from = new THREE.Vector3(), way = new THREE.Vector3();
+    for (const r of surfaceRoots()) if (!r.userData.person) r.traverse((o) => {
+      if (!o.layers.test(raycaster.layers)) return;
+      const m = o as THREE.InstancedMesh;
+      if (m.isMesh) { const of = m.isInstancedMesh ? m : m.geometry; if (!of.boundingBox) of.computeBoundingBox(); }
+      things.push({ o, box: m.isMesh ? (m.isInstancedMesh ? m : m.geometry).boundingBox!.clone().applyMatrix4(m.matrixWorld).expandByScalar(0.001) : null });
+    });
+    return (a: Vec3, b: Vec3, gap: number) => {
+      from.fromArray(a); way.fromArray(b).sub(from); const far = way.length() - gap;
+      if (far <= 0) return false;
+      raycaster.set(from, way.normalize()); raycaster.far = far;
+      const at = things.findIndex(({ o, box }) => { if (box && !raycaster.ray.intersectsBox(box)) return false; hits.length = 0; o.raycast(raycaster, hits); return hits.length > 0; });
+      if (at > 0) things.unshift(...things.splice(at, 1));
+      return at >= 0;
+    };
+  };
   const probeFrom = (x: Projector, dir: Vec3) => {
     if (!x.fold) return probe(x.position, dir);
     const k = dot(sub(x.fold.c, x.position), x.fold.n) / dot(dir, x.fold.n), h = probe(add(x.position, scale(dir, k)), dir);
@@ -853,7 +872,7 @@ export function createSync(store: Store, scene: THREE.Scene, renderer: AnyRender
       if (nodeAnalysis) nodeAnalysis.u.xray.value = to; else (material as THREE.ShaderMaterial).uniforms.uXray.value = to;
       if (flip) setWire(wire);
     },
-    focused: focusedOn, probe, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
+    focused: focusedOn, probe, between, probeLight: probeFrom, objectFor, surfaceRoots, anchorAt, anchorNear, anchorOnProjector,
     peopleDetails: people.details,
     exportRoots: () => (people.show(null), { surfaces: [...surfaces].map(([id, e]) => [id, e.root] as const), projectors: [...gizmos] }), // for the 3D file export
     outlineOf: (id: string) => outlines.get(id)?.segs ?? [], frameOf: (id: string) => frames.get(id) ?? null, centreOf: (id: string) => reachCache.get(id)?.hit ?? null, beforeRender, updateSelection, material, modelsLoaded: () => modelsIn,

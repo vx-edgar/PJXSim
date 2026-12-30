@@ -9,7 +9,7 @@ import { shineOf } from '../library/data/shine';
 import { resolveScene } from '../model/scene';
 import { rayDirection } from '../model/frustum';
 import { beamStart } from '../model/fold';
-import { add, scale, sub } from '../core/vec';
+import { add, scale } from '../core/vec';
 import type { Projector, Vec3 } from '../model/types';
 import { held, solo } from '../core/view-prefs';
 import { takesLight } from '../model/structures';
@@ -21,7 +21,7 @@ import { averageInView } from '../analysis/view-light';
 // Samples depend only on the mesh and where it stands, so they are kept until either changes
 // (moving a projector, the usual edit, then costs no resampling). About 60k samples in all, shared between the meshes.
 const sampleCache = new WeakMap<THREE.Mesh, { key: string; samples: Sample[] }>();
-async function samplesFor(ids: string[]): Promise<Sample[]> {
+async function samplesFor(ids: string[], keep = true): Promise<Sample[]> {
   const meshes: { m: THREE.Mesh; id: string }[] = [];
   for (const id of ids) {
     const root = app.vp.sync.objectFor(id);
@@ -33,7 +33,7 @@ async function samplesFor(ids: string[]): Promise<Sample[]> {
     if (slice.due()) await slice.rest();
     const key = `${m.geometry.uuid}:${max}:${m.matrixWorld.elements.join(',')}`;
     let c = sampleCache.get(m);
-    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max).map((s) => ({ ...s, surface: id })) }; sampleCache.set(m, c); }
+    if (c?.key !== key) { c = { key, samples: sampleSurface(m.geometry, m.matrixWorld, 0.1, max).map((s) => { s.surface = id; return s; }) }; if (keep) sampleCache.set(m, c); }
     out.push(c.samples);
   }
   return out.flat();
@@ -75,13 +75,15 @@ export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, 
 // Is a shadowed point shut off from a projector's light altogether (inside a building), not just behind something in the beam?
 // It is when a surface stands between it and every one of 18 places in that beam.
 function shutOff() {
-  const places = new Map<Projector, Vec3[]>(), probe = app.vp.probe, at = [0.1, 0.5, 0.9];
+  const places = new Map<Projector, Vec3[]>(), probe = app.vp.probe, between = app.vp.sync.between(), at = [0.1, 0.5, 0.9];
   return (p: Projector, point: Vec3) => {
     if (!places.has(p)) places.set(p, at.flatMap((u) => at.flatMap((v) => {
       const dir = rayDirection(p, u, v), { from } = beamStart(p, dir), far = probe(from, dir)?.distance ?? 20;
       return [0.5, 0.9].map((k) => add(from, scale(dir, k * far)));
     })));
-    return places.get(p)!.every((q) => { const d = sub(point, q), hit = probe(q, d); return !!hit && hit.distance < Math.hypot(...d) - 0.02; });
+    const all = places.get(p)!, sees = all.findIndex((q) => !between(q, point, 0.02));
+    if (sees > 0) all.unshift(...all.splice(sees, 1)); // the next point asked about is near this one: most likely seen from the same place
+    return sees < 0;
   };
 }
 
@@ -115,20 +117,38 @@ async function compute(ids?: string[], stale: () => boolean = () => false): Prom
   const pause = ids ? undefined : async () => { do await new Promise((r) => setTimeout(r, held.value ? 100 : 0)); while (held.value && !stale()); };
   const [occluded, hidden] = ids ? await blocking(projectors) : [await createOcclusionTester(app.vp.renderer, app.vp.scene, projectors, 256, pause), shutOff()] as const;
   if (stale()) return undefined;
-  const shares = await surfaceStatsSliced(stale, await samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, hidden);
+  const shares = await surfaceStatsSliced(stale, await samplesFor(chosen), projectors, occluded, p.settings.efficiency, !!p.settings.blend, hidden, true);
   if (!shares) return undefined;
   // lux, pixel size and the legend's shares from what each lens actually lights (see lit-samples.ts)
   const roots = new Set(chosen.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
-  // about 65,000 points for all lenses together: each point is checked against every lens, so with 256 x 256 for each the work grew with their number squared
-  const size = Math.max(32, Math.round(256 / Math.sqrt(projectors.length)));
-  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, size, !!p.settings.blend, stale, false, pause);
+  const lit = await litSamples(app.vp.renderer, app.vp.scene, projectors, roots, p.settings.efficiency, litSize(projectors.length), !!p.settings.blend, stale, false, pause);
   if (stale()) return undefined;
+  const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
+  return { stats: figures(shares, lit), scope };
+}
+
+// Points each way for one lens. About 65,000 for all lenses together: each point is checked against every lens, so with 256 x 256 for each the work grew with their number squared.
+const litSize = (lenses: number) => Math.max(32, Math.round(256 / Math.sqrt(lenses)));
+function figures(shares: Omit<SurfaceStats, 'nits'>, lit: LitSample[]): SurfaceStats {
   const area = lit.reduce((a, x) => a + x.area, 0), span = (of: (x: LitSample) => number) => area
     ? { min: lit.reduce((a, x) => Math.min(a, of(x)), Infinity), avg: lit.reduce((a, x) => a + of(x) * x.area, 0) / area, max: lit.reduce((a, x) => Math.max(a, of(x)), 0) }
     : { min: 0, avg: 0, max: 0 };
-  const stats: SurfaceStats = { ...shares, lit, lux: span((x) => x.lux), nits: span((x) => nitsFromLux(x.lux, x.gain)), pixelMm: span((x) => x.pix), stretch: span((x) => x.stretch ?? 1) };
-  const scope = chosen.length === surfaces.length ? 'All visible surfaces' : chosen.length === 1 ? surfaces.find((s) => s.id === chosen[0])!.name : `${chosen.length} surfaces`;
-  return { stats, scope };
+  return { ...shares, lit, lux: span((x) => x.lux), nits: span((x) => nitsFromLux(x.lux, x.gain)), pixelMm: span((x) => x.pix), stretch: span((x) => x.stretch ?? 1) };
+}
+
+// For the report's table: the figures of each of these surfaces by itself, as computeStats([id]) gives them. The light is drawn once for all of them:
+// a model in 250 parts kept a report waiting for minutes when every part had it drawn again. `step` comes after each surface.
+export async function eachSurface(ids: string[], step: () => Promise<unknown>): Promise<Map<string, SurfaceStats>> {
+  const s = app.store.project.value.settings, projectors = app.actions.litProjectors(), out = new Map<string, SurfaceStats>();
+  // shortcut: past 2,000 surfaces a number no longer fits where a browser draws in half floats (some iPads); draw them in lots then
+  const roots = new Map(ids.flatMap((id) => { const o = app.vp.sync.objectFor(id); return o ? [[o, id] as const] : []; })), names = [...roots.values()], lit = new Map(names.map((id) => [id, [] as LitSample[]]));
+  const [occluded, hidden] = await blocking(projectors);
+  for (const x of await litSamples(app.vp.renderer, app.vp.scene, projectors, new Set(roots.keys()), s.efficiency, litSize(projectors.length), !!s.blend, undefined, false, undefined, true)) lit.get(names[x.of!])?.push(x);
+  for (const id of names) {
+    const shares = await surfaceStatsSliced(() => false, await samplesFor([id], false), projectors, occluded, s.efficiency, !!s.blend, hidden, true);
+    out.set(id, figures(shares!, lit.get(id)!)); await step();
+  }
+  return out;
 }
 
 export function StatsPanel() {
