@@ -9,6 +9,7 @@
 - **Pick parts of a model in the 3D view:** choose **Model parts** at the bottom of the left panel, click a part and Shift-click more, then turn just those to glass. See [Work with a model's parts](09-models.md#work-with-a-model-s-parts).
 - **Select several on the iPad:** press the new button beside **All**, then tap a structure, its projectors and anything else, in the view or the Scene list. See [Select several on an iPad](05-selecting.md#select-several-on-an-ipad).
 - **Move several items at once:** the Move handles now also appear when more than one item is selected. See [Move](06-moving.md#move).
+- **Double-click to go inside a group or model:** then click single items or parts, as in SketchUp. **Esc** or a click outside goes back out. See [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group).
 
 ## 29 December 2026
 

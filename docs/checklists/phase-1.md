@@ -858,3 +858,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 - [ ] Tap one again: it lets go. A tap beside everything, a drag or a pinch changes nothing.
 - [ ] Press the button again: the items stay selected, and the Move arrows between them move them all together. One **Undo** puts them back.
 - [ ] With a mouse: Shift-click two items in the view, then drag the arrows between them: both move.
+
+## Go inside a group (30 December)
+
+- [ ] Double-click an imported model: a blue box and a bar with **Close group** show. Click a part: only that part is selected; Shift-click adds another.
+- [ ] Press **Esc** twice, or click outside the model: the model is one again.
+- [ ] Double-click a group in a group: each double-click goes one deeper, each **Esc** one back.
+- [ ] iPad: double-tap the model, or press **Edit group** in the inspector, then tap a part.

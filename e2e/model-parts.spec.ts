@@ -60,3 +60,38 @@ test('taps add parts on a tablet, and a share preview keeps the glass and loses 
     return { glass: store.project.value.surfaces.filter((s: any) => s.through).length, hits: [5, 6, 7, 8, 9].map(hit) }; }, c);
   expect(seen.glass).toBe(2); for (const z of seen.hits) expect(z).toBeCloseTo(0, 2);
 });
+
+for (const [n, what] of [[4, 'parts in the list'], [15, 'very many parts']] as const) test(`double-click goes inside a model, as in SketchUp: ${what}`, async ({ page }) => {
+  await facade(page, n);
+  await page.getByRole('button', { name: 'Confirm size' }).click();
+  const c = 4 / n, q = (i: number, j: number) => at(page, -2 + (i + 0.45) * c, (j + 0.45) * c), top = n - 1, picked = () => page.evaluate(() => { const { app } = (window as any).__pjx, p = app.store.project.value; return app.store.selection.value.map((id: string) => [...p.surfaces, ...p.nodes].find((x: any) => x.id === id).name); });
+  const front = async () => { await page.evaluate(() => (window as any).__pjx.app.vp.applyView({ id: 'v', name: 'v', kind: 'persp', position: [0, 2, 7], target: [0, 2, 0], up: [0, 1, 0], zoom: 1, mode: 'coverage' })); await page.waitForTimeout(400); }; await front(); // Confirm size frames the model
+  const a = await q(1, top), b = await q(2, top);
+  await page.mouse.click(a.x, a.y); expect(await picked()).toEqual(['facade']); // one click: the whole model
+  await page.waitForTimeout(600); await page.mouse.dblclick(a.x, a.y);
+  await expect(page.locator('.comp-banner')).toContainText('Editing facade'); expect(await picked()).toEqual([]);
+  await page.waitForTimeout(600); await page.mouse.click(a.x, a.y); expect(await picked()).toEqual([`panel${top * n + 1}`]);
+  await page.mouse.move(b.x, b.y); await page.mouse.down(); await page.mouse.move(b.x + 50, b.y, { steps: 4 }); await page.mouse.up(); // a drag turns the view
+  if (n > 14) expect(await picked()).toEqual([`panel${top * n + 1}`]);
+  await front();
+  await page.mouse.click(a.x, a.y); await page.keyboard.down('Shift'); await page.mouse.click(b.x, b.y); await page.keyboard.up('Shift');
+  expect(await picked()).toEqual([`panel${top * n + 1}`, `panel${top * n + 2}`]);
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); // the parts, then the group
+  await expect(page.locator('.comp-banner')).toHaveCount(0); expect(await picked()).toEqual(['facade']);
+  // groups in a group: one level at a time, and a click on nothing goes back out
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.store.commit('nest', (d: any) => { const g = d.nodes.find((x: any) => x.name === 'facade'); d.nodes.push({ ...g, id: 'outer', name: 'Street', parentId: undefined }); g.parentId = 'outer'; }); });
+  await page.waitForTimeout(600); await page.mouse.dblclick(a.x, a.y); await expect(page.locator('.comp-banner')).toContainText('Street');
+  await page.waitForTimeout(600); await page.mouse.dblclick(a.x, a.y); await expect(page.locator('.comp-banner')).toContainText('facade');
+  const off = await at(page, 3.4, 3); await page.waitForTimeout(600); await page.mouse.click(off.x, off.y); await expect(page.locator('.comp-banner')).toContainText('Street');
+  await page.waitForTimeout(600); await page.mouse.click(off.x, off.y); await expect(page.locator('.comp-banner')).toHaveCount(0);
+});
+
+test('a double tap goes inside a model on a tablet', async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true })).newPage();
+  await facade(page, 4); await page.getByRole('button', { name: 'Confirm size' }).click();
+  const q = await at(page, -0.55, 3.45);
+  await page.touchscreen.tap(q.x, q.y); await page.touchscreen.tap(q.x, q.y);
+  await expect(page.locator('.comp-banner')).toContainText('facade');
+  await page.waitForTimeout(700); await page.touchscreen.tap(q.x, q.y);
+  expect(await page.evaluate(() => (window as any).__pjx.app.store.selection.value.length)).toBe(1);
+});

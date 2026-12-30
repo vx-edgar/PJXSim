@@ -247,13 +247,13 @@ export function TypeBox() {
   </div>;
 }
 
-// Shown while a component is open for editing (double-click a copy): what is open, and how to close it.
+// Shown while a group or component is open for editing (double-click it): what is open, and how to close it.
 export function ComponentBanner() {
   const p = app.store.project.value, id = app.store.open.value, c = id && p.nodes.find((n) => n.id === id);
   if (!c) return null;
-  const n = 1 + p.instances.filter((i) => i.componentId === c.id).length;
+  const what = c.component ? 'component' : 'group', n = 1 + p.instances.filter((i) => i.componentId === c.id).length;
   return <div class="comp-banner" role="status">
-    <span>Editing <b>{componentName(c)}</b>{n > 1 ? `: all ${n} copies change` : ''}</span>
-    <button class="btn small primary" onClick={() => { app.actions.closeComponent(); app.refreshHandles(); }}>Close component <kbd>Esc</kbd></button>
+    <span>Editing <b>{c.component ? componentName(c) : c.name}</b>{n > 1 ? `: all ${n} copies change` : c.component ? '' : ': click a part to select it'}</span>
+    <button class="btn small primary" onClick={() => { app.actions.closeComponent(); app.refreshHandles(); }}>Close {what} <kbd>Esc</kbd></button>
   </div>;
 }

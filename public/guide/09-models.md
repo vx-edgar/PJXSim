@@ -21,9 +21,9 @@ You can also type the model's **Position** and **Rotation** on the card.
 
 **What it is for:** giving one façade its own content, or switching off a part you don't need, or turning only the windows to glass.
 
-**How to use it:** each import goes into a group named after the file. Click it to move everything together; pick one part in the Scene list to work on that part alone.
+**How to use it:** each import goes into a group named after the file. Click it to move everything together; **double-click** it to go inside, then click one part to work on that part alone. **Shift-click** adds more parts, **Esc** goes back out. See [Edit inside a group](21-groups-and-anchors.md#edit-inside-a-group).
 
-To pick parts in the 3D view:
+To pick parts of several models without opening each one:
 
 1. At the bottom of the left panel, change **Everything** to **Model parts** (1).
 2. Click a part. **Shift-click** more parts to add them; Shift-click one again to let it go. On an iPad, just tap them. Dragging still turns the view.

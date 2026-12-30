@@ -389,6 +389,8 @@ export const HELP_TEXT: Record<string, HelpEntry> = {
   'Scale this copy › Scale X': { tip: 'Width of this copy, in %' }, 'Scale this copy › Scale Y': { tip: 'Depth of this copy, in %' }, 'Scale this copy › Scale Z': { tip: 'Height of this copy, in %' },
   'Flip X': { tip: 'Mirror this copy along X' }, 'Flip Y': { tip: 'Mirror this copy along Y' }, 'Flip Z': { tip: 'Mirror this copy along Z' },
   'Reset scale': { tip: 'Back to 100 % with no flips', desc: 'Undoes the scale and flips of this copy only.' },
+  'Edit group': { tip: 'Go inside to pick single items (or double-click the group)', desc: 'Opens the group: a click picks one item or model part inside it. A blue box shows what is open. Press Esc, or click outside it, to close.' },
+  'Close group': { tip: 'Go back out of this group (Esc)' },
   'Close component': { tip: 'Stop editing this component (Esc)' },
   'library.component': { tip: 'A component in this project', desc: 'Every component with its number of copies. Place a copy, select all its copies, or replace the selected copies with this one.' },
   Ungroup: { tip: 'Ungroup, keep the items', key: '@ungroup' }, 'Remove anchor, keep items': { tip: 'Remove the anchor, keep the items', key: '@ungroup' },

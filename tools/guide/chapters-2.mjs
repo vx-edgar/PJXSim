@@ -60,15 +60,16 @@ async function glassShot() {
   await s.shot('08-glass', { clip: ['.centre', RIGHT], marks: [[i.getByRole('radio', { name: 'Glass', exact: true }), 1, 't'], [i.getByRole('radiogroup', { name: 'Glass', exact: true }), 2], [i.getByLabel('Transparency (%)'), 3]] });
 }
 // A shop front whose windows are parts of the model.
-async function partsShot() {
+async function partsShot(inside) {
   const s = await flat({ width: 1900, height: 860 }, { place: false }), out = []; let at = 1;
   const box = (name, x, y, z, w, h, d) => { out.push(`o ${name}`); for (const [a, b, c] of [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 0], [1, 0, 0], [1, 1, 0], [0, 1, 0]]) out.push(`v ${x + a * w} ${y + b * h} ${z + c * d}`); for (const f of [[1, 2, 3, 4], [6, 5, 8, 7], [2, 6, 7, 3], [5, 1, 4, 8], [4, 3, 7, 8], [5, 6, 2, 1]]) out.push(`f ${f.map((k) => k + at - 1).join(' ')}`); at += 8; };
   box('Plinth', -5, 0, 0, 10, 0.4, 0.4); box('Cornice', -5, 6.6, 0, 10, 0.4, 0.6); box('Band', -5, 3.4, 0, 10, 0.4, 0.4); box('Back wall', -5, 0, -4, 10, 7, 0.2); box('Counter', -2.5, 0.4, -3, 5, 1.1, 0.8);
   for (let i = 0; i < 5; i++) box(`Pier ${i + 1}`, -5 + i * 2.4, 0.4, 0, 0.4, 6.2, 0.4);
   for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) box(`Window ${j * 4 + i + 1}`, -4.6 + i * 2.4, j ? 3.8 : 0.4, 0.15, 2, j ? 2.8 : 3, 0.03);
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
-  await s.page.getByRole('button', { name: 'Confirm size' }).click(); await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
+  await s.page.getByRole('button', { name: 'Confirm size' }).click(); if (!inside) await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
   const click = async (x, y) => { await s.wait(300); const q = await s.page.evaluate(([x, y]) => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(x, y, 1.88).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [x, y]); await s.page.mouse.click(q.x, q.y); await s.wait(300); };
+  if (inside) { await s.run(({ A, P }) => A.openComponent(P().nodes[0].id)); await click(1.2, 1.9); await s.sections('Surface'); await s.wait(800); await s.shot('21-inside', { clip: ['.centre', RIGHT], marks: [['.comp-banner']] }); return; }
   await click(-3.6, 1.9); await s.page.keyboard.down('Shift'); for (const x of [-1.2, 1.2, 3.6]) await click(x, 1.9); await s.page.keyboard.up('Shift');
   await s.sections('Surface');
   await s.insp().getByRole('radio', { name: 'Glass', exact: true }).click(); await s.wait(800);
@@ -262,6 +263,7 @@ export default {
   '21': async () => {
     let s = await flat(); await s.run(({ A, P }) => { A.select(P().projectors.map((x) => x.id)); A.addNode('group'); }); await s.wait(); await s.sections('Group'); await s.shot('21-group', { clip: [LEFT, '.centre', RIGHT], marks: [[s.row('Group 1')], [s.section('Group')]] });
     s = await flat(); await s.run(({ A }) => { A.select([]); A.addNode('anchor', true); }); await s.wait(); await place(s, [['Anchor 1', [0, -9, 4]]]); await s.select('Anchor 1'); await s.run(({ A }) => A.addProjector()); await s.wait(900); await s.cam([5, -17, 6], [0, -5, 2.5]); await s.sections('Position', 'Placement'); await s.shot('21-anchor', { clip: [LEFT, '.centre', RIGHT], marks: [[s.row('Anchor 1')], [s.section('Position')]] });
+    await partsShot(true);
   },
   '22': async () => {
     const s = await empty(); await s.run(({ A, P }) => { A.addSurface('box'); A.addProjector(); }); let n = await names(s); await place(s, [[n.surfaces[0], [0, 0, 0], { params: { width: 1.2, height: 2, depth: 1.2 } }], [n.projectors[0], [0, -4, 1], {}, 0]]);
