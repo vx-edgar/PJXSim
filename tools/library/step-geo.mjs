@@ -8,14 +8,15 @@ await S.ready;
 
 // .bin from step2bin.py: a JSON header line, then float32 positions + uint32 indices per group. Turned into the body
 // orientation on the way in: the CAD has the lens towards +Z, so x' = -x, z' = -z. `turn` keeps the CAD's own x, z
-// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50).
-export function read(file, turn = false) {
+// (half a turn more), for a body whose screen side is the CAD's -Z (PT-CMZ50). `groups`: only the parts in these [first, last] ranges.
+export function read(file, turn = false, groups = null) {
   const buf = fs.readFileSync(file), nl = buf.indexOf(10), hdr = JSON.parse(buf.subarray(0, nl).toString());
   let o = nl + 1; const P = [], I = [], G = []; // G: the file's part (STEP solid) of each triangle
   for (const [g, [nv, nt]] of hdr.groups.entries()) {
-    for (let t = 0; t < nt; t++) G.push(g);
     const p = new Float32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nv * 12)); o += nv * 12;
     const ix = new Uint32Array(buf.buffer.slice(buf.byteOffset + o, buf.byteOffset + o + nt * 12)); o += nt * 12;
+    if (groups && !groups.some(([a, b]) => g >= a && g <= b)) continue;
+    for (let t = 0; t < nt; t++) G.push(g);
     const base = P.length / 3;
     const f = turn ? 1 : -1;
     for (let i = 0; i < p.length; i += 3) P.push(f * p[i], p[i + 1], f * p[i + 2]);
@@ -78,7 +79,7 @@ function casePair(m, k, size, tol = 6) {
 // The maker's CAD as designed, ready to draw (no rebuilt surface): points welded, the faces nobody can see left out (hole
 // walls inside a filled vent, the back of a panel, parts deep inside), vent slots that sit between faces closed, then a
 // light simplify (0.2 mm off the CAD at most) and a weld on the 0.25 mm grid pack() stores.
-export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0.2)) {
+export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0.2), slot = 40) {
   const ids = new Map(), P = [], at0 = new Int32Array(P0.length / 3).fill(-1);
   const weld = (i) => { if (at0[i] >= 0) return at0[i];
     const k = `${Math.round(P0[i * 3] * 20)},${Math.round(P0[i * 3 + 1] * 20)},${Math.round(P0[i * 3 + 2] * 20)}`; // 0.05 mm
@@ -142,7 +143,7 @@ export function direct({ P: P0, I: I0 }, h = 2, err = +(process.env.CAD_ERR ?? 0
     const [a, b, c] = [snap(simple[t]), snap(simple[t + 1]), snap(simple[t + 2])]; if (a === b || b === c || a === c) continue;
     for (const i of [a, b, c]) { if (!map.has(i)) { map.set(i, W.length / 3); W.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); } J.push(map.get(i)); }
   }
-  return capVents({ P: Float32Array.from(W), I: Uint32Array.from(J) });
+  return capVents({ P: Float32Array.from(W), I: Uint32Array.from(J) }, 0.5, slot);
 }
 
 // Look at the shape from the six sides on a px mm grid. A small patch where the nearest face is seen from behind is
@@ -166,24 +167,30 @@ export function capVents({ P, I }, px = 0.5, maxSlot = 40) {
           if (z > Z[o] + tie) { Z[o] = z; B[o] = kind; }
         }
     }
+    // right through the body (a grille on both sides): a gap the outline goes round is a slot too
+    const air = new Uint8Array(W * H), way = [];
+    const go = (p) => { if (B[p] === 0 && !air[p]) { air[p] = 1; way.push(p); } };
+    for (let x = 0; x < W; x++) { go(x); go((H - 1) * W + x); } for (let y = 0; y < H; y++) { go(y * W); go(y * W + W - 1); }
+    while (way.length) { const p = way.pop(), x = p % W; if (x) go(p - 1); if (x < W - 1) go(p + 1); if (p >= W) go(p - W); if (p < W * (H - 1)) go(p + W); }
+    for (let p = 0; p < W * H; p++) if (B[p] === 0 && !air[p]) B[p] = 1;
     const done = new Uint8Array(W * H);
     for (let s = 0; s < W * H; s++) {
       if (B[s] !== 1 || done[s]) continue;
-      const comp = [s], ring = []; done[s] = 1; let open = false;
+      const comp = [s], ring = []; done[s] = 1; let open = 0;
       for (let k = 0; k < comp.length; k++) {
         const p = comp[k], x = p % W, y = (p - x) / W;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) { open = true; continue; }
-          const e = Y * W + X; if (B[e] === 0) open = true; else if (B[e] === 2) ring.push(Z[e]); else if (!done[e]) { done[e] = 1; comp.push(e); }
+          const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= W || Y >= H) { open++; continue; }
+          const e = Y * W + X; if (B[e] === 0) open++; else if (B[e] === 2) ring.push(Z[e]); else if (!done[e]) { done[e] = 1; comp.push(e); }
         }
       }
-      if (open || ring.length < 8) continue; // at the outline, not in a panel
+      if (open * 10 > ring.length || ring.length < 8) continue; // at the outline, not in a panel (a hair-thin seam that runs out to it does not count)
       const xs = comp.map((p) => p % W), ys = comp.map((p) => Math.floor(p / W));
       if (Math.min(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * px > maxSlot) continue;
       ring.sort((p, q) => p - q); const d = ring[Math.floor(ring.length * 0.05)], top = ring[Math.floor(ring.length * 0.95)];
       // a ring that is not one flat panel: a socket or a lever window with walls; still closed, at the foot of its walls
-      const back = Math.max(...comp.map((p) => Z[p])); if (back > top) continue;
-      const inC = new Set(comp), lid = sgn * Math.min(top, Math.max(d - 0.3, back + 0.3)); // in front of what shows through
+      const back = Math.max(...comp.map((p) => Z[p])); if (back > top + 5) continue; // more than a face that peeks out of its slot
+      const inC = new Set(comp), lid = sgn * Math.max(back + 0.6, Math.min(top, d - 0.3)); // 0.6: clear of it after packing to 0.25 mm steps // in front of what shows through
       for (const p of comp.sort((p, q) => p - q)) { // grow rectangles: run along the row, then down while the same run holds
         if (!inC.has(p)) continue; const x0 = p % W, y0 = (p - x0) / W; let x1 = x0, y1 = y0;
         while (inC.has(y0 * W + x1 + 1)) x1++;
@@ -206,17 +213,51 @@ export function pack(m) {
 }
 const moved = (m, d) => { const P = Float32Array.from(m.P); for (let i = 0; i < P.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] -= d[k]; return { P, I: m.I }; };
 
+// Parts (STEP solids) smaller than `size` mm across left out: screws, pins, connector contacts.
+function withoutSmall(m, size) {
+  const at = new Map();
+  m.I.forEach((v, i) => { const g = m.G[Math.floor(i / 3)], b = at.get(g) ?? at.set(g, [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]).get(g); for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], m.P[v * 3 + k]); b[k + 3] = Math.max(b[k + 3], m.P[v * 3 + k]); } });
+  return { ...m, I: m.I.filter((v, i) => { const b = at.get(m.G[Math.floor(i / 3)]); return Math.hypot(b[3] - b[0], b[4] - b[1], b[5] - b[2]) >= size; }) };
+}
+// The opening round the lens as a round hole `depth` mm deep with a floor, so nobody looks into the body past the lens.
+// What stands in it (the lens mount's own small parts, within `r` of the axis) is left out.
+function lensBay(m, [x, y], front, r, depth) {
+  const far = new Map();
+  m.I.forEach((v, i) => { const g = m.G[Math.floor(i / 3)]; far.set(g, Math.max(far.get(g) ?? 0, Math.hypot(m.P[v * 3] - x, m.P[v * 3 + 1] - y))); });
+  const I = [...m.I.filter((v, i) => far.get(m.G[Math.floor(i / 3)]) >= r)];
+  let lip = [1e9, 0]; for (const v of I) { const z = m.P[v * 3 + 2]; if (z < front + depth) { const d = Math.hypot(m.P[v * 3] - x, m.P[v * 3 + 1] - y); if (d < lip[0]) lip = [d, z]; } }
+  const P = [...m.P], n = 48, c = P.length / 3, R = lip[0] / Math.cos(Math.PI / n);
+  P.push(x, y, front + depth);
+  for (let i = 0; i < n; i++) { const a = (i / n) * 2 * Math.PI; for (const z of [lip[1], front + depth]) P.push(x + R * Math.cos(a), y + R * Math.sin(a), z); }
+  for (let i = 0; i < n; i++) { const a = c + 1 + i * 2, b = c + 1 + ((i + 1) % n) * 2; I.push(c, b + 1, a + 1, a, a + 1, b, b, a + 1, b + 1); }
+  return { P: Float32Array.from(P), I: Uint32Array.from(I) };
+}
+
+// A plain box `inset` mm inside the case behind each grille (front and back), `deep` mm deep: open slats then show one even dark
+// depth, where lids gap by gap would not line up.
+function behindSlats(m, c, [W, H, D], [inset, deep]) {
+  const P = [...m.P], I = [...m.I], x = W / 2 - inset, y = H / 2 - inset, z = D / 2 - inset;
+  for (const [z0, z1] of [[-z, -z + deep], [z - deep, z]]) {
+    const v = P.length / 3;
+    for (const pz of [z0, z1]) for (const [px, py] of [[-x, -y], [x, -y], [x, y], [-x, y]]) P.push(c[0] + px, c[1] + py, c[2] + pz);
+    for (const [a, b, d, e] of [[0, 3, 2, 1], [4, 5, 6, 7], [0, 1, 5, 4], [2, 3, 7, 6], [1, 2, 6, 5], [3, 0, 4, 7]]) I.push(v + a, v + b, v + d, v + a, v + d, v + e);
+  }
+  return { P: Float32Array.from(P), I: Uint32Array.from(I) };
+}
+
 // Body from: a body-only file; or two body+lens files (what they share is the body); or one body+lens file and the
 // case front (everything ahead of it on the lens axis is lens). Returns the case-centred mesh and the case centre.
 export function body(src, [W, H, D], opt = {}) {
   let m, verts;
-  if (src.file) { m = read(src.file, opt.turn); verts = vertSet(m); }
+  if (src.file) { m = read(src.file, opt.turn, opt.groups); verts = vertSet(m); }
   else if (src.pair) { const a = read(src.pair[0]), b = read(src.pair[1]); verts = vertSet(b); m = split(a, verts, true); verts = vertSet(m); }
   else throw new Error('body source');
   const b = bbox(m), px = casePair(m, 0, W), py = casePair(m, 1, H), pz = casePair(m, 2, D);
   const mid = (p, k) => (p ? (p.lo + p.hi) / 2 : (b.mn[k] + b.mx[k]) / 2);
   let c = [mid(px, 0), mid(py, 1), mid(pz, 2)];
+  if (opt.top != null) c[1] = opt.top - H / 2; // the case top in the CAD, where a bulge or feet mislead the search
   if (opt.bottom != null) c[1] = b.mn[1] + opt.bottom + H / 2; // sizes that include the feet: case bottom = feet up
+  if (opt.measure) return { c };
   // single file: drop the parts (STEP solids) that sit near the lens axis and reach ahead of the case front: that is the
   // lens, its rear inside the lens bay included (cutting at the case front left its stub in the bay)
   const cutAhead = (m) => {
@@ -234,10 +275,15 @@ export function body(src, [W, H, D], opt = {}) {
   if (opt.cutAhead) ({ keep, cut } = cutAhead(m));
   // what is drawn comes from the same CAD with its vent holes filled (step2bin.py with a vent area), when given
   if (src.cad) {
-    const a = read(src.cad[0], opt.turn); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
+    const a = read(src.cad[0], opt.turn, opt.groups); keep = src.cad[1] ? shared(a, vertSet(read(src.cad[1]))) : a;
     if (opt.cutAhead) keep = cutAhead(keep).keep;
   }
-  const s = moved(direct(keep), c), bb = bbox(s);
+  if (opt.small) keep = withoutSmall(keep, opt.small);
+  if (opt.bay) keep = lensBay(keep, [c[0] + opt.cutAhead[0], c[1] + opt.cutAhead[1]], c[2] - D / 2, opt.cutAhead[2], opt.bay);
+  if (opt.slats) keep = behindSlats(keep, c, [W, H, D], opt.slats);
+  let shape = direct(keep, 2, opt.err, opt.slot);
+  if (opt.err) shape = direct(shape, 2, opt.err, opt.slot); // again: what the vent lids now hide goes too
+  const s = moved(shape, c), bb = bbox(s);
   return { c, verts, full: m, cut, found: [px?.size ?? null, py?.size ?? null, pz?.size ?? null],
     bbox: [bb.mn.map(Math.round), bb.mx.map(Math.round)], feet: Math.max(0, Math.round(-H / 2 - bb.mn[1])), mesh: pack(s), tris: s.I.length / 3 };
 }
@@ -262,7 +308,7 @@ export function lens(file, bodyInfo, D, opt = {}) {
   for (const v of vis.I) { const i = v * 3; if (s.P[i + 2] < tip + 4) { fr[0] = Math.min(fr[0], s.P[i]); fr[1] = Math.min(fr[1], s.P[i + 1]); fr[2] = Math.max(fr[2], s.P[i]); fr[3] = Math.max(fr[3], s.P[i + 1]); } }
   const ring = { c: [(fr[0] + fr[2]) / 2, (fr[1] + fr[3]) / 2], d: Math.max(fr[2] - fr[0], fr[3] - fr[1]) };
   const axis = opt.axis ?? ring.c, origin = [axis[0], axis[1], tip];
-  const m = moved(direct(vis), origin), bb = bbox(m);
+  const m = moved(direct(vis, 2, opt.err), origin), bb = bbox(m);
   return { protrusion: Math.round(front - tip), ring: { c: ring.c.map(Math.round), d: Math.round(ring.d) },
     extent: [bb.mn.map(Math.round), bb.mx.map(Math.round)], mesh: pack(m), tris: m.I.length / 3, local: m };
 }

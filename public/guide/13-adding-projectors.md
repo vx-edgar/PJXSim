@@ -24,7 +24,7 @@
 
 ## The projector library
 
-**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs.
+**What it is for:** real projectors and lenses, with the zoom, shift and size from the maker's own sheets. Panasonic comes first: all 93 projectors of its lineup and 721 projector and lens pairs, under Panasonic's own series names. Barco has 26: the G62, G100, I600, I65 and QDX series. Then Epson: 39 projectors with interchangeable or built-in lenses, from the EB-L690 to the 30,000 lm EB-L30000U, and 533 pairs. Then Christie: 28 projectors, from the Captiva to the Eclipse G3, and 245 pairs.
 
 **How to use it**
 
@@ -44,7 +44,7 @@ Already placed one? Select it and type in **Model** in the inspector to swap it.
 
 **What it is for:** knowing if the projector fits, and which shadows it casts.
 
-Panasonic bodies and lenses are drawn from Panasonic's own 3D files, made lighter so the scene stays quick. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets, without logos. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none.
+Panasonic and Barco bodies and lenses are drawn from the makers' own 3D files, made lighter so the scene stays quick. Epson publishes no 3D files, so its bodies and lenses are modelled from the drawings in its spec sheets, without logos. Christie's are our own models too, built from its dimensioned drawings, or from published sizes and photos where it shows none.
 
 ![Panasonic projectors side by side, each at its true size](img/13-lineup.jpg)
 
@@ -53,6 +53,7 @@ Panasonic bodies and lenses are drawn from Panasonic's own 3D files, made lighte
 ![Epson projectors, modelled from the drawings in Epson's sheets](img/13-epson.jpg)
 
 - A few Panasonic models and lenses have no published 3D file. The body is then a box of the sheet's size, the lens is modelled from the sheet's drawing.
+- **Barco:** all eight ILD lenses of the I600 and I65 have their real shape. In the G62, G100 and QDX series one lens has; the others stand in with a simpler shape for now. The ultra short throw lenses of those series, and the ILD 0.35 of the I65, are not in yet.
 - Projectors with a built-in lens have no lens choice.
 - A project keeps the lens it was saved with. If the library lens was corrected later, the **Lens** list says **old, pick it again**, or choose another lens and then this one again.
 
