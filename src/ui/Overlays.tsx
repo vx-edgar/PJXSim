@@ -7,7 +7,7 @@ import { useEffect } from 'preact/hooks';
 import { app, listSide, openWarp, shut } from './app-parts';
 import { hintOf } from '../core/keys';
 import { transformLive, typeBox } from '../scene/interact';
-import { hover, contextMenu, tool, selectMany, measuring, measureStart, measureSnap, measureSnapKind, measureLive, gizmoSpace, type Tool } from '../scene/interact';
+import { hover, contextMenu, tool, selectMany, measuring, measureStart, measureSnap, measureSnapKind, measureLevel, measureLive, gizmoSpace, type Tool } from '../scene/interact';
 import { SelectFilter } from './SelectFilter';
 import { ActiveLayer } from './Outliner';
 import { useRows } from './rows';
@@ -208,7 +208,7 @@ export function ToolBar() {
         <ClearanceButton />
       </div>
       {measuring() && <MeasureOptions />}
-      {measuring() && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
+      {measuring() && <span class="hint">{measureLive.value != null ? `${fmtLen(measureLive.value)} · ` : ''}{SNAP_NAME[measureSnapKind.value ?? 'surface']}{measureLevel.value ? ` · level with: ${SNAP_NAME[measureLevel.value]}` : ''}{tool.value === 'tape' ? ` · ${TAPE_STEP[measureStart.value ? 1 : 0]}` : measureStart.value ? ' · click the second point' : ' · click the first point'} · Esc to stop</span>}
       {!measuring() && <span class="hint idle">Drag handles to move (Alt: copy) · WASD fly · right-click for more · Alt-click aims</span>}
     </div>
   );
