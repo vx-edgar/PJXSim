@@ -624,8 +624,8 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 ## Shadows on / off (27 December)
 
-- [ ] Put something between a projector and the wall: clear stripes where the light is blocked. Press **Shadows** beside **Blend**: the stripes go and the place stays plain, with no coverage on it. Press it again: the stripes are back.
-- [ ] With shadows off, open another project, or close the app and open it again: shadows are on.
+- [ ] Put something between a projector and the wall: the place where the light is blocked stays plain, with no coverage on it. Press **Shadows** beside **Blend**: clear stripes there. Press it again: the stripes go.
+- [ ] With shadows on, open another project, start a new one, or close the app and open it again: shadows are off, no stripes.
 - [ ] With shadows off, make a report: its pictures and figures still have the stripes.
 
 ## Saving to the shared folder (27 December)

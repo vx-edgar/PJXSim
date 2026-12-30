@@ -1,7 +1,7 @@
 // The pages of the Technical report a consultant, a rigger and an electrician ask for: the faces of the building one by one, nine points to
 // measure, how much room the lenses have left, power and weight, and the approval page. Loaded with the report.
 import type { Tri, Face, Hit, Spot } from './faces';
-import { blends, cornersOf, depthOfLight, evenness, findFaces, judged, levelShift, mean, ninePoints, place, projectorsOn, together, views, zoomRoom } from './faces';
+import { behindFront, blends, cornersOf, depthOfLight, evenness, findFaces, judged, levelShift, mean, ninePoints, place, projectorsOn, together, views, zoomRoom } from './faces';
 import { ballsOf, content, darkParts, domePages, domePoints, sideStudy } from './dome';
 import { sideOf } from './ball';
 import { frameFrom, lines, textOf } from './design';
@@ -66,7 +66,7 @@ export async function study(prj: Projector[], shown: Surface[], facts: Facts, pa
   });
   const lens = prj.map((x, i) => { const m = findModel(x.ref.modelId), l = m?.lenses.find((k) => k.id === x.ref.lensId); return { x, m, l, p: projectors[i], glass: glass(x), depth: depthOfLight(projectors[i], i, faces), facts: facts.get(x.id)! }; });
   // with several faces every target is judged on the weakest one, so a dim wing can't hide behind a bright one
-  const count = new Set(judged(faces));
+  const hidden = new Set(behindFront(faces)), count = new Set(judged(faces).filter((f) => !hidden.has(f)));
   const weakest = (of: (r: (typeof rows)[number]) => number | null | undefined, sign = 1) => rows.flatMap((r) => { const v = of(r); return v == null || !count.has(r.f) ? [] : [{ value: v, face: faces.length > 1 ? r.f.key : '' }]; }).reduce<{ value: number; face: string } | null>((a, b) => (a && a.value * sign <= b.value * sign ? a : b), null);
   const worst = { even: weakest((r) => evenness(r.spots)), ...(faces.length > 1 && { lit: weakest((r) => r.share?.coveredPct), lux: weakest((r) => r.lux), pixel: weakest((r) => r.pix, -1) }) };
   // the faces together, walls, domes and globes; a dome lit on both sides has no average of the two, and on a mostly curved stage the whole of it counts
@@ -141,7 +141,7 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
   const domes = domePoints(st); if (!st.faces.some((f) => f.flat)) return domes;
   const label = (faces: Face[], xy: (p: Vec3) => Pt) => { const put: Pt[] = []; return faces.flatMap((f) => st.rows.find((r) => r.f === f)!.spots.map((s, i) => {
     if (s.lux == null) return ''; // dark, or behind a nearer face
-    const [x, y] = xy(s.point); if (put.some((q) => Math.abs(q[0] - x) < 90 && Math.abs(q[1] - y) < 34)) return '';
+    const [x, y] = xy(s.point); if (put.some((q) => Math.abs(q[0] - x) < 52 && Math.abs(q[1] - y) < 34)) return '';
     put.push([x, y]); return `<circle class="spot" cx="${x}" cy="${y}" r="6"/>${text(x, y - 14, `${f.key}${i + 1}`)}`;
   })).join(''); };
   return [...domes, ...drawing(st, shoot, () => (st.page.up ? [st.page.w, st.page.w / (st.page.h * 0.42)] : [st.page.w * 0.6, (st.page.w * 0.6) / (st.page.h - 18)]), 'brightness', label).flatMap(({ w, html }) => {
@@ -149,7 +149,7 @@ export function pointsPages(st: Study, shoot: Shoot): string[] {
       const { spots } = st.rows.find((r) => r.f === f)!, lit = spots.flatMap((s) => (s.lux == null ? [] : [s.lux])), e = evenness(spots);
       return `<div class="nine"><b>Face ${f.key}</b> <small>average ${n(lit.reduce((a, b) => a + b, 0) / lit.length)} lux · lowest ÷ highest ${e == null ? '–' : `${n(e)}%`}</small><table>${[0, 3, 6].map((r) => `<tr>${[0, 1, 2].map((c) => `<td><small>${r + c + 1}</small> <b>${n(spots[r + c].lux)}</b><i></i></td>`).join('')}</tr>`).join('')}</table></div>`;
     });
-    return [`<section class="page points"><div>${html}<p class="note">Lux from the projectors only, a planning estimate, around nine points spread evenly over each face. –: no light there, or behind another part.</p></div><div><h2>Design against site</h2><div class="nines${cards.length > 3 ? ' many' : ''}">${cards.join('')}</div><p class="note">Write the lux you measure on the line in each box, with the ambient light taken off.</p></div></section>`];
+    return [`<section class="page points"><div>${html}<p class="note">Lux from the projectors only, a planning estimate, around nine points spread over each face, where the light lands. –: hardly any light in that ninth of the face, or behind another part.</p></div><div><h2>Design against site</h2><div class="nines${cards.length > 3 ? ' many' : ''}">${cards.join('')}</div><p class="note">Write the lux you measure on the line in each box, with the ambient light taken off.</p></div></section>`];
   })];
 }
 
