@@ -28,6 +28,20 @@ export const judged = <T extends Pick<Face, 'flat' | 'round' | 'light'>>(faces: 
   const loose = (f: T) => !f.flat && !f.round, all = faces.reduce((a, f) => a + f.light, 0);
   return faces.reduce((a, f) => a + (loose(f) ? f.light : 0), 0) > all / 2 ? faces : faces.filter((f) => !loose(f));
 };
+// Walls hidden far behind the front (a rear block that light reaches over or through it): seen straight on, most of what is lit on them has something nearer in front
+// of it that gets more light. A wall that is only set back is not one, nor is what a gauze or glass in front lets most of the light through to.
+const FAR = 3; // m
+export function behindFront(faces: Face[]): Face[] {
+  const flat = faces.filter((f) => f.flat);
+  return flat.filter((f) => {
+    const front = flat.filter((x) => x !== f && dot(x.n, f.n) > cos(25)), spot = (h: Hit) => `${Math.floor(dot(h.point, f.u))},${Math.floor(dot(h.point, f.v))}`; // squares of 1 m
+    const over = new Map<string, number>(), own = new Map<string, number>(), add = (m: Map<string, number>, h: Hit) => m.set(spot(h), (m.get(spot(h)) ?? 0) + lumens(h));
+    for (const x of front) for (const h of x.hits) if (dot(h.point, f.n) - f.off > FAR) add(over, h);
+    if (!over.size) return false;
+    for (const h of f.hits) add(own, h);
+    return sum(f.hits.filter((h) => (over.get(spot(h)) ?? 0) > own.get(spot(h))!), (h) => h.area) > 0.5 * sum(f.hits, (h) => h.area);
+  });
+}
 // Those faces taken together, each point counted by its area, in the shape of the figures of a surface; lit, blend and shadow come from the faces that have such figures.
 export function together(rows: { f: Pick<Face, 'hits'>; share?: Pick<SurfaceStats, 'coveredPct' | 'blendPct' | 'shadowPct'> | null }[]): SurfaceStats {
   const hits = rows.flatMap((r) => r.f.hits), known = rows.flatMap((r) => (r.share?.coveredPct ? [{ s: r.share, area: sum(r.f.hits, (h) => h.area) / (r.share.coveredPct / 100) }] : [])); // area: of the whole face, from its lit part
@@ -190,14 +204,20 @@ export function blends(faces: Face[], projectors: Projector[]): Blend[] {
   return out;
 }
 
-// Nine points spread evenly over a face (three rows from the top, left to right) with the light around each; null where none lands.
+// Nine points spread evenly over a face (three rows from the top, left to right) with the light around each. Where none lands (dark, or behind another part) a point moves to the middle of the light in its own ninth; null where there is none.
 export interface Spot { point: Vec3; lux: number | null }
 export function ninePoints(f: Face): Spot[] {
-  const [a, b, lo, hi] = f.box, reach = Math.max(0.1, 0.05 * Math.min(b - a, hi - lo));
-  return [5, 3, 1].flatMap((y) => [1, 3, 5].map((x) => {
-    const u = a + ((b - a) * x) / 6, v = lo + ((hi - lo) * y) / 6, near = f.hits.filter((h) => Math.hypot(dot(h.point, f.u) - u, dot(h.point, f.v) - v) < reach);
-    return { point: at(f, u, v), lux: near.length ? mean(near, (h) => h.lux) : null };
-  }));
+  const [a, b, lo, hi] = f.box, w = (b - a) / 3, h = (hi - lo) / 3, reach = Math.max(0.1, 0.15 * Math.min(w, h)), of = (x: Hit): [number, number] => [dot(x.point, f.u), dot(x.point, f.v)];
+  const cells = Array.from({ length: 9 }, () => [] as Hit[]), clamp = (k: number) => Math.max(0, Math.min(2, Math.floor(k)));
+  for (const x of f.hits) { const [u, v] = of(x); cells[clamp((hi - v) / h) * 3 + clamp((u - a) / w)].push(x); }
+  const spots = (least: number) => cells.map((own, i): Spot => {
+    let u = a + w * ((i % 3) + 0.5), v = hi - h * (Math.floor(i / 3) + 0.5);
+    const far = (x: Hit) => { const [p, q] = of(x); return Math.hypot(p - u, q - v); }, near = () => own.filter((x) => far(x) < reach);
+    if (!near().length && own.length && sum(own, (x) => x.area) >= least * w * h) [u, v] = [mean(own, (x) => of(x)[0]), mean(own, (x) => of(x)[1])], [u, v] = of(own.reduce((x, y) => (far(y) < far(x) ? y : x)));
+    const l = near(); return { point: at(f, u, v), lux: l.length ? mean(l, (x) => x.lux) : null };
+  });
+  const out = spots(0.1); // under a tenth lit is a crumb of light along an edge: no place to measure, unless the face has nothing else
+  return out.some((s) => s.lux != null) ? out : spots(0);
 }
 export function evenness(spots: Spot[]): number | null {
   const l = spots.flatMap((s) => (s.lux == null ? [] : [s.lux]));
