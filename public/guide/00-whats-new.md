@@ -16,6 +16,7 @@
 - **Share previews are made faster on slower computers:** a video on the stage stands still until the file is ready.
 - **Window style in the desktop app:** pick **Modern** in Settings to arrange PJxSim like a Mac app on a Mac and like a Windows 11 app on a PC. **Classic** stays as it was. See [Window style](28-settings.md#window-style).
 - **Much faster reports in the browser:** the report opens in a tab of its own, and browsers slow down the tab behind it. PJxSim no longer waits for that. See [Reports](25-reports.md).
+- **Copy and paste between zones and options, also on the iPad:** copy in the Scene list and press the new **Paste** button at the top of it, in any zone or option. On a computer, right-click the empty part of the list. Items keep their place, and components bring their parts. See [Duplicate, copy and paste](06-moving.md#duplicate-copy-and-paste).
 - **Two shared projects never get the same name:** Undo after **Save as** no longer brings back the old name, and a name that is in use gets a number. See [Rename a shared project](34-shared-folder.md#rename-a-shared-project).
 - **Faster reports with many surfaces:** a model in hundreds of parts no longer holds the report at 85%. The light is worked out once for all of them instead of once for each part, and the progress bar moves with every surface. See [Reports](25-reports.md).
 
