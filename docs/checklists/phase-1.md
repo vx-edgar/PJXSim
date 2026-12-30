@@ -830,6 +830,10 @@ First do the steps in the guide: Shared folder on Google Drive, Set it up.
 
 - [ ] Home, Shared folder: point at a project and press the copy button. Expect a “… copy” first in the list with the same picture; edit and save the copy, and the original stays as it was.
 
+## Invert a floor plan (30 December)
+
+- [ ] Select a floor plan, press **Edit picture…** and tick **Invert**: a drawing with white lines on black becomes black on white. Untick it: it is as it came.
+
 ## Silver and metallic surfaces from a seat (30 December)
 
 - [ ] Give a wall with two blended projectors the material **Silver cinema screen**, add a seat at the left and one at the right, and press **From seat**: the image on your side is the brighter one, and it changes over with the other seat.
