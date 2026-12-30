@@ -1,7 +1,7 @@
 // What travels inside a share preview, squeezed into text a page can hold.
 import type { LitSample } from '../analysis/lit-samples';
 import type { Packed } from '../library/meshes';
-import type { LookId } from '../analysis/looks';
+import type { LookId, RampId } from '../analysis/looks';
 import type { LengthUnit } from '../core/length';
 import type { Project, ViewLook } from '../model/types';
 import type { OpeningView } from './client-project';
@@ -12,7 +12,7 @@ export interface ClientData {
   shows: ClientShow[]; assets: Project['assets']; view: OpeningView; look: ViewLook; // the opening view, and the stage's own look for views saved without one
   nits: [number, number]; // the scale's range in nits; the one in lux is in the settings
   live?: { url: string; room: string; stamp: number }; // a live link: where the work in progress comes from, and when this page was made
-  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; date: string;
+  pictures: string[]; solo: string | null; units: LengthUnit; measureColor: string; coverageLook: LookId; ramp: RampId; date: string;
   meshes: Record<string, Packed>; files: Record<string, string>; // files: people, as data: addresses by their path in the app
 }
 

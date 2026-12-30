@@ -1,6 +1,6 @@
 // Renderer, cameras and views (perspective, top / front / side, through a lens, from a seat), render loop.
 import { lengthUnit } from '../core/length';
-import { held, moveSpeed, showBeams, measureColor, coverageLook, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
+import { held, moveSpeed, showBeams, measureColor, coverageLook, mapRamp, fastView, quickBodies, structureWire, proxyBodies, splitView, uiScale, type PaneLook } from '../core/view-prefs';
 import { defaults } from '../store/defaults';
 import * as THREE from 'three';
 import { anyVideoPlaying } from '../core/video';
@@ -328,7 +328,7 @@ export function createViewport(el: HTMLElement, store: Store, onError: (msg: str
   let playUntil = 0, playing = false, played = false; // played: the last frame was one of these too
   let lastDraw = 0, sharp = false, wasMoving = false, running = false; // running: the last frame was a moving one too
   store.subscribe(invalidate);
-  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void paneLooks.value; invalidate(); });
+  effect(() => { void store.selection.value; void view.value; void showGrid.value; void scaleRef.value; void lengthUnit.value; void showBeams.value; void measureColor.value; void coverageLook.value; void mapRamp.value; void paneLooks.value; invalidate(); });
   orbit.addEventListener('change', viewMoved);
   sync.onRedraw(invalidate);
   for (const ev of ['pointerdown', 'pointerup', 'wheel'] as const) pad.addEventListener(ev, invalidate, { passive: true });

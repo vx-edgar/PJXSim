@@ -8,7 +8,7 @@ import { IconChevron, IconClose, IconEye, IconGrip, IconRuler } from './icons';
 import { IconAbout, IconKeys, IconLook, IconShare } from './section-icons';
 import { KIND_NAMES, dragProps, kindOf, resetSections, sectionName, sectionOrder, setStartsOpen, startsOpen, type Kind } from './sections';
 import { LENGTH_UNITS, lenFactor, lenLabel } from '../core/length';
-import { LOOK_NAMES, lookCss } from '../analysis/looks';
+import { LOOK_NAMES, lookCss, RAMP_NAMES, rampBar } from '../analysis/looks';
 import { SIZES, type UiSize } from '../core/view-prefs';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -49,7 +49,7 @@ const TABS = [['look', 'Look', 'Size, colours and the coverage look', IconLook],
   ['shortcuts', 'Shortcuts', 'The key of every button', IconKeys],
   ['sharing', 'Sharing', 'Shared folder, access codes and Claude', IconShare], ['about', 'About', 'Version, licenses and reset', IconAbout]] as const;
 for (const [id, name, tip] of TABS) registerHelp(`settings.tab.${id}`, { name, tip });
-const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
+const ROW_TIPS = { size: 'How big the text, buttons and panels are', window: 'Classic, or the look of a Mac or Windows 11 app', accent: 'The colour of what is on', dimension: 'The colour of new dimensions', coverage: 'How Coverage paints the light', ramp: 'The colours of Brightness and Pixels', renderer: 'How the 3D view is drawn', units: 'Lengths in fields and readouts', snapping: 'Snap steps new projects start with', autosave: 'Save the project by itself',
   inspector: 'Order of the inspector sections', drive: 'Projects on Google Drive, on every device', access: 'Who may use PJxSim', claude: 'Let Claude operate PJxSim', version: 'Look for a newer version', licenses: 'The open source parts PJxSim is made with', reset: 'Back to the built-in settings' };
 for (const [id, tip] of Object.entries(ROW_TIPS)) registerHelp(`settings.row.${id}`, { tip });
 const ACCENTS = [['Red', ACCENT], ['Orange', '#ff9500'], ['Yellow', '#ffd60a'], ['Green', '#34c759'], ['Cyan', '#32ade6'], ['Blue', '#4f8bff'], ['Purple', '#a78bfa'], ['Pink', '#ff5fa2'], ['Grey', '#b0b0b0']] as const;
@@ -106,6 +106,11 @@ function Look() {
             <span class="strip"><i style={{ background: c.light }} /><i style={{ background: c.over }} /><i style={{ background: c.shadow }} /></span>{n}</button>; })}
       </div>
       <Note>Used in every project, report and share preview. Each strip shows lit, overlap and shadow.</Note></Row>
+    <Row id="ramp" name="Map colours" value={nameOf(RAMP_NAMES, d.ramp)}>
+      <div class="looks" role="radiogroup" aria-label="Map colours">
+        {RAMP_NAMES.map(([k, n]) => <button key={k} role="radio" aria-checked={d.ramp === k} class={d.ramp === k ? 'on' : ''} data-help="settings.ramp" onClick={() => set({ ramp: k })}><span class="strip"><i style={{ background: rampBar(k) }} /></span>{n}</button>)}
+      </div>
+      <Note>For Brightness, Pixel size and Pixel density, with their legend, histogram and reports. Low values are on the left.</Note></Row>
   </>;
 }
 
