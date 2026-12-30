@@ -5,7 +5,8 @@ import type { Projector, Vec3 } from './types';
 import { sub, dot, normalize } from '../core/vec';
 import { newId } from '../core/ids';
 
-export const PALETTE = ['#ff6b4a', '#3fb6ff', '#7ee06a', '#ffcc33', '#c77dff', '#ff5fa2', '#4de3d0', '#ffa04d'];
+export const PALETTE = ['#9aa7ff', '#3fb6ff', '#7ee06a', '#ffcc33', '#c77dff', '#ff5fa2', '#4de3d0', '#ffa04d'];
+export const BODY_COLOUR = '#9a9a9a'; // the case of a new projector (Edgar)
 let counter = 0;
 const START_THROW = 1.5;
 // The zoom a new projector gets with this lens: as near 1.5 as it goes.
@@ -14,7 +15,7 @@ export const startThrow = (l: Pick<LensLimits, 'throwMin' | 'throwMax'>) => Math
 export function createProjector(fields: Partial<Projector> = {}): Projector {
   const n = counter++;
   return {
-    id: newId('prj'), name: `Projector ${n + 1}`, color: PALETTE[n % PALETTE.length],
+    id: newId('prj'), name: `Projector ${n + 1}`, color: PALETTE[n % PALETTE.length], bodyColor: BODY_COLOUR,
     position: [0, 2, 6], pan: 0, tilt: 0, roll: 0,
     throwRatio: START_THROW, shiftH: 0, shiftV: 0, lumens: 10000, resX: 1920, resY: 1200,
     brand: 'Generic', model: 'Custom projector', lensName: 'Zoom lens',

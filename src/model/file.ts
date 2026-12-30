@@ -116,7 +116,7 @@ function fromV1(raw: any): Project {
     return out;
   });
   p.projectors = raw.projectors.map((x: any) => createProjector({
-    id: x.id, name: x.name, color: x.color, position: x.position, pan: x.pan ?? 0, tilt: x.tilt ?? 0, roll: x.roll ?? 0,
+    id: x.id, name: x.name, color: x.color, bodyColor: x.color, position: x.position, pan: x.pan ?? 0, tilt: x.tilt ?? 0, roll: x.roll ?? 0,
     throwRatio: x.throwRatio ?? 1.5, shiftH: x.shiftH ?? 0, shiftV: x.shiftV ?? 0, lumens: x.lumens ?? 10000, resX: x.resX ?? 1920, resY: x.resY ?? 1200,
     brand: 'Custom', model: 'Custom projector', lensName: 'Zoom lens',
     limits: { throwMin: Math.min(x.throwMin ?? 0.3, x.throwRatio ?? 1.5), throwMax: Math.max(x.throwMax ?? 10, x.throwRatio ?? 1.5), shiftHMin: -100, shiftHMax: 100, shiftVMin: -100, shiftVMax: 100 },

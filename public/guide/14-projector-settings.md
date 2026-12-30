@@ -93,7 +93,7 @@ If a new lens can't keep the old zoom or shift, the value moves to its nearest l
 
 **What it is for:** planning with a dimmer setting or an older unit, and telling projectors apart.
 
-**How to use it:** type the **Lumens** (the rated output to start with) and pick the **Colour** of its beam and coverage.
+**How to use it:** type the **Lumens** (the rated output to start with) and pick its **Colour**: it marks the projector in lists, patterns and reports, and its + in the view. **Body colour** is the case itself, grey on a new projector. Coverage has its own colours, see [Change the look](18-analysis.md#change-the-look).
 
 Brightness is lumens × the project's **Optical efficiency**, spread over the image. Set the efficiency in the inspector with nothing selected. See [About the estimates](18-analysis.md#about-the-estimates).
 
