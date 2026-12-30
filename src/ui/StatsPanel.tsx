@@ -55,12 +55,12 @@ export function computeStats(ids?: string[]) {
   return run.res;
 }
 
-// For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen. through: as an X-ray picture shows them.
-export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, through?: boolean) => ReturnType<typeof averageInView>> {
+// For the report: gives the average lux and nits on the lit surfaces a picture shows, from its camera (vp.shotCamera); null where none is seen. through: as an X-ray picture shows them. counts: only the points it says yes to.
+export async function lightMeter(ids: string[]): Promise<(camera: THREE.Camera, through?: boolean, counts?: (x: { point: Vec3; normal: Vec3 }) => boolean) => ReturnType<typeof averageInView>> {
   const s = app.store.project.value.settings, roots = new Set(ids.map((id) => app.vp.sync.objectFor(id)).filter((o): o is THREE.Object3D => !!o));
   const list = app.actions.litProjectors(), lit = await litSamples(app.vp.renderer, app.vp.scene, list, roots, s.efficiency, 128, !!s.blend, undefined, true);
   const surfaces = resolveScene(app.store.project.value).surfaces, shines = new Map(surfaces.map((x) => [x.id, { shine: shineOf(x), rear: x.rear }]));
-  return (camera, through) => averageInView(camera, lit, (o, d) => app.vp.probe(o, d, true), new Set(surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through, camera.userData.eyesOf && ((id, x) => { // a seat's picture shows the shine: its figure too
+  return (camera, through, counts) => averageInView(camera, counts ? lit.filter((x) => counts({ point: x.point!, normal: x.normal! })) : lit, (o, d) => app.vp.probe(o, d, true), new Set(surfaces.filter((s) => s.rear).map((s) => s.id)), undefined, through, camera.userData.eyesOf && ((id, x) => { // a seat's picture shows the shine: its figure too
     const { shine, rear } = shines.get(id ?? '') ?? {};
     if (!shine) return null;
     let light = 0, seen = 0;

@@ -216,6 +216,8 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   await expect(faces.locator('tr', { hasText: 'A Left wing' })).toBeVisible({ timeout: 30_000 });
   await expect(faces.locator('tr', { hasText: 'B Right wing' })).toContainText('2.00');
   const checks = tab.locator('table.checks');
+  await expect(checks.locator('th')).toHaveText(['Item', 'Target', 'Average', 'Weakest face', 'Result']);
+  await expect(checks.locator('tr', { hasText: 'Pixel size' }).locator('td.fail')).toHaveCount(2); // the average and the weakest face
   await expect(checks.locator('tr', { hasText: '20% light loss' })).toContainText('PASS');
   await expect(checks.locator('tr', { hasText: 'Evenness' })).toContainText('PASS');
   await expect(sheet('To close before approval').locator('.close')).toContainText('Pixels are larger than the target');
@@ -226,6 +228,19 @@ test('technical report on a stepped facade: faces, nine points, lens room, power
   // nothing runs off a page
   await expect(tab.locator('html')).toHaveAttribute('data-laid-out', 'yes');
   expect(await tab.locator('.sheet > section').evaluateAll((l) => l.filter((x) => x.scrollHeight > x.clientHeight + 1).map((x) => `${x.querySelector('h2')?.textContent} ${x.scrollHeight - x.clientHeight}`))).toEqual([]);
+});
+
+test('a dome next to a wall counts in the average and as a face of its own', async ({ page, context }) => {
+  await freshPreset(page);
+  await page.evaluate(() => { const { app } = (window as any).__pjx; app.actions.addSurface('dome'); app.actions.addProjector(); app.store.commit('beside', (d: any) => { // the wall stays, the dome stands 15 m to the right with a projector of its own
+    Object.assign(d.surfaces.at(-1), { position: [15, 0, 0] }); Object.assign(d.projectors.at(-1), { position: [15, 2, 16], pan: 0, tilt: 0, roll: 0, throwRatio: 1.5, shiftH: 0, shiftV: 0, lumens: 30000 }); }); });
+  await report(page);
+  const f = page.getByLabel('Average brightness, at least', { exact: true }); await f.fill('1'); await f.press('Tab');
+  const [tab] = await Promise.all([context.waitForEvent('page'), page.getByRole('button', { name: 'Open report' }).click()]);
+  await expect(tab.locator('table.checks th').nth(2)).toHaveText('Average', { timeout: 30_000 });
+  await expect(tab.locator('.summary')).toContainText('A dome counts all the way round');
+  const lux = async (sel: string) => parseFloat((await tab.locator('table.checks tr', { hasText: 'Brightness' }).locator(sel).innerText()));
+  expect(await lux('td:nth-child(3)')).toBeGreaterThan(await lux('td:nth-child(4)'));
 });
 
 test('technical report on a dome lit inside and outside: each side on its own', async ({ page, context }) => {

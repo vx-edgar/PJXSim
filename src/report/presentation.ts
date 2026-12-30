@@ -63,12 +63,15 @@ export async function presentationHtml(only?: string, step: Step = async () => {
   const facts = new Map(prj.map((x) => [x.id, projectorFacts(x, vp.probe, s.efficiency)]));
   const f = (x: Projector) => facts.get(x.id)!;
   const shown = resolveScene(p).surfaces.filter((x) => x.visible && takesLight(x)); // not truss, scaffold or surfaces set to take no light
-  const all = (await computeStats(shown.map((x) => x.id)))?.stats, shine = nits ? all?.nits : all?.lux;
+  const all = (await computeStats(shown.map((x) => x.id)))?.stats;
+  // a building with several faces: the figures of its faces, as in the Technical report; ledges, window sides and other small parts would pull them down
+  const walls = all && (await (await import('./consultant')).study(prj, shown, facts, { w: 0, h: 0, up: false })).mean, fig = walls ?? all;
+  const shine = nits ? fig?.nits : fig?.lux, faces = walls ? 'main faces' : 'target surfaces', uncounted = walls && !walls.all ? ' Small parts (ledges, window sides, small domes) are not counted.' : '';
   fitAutoRanges(p, all);
 
   // views: the standard set (3D, plan, elevation, 3D brightness) plus every saved view
   const std = standardViews(), four = pageViews(); // four: the pages' own pictures
-  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s, small); // light: small print per picture
+  const cache = new Map<string, string>(), light = new Map<string, string>(), shoot = await photographer(shown.map((x) => x.id), s, small, walls?.counts); // light: small print per picture
   const shot = (v: View, mode = v.mode, w = W, h = H, unit: ShotUnit = mode === 'pixels' ? s.pixelUnit : s.brightnessUnit) => {
     const k = JSON.stringify([v, mode, w, h, unit]);
     if (!cache.has(k)) { const x = shoot({ ...v, mode }, w, h, unit); cache.set(k, x.img); light.set(x.img, x.light); }
@@ -184,29 +187,29 @@ ${rows.map((g) => { const x = g[0], y = f(x), at = prj.indexOf(x); return `<tr><
         `<div class="kpis2">${kpi('Tilt', `${range(prj.map((x) => deg(x.tilt)), 1)}°`)}${kpi('Pan', `${range(prj.map((x) => deg(x.pan)), 1)}°`)}</div>`, chip('Proposed', 'prop')));
     } else if (id === 'coverage') {
       const w = prj.map((x) => f(x).imageW ?? NaN), bl = groups.length > 10 ? [`${groups.length} images, ${range(w, 1)} m wide, at ${range(throws, 1)} m.`] : groups.map((g) => { const x = f(g[0]); return `${gName(g)}: ${x.imageW ? `${n1(x.imageW)} × ${n1(x.imageH)} m image` : 'no surface hit'} at ${n1(x.distance)} m`; });
-      if (all) bl.push(`${all.coveredPct.toFixed(0)}% of the target surfaces lit, ${all.blendPct.toFixed(0)}% in a blend zone, ${all.shadowPct.toFixed(0)}% in shadow.`);
+      if (fig) bl.push(`${fig.coveredPct.toFixed(0)}% of the ${faces} lit, ${fig.blendPct.toFixed(0)}% in a blend zone, ${fig.shadowPct.toFixed(0)}% in shadow.`);
       add(id, split(full(pic().src), points(bl), `<div class="muted small">${legendRow(p, 'coverage')}</div>`));
     } else if (id === 'illuminance' || id === 'contrast') {
       const con = id === 'contrast';
       if (con && !s.ambient) continue; // no ambient light set: nothing to compare with
-      const A = s.ambient ?? 0, c = con ? luxes : centreLux.filter(Number.isFinite), avg = all && (con ? ratio(all.lux.avg, A) : `${shine!.avg.toFixed(0)} ${bu}`);
+      const A = s.ambient ?? 0, c = con ? luxes : centreLux.filter(Number.isFinite), avg = fig && (con ? ratio(fig.lux.avg, A) : `${shine!.avg.toFixed(0)} ${bu}`);
       const S = con ? inContrast(p).settings : s, [lo, hi] = rangeFor(S, 'brightness'), steps = s.steps || 8, unit = con ? ':1' : ` ${bu}`, fmt = (v: number) => (hi - lo >= 20 ? Math.round(v).toLocaleString() : (+v.toFixed(1)).toString());
       const mid = c.length ? c.reduce((a, b) => a + b, 0) / c.length : NaN, at = con ? contrastRatio(mid, A) : mid; // Classic: the steps one above the other, with a mark at the image centres
       const upright = classic ? `<div class="scale">${Array.from({ length: steps }, (_, k) => steps - 1 - k).map((k) => `<div class="band" style="background:${bandCss(k, steps)}"><span>${k === steps - 1 ? '≥ ' : ''}${fmt(lo + ((hi - lo) * k) / steps)}${unit}</span></div>`).join('')}${Number.isFinite(mid) ? `<div class="mark" style="bottom:${(Math.min(1, Math.max(0, (at - lo) / Math.max(hi - lo, 1e-9))) * 100).toFixed(1)}%"><span><b>${con ? ratio(mid, A) : `${range(c)} ${bu}`}</b> at image centres</span></div>` : ''}</div>` : '';
-      add(id, split(full(pic().src), `<div class="kpis2">${avg ? kpi('Average, estimate', avg) : ''}${con ? (Number.isFinite(onTarget) ? kpi('On-target contrast (estimate)', `${ratio(onTarget, A)} · ${contrastWord(contrastRatio(onTarget, A))}`) : '') : kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div>`,
-        `${upright || scaleHtml(con ? inContrast(p) : p, 'brightness', all)}${con ? `<p class="note">In ${A} lx ambient: under 3:1 washed out, 5:1 readable, 10:1 strong. On target: at the image centres.</p>` : '<p class="note">On target: at the image centres. Same steps as the 3D view.</p>'}`));
+      add(id, split(full(pic().src), `<div class="kpis2">${avg ? kpi(walls ? 'Average of the main faces, estimate' : 'Average, estimate', avg) : ''}${con ? (Number.isFinite(onTarget) ? kpi('On-target contrast (estimate)', `${ratio(onTarget, A)} · ${contrastWord(contrastRatio(onTarget, A))}`) : '') : kpi(`On-target ${nits ? 'luminance' : 'illuminance'} (estimate)`, `${range(c)} ${bu}`)}</div>`,
+        `${upright || scaleHtml(con ? inContrast(p) : p, 'brightness', fig, undefined, all)}${con ? `<p class="note">In ${A} lx ambient: under 3:1 washed out, 5:1 readable, 10:1 strong. On target: at the image centres.${uncounted}</p>` : `<p class="note">On target: at the image centres. Same steps as the 3D view.${uncounted}</p>`}`));
     } else if (id === 'uniformity') {
-      const bl = all ? [`Average ${shine!.avg.toFixed(0)} ${bu}, from ${shine!.min.toFixed(0)} to ${shine!.max.toFixed(0)} ${bu} across the lit surfaces.`,
-        `Uniformity (min ÷ average) ${(all.lux.min / Math.max(all.lux.avg, 1e-9)).toFixed(2)}.`,
-        `${all.blendPct.toFixed(0)}% of the lit area is in a blend zone, where the light adds up until edge blending evens it out.`] : [];
+      const bl = fig ? [`Average ${shine!.avg.toFixed(0)} ${bu}, from ${shine!.min.toFixed(0)} to ${shine!.max.toFixed(0)} ${bu} across the ${walls ? faces : 'lit surfaces'}.`,
+        `Uniformity (min ÷ average) ${(fig.lux.min / Math.max(fig.lux.avg, 1e-9)).toFixed(2)}.`,
+        `${fig.blendPct.toFixed(0)}% of the ${walls ? faces : 'lit area'} is in a blend zone, where the light adds up until edge blending evens it out.`] : [];
       const centres = groups.map((g) => centreLux[prj.indexOf(g[0])] * g.length);
       bl.push(...(groups.length > 6 ? [`${range(centres)} ${bu} at the image centres of ${groups.length} positions.`] : groups.map((g, i) => `${gName(g)}: ${n1(centres[i], 0)} ${bu} at the image centre.`)));
       bl.push(`The simulation uses the rated lumens × ${s.efficiency} optical efficiency. ${GAIN_NOTE} ${s.ambient ? `Lux and nits are projector light only; contrast is worked out against ${s.ambient} lx of ambient light.` : 'No ambient light (a dark site).'}`);
       add(id, split(full(pic().src), points(bl)));
     } else if (id === 'pixels') {
-      const sharp = all && sharpSpan(all.lit), top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
+      const sharp = fig && sharpSpan(fig.lit), top = Math.max(1e-9, ...centrePix.filter(Number.isFinite));
       const bars = groups.slice(0, 6).map((g) => { const v = centrePix[prj.indexOf(g[0])]; return `<div class="hb"><span class="hl">${esc(gName(g))}</span><span class="hbar" style="width:${Number.isFinite(v) ? (70 * v) / top : 0}%;background:${lensCol(g[0])}"></span><span>${n1(v, 2)}</span></div>`; }).join('');
-      add(id, split(full(pic().src), `<div class="kpis2">${kpi('Pixel size at image centres', `${range(centrePix, 1)} mm`)}${all ? kpi('Across the lit surfaces', `${range([all.pixelMm.min, all.pixelMm.max], 1)} mm`) : ''}
+      add(id, split(full(pic().src), `<div class="kpis2">${kpi('Pixel size at image centres', `${range(centrePix, 1)} mm`)}${fig ? kpi(walls ? 'Across the main faces' : 'Across the lit surfaces', `${range([fig.pixelMm.min, fig.pixelMm.max], 1)} mm`) : ''}
 ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi('Pixel stretch, long side ÷ short side', centreStretch)}${sharp ? kpi('Average sharpness (estimate)', `${(100 * sharp.avg).toFixed(0)} %`) : ''}</div>`, `<h4>Pixel size at each image centre, mm</h4><div class="bars">${bars}</div><p class="note">${groups.length > 6 ? `The first 6 of ${groups.length} positions. ` : ''}Stacked projectors add brightness, not resolution.</p>`));
     } else if (id === 'views') {
       const vs: View[] = [...std.filter((_, i) => !edit.hide?.includes(STD_VIEWS[i][0])), ...p.views.filter((v) => !edit.hide?.includes(v.id))];
@@ -226,9 +229,9 @@ ${kpi('Pixel density', `${range(centrePix.map((v) => 1000 / v), 0)} px/m`)}${kpi
 <div><h4>Status key</h4>${chip('Simulated')}<p class="muted small">Result from the projection simulation</p>${chip('Proposed', 'prop')}<p class="muted small">Design intent, not yet confirmed</p>${chip('Measured', 'meas')}<p class="muted small">Verified on site</p>${chip('To confirm', 'conf')}<p class="muted small">Needs site or client information</p></div></div>`);
     } else if (id === 'conclusion') {
       const out = prj.filter((x) => x.throwRatio < x.limits.throwMin - 1e-6 || x.throwRatio > x.limits.throwMax + 1e-6);
-      const auto = [`${units} projector${units === 1 ? '' : 's'} (${models.join(', ')}) light ${all ? `${all.coveredPct.toFixed(0)}%` : 'the'} of the target surfaces.`,
+      const auto = [`${units} projector${units === 1 ? '' : 's'} (${models.join(', ')}) light ${fig ? `${fig.coveredPct.toFixed(0)}%` : 'the'} of the ${faces}.`,
         out.length ? `${out.length} lens${out.length === 1 ? ' is' : 'es are'} outside the zoom range: ${out.map((x) => x.name).join(', ')}.` : 'All lenses are within their zoom range.',
-        `On-target ${nits ? 'luminance' : 'illuminance'} ${range(centreLux)} ${bu} (estimate)${all ? `, ${all.shadowPct.toFixed(0)}% of the surface in shadow` : ''}.`,
+        `On-target ${nits ? 'luminance' : 'illuminance'} ${range(centreLux)} ${bu} (estimate)${fig ? `, ${fig.shadowPct.toFixed(0)}% of the ${walls ? faces : 'surface'} in shadow` : ''}.`,
         ...(s.ambient && Number.isFinite(onTarget) ? [`Contrast in ${s.ambient} lx of ambient light ${ratio(onTarget, s.ambient)}: ${contrastWord(contrastRatio(onTarget, s.ambient))} (estimate).`] : []),
         `Pixel size ${range(centrePix, 1)} mm at the image centres.`];
       add(id, `<div class="two lined"><div><h4>Assessment</h4>${bullets(lines(raw('assessment')).length ? lines(raw('assessment')) : auto)}<h4>Disclaimer</h4><p class="muted small">${esc(raw('disclaimer'))}</p></div>
