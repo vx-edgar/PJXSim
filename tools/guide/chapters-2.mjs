@@ -68,7 +68,7 @@ async function partsShot() {
   for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) box(`Window ${j * 4 + i + 1}`, -4.6 + i * 2.4, j ? 3.8 : 0.4, 0.15, 2, j ? 2.8 : 3, 0.03);
   await s.run(({ commit, A }, t) => { commit((d) => { d.surfaces = []; }); return A.importFiles([new File([t], 'shop-front.obj')]); }, out.join('\n')); await s.wait(1200);
   await s.page.getByRole('button', { name: 'Confirm size' }).click(); await s.page.getByLabel('What clicks select').selectOption('part'); await s.cam([4, -13, 5], [0, 0, 3.2]); await s.wait(2000);
-  const click = async (x, y) => { const q = await s.page.evaluate(([x, y]) => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(x, y, 0.18).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [x, y]); await s.page.mouse.click(q.x, q.y); await s.wait(300); };
+  const click = async (x, y) => { await s.wait(300); const q = await s.page.evaluate(([x, y]) => { const { app } = window.__pjx, v = app.vp.scene.position.clone().set(x, y, 1.88).project(app.vp.camera), r = app.vp.pad.getBoundingClientRect(); return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }; }, [x, y]); await s.page.mouse.click(q.x, q.y); await s.wait(300); };
   await click(-3.6, 1.9); await s.page.keyboard.down('Shift'); for (const x of [-1.2, 1.2, 3.6]) await click(x, 1.9); await s.page.keyboard.up('Shift');
   await s.sections('Surface');
   await s.insp().getByRole('radio', { name: 'Glass', exact: true }).click(); await s.wait(800);
