@@ -2,6 +2,7 @@
 // Plain maths, no three.js. Fields only ever store a standard; these helpers snap typed values to one.
 // Sources: docs/superpowers/specs/2026-12-20-truss-scaffold-design.md (Prolyte H30V / Global Truss F34 sheets, Layher Allround catalogue 04.2023).
 import type { Surface, SurfaceKind } from './types';
+import { LABEL } from './project';
 
 export const STRUCTURE_KINDS = ['truss-line', 'truss-corner', 'truss-square', 'truss-circle', 'truss-tower', 'goal-post', 'scaffold-tower'] as const;
 export type StructureKind = (typeof STRUCTURE_KINDS)[number];
@@ -109,11 +110,27 @@ export function pieceList(s: Surface): { name: string; count: number }[] {
   return [...out].map(([name, count]) => ({ name, count }));
 }
 
-// Structure report: pieces per structure and totals over all of them (rental pull list).
-export function structureReport(surfaces: Surface[]): { rows: { name: string; pieces: { name: string; count: number }[] }[]; totals: { name: string; count: number }[] } {
-  const rows = surfaces.filter((s) => isStructure(s.kind)).map((s) => ({ name: s.name, pieces: pieceList(s) })), sum = new Map<string, number>();
+// What it is and how big, as typed in the inspector: width × depth × height for what stands, the run for what hangs.
+function structureSize(s: Surface): string {
+  const p = s.params, by = (...v: number[]) => `${v.map(fmtLen).join(' × ')} m`;
+  switch (s.kind) {
+    case 'truss-line': return by(p.length);
+    case 'truss-corner': return `${CORNER_ARMS.map((k) => p[k]).filter((v) => v > 0).sort((a, b) => b - a).map(fmtLen).join(' + ')} m`;
+    case 'truss-square': return by(p.width, p.depth);
+    case 'truss-circle': return `Ø ${by(p.diameter)}`;
+    case 'truss-tower': return by(TRUSS.size, TRUSS.size, p.height);
+    case 'goal-post': return by(p.span + 2 * TRUSS.size, TRUSS.size, p.height + TRUSS.size); // with its corner blocks
+    default: return by(wallBays(p) * p.width, p.depth, p.height); // Layher
+  }
+}
+
+// Structure report: how many of each kind and size, pieces per structure and totals over all of them (rental pull list).
+export function structureReport(surfaces: Surface[]): { summary: { name: string; count: number }[]; rows: { name: string; pieces: { name: string; count: number }[] }[]; totals: { name: string; count: number }[] } {
+  const list = surfaces.filter((s) => isStructure(s.kind)), rows = list.map((s) => ({ name: s.name, pieces: pieceList(s) })), sum = new Map<string, number>(), same = new Map<string, number>();
+  for (const s of list) { const name = `${LABEL[s.kind]} ${structureSize(s)}`; same.set(name, (same.get(name) ?? 0) + 1); }
   for (const r of rows) for (const x of r.pieces) sum.set(x.name, (sum.get(x.name) ?? 0) + x.count);
-  return { rows, totals: [...sum].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })) };
+  const sorted = (m: Map<string, number>) => [...m].map(([name, count]) => ({ name, count })).sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  return { summary: sorted(same), rows, totals: sorted(sum) };
 }
 
 export function snapNote(before: number, after: number, pieces?: number[]): string | null {

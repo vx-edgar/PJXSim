@@ -90,7 +90,7 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 | **Lux**, **Nits**, **Contrast**, **Pixel density** | The colour scales. Point at a surface to read its value. Lux is the light that lands on it; nits is what it sends back, with its [gain](08-surfaces.md#gain) |
 | **Edge blending**, **Beams**, **X-ray** | On or off |
 | **Ambient light** | A slider from a blackout to a shopping mall. The picture washes out as it would there |
-| **Equipment** | Every projector and lens, with quantities and the total |
+| **Equipment** | Every projector and lens, with quantities and the total. Truss and scaffolding by type and size, such as 5 towers of 2.07 × 2.07 × 7.5 m; click **All pieces** for the parts |
 | **Report** | The Technical report, with your logo |
 | **Play / Pause** | Only when the stage has a video |
 | **Reset view** | Back to the view with the star. With no star, 3D from the front with the whole stage in sight |
@@ -98,3 +98,5 @@ Drag to look around, right-drag to slide, scroll to zoom. The buttons:
 ![The nits scale in the share preview](img/26-share-nits.jpg)
 
 ![Contrast and the ambient light slider in the share preview](img/26-share-ambient.jpg)
+
+![The Equipment list with the structures summed up and their pieces open](img/26-share-equipment.jpg)
