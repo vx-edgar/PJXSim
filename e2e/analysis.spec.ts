@@ -105,7 +105,7 @@ test('drag frame time with 16 projectors on a 200k-triangle mesh (logged)', asyn
 test('every legend folds to its title, and switching analysis opens it again', async ({ page }) => {
   await freshPreset(page);
   const legend = page.locator('.legend'), fold = legend.getByRole('button', { name: 'Fold legend' }), unfold = legend.getByRole('button', { name: 'Open legend' });
-  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'shadow'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'Smaller is sharper'], ['Brightness', 'Brightness', 'contrast']] as const) {
+  for (const [mode, title, inside] of [['Coverage', 'Coverage', 'dimmer = less light'], ['Overlap', 'Overlap', '3+'], ['Cameras', 'What the cameras see', 'camera colour'], ['Pixels', 'Pixel size', 'Smaller is sharper'], ['Brightness', 'Brightness', 'contrast']] as const) {
     await analysis(page, mode);
     await expect(legend).toContainText(inside); // open, although the one before was left folded
     await fold.click();

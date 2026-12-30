@@ -375,7 +375,7 @@ export default {
   '19-shadows': async () => {
     const s = await flat({ width: 1780, height: 860, panes: bars.panes }), b = s.page.getByRole('button', { name: 'Shadows', exact: true });
     await s.run(({ A }) => { A.addSurface('column'); A.addSurface('column'); }); const n = await names(s); await place(s, n.surfaces.slice(-2).map((id, i) => [id, [1.2 + 2.2 * i, -1.8, 0], { params: { radius: 0.2, height: 2 } }]));
-    await s.run(({ A }) => A.select([])); await s.mode('Coverage'); await s.cam([4, -15, 4], [3.2, 0, 1.2]); await s.wait(1500); await s.shot('19-shadows-on', { clip: '.centre', marks: [[b]] });
+    await s.run(({ A }) => A.select([])); await s.mode('Coverage'); await s.cam([4, -15, 4], [3.2, 0, 1.2]); await b.dispatchEvent('click'); await s.wait(1500); await s.shot('19-shadows-on', { clip: '.centre', marks: [[b]] });
     await b.dispatchEvent('click'); await s.wait(1500); await s.shot('19-shadows-off', { clip: '.centre', marks: [[b]] });
   },
   '19-warp': async () => {

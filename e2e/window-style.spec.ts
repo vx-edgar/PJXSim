@@ -57,7 +57,7 @@ for (const [platform, look] of [['MacIntel', 'mac'], ['Win32', 'win']] as const)
   const tools = page.getByRole('toolbar', { name: 'Tools' });
   await tools.getByRole('button', { name: 'Show', exact: true }).click();
   const shadows = page.getByRole('menuitemcheckbox', { name: 'Shadows' }), blend = page.getByRole('menuitemcheckbox', { name: 'Blend' }), was = (await settings(page)).blend;
-  await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'false');
+  await shadows.click(); await expect(shadows).toHaveAttribute('aria-checked', 'true');
   await blend.click(); expect((await settings(page)).blend).toBe(!was);
   await page.keyboard.press('Escape');
   await page.setViewportSize({ width: 1700, height: 900 });
